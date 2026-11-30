@@ -158,7 +158,8 @@ export class ALDialog extends ALElement {
   /**
    * The control that opened the dialog when it is not in the `trigger` slot. `open(event)` sets it
    * from the event's target; focus returns to it on close and its `isExpanded` follows the open
-   * state. Set it as a property (it has no attribute).
+   * state. Set it as a property (it has no attribute). Opening by setting `isActive` keeps a trigger
+   * you set, and falls back to the slotted trigger only when none is set.
    */
   @property({ attribute: false })
   accessor dialogTrigger: any;
@@ -260,8 +261,12 @@ export class ALDialog extends ALElement {
     super.updated?.(changedProperties);
     if (changedProperties.has('isActive')) {
       if (this.isActive && !this.isOpenApplied) {
-        /* Opened by setting the property: there is no event to read a trigger from. */
-        this.dialogTrigger = this.slottedTrigger?.[0] || null;
+        /* Opened by setting the property: there is no event to read a trigger from, so fall back
+           to the slotted trigger ONLY when none is set. A controlled dialog (React
+           `<ALDialog isActive dialogTrigger={ref}>`, or `dlg.dialogTrigger = btn; dlg.isActive =
+           true`) sets its trigger as a property; overwriting it dropped the trigger's isExpanded
+           and sent focus to <body> on close. */
+        this.dialogTrigger ??= this.slottedTrigger?.[0] ?? null;
         this.applyOpen();
       } else if (!this.isActive && this.isOpenApplied) {
         this.applyClose();

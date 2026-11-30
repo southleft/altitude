@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { overrideTopLayerSupport } from '../../controllers/top-layer';
 import './popover';
 import '../button/button';
+import '../dialog/dialog';
 import type { ALPopover } from './popover';
 
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
@@ -382,6 +383,131 @@ describe('al-popover in the top layer', () => {
     el.open();
     await el.updateComplete;
     expect(Math.round(container(el).getBoundingClientRect().right)).toBe(Math.round(anchorBox(el).right));
+  });
+
+  /*
+   * The example apps' account menu: `--al-popover-offset: 0; --al-popover-shift: 0` (UNITLESS) on a
+   * wrapper around a top-right menu popover. A unitless 0 made `calc(<length> + 0)` invalid, every
+   * inset fell back to auto and the menu opened at the viewport's top-left (review 2026-11-29).
+   */
+  for (const mode of ['anchor positioning', 'measured fallback', 'no Popover API'] as const) {
+    it(`accepts a unitless 0 for --al-popover-offset and --al-popover-shift (${mode})`, async () => {
+      if (mode === 'measured fallback') overrideTopLayerSupport({ anchor: false });
+      if (mode === 'no Popover API') overrideTopLayerSupport({ popover: false });
+      await page.viewport(1280, 800);
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div style="padding: 420px 0 0 300px">
+          <div style="width: 260px; --al-popover-offset: 0; --al-popover-shift: 0">
+            <al-popover position="top-right" variant="menu" .transitionDelay=${0}>
+              <al-button slot="trigger">TJ Pitre</al-button>
+              <p>Profile</p>
+              <p>Sign out</p>
+            </al-popover>
+          </div>
+        </div>
+      `);
+      const el = wrap.querySelector('al-popover') as ALPopover;
+      await el.updateComplete;
+      el.open();
+      await el.updateComplete;
+      await new Promise((r) => requestAnimationFrame(r));
+      await new Promise((r) => requestAnimationFrame(r));
+      const p = container(el).getBoundingClientRect();
+      const a = anchorBox(el);
+      expect(Math.round(p.bottom), 'the menu sits right above the trigger').toBe(Math.round(a.top));
+      expect(Math.round(p.left), 'start edges aligned').toBe(Math.round(a.left));
+      el.close();
+      await el.updateComplete;
+    });
+  }
+
+  for (const mode of ['anchor positioning', 'measured fallback'] as const) {
+    it(`opens above its trigger when the panel would run past the end of the page (${mode})`, async () => {
+      // A top-layer panel adds nothing to the page's scrollable overflow, so a panel opening below
+      // the last row of a page scrolled to its end could never be scrolled into view (review 2026-11-29).
+      if (mode === 'measured fallback') overrideTopLayerSupport({ anchor: false });
+      await page.viewport(1024, 600);
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div>
+          <div style="height: 1400px"></div>
+          <al-popover style="--al-popover-offset: 8px" .transitionDelay=${0}>
+            <al-button slot="trigger">Row actions</al-button>
+            <p>Edit product</p><p>Adjust stock</p><p>Duplicate</p><p>Move</p><p>Archive</p><p>Delete</p>
+          </al-popover>
+        </div>
+      `);
+      const el = wrap.querySelector('al-popover') as ALPopover;
+      await el.updateComplete;
+      const scroller = document.scrollingElement!;
+      scroller.scrollTop = scroller.scrollHeight;
+      try {
+        await new Promise((r) => requestAnimationFrame(r));
+        el.open();
+        await el.updateComplete;
+        await new Promise((r) => requestAnimationFrame(r));
+        await new Promise((r) => requestAnimationFrame(r));
+        const p = container(el).getBoundingClientRect();
+        const a = anchorBox(el);
+        expect(p.height, 'the panel has content').toBeGreaterThan(100);
+        expect(Math.round(p.bottom), 'above the trigger, with the offset').toBe(Math.round(a.top - 8));
+        expect(p.bottom).toBeLessThanOrEqual(window.innerHeight);
+        el.close();
+        await el.updateComplete;
+        expect(container(el).style.getPropertyValue('inset-block'), 'closing undoes the flip').toBe('');
+      } finally {
+        scroller.scrollTop = 0;
+        await page.viewport(1280, 800);
+      }
+    });
+  }
+
+  it('leaves the top layer while a modal makes it inert, and comes back after', async () => {
+    await page.viewport(1280, 800);
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div style="padding: 200px 0 0 400px">
+        <al-popover .transitionDelay=${0}><al-button slot="trigger">Account</al-button><p>Sign out</p></al-popover>
+      </div>
+    `);
+    const el = wrap.querySelector('al-popover') as ALPopover;
+    await el.updateComplete;
+    el.open();
+    await el.updateComplete;
+    expect(container(el).matches(':popover-open')).toBe(true);
+    wrap.setAttribute('inert', ''); // what an opening al-dialog's setOutsideInert() does
+    await tick();
+    expect(container(el).matches(':popover-open'), 'not painted over the modal').toBe(false);
+    wrap.removeAttribute('inert');
+    await tick();
+    expect(container(el).matches(':popover-open')).toBe(true);
+    el.close();
+    await el.updateComplete;
+  });
+
+  it('is not painted over an al-dialog opened while it is open (review 2026-11-29)', async () => {
+    // al-dialog is a z-index layer; a panel still in the top layer painted over its scrim and surface.
+    await page.viewport(1280, 800);
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div>
+        <div style="padding: 200px 0 0 400px">
+          <al-popover .transitionDelay=${0}><al-button slot="trigger">Account</al-button><p>Sign out</p></al-popover>
+        </div>
+        <al-dialog heading="Sign out?" .transitionDelay=${0}><p>You will be signed out.</p></al-dialog>
+      </div>
+    `);
+    const el = wrap.querySelector('al-popover') as ALPopover;
+    const dialog = wrap.querySelector('al-dialog') as any;
+    await el.updateComplete;
+    el.open();
+    await el.updateComplete;
+    expect(container(el).matches(':popover-open')).toBe(true);
+    dialog.open();
+    await dialog.updateComplete;
+    await tick();
+    expect(container(el).matches(':popover-open'), 'out of the top layer while the dialog is open').toBe(false);
+    dialog.close();
+    await dialog.updateComplete;
+    await tick();
+    expect(container(el).matches(':popover-open'), 'back once the dialog lets go').toBe(el.isActive);
   });
 
   it('keeps the full-screen panel on small viewports', async () => {

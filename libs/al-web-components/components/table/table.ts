@@ -124,6 +124,31 @@ function textOf(value: unknown): string {
   return '';
 }
 
+/** The URL schemes a link cell may point at, besides the page's own (which a relative URL resolves to). */
+const LINK_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:', 'tel:'];
+/** Schemes that run or embed content, never allowed, even as the page's own scheme. */
+const UNSAFE_PROTOCOLS: readonly string[] = ['javascript:', 'data:', 'vbscript:'];
+
+/**
+ * The scheme a link cell's URL really has, as the browser's URL parser reads it, or null when it
+ * does not parse. A regex on the raw text is not enough: the parser removes tabs and newlines
+ * anywhere in a URL and control characters at its ends, so "java\tscript:" is a javascript: URL.
+ */
+function linkProtocol(href: string): string | null {
+  const base = (globalThis as { document?: Document }).document?.baseURI || 'https://localhost/';
+  try {
+    return new URL(href, base).protocol;
+  } catch {
+    return null;
+  }
+}
+
+/** The page's own scheme, which a relative link URL resolves to. */
+function pageProtocol(): string | null {
+  const base = (globalThis as { document?: Document }).document?.baseURI;
+  return base ? linkProtocol(base) : null;
+}
+
 /** Apply a column's defaults and report every field the table cannot honour. */
 function resolveColumn(host: Element, raw: unknown, index: number): ResolvedColumn | null {
   if (!isRecord(raw)) {
@@ -272,7 +297,7 @@ export class ALTable extends ALElement {
    * - `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.
    * - `width` (CSS length, e.g. "8rem"): give one to meter and sparkline columns.
    * - `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.
-   * - `hrefKey` (link): the row property holding the URL.
+   * - `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.
    * - `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.
    * - `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.
    * - `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.
@@ -292,7 +317,7 @@ export class ALTable extends ALElement {
    *
    * What a cell shows depends on its column's `cellType`:
    * - `text`, `numeric`: the value as written. The table never formats numbers: pass "1,184" or "$512.00", not 1184.
-   * - `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`.
+   * - `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`. The URL is judged as the browser parses it, so only http:, https:, mailto:, tel: and relative URLs become links.
    * - `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.
    * - `delta`: the value is the formatted, signed change ("+$277.20") and `row[trendKey]` its direction; an `al-delta`.
    * - `meter`: the value is a number; an `al-meter` (size sm, label hidden) named "<row label>, <column label>".
@@ -308,7 +333,8 @@ export class ALTable extends ALElement {
   /**
    * The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)
    * and it is written to the row's `data-row-key`. Every row needs a unique value; a row
-   * without one falls back to its position, which is reported when selection is on.
+   * without one falls back to its position ("0", "1"…, prefixed with "#" when a keyed row already
+   * uses that value), and both cases are reported when selection is on.
    */
   @property()
   accessor rowKey: string = 'id';
@@ -388,9 +414,47 @@ export class ALTable extends ALElement {
     return Array.isArray(this.data) ? this.data : [];
   }
 
+  /** Measures the header row, so focus scrolled into view stops below it (table.scss). */
+  private headerObserver?: ResizeObserver;
+  private observedHeader?: Element;
+
   connectedCallback() {
     super.connectedCallback();
     this.selectedRowKeys = this.selectedRowKeys ?? [];
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.headerObserver?.disconnect();
+    this.headerObserver = undefined;
+    this.observedHeader = undefined;
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.observeHeader();
+  }
+
+  /**
+   * Keep `--_al-table-header-block-size` on the scroll box equal to the header row's height.
+   * It is the box's `scroll-padding-block-start`: with the height capped, the header is pinned
+   * over the rows, and focus scrolled into view would otherwise land underneath it.
+   */
+  private observeHeader() {
+    const thead = this.shadowRoot?.querySelector('.al-c-table__table > thead') ?? undefined;
+    if (thead === this.observedHeader) return;
+    const box = this.shadowRoot?.querySelector<HTMLElement>('.al-c-table__scroll');
+    this.headerObserver?.disconnect();
+    this.observedHeader = thead;
+    if (!thead || !box) {
+      box?.style.removeProperty('--_al-table-header-block-size');
+      return;
+    }
+    if (typeof ResizeObserver === 'undefined') return;
+    const measure = () => box.style.setProperty('--_al-table-header-block-size', `${thead.getBoundingClientRect().height}px`);
+    this.headerObserver = new ResizeObserver(measure);
+    this.headerObserver.observe(thead);
+    measure();
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -473,15 +537,25 @@ export class ALTable extends ALElement {
     });
   }
 
-  /** A row's key: its `rowKey` property, or its position when it has none. */
-  private rowKeyFor(row: ALTableRow, index: number): string {
+  /** The problems already reported, by a stable key (see `warnKeyed`). */
+  private reported = new Set<string>();
+
+  /**
+   * Warn once per `key`, not per message. A message that quotes the offending cell value would
+   * otherwise be new for every distinct value, so a live table fed bad values would log on every
+   * update and keep every message for its lifetime. The key names the column and the problem;
+   * the message quotes the first value only.
+   */
+  private warnKeyed(key: string, message: string) {
+    if (this.reported.has(key)) return;
+    this.reported.add(key);
+    warnOnce(this, message);
+  }
+
+  /** The `rowKey` value a row holds, as text, or '' without one. */
+  private ownKeyOf(row: ALTableRow): string {
     const value = isRecord(row) ? row[this.rowKey] : undefined;
-    const key = value === undefined || value === null ? '' : String(value);
-    if (key) return key;
-    if (this.isSelectable) {
-      warnOnce(this, `Some rows have no "${this.rowKey}" (rowKey), so they are identified by their position.`);
-    }
-    return String(index);
+    return value === undefined || value === null ? '' : String(value);
   }
 
   /** A row's name: the text of its `rowLabelKey` property, or '' without one. */
@@ -489,15 +563,59 @@ export class ALTable extends ALElement {
     return this.rowLabelKey && isRecord(row) ? textOf(row[this.rowLabelKey]) : '';
   }
 
+  /**
+   * Every row's key: its `rowKey` property, or its position when it has none.
+   *
+   * A position key is the row's index ("0", "1"…) unless a keyed row already holds that value:
+   * an unsaved row appended to rows keyed 1 and 2 must not share key "2" with the saved record,
+   * or ticking it would select (and a "delete selected" would act on) record 2. Such a key gets a
+   * "#" prefix until it is unique. Two keyed rows that share a value cannot be told apart, which
+   * is reported once with the value.
+   */
   private get rowKeys(): string[] {
-    return this.rows.map((row, index) => this.rowKeyFor(row, index));
+    const own = this.rows.map((row) => this.ownKeyOf(row));
+    const used = new Set(own.filter(Boolean));
+    if (this.isSelectable) {
+      const seen = new Set<string>();
+      let duplicate: string | undefined;
+      for (const key of own) {
+        if (!key) continue;
+        if (seen.has(key)) {
+          duplicate = key;
+          break;
+        }
+        seen.add(key);
+      }
+      if (duplicate !== undefined) {
+        this.warnKeyed(
+          'rowKey:duplicate',
+          `Several rows share the ${this.rowKey} (rowKey) "${duplicate}", so selecting one selects them all. Give every row a unique ${this.rowKey}.`
+        );
+      }
+      if (own.some((key) => !key)) {
+        warnOnce(this, `Some rows have no "${this.rowKey}" (rowKey), so they are identified by their position.`);
+      }
+    }
+    return own.map((key, index) => {
+      if (key) return key;
+      let position = String(index);
+      while (used.has(position)) position = `#${position}`;
+      used.add(position);
+      if (this.isSelectable && position !== String(index)) {
+        this.warnKeyed(
+          'rowKey:position-taken',
+          `A row with no ${this.rowKey} (rowKey) is at position ${index}, and "${index}" is another row's ${this.rowKey}: the keys would collide, so it is keyed "${position}" instead.`
+        );
+      }
+      return position;
+    });
   }
 
   private handleSelectAll() {
     const allKeys = this.rowKeys;
     const selected = new Set(this.selectedRowKeys ?? []);
     const isSelectingAll = allKeys.some((key) => !selected.has(key));
-    this.selectedRowKeys = isSelectingAll ? allKeys : [];
+    this.selectedRowKeys = isSelectingAll ? [...new Set(allKeys)] : [];
     this.dispatch({
       eventName: 'onTableSelectAll',
       detailObj: { isSelected: isSelectingAll, selectedRowKeys: this.selectedRowKeys }
@@ -557,20 +675,55 @@ export class ALTable extends ALElement {
   private trendOf(column: ALTableColumn, row: ALTableRow): 'up' | 'down' | 'none' {
     const raw = column.trendKey ? textOf(row[column.trendKey]) : '';
     if (raw && !TRENDS.includes(raw)) {
-      warnOnce(this, `Column "${column.key}": trend "${raw}" (from ${column.trendKey}) is not up, down or none, so it reads as none.`);
+      this.warnKeyed(
+        `${column.key}\u0000trend`,
+        `Column "${column.key}": trend "${raw}" (from ${column.trendKey}) is not up, down or none, so it reads as none.`
+      );
     }
     return raw === 'up' || raw === 'down' ? raw : 'none';
   }
 
-  /** A meter number for a row: the row's `<name>Key` property, else the column's own number. */
+  /**
+   * A meter number for a row: the row's `<name>Key` property, else the column's own number.
+   *
+   * Both are read like the cell value: a number, or a string holding one ("40", from JSON). A
+   * declared number that cannot be read is reported once per column and field, quoting the first
+   * bad value, instead of falling back in silence to the meter's default (max 1: every bar full,
+   * and "1 of 1" announced for every row).
+   */
   private meterNumber(column: ALTableColumn, row: ALTableRow, name: (typeof METER_NUMBERS)[number]): number | undefined {
     const rowField = column[`${name}Key`];
-    if (rowField) {
-      const fromRow = readNumber(row[rowField]);
-      if (fromRow !== null) return fromRow;
+    const declared = column[name] as unknown;
+    let fixed: number | undefined;
+    if (declared !== undefined && declared !== null) {
+      const read = readNumber(declared);
+      if (read === null) {
+        this.warnKeyed(
+          `${column.key}\u0000${name}`,
+          `Meter column "${column.key}": ${name} ${JSON.stringify(declared)} is not a number, so it is ignored.`
+        );
+      } else {
+        fixed = read;
+      }
     }
-    const fixed = column[name];
-    return typeof fixed === 'number' && Number.isFinite(fixed) ? fixed : undefined;
+    if (rowField) {
+      const raw = row[rowField];
+      const fromRow = readNumber(raw);
+      if (fromRow !== null) return fromRow;
+      const isMissing = raw === undefined || raw === null || textOf(raw) === '';
+      if (!isMissing) {
+        this.warnKeyed(
+          `${column.key}\u0000${name}Key:value`,
+          `Meter column "${column.key}": ${rowField} (${name}Key) must hold a number; "${textOf(raw)}" is not, so ${fixed === undefined ? `that row's ${name} is the meter default` : `the column's ${name} (${fixed}) is used`}.`
+        );
+      } else if (fixed === undefined) {
+        this.warnKeyed(
+          `${column.key}\u0000${name}Key:missing`,
+          `Meter column "${column.key}": some rows have no ${rowField} (${name}Key) and the column sets no ${name}, so those rows use the meter default.`
+        );
+      }
+    }
+    return fixed;
   }
 
   /** The accessible name of a meter or sparkline cell: "<row label>, <column label>". */
@@ -590,11 +743,21 @@ export class ALTable extends ALElement {
         const text = textOf(value);
         const href = column.hrefKey ? textOf(row[column.hrefKey]).trim() : '';
         if (!text) return nothing;
-        if (/^javascript:/i.test(href)) {
-          warnOnce(this, `Column "${column.key}": a javascript: URL in ${column.hrefKey} was not rendered as a link.`);
+        if (!href) return text;
+        // Judge the URL the browser will follow, not its spelling: allow the listed schemes, or
+        // the page's own (a relative URL), never one that runs or embeds content.
+        const protocol = linkProtocol(href);
+        const page = pageProtocol();
+        const isAllowed =
+          protocol !== null && !UNSAFE_PROTOCOLS.includes(protocol) && (LINK_PROTOCOLS.includes(protocol) || protocol === page);
+        if (!isAllowed) {
+          const shown = protocol === 'javascript:' ? 'a javascript: URL' : protocol ? `a ${protocol} URL` : 'a URL that does not parse';
+          this.warnKeyed(
+            `${column.key}\u0000href:${protocol ?? 'invalid'}`,
+            `Column "${column.key}": ${shown} in ${column.hrefKey} was not rendered as a link. Links may be http:, https:, mailto:, tel: or relative.`
+          );
           return text;
         }
-        if (!href) return text;
         return html`<${this.linkEl} href=${href} variant="sm">${text}</${this.linkEl}>`;
       }
       case 'badge': {
@@ -602,7 +765,10 @@ export class ALTable extends ALElement {
         if (!text) return nothing;
         const status = column.statusKey ? textOf(row[column.statusKey]) : '';
         if (status && !BADGE_STATUSES.includes(status)) {
-          warnOnce(this, `Column "${column.key}": status "${status}" is not one of ${BADGE_STATUSES.join(', ')}, so the badge is neutral.`);
+          this.warnKeyed(
+            `${column.key}\u0000badge-status`,
+            `Column "${column.key}": status "${status}" is not one of ${BADGE_STATUSES.join(', ')}, so the badge is neutral.`
+          );
         }
         return html`<${this.badgeEl} variant=${ifDefined(BADGE_STATUSES.includes(status) ? status : undefined)}>${text}</${this.badgeEl}>`;
       }
@@ -621,13 +787,19 @@ export class ALTable extends ALElement {
         const reading = readNumber(value);
         if (reading === null) {
           if (textOf(value) !== '') {
-            warnOnce(this, `Column "${column.key}": meter values must be numbers; "${textOf(value)}" is not, so its cell is empty.`);
+            this.warnKeyed(
+              `${column.key}\u0000meter-value`,
+              `Column "${column.key}": meter values must be numbers; "${textOf(value)}" is not, so its cell is empty.`
+            );
           }
           return nothing;
         }
         const status = column.statusKey ? textOf(row[column.statusKey]) : '';
         if (status && !METER_STATUSES.includes(status)) {
-          warnOnce(this, `Column "${column.key}": meter status "${status}" is not one of ${METER_STATUSES.join(', ')}, so the thresholds decide.`);
+          this.warnKeyed(
+            `${column.key}\u0000meter-status`,
+            `Column "${column.key}": meter status "${status}" is not one of ${METER_STATUSES.join(', ')}, so the thresholds decide.`
+          );
         }
         const valueText = column.valueTextKey ? textOf(row[column.valueTextKey]) : '';
         return html`

@@ -24,6 +24,16 @@
     width: 100%;
   }
 
+  /**
+   * The wide pager's row is aligned on the controls' bottom edge, not its centre: the page-size
+   * select stacks its "Show" label above a control-height field, so centring the row put the
+   * field 14px below the page buttons. Bottom-aligned, the page buttons, the range label (given
+   * the control height below) and the select's field share one line.
+   */
+  .al-pagination-footer {
+    align-items: flex-end;
+  }
+
   .al-pagination-footer-mobile {
     display: none;
   }
@@ -48,12 +58,14 @@
 
   /**
    * 1) Ordered list of links that allows for navigation to next/previous content
+   * 2) No UA list margins in the shadow root: they offset the list from the row's other items.
    */
   .al-c-pagination__list {
     display: flex; /* 1 */
     align-items: center;
     justify-content: center;
     list-style: none;
+    margin-block: 0; /* 2 */
     padding: 0;
   }
 
@@ -61,13 +73,16 @@
    * pagination text with calculation
    */
   .al-c-pagination-label {
+    display: flex;
+    align-items: center;
     flex-basis: 180px;
+    min-block-size: var(--al-theme-size-control);
   }
 
   /**
    * pagination dropdown
    */
-  .al-c-pagination-dropdwon {
+  .al-c-pagination-dropdown {
     display: flex;
     flex-basis: 180px;
     justify-content: end;

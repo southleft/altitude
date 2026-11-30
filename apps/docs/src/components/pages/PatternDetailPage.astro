@@ -37,6 +37,14 @@ const { href, project } = context;
     <h1 class="t-page-title pat-title">{pattern.name}</h1>
     {pattern.description && <p class="t-body-md pat-lede" set:html={inlineHtml(pattern.description)} />}
 
+    {
+      pattern.reason && (
+        <p class="empty-note" data-pattern-unrendered="pattern">
+          Not rendered: {pattern.reason}. There is no markup to copy on this page.
+        </p>
+      )
+    }
+
     <p class="t-body-sm pat-uses" data-pattern-components>
       <span class="micro">USES</span>{' '}
       {pattern.components.map((component, i) => (
@@ -71,7 +79,8 @@ const { href, project } = context;
                 <span class="pg__stage-label">
                   PATTERN / {pattern.slug} / {project.id.toUpperCase()}
                 </span>
-                <div data-pg-mount data-pg-example set:html={story.html} />
+                {/* stageHtml: the page's own <main> and h1 stay the only ones (patterns.mjs stageMarkup). */}
+                <div data-pg-mount data-pg-example set:html={story.stageHtml ?? story.html} />
               </div>
               {story.styles && <style set:html={story.styles} />}
               {(story.errors.length > 0 || story.warnings.length > 0) && (

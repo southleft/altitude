@@ -47,11 +47,11 @@ import {
   axisNumberOptions,
   cssLength,
   dateFormat,
-  defaultTimeFormat,
   invalidJson,
   jsonAttribute,
   measureText,
   numberFormat,
+  pointTimeFormat,
   readNumber,
   readTime,
   reportInvalidJson,
@@ -619,11 +619,13 @@ export abstract class ALChartFrame extends ALElement {
     const page = Math.max(1, Math.round(count / 10));
     let next: number;
     switch (e.key) {
+      // Page Up and Page Down jump the way Arrow Up and Arrow Down step, so a chart that turns
+      // the arrows round (rows top to bottom) turns the page keys round with them.
       case 'PageUp':
-        next = current + page;
+        next = current + page * Math.sign(this.keyStep('ArrowUp') ?? 1);
         break;
       case 'PageDown':
-        next = current - page;
+        next = current + page * Math.sign(this.keyStep('ArrowDown') ?? -1);
         break;
       case 'Home':
         next = 0;
@@ -916,8 +918,10 @@ export abstract class ALChartElement extends ALChartFrame {
    * `xType="time"` (`{"month":"short","day":"numeric"}`), `Intl.NumberFormat` options for
    * `xType="linear"`. Ignored for categories, which are shown as written.
    *
-   * Without it, time labels follow the span of the data: a time of day within one day, a month
-   * and day within about a year, a month and year beyond that.
+   * Without it, time labels follow the resolution of the data, so every point has its own label:
+   * the year for yearly points ("2026"), the month for monthly points ("Nov 2026"), the day for
+   * daily points ("Nov 3", with the year when the data crosses one), and the time of day
+   * otherwise ("2:30 PM", with the day when the data crosses one).
    */
   @property({ type: Object, converter: jsonAttribute('xFormat') })
   accessor xFormat: Intl.DateTimeFormatOptions | Intl.NumberFormatOptions;
@@ -1019,14 +1023,11 @@ export abstract class ALChartElement extends ALChartFrame {
   /** How x values are written, by type. */
   private xLabeller(xType: ALChartXType, read: Array<{ x: number }>): (raw: unknown, x: number) => string {
     if (xType === 'time') {
-      const min = read.length ? read[0].x : 0;
-      const max = read.length ? read[read.length - 1].x : 0;
-      const format = dateFormat(
-        this,
-        this.resolvedLocale,
-        (this.xFormat as Intl.DateTimeFormatOptions) ?? defaultTimeFormat(min, max),
-        'xFormat'
-      );
+      // An xFormat that did not parse holds the invalid-JSON marker, which is not nullish; it
+      // was reported as ignored, so it falls back to the default like no xFormat at all.
+      const custom = this.xFormat && typeof this.xFormat === 'object' && !invalidJson(this.xFormat);
+      const options = custom ? (this.xFormat as Intl.DateTimeFormatOptions) : pointTimeFormat(read.map((r) => r.x));
+      const format = dateFormat(this, this.resolvedLocale, options, 'xFormat');
       return (_raw, x) => format.format(x);
     }
     if (xType === 'linear') {
@@ -1155,9 +1156,11 @@ export abstract class ALChartElement extends ALChartFrame {
 
   /**
    * Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not
-   * need, enough decimals that no two ticks read the same, and one decimal count for the whole
-   * axis ("$1.8M, $2.0M", not "$1.8M, $2M"). Written with `valueFormat`, or with `format` for
-   * an axis of another measure (volume), whose attribute `attribute` names in warnings.
+   * need, enough decimals that no two ticks read the same (counted in the compact unit on a
+   * compact axis, and the full number when no count of decimals is enough), and one decimal
+   * count for the whole axis ("$1.8M, $2.0M", not "$1.8M, $2M"). Written with `valueFormat`, or
+   * with `format` for an axis of another measure (volume), whose attribute `attribute` names in
+   * warnings.
    */
   protected axisLabels(
     ticks: number[],
@@ -1171,11 +1174,36 @@ export abstract class ALChartElement extends ALChartFrame {
       const formatter = numberFormat(this, locale, options, attribute);
       return { formatter, labels: ticks.map((t) => formatter.format(t)) };
     };
-    let options: Intl.NumberFormatOptions = { ...axisNumberOptions(format, maxAbs), minimumFractionDigits: 0 };
-    let { formatter, labels } = write(options);
-    if (new Set(labels).size !== labels.length) {
-      options = { ...options, maximumFractionDigits: Math.max(stepDecimals(step), 1) };
-      ({ formatter, labels } = write(options));
+    const isDistinct = (list: string[]) => new Set(list).size === list.length;
+    // The first count of decimals at which no two ticks read the same. On a compact axis the
+    // decimals count in the compact unit, not in the step: ticks 100 apart on a $2.3M axis need
+    // "$2.3123M", four decimals, where the step itself needs none. So try counts upward.
+    const distinct = (base: Intl.NumberFormatOptions) => {
+      let options: Intl.NumberFormatOptions = { ...base, minimumFractionDigits: 0 };
+      let written = write(options);
+      if (isDistinct(written.labels)) return { options, ...written };
+      const from = Math.max(stepDecimals(step), 1);
+      for (let digits = from; digits <= Math.min(20, from + 15); digits += 1) {
+        options = { ...base, minimumFractionDigits: 0, maximumFractionDigits: digits };
+        written = write(options);
+        if (isDistinct(written.labels)) break;
+      }
+      return { options, ...written };
+    };
+    // Fallbacks, in order, for when no count of decimals tells the ticks apart: without a
+    // significant-digit cap (which overrides fraction digits), then without the compact notation
+    // the chart chose (never one the consumer chose), then without both.
+    const withoutSignificant = (o: Intl.NumberFormatOptions) => {
+      const { maximumSignificantDigits, minimumSignificantDigits, ...rest } = o;
+      return maximumSignificantDigits === undefined && minimumSignificantDigits === undefined ? o : rest;
+    };
+    const chosen = axisNumberOptions(format, maxAbs);
+    const standard = axisNumberOptions(format, 0);
+    const candidates = [...new Set([chosen, withoutSignificant(chosen), standard, withoutSignificant(standard)])];
+    let { options, formatter, labels } = distinct(candidates[0]);
+    for (const base of candidates.slice(1)) {
+      if (isDistinct(labels)) break;
+      ({ options, formatter, labels } = distinct(base));
     }
     const fraction = (t: number) =>
       formatter

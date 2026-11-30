@@ -46,3 +46,13 @@ export const quoted = html`
   <al-button label="${['Open', 'menu'].join(' ')}" @click="${() => go("menu")}">Menu</al-button>
   <al-badge variant=${rows.length > 10 ? 'warning' : 'success'}>${`${rows.length} items`}</al-badge>
 `;
+
+// A handler body holding a lone quote: an apostrophe in a comment and in a regex. A quote that
+// does not close on its line is an ordinary character, not the end of the scan; when it was, the
+// `>` of `=>` ended the tag and the attributes after the handler went unchecked.
+export const commented = html`
+  <al-button @click=${() => {
+    // don't double-submit
+    if (/^[a-z']+$/.test('ok')) go({ once: true });
+  }} variant="secondary">Submit</al-button>
+`;

@@ -611,3 +611,204 @@ describe('al-table accessibility', () => {
     expect(await axeViolations(positions)).toEqual([]);
   });
 });
+
+describe('al-table link URLs are judged as the browser parses them', () => {
+  it('never renders a disguised javascript: URL as a link (tab, newline, CR, C0 controls), nor data: or vbscript:', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const unsafe = [
+      'java\tscript:alert(1)',
+      'java\nscript:alert(1)',
+      'java\rscript:alert(1)',
+      '\u0001javascript:alert(1)',
+      '\u0000javascript:alert(1)',
+      ' JavaScript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'vbscript:msgbox(1)'
+    ];
+    const safe = ['/products/1', 'https://example.com/a', 'mailto:ops@example.com', 'tel:+15550100', 'details/2', '#row-3'];
+    const rows = [...unsafe, ...safe].map((url, i) => ({ id: String(i), name: `Item ${i}`, url }));
+    // The JSON attribute path, as server-rendered markup sends it.
+    const host = await fixture<HTMLDivElement>(html`<div></div>`);
+    host.innerHTML = `<al-table caption="Links"></al-table>`;
+    const el = host.querySelector('al-table') as ALTable;
+    el.setAttribute('columns', JSON.stringify([{ key: 'name', label: 'Name', cellType: 'link', hrefKey: 'url' }]));
+    el.setAttribute('data', JSON.stringify(rows));
+    await settle(el);
+
+    const cells = bodyRows(el).map((row) => cellsOf(row)[0]);
+    const links = cells.map((cell) => cell.querySelector('al-link'));
+    unsafe.forEach((url, i) => {
+      expect(links[i], JSON.stringify(url)).toBeNull();
+      expect(cells[i].textContent!.trim()).toBe(`Item ${i}`);
+    });
+    for (let i = unsafe.length; i < rows.length; i += 1) {
+      const anchor = links[i]?.shadowRoot?.querySelector('a');
+      expect(anchor, rows[i].url).toBeTruthy();
+      expect(['http:', 'https:', 'mailto:', 'tel:']).toContain(anchor!.protocol);
+    }
+    const messages = warn.mock.calls.map((call) => String(call[0]));
+    expect(messages.filter((m) => m.includes('a javascript: URL'))).toHaveLength(1);
+    expect(messages.some((m) => m.includes('a data: URL'))).toBe(true);
+    expect(messages.some((m) => m.includes('a vbscript: URL'))).toBe(true);
+  });
+});
+
+describe('al-table row keys', () => {
+  it('never gives a keyless row the key of a keyed row', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await fixture<ALTable>(html`
+      <al-table
+        caption="Orders"
+        isSelectable
+        rowLabelKey="name"
+        .columns=${columns}
+        .data=${[{ id: 1, name: 'Order 1' }, { id: 2, name: 'Order 2' }, { name: 'Draft' }]}
+      ></al-table>
+    `);
+    await settle(el);
+    const keys = bodyRows(el).map((row) => row.dataset.rowKey);
+    expect(new Set(keys).size).toBe(3);
+    expect(keys.slice(0, 2)).toEqual(['1', '2']);
+    expect(warn.mock.calls.map((call) => String(call[0])).some((m) => m.includes(`so it is keyed "${keys[2]}" instead`))).toBe(true);
+
+    const events: CustomEvent[] = [];
+    el.addEventListener('onTableRowSelect', (e) => events.push(e as CustomEvent));
+    const draftBox = shadow(el).querySelectorAll('tbody al-checkbox')[2];
+    draftBox.dispatchEvent(new CustomEvent('onCheckboxChange', { bubbles: true, composed: true }));
+    await settle(el);
+    expect(events[0].detail.rowKey).toBe(keys[2]);
+    expect(el.selectedRowKeys).toEqual([keys[2]]);
+    const drawn = bodyRows(el)
+      .filter((row) => row.classList.contains('al-is-selected'))
+      .map((row) => row.querySelector('th[scope="row"]')!.textContent!.trim());
+    expect(drawn).toEqual(['Draft']);
+  });
+
+  it('reports rows that share a rowKey value, once, and select-all lists each key once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await fixture<ALTable>(html`
+      <al-table caption="Orders" isSelectable rowLabelKey="name" .columns=${columns}
+        .data=${[{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 2, name: 'C' }]}></al-table>
+    `);
+    await settle(el);
+    const messages = warn.mock.calls.map((call) => String(call[0]));
+    expect(messages.filter((m) => m.includes('share the id (rowKey) "2"'))).toHaveLength(1);
+
+    const selectAll = shadow(el).querySelector('thead al-checkbox')!;
+    selectAll.dispatchEvent(new CustomEvent('onCheckboxChange', { bubbles: true, composed: true }));
+    await settle(el);
+    expect(el.selectedRowKeys).toEqual(['1', '2']);
+  });
+});
+
+describe('al-table meter range numbers', () => {
+  const meterTable = async (column: Record<string, unknown>, rows: ALTableRow[]) => {
+    const host = await fixture<HTMLDivElement>(html`<div></div>`);
+    host.innerHTML = `<al-table caption="Stock" rowLabelKey="name"
+      columns='${JSON.stringify([{ key: 'name', label: 'Bin' }, { key: 'onHand', label: 'Stock level', cellType: 'meter', ...column }])}'
+      data='${JSON.stringify(rows)}'></al-table>`;
+    const el = host.querySelector('al-table') as ALTable;
+    await settle(el);
+    return [...shadow(el).querySelectorAll('al-meter')].map((m) => (m as unknown as { max: number }).max);
+  };
+
+  it('reads a column number written as a JSON string', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await meterTable({ max: '40' }, [{ id: '1', name: 'A1', onHand: 8 }])).toEqual([40]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('reports a column number, a row number and a missing row number it cannot read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await meterTable({ max: 'forty' }, [{ id: '1', name: 'A1', onHand: 8 }]);
+    await meterTable({ maxKey: 'capacity' }, [
+      { id: '1', name: 'A1', onHand: 1184, capacity: '1,290' },
+      { id: '2', name: 'A2', onHand: 10 }
+    ]);
+    const messages = warn.mock.calls.map((call) => String(call[0]));
+    expect(messages.some((m) => m.includes('max "forty" is not a number'))).toBe(true);
+    expect(messages.some((m) => m.includes('capacity (maxKey) must hold a number; "1,290"'))).toBe(true);
+    expect(messages.some((m) => m.includes('some rows have no capacity (maxKey)'))).toBe(true);
+  });
+
+  it('falls back silently to the column number when a row has no value of its own', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await meterTable({ max: 40, maxKey: 'capacity' }, [{ id: '1', name: 'A1', onHand: 8 }, { id: '2', name: 'A2', onHand: 8, capacity: 80 }])).toEqual([40, 80]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('al-table per-value warnings', () => {
+  it('reports each column problem once, however many distinct bad values arrive', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await fixture<ALTable>(html`
+      <al-table
+        caption="Live"
+        rowLabelKey="name"
+        .columns=${[
+          { key: 'name', label: 'Name' },
+          { key: 'fill', label: 'Fill', cellType: 'meter', max: 100, statusKey: 'fillStatus' },
+          { key: 'chg', label: 'Change', cellType: 'delta', trendKey: 'dir' },
+          { key: 'stock', label: 'Stock', cellType: 'badge', statusKey: 'stockStatus' }
+        ]}
+        .data=${[]}
+      ></al-table>
+    `);
+    for (let t = 1; t <= 20; t += 1) {
+      el.data = [
+        { id: 'a', name: 'A', fill: `${t}%`, chg: '+1', dir: `+${t}`, stock: 'x', stockStatus: `ships in ${t} days` },
+        { id: 'b', name: 'B', fill: t, fillStatus: `${t}% of capacity` }
+      ];
+      await el.updateComplete;
+    }
+    expect(warn).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('al-table pinned header', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, name: `Row ${i}`, url: `/rows/${i}` }));
+  const linkColumns = [
+    { key: 'name', label: 'Name', cellType: 'link', hrefKey: 'url' },
+    { key: 'id', label: 'Id' }
+  ];
+
+  it('keeps the select-all checkbox on top of every row scrolled under the header', async () => {
+    const el = await fixture<ALTable>(html`
+      <al-table caption="Long" isSelectable rowLabelKey="name" style="--al-table-max-block-size: 240px" .columns=${linkColumns} .data=${rows}></al-table>
+    `);
+    await settle(el);
+    const box = shadow(el).querySelector('.al-c-table__scroll') as HTMLElement;
+    const selectAll = shadow(el).querySelector('thead al-checkbox') as HTMLElement;
+    const stolen: number[] = [];
+    for (let top = 0; top <= 400; top += 4) {
+      box.scrollTop = top;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const r = selectAll.getBoundingClientRect();
+      const hit = shadow(el).elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!hit?.closest('thead')) stolen.push(top);
+    }
+    expect(stolen).toEqual([]);
+  });
+
+  it('scrolls focus to below the pinned header, never under it', async () => {
+    const el = await fixture<ALTable>(html`
+      <al-table caption="Long" rowLabelKey="name" style="--al-table-max-block-size: 240px" .columns=${linkColumns} .data=${rows}></al-table>
+    `);
+    await settle(el);
+    const box = shadow(el).querySelector('.al-c-table__scroll') as HTMLElement;
+    const thead = shadow(el).querySelector('thead') as HTMLElement;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(parseFloat(getComputedStyle(box).scrollPaddingBlockStart)).toBeCloseTo(thead.getBoundingClientRect().height, 0);
+
+    const link5 = bodyRows(el)[5].querySelector('al-link')!;
+    const anchor = link5.shadowRoot!.querySelector('a')!;
+    // Put row 5 just under the header band, then move focus to it as Shift+Tab would.
+    const rowTop = bodyRows(el)[5].offsetTop;
+    box.scrollTop = rowTop - 10;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    anchor.focus();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const headerBottom = thead.getBoundingClientRect().bottom;
+    expect(anchor.getBoundingClientRect().top).toBeGreaterThanOrEqual(headerBottom - 1);
+  });
+});

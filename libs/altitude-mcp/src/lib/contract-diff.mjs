@@ -251,6 +251,29 @@ function applyPairingConventions({ codeContract, canvasContract }) {
     }
   }
 
+  // Generic slot-NAME pairing (owner decision #5/#6, 2026-11-29): a canvas
+  // property named after a code slot ("Header" TEXT, "Show Footer" BOOLEAN)
+  // is that slot's canvas encoding; "Body"/"Content" is the default slot.
+  // Presence only, and never when a code prop owns the same name.
+  const propKeys = new Set([...codePropByName.keys()].flatMap((n) => [...propNameKeys(n)]));
+  const slotByKey = new Map([...slotByName.keys()].map((n) => [n === '' ? 'body' : normKey(n), n]));
+  const pairedSlots = new Set();
+  for (const cp of canvasProps) {
+    if (claimedCanvasProps.has(cp) || cp.type === 'VARIANT') continue;
+    let key = normKey(cp.name).replace(/^(show|has|slot)(?=.)/, '').replace(/(?<=.)text$/, '');
+    if (key === 'content') key = 'body';
+    if (propKeys.has(key) || !slotByKey.has(key)) continue;
+    const slotName = slotByKey.get(key);
+    if (slotByName.get(slotName)?.figmaOmit) continue; // the omission rows above own that case
+    claimedCanvasProps.add(cp);
+    pairedSlots.add(slotName);
+  }
+  for (const s of pairedSlots) {
+    if (handledCodeSlots.has(s)) continue;
+    handledCodeSlots.add(s);
+    comparedSlots += 1;
+  }
+
   return { claimedCanvasProps, handledCodeSlots, skipCodePropNames, conventionDisagreements, omissionSkips, comparedSlots };
 }
 

@@ -63,7 +63,7 @@ function isSideNavItem(el: Element): el is ALSideNavItem {
  * @slot trigger - Replaces the built-in menu button that opens the panel below lg, such as an `<al-button>` with a visible "Menu" label. It receives `isExpanded` (or `aria-expanded`); a non-focusable element (an icon, a span) gets its own tab stop as a button, named by its text or, when it has none, by `openButtonText`.
  *
  * @fires {CustomEvent<{ active: boolean }>} onSideNavOpen - Fired when the off-canvas panel opens (below lg), by the menu button, `open()` or setting `isActive`. `active` is always `true`.
- * @fires {CustomEvent<{ active: boolean }>} onSideNavClose - Fired when the off-canvas panel closes, by any means (Escape, the close button, an outside click, choosing an item, `close()`, clearing `isActive`, or the viewport reaching lg). `active` is always `false`.
+ * @fires {CustomEvent<{ active: boolean }>} onSideNavClose - Fired when the off-canvas panel closes, by any means (Escape, the close button, an outside click, choosing an item, `close()`, clearing `isActive`, the viewport reaching lg, or the nav being removed or moved in the DOM while open). `active` is always `false`.
  * @fires {CustomEvent<{ collapsed: boolean }>} onSideNavCollapse - Fired when the nav becomes the icon rail: the collapse button, or `isCollapsed` set to true after the first render. `collapsed` is always `true`.
  * @fires {CustomEvent<{ collapsed: boolean }>} onSideNavExpand - Fired when the rail becomes the full nav again: the collapse button, or `isCollapsed` cleared after the first render. `collapsed` is always `false`.
  * @fires {CustomEvent<{ value: string; href: string; item: HTMLElement; originalEvent: MouseEvent }>} onSideNavItemSelect - Bubbled from `<al-side-nav-item>` (bubbles and is composed) when an item is activated. Bind it here rather than on each item; `e.detail.value` names the item. The open off-canvas panel closes after it.
@@ -223,6 +223,12 @@ export class ALSideNav extends ALElement {
   /** Collapse events fire for changes after the first render, not for the initial state. */
   private collapseEventsArmed = false;
 
+  /** Set while a close comes from a press outside the panel, read by `applyClose`. */
+  private closingFromPress = false;
+
+  /** Undoes `keepFocusThroughPress`'s listeners, while one is pending. */
+  private releasePressFocusGuard: (() => void) | null = null;
+
   constructor() {
     super();
     this.handleMediaChange = this.handleMediaChange.bind(this);
@@ -249,12 +255,20 @@ export class ALSideNav extends ALElement {
     super.disconnectedCallback();
     this.mediaQuery?.removeEventListener('change', this.handleMediaChange);
     this.mediaQuery = null;
-    /* Never leave the page inert or scroll-locked behind a removed nav. */
+    this.releasePressFocusGuard?.();
+    /*
+     * Never leave the page inert or scroll-locked behind a removed nav. Removing (or moving) the
+     * nav while it is open closes it: the open side effects cannot follow it, so it must not come
+     * back rendering an open dialog over a live page, and every onSideNavOpen is matched by an
+     * onSideNavClose for a consumer that mirrors the open state.
+     */
     if (this.isOpenApplied) {
       this.isOpenApplied = false;
       this.setOutsideInert(false);
       this.lockScroll(false);
       document.removeEventListener('pointerdown', this.handleDocumentPointerDown, true);
+      this.isActive = false;
+      this.dispatch({ eventName: 'onSideNavClose', detailObj: { active: false } });
     }
   }
 
@@ -419,10 +433,51 @@ export class ALSideNav extends ALElement {
      */
     const active = document.activeElement;
     const focusWasInside = !active || active === document.body || this.matches(':focus-within');
+    const fromPress = this.closingFromPress;
+    this.closingFromPress = false;
     if (focusWasInside) {
-      this.focusRestoreTarget()?.focus();
+      const target = this.focusRestoreTarget();
+      target?.focus();
+      if (target && fromPress) {
+        this.keepFocusThroughPress(target);
+      }
     }
     this.dispatch({ eventName: 'onSideNavClose', detailObj: { active: false } });
+  }
+
+  /**
+   * A close from a press outside the panel runs during that press's `pointerdown`. Its
+   * `mousedown` (for touch, the compatibility mouse events after the finger lifts) is still to
+   * come, and its default action moves focus to what was pressed: the non-focusable backdrop, so
+   * focus drops to <body> right after it was restored. Restore it again once the press is over,
+   * on its `click` (or `pointercancel`, or shortly after `pointerup` when no click follows), but
+   * only if focus was lost: a press that focused a control of its own keeps it.
+   */
+  private keepFocusThroughPress(target: HTMLElement) {
+    this.releasePressFocusGuard?.();
+    let fallback: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      release();
+      const active = document.activeElement;
+      if ((!active || active === document.body) && target.isConnected) {
+        target.focus();
+      }
+    };
+    const onPointerUp = () => {
+      clearTimeout(fallback);
+      fallback = setTimeout(finish, 500);
+    };
+    const release = () => {
+      clearTimeout(fallback);
+      document.removeEventListener('click', finish, true);
+      document.removeEventListener('pointercancel', finish, true);
+      document.removeEventListener('pointerup', onPointerUp, true);
+      if (this.releasePressFocusGuard === release) this.releasePressFocusGuard = null;
+    };
+    document.addEventListener('click', finish, true);
+    document.addEventListener('pointercancel', finish, true);
+    document.addEventListener('pointerup', onPointerUp, true);
+    this.releasePressFocusGuard = release;
   }
 
   /** Where focus returns on close: the menu button's control, then what had focus on open. */
@@ -467,6 +522,7 @@ export class ALSideNav extends ALElement {
     if (!this.isActive || !this.panel) return;
     const path = e.composedPath();
     if (path.includes(this.panel) || path.includes(this.triggerWrapper)) return;
+    this.closingFromPress = true;
     this.close();
   }
 

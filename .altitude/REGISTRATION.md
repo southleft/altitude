@@ -66,18 +66,20 @@ hoisted and evaluate first. That is why the flag must live in the HTML shell
 
 ### The flag is load-bearing inside composites
 
-Composites also read the flag **at module-eval time** to decide the suffix for
-sub-components they render internally (the `register()` call in
-`components/alert/alert.ts`):
+Composites also read the flag to decide the suffix for sub-components they
+render internally — in the `register()` call that initialises their
+`elementMap` field (`components/alert/alert.ts`), so it is read again each time
+an element is **constructed**, not only when its module evaluates:
 
 ```ts
 suffix: (globalThis as any).alAutoRegistry === true ? '' : PackageJson.version
 ```
 
 This keeps the icons an `<al-alert>` injects resolving to the same tag scheme
-the page chose. Consequence: the flag is not a boot convenience —
-flipping it after modules load changes nothing, and mixing flagged and
-unflagged bundles on one page will split the tag namespace.
+the page chose. Consequence: the flag is not a boot convenience. The guard
+above has already decided, at module evaluation, whether the composite itself
+was defined, so flipping the flag afterwards cannot register it — and mixing
+flagged and unflagged bundles on one page will split the tag namespace.
 
 ## Path 2 — React: implicit, versioned, via the wrappers
 

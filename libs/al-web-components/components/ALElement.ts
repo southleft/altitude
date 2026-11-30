@@ -175,10 +175,15 @@ export class ALElement extends LitElement {
   /**
    * Check if a slot is empty
    *
+   * Only DIRECT children are looked at (`:scope >`): only a direct child can be assigned to this
+   * element's slots. A plain descendant query also matched a `slot="footer"` belonging to an
+   * element nested inside, so a card holding an `al-dialog` with a footer drew an empty tinted
+   * footer strip of its own (trader dashboard review, 2026-11-30).
+   *
    * @param slotName
    */
   slotEmpty(slotName?: string) {
-    return !this.querySelector(`[slot${slotName ? `="${slotName}"` : ''}]`);
+    return !this.querySelector(`:scope > [slot${slotName ? `="${slotName}"` : ''}]`);
   }
 
   /**

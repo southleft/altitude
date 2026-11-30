@@ -58,7 +58,41 @@ async function loadProjectIds(engineDir) {
   const path = await import('node:path');
   const { pathToFileURL } = await import('node:url');
   const mod = await import(pathToFileURL(path.join(engineDir, 'ds-project.mjs')).href);
-  return mod.listProjectIds();
+  let internalNames = [];
+  try {
+    internalNames = Object.values(mod.loadRegistry().projects ?? {}).map((p) => p?.prompts?.skillName);
+  } catch {
+    /* no registry names to scrub; the status-panels gate still scans the output */
+  }
+  return { ids: mod.listProjectIds(), internalNames: internalNames.filter(Boolean) };
+}
+
+/**
+ * A manifest row's free-text `note`, as published.
+ *
+ * The notes are written by the Figma tooling for the Figma tooling, and some
+ * carry its own vocabulary in brackets: "Known missing in Figma
+ * (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build." A skill
+ * NAME is internal (check-status-panels.mjs fails the build on it) and tells a
+ * reader nothing, so any parenthetical naming one is dropped, and a bare
+ * mention outside brackets is removed too. Everything else is kept verbatim.
+ * Applied here, where the rows are built, so the panel, the `.md` twin and
+ * every llms artifact publish the same sentence.
+ *
+ * @param {string|null|undefined} note
+ * @param {string[]} internalNames  `prompts.skillName` of every project
+ * @returns {string|null|undefined}
+ */
+export function publicNote(note, internalNames = []) {
+  if (typeof note !== 'string' || !internalNames.length) return note;
+  let out = note;
+  for (const name of internalNames) {
+    const escaped = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out
+      .replace(new RegExp(`\\s*\\([^()]*${escaped}[^()]*\\)`, 'g'), '')
+      .replace(new RegExp(`\\s*${escaped}:?`, 'g'), '');
+  }
+  return out.replace(/\s+([.,;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
 /* --------------------------------------------------------------- the load */
@@ -78,10 +112,11 @@ const PARITY = await (async () => {
   }
 
   let ids;
+  let internalNames = [];
   try {
     const { repoRoot } = await import('./repo-root.mjs');
     const path = await import('node:path');
-    ids = await loadProjectIds(path.join(repoRoot(), 'libs', 'altitude-mcp', 'src', 'lib'));
+    ({ ids, internalNames } = await loadProjectIds(path.join(repoRoot(), 'libs', 'altitude-mcp', 'src', 'lib')));
   } catch (error) {
     failures.push({ scope: 'registry', reason: `.altitude/ds-projects.json unreadable: ${error.message}` });
     return { projects, byTag, failures };
@@ -127,6 +162,9 @@ const PARITY = await (async () => {
     report.figmaOnlySetNames = (full?.figmaOnly ?? [])
       .map((item) => (typeof item === 'string' ? item : item?.name ?? item?.figma?.name ?? null))
       .filter(Boolean);
+    for (const entry of report.components ?? []) {
+      if (entry.note) entry.note = publicNote(entry.note, internalNames);
+    }
     projects.push(report);
     for (const entry of report.components) {
       const detail = fullByTag.get(entry.tag);

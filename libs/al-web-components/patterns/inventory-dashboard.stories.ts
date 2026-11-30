@@ -129,7 +129,7 @@ export const Default = {
       description: {
         story:
           'Page shell: `<html lang="en" data-al-mode="light">` (the stylesheet\'s `:root` is dark, and `<al-theme>` paints no box, ' +
-          'so the mode on `<html>` is what paints the page), `css/main.css` then `project/altitude.css`, ' +
+          'so the mode on `<html>` is what paints the page), `css/main.css` then the design system\'s own bundle, `project/<id>.css`, ' +
           '`<script>window.alAutoRegistry = true;</script>` inline in `<head>`, one import per element used, `registerIcons()` for ' +
           'the glyphs, and `<al-theme mode="light">` around this markup. The shell grid\'s first track is `auto`, so it is as wide as ' +
           'the nav (256px, or the 64px rail); the second is `minmax(0, 1fr)`, so the wide table scrolls inside `main`. ' +
@@ -156,16 +156,17 @@ export const Default = {
       </al-side-nav>
 
       <al-layout gap="lg">
-        <!-- BANNER: outside main, so it is the page's banner landmark -->
-        <al-header sticky>
+        <!-- BANNER: outside main, so it is the page's banner landmark. Not sticky: below lg the nav's menu button scrolls
+             with the page, so a pinned header would leave the primary navigation behind. -->
+        <al-header>
           <al-layout direction="row" justify="between" align="center" gap="md">
             <al-breadcrumbs label="Breadcrumb">
               <al-breadcrumbs-item href="#overview">Home</al-breadcrumbs-item>
               <al-breadcrumbs-item>Inventory</al-breadcrumbs-item>
             </al-breadcrumbs>
             <al-layout direction="row" align="center" gap="xs">
-              <al-button variant="bare" hideText label="Notifications, 3 unread"><al-icon slot="before" name="bell"></al-icon></al-button>
-              <al-popover variant="menu" position="bottom-right">
+              <al-button variant="bare" hideText label="Notifications"><al-icon slot="before" name="bell"></al-icon></al-button>
+              <al-popover variant="menu" position="bottom-left">
                 <al-button slot="trigger" variant="bare" hideText label="Account menu"><al-avatar slot="before" variant="sm">JL</al-avatar></al-button>
                 <al-menu label="Account">
                   <al-menu-item href="#profile">Profile</al-menu-item>
@@ -192,7 +193,7 @@ export const Default = {
                   <al-heading slot="header" tagName="h2" variant="sm">Add product</al-heading>
                   <al-layout gap="md">
                     <al-input label="Product name" isRequired></al-input>
-                    <al-input label="SKU" isRequired fieldNote="Letters, numbers and dashes, such as EL-2318"></al-input>
+                    <al-input label="SKU" isRequired fieldNote="Such as EL-2318"></al-input>
                     <al-select label="Category" placeholder="Choose a category" isRequired>
                       <al-list>${CATEGORIES.map(
                         (option) => html`

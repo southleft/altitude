@@ -45,7 +45,7 @@ const WIDE_CELL = `
 
 describe('grid utilities: a wide child cannot blow out its cell', () => {
   it('an auto inner track lets the content overflow onto the neighbour (control)', async () => {
-    // What `.al-u-grid__item` did before `grid-auto-columns: minmax(0, 1fr)`.
+    // What `.al-u-grid__item` did before `grid-auto-columns: minmax(0, auto)`.
     const doc = await pageWith(WIDE_CELL, { extraCss: '.al-u-grid__item { grid-auto-columns: auto; }' });
     expect(box(doc, 'content').width).toBeGreaterThanOrEqual(2000);
     expect(box(doc, 'content').right).toBeGreaterThan(box(doc, 'right').left);
@@ -79,6 +79,66 @@ describe('grid utilities: a wide child cannot blow out its cell', () => {
       extraCss: '.split { grid-template-columns: 1fr 3fr; }',
     });
     expect(tracks(doc, 'cell')).toHaveLength(2);
+  });
+});
+
+describe('grid utilities: content-sized implicit tracks survive the 0 floor', () => {
+  // The floor guards (`grid-auto-columns: minmax(0, auto)` on the bare grid and
+  // on a cell) must not turn implicit tracks into `fr` tracks: an `fr` track
+  // swallows the free space, so `justify-content` / `place-content` have
+  // nothing left to distribute and a consumer's lower-precedence template loses.
+  it('`--justify-center` centres the content of a bare grid', async () => {
+    const doc = await pageWith('<div id="grid" class="al-u-grid al-u-grid--justify-center"><div id="item">Item</div></div>');
+    const item = box(doc, 'item');
+    expect(item.width).toBeLessThan(200);
+    const grid = box(doc, 'grid');
+    expect(item.left + item.width / 2).toBeCloseTo(grid.left + grid.width / 2, 0);
+  });
+
+  it('`--justify-end` packs the content of a bare grid to the end', async () => {
+    const doc = await pageWith('<div id="grid" class="al-u-grid al-u-grid--justify-end"><div id="item">Item</div></div>');
+    const item = box(doc, 'item');
+    expect(item.width).toBeLessThan(200);
+    expect(item.right).toBeCloseTo(box(doc, 'grid').right, 0);
+  });
+
+  it('a bare grid with `grid-auto-flow: column` keeps content-sized, evenly stretched tracks', async () => {
+    const doc = await pageWith('<div id="grid" class="al-u-grid" style="grid-auto-flow: column"><div>a</div><div>bb</div><div>ccc</div></div>');
+    const sizes = tracks(doc, 'grid').map(parseFloat);
+    expect(sizes).toHaveLength(3);
+    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(50);
+  });
+
+  it('a layered consumer template on a bare grid still applies (Tailwind `@layer utilities`)', async () => {
+    const doc = await pageWith('<div id="grid" class="al-u-grid cols-3"><div></div><div></div><div></div></div>', {
+      extraCss: '@layer utilities { .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }',
+    });
+    expect(tracks(doc, 'grid')).toHaveLength(3);
+  });
+
+  it('still holds a wide child of a bare grid to the container width', async () => {
+    const doc = await pageWith('<div id="grid" class="al-u-grid"><div id="item"><div style="inline-size: 2000px; block-size: 20px"></div></div></div>');
+    expect(box(doc, 'item').width).toBeCloseTo(box(doc, 'grid').width, 0);
+  });
+
+  it('a cell with `place-content: center` centres its content', async () => {
+    const doc = await pageWith('<div class="al-u-grid"><div id="cell" class="al-u-grid__item col:4 tile"><span id="value">42</span></div></div>', {
+      extraCss: '.tile { place-content: center; }',
+    });
+    const cell = box(doc, 'cell');
+    const value = box(doc, 'value');
+    expect(value.width).toBeLessThan(cell.width / 2);
+    expect(value.left + value.width / 2).toBeCloseTo(cell.left + cell.width / 2, 0);
+  });
+
+  it('a cell laid out as an icon + label row keeps content-sized columns', async () => {
+    const doc = await pageWith(
+      '<div class="al-u-grid"><div id="cell" class="al-u-grid__item col:12 row"><i style="display:block;inline-size:24px;block-size:24px"></i><span id="label">Label</span></div></div>',
+      { extraCss: '.row { grid-auto-flow: column; justify-content: start; }' },
+    );
+    const [icon] = tracks(doc, 'cell').map(parseFloat);
+    expect(icon).toBeCloseTo(24, 0);
+    expect(box(doc, 'label').left).toBeLessThan(200);
   });
 });
 

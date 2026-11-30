@@ -30,6 +30,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
+import { COMPONENTS } from './registry.mjs';
 
 const REPO_ROOT = repoRoot();
 const REPORT_PATH = path.join(REPO_ROOT, '.altitude', 'a11y', 'report.json');
@@ -69,6 +70,67 @@ const docsReport = readJson(DOCS_REPORT_PATH);
 const manual = readJson(MANUAL_PATH);
 
 /**
+ * WHICH LIBRARY THE AXE RUN ACTUALLY COVERED.
+ *
+ * The report STATES it, in `source.measuredLibrary`. It used to be derived by
+ * splitting `source.gateConfig` on `/.storybook/`, which tied these panels to a
+ * directory being deleted and to the assumption that a fixture always lives
+ * inside a Storybook. The fallback below keeps an older report readable rather
+ * than silently attributing it to nothing.
+ */
+const MEASURED_LIBRARY = (() => {
+  const stated = report.data?.source?.measuredLibrary;
+  if (stated) return stated;
+  // Pre-2026-08-25 reports: derive it the old way.
+  const gateConfig = report.data?.source?.gateConfig ?? '';
+  const [root] = gateConfig.split('/.storybook/');
+  return root && root !== gateConfig ? root : null;
+})();
+
+/**
+ * THE TOTALS THIS SITE PUBLISHES COUNT ONLY WHAT IT DOCUMENTS.
+ *
+ * The report's own `totals` count every component the fixture build happened
+ * to render, and a local fixture build renders whatever is in the working
+ * tree. The report committed on 2026-11-29 measured an untracked,
+ * unreleased `announcement` directory, so the overview and llms-a11y.txt read
+ * "76/77 clean, 656 stories" for a library that documents 76 components, 75 of
+ * them clean, across 648 stories. Recomputed here, with the report's own
+ * formula (scripts/build-a11y-report.mjs `totals`), over the records whose slug
+ * is a documented component of the measured library. What was dropped is kept
+ * (`undocumented`), and `reportTotals` is the file's figure, unchanged.
+ *
+ * @param {Record<string, object>} components the report's `components`
+ * @param {Set<string>} documented slugs this site documents in the measured library
+ * @param {object} reportTotals the report's own `totals`
+ */
+export function documentedTotals(components, documented, reportTotals = {}) {
+  const records = Object.entries(components ?? {});
+  const kept = records.filter(([slug]) => documented.has(slug)).map(([, record]) => record);
+  const sum = (pick) => kept.reduce((n, record) => n + pick(record), 0);
+  return {
+    totals: {
+      stories: sum((record) => Number(record.storyCount) || 0),
+      storiesErrored: sum((record) => (Array.isArray(record.errored) ? record.errored.length : 0)),
+      componentsMeasured: kept.length,
+      componentsClean: kept.filter((record) => record.clean).length,
+      structuralViolations: sum((record) => (record.violations ?? []).length),
+      contrastViolations: sum((record) => (record.contrastViolations ?? []).length),
+      unattributedStories: reportTotals.unattributedStories ?? 0,
+    },
+    undocumented: records.map(([slug]) => slug).filter((slug) => !documented.has(slug)).sort(),
+  };
+}
+
+const DOCUMENTED = report.data
+  ? documentedTotals(
+      report.data.components,
+      new Set(COMPONENTS.filter((component) => fromMeasuredLibrary(component)).map((component) => component.slug)),
+      report.data.totals,
+    )
+  : null;
+
+/**
  * Report-level facts, including its absence. A missing report is rendered as
  * "not measured", never as a clean bill of health — the whole point of the
  * spec's "make failure visible" requirement.
@@ -78,7 +140,12 @@ export const A11Y_REPORT = report.data
       available: true,
       generated: report.data.generated,
       source: report.data.source,
-      totals: report.data.totals,
+      /** Over the documented components only (see `documentedTotals`). */
+      totals: DOCUMENTED.totals,
+      /** The report file's own totals, which may count components this site does not document. */
+      reportTotals: report.data.totals,
+      /** Slugs the report measured that this site does not document, left out of `totals`. */
+      undocumented: DOCUMENTED.undocumented,
       /** The path is relative so the public page never quotes a local build dir. */
       artifact: '.altitude/a11y/report.json',
     }
@@ -103,24 +170,6 @@ export const A11Y_MANUAL_AVAILABLE = Boolean(manual.data);
 function manualFor(slug) {
   return manual.data?.components?.[slug] ?? null;
 }
-
-/**
- * WHICH LIBRARY THE AXE RUN ACTUALLY COVERED.
- *
- * The report STATES it, in `source.measuredLibrary`. It used to be derived by
- * splitting `source.gateConfig` on `/.storybook/`, which tied these panels to a
- * directory being deleted and to the assumption that a fixture always lives
- * inside a Storybook. The fallback below keeps an older report readable rather
- * than silently attributing it to nothing.
- */
-const MEASURED_LIBRARY = (() => {
-  const stated = report.data?.source?.measuredLibrary;
-  if (stated) return stated;
-  // Pre-2026-08-25 reports: derive it the old way.
-  const gateConfig = report.data?.source?.gateConfig ?? '';
-  const [root] = gateConfig.split('/.storybook/');
-  return root && root !== gateConfig ? root : null;
-})();
 
 /**
  * Why a component has no axe result — and it matters which reason it is.

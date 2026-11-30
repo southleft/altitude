@@ -40,8 +40,50 @@ import {
 import { CHOREOGRAPHY_COUNT, MOTION_TOKEN_COUNT, PRESET_COUNT } from './motion.mjs';
 import { ICON_COUNT } from './icons.mjs';
 import { utilityCount } from './utilities.mjs';
+import { BASE_TAG_NAMES } from './registry.mjs';
 
 /* ------------------------------------------------------- prescriptive rules */
+
+/**
+ * The chart elements rule 8 of the root `llms.txt` names
+ * (`CHART_TAGS` in `scripts/build-root-llms.mjs`), in the same order.
+ */
+const CHART_TAGS = ['al-line-chart', 'al-bar-chart', 'al-candlestick-chart', 'al-segmented-bar', 'al-sparkline'];
+
+/**
+ * THE CHART RULE — rule 8 of the root `llms.txt`, in the same words, made
+ * project-aware in two places. The page it speaks of is this system's: where
+ * the root file says "an Altitude page", the name here is the project's
+ * `shortName`, read from the registry like every other name in this app (a
+ * typed system name fails check-third-project G4). And a system that documents
+ * a declared subset names only the chart elements in its own list; one that
+ * documents none gets no rule, which "You must not use a component absent from
+ * this system's list" would otherwise contradict. For the default system the
+ * rendered sentence is byte-identical to the root file's.
+ *
+ * Every named tag must still be a component of the shared library. The root
+ * builder asserts the same against the CEM; here a renamed or removed chart
+ * element throws, rather than quietly dropping out of the sentence through the
+ * scope filter.
+ */
+function chartRule(registry, project) {
+  const unknown = CHART_TAGS.filter((tag) => !BASE_TAG_NAMES.has(tag));
+  if (unknown.length) {
+    throw new Error(
+      `The llms chart rule names ${unknown.map((tag) => `<${tag}>`).join(', ')}, which the base library's ` +
+        'custom-elements.json does not declare. Update CHART_TAGS in apps/docs/src/lib/artifacts.mjs ' +
+        'and rule 8 of scripts/build-root-llms.mjs together.',
+    );
+  }
+  const documented = new Set(registry.components.map((component) => component.tag));
+  const tags = CHART_TAGS.filter((tag) => documented.has(tag));
+  if (!tags.length) return null;
+  const system = `${/^[aeiou]/i.test(project.shortName) ? 'an' : 'a'} ${project.shortName}`;
+  return `You must draw data with the chart elements: ${tags.map((tag) => `\`${tag}\``).join(', ')}.
+   Never a hand-rolled SVG chart or a third-party chart library in ${system}
+   page: the elements carry the data-visualisation tokens, the keyboard readout,
+   the table view and forced-colours support, and an SVG of your own carries none.`;
+}
 
 /**
  * THE RULES BLOCK — the same text at the head of every machine artifact.
@@ -66,6 +108,10 @@ function rulesBlock(context, { self }) {
   const doNotFlag = allDoNotFlag(registry);
   const fixtures = evalFixtureTags();
   const superseded = Object.keys(project.brandLayer?.supersedes ?? {});
+  // Rules 1–7 are fixed; the chart rule is 8 when this system documents a chart
+  // element, and the scope and brand-layer rules number on from there.
+  const charts = chartRule(registry, project);
+  const scopeRule = charts ? 9 : 8;
   return `## Rules
 
 You MUST follow these when generating code that uses this design system. They
@@ -118,20 +164,20 @@ code, and each is machine-checkable.
 7. You must not treat a missing accessibility result as a pass.
    ${url}/llms-a11y.txt states, per component, which rows were machine-measured
    and which were never recorded.
-${
+${charts ? `8. ${charts}\n` : ''}${
   registry.scope.scoped
-    ? `8. You must not use a component absent from this system's list. ${site.fullName}
+    ? `${scopeRule}. You must not use a component absent from this system's list. ${site.fullName}
    documents a DECLARED SUBSET (${registry.count} components) of a larger shared
    library. A component missing from ${url}/llms-components.txt exists in the
    library but is not part of this system.`
-    : `8. Other design systems are built on this same component library under their
+    : `${scopeRule}. Other design systems are built on this same component library under their
    own brands. This site documents the whole library${
      registry.layer ? `, plus ${project.shortName}'s own brand layer` : ''
    }.`
 }${
   superseded.length
     ? `
-9. You must evaluate ${project.brandLayer.workspace}'s modules BEFORE any base
+${scopeRule + 1}. You must evaluate ${project.brandLayer.workspace}'s modules BEFORE any base
    module that defines ${superseded.map((tag) => `\`<${tag}>\``).join(', ')}. The brand
    layer replaces those under the SAME tag, and \`customElements.define\` is
    first-come and cannot be undone: import the brand module for them, never the

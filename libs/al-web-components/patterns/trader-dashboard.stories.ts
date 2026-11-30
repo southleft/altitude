@@ -46,7 +46,6 @@ import {
   bellRinging,
   chartLineUp,
   clockCounterClockwise,
-  currencyDollar,
   fileText,
   gear,
   listBullets,
@@ -85,7 +84,6 @@ registerIcons({
   'bell-ringing': bellRinging,
   'chart-line-up': chartLineUp,
   'clock-counter-clockwise': clockCounterClockwise,
-  'currency-dollar': currencyDollar,
   'file-text': fileText,
   gear,
   'list-bullets': listBullets,
@@ -133,12 +131,14 @@ export const Default = {
     docs: {
       description: {
         story:
-          'Page shell: `<html lang="en" data-al-mode="dark">` (or `"light"`), `css/main.css` then `project/altitude.css`, ' +
+          'Page shell: `<html lang="en" data-al-mode="dark">` (or `"light"`), `css/main.css` then the design system\'s own bundle, `project/<id>.css`, ' +
           '`<script>window.alAutoRegistry = true;</script>` inline in `<head>`, one import per element used, and `registerIcons()` for ' +
           'the glyphs. The mode is set once, on `<html>`: the `<al-theme>` here sets only `density="compact"` and inherits the mode, ' +
-          'so the body (painted from the root), the theme host and every component agree in dark and in light. The shell grid’s first ' +
-          'track is `auto`, as wide as the nav (256px, or the 64px rail); the second is `minmax(0, 1fr)`, so wide tables scroll inside ' +
-          '`main`. Below 768px the nav is a menu button above the page. Your script owns what markup cannot: swap the chart’s `data` ' +
+          'so the body (painted from the root), the theme host and every component agree in dark and in light. The shell grid’s tracks ' +
+          'follow the nav, which docks at 1024px: from there the first track is `auto`, as wide as the nav (256px, or the 64px rail), ' +
+          'and the second is `minmax(0, 1fr)`, so wide tables scroll inside `main`; below 1024px the nav is a menu bar above a ' +
+          'full-width page, so the shell is one column. A page stylesheet sets `--al-layout-template` from a `min-width: 1024px` media ' +
+          'query on the shell’s class to do that. Your script owns what markup cannot: swap the chart’s `data` ' +
           'and move `isPressed` when a range is chosen, act on `onCommandPaletteAction`, send the order from **Place buy order** and ' +
           'then `open()` the toast, and refresh quotes by setting `data`, `value` and `values` again. Format every figure yourself: ' +
           'the table, the tiles and `al-delta` never do.'
@@ -146,10 +146,24 @@ export const Default = {
     }
   },
   render: () => html`
+    <!--
+      APP SHELL TRACKS follow the nav's dock breakpoint (lg, 1024px), not the grid's own collapse (md):
+      below lg al-side-nav is only its menu bar, so an "auto" column there would be an empty strip
+      down the page. One column below lg, nav column (auto) + content column (minmax(0, 1fr)) from it.
+    -->
+    <style>
+      .app-shell {
+        --al-layout-template: minmax(0, 1fr);
+      }
+      @media (min-width: 1024px) {
+        .app-shell {
+          --al-layout-template: auto minmax(0, 1fr);
+        }
+      }
+    </style>
     <!-- DENSITY ONLY: the mode comes from <html data-al-mode>, so this host inherits it -->
     <al-theme density="compact">
-      <!-- APP SHELL: nav column (auto) + content column (minmax(0, 1fr)); one column below 768px -->
-      <al-layout variant="grid" gap="none" style="--al-layout-template: auto minmax(0, 1fr)">
+      <al-layout variant="grid" columns="1" gap="none" class="app-shell">
         <al-side-nav label="Primary" hasCollapseButton>
           <al-logo slot="header" href="/" label="Altitude home"></al-logo>
           <al-side-nav-item href="/" isCurrent><al-icon slot="before" name="squares-four"></al-icon>Dashboard</al-side-nav-item>
@@ -185,8 +199,9 @@ export const Default = {
                 >
                   <al-button slot="trigger" variant="tertiary" size="sm"><al-icon slot="before" name="magnifying-glass"></al-icon>Search symbols</al-button>
                 </al-command-palette>
-                <!-- bottom-left: the panel's right edge meets the trigger's, so a trigger at the right edge opens inward -->
-                <al-popover heading="Price alerts" position="bottom-left">
+                <!-- bottom-left: the panel's right edge meets the trigger's, so a trigger at the right edge opens inward.
+                     isDismissible: up to 480px the panel is a full-screen sheet, and its close button is the only touch exit -->
+                <al-popover heading="Price alerts" position="bottom-left" isDismissible>
                   <al-button slot="trigger" variant="bare" hideText label=${`Price alerts, ${COUNTS.alerts} triggered today`}>
                     <al-icon slot="before" name="bell-ringing"></al-icon>
                   </al-button>
@@ -202,7 +217,7 @@ export const Default = {
                   </al-layout>
                   <al-link slot="footer" href="/alerts" variant="sm">Manage alerts</al-link>
                 </al-popover>
-                <al-popover variant="menu" position="bottom-left">
+                <al-popover variant="menu" position="bottom-left" isDismissible>
                   <al-button slot="trigger" variant="bare" hideText label="Account menu"><al-avatar slot="before" variant="sm">JD</al-avatar></al-button>
                   <al-menu label="Account">
                     <al-menu-item href="/account">Profile and settings</al-menu-item>
@@ -348,10 +363,16 @@ export const Default = {
                         ${TICKET.orderTypes.map((option) => html`<al-list-item value=${option.value}>${option.label}</al-list-item>`)}
                       </al-list>
                     </al-select>
-                    <al-input-stepper label="Quantity" value=${TICKET.qty} min="1" step="1"></al-input-stepper>
-                    <al-input type="number" label="Limit price" value=${TICKET.limit} min="0">
-                      <al-icon slot="before" name="currency-dollar"></al-icon>
-                    </al-input>
+                    <!-- Both steppers share a value width wide enough for a six-character price (the default fits four) -->
+                    <al-input-stepper label="Quantity" value=${TICKET.qty} min="1" step="1" style="--al-input-stepper-value-width: calc(5 * var(--al-theme-space))"></al-input-stepper>
+                    <!-- A price steps in cents: al-input-stepper carries step="0.01", so a price with cents is a valid value -->
+                    <al-input-stepper
+                      label="Limit price (USD)"
+                      value=${TICKET.limit}
+                      min="0"
+                      step="0.01"
+                      style="--al-input-stepper-value-width: calc(5 * var(--al-theme-space))"
+                    ></al-input-stepper>
                     <al-radio-group label="Time in force" direction="row">
                       ${TICKET.timesInForce.map(
                         (option) => html`<al-radio name="time-in-force" value=${option.value} ?isChecked=${option.isChecked}>${option.label}</al-radio>`
@@ -379,9 +400,9 @@ export const Default = {
                 </al-card>
               </al-layout>
 
-              <!-- PORTFOLIO (8) + WATCHLIST (4): every cell renders from the JSON rows alone -->
+              <!-- PORTFOLIO (8) + WATCHLIST (4) from 1440px, where both tables fit; stacked full width below. Every cell renders from the JSON rows alone -->
               <al-layout variant="grid" columns="12" gap="md">
-                <al-card fill class="al-u-grid__item col:12 col:8@xl">
+                <al-card fill class="al-u-grid__item col:12 col:8@xxl">
                   <al-layout slot="header" direction="row" justify="between" align="center" gap="sm" grow>
                     <al-heading tagName="h2" variant="sm">Portfolio</al-heading>
                     <al-link href="/portfolio" variant="sm">View portfolio</al-link>
@@ -419,7 +440,7 @@ export const Default = {
                   </al-tabs>
                 </al-card>
 
-                <al-card fill class="al-u-grid__item col:12 col:4@xl">
+                <al-card fill class="al-u-grid__item col:12 col:4@xxl">
                   <al-layout slot="header" direction="row" justify="between" align="center" gap="sm" grow>
                     <al-heading tagName="h2" variant="sm">Watchlist</al-heading>
                     <al-link href="/watchlist" variant="sm">Edit watchlist</al-link>
@@ -453,7 +474,7 @@ export const Default = {
                     <al-segmented-bar
                       heading="Largest positions"
                       headingTagName="h3"
-                      description="Share of market value, the rest as Other"
+                      description="Top five, the rest as Other"
                       partLabel="Symbol"
                       valueLabel="Market value"
                       valueFormat=${json({ style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}

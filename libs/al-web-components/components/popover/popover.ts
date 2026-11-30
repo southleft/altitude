@@ -15,6 +15,27 @@ import { TopLayerController } from '../../controllers/top-layer';
 import styles from './popover.scss';
 
 /**
+ * The private names popover.scss reads `--al-popover-offset` / `--al-popover-shift` into are
+ * REGISTERED as lengths, so a consumer's unitless `0` (the example apps' account menus,
+ * `--al-popover-offset: 0`) computes to `0px`. Unregistered, `0` is a number, and
+ * `calc(<length> + 0)` is invalid at computed-value time: every inset fell back to `auto` and the
+ * panel lost its placement (review of 2026-11-29). `@property` would not do: it is ignored inside
+ * a shadow root's stylesheet. Registration is document-wide and happens once; a second copy of
+ * the library (a versioned registry) finds the names registered and leaves them.
+ */
+function registerPopoverHooks() {
+  if (typeof CSS === 'undefined' || typeof CSS.registerProperty !== 'function') return;
+  for (const name of ['--al-c-popover-offset', '--al-c-popover-shift']) {
+    try {
+      CSS.registerProperty({ name, syntax: '<length-percentage>', inherits: true, initialValue: '0px' });
+    } catch {
+      /* Already registered. */
+    }
+  }
+}
+registerPopoverHooks();
+
+/**
  * A floating panel anchored to a trigger, for contextual information or
  * actions: a kebab or account menu (with `variant="menu"` and an `al-menu`
  * inside), a small settings panel, or extra detail that needs interactive
@@ -64,7 +85,7 @@ import styles from './popover.scss';
  * @cssproperty --al-popover-container-height - Height of the floating panel. Defaults to `auto` (capped at the viewport height).
  * @cssproperty --al-popover-container-padding - Padding of the floating panel. Defaults to `var(--al-theme-space)`; `variant="menu"` uses 0.
  * @cssproperty --al-popover-body-gap - Gap between children of the body slot. Defaults to `var(--al-theme-space)`.
- * @cssproperty --al-popover-offset - Distance between the trigger and the panel. Defaults to `var(--al-theme-space-xs)`, or 0 with `variant="menu"`.
+ * @cssproperty --al-popover-offset - Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-theme-space-xs)`, or 0 with `variant="menu"`.
  * @cssproperty --al-popover-shift - Offset of the panel along the trigger edge it aligns to (for example, how far a `bottom-left` panel extends past the trigger's end). Defaults to 0.
  */
 export class ALPopover extends ALElement {
@@ -87,7 +108,9 @@ export class ALPopover extends ALElement {
   protected readonly topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-popover'),
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-popover__container'),
-    isOpen: () => this.isActive === true
+    isOpen: () => this.isActive === true,
+    /* A panel that would open past the end of the page opens above its trigger instead. */
+    flip: () => true
   });
 
   private headingEl = unsafeStatic(this.elementMap.get(ALHeading.el));

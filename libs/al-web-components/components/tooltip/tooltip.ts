@@ -22,6 +22,7 @@ import { html, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { nanoid } from 'nanoid';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import { ALElement } from '../ALElement';
 import getFocusableElements from '../../directives/getFocusableElements';
 import { TopLayerController } from '../../controllers/top-layer';
@@ -441,7 +442,7 @@ export class ALTooltip extends ALElement {
             <slot name="trigger"></slot>
           </div>
         `}
-        <div class="al-c-tooltip__container" tabindex="-1" role="tooltip" id=${this.ariaDescribedBy} aria-hidden=${this.isActive ? false : true} style=${this.isActive ? "" : "display: none"}>
+        <div class="al-c-tooltip__container" tabindex="-1" role="tooltip" id=${this.ariaDescribedBy} aria-hidden=${this.isActive ? false : true} style=${styleMap({ display: this.isActive ? undefined : 'none' })}>
           ${this.slotNotEmpty('prefix') &&
           html`
             <div class="al-c-tooltip__prefix">

@@ -188,13 +188,21 @@ export class ALPagination extends ALElement {
 
   /**
    * The "Viewing 1 - 20 of 200" range text for the current page. A missing `totalRecords` reads as 0.
+   * Numbers are grouped for the nearest `lang` (1,204 in English), like the rest of a page's figures.
    * @internal
    */
   get label() {
     const total = Number(this.totalRecords) > 0 ? Number(this.totalRecords) : 0;
     const first = total === 0 ? 0 : (this.currentItem - 1) * this.pageSize + 1;
     const last = Math.min(this.currentItem * this.pageSize, total);
-    return `Viewing ${first} - ${last} of ${total}`;
+    const lang = this.closest('[lang]')?.getAttribute('lang') || undefined;
+    let format: (value: number) => string;
+    try {
+      format = new Intl.NumberFormat(lang).format;
+    } catch {
+      format = new Intl.NumberFormat().format; /* an invalid lang tag falls back to the default locale */
+    }
+    return `Viewing ${format(first)} - ${format(last)} of ${format(total)}`;
   }
 
   /**

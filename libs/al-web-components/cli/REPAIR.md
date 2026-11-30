@@ -9,6 +9,7 @@ prints — find the code, apply the recipe. The same recipes are available machi
 npx altitude-validate src/            # human report
 npx altitude-validate --json src/     # one JSON envelope on stdout (for programmatic self-heal)
 npx altitude-validate --strict src/   # warnings fail the run too
+npx altitude-validate --suffix shell src/  # a versioned-registration suffix declared outside src/
 ```
 
 Every violation carries: a `code` (stable), a `rule` (human name), a `severity`,
@@ -66,6 +67,12 @@ whereas a faked workaround is silent drift the next person inherits.
 An `<al-*>` tag isn't a registered Altitude element — a typo or a hallucinated name.
 - **Fix:** Replace it with a real element. A `suggestion` gives the nearest registered tag
   (e.g. `al-buton` → `al-button`). If no real element fits, don't invent one — report the gap.
+- **A versioned (micro-frontend) tag is not unknown.** `registerAltitude({ mode: 'versioned',
+  suffix })` defines ONLY the suffixed tag, so `<al-button-2-0-0>` is correct and renaming it to
+  `<al-button>` leaves an element that never upgrades. The validator checks it against
+  `al-button` when the suffix starts with a digit or is passed to `registerAltitude` in a file it
+  scans. For any other suffix registered outside the scanned files, pass `--suffix <s>`
+  (repeatable) — do not rename the tag.
 - **Before:** `<al-buton variant="secondary">` → **After:** `<al-button variant="secondary">`
 
 ### `ERR_UNKNOWN_ATTRIBUTE`
@@ -81,8 +88,10 @@ An attribute was set that the element's contract doesn't declare.
   never having it, the detail says what replaced it — apply that, not only the deletion.
   `<al-theme brand="southleft">` is the case that matters: `brand` was removed on 2026-09-10, and
   deleting it alone renders the DEFAULT design system. The detail tells you to load
-  `@southleft/al-web-components/project/southleft.css` instead (after `css/main.css`), and to mark
-  the subtree `data-al-project="southleft"` if a second system shares the page.
+  `@southleft/al-web-components/project/southleft.css` instead (after `css/main.css`). Load one
+  design system per page: the stylesheets' `[data-al-mode]` blocks are not scoped by system, so
+  with two loaded each subtree renders some of the other system's mode colours. A value that is
+  not a shipped system is not turned into a file name; the detail lists the shipped ones.
 
 ### `ERR_INVALID_ENUM`
 An attribute got a value outside its allowed set.
@@ -215,8 +224,11 @@ values (or no tokens at all, if `css/main.css` is missing too), and `<al-theme m
 nothing to select.
 - **Fix:** load `@southleft/al-web-components/css/main.css` and then
   `@southleft/al-web-components/project/altitude.css` (or `southleft.css`), in that order — both
-  declare `:root`, and the later one wins. In a bundled app import both from the entry module. Two
-  systems on one page: load both and mark each subtree `data-al-project="<id>"`.
+  declare `:root`, and the later one wins. In a bundled app import both from the entry module. Load
+  ONE design system per page: the `[data-al-mode]` blocks are not scoped by system, so with two
+  loaded each subtree renders some of the other system's mode colours.
+- Also fires when the page loads a `project/<id>.css` whose id is not a shipped system (the request
+  404s); the detail names the shipped ids.
 - Not checked on a page that loads a bundle entry (`<script src>`) or builds a stylesheet `href` at
   runtime: either may load the stylesheet where this scan cannot see it.
 

@@ -370,6 +370,8 @@ export class ALDatePicker extends ALElement {
   private handleOnEscape(e: KeyboardEvent) {
     if (e.code === 'Escape' && this.isActiveCalendar) {
       e.preventDefault();
+      /* Consumed: an enclosing al-dialog listens for Escape on the document and would close too. */
+      e.stopPropagation();
       this.toggleActiveCalendar();
       this.input?.shadowRoot?.querySelector<HTMLInputElement>('input')?.focus();
     }
@@ -405,8 +407,11 @@ export class ALDatePicker extends ALElement {
         const bodyRect = body.getBoundingClientRect();
         const calendarPopup = this.popup.getBoundingClientRect();
 
-        /* 3 */
-        if (bodyRect.height > calendarPopup.height && calendarPopup.bottom > bodyRect.height) {
+        /* 3 — both rects are viewport-relative. This compared the popup's viewport `bottom` with
+           the body's document `height`, so once the page was scrolled it never flipped, and a
+           top-layer popup (which does not make the page longer) ran past the end of the page
+           where no scrolling could reach it. */
+        if (bodyRect.height > calendarPopup.height && calendarPopup.bottom > bodyRect.bottom) {
           this.popup.classList.add('al-c-date-picker__popup--top');
         }
       }

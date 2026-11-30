@@ -20,6 +20,8 @@ class TopLayerProbe extends LitElement {
 
   @property({ type: Boolean }) accessor open = false;
   @property({ type: Boolean }) accessor conditional = false;
+  /** Bind the panel's whole `style` attribute to the open state, as al-tooltip once did. */
+  @property({ type: Boolean }) accessor restyle = false;
 
   topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.anchor'),
@@ -28,11 +30,42 @@ class TopLayerProbe extends LitElement {
   });
 
   render() {
-    const panel = html`<div class="panel">Panel</div>`;
+    const panel = this.restyle
+      ? html`<div class="panel" style=${this.open ? '' : 'display: none'}>Panel</div>`
+      : html`<div class="panel">Panel</div>`;
     return html`<span class="anchor">Anchor</span>${this.conditional ? (this.open ? panel : '') : panel}`;
   }
 }
 customElements.define('x-top-layer-probe', TopLayerProbe);
+
+/** A probe placed BELOW its anchor through the --al-anchor-* properties, with `flip` switchable. */
+class TopLayerFlipProbe extends LitElement {
+  static styles = css`
+    :host { display: block; }
+    .anchor { display: block; width: 120px; height: 30px; }
+    .panel { position: absolute; height: 200px; width: 100px; }
+    .panel[popover] { position: fixed; inset: auto; margin: 0; border: 0; padding: 0; }
+    @supports (anchor-name: --a) and (inset-block-start: anchor(self-end)) and (width: anchor-size(width)) {
+      .panel[popover] { --al-anchor-bs-e: anchor(self-end); --al-anchor-be-s: anchor(self-start); --al-anchor-is-s: anchor(self-start); }
+    }
+    .panel[popover] { inset-block: calc(var(--al-anchor-bs-e) + 4px) auto; inset-inline: var(--al-anchor-is-s) auto; }
+  `;
+
+  @property({ type: Boolean }) accessor open = false;
+  @property({ type: Boolean }) accessor flip = false;
+
+  topLayer = new TopLayerController(this, {
+    anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.anchor'),
+    popup: () => this.shadowRoot?.querySelector<HTMLElement>('.panel'),
+    isOpen: () => this.open,
+    flip: () => this.flip
+  });
+
+  render() {
+    return html`<span class="anchor">Anchor</span><div class="panel">Panel</div>`;
+  }
+}
+customElements.define('x-top-layer-flip-probe', TopLayerFlipProbe);
 
 const panel = (el: TopLayerProbe) => el.shadowRoot!.querySelector('.panel') as HTMLElement | null;
 const anchor = (el: TopLayerProbe) => el.shadowRoot!.querySelector('.anchor') as HTMLElement;
@@ -152,6 +185,113 @@ describe('TopLayerController', () => {
     el.requestUpdate();
     await el.updateComplete;
     expect(panel(el)!.style.getPropertyValue('--al-anchor-bs-e')).toBe('');
+  });
+
+  it('writes the measured values again when a panel re-opens after its style attribute was rewritten', async () => {
+    overrideTopLayerSupport({ anchor: false });
+    const el = await fixture<TopLayerProbe>(html`<x-top-layer-probe restyle style="display: block; margin: 50px 0 0 70px"></x-top-layer-probe>`);
+    for (let opening = 1; opening <= 3; opening++) {
+      el.open = true;
+      await el.updateComplete;
+      await frame();
+      expect(panel(el)!.style.getPropertyValue('--al-anchor-bs-e'), `opening ${opening}`).not.toBe('');
+      expect(parseFloat(panel(el)!.style.getPropertyValue('--al-anchor-bs-e'))).toBeCloseTo(anchor(el).getBoundingClientRect().bottom, 1);
+      el.open = false;
+      await el.updateComplete;
+      await frame();
+    }
+  });
+
+  for (const mode of ['css', 'measured'] as const) {
+    it(`takes the panel out of the top layer while its host is inert, and back after (${mode})`, async () => {
+      if (mode === 'measured') overrideTopLayerSupport({ anchor: false });
+      const wrap = await fixture<HTMLDivElement>(html`<div><x-top-layer-probe open></x-top-layer-probe></div>`);
+      const el = wrap.querySelector('x-top-layer-probe') as TopLayerProbe;
+      await el.updateComplete;
+      expect(panel(el)!.matches(':popover-open')).toBe(true);
+
+      wrap.setAttribute('inert', '');
+      await tick();
+      expect(panel(el)!.matches(':popover-open'), 'a modal made the host inert').toBe(false);
+
+      wrap.removeAttribute('inert');
+      await tick();
+      expect(panel(el)!.matches(':popover-open'), 'the modal let go').toBe(true);
+    });
+
+    it(`moves a panel that would run past the end of the page above its anchor with flip (${mode})`, async () => {
+      if (mode === 'measured') overrideTopLayerSupport({ anchor: false });
+      const vh = document.documentElement.clientHeight;
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div>
+          <div style="height: ${vh * 2}px"></div>
+          <x-top-layer-flip-probe></x-top-layer-flip-probe>
+          <x-top-layer-flip-probe flip></x-top-layer-flip-probe>
+        </div>
+      `);
+      const [plain, flipping] = [...wrap.querySelectorAll('x-top-layer-flip-probe')] as TopLayerFlipProbe[];
+      const scroller = document.scrollingElement!;
+      scroller.scrollTop = scroller.scrollHeight;
+      await frame();
+      try {
+        // Control: without flip the panel opens below the last anchor and nothing can scroll to it.
+        plain.open = true;
+        await plain.updateComplete;
+        await frame();
+        expect(panel(plain)!.getBoundingClientRect().bottom).toBeGreaterThan(vh + 1);
+        plain.open = false;
+        await plain.updateComplete;
+
+        flipping.open = true;
+        await flipping.updateComplete;
+        await frame();
+        const box = panel(flipping)!.getBoundingClientRect();
+        const anchorTop = anchor(flipping).getBoundingClientRect().top;
+        expect(box.bottom).toBeLessThanOrEqual(vh + 1);
+        expect(box.bottom).toBeCloseTo(anchorTop - 4, 0);
+
+        // Closing undoes the flip.
+        flipping.open = false;
+        await flipping.updateComplete;
+        expect(panel(flipping)!.style.getPropertyValue('inset-block')).toBe('');
+      } finally {
+        scroller.scrollTop = 0;
+      }
+    });
+  }
+
+  it('hides a measured panel while its anchor is scrolled out of a clipping container, or hidden', async () => {
+    overrideTopLayerSupport({ anchor: false });
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div style="height: 120px; overflow: auto">
+        <x-top-layer-probe open style="display: block"></x-top-layer-probe>
+        <div style="height: 600px"></div>
+      </div>
+    `);
+    const el = wrap.querySelector('x-top-layer-probe') as TopLayerProbe;
+    await el.updateComplete;
+    await frame();
+    expect(getComputedStyle(panel(el)!).visibility).toBe('visible');
+
+    wrap.scrollTop = 300;
+    await frame();
+    await frame();
+    expect(getComputedStyle(panel(el)!).visibility, 'anchor scrolled out of its container').toBe('hidden');
+
+    wrap.scrollTop = 0;
+    await frame();
+    await frame();
+    expect(getComputedStyle(panel(el)!).visibility).toBe('visible');
+
+    wrap.style.visibility = 'hidden';
+    await frame();
+    await frame();
+    expect(panel(el)!.style.getPropertyValue('visibility'), 'anchor hidden (a closing dialog)').toBe('hidden');
+
+    wrap.style.visibility = '';
+    el.open = false;
+    await el.updateComplete;
+    expect(panel(el)!.style.getPropertyValue('visibility'), 'closing drops the inline visibility').toBe('');
   });
 
   it('changes nothing without the Popover API', async () => {

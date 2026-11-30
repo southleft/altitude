@@ -153,6 +153,27 @@ function emitStoryIndex() {
   };
 }
 
+/**
+ * DEV ONLY: serve the two page stylesheets.
+ *
+ * `iframe.html` links `../styles/main.scss` and `../styles/dist/css/project/altitude.css`,
+ * which sit above this root. `vite build` resolves those relative paths from the HTML file,
+ * but the dev server resolves them as URLs (`/styles/...`) under `root`, where nothing
+ * exists: both 404 and every story renders unstyled. Rewriting them to `/@fs/<absolute
+ * path>` (allowed by `server.fs.allow`) fixes `vite` dev without touching the build, so the
+ * a11y report's output is unchanged. This is what makes the fixture usable as a live
+ * full-page canvas: edit a pattern story and the page reloads, styled.
+ */
+function serveParentStylesheets() {
+  return {
+    name: 'altitude-serve-parent-stylesheets',
+    apply: 'serve',
+    transformIndexHtml(html) {
+      return html.replace(/href="\.\.\/(styles\/[^"]+)"/g, (_m, rel) => `href="/@fs${resolve(LIBRARY, rel)}"`);
+    },
+  };
+}
+
 export default defineConfig({
   root: HERE,
   // The stories import component source and its `.scss` siblings, both of
@@ -163,7 +184,7 @@ export default defineConfig({
       scss: { api: 'modern-compiler', quietDeps: true, silenceDeprecations: ['import'] },
     },
   },
-  plugins: [rewriteScssImports(), emitStoryIndex()],
+  plugins: [rewriteScssImports(), emitStoryIndex(), serveParentStylesheets()],
   build: {
     outDir: resolve(HERE, 'dist'),
     emptyOutDir: true,

@@ -114,6 +114,36 @@ describe('al-meter', () => {
     }
   });
 
+  it('reads numeric strings set as properties, as frameworks that set properties pass them', async () => {
+    // Svelte 5 compiles <al-meter value="91" max="100" high="85" optimum="50"> to property
+    // assignments of the strings ("91", not 91); Lit's Number converter only covers attributes.
+    const host = await fixture<HTMLDivElement>(html`<div style="inline-size: 200px"></div>`);
+    const austin = document.createElement('al-meter') as ALMeter;
+    const margin = document.createElement('al-meter') as ALMeter;
+    host.append(austin, margin);
+    Object.assign(austin, { label: 'Austin', value: '64', max: '100' });
+    Object.assign(margin, { label: 'Margin used', value: '91', max: '100', high: '85', optimum: '50' });
+    await austin.updateComplete;
+    await margin.updateComplete;
+
+    expect(meterBox(austin).getAttribute('aria-valuenow')).toBe('64');
+    expect(meterBox(austin).getAttribute('aria-valuemax')).toBe('100');
+    expect(fill(austin).style.inlineSize).toBe('64%');
+    expect(statusOf(austin)).toBe('info');
+
+    expect(meterBox(margin).getAttribute('aria-valuenow')).toBe('91');
+    expect(meterBox(margin).getAttribute('aria-valuemax')).toBe('100');
+    expect(fill(margin).style.inlineSize).toBe('91%');
+    expect(statusOf(margin)).toBe('warning');
+
+    // A blank or non-numeric string is unset, falling back to the HTML defaults.
+    Object.assign(austin, { value: '  ', max: 'abc', low: '' });
+    await austin.updateComplete;
+    expect(meterBox(austin).getAttribute('aria-valuenow')).toBe('0');
+    expect(meterBox(austin).getAttribute('aria-valuemax')).toBe('1');
+    expect(statusOf(austin), 'a blank threshold is no threshold').toBe('info');
+  });
+
   it('makes no judgement without thresholds: the info fill, where a native meter would show "good"', async () => {
     const el = await mount({ value: 64, max: 100 });
     expect(statusOf(el)).toBe('info');

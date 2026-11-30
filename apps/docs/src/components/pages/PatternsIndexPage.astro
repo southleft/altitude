@@ -73,6 +73,11 @@ const roots = patternRootsFor(context);
               </div>
               <div class="t-heading-sm">{pattern.name}</div>
               {pattern.description && <p class="t-body-sm pat-card__copy" set:html={inlineHtml(pattern.description)} />}
+              {pattern.reason && (
+                <p class="micro pat-card__warn" data-pattern-unrendered="pattern">
+                  NOT RENDERED — {pattern.reason}
+                </p>
+              )}
               {(pattern.errors.length > 0 || pattern.unrendered.length > 0) && (
                 <p class="micro pat-card__warn">
                   {pattern.errors.length} MANIFEST ERROR{pattern.errors.length === 1 ? '' : 'S'} ·{' '}

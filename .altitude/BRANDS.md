@@ -8,7 +8,10 @@ A brand in Altitude is **the whole look**, not the accent hue. Since 2026-09-10
 (#42) a brand is not an attribute: it is a design system's token set, built
 into one stylesheet per system, `@southleft/al-web-components/project/<brand>.css`
 (the default mode — dark — in full on `:root, [data-al-project='<brand>']`, plus
-`[data-al-mode='light']` / `[data-al-mode='dark']` deltas). A page renders a
+`[data-al-mode='light']` / `[data-al-mode='dark']` deltas). It is emitted by
+§ 4 "PER-PROJECT BUNDLES" of `libs/al-web-components/styles/tokens-config.v5.mjs`
+into `styles/dist-v5/css/project/`, and the package serves it from
+`dist/css/css/project/` (the `./project/*` export). A page renders a
 brand by loading that stylesheet after `css/main.css`. `<al-theme>`'s attributes
 `mode`, `density`, `contrast`, `motion` and `shape` own specific token slices
 (see §5); the brand owns everything else.

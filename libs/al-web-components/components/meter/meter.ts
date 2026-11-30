@@ -16,8 +16,16 @@ const REGION_STATUS: Record<ALMeterRegion, ALMeterStatus> = {
   'even-less-good': 'danger'
 };
 
-const finite = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+/**
+ * A usable number, or undefined for "unset". A numeric string counts: Lit's `type: Number`
+ * converts attributes only, and frameworks that set properties (Svelte, Vue, React 19 on a
+ * custom element) pass `value="64"` through as the string "64". An empty or blank string is
+ * unset, as is anything that does not parse to a finite number.
+ */
+const finite = (value: unknown): number | undefined => {
+  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
+};
 
 const clamp = (value: number, lower: number, upper: number) => Math.min(Math.max(value, lower), upper);
 

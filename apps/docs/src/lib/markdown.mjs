@@ -1195,7 +1195,8 @@ export function patternLine(pattern, context = DEFAULT_CONTEXT) {
     `[${pattern.name}](${context.site.url}/patterns/${pattern.slug}) — ` +
     `${pattern.stories.length} ${pattern.stories.length === 1 ? 'variant' : 'variants'}, ` +
     `${pattern.components.map((c) => `\`<${c.tag}>\``).join(', ')}` +
-    `${pattern.description ? `. ${pattern.description}` : ''}`
+    `${pattern.description ? `. ${pattern.description}` : ''}` +
+    `${pattern.reason ? `${pattern.components.length || pattern.description ? ' ' : ''}**Not rendered:** ${pattern.reason}.` : ''}`
   );
 }
 
@@ -1230,6 +1231,7 @@ export function patternMarkdown(pattern, context = DEFAULT_CONTEXT) {
       `from \`${pattern.source}\` (title \`${pattern.title}\`).`,
     '',
     ...(pattern.description ? [pattern.description, ''] : []),
+    ...(pattern.reason ? [`**Not rendered:** ${pattern.reason}. There is no markup to copy on this page.`, ''] : []),
     `Uses: ${pattern.components
       .map((c) => (c.slug ? `[\`<${c.tag}>\`](${context.site.url}/components/${c.slug})` : `\`<${c.tag}>\``))
       .join(', ')}.`,

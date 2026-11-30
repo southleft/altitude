@@ -271,6 +271,45 @@ describe('al-dialog', () => {
     }
   });
 
+  it('keeps a property-set dialogTrigger when opened by isActive: isExpanded and focus return follow it', async () => {
+    // A controlled dialog with an external trigger (React `<ALDialog isActive dialogTrigger={ref}>`,
+    // or `dlg.dialogTrigger = btn; dlg.isActive = true`). The isActive path used to overwrite the
+    // trigger with the (empty) slotted one, so the button never read as expanded and, when nothing
+    // had focus at open (a programmatic open; Safari does not focus a clicked button), closing
+    // left focus on <body> (WCAG 2.4.3).
+    for (const closeBy of ['closeButton', 'escape'] as const) {
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div>
+          <al-button id="ext">Open</al-button>
+          <al-dialog heading="Hi" transitionDelay="0"><p>Body</p></al-dialog>
+        </div>
+      `);
+      const el = wrap.querySelector('al-dialog') as ALDialog;
+      const ext = wrap.querySelector('#ext') as HTMLElement & { isExpanded?: boolean };
+      await tick();
+      (document.activeElement as HTMLElement | null)?.blur();
+
+      el.dialogTrigger = ext;
+      el.isActive = true;
+      await el.updateComplete;
+      await tick(30);
+      expect(el.dialogTrigger, `${closeBy}: trigger kept while open`).toBe(ext);
+      expect(ext.isExpanded, `${closeBy}: trigger isExpanded while open`).toBe(true);
+
+      if (closeBy === 'closeButton') {
+        const closeBtn = el.shadowRoot!.querySelector('.al-c-dialog__close-button')!.shadowRoot!.querySelector('button') as HTMLButtonElement;
+        await userEvent.click(closeBtn);
+      } else {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      }
+      await el.updateComplete;
+      await tick(30);
+      expect(el.isActive, `${closeBy}: closed`).toBe(false);
+      expect(ext.isExpanded, `${closeBy}: trigger collapsed after close`).toBe(false);
+      expect(document.activeElement, `${closeBy}: focus returned to the trigger`).toBe(ext);
+    }
+  });
+
   it('releases the page when opened with open() and closed by setting isActive = false', async () => {
     // The exact leak the audit found: open() made the page inert and the
     // declarative close never undid it.

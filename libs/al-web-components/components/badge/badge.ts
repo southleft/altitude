@@ -108,7 +108,7 @@ export class ALBadge extends ALElement {
 
     return html`
       <div class="${componentClassNames}">
-        <slot></slot>
+        ${this.isDot ? html`<span class="al-c-badge__dot-label"><slot></slot></span>` : html`<slot></slot>`}
       </div>
     `;
   }

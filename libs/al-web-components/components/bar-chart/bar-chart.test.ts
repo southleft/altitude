@@ -178,6 +178,29 @@ describe('al-bar-chart', () => {
     expect(root(el).querySelector('.al-c-chart__readout-label')!.textContent).toBe('JNJ');
   });
 
+  it('moves Page Up and Page Down the same way on screen as Arrow Up and Arrow Down, horizontal or not', async () => {
+    const data = Array.from({ length: 30 }, (_, i) => ({ name: `P${String(i + 1).padStart(2, '0')}`, units: 100 + i }));
+    const series = [{ key: 'units', label: 'Units' }];
+    // [orientation, the step Arrow Down takes]; a page is 30 / 10 = 3 rows.
+    for (const [orientation, down] of [['vertical', -1], ['horizontal', 1]] as const) {
+      const el = await mount({ xKey: 'name', locale: 'en-US', orientation, series, data });
+      const s = slider(el);
+      s.focus();
+      await el.updateComplete;
+      const after = async (key: string) => {
+        await press(el, 'Home');
+        for (let i = 0; i < 10; i += 1) await press(el, 'ArrowRight');
+        expect(s.getAttribute('aria-valuenow')).toBe('11');
+        await press(el, key);
+        return Number(s.getAttribute('aria-valuenow')) - 11;
+      };
+      expect(await after('ArrowDown'), `${orientation} ArrowDown`).toBe(down);
+      expect(await after('ArrowUp'), `${orientation} ArrowUp`).toBe(-down);
+      expect(await after('PageDown'), `${orientation} PageDown`).toBe(3 * down);
+      expect(await after('PageUp'), `${orientation} PageUp`).toBe(-3 * down);
+    }
+  });
+
   it('fires onBarChartPointChange with -1 and a null row when the highlight hides', async () => {
     const el = await flow();
     const seen: Array<{ index: number; row: unknown }> = [];

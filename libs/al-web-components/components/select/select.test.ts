@@ -327,6 +327,42 @@ describe('al-select', () => {
     expect(new FormData(form).get('warehouse')).toBe('rno');
   });
 
+  it('submits under a name set as a property, as @lit/react sets it (review 2026-11-29)', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <al-select label="Warehouse" value="rno">
+          <al-list-item value="aus">Austin</al-list-item>
+          <al-list-item value="rno">Reno</al-list-item>
+        </al-select>
+      </form>
+    `);
+    const el = form.querySelector('al-select') as ALSelect;
+    el.name = 'warehouse';
+    await el.updateComplete;
+    expect(el.getAttribute('name')).toBe('warehouse');
+    expect([...new FormData(form)]).toEqual([['warehouse', 'rno']]);
+  });
+
+  it('submits nothing while disabled, and its value again once enabled', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <al-select label="Warehouse" name="warehouse" value="rno" isDisabled>
+          <al-list-item value="aus">Austin</al-list-item>
+          <al-list-item value="rno">Reno</al-list-item>
+        </al-select>
+      </form>
+    `);
+    const el = form.querySelector('al-select') as ALSelect;
+    await el.updateComplete;
+    expect([...new FormData(form)], 'disabled in markup').toEqual([]);
+    el.isDisabled = false;
+    await el.updateComplete;
+    expect([...new FormData(form)]).toEqual([['warehouse', 'rno']]);
+    el.isDisabled = true;
+    await el.updateComplete;
+    expect([...new FormData(form)], 'disabled later').toEqual([]);
+  });
+
   it('leaves the native title attribute alone', async () => {
     // A `title` Lit property used to shadow HTMLElement.title and was never
     // rendered, so `el.title = "…"` set no tooltip.

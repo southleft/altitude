@@ -104,7 +104,10 @@ export class ALSearch extends ALElement {
   protected readonly topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-search__container'),
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-search__dropdown-panel'),
-    isOpen: () => this.isActiveDropdown === true
+    isOpen: () => this.isActiveDropdown === true,
+    /* With `isDynamic` the search places itself; otherwise a panel that would open past the end
+       of the page opens above the field instead. */
+    flip: () => this.isDynamic !== true && this.position !== 'top'
   });
 
   private inputEl = unsafeStatic(this.elementMap.get(ALInput.el));

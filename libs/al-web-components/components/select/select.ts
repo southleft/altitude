@@ -193,9 +193,10 @@ export class ALSelect extends ALElement {
 
   /**
    * Form field name: inside a `<form>`, `value` is submitted under this name
-   * (the select is form-associated).
+   * (the select is form-associated). Reflected to the host attribute, which is what form
+   * association reads (`@lit/react` sets it as a property).
    */
-  @property()
+  @property({ reflect: true })
   accessor name: string;
 
   /**
@@ -415,8 +416,9 @@ export class ALSelect extends ALElement {
     });
     this.activeElement = option;
     /* 3 */
-    if (changedProperties.has('value')) {
-      this.formInternals?.setValue(this.value ?? null);
+    if (changedProperties.has('value') || changedProperties.has('isDisabled')) {
+      /* A disabled field submits nothing, as with al-date-picker. */
+      this.formInternals?.setValue(this.isDisabled === true ? null : (this.value ?? null));
     }
   }
 

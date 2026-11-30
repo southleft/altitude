@@ -76,17 +76,51 @@ export function reportInvalidJson(host: Element, value: unknown): boolean {
  * own language decides, so no locale is imposed on a consumer who set `lang`.
  */
 export function resolveLocale(host: Element, explicit?: string): string | undefined {
-  if (explicit) return explicit;
+  if (explicit) return usableLocale(host, explicit, 'locale');
   let node: Node | null = host;
   while (node) {
     if (node.nodeType === 1) {
       const lang = (node as Element).getAttribute('lang');
-      if (lang) return lang;
+      if (lang) return usableLocale(host, lang, 'lang');
     }
     const parent: Node | null = node.parentNode;
     node = parent && (parent as ShadowRoot).host ? (parent as ShadowRoot).host : parent;
   }
   return undefined;
+}
+
+/**
+ * `tag` when Intl accepts it as a BCP 47 language tag. Intl throws on a malformed tag, and the
+ * formatters' fallbacks would then drop the consumer's options along with it. A tag written
+ * with underscores ("en_US", common in CMS and Java output) is read with hyphens; anything else
+ * Intl rejects falls back to the runtime default. Either way one warning names `source`.
+ */
+function usableLocale(host: Element, tag: string | undefined, source: string): string | undefined {
+  if (!tag) return undefined;
+  if (isLocale(tag)) return tag;
+  const hyphenated = tag.replace(/_/g, '-');
+  if (hyphenated !== tag && isLocale(hyphenated)) {
+    warnOnce(host, `${source} "${tag}" is not a valid language tag; it was read as "${hyphenated}".`);
+    return hyphenated;
+  }
+  warnOnce(host, `${source} "${tag}" is not a valid language tag, so numbers and dates use the browser's language.`);
+  return undefined;
+}
+
+const localeChecks = new Map<string, boolean>();
+
+function isLocale(tag: string): boolean {
+  let ok = localeChecks.get(tag);
+  if (ok === undefined) {
+    try {
+      Intl.getCanonicalLocales(tag);
+      ok = true;
+    } catch {
+      ok = false;
+    }
+    localeChecks.set(tag, ok);
+  }
+  return ok;
 }
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
@@ -104,7 +138,8 @@ function cached<T>(cache: Map<string, T>, key: string, make: () => T): T {
 /**
  * An `Intl.NumberFormat` for these options. Options Intl rejects (an unknown currency code, a
  * fraction-digit range out of order) fall back to the default format with a warning that names
- * `attribute`; an unknown locale falls back to the runtime default.
+ * `attribute`. A locale Intl rejects is reported by name and replaced by the runtime default, and
+ * the options are kept.
  */
 export function numberFormat(
   host: Element,
@@ -113,13 +148,14 @@ export function numberFormat(
   attribute: string
 ): Intl.NumberFormat {
   const opts = options && typeof options === 'object' && !invalidJson(options) ? options : {};
-  return cached(numberFormats, `${locale ?? ''}|${JSON.stringify(opts)}`, () => {
+  const tag = usableLocale(host, locale, 'locale');
+  return cached(numberFormats, `${tag ?? ''}|${JSON.stringify(opts)}`, () => {
     try {
-      return new Intl.NumberFormat(locale, opts);
+      return new Intl.NumberFormat(tag, opts);
     } catch (error) {
       warnOnce(host, `${attribute} could not be used (${(error as Error).message}); numbers use the default format.`);
       try {
-        return new Intl.NumberFormat(locale);
+        return new Intl.NumberFormat(tag);
       } catch {
         return new Intl.NumberFormat();
       }
@@ -135,13 +171,14 @@ export function dateFormat(
   attribute: string
 ): Intl.DateTimeFormat {
   const opts = options && typeof options === 'object' && !invalidJson(options) ? options : {};
-  return cached(dateFormats, `${locale ?? ''}|${JSON.stringify(opts)}`, () => {
+  const tag = usableLocale(host, locale, 'locale');
+  return cached(dateFormats, `${tag ?? ''}|${JSON.stringify(opts)}`, () => {
     try {
-      return new Intl.DateTimeFormat(locale, opts);
+      return new Intl.DateTimeFormat(tag, opts);
     } catch (error) {
       warnOnce(host, `${attribute} could not be used (${(error as Error).message}); dates use the default format.`);
       try {
-        return new Intl.DateTimeFormat(locale);
+        return new Intl.DateTimeFormat(tag);
       } catch {
         return new Intl.DateTimeFormat();
       }
@@ -162,39 +199,98 @@ export function readNumber(value: unknown): number | null {
   return null;
 }
 
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** A date-only ISO 8601 string: a year, a month of a year, or a calendar day. */
+const DATE_ONLY = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
+
+/** The largest distance from the epoch a `Date` can hold, in milliseconds (ECMAScript § 21.4.1.1). */
+const MAX_TIME = 8.64e15;
 
 /**
  * Epoch milliseconds from a time value: epoch milliseconds, a `Date`, or an ISO 8601 string.
+ * Anything else, and any instant a `Date` cannot hold (epoch nanoseconds, say), is `null`, so
+ * the row is skipped with a warning instead of failing the whole chart.
  *
- * A date-only string ("2026-11-03") is read as that calendar day in the reader's time zone. The
- * JavaScript default reads it as UTC midnight, which every time zone west of UTC then formats
- * as the day before.
+ * A date-only string, "2026-11-03", "2026-11" or "2026", is read as that calendar day (the
+ * first of the month, the first of the year) in the reader's time zone. The JavaScript default
+ * reads it as UTC midnight, which every time zone west of UTC then formats as the day, month or
+ * year before.
  */
 export function readTime(value: unknown): number | null {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.getTime() : null;
+  const valid = (ms: number) => (Number.isFinite(ms) && Math.abs(ms) <= MAX_TIME ? ms : null);
+  if (typeof value === 'number') return valid(value);
+  if (value instanceof Date) return valid(value.getTime());
   if (typeof value !== 'string' || value.trim() === '') return null;
-  const day = DATE_ONLY.exec(value.trim());
-  if (day) {
-    const ms = new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime();
-    return Number.isFinite(ms) ? ms : null;
+  const date = DATE_ONLY.exec(value.trim());
+  if (date) {
+    const [year, month, day] = [Number(date[1]), date[2] ? Number(date[2]) : 1, date[3] ? Number(date[3]) : 1];
+    const local = new Date(2000, month - 1, day);
+    local.setFullYear(year);
+    // "2026-02-30" or "2026-13" names no day; Date would roll it over into the next month.
+    if (local.getMonth() !== month - 1 || local.getDate() !== day) return null;
+    return valid(local.getTime());
   }
-  const ms = Date.parse(value);
-  return Number.isFinite(ms) ? ms : null;
+  return valid(Date.parse(value));
 }
 
 const DAY = 86_400_000;
 
 /**
- * The date format used when `xFormat` is not set, chosen from the span of the data: a time of
- * day within one day, a month and day within about a year, a month and year beyond that.
+ * A date format chosen from the span of the data alone: a time of day within one day, a month
+ * and day within about a year, a month and year beyond that.
+ *
+ * @deprecated Charts no longer use it: a span says nothing about how far apart the points are,
+ * so it wrote 13 monthly points as "Nov 1" twice and a single day as "12:00 AM". Use
+ * `pointTimeFormat()`.
  */
 export function defaultTimeFormat(minMs: number, maxMs: number): Intl.DateTimeFormatOptions {
   const span = Math.abs(maxMs - minMs);
   if (span < DAY) return { hour: 'numeric', minute: '2-digit' };
   if (span <= 400 * DAY) return { month: 'short', day: 'numeric' };
   return { month: 'short', year: 'numeric' };
+}
+
+/**
+ * The date format used for time x values when `xFormat` is not set, chosen from the resolution
+ * of the data so that every point gets its own label. The label is the point's identity in the
+ * readout, the slider's spoken value and the table view, so two points must never share one.
+ *
+ * - every point a local midnight on 1 January: the year ("2026")
+ * - every point a local midnight on the first of a month: the month and year ("Nov 2026")
+ * - every point a local midnight, or points at least about a day apart on distinct days: the
+ *   day ("Nov 3"), with the year when the points cross one ("Nov 3, 2026")
+ * - otherwise the time of day ("2:30 PM"), with the day when the points cross one
+ *   ("Nov 3, 2:30 PM") and seconds when a point has them
+ *
+ * `times` are epoch milliseconds in ascending order.
+ */
+export function pointTimeFormat(times: number[]): Intl.DateTimeFormatOptions {
+  if (!times.length) return { month: 'short', day: 'numeric' };
+  const dates = times.map((t) => new Date(t));
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const crossesYear = first.getFullYear() !== last.getFullYear();
+  const isMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0;
+  const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+  if (dates.every(isMidnight)) {
+    if (dates.every((d) => d.getDate() === 1 && d.getMonth() === 0)) return { year: 'numeric' };
+    if (dates.every((d) => d.getDate() === 1)) return { month: 'short', year: 'numeric' };
+    return crossesYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' };
+  }
+
+  // Daily data stamped at a time of day: UTC midnight read west of UTC, or 24-hour steps that a
+  // daylight-saving change moved off midnight. One label per day still names every point.
+  let minGap = Infinity;
+  for (let i = 1; i < times.length; i += 1) minGap = Math.min(minGap, times[i] - times[i - 1]);
+  const days = new Set(dates.map(dayKey));
+  if (times.length > 1 && minGap >= DAY - 3_600_000 && days.size === dates.length) {
+    return crossesYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' };
+  }
+
+  const options: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
+  if (dates.some((d) => d.getSeconds() !== 0 || d.getMilliseconds() !== 0)) options.second = '2-digit';
+  if (days.size > 1) Object.assign(options, { month: 'short', day: 'numeric' }, crossesYear ? { year: 'numeric' } : {});
+  return options;
 }
 
 /**

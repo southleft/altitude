@@ -104,7 +104,10 @@ brand, state its recipe explicitly.
 1. **Read** — `figma_export_tokens` (format `dtcg`, ONE file: no
    `splitByMode` / `splitByCollection`) / `figma_get_variables` against the
    live file. Save the export to `.altitude/figma-sync/last-export.json`
-   (gitignored).
+   (gitignored). Through the repo shim (:9401) the export runs only BY NAME,
+   after `figma_enable_toolsets({ toolsets: ["variables"] })` (`figma_call`
+   refuses it); pass a `configPath` whose `figmaFile` pins the target and an
+   `outputPath` ending in `.json`.
 2. **Diff** — run `pnpm run parity:tokens-drift -- .altitude/figma-sync/last-export.json`
    (v1: value comparison with color/dimension/shadow canonicalization,
    brand/mode-aware bucketing, rename detection; `--project <id>` scopes the
@@ -126,7 +129,9 @@ brand, state its recipe explicitly.
      `codeSyntax.WEB` verified against the built CSS, scopes, description) and
      the apply artifacts; then `pnpm run parity:tokens-plan -- --exec` (dry
      run) and `-- --exec --write` apply it through the figma-console shim —
-     guarded, idempotent, read back after writing, never deleting. Read the
+     guarded, idempotent, read back after writing. It deletes only the plan's
+     reviewed `FIGMA_ONLY` allowlist, and only with `--write --delete-figma-only`
+     after a full node scan (`--scan-figma-only`) finds nothing bound. Read the
      script header before reaching for `figma_import_tokens` /
      `figma_batch_*`: they cannot carry an empty scope list or descriptions.
 4. **Verify** — re-export, re-run the drift check, expect zero findings.

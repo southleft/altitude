@@ -21,6 +21,8 @@
      * panel rules use. They used to be DECLARED here (`--al-popover-offset: …`), which shadowed any
      * value a consumer set on the host: `--al-popover-offset` / `--al-popover-shift` on an
      * al-popover (the example apps, al-toggle-button's slotted popover) silently did nothing.
+     * The private names are registered as `<length-percentage>` in popover.ts, so a unitless `0`
+     * from a consumer computes to `0px` instead of making every `calc()` below invalid.
      */
     --al-c-popover-offset: var(--al-popover-offset, #{var(--al-theme-space-xs)});
     --al-c-popover-shift: var(--al-popover-shift, 0px);

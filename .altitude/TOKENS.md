@@ -55,6 +55,26 @@ node scripts/check-token-metadata.mjs       # drift gate for those $extensions b
 `build:tokens` starts at `node ./styles/tokens-config.v5.mjs` — there is no
 conversion step in front of it any more. There is no `build:tokens:v5` alias.
 
+## Token families at a glance
+
+The names a component most often reaches for, outside the colour ramps (whose
+roles and rungs AGENTS.md § "Tokens you may reference" covers). Checked against
+`.altitude/ai-readiness/tokens-digest.json` on 2026-11-29 and moved here from
+AGENTS.md on 2026-11-30. **The digest wins if they disagree** — its
+`conventions.fontSizeStops` / `fontWeightNames` and its `groups` are generated
+from the build.
+
+| Family | Names |
+|---|---|
+| Font size | `--al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112}` — numeric only: no `-18`, no t-shirt sizes (`-sm` / `-md` / `-lg` / `-2xl`) |
+| Font weight | `--al-font-weight-{regular,medium,semibold,bold}` — no `-light`, `-heavy`, `-black` |
+| Border width | semantic `--al-theme-border-width` (1px), `-md`, `-lg`; primitives `--al-border-width-{1,2,4}` |
+| Border radius | `--al-theme-border-radius`, `-xs`, `-sm`, `-md`, `-lg`, `-pill`, `-round` (`-round` is 50%: a circle, not a pill) |
+| Spacing | `--al-theme-space` (1rem), `-xxxs`, `-xxs`, `-xs` (0.5rem), `-sm`, `-md`, `-lg`, `-xl`, `-xxl`, `-xxxl`, `-super`; `-sm` / `-md` / `-lg` move with `density` |
+| Animation duration | semantic `--al-theme-animation-duration`, `-long`; primitives `--al-animation-duration-{1,2,3,4,6,8,12}` (×100ms) |
+| Animation timing | semantic `--al-theme-animation-timing`; primitives `--al-animation-timing-{ease,linear,cubic-bezier,standard,emphasized,entrance,exit,gentle,spring}` |
+| Focus ring | `--al-theme-color-focus-ring` is a real colour token; draw the ring with the `al-focus` mixin rather than an outline of your own |
+
 ## The two types every token carries
 
 A DTCG token in this repo has **two** type-ish facts, and they answer different

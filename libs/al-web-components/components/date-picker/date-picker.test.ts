@@ -3,6 +3,7 @@ import { page } from '@vitest/browser/context';
 import { afterEach, describe, expect, it } from 'vitest';
 import { overrideTopLayerSupport } from '../../controllers/top-layer';
 import './date-picker';
+import '../dialog/dialog';
 import type { ALDatePicker } from './date-picker';
 
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
@@ -140,6 +141,53 @@ describe('al-date-picker in the top layer', () => {
       expect(popup(el).hidden).toBe(true);
     });
   }
+
+  for (const mode of ['anchor positioning', 'measured fallback'] as const) {
+    it(`opens above the field at the end of a scrolled page, where nothing could scroll to it (${mode})`, async () => {
+      // The flip compared the popup's viewport bottom with the body's document height, so once the
+      // page was scrolled it never flipped; a top-layer popup does not make the page longer.
+      if (mode === 'measured fallback') overrideTopLayerSupport({ anchor: false });
+      await page.viewport(1024, 600);
+      const wrap = await fixture<HTMLDivElement>(html`<div><div style="height: 1400px"></div><al-date-picker label="Ship date"></al-date-picker></div>`);
+      const el = wrap.querySelector('al-date-picker') as ALDatePicker;
+      await el.updateComplete;
+      const scroller = document.scrollingElement!;
+      scroller.scrollTop = scroller.scrollHeight;
+      try {
+        await tick();
+        field(el).click();
+        await el.updateComplete;
+        await tick(40); // the flip check runs in a timeout
+        await calendar(el).updateComplete;
+        await new Promise((r) => requestAnimationFrame(r));
+        const p = popup(el).getBoundingClientRect();
+        expect(scroller.scrollTop, 'the page is scrolled').toBeGreaterThan(0);
+        expect(popup(el).classList.contains('al-c-date-picker__popup--top')).toBe(true);
+        expect(p.bottom).toBeLessThanOrEqual(body(el).top);
+        expect(p.top).toBeGreaterThanOrEqual(0);
+      } finally {
+        scroller.scrollTop = 0;
+        await page.viewport(1024, 800);
+      }
+    });
+  }
+
+  it('closes only the calendar on Escape inside an al-dialog', async () => {
+    const dialog = await fixture<HTMLElement & { open(): void; isActive: boolean; updateComplete: Promise<unknown> }>(html`
+      <al-dialog heading="New purchase order" .transitionDelay=${0}><al-date-picker label="Ship date"></al-date-picker></al-dialog>
+    `);
+    dialog.open();
+    await dialog.updateComplete;
+    const el = dialog.querySelector('al-date-picker') as ALDatePicker;
+    field(el).click();
+    await el.updateComplete;
+    expect(el.isActiveCalendar).toBe(true);
+    popup(el).dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+    await el.updateComplete;
+    await dialog.updateComplete;
+    expect(el.isActiveCalendar, 'the calendar closed').toBe(false);
+    expect(dialog.isActive, 'the dialog stays open').toBe(true);
+  });
 
   it('keeps the full-screen overlay up to the small breakpoint', async () => {
     await page.viewport(400, 700);

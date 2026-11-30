@@ -192,10 +192,8 @@ export const WAREHOUSE_OPTIONS = [
  */
 export const STOCK_COLUMNS: ALTableColumn[] = [
   { key: 'product', label: 'Product', isSortable: true, cellType: 'link', hrefKey: 'url' },
-  { key: 'sku', label: 'SKU' },
-  { key: 'warehouse', label: 'Warehouse' },
+  { key: 'statusText', label: 'Status', cellType: 'badge', statusKey: 'status' },
   { key: 'onHandText', label: 'On hand', isSortable: true, cellType: 'numeric' },
-  { key: 'reorderPointText', label: 'Reorder at', cellType: 'numeric' },
   {
     key: 'onHand',
     label: 'Stock level',
@@ -205,10 +203,13 @@ export const STOCK_COLUMNS: ALTableColumn[] = [
     maxKey: 'capacity',
     optimumKey: 'capacity',
     valueTextKey: 'levelText',
-    width: '8rem'
+    /* Two of the largest space step (128px), so the meter column scales with the spacing scale. */
+    width: 'calc(2 * var(--al-theme-space-super))'
   },
-  { key: 'statusText', label: 'Status', cellType: 'badge', statusKey: 'status' },
-  { key: 'value', label: 'Stock value', isSortable: true, cellType: 'numeric' }
+  { key: 'reorderPointText', label: 'Reorder at', cellType: 'numeric' },
+  { key: 'value', label: 'Stock value', isSortable: true, cellType: 'numeric' },
+  { key: 'warehouse', label: 'Warehouse' },
+  { key: 'sku', label: 'SKU' }
 ];
 
 /** One warehouse's stock of one product, as the API returns it (unit cost kept for the value). */

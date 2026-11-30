@@ -7,7 +7,7 @@
     "removed": "`_removed` maps `<tag>.<attribute>` for attributes the library has REMOVED to the replacement the validator names in the ERR_UNKNOWN_ATTRIBUTE detail. `{value}` is replaced by the value the snippet wrote. It is guidance data, not the contract: the CEM is still the only source of what exists."
   },
   "_removed": {
-    "al-theme.brand": "`brand` was removed on 2026-09-10 (#42). A design system is the stylesheet the page loads, not an attribute: load `@southleft/al-web-components/project/{value}.css` after `css/main.css`, and keep `<al-theme>` for `mode`, `density`, `contrast`, `motion` and `shape`. Two systems on one page: load both stylesheets and mark each subtree `data-al-project=\"<id>\"`. Removing the attribute alone renders the DEFAULT system"
+    "al-theme.brand": "`brand` was removed on 2026-09-10 (#42). A design system is the stylesheet the page loads, not an attribute: load `@southleft/al-web-components/project/{value}.css` after `css/main.css`, and keep `<al-theme>` for `mode`, `density`, `contrast`, `motion` and `shape`. One design system per page: the stylesheets' `[data-al-mode]` blocks are not scoped by system, so two loaded together mix their mode colours. Removing the attribute alone renders the DEFAULT system"
   },
   "ERR_UNKNOWN_COMPONENT": {
     "title": "Unknown element",
@@ -82,6 +82,6 @@
   "WARN_MISSING_PROJECT_STYLESHEET": {
     "title": "No design-system stylesheet",
     "means": "llms.txt rule 4. A self-contained page renders Altitude components but loads no design-system stylesheet (`project/<id>.css`). That file is the palette: one per system, `:root` plus the `[data-al-mode]` blocks `<al-theme mode>` selects. Without it the page renders the base bundle's built-in `:root` values — or no tokens at all — and no attribute can choose a system afterwards. Not checked on a page that loads a bundle entry (`<script src>`) or builds a stylesheet href at runtime, because those may import it.",
-    "fix": "Load the base stylesheet and then the design system's, in that order (both declare `:root`, the later one wins): `<link rel=\"stylesheet\" href=\"…/@southleft/al-web-components/css/main.css\">` then `…/@southleft/al-web-components/project/altitude.css` (or `southleft.css`). In a bundled app, import both in the entry module: `import '@southleft/al-web-components/css/main.css'; import '@southleft/al-web-components/project/altitude.css';`. Two systems on one page: load both and mark each subtree `data-al-project=\"<id>\"`."
+    "fix": "Load the base stylesheet and then the design system's, in that order (both declare `:root`, the later one wins): `<link rel=\"stylesheet\" href=\"…/@southleft/al-web-components/css/main.css\">` then `…/@southleft/al-web-components/project/altitude.css` (or `southleft.css`). In a bundled app, import both in the entry module: `import '@southleft/al-web-components/css/main.css'; import '@southleft/al-web-components/project/altitude.css';`. Load ONE design system per page: the `[data-al-mode]` blocks are not scoped by system, so with two loaded each subtree renders some of the other's mode colours."
   }
 }

@@ -316,23 +316,58 @@ describe('al-side-nav — off-canvas (below lg)', () => {
     expect(el.isActive).toBe(false);
   });
 
-  it('traps Tab inside the open panel', async () => {
+  it('returns focus to the menu button after a real press on the backdrop (WCAG 2.4.3)', async () => {
+    // A synthetic pointerdown has no default action. A real press also sends a mousedown, whose
+    // default action focuses what was pressed: the non-focusable backdrop, i.e. <body>.
+    await page.viewport(...MOBILE);
+    const el = await mount();
+    const events: string[] = [];
+    el.addEventListener('onSideNavClose', () => events.push('close'));
+    await userEvent.click(builtInTrigger(el));
+    await settle(el);
+    const backdrop = el.shadowRoot!.querySelector('.al-c-side-nav__backdrop') as HTMLElement;
+    const box = backdrop.getBoundingClientRect();
+    // Well clear of the panel, which covers the start of the viewport.
+    await userEvent.click(backdrop, { position: { x: box.width - 40, y: box.height / 2 } } as any);
+    await settle(el);
+    expect(el.isActive).toBe(false);
+    expect(events).toEqual(['close']);
+    expect(deepActive(), 'focus is back on the menu button, not on <body>').toBe(builtInTrigger(el));
+  });
+
+  it('traps Tab inside the open panel, visiting every control once in order and wrapping', async () => {
     await page.viewport(...MOBILE);
     const el = await mount();
     await userEvent.click(builtInTrigger(el));
     await settle(el);
-    const inside = (node: Element | null) => {
-      let current: Node | null = node;
-      while (current) {
-        if (current === el) return true;
-        current = (current as Element).assignedSlot ?? current.parentNode ?? (current as ShadowRoot).host ?? null;
-      }
-      return false;
+    const items = Array.from(el.querySelectorAll('al-side-nav-item'));
+    const close = el.shadowRoot!.querySelector('.al-c-side-nav__close')!.shadowRoot!.querySelector('button')!;
+    const name = (node: Element | null) => {
+      if (node === close) return 'close';
+      if (node === el.querySelector('a[slot="header"]')) return 'brand';
+      const item = items.find((i) => control(i) === node);
+      return item ? (item.getAttribute('value') as string) : `outside:${node?.localName}`;
     };
-    for (let i = 0; i < 8; i++) {
+    // Panel order: the brand and the close button in the header, then the items, then the footer.
+    const order = ['brand', 'close', 'overview', 'products', 'reports', 'settings'];
+    // Focus opens on the current item, Products.
+    expect(name(deepActive())).toBe('products');
+
+    const forward: string[] = [];
+    for (let i = 0; i < order.length; i++) {
       await userEvent.keyboard('{Tab}');
-      expect(inside(deepActive()), `Tab ${i + 1} stayed inside the nav`).toBe(true);
+      forward.push(name(deepActive()));
     }
+    // Each control once, in DOM order, wrapping from the last (Settings) to the first (the brand),
+    // back to where it started. A trap that pins focus, or skips a slot, fails here.
+    expect(forward).toEqual(['reports', 'settings', 'brand', 'close', 'overview', 'products']);
+
+    const backward: string[] = [];
+    for (let i = 0; i < order.length; i++) {
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      backward.push(name(deepActive()));
+    }
+    expect(backward).toEqual(['overview', 'close', 'brand', 'settings', 'reports', 'products']);
     expect(deepActive(), 'and never on the menu button behind the panel').not.toBe(builtInTrigger(el));
   });
 
@@ -430,6 +465,45 @@ describe('al-side-nav — off-canvas (below lg)', () => {
       expect(document.body.style.overflow).toBe('');
     } finally {
       outside.remove();
+    }
+  });
+
+  it('closes, and says so, when moved in the DOM while open, and opens again normally', async () => {
+    await page.viewport(...MOBILE);
+    const outside = document.createElement('div');
+    const second = document.createElement('div');
+    document.body.append(outside, second);
+    try {
+      const el = await mount();
+      const events: string[] = [];
+      el.addEventListener('onSideNavOpen', () => events.push('open'));
+      el.addEventListener('onSideNavClose', () => events.push('close'));
+      el.open();
+      await settle(el);
+      expect(outside.hasAttribute('inert')).toBe(true);
+
+      // A framework reordering its children, or a page moving the nav.
+      second.append(el);
+      await settle(el);
+      expect(el.isActive, 'no open dialog left over a live page').toBe(false);
+      expect(panel(el).hasAttribute('inert')).toBe(true);
+      expect(outside.hasAttribute('inert')).toBe(false);
+      expect(document.body.style.overflow).toBe('');
+      expect(events, 'the open is matched by a close').toEqual(['open', 'close']);
+
+      // Back in the page it works as before: the side effects follow a new open.
+      el.open();
+      await settle(el);
+      expect(el.isActive).toBe(true);
+      expect(outside.hasAttribute('inert')).toBe(true);
+      expect(document.body.style.overflow).toBe('hidden');
+      el.close();
+      await settle(el);
+      expect(events).toEqual(['open', 'close', 'open', 'close']);
+      expect(outside.hasAttribute('inert')).toBe(false);
+    } finally {
+      outside.remove();
+      second.remove();
     }
   });
 });

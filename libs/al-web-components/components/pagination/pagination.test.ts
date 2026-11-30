@@ -205,4 +205,26 @@ describe('al-pagination', () => {
     expect(el.shadowRoot!.querySelector('.al-pagination-footer slot[name="prev"]')).not.toBeNull();
     expect(el.shadowRoot!.querySelectorAll('slot[name="next"]')).toHaveLength(1);
   });
+
+  it('groups the range numbers for the page language', async () => {
+    // The range label read "Viewing 1 - 10 of 1204" beside figures formatted as 1,204.
+    const el = await fixture<ALPagination>(html`<div lang="en"><al-pagination totalRecords="1204" currentItem="121"></al-pagination></div>`);
+    const pager = el.querySelector('al-pagination') as ALPagination;
+    await settle(pager);
+    expect(pager.label).toBe('Viewing 1,201 - 1,204 of 1,204');
+  });
+
+  it('lines the page buttons up with the page-size field, not with its stacked label', async () => {
+    // The row was centred around the select, whose "Show" label stacks above its field, so the
+    // field sat 14px below the page buttons; the list also kept the UA's 1em block margins.
+    const el = await fixture<ALPagination>(html`<al-pagination totalRecords="200"></al-pagination>`);
+    await settle(el);
+    const root = el.shadowRoot!;
+    const list = root.querySelector('.al-pagination-footer .al-c-pagination__list') as HTMLElement;
+    const dropdown = root.querySelector('.al-c-pagination-dropdown') as HTMLElement;
+    expect(getComputedStyle(root.querySelector('.al-pagination-footer')!).alignItems).toBe('flex-end');
+    expect(getComputedStyle(list).marginBlockStart).toBe('0px');
+    expect(getComputedStyle(list).marginBlockEnd).toBe('0px');
+    expect(Math.abs(list.getBoundingClientRect().bottom - dropdown.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+  });
 });

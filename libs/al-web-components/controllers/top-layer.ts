@@ -23,6 +23,17 @@
 //
 // Without the Popover API nothing changes: no attribute is added and the panel keeps the
 // component's absolutely positioned rules (which an `overflow: hidden` ancestor still clips).
+//
+// WHAT THE TOP LAYER CHANGES, AND HOW EACH IS UNDONE (review of 2026-11-29):
+// - A panel no longer inherits the clipping or the visibility of the box it sits in. CSS anchor
+//   positioning hides it with `position-visibility: anchors-visible`; the measured path does the
+//   same by hand (`anchorVisible()`).
+// - It paints above every z-index layer, including al-dialog, al-drawer and al-command-palette,
+//   which are z-index layers. A modal makes the rest of the page `inert`; a panel whose host is
+//   inert is taken out of the top layer until the modal lets go (`inertObserver`).
+// - A fixed panel adds nothing to the page's scrollable overflow, so a panel that opens past the
+//   end of the page cannot be scrolled into view. With `flip`, the controller places it above
+//   its anchor instead (`placeBlock()`).
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import { nanoid } from 'nanoid';
@@ -82,6 +93,47 @@ export interface TopLayerOptions {
   popup: () => HTMLElement | null | undefined;
   /** Whether the panel should be showing now. */
   isOpen: () => boolean;
+  /**
+   * Whether the controller may move a panel that opens BELOW its anchor to above it, when the
+   * panel would run past the end of the page (a top-layer panel does not make the page longer, so
+   * the overflow could never be scrolled into view) and there is room above. Leave it off for a
+   * component that places itself (al-select, al-combobox, al-date-picker, a dynamic al-search).
+   */
+  flip?: () => boolean;
+}
+
+/** Every connected controller, re-synced when an `inert` attribute changes anywhere in the document. */
+const controllers = new Set<TopLayerController>();
+let inertObserver: MutationObserver | undefined;
+
+function watchInert(controller: TopLayerController) {
+  controllers.add(controller);
+  if (inertObserver || typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
+  inertObserver = new MutationObserver(() => controllers.forEach((c) => c.sync()));
+  inertObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['inert'], subtree: true });
+}
+
+function unwatchInert(controller: TopLayerController) {
+  controllers.delete(controller);
+  if (controllers.size || !inertObserver) return;
+  inertObserver.disconnect();
+  inertObserver = undefined;
+}
+
+/** The element's parent in the flat tree: its slot, its parent, or its shadow root's host. */
+function flatParent(el: Element): Element | null {
+  if (el.assignedSlot) return el.assignedSlot;
+  if (el.parentElement) return el.parentElement;
+  const root = el.getRootNode();
+  return root instanceof ShadowRoot ? root.host : null;
+}
+
+/** Is the element inert, by its own `inert` attribute or an ancestor's in the flat tree? */
+function isInert(el: Element): boolean {
+  for (let node: Element | null = el; node; node = flatParent(node)) {
+    if (node.hasAttribute('inert')) return true;
+  }
+  return false;
 }
 
 type PopoverElement = HTMLElement & { showPopover(): void; hidePopover(): void };
@@ -92,6 +144,7 @@ type PopoverElement = HTMLElement & { showPopover(): void; hidePopover(): void }
  * open state as it already does.
  */
 export class TopLayerController implements ReactiveController {
+  private readonly host: ReactiveControllerHost;
   private readonly options: TopLayerOptions;
 
   /** This instance's anchor name: a dashed ident no other panel on the page uses. */
@@ -103,16 +156,28 @@ export class TopLayerController implements ReactiveController {
   /** The measuring loop's animation frame (measured fallback only). */
   private frame = 0;
 
-  /** The panel and values the last measurement wrote, so an unchanged frame writes nothing. */
+  /**
+   * The panel and values the last measurement wrote, so an unchanged frame writes nothing. Forgotten
+   * whenever the panel is hidden: a component may rewrite the panel's whole `style` attribute
+   * while it is closed, which deletes the measured values.
+   */
   private measured: { popup: HTMLElement; key: string } | undefined;
 
+  /** The anchor's clipping ancestors (measured fallback only), collected once per opening. */
+  private clippers: Element[] | undefined;
+
+  /** The panel this opening moved above its anchor (`flip`), so closing can undo it. */
+  private flipped: HTMLElement | undefined;
+
   constructor(host: ReactiveControllerHost, options: TopLayerOptions) {
+    this.host = host;
     this.options = options;
     host.addController(this);
   }
 
   /** A host moved in the DOM: its removal hid the panel, so show it again if it is still open. */
   hostConnected() {
+    watchInert(this);
     this.sync();
   }
 
@@ -122,7 +187,9 @@ export class TopLayerController implements ReactiveController {
 
   /** Removing the host hides its panel (the browser does that for a removed popover). */
   hostDisconnected() {
+    unwatchInert(this);
     this.stopMeasuring();
+    if (this.shown) this.forget(this.shown);
     this.shown = undefined;
   }
 
@@ -144,7 +211,9 @@ export class TopLayerController implements ReactiveController {
     anchor.style.setProperty('anchor-name', this.anchorName);
     popup.style.setProperty('position-anchor', this.anchorName);
 
-    if (!this.options.isOpen() || !popup.isConnected) {
+    /* An inert host is behind a modal (al-dialog, al-drawer, al-command-palette, which are
+       z-index layers): kept in the top layer, its panel would paint over the modal, unusable. */
+    if (!this.options.isOpen() || !popup.isConnected || (this.host instanceof Element && isInert(this.host))) {
       this.hide(popup);
       this.stopMeasuring();
       return;
@@ -164,10 +233,12 @@ export class TopLayerController implements ReactiveController {
       this.measure();
       this.startMeasuring();
     }
+    this.placeBlock(popup, anchor);
   }
 
   private hide(popup: PopoverElement) {
     if (this.shown === popup) this.shown = undefined;
+    this.forget(popup);
     if (popup.matches(':popover-open')) {
       try {
         popup.hidePopover();
@@ -175,6 +246,45 @@ export class TopLayerController implements ReactiveController {
         /* Already hidden. */
       }
     }
+  }
+
+  /** Drop what one opening decided: the measurement cache, the hidden state and the flip. */
+  private forget(popup: HTMLElement) {
+    if (this.measured?.popup === popup) this.measured = undefined;
+    this.clippers = undefined;
+    if (popup.dataset.alAnchorHidden !== undefined) {
+      delete popup.dataset.alAnchorHidden;
+      popup.style.removeProperty('visibility');
+    }
+    if (this.flipped === popup) {
+      popup.style.removeProperty('inset-block');
+      this.flipped = undefined;
+    }
+  }
+
+  /**
+   * `flip`: a panel that opened below its anchor and runs past the end of the page goes above the
+   * anchor instead, when it fits there. "The end of the page" is what scrolling can still reveal:
+   * the viewport plus the document's remaining scroll. The gap the component's stylesheet put
+   * between anchor and panel is kept. Decided once per opening (re-checked on later updates until
+   * it flips, so a panel whose content grows after opening is caught), never flipped back while
+   * open, and undone on close.
+   */
+  private placeBlock(popup: HTMLElement, anchor: HTMLElement) {
+    if (!this.options.flip?.() || this.flipped === popup) return;
+    const rect = popup.getBoundingClientRect();
+    const anchorRect = anchor.getBoundingClientRect();
+    /* Not laid out, or not below the anchor (placed above or beside it, or full-screen). */
+    if (rect.height === 0 || rect.top < anchorRect.bottom - 1) return;
+    const scroller = document.scrollingElement ?? document.documentElement;
+    const viewport = document.documentElement.clientHeight;
+    const remaining = Math.max(0, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop);
+    if (rect.bottom - remaining <= viewport + 1) return;
+    const gap = Math.max(0, rect.top - anchorRect.bottom);
+    /* Above the anchor it must not run past the start of the page either. */
+    if (anchorRect.top + scroller.scrollTop - gap - rect.height < 0) return;
+    popup.style.setProperty('inset-block', `auto calc(var(--al-anchor-be-s) + ${gap}px)`);
+    this.flipped = popup;
   }
 
   /**
@@ -188,6 +298,7 @@ export class TopLayerController implements ReactiveController {
     const anchor = this.options.anchor();
     if (!popup || !anchor) return;
     const rect = anchor.getBoundingClientRect();
+    this.setAnchorHidden(popup, !this.anchorVisible(anchor, rect));
     const root = document.documentElement;
     const width = root.clientWidth;
     const height = root.clientHeight;
@@ -210,9 +321,50 @@ export class TopLayerController implements ReactiveController {
       rect.height
     ];
     const key = values.join(',');
-    if (this.measured?.popup === popup && this.measured.key === key) return;
+    /* Skip an unchanged frame, but only while the values are still on the panel. */
+    if (this.measured?.popup === popup && this.measured.key === key && popup.style.getPropertyValue(ANCHOR_PROPERTIES[0])) return;
     this.measured = { popup, key };
     ANCHOR_PROPERTIES.forEach((name, index) => popup.style.setProperty(name, `${values[index]}px`));
+  }
+
+  /**
+   * Measured fallback for `position-visibility: anchors-visible`: is the anchor rendered, and not
+   * scrolled wholly out of a container that clips it? A top-layer panel no longer inherits its
+   * container's `visibility`, `opacity` or clip, so without this an al-popover in a closing
+   * al-dialog, or an al-select scrolled out of its region, keeps painting over the page.
+   */
+  private anchorVisible(anchor: HTMLElement, rect: DOMRect): boolean {
+    if (typeof anchor.checkVisibility === 'function' && !anchor.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+      return false;
+    }
+    this.clippers ??= this.clippingAncestors(anchor);
+    return this.clippers.every((clipper) => {
+      const box = clipper.getBoundingClientRect();
+      return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
+    });
+  }
+
+  /** The anchor's flat-tree ancestors that clip their content, short of the root scroller. */
+  private clippingAncestors(anchor: HTMLElement): Element[] {
+    const clippers: Element[] = [];
+    for (let node = flatParent(anchor); node && node !== document.body && node !== document.documentElement; node = flatParent(node)) {
+      const { overflowX, overflowY, display } = getComputedStyle(node);
+      if (display === 'contents') continue;
+      if (overflowX !== 'visible' || overflowY !== 'visible') clippers.push(node);
+    }
+    return clippers;
+  }
+
+  /** Hide or show the panel for `anchorVisible()`, through an inline `visibility` it owns. */
+  private setAnchorHidden(popup: HTMLElement, hidden: boolean) {
+    if (hidden === (popup.dataset.alAnchorHidden !== undefined)) return;
+    if (hidden) {
+      popup.dataset.alAnchorHidden = '';
+      popup.style.setProperty('visibility', 'hidden');
+    } else {
+      delete popup.dataset.alAnchorHidden;
+      popup.style.removeProperty('visibility');
+    }
   }
 
   /** Drop measured values a panel kept from the fallback path (only when support changes, in tests). */

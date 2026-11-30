@@ -12,6 +12,7 @@
     "check:panels": "node scripts/check-status-panels.mjs",
     "check:third-project": "node scripts/check-third-project.mjs",
     "check:motion": "node scripts/verify-motion-page.mjs",
+    "test": "node --test test/*.test.mjs",
     "//build": "Astro emits to ../../dist/docs, then Pagefind indexes that BUILT output in place. Pagefind is a post-build indexer, not a plugin: it reads the emitted HTML, so it must run after astro build and against the same directory astro.config.mjs points outDir at.",
     "dev": "astro dev"
   },

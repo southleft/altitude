@@ -90,6 +90,33 @@ describe('al-time-selector-list', () => {
     expect(buttons(el).map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
   });
 
+  it('forgets the picked slot on resetTime, so turning it off again does not bring the slot back', async () => {
+    // <al-date-time-picker> binds resetTime as a string attribute: "true" on Cancel, "false" when it
+    // reopens. With "false" now read as false, the reopened list showed the CANCELLED slot pressed
+    // while the picker's field read the restored time.
+    const el = await fixture<ALTimeSelectorList>(
+      html`<al-time-selector-list timeStart="9" timeEnd="10" resetTime="false"></al-time-selector-list>`
+    );
+    await el.updateComplete;
+    const pressed = () => buttons(el).map((b) => b.getAttribute('aria-pressed'));
+    buttons(el)[2].click();
+    await el.updateComplete;
+    expect(pressed()).toEqual(['false', 'false', 'true']);
+
+    el.setAttribute('resettime', 'true');
+    await el.updateComplete;
+    expect(pressed(), 'cancelled: nothing picked').toEqual(['false', 'false', 'false']);
+
+    el.setAttribute('resettime', 'false');
+    await el.updateComplete;
+    expect(pressed(), 'reopened: the cancelled slot stays cleared').toEqual(['false', 'false', 'false']);
+
+    // Picking again still works after a reset.
+    buttons(el)[0].click();
+    await el.updateComplete;
+    expect(pressed()).toEqual(['true', 'false', 'false']);
+  });
+
   it('highlights activeTime until the user picks another slot', async () => {
     const el = await fixture<ALTimeSelectorList>(
       html`<al-time-selector-list timeStart="9" timeEnd="10" activeTime="10:00"></al-time-selector-list>`

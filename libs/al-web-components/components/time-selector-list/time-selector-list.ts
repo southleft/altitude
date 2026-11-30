@@ -119,10 +119,10 @@ export class ALTimeSelectorList extends ALElement {
   accessor disabledMaxTime: string;
 
   /**
-   * Clears the highlight of the slot the user picked, falling back to
-   * `activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;
-   * picking a slot clears it again. It is a boolean attribute, so any value
-   * (even `"false"`) turns it on.
+   * Clears the slot the user picked, falling back to `activeTime`.
+   * `<al-date-time-picker>` sets it when its dialog is cancelled; picking a
+   * slot clears it again. Turning it off again does NOT bring the cleared slot
+   * back. A bare attribute or any value but `"false"` turns it on.
    */
   @property({ type: Boolean, converter: booleanAttribute })
   accessor resetTime: boolean;
@@ -176,6 +176,14 @@ export class ALTimeSelectorList extends ALElement {
     super.willUpdate(changed as never);
     if (!this.hasUpdated || changed.has('timeIncrements') || changed.has('timeStart') || changed.has('timeEnd')) {
       this.setTimes();
+    }
+    /*
+     * A reset discards the picked slot rather than only hiding it. It used to be hidden for as
+     * long as `resetTime` stayed on, so `<al-date-time-picker>` (which turns it off again when it
+     * reopens) showed the CANCELLED slot as pressed while its field read the restored time.
+     */
+    if (changed.has('resetTime') && this.resetTime) {
+      this.selectedTime = undefined;
     }
   }
 

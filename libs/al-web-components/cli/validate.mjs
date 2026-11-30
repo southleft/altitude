@@ -513,10 +513,18 @@ function lineColAt(lineStarts, index) {
 // ERR_UNKNOWN_ATTRIBUTE `h(e.detail.value)}` with the fix "Remove the attribute" — telling a
 // self-healing agent to delete a valid event binding (AGENTS.md's own kebab-menu recipe).
 //
-// So expressions are skipped by a small scanner instead: braces are balanced, and JS strings and
-// template literals inside an expression are skipped whole. When the braces do not balance on the
-// text (prose that merely mentions a brace), the `{` is read as a plain character, which is
-// exactly what the old regex did — malformed input degrades the way it always did.
+// So expressions are skipped by a small scanner instead: braces are balanced, and JS strings,
+// template literals and comments inside an expression are skipped whole. When the braces do not
+// balance on the text (prose that merely mentions a brace), the `{` is read as a plain character,
+// which is exactly what the old regex did — malformed input degrades the way it always did.
+//
+// A quote that does not close is NOT a reason to give up on the whole expression. Real code puts
+// lone quotes inside expressions all the time — `// don't double-submit` in a handler body, JSX
+// text (`{<p>Don't do this</p>}`), a regex (`/^[a-z']+$/`). Failing there made the `{` a plain
+// character, so the `>` of `=>` ended the tag and every later attribute went unchecked
+// (`variant="bogus"` after such a handler reported nothing). An unterminated quote, backtick or
+// block comment is therefore read as an ordinary character and the scan carries on; only
+// unbalanced braces — the end of the text reached — fail the expression.
 
 /** `s[i]` is `'` or `"` inside a JS expression: the index past the closing quote, or -1. A JS
  * string cannot span a raw newline, so an apostrophe in prose stops at the end of its line. */
@@ -546,15 +554,38 @@ function skipTemplateLiteral(s, i) {
   return -1;
 }
 
+/** Characters after which `//` opens a line comment rather than being part of a URL (`https://`)
+ * or of prose. Conservative on purpose: a missed comment only matters if it holds a lone quote. */
+const LINE_COMMENT_AFTER = /[\s{}();,]/;
+
+/** `s[i]` is `/` inside a JS expression: the index past the comment that starts there, or -1
+ * when no comment starts there (or a block comment never closes). */
+function skipComment(s, i) {
+  if (s[i + 1] === '*') {
+    const k = s.indexOf('*/', i + 2);
+    return k === -1 ? -1 : k + 2;
+  }
+  if (s[i + 1] === '/' && (i === 0 || LINE_COMMENT_AFTER.test(s[i - 1]))) {
+    const k = s.indexOf('\n', i + 2);
+    // The newline itself is left for the caller: it is ordinary text to the brace balance.
+    return k === -1 ? s.length : k;
+  }
+  return -1;
+}
+
 /** `s[i]` is `{`: the index just past its matching `}`, or -1 when the braces do not balance. */
 function skipExpression(s, i) {
   let depth = 0;
   for (let j = i; j < s.length; j++) {
     const c = s[j];
+    let k = -1;
     if (c === '{') depth++;
     else if (c === '}') { depth--; if (depth === 0) return j + 1; }
-    else if (c === '"' || c === "'") { const k = skipJsString(s, j); if (k === -1) return -1; j = k - 1; }
-    else if (c === '`') { const k = skipTemplateLiteral(s, j); if (k === -1) return -1; j = k - 1; }
+    else if (c === '"' || c === "'") k = skipJsString(s, j);
+    else if (c === '`') k = skipTemplateLiteral(s, j);
+    else if (c === '/') k = skipComment(s, j);
+    // An unterminated string, template or comment is an ordinary character (see above).
+    if (k !== -1) j = k - 1;
   }
   return -1;
 }
@@ -748,12 +779,43 @@ function deprecationText(deprecated) {
  * replacement to name. Documentation data, not contract: the CEM is still the only source of
  * what exists. `{value}` in a hint is replaced by the value the snippet wrote.
  */
-function removedHint(tag, attr, value) {
+function removedHint(tag, attr, value, projectIds = null) {
   const hints = REPAIR._removed ?? {};
   const key = Object.keys(hints).find((k) => k.toLowerCase() === `${tag}.${attr}`.toLowerCase());
   if (!key) return null;
-  const v = value && /^[\w-]+$/.test(value) ? value : '<id>';
-  return String(hints[key]).replace(/\{value\}/g, v);
+  const word = value && /^[\w-]+$/.test(value) ? value : null;
+  // `{value}` names a FILE the agent will load, so it is interpolated only when that file ships.
+  // `brand="default"` once produced "load project/default.css" — a stylesheet that 404s, on a
+  // page the validator then passed clean. With the shipped ids unknown, the old behaviour stands.
+  const known = !projectIds?.size || (word && projectIds.has(word));
+  const hint = String(hints[key]).replace(/\{value\}/g, known && word ? word : '<id>');
+  return known || !projectIds?.size ? hint
+    : `${hint}. ${word ? `"${word}" is not a shipped design system; ` : ''}the shipped ones are: ${[...projectIds].sort().join(', ')}`;
+}
+
+/**
+ * The design-system ids this package ships a `project/<id>.css` for. Read from the built bundles
+ * (`dist/css/css/project/`, what the `./project/*` export serves) next to each manifest, else from
+ * the shipped DTCG brand sets they are built from (`styles/tokens-dtcg/tier-2/brand/<id>/`, the
+ * same list tokens-config.v5.mjs iterates). Empty when neither is readable: unknown, never guessed.
+ */
+function shippedProjectIds(cemPaths) {
+  const ids = new Set();
+  for (const cemPath of cemPaths) {
+    const root = dirname(cemPath);
+    try {
+      const built = join(root, 'dist/css/css/project');
+      if (existsSync(built)) {
+        for (const f of readdirSync(built)) if (/\.css$/.test(f)) ids.add(f.replace(/\.css$/, ''));
+        continue;
+      }
+      const brands = join(root, 'styles/tokens-dtcg/tier-2/brand');
+      if (existsSync(brands)) {
+        for (const e of readdirSync(brands, { withFileTypes: true })) if (e.isDirectory()) ids.add(e.name);
+      }
+    } catch { /* unreadable — contributes nothing */ }
+  }
+  return ids;
 }
 
 function buildFix(code, extra = {}) {
@@ -881,6 +943,47 @@ const HEX_RE = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/;
 const PX_RE = /(?<![\w-])(\d*\.?\d+)px\b/g;
 
 // ── per-file validation ──────────────────────────────────────────────────────────────────────
+/**
+ * A versioned tag — `registerAltitude({ mode: 'versioned', suffix: '2-0-0' }, …)` defines
+ * `al-button-2-0-0` and ONLY that (directives/register.ts) — resolved to its base element's
+ * contract. The CEM names base tags only, so without this every micro-frontend tag was
+ * ERR_UNKNOWN_COMPONENT, its attributes went unchecked, and the one edit that cleared the error
+ * (renaming it to `al-button`) left an element that never upgrades.
+ *
+ * A suffix is accepted when it is version-shaped (starts with a digit: `2-0-0`, what llms.txt
+ * teaches) or DECLARED — a `suffix:` given to registerAltitude anywhere in the scanned files, or
+ * `--suffix <s>`. Any other `al-<real>-<word>` stays unknown, so a hallucinated
+ * `al-button-primary` is still caught.
+ */
+function versionedSpec(name, components, suffixes) {
+  for (const suf of suffixes ?? []) {
+    if (name.length > suf.length + 1 && name.endsWith(`-${suf}`)) {
+      const spec = components.get(name.slice(0, -suf.length - 1));
+      if (spec) return spec;
+    }
+  }
+  // The base is every segment before the first digit-led one — the shape register.ts produces.
+  const m = /^(al-[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*)-(\d[a-z0-9]*(?:-[a-z0-9]+)*)$/.exec(name);
+  return m ? components.get(m[1]) ?? null : null;
+}
+
+/** register.ts's sanitize(): every non-word character (and `_`) becomes `-`. */
+const sanitizeSuffix = (s) => String(s).replace(/[\W_]/g, '-');
+
+/** The suffixes `text` passes to registerAltitude: `suffix: '1-0-0'`, or `suffix: NAME` where
+ * `const NAME = '1-0-0'` is in the same text. */
+function declaredSuffixes(text) {
+  const out = new Set();
+  if (!/\bsuffix\s*:/.test(text)) return out;
+  for (const m of text.matchAll(/\bsuffix\s*:\s*(?:(['"`])([\w.-]+)\1|([A-Za-z_$][\w$]*))/g)) {
+    if (m[2]) { out.add(sanitizeSuffix(m[2])); continue; }
+    const re = new RegExp(`\\b(?:const|let|var)\\s+${m[3].replace(/\$/g, '\\$')}\\s*=\\s*(['"\`])([\\w.-]+)\\1`);
+    const def = re.exec(text);
+    if (def) out.add(sanitizeSuffix(def[2]));
+  }
+  return out;
+}
+
 function validateSource(filePath, text, ctx, sink) {
   const { components, byClassName } = ctx.contracts;
   const tokens = ctx.tokens;
@@ -895,7 +998,7 @@ function validateSource(filePath, text, ctx, sink) {
   // @southleft/al-react wrappers imported in this file. Everything else (div, user components) → ignored.
   const resolve = (name) => {
     if (/^al-[a-z]/.test(name)) {
-      const spec = components.get(name);
+      const spec = components.get(name) ?? versionedSpec(name, components, ctx.suffixes);
       return spec ? { spec, display: name, mode: 'wc' } : { unknown: name, display: name, mode: 'wc' };
     }
     if (/^[A-Z]/.test(name) && reactMap.has(name)) {
@@ -974,7 +1077,7 @@ function validateSource(filePath, text, ctx, sink) {
       if (!attr) {
         // An attribute the library REMOVED gets its replacement named, not just "remove it":
         // deleting `brand=` off <al-theme> silently renders the default design system instead.
-        const removed = removedHint(spec.tag, name, kind === 'static' ? value : undefined);
+        const removed = removedHint(spec.tag, name, kind === 'static' ? value : undefined, ctx.projectIds);
         push('unknown-attribute', `<${r.display}> has no ${noun} "${name}" (allowed: ${spec.attrNames.join(', ') || 'none'})${removed ? ` — ${removed}` : ''}`,
           { allowed: spec.attrNames, suggestion: didYouMean(name, spec.attrNames) });
         continue;
@@ -1272,7 +1375,14 @@ function validateSource(filePath, text, ctx, sink) {
     if (rootLike && (paired('html') || paired('head'))) {
       const visible = maskRegions(maskRegions(text, COMMENT_RE), BLOCK_COMMENT_RE);
       const tags = [...scanTags(visible)];
-      const referencesProject = /\bproject\/[^\s'"`<>()]*\.css\b/.test(visible);
+      // Any mention of `project/<id>.css` stands the rule down (prose included: it may be how the
+      // page documents an import this scan cannot see) — EXCEPT one the page actually LOADS (link
+      // href, import, @import) under an id that does not ship: `project/default.css` 404s and the
+      // page renders the base :root values. A placeholder (`<id>`) copied from a hint counts as one.
+      const PROJECT_CSS_RE = /\bproject\/((?:<[\w-]+>|[^\s'"`<>()])*)\.css\b/g;
+      const projectIdsIn = (str) => [...String(str).matchAll(PROJECT_CSS_RE)].map((m) => m[1].split('/').pop());
+      const projectIds = ctx.projectIds ?? new Set();
+      const isRuntimeId = (id) => /[${}+]/.test(id);
       const externalEntry = tags.some((t) => t.name.toLowerCase() === 'script' && hasAttr(t, 'src'));
       const headStart = visible.search(/<head[\s>]/i);
       const headEnd = visible.search(/<\/head>/i);
@@ -1288,8 +1398,15 @@ function validateSource(filePath, text, ctx, sink) {
         ...[...visible.matchAll(/\bimport\s+['"]([^'"]+\.css)['"]/g)].map((m) => m[1]),
         ...[...visible.matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)/g)].map((m) => m[1]),
       ];
+      const unshipped = projectIds.size
+        ? [...new Set(cssRefs.filter((h) => typeof h === 'string').flatMap(projectIdsIn).filter((id) => !isRuntimeId(id) && !projectIds.has(id)))]
+        : [];
+      const referencesProject = projectIdsIn(visible).some((id) => !unshipped.includes(id));
       const onlyBase = cssRefs.every((href) => typeof href === 'string' && /(^|\/)css\/main\.css$/.test(href));
-      if (!referencesProject && !externalEntry && !delegatedHead && onlyBase) {
+      if (unshipped.length && !referencesProject) {
+        pushFree('missing-project-stylesheet', firstAltitudeUsage.tag, firstAltitudeUsage.index,
+          `this page renders <${firstAltitudeUsage.tag}> and loads ${unshipped.map((id) => `project/${id}.css`).join(', ')}, which is not a shipped design system (shipped: ${[...projectIds].sort().join(', ')}) — that request 404s, so the page renders the base bundle's built-in :root values`);
+      } else if (!referencesProject && !externalEntry && !delegatedHead && onlyBase) {
         pushFree('missing-project-stylesheet', firstAltitudeUsage.tag, firstAltitudeUsage.index,
           `this page renders <${firstAltitudeUsage.tag}> but loads no design-system stylesheet (project/<id>.css) — the palette and the [data-al-mode] blocks <al-theme mode> selects live only there, so the page renders the base bundle's built-in :root values, or nothing if none is loaded`);
       }
@@ -1355,9 +1472,14 @@ export function validateApp(target, opts = {}) {
   const cemPaths = [cemPath, ...extraCems];
   const contracts = loadContracts(cemPaths);
   const tokens = opts.tokens === false ? null : loadTokenContract(opts);
-  const ctx = { contracts, tokens };
+  const files = gatherFiles(target).map((f) => [f, readFileSync(f, 'utf8')]);
+  // Suffixes are collected across the WHOLE run first: an MFE registers in its entry module and
+  // writes the suffixed tags in its HTML.
+  const suffixes = new Set((opts.suffixes ?? []).map(sanitizeSuffix).filter(Boolean));
+  for (const [, text] of files) for (const suf of declaredSuffixes(text)) suffixes.add(suf);
+  const ctx = { contracts, tokens, projectIds: shippedProjectIds(cemPaths), suffixes };
   const sink = { violations: [], byComponent: {}, totalUsages: 0, failingUsages: 0 };
-  for (const f of gatherFiles(target)) validateSource(f, readFileSync(f, 'utf8'), ctx, sink);
+  for (const [f, text] of files) validateSource(f, text, ctx, sink);
   const errorCount = sink.violations.filter((v) => v.severity === 'error').length;
   return {
     passRate: sink.totalUsages === 0 ? 1 : (sink.totalUsages - sink.failingUsages) / sink.totalUsages,
@@ -1385,13 +1507,15 @@ if (isCli) {
   const extraCems = argv.reduce((acc, a, i) => (a === '--cem-extra' && argv[i + 1] ? acc.concat(argv[i + 1]) : acc), []);
   const ti = argv.indexOf('--tokens');
   const tokensPath = ti >= 0 ? argv[ti + 1] : undefined;
-  const flagValues = new Set(['--cem', '--cem-extra', '--tokens']);
+  // repeatable: --suffix 1-0-0 --suffix shell (a versioned-registration suffix declared elsewhere)
+  const suffixes = argv.reduce((acc, a, i) => (a === '--suffix' && argv[i + 1] ? acc.concat(argv[i + 1]) : acc), []);
+  const flagValues = new Set(['--cem', '--cem-extra', '--tokens', '--suffix']);
   const target = argv.find((a, i) => !a.startsWith('--') && !flagValues.has(argv[i - 1]));
 
-  if (!target) { console.error('usage: altitude-validate [--json] [--strict] [--cem <path>] [--cem-extra <path>]... [--tokens <path>] <file-or-dir>'); process.exit(2); }
+  if (!target) { console.error('usage: altitude-validate [--json] [--strict] [--cem <path>] [--cem-extra <path>]... [--tokens <path>] [--suffix <s>]... <file-or-dir>'); process.exit(2); }
 
   try {
-    const r = validateApp(resolve(target), { cemPath, extraCems, tokensPath });
+    const r = validateApp(resolve(target), { cemPath, extraCems, tokensPath, suffixes });
     if (asJson) {
       process.stdout.write(JSON.stringify({ apiVersion: 1, type: 'validation.result', data: r }) + '\n');
     } else {
@@ -1412,12 +1536,15 @@ if (isCli) {
         console.log('\n  no violations — all Altitude usage matches the component contracts. ✓');
       }
     }
-    process.exit(strict ? (r.violations.length ? 1 : 0) : (r.errorCount ? 1 : 0));
+    // exitCode, never exit(): process.exit() tears the process down before a piped stdout has
+    // drained, so through a pipe (the MCP's spawn, `| jq`) a report over the pipe buffer arrived
+    // cut at 64 KiB on macOS (8 KiB on Node 20) and the MCP failed with "did not emit valid JSON".
+    process.exitCode = strict ? (r.violations.length ? 1 : 0) : (r.errorCount ? 1 : 0);
   } catch (e) {
     const msg = String(e?.message || e).slice(0, 500);
     if (asJson) process.stdout.write(JSON.stringify({ apiVersion: 1, error: msg, code: 'ERR_VALIDATOR_FAILURE' }) + '\n');
     else console.error(`validator error: ${msg}`);
-    process.exit(2);
+    process.exitCode = 2;
   }
 }
 

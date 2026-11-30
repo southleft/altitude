@@ -151,3 +151,32 @@ describe('documented content slots', () => {
     expect(icons[0].assignedSlot).not.toBe(icons[1].assignedSlot);
   });
 });
+
+describe('slot detection looks at direct children only', () => {
+  it('draws no footer for a footer that belongs to an element nested inside the card', async () => {
+    // A card holding a dialog whose actions sit in the DIALOG's footer slot. The old descendant
+    // query (`querySelector('[slot="footer"]')`) matched that nested element, so the card drew an
+    // empty tinted footer strip of its own (trader dashboard order ticket, 2026-11-30).
+    const el = await fixture<ALCard>(html`
+      <al-card>
+        <div>
+          <div slot="footer">The nested element's own footer</div>
+        </div>
+      </al-card>
+    `);
+    await el.updateComplete;
+    expect(el.slotNotEmpty('footer')).toBeFalsy();
+    expect(el.shadowRoot!.querySelector('.al-c-card__footer')).toBeNull();
+  });
+
+  it('still draws the footer for a direct child in it', async () => {
+    const el = await fixture<ALCard>(html`
+      <al-card>
+        <div slot="footer">Card footer</div>
+      </al-card>
+    `);
+    await el.updateComplete;
+    expect(el.slotNotEmpty('footer')).toBe(true);
+    expect(el.shadowRoot!.querySelector('.al-c-card__footer')).not.toBeNull();
+  });
+});

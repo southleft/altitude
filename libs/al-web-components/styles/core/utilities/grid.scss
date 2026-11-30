@@ -130,19 +130,30 @@ $grid-cols: 12 !default;
 /**
  * Grid
  *
- * Every track is `minmax(0, 1fr)`, never a bare `1fr`. A bare `1fr` is
+ * Every DECLARED track is `minmax(0, 1fr)`, never a bare `1fr`. A bare `1fr` is
  * `minmax(auto, 1fr)`: its floor is the widest unbreakable thing inside the
  * cell, so one wide child (a data table, a code block, a long URL) widens its
  * own column and squeezes or overlaps the others. With a 0 floor the tracks
  * stay equal and a wide child scrolls or wraps INSIDE its cell, which is what a
- * dashboard needs. The bare grid used to declare `repeat(1fr, 1fr)` — invalid,
- * so it silently fell back to one implicit `auto` column; it now states the
- * single column it always rendered.
+ * dashboard needs.
+ *
+ * The BARE grid declares no `grid-template-columns` at all. It used to declare
+ * `repeat(1fr, 1fr)`, which is invalid and was dropped, so a bare grid has
+ * always run on implicit `auto` tracks — and three things depend on that:
+ * the `--justify-center` / `--justify-end` / `--justify-space-between`
+ * modifiers (an `fr` track eats all the free space, leaving `justify-content`
+ * nothing to distribute), bare grids with `grid-auto-flow: column` (content-
+ * sized columns, not one track that takes everything), and any consumer
+ * template on the same element that is layered or loaded before main.css
+ * (e.g. Tailwind's `@layer utilities` `grid-cols-3`), which an unlayered
+ * template here would beat. `grid-auto-columns: minmax(0, auto)` keeps those
+ * `auto` tracks and adds only the 0 floor, so a 2000px child still stays
+ * inside the container. Do not "restore" a template here.
  */
 .al-u-grid {
   display: grid !important;
   grid-gap: var(--al-theme-space);
-  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, auto);
 
   /**
    * If grid has grid item classes, then set the grid-template-columns
@@ -227,14 +238,18 @@ $grid-cols: 12 !default;
  * so without it one long unbroken string (a URL, a code span) pushes the cell
  * past its track and blows out the whole grid.
  *
- * `grid-auto-columns: minmax(0, 1fr)` is the same guard one level down, for
+ * `grid-auto-columns: minmax(0, auto)` is the same guard one level down, for
  * what the cell HOLDS. The cell's own grid has one implicit column, `auto` by
- * default, and an `auto` track grows to its content's min-content width — so a
- * cell 848px wide holding `<al-layout><al-table>` measured its table at 1969px,
- * drawn straight over the neighbouring cell. A 0 floor keeps the column at the
- * cell's width and the table scrolls inside it instead. `auto-`, not
- * `template-`, on purpose: it sizes only the implicit column, so a consumer
- * rule that gives a cell its own `grid-template-columns` still wins untouched.
+ * default, and an `auto` track's floor is its content's min-content width — so
+ * a cell 848px wide holding `<al-layout><al-table>` measured its table at
+ * 1969px, drawn straight over the neighbouring cell. A 0 floor keeps the column
+ * at the cell's width and the table scrolls inside it instead. The ceiling
+ * stays `auto`, NOT `1fr`: an `fr` track swallows the free space, which breaks
+ * a cell that distributes content-sized tracks itself (`place-content: center`
+ * on a KPI tile, `grid-auto-flow: column; justify-content: start` on an icon +
+ * label row). `auto-`, not `template-`, on purpose: it sizes only the implicit
+ * columns, so a consumer rule that gives a cell its own
+ * `grid-template-columns` still wins untouched.
  *
  * This also covers `<al-layout variant="grid">`, which spans children with
  * these same shared classes rather than a second system of its own.
@@ -242,7 +257,7 @@ $grid-cols: 12 !default;
 .al-u-grid__item {
   display: grid;
   min-inline-size: 0;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, auto);
 }
 
 /**

@@ -18,8 +18,8 @@ pnpm verify:live       # + Figma shim / network
 pnpm run gates:list    # what exists, and what each gate needs
 ```
 
-Driven by [`gates.json`](./gates.json) — 89 gates with their prerequisites,
-tier, blocking flag and CI job. Skipped gates are **named**, never folded into
+Driven by [`gates.json`](./gates.json) — every gate with its prerequisites,
+tier, blocking flag and CI job (the count is the length of its `gates` array). Skipped gates are **named**, never folded into
 the pass count. [`GATES.md`](./GATES.md) explains the model; `gates:check-ci`
 fails when the manifest and the workflow disagree either way.
 
@@ -74,7 +74,7 @@ Gates that will catch you in CI (`.github/workflows/v2-checks.yml`):
 `test:scoped-theming`, `check:migration-gate`, `check:publishable`, plus a
 build/build:fixtures/build:all matrix.
 
-Depth: AGENTS.md § "New component" deliverable checklist (~:221) is the full
+Depth: AGENTS.md § "New component" deliverable checklist is the full
 per-file table (`bundle.ts`, story format, migration.json, focus-ring
 convention, etc.) — this row is the command sequence, that section is the
 "did I forget a file" list. See also "Arrangement vs. semantics" in AGENTS.md

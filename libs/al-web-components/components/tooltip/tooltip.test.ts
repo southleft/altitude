@@ -335,4 +335,46 @@ describe('al-tooltip in the top layer', () => {
       await el.updateComplete;
     });
   }
+
+  it('is placed on its trigger every time it re-opens without anchor positioning (review 2026-11-29)', async () => {
+    // The panel's `style` binding used to rewrite the whole attribute on each open and close,
+    // deleting the measured --al-anchor-* values; an unchanged trigger was never measured again,
+    // so the second opening sat at the viewport's top-left corner.
+    overrideTopLayerSupport({ anchor: false });
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div style="padding: 200px 0 0 300px"><al-tooltip position="bottom"><span slot="trigger">Reorder point</span>Stock level that triggers a purchase order</al-tooltip></div>
+    `);
+    const el = wrap.querySelector('al-tooltip') as ALTooltip;
+    await el.updateComplete;
+    // Emulate a browser without anchor positioning in full: Chromium would otherwise still place
+    // the panel through the stylesheet's `@supports (anchor-name…)` block.
+    const dropAnchorRules = (rules: CSSRuleList) => {
+      for (let i = rules.length - 1; i >= 0; i--) {
+        const rule = rules[i] as CSSRule & { cssRules?: CSSRuleList; deleteRule?: (i: number) => void };
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes('anchor-name')) (rule.parentRule as any ?? rule.parentStyleSheet)!.deleteRule(i);
+        else if (rule.cssRules) dropAnchorRules(rule.cssRules);
+      }
+    };
+    // On copies: the adopted sheets are shared by every al-tooltip.
+    el.shadowRoot!.adoptedStyleSheets = el.shadowRoot!.adoptedStyleSheets.map((sheet) => {
+      const copy = new CSSStyleSheet();
+      copy.replaceSync([...sheet.cssRules].map((rule) => rule.cssText).join('\n'));
+      dropAnchorRules(copy.cssRules);
+      return copy;
+    });
+    for (let opening = 1; opening <= 3; opening++) {
+      el.open();
+      await el.updateComplete;
+      await new Promise((r) => requestAnimationFrame(r));
+      await new Promise((r) => requestAnimationFrame(r));
+      expect(panel(el).style.getPropertyValue('--al-anchor-bs-e'), `opening ${opening}: measured values on the panel`).not.toBe('');
+      const p = panel(el).getBoundingClientRect();
+      const a = anchorBox(el);
+      expect(Math.round(p.top), `opening ${opening}: top`).toBe(Math.round(a.bottom + 10));
+      expect(Math.round((p.left + p.right) / 2), `opening ${opening}: centre`).toBe(Math.round((a.left + a.right) / 2));
+      el.close();
+      await el.updateComplete;
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+  });
 });

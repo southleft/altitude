@@ -69,17 +69,25 @@ export class ALSkeleton extends ALElement {
     }
   }
 
+  /** The inline custom properties this component wrote (so only ours are removed). */
+  private appliedSizes = new Set<string>();
+
   /**
    * Write `width` / `height` to the `--al-skeleton-width` / `--al-skeleton-height`
    * custom properties in px, and remove them when the attribute is cleared.
+   * Only a value this component wrote is removed: an inline
+   * `style="--al-skeleton-width: 60%"` (the documented way to use other units)
+   * survives a `height` change, as dialog/drawer `setWidth` already do.
    * @internal
    */
   setWidthHeight() {
     const apply = (name: string, value: number) => {
       if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
         this.style.setProperty(name, `${value}px`);
-      } else {
+        this.appliedSizes.add(name);
+      } else if (this.appliedSizes.has(name)) {
         this.style.removeProperty(name);
+        this.appliedSizes.delete(name);
       }
     };
     apply('--al-skeleton-width', this.width);

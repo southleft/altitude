@@ -35,4 +35,27 @@ describe('al-badge', () => {
     expect(rect.width).toBeLessThanOrEqual(12);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
   });
+
+  it('does not clip the --al-badge-border-width ring of a POSITIONED dot', async () => {
+    // A positioned dot is position: absolute, so it is the containing block of its ::after ring.
+    // The `overflow: hidden` that hid the dot's label cut the 12px ring down to the 8px dot.
+    const parent = await fixture<HTMLElement>(html`
+      <div style="position: relative; width: 24px; height: 24px; margin: 20px">
+        <al-badge isDot position="top-right" variant="danger" style="--al-badge-border-width: 2px">3 new</al-badge>
+      </div>
+    `);
+    const el = parent.querySelector('al-badge') as ALBadge;
+    await el.updateComplete;
+    const dot = box(el);
+    const ring = getComputedStyle(dot, '::after');
+    expect(getComputedStyle(dot).position).toBe('absolute');
+    expect(parseFloat(ring.minWidth)).toBeGreaterThan(dot.getBoundingClientRect().width);
+    expect(getComputedStyle(dot).overflow, 'nothing clips the ring that overflows the dot').toBe('visible');
+
+    // The label is still there for assistive technology, and still invisible.
+    expect(el.textContent!.trim()).toBe('3 new');
+    const label = dot.querySelector('.al-c-badge__dot-label') as HTMLElement;
+    expect(label.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  });
 });

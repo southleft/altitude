@@ -188,7 +188,7 @@ c.name = 'State=Default, Orientation=Vertical';   // adds/renames the Orientatio
 
 Every child must carry the same axis set, or Figma reports the set as having conflicting
 properties. This is also how you fix a typo'd value (`Verical` → `Vertical`) without
-touching anything else.
+touching anything else. Never toggle `visible` on a property-bound layer in the default variant: it rewrites the BOOLEAN default for every instance still on it (2026-11-30).
 
 ### 4. An unbound fill that happens to be the right colour is still broken
 
@@ -197,7 +197,7 @@ match its token exactly and still be wrong, because it does not follow mode/bran
 
 When you bind, pass the variable's **own resolved RGBA** as the literal — resolve the alias
 chain yourself, since a Tier-2 variable usually aliases down to Tier 1. Why the literal
-you pass matters at all: `altitude-figma-sync` § 4, plugin-API trap 4.
+you pass matters at all: `altitude-figma-sync` § 4, plugin-API trap 4. Effects: `setBoundVariableForEffect` returns the shadow with `spread` reset to 0, and a spread-only ring renders only on a frame with `clipsContent` on; restore `spread`, then look at the PNG (2026-11-30).
 
 ### 5. Recolour must not be gated behind glyph resolution
 
@@ -347,6 +347,14 @@ default" rule `build-metadata-ops.mjs` uses.
 
 Worth checking after any generation: a fresh set defaults to its first axis value, which
 gave al-badge `Variant=Danger` and al-checkbox `Checked=Indeterminate`.
+
+### 16. A letter-spacing VARIABLE is always pixels
+
+Binding a FLOAT variable to `letterSpacing` forces `unit: PIXELS` (probed 2026-11-30:
+PERCENT 1 became PIXELS 1). So `typography/letter-spacing/1` (code: 1%) renders 1px, and
+the 20 text styles that bind it track visibly wide. Repair a set by setting
+`{unit:'PERCENT', value:1}` on its text: that detaches the style but keeps the size, style,
+line-height and fill bindings (al-stepper-item). The library-wide fix belongs in those styles.
 
 ## Verification
 

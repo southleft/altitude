@@ -207,6 +207,10 @@ for (const context of CONTEXTS) {
     const stories = pattern.stories.length;
     const rendered = pattern.stories.filter((story) => story.ok).length;
     console.log(`    ${pattern.slug.padEnd(24)} ${rendered}/${stories} stories rendered, ${pattern.errors.length} error(s), ${pattern.warnings.length} warning(s)`);
+    if (pattern.reason) {
+      console.log(`      NOT RENDERED — ${pattern.reason}`);
+      failures.push(`${context.project.id}/patterns/${pattern.slug}: pattern publishes no markup: ${pattern.reason}`);
+    }
     for (const error of pattern.errors) failures.push(`${context.project.id}/patterns/${pattern.slug}: ${error}`);
     for (const miss of pattern.unrendered) console.log(`      not rendered — ${miss.story}: ${miss.reason}`);
   }

@@ -29,11 +29,13 @@ function runCli(target) {
     child.stdout.on('data', (d) => (stdout += d));
     child.stderr.on('data', (d) => (stderr += d));
     child.on('error', reject);
-    child.on('close', () => {
+    child.on('close', (code, signal) => {
       try {
         resolve(JSON.parse(stdout.trim()));
-      } catch {
-        reject(new Error(`altitude-validate did not emit valid JSON. stderr: ${stderr.slice(0, 500)}`));
+      } catch (e) {
+        // Say how much arrived: a parse failure on a round-number length (65536, 8192) is a
+        // truncated pipe, not a validator bug, and an empty stderr alone never said so.
+        reject(new Error(`altitude-validate did not emit valid JSON (received ${Buffer.byteLength(stdout)} bytes of stdout, exit ${code ?? signal}: ${String(e?.message ?? e).slice(0, 120)}). stderr: ${stderr.slice(0, 500)}`));
       }
     });
   });

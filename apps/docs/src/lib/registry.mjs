@@ -225,12 +225,27 @@ function propRow(attribute, members) {
  * `isElementReference` — and returned by name so the page can say they exist
  * instead of hiding them. A `_`-prefixed name is private by convention.
  */
+/**
+ * Is a CEM member public API?
+ *
+ * The analyzer writes `privacy` only when the source carries a keyword:
+ * `private`/`protected` hide a member, and `public` (the TypeScript keyword)
+ * is EXPLICITLY public. Filtering on `!m.privacy` read the third case as the
+ * first two and dropped every method declared `public open()`: 26 of them,
+ * including open/close on al-dialog, al-drawer, al-toast, al-popover, al-alert
+ * and al-side-nav, while llms-components.txt says every public method is
+ * listed and "if it is not there, it does not exist" (2026-11-30).
+ */
+export function isPublicMember(member) {
+  return member?.privacy !== 'private' && member?.privacy !== 'protected';
+}
+
 function jsOnlyMembers(declaration, classNames) {
   const fields = (declaration.members ?? []).filter(
     (m) =>
       m.kind === 'field' &&
       !m.static &&
-      !m.privacy &&
+      isPublicMember(m) &&
       !m.attribute &&
       !m.name.startsWith('_') &&
       !m.name.startsWith('#'),
@@ -353,7 +368,7 @@ export function libraryRecords(library) {
         description: (p.description ?? '').replace(/\s+/g, ' ').trim(),
       })),
       methods: members
-        .filter((m) => m.kind === 'method' && !m.privacy && !m.static && !m.name.startsWith('_'))
+        .filter((m) => m.kind === 'method' && isPublicMember(m) && !m.static && !m.name.startsWith('_') && !m.name.startsWith('#'))
         .map((m) => ({
           name: m.name,
           description: (m.description ?? '').replace(/\s+/g, ' ').trim(),

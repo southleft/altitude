@@ -1,6 +1,7 @@
 import { fixture, html } from '@open-wc/testing-helpers';
 import { describe, expect, it } from 'vitest';
 import './date-time-picker';
+import '../dialog/dialog';
 import type { ALDateTimePicker } from './date-time-picker';
 
 /** The <al-input> host inside the picker's shadow root, and the real input inside it. */
@@ -50,6 +51,23 @@ describe('al-date-time-picker', () => {
     expect(popup(el).hidden).toBe(true);
     expect(seen).toEqual(['close']);
     expect(field(el).shadowRoot!.activeElement).toBe(textbox(el));
+  });
+
+  it('closes only the popup on Escape inside an al-dialog', async () => {
+    const dialog = await fixture<HTMLElement & { open(): void; isActive: boolean; updateComplete: Promise<unknown> }>(html`
+      <al-dialog heading="New purchase order" .transitionDelay=${0}><al-date-time-picker label="Delivery window"></al-date-time-picker></al-dialog>
+    `);
+    dialog.open();
+    await dialog.updateComplete;
+    const el = dialog.querySelector('al-date-time-picker') as ALDateTimePicker;
+    field(el).click();
+    await el.updateComplete;
+    expect(popup(el).hidden).toBe(false);
+    popup(el).dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+    await el.updateComplete;
+    await dialog.updateComplete;
+    expect(popup(el).hidden, 'the popup closed').toBe(true);
+    expect(dialog.isActive, 'the dialog stays open').toBe(true);
   });
 
   it('neither opens nor reports a close while disabled', async () => {

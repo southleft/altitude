@@ -308,8 +308,72 @@ describe('al-line-chart', () => {
     expect(xLabels.length).toBeLessThan(20);
     const boxes = xLabels.map((t) => t.getBBox()).sort((a, b) => a.x - b.x);
     for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width);
-    const lastDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(start + 399 * 86_400_000);
+    // The days run into 2027, so each carries its year.
+    const lastDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(start + 399 * 86_400_000);
     expect(xLabels.map((t) => t.textContent)).toContain(lastDay);
+  });
+
+  it('gives every value-axis tick its own label on a compact axis, counting decimals in the compact unit', async () => {
+    const yTicks = (el: ALLineChart) => {
+      const g = (el as unknown as { geometry: { bottom: number } }).geometry;
+      return [...root(el).querySelectorAll('.al-c-chart__tick')]
+        .filter((t) => Number(t.getAttribute('y')) <= g.bottom && t.getAttribute('text-anchor') === 'end')
+        .map((t) => t.textContent!);
+    };
+    const usd = { style: 'currency', currency: 'USD' };
+    for (const [low, high, format] of [
+      [2_310_000, 2_318_000, usd],
+      [10_005, 10_038, undefined],
+      [2_310_000, 2_480_000, usd]
+    ] as const) {
+      const data = [0, 1, 2, 3].map((i) => ({ t: `2026-11-0${i + 2}`, v: low + ((high - low) * i) / 3 }));
+      const el = await mount({ xKey: 't', xType: 'time', locale: 'en-US', series: [{ key: 'v', label: 'Value' }], data, ...(format ? { valueFormat: format } : {}) });
+      const labels = yTicks(el);
+      expect(labels.length, `${low}..${high}`).toBeGreaterThan(1);
+      expect(new Set(labels).size, labels.join(' ')).toBe(labels.length);
+    }
+    const el = await stock({ locale: 'en-US' });
+    const axisLabels = (el as unknown as { axisLabels: (t: number[], s: number, m: number, f?: object) => string[] }).axisLabels.bind(el);
+    expect(axisLabels([90_150, 90_200, 90_250], 50, 90_250, usd)).toEqual(['$90.15K', '$90.20K', '$90.25K']);
+    expect(axisLabels([1_000_000, 1_000_100, 1_000_200], 100, 1_000_200, usd)).toEqual(['$1.0000M', '$1.0001M', '$1.0002M']);
+    // Compact labels that need no extra decimals are unchanged.
+    expect(axisLabels([1_800_000, 2_000_000, 2_200_000], 200_000, 2_200_000, usd)).toEqual(['$1.8M', '$2.0M', '$2.2M']);
+    // A significant-digit cap leaves decimals no say, so the axis drops the cap rather than repeat a label.
+    expect(new Set(axisLabels([2_310_000, 2_312_000, 2_314_000], 2000, 2_314_000, { maximumSignificantDigits: 2 })).size).toBe(3);
+  });
+
+  it('labels each point by the resolution of the data when xFormat is unset or did not parse', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const series = [{ key: 'v', label: 'Value' }];
+    const pointLabels = (el: ALLineChart) => (el as unknown as { points: Array<{ label: string }> }).points.map((p) => p.label);
+
+    // One date-only row is a day, not "12:00 AM".
+    const single = await mount({ xKey: 't', xType: 'time', locale: 'en-US', series, data: [{ t: '2026-11-03', v: 42 }] });
+    expect(pointLabels(single)).toEqual(['Nov 3']);
+    // Monthly keys ("2026-01") are those months in every time zone, and each reads once.
+    const monthly = ['2025-11', '2025-12', '2026-01', '2026-11'].map((t, i) => ({ t, v: i }));
+    const months = await mount({ xKey: 't', xType: 'time', locale: 'en-US', series, data: monthly });
+    expect(pointLabels(months)).toEqual(['Nov 2025', 'Dec 2025', 'Jan 2026', 'Nov 2026']);
+    expect(slider(months).getAttribute('aria-valuetext')).toMatch(/^Nov 2026: Value 3$/);
+
+    // An xFormat that is not valid JSON is reported as ignored, and the default applies.
+    const intraday = ['2026-11-27T14:30:00', '2026-11-27T15:00:00', '2026-11-27T15:30:00'].map((t, i) => ({ t, v: i }));
+    const badFormat = await mount({ xKey: 't', xType: 'time', locale: 'en-US', series, data: intraday, xFormat: '{hour:"numeric"}' });
+    expect(pointLabels(badFormat)).toEqual(['2:30 PM', '3:00 PM', '3:30 PM']);
+    expect(warn.mock.calls.some(([m]) => String(m).includes('The xFormat attribute is not valid JSON'))).toBe(true);
+  });
+
+  it('skips a row whose time a Date cannot hold, with a warning, and still draws the rest', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const data = [
+      { t: 1.764e18, v: 1 },
+      { t: Date.UTC(2026, 10, 2, 12), v: 2 },
+      { t: Date.UTC(2026, 10, 3, 12), v: 3 }
+    ];
+    const el = await mount({ heading: 'Nanoseconds', xKey: 't', xType: 'time', locale: 'en-US', series: [{ key: 'v', label: 'Value' }], data });
+    expect(root(el).querySelector('figcaption')?.textContent).toContain('Nanoseconds');
+    expect(lines(el)).toHaveLength(1);
+    expect(warn.mock.calls.some(([m]) => String(m).includes('1 of 3 rows have no a date or time'))).toBe(true);
   });
 
   it('honours valueMin and valueMax on the value axis', async () => {

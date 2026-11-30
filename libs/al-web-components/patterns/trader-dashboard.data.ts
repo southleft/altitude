@@ -274,7 +274,8 @@ export const QUOTE = {
 
 /* ------------------------------------------------------------------ the order ticket */
 
-const ORDER = { qty: 10, limit: 189.4 };
+/* A limit between the bid (189.41) and the ask (189.43), in cents */
+const ORDER = { qty: 10, limit: 189.42 };
 const estimatedCost = cents(ORDER.qty * ORDER.limit);
 
 export const TICKET = {
@@ -305,14 +306,15 @@ export const TICKET = {
 
 /* ------------------------------------------------------------------ positions */
 
+/* Most important first, so a narrow screen's first view (it scrolls the rest) carries price and P/L */
 export const POSITION_COLUMNS: ALTableColumn[] = [
   { key: 'symbol', label: 'Symbol', cellType: 'link', hrefKey: 'url' },
-  { key: 'qty', label: 'Qty', cellType: 'numeric' },
-  { key: 'avgCost', label: 'Avg cost', cellType: 'numeric' },
   { key: 'last', label: 'Last', cellType: 'numeric' },
-  { key: 'marketValue', label: 'Market value', cellType: 'numeric' },
   { key: 'dayPl', label: 'Day P/L', cellType: 'delta', trendKey: 'dayTrend' },
   { key: 'totalPl', label: 'Total P/L', cellType: 'delta', trendKey: 'totalTrend' },
+  { key: 'marketValue', label: 'Market value', cellType: 'numeric' },
+  { key: 'qty', label: 'Qty', cellType: 'numeric' },
+  { key: 'avgCost', label: 'Avg cost', cellType: 'numeric' },
   { key: 'closes', label: '30 days', cellType: 'sparkline', trendKey: 'monthTrend', width: '6rem' }
 ];
 
@@ -350,7 +352,7 @@ export const OPEN_ORDER_COLUMNS: ALTableColumn[] = [
 export const OPEN_ORDERS: Row[] = [
   { orderId: 'O-5521', url: '/orders/O-5521', symbol: 'MSFT', side: 'Sell', type: 'Limit', qty: '20', price: usd.format(415), tif: 'Day', statusText: 'Working', status: 'info' },
   { orderId: 'O-5522', url: '/orders/O-5522', symbol: 'XOM', side: 'Buy', type: 'Limit', qty: '50', price: usd.format(116), tif: 'Good till canceled', statusText: 'Partly filled, 20 of 50', status: 'warning' },
-  { orderId: 'O-5523', url: '/orders/O-5523', symbol: 'NVDA', side: 'Buy', type: 'Stop', qty: '15', price: usd.format(136.5), tif: 'Good till canceled', statusText: 'Waiting for stop', status: 'neutral' }
+  { orderId: 'O-5523', url: '/orders/O-5523', symbol: 'NVDA', side: 'Sell', type: 'Stop', qty: '15', price: usd.format(136.5), tif: 'Good till canceled', statusText: 'Waiting for stop', status: 'neutral' }
 ];
 
 /* ------------------------------------------------------------------ watchlist */

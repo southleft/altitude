@@ -265,6 +265,36 @@ describe('al-search in the top layer', () => {
     expect(container(el).top - panel(el).getBoundingClientRect().bottom).toBeGreaterThan(0);
   });
 
+  for (const mode of ['anchor positioning', 'measured fallback'] as const) {
+    it(`without isDynamic, opens above the field at the end of a scrolled page (${mode})`, async () => {
+      // A top-layer panel does not make the page longer: below the last field of a page scrolled to
+      // its end, the results could never be scrolled into view (review 2026-11-29).
+      if (mode === 'measured fallback') overrideTopLayerSupport({ anchor: false });
+      const vh = document.documentElement.clientHeight;
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div><div style="height: ${vh * 2}px"></div><al-search label="Search products">${results()}</al-search></div>
+      `);
+      const el = wrap.querySelector('al-search') as ALSearch;
+      await el.updateComplete;
+      const scroller = document.scrollingElement!;
+      scroller.scrollTop = scroller.scrollHeight;
+      try {
+        await tick();
+        await type(el, 'usb');
+        await tick();
+        await el.updateComplete;
+        await new Promise((r) => requestAnimationFrame(r));
+        const p = panel(el).getBoundingClientRect();
+        expect(p.height).toBeGreaterThan(40);
+        expect(el.position, 'the public position is left as set').toBe('bottom');
+        expect(p.bottom).toBeLessThanOrEqual(container(el).top);
+        expect(p.bottom).toBeLessThanOrEqual(vh);
+      } finally {
+        scroller.scrollTop = 0;
+      }
+    });
+  }
+
   it('with isDynamic, stays below the field when there is room', async () => {
     const wrap = await fixture<HTMLDivElement>(html`
       <div><al-search label="Search products" isDynamic>${results()}</al-search><div style="height: 600px"></div></div>

@@ -46,6 +46,49 @@ export function patternRootsFor(context) {
   return roots;
 }
 
+/**
+ * The placeholder a pattern's prose uses for "this design system's stylesheet".
+ *
+ * Patterns live in the SHARED library and are published on every design
+ * system's site, so their page-shell instructions cannot name one bundle: a
+ * pattern that said `project/altitude.css` told a Southleft reader, on a page
+ * rendered under `project/southleft.css`, to load Altitude's palette and type.
+ * The prose writes `project/<id>.css`; each site substitutes its own id.
+ */
+export const PROJECT_BUNDLE_PLACEHOLDER = 'project/<id>.css';
+
+/** `text` with the bundle placeholder resolved for `context`'s design system. */
+export function forProject(text, context) {
+  if (typeof text !== 'string' || !context?.project?.id) return text;
+  return text.split(PROJECT_BUNDLE_PLACEHOLDER).join(`project/${context.project.id}.css`);
+}
+
+/**
+ * A pattern's markup as it may be EMBEDDED in a docs page, which is not the
+ * markup a reader copies.
+ *
+ * A pattern is a whole page, so it has its own `<main>` and its own `h1`. The
+ * docs page around the stage already has both (Shell.astro's `<main id="main">`,
+ * the pattern title), so embedding the markup verbatim nested one main landmark
+ * in another (non-conforming HTML; axe landmark-main-is-top-level and
+ * landmark-no-duplicate-main) and gave the page a second h1: a screen-reader
+ * user jumping to "main" could land in the demo. The stage copy therefore uses
+ * a plain `<div data-pattern-main>` for the main element and an `h2` for any
+ * `h1` (an `al-heading`'s size comes from `variant`, not its level, so nothing
+ * moves). The MARKUP block and the `.md` twin keep `story.html` unchanged.
+ *
+ * @param {string} html
+ * @returns {string}
+ */
+export function stageMarkup(html) {
+  return String(html ?? '')
+    .replace(/<main(?=[\s>])/g, '<div data-pattern-main')
+    .replace(/<\/main>/g, '</div>')
+    .replace(/(<al-heading\b[^>]*?\btagName=)(["'])h1\2/gi, '$1$2h2$2')
+    .replace(/<h1(?=[\s>])/g, '<h2')
+    .replace(/<\/h1>/g, '</h2>');
+}
+
 const kebab = (text) =>
   String(text)
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -101,6 +144,8 @@ export async function patternsFrom(roots, context) {
         const check = story.ok ? validateMarkup(story.html, vocabulary) : { tags: [], errors: [], warnings: [] };
         return {
           ...story,
+          description: forProject(story.description, context),
+          stageHtml: story.ok ? stageMarkup(story.html) : '',
           id: kebab(story.story),
           tags: check.tags,
           errors: check.errors,
@@ -111,15 +156,35 @@ export async function patternsFrom(roots, context) {
         .map((tag) => context.registry.components.find((component) => component.tag === tag) ?? { tag, slug: null, name: tag })
         .sort((a, b) => String(a.name).localeCompare(String(b.name)));
 
+      /*
+       * A PATTERN THAT SHOWS NOTHING IS A FAILURE, NOT AN EMPTY PAGE. When the
+       * module does not evaluate in isolation (a glyph map built from a
+       * stripped import: "bell is not defined"), exports no story, or none of
+       * its stories renders, the page would publish a title and no markup, the
+       * index card "0 VARIANTS", and the gate "0/0 stories rendered". The
+       * reason is kept on the pattern (`ok: false`, `reason`), every surface
+       * renders it, and check-docs-coverage.mjs fails on it.
+       */
+      const problem = evaluated.reason
+        ? evaluated.reason
+        : !stories.length
+          ? 'the stories file exports no story'
+          : !stories.some((story) => story.ok)
+            ? `no story rendered (${stories.map((story) => `${story.name}: ${story.reason}`).join('; ')})`
+            : !evaluated.ok
+              ? 'the stories file did not evaluate'
+              : null;
+      const reason = problem ? String(problem).replace(/[.\s]+$/, '') : null;
+
       const pattern = {
         slug,
         title,
         name: segments[segments.length - 1] ?? slug,
         group: segments.slice(0, -1).join(' / ') || null,
-        description: evaluated.meta.description || '',
+        description: forProject(evaluated.meta.description || '', context),
         source: relative,
-        ok: evaluated.ok,
-        reason: evaluated.reason,
+        ok: !reason,
+        reason,
         stories,
         components,
         errors: stories.flatMap((story) => story.errors.map((error) => `${story.name}: ${error}`)),
