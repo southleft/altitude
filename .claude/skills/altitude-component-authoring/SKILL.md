@@ -17,14 +17,15 @@ half: order, rationale, and the non-obvious failure modes.
 ## 0. Decide where it belongs — and whether it should exist at all
 
 **Altitude is layout-first.** `<al-layout>` is the ONE arrangement primitive
-(`direction`, `gap`, `align`, `justify`, `wrap`, `grow`, `stretchItems`,
+(`direction`, `gap`, `align`, `justify`, `wrap`, `grow`,
 `responsive`, `fullHeight`, `noCollapse`, plus `constrained` / `grid` /
 `bento` variants). If the thing you're about to scaffold owns no behavior, no
 ARIA relationship, and no state — only spacing/direction/alignment of slotted
 content — it is `<al-layout>` with props, not a new component. `al-button-group`,
 `al-layout-container`, `al-layout-section`, `al-bento-grid`, `al-split-content`,
-`al-chip-group` and `al-toast-group` were all removed for exactly this reason.
-Full rule: AGENTS.md "Arrangement vs. semantics" (~lines 247–269).
+`al-chip-group`, `al-toast-group` and `al-toggle-button-group` were all removed
+for exactly this reason.
+Full rule: AGENTS.md "Arrangement vs. semantics — the group-component rule".
 
 Both plop generators refuse a suspiciously-named component
 (`*-group`/`*-container`/`*-wrapper`/…) unless you confirm it owns real
@@ -51,7 +52,7 @@ counts are real, and each has a correct alternative that already ships:
 | `<div style="margin-top: var(--al-theme-space-xl)">` around each sibling | A parent `<al-layout gap="xl">` | 77 of these across 18 files in `apps/southleft/src/pages` (~145 margin-only inline styles repo-wide). Each one is a meaningless element the DS exists to delete. |
 | `style="height:100%; box-sizing:border-box"` on a card inside a grid layout | `.al-u-grid__item` (optionally `.col:N`) on that child | 26 sites. `.al-u-grid__item` is `display: grid`, which stretches the child on BOTH axes — the reason it is grid and not flex is written out at `styles/core/utilities/grid.scss` (a flex item only stretches on the CROSS axis, so no flex direction gets both). The inline style is re-solving a solved problem, badly. |
 | `style="width:100%"` / `style="flex:1"` on a slotted child | Check `al-layout`'s props first; if none fit, treat it as evidence and raise it | `stretchItems` used to look like the answer. It was REMOVED in v2 — zero call sites repo-wide, and the only two comments mentioning it explained why it didn't fit. Don't reintroduce it under a new name. |
-| Re-implementing `direction`/`gap`/`align` inside a new component's shadow root | Nest the slotted content in `<al-layout>` | `checkbox-group`, `radio-group` and `toggle-button-group` all do it correctly — see `checkbox-group.ts:185`. They keep only their SEMANTICS (fieldset/legend, roving selection). |
+| Re-implementing `direction`/`gap`/`align` inside a new component's shadow root | Nest the slotted content in `<al-layout>` | `checkbox-group` and `radio-group` do it correctly: their checkboxes / radios may sit in an `<al-layout>` the consumer nests inside them, and the group still finds them (see the `@slot` doc in `checkbox-group.ts`). They keep only their SEMANTICS (fieldset/legend, roving selection). |
 
 **When the primitive genuinely cannot express it**, the answer is still not an
 inline style. In order of preference: (1) an existing escape-hatch custom
@@ -89,10 +90,11 @@ permanently).
 pnpm --filter @southleft/al-web-components plop
 ```
 
-Answers: dash-case name, target package, story tier (Atoms = standalone
-primitive, Molecules = composes 2+ atoms, Organisms = page-level region — the
-tier still drives the docs sidebar taxonomy via `apps/docs/src/lib/registry.mjs`,
-which reads the story title; Storybook itself was retired 2026-08-25).
+Answers: dash-case name, target package (asked only when a brand layer exists),
+docs tier (Atoms = standalone primitive, Molecules = composes 2+ atoms,
+Organisms = page-level region — written into the story title, which
+`apps/docs/src/lib/registry.mjs` reads for the docs sidebar taxonomy;
+Storybook itself was retired 2026-08-25).
 Emits `<name>.ts` / `.scss` / `.stories.ts` and prints the rest of this
 checklist to the console — that printout is a summary, not a substitute for
 reading AGENTS.md once.
@@ -101,10 +103,10 @@ reading AGENTS.md once.
 
 ## 2. Implement the component
 
-The full **blocker-graded contract** lives in AGENTS.md "New component
-deliverable checklist" (~lines 217–245) and "Component authoring rules"
-(~lines 152–189) — read those two sections, don't re-derive them here. In
-short, every blocker item ships in the SAME PR:
+The full **blocker-graded contract** lives in two AGENTS.md sections, *"New
+component" deliverable checklist* and *Component authoring rules (per pilot
+pattern)* — read them, don't re-derive them here. In short, every blocker
+item ships in the SAME PR:
 
 - Component class: `extends ALElement`, `static el = 'al-<name>'`,
   `@property accessor` fields with JSDoc.
@@ -115,15 +117,18 @@ short, every blocker item ships in the SAME PR:
   `direction`/`gap`/flex-or-grid prop on this component (see §0).
 - `&:focus-visible { @include al-focus; }` on every interactive element —
   never a re-authored `outline`.
-- CSF3 stories (`tags: ['autodocs']`), one story per visually-meaningful
-  state.
+- CSF3 stories, one story per visually-meaningful state, each with an
+  explicit `render`. Keep `parameters: { status: { type: 'beta' } }` — the
+  docs registry reads it as the component's lifecycle. Storybook-only keys
+  (`tags: ['autodocs']`, `parameters.docs`) do nothing now; the only tag
+  anything reads is `play-fn`, by the a11y report.
 
 ### Trap: `@cssproperty` documents OWN hooks only
 
 `@cssproperty` is for the component's **own public override surface**
-(`--al-<component>-<role>`, e.g. `--al-button-background`) — never the global
+(`--al-<component>-<role>`, e.g. `--al-chip-background`) — never the global
 `--al-theme-*` tokens the component merely consumes as a fallback
-(AGENTS.md:163–189). A brand-new `--al-<component>-<role>` hook is
+(AGENTS.md "Component authoring rules", rule 4). A brand-new `--al-<component>-<role>` hook is
 *intentionally* absent from the tokens digest — that's correct, not a bug;
 the digest's "no fabricated `--al-theme-*` names" rule is about the consumed
 surface, not hooks you own and declare yourself.
@@ -131,26 +136,29 @@ surface, not hooks you own and declare yourself.
 ### Trap: composites register sub-components differently than apps
 
 If this component injects its own sub-elements into its template (like
-`chip.ts` injecting `al-icon-close`), use the intra-component `register()`
+`chip.ts` injecting `al-icon` for its ×), use the intra-component `register()`
 helper, not `registerAltitude()` — that one is for apps booting the whole
-library. AGENTS.md:190–216 has the canonical shape; getting this backwards
-either double-registers a tag or breaks MFE version suffixing.
+library. AGENTS.md "Component authoring rules", rule 6 ("Two registration
+helpers"), has the canonical shape; getting this backwards either
+double-registers a tag or breaks MFE version suffixing.
 
 ---
 
 ## 3. Wire it into the build (same PR, no exceptions)
 
 1. **`bundle.ts`** — one alphabetical line:
-   `export { AL<Pascal> } from './<name>/<name>';` in
-   `libs/al-web-components/components/bundle.ts`. Gated by
+   `export * from './<name>/<name>';` in
+   `libs/al-web-components/components/bundle.ts` (the form every existing line
+   uses; plop's console printout suggests a named `export { AL<Pascal> }`,
+   which the gate also accepts). Gated by
    `scripts/check-bundle-completeness.js` (any `extends ALElement` component
-   without a matching export line fails CI).
+   without a matching `'./<name>/<name>'` export line fails CI).
 2. **`.altitude/migration.json`** — new key inserted **alphabetically**, dash
-   name **without** the `al-` prefix (e.g. `"toggle-button-group"`, not
-   `"al-toggle-button-group"`), state `"scoped-complete"` for a net-new
+   name **without** the `al-` prefix (e.g. `"color-swatch"`, not
+   `"al-color-swatch"`), state `"scoped-complete"` for a net-new
    component, `react19`/`headless`/`ssr` reflecting the real surface. Policy
    is all-or-nothing per PR: if you emit ANY source file, you must also emit
-   this entry (AGENTS.md:245).
+   this entry (AGENTS.md checklist, the `migration.json` row).
 3. **CEM regeneration** — after JSDoc is final:
    ```bash
    pnpm --filter @southleft/al-web-components build:custom-elements.json
@@ -170,15 +178,17 @@ either double-registers a tag or breaks MFE version suffixing.
 pnpm --filter @southleft/al-react plop
 ```
 
-Name it **PascalCase** (`ToggleButtonGroup`, not `toggle-button-group`).
+Name it **PascalCase** (`ColorSwatch`, not `color-swatch`).
 Emits `libs/al-react/src/components/<Pascal>/index.tsx` +
-`<Pascal>.tsx` + `<Pascal>.stories.tsx`.
+`<Pascal>.tsx`, and appends the barrel export. It writes no story file — that
+action was removed with Storybook (the comment at the end of
+`plop-config.cjs` says so).
 
 ### Trap: this plop APPENDS, not alphabetically
 
 The `src/index.ts` action is `type: 'append'`
-(`libs/al-react/plop/plop-config.cjs:82`) — it adds
-`export * from './components/<Pascal>';` to the END of the file, unlike the
+(`libs/al-react/plop/plop-config.cjs`) — it adds
+`export * from './components/<Pascal>/index.js';` to the END of the file, unlike the
 web-components generator which asks you to insert alphabetically by hand. Do
 not "fix" this by re-sorting `index.ts` unless you mean to touch every line
 in a diff nobody asked for; it's cosmetic, not a gate.
@@ -194,7 +204,7 @@ Router / RSC import of the wrapper throws.
 
 ## 5. Stories / VRT
 
-CSF3 stories with `tags: ['autodocs']` were already required in step 2.
+CSF3 stories were already required in step 2.
 There's no separate "register for VRT" step — `pnpm test:vrt` (Playwright)
 discovers stories automatically off the story fixture's own index. If this
 component introduces a new visually-meaningful state, add a story for it
@@ -207,10 +217,10 @@ exist at capture time.
 `libs/al-web-components/story-fixture/dist/index.json` and Playwright's
 `webServer` serves it on `:5178` — build it first (`pnpm run
 build:story-fixture`, or `pnpm run build:fixtures` for all fixtures) or the
-spec throws instead of running. Separately, 9 of 67 baselines are text-heavy
+spec throws instead of running. Separately, nine baselines are text-heavy
 enough that Linux (CI) and Windows rasterise them differently (alert, banner,
 breadcrumbs, heading, pagination, tab-panel, tabs, testimonial, text-block) —
-running `test:vrt` on a Windows dev machine reports those 9 as failing even
+running `test:vrt` on a Windows dev machine reports those nine as failing even
 with no real regression. CI (Linux) is authoritative; never `--update-snapshots`
 locally to "fix" that, or the committed baseline stops matching CI.
 
@@ -277,9 +287,9 @@ component.
 components it can actually map to a built Figma set (via the project's
 instance map / ops index). A genuinely new component with no Figma set yet
 seeds as `figma: null, lastSync: null` — still red/missing in the sidebar,
-correctly. Building the actual Figma component set is a separate, manual
-step (see the `altitude-figma-sync` skill); only once that's verified do you
-run:
+correctly. Building the actual Figma component set is a separate step (load
+the `altitude-figma-generate` skill; CLAUDE.md § "Figma work" routes the
+others); only once that's verified do you run:
 
 ```bash
 pnpm run parity:synced <al-tag>
@@ -341,9 +351,9 @@ structure, props, variant axes, slots (with the Figma placeholder convention
 when a slot names one), states, token bindings including per-variant/per-
 state `conditionalBindings`, and the Figma set's name/nodeId or the by-name
 resolution rule for a set with no pinned id. This is what
-`altitude_get_component` serves back as `referenceDoc`, and what
-`altitude-figma-sync` reads BEFORE touching this component's Figma set — see
-that skill's §0. Run it every time the contract changes; a stale doc is
+`altitude_get_component` serves back as `referenceDoc`, and what the Figma
+skills read BEFORE touching this component's Figma set (see
+`altitude-figma-sync` §0). Run it every time the contract changes; a stale doc is
 caught the same way a stale contract is:
 
 ### Trap: another warning, not a blocker — but a REAL CI gate
@@ -363,9 +373,9 @@ the parity manifest would regenerate — same discipline as `check:llms` for
 pnpm run llms:build
 ```
 
-Regenerates the root `llms.txt` (and the docs-site `llms-*.txt` split files)
-from the CEM, the AI-readiness digests, the axe report, and the ds-project
-registry. `pnpm run check:llms` (CI) fails if `llms.txt` has drifted from
+Regenerates the root `llms.txt` from the CEM, the AI-readiness digests, the
+axe report, and the ds-project registry. (The docs site's `llms-*.txt` files
+are not written here: they are routes of `apps/docs`, generated by its build.) `pnpm run check:llms` (CI) fails if `llms.txt` has drifted from
 those committed artifacts — i.e. if you forgot this step after adding a
 component, CI catches it, but running it locally first is faster than
 waiting for that PR comment.
@@ -414,9 +424,11 @@ subset a dev runs before pushing.
 ## 11. Changeset (release notes)
 
 ```bash
-pnpm dlx changeset
+pnpm exec changeset
 ```
 
+(`pnpm exec` runs the repo's own `@changesets/cli`; `pnpm dlx changeset` would
+fetch whatever package is published under the bare name `changeset`.)
 Required for any public-API or token change (CONTRIBUTING.md §Changesets).
 Pick patch/minor/major per `.altitude/SEMVER.md`. Name the component tag in
 the summary — `component-check.mjs`'s changeset check is a heuristic string
@@ -452,7 +464,7 @@ obligation with no CI job** — nothing asserts it. Full set: `AGENTS.md`
 
 ```bash
 pnpm --filter @southleft/al-web-components plop                              # 1. scaffold
-# 2. implement — AGENTS.md:152-189, 217-245
+# 2. implement — AGENTS.md "Component authoring rules" + the new-component checklist
 # 3. bundle.ts export (alphabetical) + .altitude/migration.json entry (alphabetical, no al- prefix)
 pnpm --filter @southleft/al-web-components build:custom-elements.json        # 3. CEM
 pnpm --filter @southleft/al-react plop                                       # 4. React wrapper
@@ -464,5 +476,5 @@ pnpm run contracts:docs                                                      # 8
 pnpm run llms:build                                                          # 9. regenerate llms.txt
 pnpm run a11y:report:fixture                                                 # 9. regenerate a11y report (builds the story fixture first)
 node scripts/component-check.mjs al-<name>                                   # 10. verify
-pnpm dlx changeset                                                           # 11. release notes
+pnpm exec changeset                                                          # 11. release notes
 ```

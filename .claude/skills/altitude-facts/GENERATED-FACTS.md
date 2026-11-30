@@ -5,13 +5,17 @@ count below is read from a committed artifact, and `node scripts/build-agent-ski
 --check` (`pnpm run check:skills`) fails when this file has drifted from them. See
 `SKILL.md` for what to do with this and why only this much is generated.
 
-## Component roster (106)
+## Component roster (113)
 
 One entry per custom element, from .altitude/ai-readiness/cem-digest.json (itself generated from
 `libs/al-web-components/custom-elements.json`). Names only — an attribute, slot,
 event or part missing here does not exist; a name here may still be typed/enum
 constrained, so confirm the shape with `altitude_get_component` before shipping
-code that depends on it.
+code that depends on it. The `al-icon-*` glyph elements are deprecated aliases:
+new code writes `<al-icon name="…">`.
+
+NOT components: `al-stat-card`, `al-tag`. The digest carries them as
+AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend or build them.
 
 - `al-accordion`
   - attrs: expandAll, expandOneOnly
@@ -19,13 +23,13 @@ code that depends on it.
   - events: none
   - parts: none
 - `al-accordion-panel`
-  - attrs: isActive, isDisabled, isLast, idx, ariaControls, ariaLabelledBy
+  - attrs: isActive, isDisabled, isLast
   - slots: header, (default)
   - events: onAccordionPanelOpen, onAccordionPanelClose
   - parts: none
 - `al-alert`
-  - attrs: variant, title, isActive, autoClose, autoCloseDelay, isDismissible
-  - slots: action, (default), icon
+  - attrs: variant, heading, title, isActive, autoClose, autoCloseDelay, isDismissible, closeLabel
+  - slots: (default), action, icon
   - events: open, close
   - parts: none
 - `al-avatar`
@@ -39,17 +43,22 @@ code that depends on it.
   - events: none
   - parts: none
 - `al-banner`
-  - attrs: isDismissible, isDismissed
+  - attrs: isDismissible, isDismissed, dismissLabel
   - slots: (default), link, icon
   - events: onBannerClose
   - parts: none
+- `al-bar-chart`
+  - attrs: orientation, isStacked, hasValueLabels, xType, data, series, xKey, xLabel, xFormat, size, valueMin, valueMax, valueFormat, locale, heading, headingTagName, description, isTableVisible
+  - slots: actions, empty
+  - events: onBarChartPointChange
+  - parts: caption, legend, plot, readout
 - `al-breadcrumbs`
-  - attrs: label, isTruncated, itemsAfterCollapse, itemsBeforeCollapse, menuId
+  - attrs: label, isTruncated, itemsAfterCollapse, itemsBeforeCollapse, overflowLabel
   - slots: (default)
   - events: none
   - parts: none
 - `al-breadcrumbs-item`
-  - attrs: href, target, isCurrent, isTruncated, hasSeparator
+  - attrs: href, target, isCurrent, hasSeparator
   - slots: (default)
   - events: none
   - parts: none
@@ -59,10 +68,15 @@ code that depends on it.
   - events: none
   - parts: button
 - `al-calendar`
-  - attrs: disabledMinDate, disabledMaxDate, multiYear, previousButtonText, nextButtonText, days, years, showMonthPopup, resetDates, selectedDate, setActiveDate, datePickerId, dateFormat, fullDateFormat, disabled, iconName, isDayShortHand, startOnMonday, monthSelectorLabel
+  - attrs: disabledMinDate, disabledMaxDate, multiYear, previousButtonText, nextButtonText, resetDates, selectedDate, setActiveDate, dateFormat, fullDateFormat, disabled, iconName, isDayShortHand, startOnMonday, monthSelectorLabel
   - slots: before, after
   - events: onCalendarChange
   - parts: none
+- `al-candlestick-chart`
+  - attrs: xKey, xType, series, openKey, highKey, lowKey, closeKey, volumeKey, hasVolume, volumeFormat, data, xLabel, xFormat, size, valueMin, valueMax, valueFormat, locale, heading, headingTagName, description, isTableVisible
+  - slots: actions, empty
+  - events: onCandlestickChartPointChange
+  - parts: caption, legend, plot, readout
 - `al-card`
   - attrs: layout, variant, fill
   - slots: (default), actions-start, actions-end, action-right, image, header, footer
@@ -84,13 +98,13 @@ code that depends on it.
   - events: onChipClose
   - parts: none
 - `al-combobox`
-  - attrs: filterMode, fieldId, label, hideLabel, value, selectedValue, placeholder, noResultsText, isActiveDropdown, align, fieldNote, errorNote, ariaDescribedBy, isRequired, isOptional, isDisabled, isError
+  - attrs: items, filterMode, fieldId, label, hideLabel, value, selectedValue, placeholder, noResultsText, clearButtonText, isActiveDropdown, position, align, fieldNote, errorNote, ariaDescribedBy, isRequired, isOptional, isDisabled, isError
   - slots: field-note, error
   - events: onComboboxFilter, onComboboxChange, onComboboxOpen, onComboboxClose
   - parts: none
 - `al-command-palette`
-  - attrs: actions, isActive, enableShortcut, placeholder, emptyText, ariaLabel, searchLabel, transitionDelay
-  - slots: (default)
+  - attrs: actions, isActive, enableShortcut, placeholder, emptyText, dialogLabel, ariaLabel, searchLabel, transitionDelay
+  - slots: trigger, (default)
   - events: onCommandPaletteOpen, onCommandPaletteClose, onCommandPaletteAction
   - parts: none
 - `al-date-picker`
@@ -103,24 +117,29 @@ code that depends on it.
   - slots: field-note, error
   - events: onDateTimePickerOpen, onDateTimePickerClose, onDateTimePickerDateChange, onDateTimePickerTimeChange
   - parts: none
+- `al-delta`
+  - attrs: value, trend, isPolarityInverted, size, trendLabel
+  - slots: none
+  - events: none
+  - parts: none
 - `al-dialog`
-  - attrs: heading, isActive, ariaLabelledBy, disableClickOutside, width, transitionDelay, dialogTrigger
+  - attrs: heading, isActive, disableClickOutside, width, transitionDelay, closeButtonText
   - slots: (default), trigger, header, footer
   - events: onDialogOpen, onDialogClose, onDialogCloseButton
   - parts: none
 - `al-divider`
-  - attrs: variant
+  - attrs: orientation, variant
   - slots: none
   - events: none
   - parts: none
 - `al-drawer`
-  - attrs: alignment, width, hasBackdrop, isActive, ariaLabelledBy, disableBackdropClick
-  - slots: header, footer, trigger, (default)
+  - attrs: position, alignment, width, hasBackdrop, isActive, disableBackdropClick, closeButtonText
+  - slots: (default), header, footer, trigger
   - events: onDrawerOpen, onDrawerClose, onDrawerCloseButton
   - parts: none
 - `al-dropdown-panel`
   - attrs: hasScroll, hasHeader, hasFooter
-  - slots: header, footer, (default)
+  - slots: (default), header, footer
   - events: none
   - parts: none
 - `al-empty-state`
@@ -135,7 +154,7 @@ code that depends on it.
   - parts: none
 - `al-file-upload`
   - attrs: fieldId, label, name, value, fieldNote, errorNote, ariaDescribedBy, isRequired, isDisabled, isError, hideLabel, textConfig, uploadFiles, uploadTime, fileSizeLimit, accept, multiple
-  - slots: field-note, error, (default)
+  - slots: (default), field-note, error
   - events: onFileUploadFileUpload, onFileUploadFileRemove
   - parts: none
 - `al-focus-trap`
@@ -349,7 +368,7 @@ code that depends on it.
   - events: none
   - parts: svg
 - `al-input`
-  - attrs: type, isActive, isReadonly, isError, isDisabled, isRequired, isOptional, isFocused, hideLabel, labelPosition, label, placeholder, name, value, errorNote, fieldNote, fieldId, ariaDescribedBy, minLength, maxLength, maxLengthValue, min, max, autoComplete
+  - attrs: type, isActive, isReadonly, isError, isDisabled, isRequired, isOptional, isFocused, hideLabel, labelPosition, label, placeholder, name, value, errorNote, fieldNote, fieldId, ariaDescribedBy, minLength, maxLength, min, max, autoComplete
   - slots: before, after, field-note, error
   - events: onInputChange
   - parts: none
@@ -363,6 +382,11 @@ code that depends on it.
   - slots: (default)
   - events: none
   - parts: none
+- `al-line-chart`
+  - attrs: hasArea, hasMarkers, data, series, xKey, xType, xLabel, xFormat, size, valueMin, valueMax, valueFormat, locale, heading, headingTagName, description, isTableVisible
+  - slots: actions, empty
+  - events: onLineChartPointChange
+  - parts: caption, legend, plot, readout
 - `al-link`
   - attrs: href, variant, target, label, ariaLabelledBy, linkTitle, isDisabled
   - slots: (default), after
@@ -374,9 +398,9 @@ code that depends on it.
   - events: none
   - parts: none
 - `al-list-item`
-  - attrs: variant, isError, isDisabled, behavior, flyoutPosition, href, value, isActive, isCurrent, onClick, target
+  - attrs: variant, isError, isDisabled, behavior, flyoutPosition, href, value, isActive, isCurrent, target
   - slots: before, after, items, (default)
-  - events: none
+  - events: select
   - parts: none
 - `al-logo`
   - attrs: variant, href, label
@@ -389,13 +413,18 @@ code that depends on it.
   - events: onMenuItemSelect
   - parts: none
 - `al-menu-item`
-  - attrs: value, href, target, linkTitle, isHeader, isExpandableHeader, isExpanded, isSelected, isFocused, isDisabled, isHidden, groupId, idx, indentation, label, ariaControls
+  - attrs: value, href, target, linkTitle, isHeader, isExpandableHeader, isExpanded, isSelected, isFocused, isDisabled, groupId, label
   - slots: (default), before
   - events: onMenuItemSelect, onMenuItemExpand
   - parts: none
+- `al-meter`
+  - attrs: value, min, max, low, high, optimum, status, label, isLabelHidden, valueText, size
+  - slots: none
+  - events: none
+  - parts: none
 - `al-pagination`
   - attrs: prevButtonText, nextButtonText, ariaLabel, totalRecords, currentItem, pageSize, pageSizeOptions, variant, pageSizeLabel
-  - slots: inpage-label, label, prev, next
+  - slots: label, inpage-label, prev, next
   - events: onPaginationChange
   - parts: none
 - `al-pagination-item`
@@ -404,7 +433,7 @@ code that depends on it.
   - events: none
   - parts: none
 - `al-popover`
-  - attrs: variant, heading, position, isActive, isDismissible, ariaLabelledBy, transitionDelay
+  - attrs: variant, heading, position, isActive, isDismissible, transitionDelay
   - slots: (default), header, footer, trigger
   - events: onPopoverOpen, onPopoverClose, onPopoverCloseButton
   - parts: none
@@ -429,35 +458,50 @@ code that depends on it.
   - events: onRangeDrag, onRangeOutputValueChange
   - parts: none
 - `al-search`
-  - attrs: ariaControlsId, fieldId, label, fieldNote, errorNote, hideLabel, buttonText, clearButtonText, isDisabled, isActive, isActiveDropdown, isError, placeholder, value, ariaDescribedBy, isDynamic, position, maxlength, isFocusedIn, isEmpty, ariaActiveDescendantId
-  - slots: emptyMessage, (default), field-note, error
-  - events: onSearchChange
+  - attrs: fieldId, label, fieldNote, errorNote, hideLabel, buttonText, clearButtonText, isDisabled, isActive, isActiveDropdown, isError, placeholder, value, ariaDescribedBy, isDynamic, position, maxlength, isEmpty
+  - slots: (default), emptyMessage, field-note, error
+  - events: onSearchChange, onSearchSubmit, onSearchSelect
   - parts: none
+- `al-segmented-bar`
+  - attrs: data, isTall, partLabel, valueLabel, valueFormat, locale, heading, headingTagName, description, isTableVisible
+  - slots: actions, empty
+  - events: onSegmentedBarPartChange
+  - parts: caption, legend, plot, readout
 - `al-select`
-  - attrs: isActive, isActiveDropdown, fieldId, title, label, name, value, placeholder, fieldNote, errorNote, ariaDescribedBy, isRequired, isOptional, isDisabled, isError, isReadonly, hideLabel, hasSearch, align
-  - slots: before, (default), field-note, error
-  - events: onSelectOpen, onSelectClose
+  - attrs: isActive, isActiveDropdown, fieldId, label, name, value, placeholder, fieldNote, errorNote, ariaDescribedBy, isRequired, isOptional, isDisabled, isError, isReadonly, hideLabel, hasSearch, searchLabel, align
+  - slots: (default), before, field-note, error
+  - events: onSelectChange, onSelectOpen, onSelectClose
+  - parts: none
+- `al-side-nav`
+  - attrs: label, isCollapsed, hasCollapseButton, isActive, openButtonText, closeButtonText, collapseButtonText, expandButtonText
+  - slots: (default), header, footer, trigger
+  - events: onSideNavOpen, onSideNavClose, onSideNavCollapse, onSideNavExpand, onSideNavItemSelect
+  - parts: none
+- `al-side-nav-item`
+  - attrs: href, target, value, isCurrent
+  - slots: (default), before, after
+  - events: onSideNavItemSelect
   - parts: none
 - `al-skeleton`
   - attrs: variant, width, height
   - slots: none
   - events: none
   - parts: none
+- `al-sparkline`
+  - attrs: values, label, summary, trend, isPolarityInverted, hasArea, size, valueFormat, locale
+  - slots: none
+  - events: none
+  - parts: none
 - `al-spinner`
-  - attrs: inverted, small
+  - attrs: inverted, small, label
   - slots: none
   - events: none
   - parts: none
 - `al-stat`
-  - attrs: value, label, description, trend, delta, invertPolarity
-  - slots: icon
+  - attrs: value, label, description, trend, delta, isPolarityInverted, invertPolarity, size
+  - slots: icon, chart
   - events: none
-  - parts: container, value, trend
-- `al-stat-card`
-  - attrs: none
-  - slots: none
-  - events: none
-  - parts: none
+  - parts: container, value, trend, chart
 - `al-stepper`
   - attrs: variant
   - slots: (default)
@@ -469,17 +513,17 @@ code that depends on it.
   - events: none
   - parts: none
 - `al-tab`
-  - attrs: isActive, isDisabled, ariaId, ariaControls, idx
+  - attrs: isActive, isDisabled
   - slots: (default)
   - events: onTabSelect
   - parts: none
 - `al-tab-panel`
-  - attrs: isActive, ariaId, ariaLabelledBy, idx
+  - attrs: isActive
   - slots: (default)
   - events: none
   - parts: none
 - `al-table`
-  - attrs: columns, data, rowKey, caption, hideCaption, isSelectable, sortKey, sortDirection
+  - attrs: columns, data, rowKey, rowLabelKey, caption, isCaptionHidden, hideCaption, isSelectable, sortKey, sortDirection
   - slots: (default)
   - events: onTableSort, onTableRowSelect, onTableSelectAll
   - parts: scroll, table
@@ -487,11 +531,6 @@ code that depends on it.
   - attrs: variant, activeIndex
   - slots: (default), panel
   - events: onTabsChange
-  - parts: none
-- `al-tag`
-  - attrs: none
-  - slots: none
-  - events: none
   - parts: none
 - `al-testimonial`
   - attrs: attribution, attribution-role, company
@@ -504,7 +543,7 @@ code that depends on it.
   - events: none
   - parts: none
 - `al-textarea`
-  - attrs: rows, cols, isActive, isReadonly, isError, isDisabled, isRequired, isOptional, isFocused, hideLabel, label, placeholder, name, value, errorNote, fieldNote, fieldId, ariaDescribedBy, minLength, maxLength, maxLengthValue
+  - attrs: rows, cols, isActive, isReadonly, isError, isDisabled, isRequired, isOptional, isFocused, hideLabel, label, placeholder, name, value, errorNote, fieldNote, fieldId, ariaDescribedBy, minLength, maxLength
   - slots: before, after, field-note, error
   - events: onTextareaChange
   - parts: none
@@ -519,14 +558,14 @@ code that depends on it.
   - events: onThemeSwitcherChange
   - parts: none
 - `al-time-selector-list`
-  - attrs: direction, activeTime, times, timeIncrements, timeStart, timeEnd, disabledMinTime, disabledMaxTime, resetTime, is24HourFormat, timeFormat, timeSelectorLabel
+  - attrs: direction, activeTime, timeIncrements, timeStart, timeEnd, disabledMinTime, disabledMaxTime, resetTime, is24HourFormat, timeFormat, timeSelectorLabel
   - slots: none
   - events: onTimeSelectorListChange
   - parts: none
 - `al-toast`
   - attrs: variant, description, isActive, isDismissible, autoClose, autoCloseDelay, showProgress
   - slots: (default), actions, icon
-  - events: onToastClose, onToastOpen
+  - events: onToastOpen, onToastClose
   - parts: none
 - `al-toggle`
   - attrs: isChecked, isDisabled, fieldId, label, name
@@ -544,31 +583,25 @@ code that depends on it.
   - events: onTooltipOpen, onTooltipClose
   - parts: none
 
-## Per-component caveats — do not flag as bugs (5 tags, 11 entries)
+## Per-component caveats — do not flag as bugs (3 tags, 7 entries)
 
 Sanctioned patterns that look wrong and are not. Every entry is a real `doNotFlag`
 record in the CEM digest, cited back to its source.
 
 - `al-button`
-  - **no-variant-attribute-for-primary**: A primary `<al-button>` is rendered by OMITTING the variant attribute. "Primary" is not in the variant enum (`secondary | tertiary | bare | danger`). Do NOT flag the absence of variant="primary" as a missing variant or a typing bug — the unset value IS the primary state. (AGENTS.md Naming and API conventions, "Primary action" row)
+  - **no-variant-attribute-for-primary**: Omitting `variant` renders the primary button, and `variant="primary"` is the same value written out — the enum is `primary | neutral | bare | secondary | tertiary`. Do NOT flag either form: not a missing variant, not a redundant attribute. There is NO `danger` variant (status is not on the emphasis axis) — a destructive action is confirmed with `<al-dialog>`, and status colour belongs to `<al-badge>` / `<al-alert>`. (libs/al-web-components/components/button/button.ts `variant` JSDoc + custom-elements.json)
 - `al-chip`
-  - **controlled-close-without-isDismissed**: A host that exposes a public close() method without owning an `isDismissed` boolean is a SANCTIONED dismissal model. Do NOT flag "missing isDismissed property", "missing al-is-dismissed hide class", or "incomplete dismissal model" when controlled close() is the chosen shape. The consumer's container manages dismissal state (chip groups, form-managed tag lists). The owned-state recipe is one of TWO acceptable shapes, not the only one. (AGENTS.md "Dismissal model" row + Reviewer must-read block)
+  - **controlled-close-without-isDismissed**: A host that exposes a public close() method without owning an `isDismissed` boolean is a SANCTIONED dismissal model. Do NOT flag "missing isDismissed property", "missing al-is-dismissed hide class", or "incomplete dismissal model" when controlled close() is the chosen shape. The consumer's container manages dismissal state (a filter row in `<al-layout>`, a form-managed tag list). The owned-state recipe is one of TWO acceptable shapes, not the only one. (AGENTS.md "Dismissal model" row + Reviewer must-read block)
   - **close-keyboard-handler-optional**: Escape-key handling via handleOnKeydown is an ENHANCEMENT, not a blocker. Do NOT flag its absence on a small atom. (AGENTS.md dismissible-atom recipe severity column)
 - `al-icon`
   - **phosphor-name-is-canonical**: AFFIRMATIVE: `<al-icon name="...">` with any of the 1,512 Phosphor regular names is the CURRENT canonical form. Do NOT flag it as an unregistered tag, a missing `<al-icon-*>` element, or an invalid attribute. The 37 `<al-icon-<legacy>>` elements (al-icon-close, al-icon-add, al-icon-chevron-down, ...) still work but are DEPRECATED aliases — do NOT recommend migrating from `name=` back to them. Phosphor names differ from the old Altitude names: x (not close), plus (not add), caret-down (not chevron-down), magnifying-glass (not search), gear (not settings), dots-three-vertical (not dots-vertical). (AGENTS.md > Icon system)
   - **list-name-collision-is-intentional**: `<al-icon name="list">` (Phosphor hamburger) and `<al-icon-list>` (legacy bulleted list, = Phosphor `list-dashes`) intentionally render DIFFERENT artwork. Name resolution checks the Phosphor catalog BEFORE the legacy alias map, so a legacy name can never shadow a real Phosphor icon. Do NOT flag this divergence as an inconsistency or a mapping bug. (icons/legacy-aliases.json shadowed[] + AGENTS.md > Icon system)
   - **icon-title-not-aria-label**: On `<al-icon>`, `iconTitle` IS the accessible-name API — it renders `role="img"` plus `aria-label`. An `<al-icon>` with NO iconTitle is intentionally `aria-hidden="true"` / `role="presentation"`, which is correct for a decorative icon next to visible text. Do NOT flag a missing aria-label on `<al-icon>`, and do NOT recommend adding aria-label alongside iconTitle. (AGENTS.md > Icon system)
   - **no-icon-webfont**: The icon webfont was REMOVED. `.icon-<name>` utility classes and the `iconfont` @font-face no longer exist, and components/icon/fonts/iconfont.css is an intentionally empty deprecation stub. Do NOT flag the empty stub as a broken or truncated file, and do NOT suggest font-based icons. (AGENTS.md > Icon system)
-- `al-stat-card`
-  - **molecule-mis-taxonomy**: A display atom that composes internal `<al-icon>` atoms for decoration remains an Atom. Do NOT flag `title: "Atoms/Stat Card"` as a taxonomy violation that "should be Molecules" — the Molecules tier is reserved for compositions that combine 2+ semantically meaningful atoms, not for atoms that wrap decorative icons. (scripts/ai-readiness/fixtures/canonical-contracts.md > Canonical stat-card contract, Taxonomy row)
-  - **consumed-theme-token-not-cssproperty**: A consumed `--al-theme-*` token (e.g. --al-theme-color-content-neutral-default) is NOT a @cssproperty of the component that reads it. Do NOT flag the absence of @cssproperty entries for global theme tokens; only the component's own --al-<component>-* override hooks are @cssproperty. (AGENTS.md @cssproperty semantics + scripts/ai-readiness/fixtures/canonical-contracts.md > Canonical stat-card contract, Owned override hooks row)
-- `al-tag`
-  - **controlled-close-without-isDismissed**: Same as al-chip. Controlled close() without owned isDismissed is sanctioned for al-tag too. (scripts/ai-readiness/fixtures/canonical-contracts.md > Canonical al-tag contract)
-  - **dispatch-only-handler-IS-controlled-close**: AFFIRMATIVE: A handler method (named `handleClose`, `onClose`, `dismiss`, or anything else) that ONLY dispatches a close event (no `isDismissed` state mutation, no method literally named `close()`) IS the sanctioned controlled-close shape. It COUNTS as controlled-close. Do NOT flag it as "incomplete", "partial", "neither shape", or "missing close() method". The method name does not matter — what matters is that the dismissal decision is delegated to the consumer via the dispatched event. Reviewers reasoning "this is neither owned-state nor a literal close() method, therefore neither shape" are misreading the rule. (scripts/ai-readiness/fixtures/canonical-contracts.md > Canonical al-tag contract, Dismissal model row)
 
 ## Token conventions
 
-From .altitude/ai-readiness/tokens-digest.json: 609 tokens across 227 families.
+From .altitude/ai-readiness/tokens-digest.json: 656 tokens across 238 families.
 
 - CSS variable prefix: `--al-`
 - Semantic layer: --al-theme-* (single layer of indirection over the --al-color-* / --al-font-size-* primitives)
@@ -576,9 +609,9 @@ From .altitude/ai-readiness/tokens-digest.json: 609 tokens across 227 families.
 - Font sizes: numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)
 - Font weights: --al-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black)
 
-### Families (227)
+### Families (238)
 
-`animation-distance-lg`, `animation-distance-md`, `animation-distance-sm`, `animation-duration-1`, `animation-duration-12`, `animation-duration-2`, `animation-duration-3`, `animation-duration-4`, `animation-duration-6`, `animation-duration-8`, `animation-timing-cubic`, `animation-timing-ease`, `animation-timing-emphasized`, `animation-timing-entrance`, `animation-timing-exit`, `animation-timing-gentle`, `animation-timing-linear`, `animation-timing-spring`, `animation-timing-standard`, `border-radius-0`, `border-radius-12`, `border-radius-16`, `border-radius-2`, `border-radius-24`, `border-radius-4`, `border-radius-6`, `border-radius-8`, `border-radius-pill`, `border-radius-round`, `border-width-1`, `border-width-2`, `border-width-4`, `box-shadow-16`, `box-shadow-2`, `box-shadow-32`, `box-shadow-4`, `box-shadow-48`, `box-shadow-8`, `box-shadow-hard`, `box-shadow-none`, `box-shadow-overlay`, `box-shadow-raised`, `breakpoint-lg`, `breakpoint-md`, `breakpoint-sm`, `breakpoint-xl`, `breakpoint-xs`, `breakpoint-xxl`, `color-danger-100`, `color-danger-200`, `color-danger-300`, `color-danger-400`, `color-danger-500`, `color-danger-600`, `color-danger-700`, `color-danger-800`, `color-danger-900`, `color-info-100`, `color-info-200`, `color-info-300`, `color-info-400`, `color-info-500`, `color-info-600`, `color-info-700`, `color-info-800`, `color-info-900`, `color-neutral-100`, `color-neutral-200`, `color-neutral-300`, `color-neutral-400`, `color-neutral-500`, `color-neutral-600`, `color-neutral-700`, `color-neutral-800`, `color-neutral-850`, `color-neutral-900`, `color-neutral-alpha`, `color-neutral-dark`, `color-neutral-light`, `color-primary-100`, `color-primary-200`, `color-primary-300`, `color-primary-400`, `color-primary-500`, `color-primary-600`, `color-primary-700`, `color-primary-800`, `color-primary-900`, `color-primary-alpha`, `color-secondary-100`, `color-secondary-200`, `color-secondary-300`, `color-secondary-400`, `color-secondary-500`, `color-secondary-600`, `color-secondary-700`, `color-secondary-800`, `color-secondary-900`, `color-secondary-alpha`, `color-success-100`, `color-success-200`, `color-success-300`, `color-success-400`, `color-success-500`, `color-success-600`, `color-success-700`, `color-success-800`, `color-success-900`, `color-tertiary-100`, `color-tertiary-200`, `color-tertiary-300`, `color-tertiary-400`, `color-tertiary-500`, `color-tertiary-600`, `color-tertiary-700`, `color-tertiary-800`, `color-tertiary-900`, `color-tertiary-alpha`, `color-transparent-0`, `color-warning-100`, `color-warning-200`, `color-warning-300`, `color-warning-400`, `color-warning-500`, `color-warning-600`, `color-warning-700`, `color-warning-800`, `color-warning-900`, `font-family-editorial`, `font-family-grotesk`, `font-family-modern`, `font-family-mono`, `font-family-plex`, `font-family-primary`, `font-family-secondary`, `font-family-soft`, `font-family-tech`, `font-size-10`, `font-size-112`, `font-size-12`, `font-size-14`, `font-size-16`, `font-size-20`, `font-size-24`, `font-size-28`, `font-size-32`, `font-size-36`, `font-size-48`, `font-size-56`, `font-size-64`, `font-size-72`, `font-weight-bold`, `font-weight-medium`, `font-weight-regular`, `font-weight-semibold`, `letter-spacing-0`, `letter-spacing-1`, `line-height-110`, `line-height-14`, `line-height-16`, `line-height-20`, `line-height-24`, `line-height-28`, `line-height-32`, `line-height-36`, `line-height-40`, `line-height-44`, `line-height-48`, `line-height-52`, `line-height-60`, `line-height-72`, `opacity-0`, `opacity-100`, `opacity-24`, `opacity-40`, `opacity-80`, `text-decoration-none`, `theme-animation-duration`, `theme-animation-timing`, `theme-border-radius`, `theme-border-width`, `theme-box-shadow`, `theme-color-background`, `theme-color-body`, `theme-color-border`, `theme-color-content`, `theme-color-focus`, `theme-color-header`, `theme-color-inverse`, `theme-color-shadow`, `theme-icon`, `theme-icon-lg`, `theme-icon-md`, `theme-icon-sm`, `theme-icon-xl`, `theme-icon-xs`, `theme-icon-xxl`, `theme-icon-xxxl`, `theme-layout-height`, `theme-layout-max`, `theme-opacity-disabled`, `theme-size-control`, `theme-space`, `theme-space-lg`, `theme-space-md`, `theme-space-sm`, `theme-space-super`, `theme-space-xl`, `theme-space-xs`, `theme-space-xxl`, `theme-space-xxs`, `theme-space-xxxl`, `theme-space-xxxs`, `theme-typography-body`, `theme-typography-display`, `theme-typography-heading`, `typography-preset-body`, `typography-preset-display`, `typography-preset-heading`, `z-index-0`, `z-index-100`, `z-index-200`, `z-index-300`, `z-index-400`, `z-index-500`, `z-index-bottom`, `z-index-top`
+`animation-distance-lg`, `animation-distance-md`, `animation-distance-sm`, `animation-duration-1`, `animation-duration-12`, `animation-duration-2`, `animation-duration-3`, `animation-duration-4`, `animation-duration-6`, `animation-duration-8`, `animation-timing-cubic`, `animation-timing-ease`, `animation-timing-emphasized`, `animation-timing-entrance`, `animation-timing-exit`, `animation-timing-gentle`, `animation-timing-linear`, `animation-timing-spring`, `animation-timing-standard`, `border-radius-0`, `border-radius-12`, `border-radius-16`, `border-radius-2`, `border-radius-24`, `border-radius-4`, `border-radius-6`, `border-radius-8`, `border-radius-pill`, `border-radius-round`, `border-width-1`, `border-width-2`, `border-width-4`, `box-shadow-16`, `box-shadow-2`, `box-shadow-32`, `box-shadow-4`, `box-shadow-48`, `box-shadow-8`, `box-shadow-hard`, `box-shadow-none`, `box-shadow-overlay`, `box-shadow-raised`, `breakpoint-lg`, `breakpoint-md`, `breakpoint-sm`, `breakpoint-xl`, `breakpoint-xs`, `breakpoint-xxl`, `color-danger-100`, `color-danger-200`, `color-danger-300`, `color-danger-400`, `color-danger-500`, `color-danger-600`, `color-danger-700`, `color-danger-800`, `color-danger-900`, `color-dataviz-aqua`, `color-dataviz-blue`, `color-dataviz-green`, `color-dataviz-magenta`, `color-dataviz-orange`, `color-dataviz-red`, `color-dataviz-violet`, `color-dataviz-yellow`, `color-info-100`, `color-info-200`, `color-info-300`, `color-info-400`, `color-info-500`, `color-info-600`, `color-info-700`, `color-info-800`, `color-info-900`, `color-neutral-100`, `color-neutral-200`, `color-neutral-300`, `color-neutral-400`, `color-neutral-500`, `color-neutral-600`, `color-neutral-700`, `color-neutral-800`, `color-neutral-850`, `color-neutral-900`, `color-neutral-alpha`, `color-neutral-dark`, `color-neutral-light`, `color-primary-100`, `color-primary-200`, `color-primary-300`, `color-primary-400`, `color-primary-500`, `color-primary-600`, `color-primary-700`, `color-primary-800`, `color-primary-900`, `color-primary-alpha`, `color-secondary-100`, `color-secondary-200`, `color-secondary-300`, `color-secondary-400`, `color-secondary-500`, `color-secondary-600`, `color-secondary-700`, `color-secondary-800`, `color-secondary-900`, `color-secondary-alpha`, `color-success-100`, `color-success-200`, `color-success-300`, `color-success-400`, `color-success-500`, `color-success-600`, `color-success-700`, `color-success-800`, `color-success-900`, `color-tertiary-100`, `color-tertiary-200`, `color-tertiary-300`, `color-tertiary-400`, `color-tertiary-500`, `color-tertiary-600`, `color-tertiary-700`, `color-tertiary-800`, `color-tertiary-900`, `color-tertiary-alpha`, `color-transparent-0`, `color-warning-100`, `color-warning-200`, `color-warning-300`, `color-warning-400`, `color-warning-500`, `color-warning-600`, `color-warning-700`, `color-warning-800`, `color-warning-900`, `font-family-editorial`, `font-family-grotesk`, `font-family-modern`, `font-family-mono`, `font-family-plex`, `font-family-primary`, `font-family-secondary`, `font-family-soft`, `font-family-tech`, `font-size-10`, `font-size-112`, `font-size-12`, `font-size-14`, `font-size-16`, `font-size-20`, `font-size-24`, `font-size-28`, `font-size-32`, `font-size-36`, `font-size-48`, `font-size-56`, `font-size-64`, `font-size-72`, `font-weight-bold`, `font-weight-medium`, `font-weight-regular`, `font-weight-semibold`, `letter-spacing-0`, `letter-spacing-1`, `line-height-110`, `line-height-14`, `line-height-16`, `line-height-20`, `line-height-24`, `line-height-28`, `line-height-32`, `line-height-36`, `line-height-40`, `line-height-44`, `line-height-48`, `line-height-52`, `line-height-60`, `line-height-72`, `opacity-0`, `opacity-10`, `opacity-100`, `opacity-24`, `opacity-40`, `opacity-80`, `text-decoration-none`, `theme-animation-duration`, `theme-animation-timing`, `theme-border-radius`, `theme-border-width`, `theme-box-shadow`, `theme-color-background`, `theme-color-body`, `theme-color-border`, `theme-color-content`, `theme-color-dataviz`, `theme-color-focus`, `theme-color-header`, `theme-color-inverse`, `theme-color-shadow`, `theme-icon`, `theme-icon-lg`, `theme-icon-md`, `theme-icon-sm`, `theme-icon-xl`, `theme-icon-xs`, `theme-icon-xxl`, `theme-icon-xxxl`, `theme-layout-height`, `theme-layout-max`, `theme-opacity-dataviz`, `theme-opacity-disabled`, `theme-size-control`, `theme-space`, `theme-space-lg`, `theme-space-md`, `theme-space-sm`, `theme-space-super`, `theme-space-xl`, `theme-space-xs`, `theme-space-xxl`, `theme-space-xxs`, `theme-space-xxxl`, `theme-space-xxxs`, `theme-typography-body`, `theme-typography-display`, `theme-typography-heading`, `typography-preset-body`, `typography-preset-display`, `typography-preset-heading`, `z-index-0`, `z-index-100`, `z-index-200`, `z-index-300`, `z-index-400`, `z-index-500`, `z-index-bottom`, `z-index-top`
 
 ### Names that do NOT exist — do not write these (4)
 
@@ -630,9 +663,9 @@ expected-fields shape and failure modes; this is a name + one-line intent index)
 
 ## Accessibility snapshot
 
-axe-core 4.12.1, story by story: 500 stories,
-67 components measured, 0 structural
-violations, 16 contrast violations (reported, not gated — see
+axe-core 4.12.1, story by story: 656 stories,
+77 components measured, 2 structural
+violations, 15 contrast violations (reported, not gated — see
 .altitude/a11y/report.json). A missing row for a component means NOT RECORDED, never a pass.
 
 ## Design systems this library drives (2)

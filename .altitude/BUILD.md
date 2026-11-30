@@ -89,10 +89,12 @@ string. Keeping the source spelling identical to webpack's avoids touching
   component. `@forward`s variables + mixins; `@use`s reset so its CSS gets
   emitted in each component's scoped sheet.
 - `libs/al-web-components/styles/shadow-utilities.scss` — adopted into every
-  component's shadow root by `ALElement.getSharedThemeSheet()`. Carries
-  only the `.al-u-*` utility classes (~7 KB) so components that accept
-  utility values via `styleModifier` keep working without each one needing
-  to import the utilities locally.
+  component's shadow root by `ALElement.connectedCallback()` (the sheet is
+  built once by the module-private `getSharedThemeSheet()` in
+  `components/ALElement.ts`). Carries only the `.al-u-*` utility classes —
+  measured size in that file's header — so components that accept utility
+  values via `styleModifier` keep working without each one needing to import
+  the utilities locally.
 - `libs/al-web-components/styles/core/` — partials (reset, variables, mixins,
   utilities, layers) — all `@use` / `@forward` module-system files.
 
@@ -117,7 +119,11 @@ PR body and `CHANGELOG.md` for the full rollup.
 ## Notes for future agents
 
 - The legacy `setGlobalStyles.ts` that used webpack-only `!!raw-loader!sass-loader!`
-  syntax is **gone** — `ALElement.getSharedThemeSheet()` is the replacement.
+  syntax is **not built**: the file still sits in
+  `libs/al-web-components/directives/`, but the Vite entry map has no entry for
+  it, so `dist/` carries only its type declaration and no JavaScript. Consumers
+  load `css/main.css` instead; inside components, `ALElement.connectedCallback()`
+  adopts the shared utility sheet.
 - The library `dist/` is the source of truth for consumers; there is no
   separate `dist-vite/` parallel anymore (it was the T2.2 staging output and
   was retired at T2.2 finalization).

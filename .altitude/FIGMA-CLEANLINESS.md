@@ -44,8 +44,8 @@ where it is not yet, that gap is the backlog, not an excuse.
 
 9. **Organism width is 1440px desktop, 768px tablet, 350px mobile.**
 10. **Every organism carries Desktop / Tablet / Mobile variants.**
-    *(NOT yet enforced — pipeline backlog: measure at three viewports, fan
-    out a Breakpoint variant axis.)*
+    *(Enforced for base al-header/al-footer: three measured viewports fan out
+    as a Breakpoint axis. Brand organisms: backlog.)*
 
 ## Fidelity
 

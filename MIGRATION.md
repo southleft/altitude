@@ -1,21 +1,29 @@
 # Altitude 1.x → 2.x migration guide
 
 Altitude v2 changes the theming model from a single global `<style>`
-mutation to a scoped `<al-theme>` host. Most consumers can migrate in
-two edits + a `pnpm upgrade`.
+mutation to two static stylesheets — the base sheet and one design system's
+token bundle — plus a scoped `<al-theme>` host for the mode and the other
+axes. Most consumers can migrate in a few edits + a `pnpm upgrade`.
 
 ## TL;DR
 
 ```diff
 - import { register } from '@southleft/al-web-components';
-+ import { registerAltitude } from '@southleft/al-web-components';
++ import { registerAltitude } from '@southleft/al-web-components/directives/register';
 - register({ elements: [...], suffix: process.env.VERSION });
 + registerAltitude({ mode: 'versioned', suffix: process.env.VERSION }, [...]);
 ```
 
+(A plain-HTML or template-framework app calls neither: it sets
+`window.alAutoRegistry = true` inline in `<head>` — see §2.)
+
 ```diff
+  <head>
++   <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
++   <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
+  </head>
   <body>
-+   <al-theme brand="altitude" mode="dark">
++   <al-theme mode="dark">
       <al-button>Save</al-button>
 +   </al-theme>
   </body>
@@ -28,12 +36,23 @@ two edits + a `pnpm upgrade`.
 
 That's the migration. The rest of this guide explains why and when.
 
-## 1. Wrap your tree in `<al-theme>`
+## 1. Load the design system's stylesheet and wrap your tree in `<al-theme>`
 
 In v1, the `<al-theme-switcher>` mutated a global `<style id="al-tokens-sheet">`
 node and `ALElement` regex-stripped that into every shadow root. v2 replaces
-both with a scoped `<al-theme>` element that sets brand/mode/density/contrast
-tokens on `:host`.
+both:
+
+- **The tokens are static stylesheets you load once.** `css/main.css` is the
+  base: the reset, the cascade layers, the base element styles, the utility
+  classes and a default token set. `project/<id>.css` is one design system —
+  `altitude` or `southleft` — with every token, its default (dark) mode on
+  `:root` and a `[data-al-mode='light']` / `[data-al-mode='dark']` block per
+  mode. The design system is the stylesheet the page loads; no attribute
+  chooses it.
+- **`<al-theme>` is a scoped host for the mode and four axes** —
+  `mode`, `density`, `contrast`, `motion` and `shape`. It carries no palette:
+  it mirrors `mode` onto itself as `data-al-mode`, which the stylesheet's
+  blocks select, so a nested host can switch one region's mode.
 
 **Before** (v1):
 
@@ -48,57 +67,75 @@ tokens on `:host`.
 **After** (v2):
 
 ```html
-<body>
-  <al-theme brand="altitude" mode="dark">
-    <al-theme-switcher></al-theme-switcher>
-    <al-button>Hello</al-button>
-  </al-theme>
-</body>
+<html lang="en" data-al-mode="dark">
+  <head>
+    <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
+    <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
+  </head>
+  <body>
+    <al-theme mode="dark">
+      <al-theme-switcher></al-theme-switcher>
+      <al-button>Hello</al-button>
+    </al-theme>
+  </body>
+</html>
 ```
 
-Multi-brand pages? Nest:
+### Load `main.css` first, and set the mode on `<html>`
 
-```html
-<al-theme brand="altitude" mode="light">
-  <al-button>Brand A</al-button>
-</al-theme>
-<al-theme brand="southleft" mode="dark">
-  <al-button>Brand B</al-button>
-</al-theme>
-```
+Both stylesheets declare tokens on `:root` at the same specificity, so **the
+one loaded last wins**. Load `main.css` first and the system stylesheet after
+it. Reversed, a Southleft page renders Altitude's type, radii and dark
+colours, even under `data-al-mode="light"` (measured 2026-11-29). A bundler
+that reorders CSS can do the same: the docs site, where Astro appends its own
+bundle last, puts `data-al-project="<id>"` on its `<al-theme>`. Each bundle
+also declares its values on `[data-al-project='<id>']`, and the nearest
+declaration wins whatever the source order. The cost: a document rule on the
+theme host beats the host's own axis rules, so `contrast="more"` on that same
+element changes nothing — set it on a nested `<al-theme>` instead.
 
-The two buttons compute distinct `--al-*` values without touching `:root`.
-That is now true and tested — `pnpm test:scoped-theming` renders exactly this
-markup for both brands in one document and asserts the computed values
-differ, and `.altitude/visual-compare/brands.scoped.png` is the picture. Before
-`2026-07-28-scoped-token-emission-brand-wiring` it was aspirational: `brand`
-was typed and documented but no `:host([brand])` rule existed, so both buttons
-rendered identically.
+The stylesheet's `:root` default is dark, and `<al-theme>` renders no box
+(`display: contents`), so it does not repaint the page background. A light page
+sets `data-al-mode="light"` on `<html>` as well as on its outermost
+`<al-theme>`; without it, light content sits on a dark page body.
 
-### `<al-theme>` composes; it does not replace your token sheet
+A nested `<al-theme>` inherits every axis it does not set, `mode` included,
+except `contrast`, which resets to `normal` unless it also sets `more`. An
+outermost host with no mode on it or above it renders `light`.
 
-The scoped blocks are **deltas** over the base `:root` bundle — each restates
-only what differs, which is what keeps all three brand×mode combinations at a
-fraction of what restating them in full would cost. **Keep `dist/css/main.css`
-(or some `:root` token bundle) loaded.** Without one, a brand's literal values
-still apply while every `var(--al-color-*)` reference in it dangles.
+### One design system per page
 
-Two related consequences:
+The `[data-al-mode]` blocks are not scoped to a design system. With two
+system stylesheets loaded in one document, the one loaded last supplies the
+mode values for every subtree, so the other system's mode-dependent colours
+come out wrong (measured 2026-11-29). Render one design system per document.
+Note too that an element carrying `data-al-project="<id>"` restarts that
+system in its default (dark) mode unless the same element carries a mode, as
+`<al-theme mode>` does.
 
-- `brand` and `mode` are independent. A brand's mode-independent identity
-  (type ramp, radii, spacing, border weights) lives in `:host([brand='x'])`, so
-  `<al-theme brand="southleft">` with no `mode` still looks like southleft.
-- A brand with no build for a mode has no block for it. Southleft is
-  dark-only, so `<al-theme brand="southleft" mode="light">` renders southleft's
-  shape over the light colour surface.
+### If you adopted a pre-release 2.0 build: `brand` is gone
+
+Builds before 2026-09-10 (#42) had a `brand` attribute on `<al-theme>`, and
+the token values lived inside the component as `:host([brand])` /
+`:host([mode])` rules. It was removed before 2.0.0 shipped. Replace
+`<al-theme brand="southleft" mode="dark">` with the system's stylesheet,
+`project/southleft.css`, plus `<al-theme mode="dark">`. Removing the
+attribute alone renders the default system, because nothing else selects one.
+Both shipped systems now build both modes (Southleft gained its light "paper"
+mode).
 
 ### Legacy fallback — DEPRECATED, removal target 3.0.0
 
 `<al-theme-switcher>` keeps its v1 behavior — swapping a whole
 `<style id="al-tokens-sheet">` into `document.head` — **only** when it finds no
 `<al-theme>` ancestor. With an ancestor it takes the scoped path
-(`theme-switcher.ts:109-113`), sets `brand` and `mode` on that element, and
-never touches the document.
+(`setTheme()` in `theme-switcher.ts`), sets `mode` on that element, and
+never touches the document. It also writes a `brand` attribute there, which
+nothing has read since 2026-09-10, so its "Brand: Southleft" entry only
+switches the subtree to dark; a switcher cannot change the design system,
+which is the stylesheet the page loads. The ancestor lookup matches the plain
+`al-theme` tag only, so under versioned registration (`al-theme-2-0-0`, which
+the React wrappers use) it takes the deprecated global path.
 
 **Status: deprecated as of this release; scheduled for removal in 3.0.0.**
 It is kept rather than deleted because a consumer still needs it today:
@@ -106,9 +143,7 @@ It is kept rather than deleted because a consumer still needs it today:
 wrapper. (A second consumer — the Storybook `<al-theme-switcher>` stories, which
 opted out of the preset decorator precisely so this path stayed exercised — went
 with Storybook when it was retired on 2026-08-25.) Wrap your content in
-`<al-theme>` and the fallback becomes unreachable at no cost — since scoped
-emission landed, the scoped path now moves **both** axes, where before it moved
-only `mode`.
+`<al-theme>` and the fallback becomes unreachable at no cost.
 
 To opt out of the legacy path explicitly:
 
@@ -117,9 +152,9 @@ document.querySelector('al-theme-switcher').scopedOnly = true;
 ```
 
 Migration for 3.0.0: wrap in `<al-theme>`, or set `scopedOnly = true` and
-drive `brand` / `mode` yourself. Once every consumer is wrapped, the six
-`?inline` bundle imports at `theme-switcher.ts:15-20` and the `styles/dist/`
-legacy mirror they are the last reason for can both go.
+drive `mode` yourself. Once every consumer is wrapped, the precompiled token
+sheets `theme-switcher.ts` imports from `styles/dist/scss/brand/` for the swap,
+and the `styles/dist/` legacy mirror they are the last reason for, can both go.
 
 ## 2. Switch to the explicit registry modes
 
@@ -134,7 +169,17 @@ nothing breaks — but new code should use the explicit form.
 | Register manually later | `registerAltitude({ mode: 'manual' }, els)` |
 
 `stable` is the default for new apps. `versioned` is for micro-frontends.
-`manual` is for tests / SSR.
+`manual` is for tests / SSR. `elements` is a list of `[tagName, Class]`
+tuples, such as `[[ALButton.el, ALButton]]`, and `versioned` without a `suffix`
+throws in development and defines nothing in production.
+
+Most apps call none of these. Plain HTML, Astro, Svelte and Angular set
+`window.alAutoRegistry = true` in an inline `<script>` in `<head>`, before any
+module script, and then a side-effect import such as
+`import '@southleft/al-web-components/components/button'` defines its element.
+React apps use `@southleft/al-react`, whose wrappers register their own
+version-suffixed elements. Use one path per document. The full model is
+`.altitude/REGISTRATION.md` in the repository.
 
 ## 3. Upgrade React (if consuming `@southleft/al-react`)
 
@@ -155,19 +200,24 @@ listeners to bind — every shipped wrapper already declares this.
 themed without dropping to raw custom elements:
 
 ```tsx
+import '@southleft/al-web-components/css/main.css';
+import '@southleft/al-web-components/project/southleft.css';
 import { ALTheme, ALButton } from '@southleft/al-react';
 
-<ALTheme brand="southleft" mode="dark">
+<ALTheme mode="dark">
   <ALButton>Label</ALButton>
 </ALTheme>;
 ```
+
+The stylesheets are the same two as in §1; the React package does not load
+them for you.
 
 Two things to know.
 
 **The tag is versioned.** `@southleft/al-react` registers with
 `suffix: PackageJson.version`, so the element in the DOM is
-`<al-theme-1-0-0>`, not `<al-theme>`. Anything that looks a theme host up by
-tag name will not find it — including `<al-theme-switcher>`, whose
+`<al-theme-2-0-0>` (for 2.0.0), not `<al-theme>`. Anything that looks a theme
+host up by tag name will not find it — including `<al-theme-switcher>`, whose
 `closest('al-theme')` walk is hardcoded to the plain tag. Set the axes on
 `<ALTheme>` directly rather than relying on that walk.
 
@@ -175,11 +225,12 @@ tag name will not find it — including `<al-theme-switcher>`, whose
 omitting one leaves the attribute off, which is how you say "no position on
 this axis". `density="comfortable"` and omitting `density` are equivalent.
 
-`<ALTheme>` is not a bare `createComponent` wrapper like the other 65. It adds
-a layout effect that mirrors the five axes to ATTRIBUTES, because `@lit/react`
-sets reactive properties and every `:host([brand='…'])` / `:host([mode='…'])`
-rule the tokens live in is an attribute selector. Without it the props are
-accepted, the properties are correct, and nothing re-themes. See
+`<ALTheme>` is not a bare `createComponent` wrapper like every other one. It
+adds a layout effect that mirrors the five axes (`mode`, `density`,
+`contrast`, `motion`, `shape`) to ATTRIBUTES, because `@lit/react` sets
+reactive properties and the axis rules (`:host([density='compact'])` and so
+on) are attribute selectors. Without it the props are accepted, the
+properties are correct, and nothing re-themes. See
 `libs/al-react/src/components/Theme/Theme.tsx`.
 
 ### Theme presets — RETIRED 2026-08-25
@@ -197,9 +248,10 @@ stats generator.
 
 ## 4. New props on existing components
 
-- `<al-theme>` props: `brand`, `mode` (light|dark), `density`
+- `<al-theme>` props: `mode` (light|dark), `density`
   (compact|cozy|comfortable), `contrast` (normal|more), `motion`
-  (full|reduced — falls back to `prefers-reduced-motion`).
+  (full|reduced|expressive — falls back to `prefers-reduced-motion`), `shape`
+  (default|sharp|pill). There is no `brand` (§1).
 - `<al-theme-switcher>` adds `scopedOnly` to suppress the legacy
   global-style fallback.
 
@@ -218,8 +270,8 @@ New code should use the name-based API with an explicit registration, which is
 tree-shakeable and renders synchronously (SSR-safe, no placeholder flash):
 
 ```ts
-import { caretDown } from '@southleft/al-web-components/dist/components/icon/glyphs.js';
-import { registerIcons } from '@southleft/al-web-components/dist/components/icon/registry.js';
+import { caretDown } from '@southleft/al-web-components/components/icon/glyphs';
+import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
 registerIcons({ 'caret-down': caretDown });
 ```
 ```html
@@ -230,8 +282,12 @@ If icon names come from data you don't control, opt into the loader once —
 ~13 KB gzipped plus a request per icon, and it cannot render server-side:
 
 ```ts
-import '@southleft/al-web-components/dist/components/icon/lazy.js';
+import '@southleft/al-web-components/components/icon/lazy';
 ```
+
+(The package's export map has no `./dist/*` entry, so an import of
+`@southleft/al-web-components/dist/…` fails module resolution with
+`ERR_PACKAGE_PATH_NOT_EXPORTED`. Use the `components/icon/*` specifiers above.)
 
 ### Legacy name → Phosphor name
 
@@ -273,9 +329,10 @@ At 1,512 glyphs the base64-inlined font would have been ~275–400 KB. Replace
 
 ## 5. Tokens you may still rely on
 
-Token names are **frozen at the 1.0 alias map**
-(`libs/al-web-components/styles/dist-v5/aliases.json`). v2 ships the same
-set; the alias map gates deprecation through the 3.0 compat budget.
+Token names are pinned by the alias map
+(`libs/al-web-components/styles/dist-v5/aliases.json`), which gates
+deprecation through the 3.0 compat budget. v2 ships the same names apart from
+the colour renames in §11 (`default` → `neutral`) and additions.
 
 If you're authoring against `--al-*` directly, no change. If you used
 `var(--al-theme-color-background-neutral-default)` etc., those still resolve to
@@ -305,16 +362,28 @@ See `.altitude/SSR.md` for the matrix.
 
 ## 8. CI checklists for consumers
 
-- Replace `register({...})` with `registerAltitude({mode:'stable'}, ...)`.
-- Wrap your app shell in `<al-theme>`.
+- Replace `register({...})` with `registerAltitude({mode:'stable'}, ...)`
+  (or the `window.alAutoRegistry` flag for template frameworks, §2).
+- Load `css/main.css`, then your design system's `project/<id>.css`.
+- Wrap your app shell in `<al-theme>`, and set `data-al-mode` on `<html>`.
 - Update React (and `@lit/react`) to v19.
-- Run the contract validator against your generated/templated HTML
-  examples — see `scripts/validate-contracts.js` for the reference
-  implementation.
+- Run the usage validator that ships in the package over your markup:
+  `npx altitude-validate <dir>` (`--json` for one machine-readable envelope).
+  It checks elements, attributes, slots, enum values and token names against
+  the shipped manifest.
 
 ## 9. What was removed
 
 - `getGlobalStyles()` regex-strip path inside `ALElement` is gone (T4.3).
+  The method survives and now returns the shared `.al-u-*` utility sheet that
+  `connectedCallback()` adopts into each shadow root.
+- `setGlobalStyles()` is gone. It injected the whole of `main.scss` into a
+  `<style>` at runtime through a webpack-only loader; load
+  `@southleft/al-web-components/css/main.css` instead. Its source file still
+  sits in `directives/`, but it is not built (the package carries only a stale
+  type declaration for it), so do not import it.
+- `<al-theme>`'s pre-release `brand` attribute is gone (2026-09-10, before
+  2.0.0 shipped) — see §1.
 - The legacy SD v3 pipeline (`tokens-config.js`) and the `wca` (legacy
   manifest analyzer) are gone (T6.2). The v5 pipeline ships the same
   byte-identical `--al-*` output.
@@ -330,7 +399,9 @@ spelled three ways.
 
 ### The new `<al-layout>`
 
-```html
+The attribute synopsis (a summary of the API, not markup to paste):
+
+```text
 <al-layout
   variant="constrained|grid|bento"             <!-- omit for flow -->
   direction="row|column"                       <!-- default column -->
@@ -340,7 +411,7 @@ spelled three ways.
   size="sm|md|lg|xl|xxl|full"                  <!-- constrained: the measure -->
   gutter="none|sm|md|lg"                       <!-- constrained: track width -->
   columns="1-12"                               <!-- grid: column count -->
-  wrap grow stretchItems responsive fullHeight noCollapse>
+  wrap grow responsive fullHeight noCollapse>
 ```
 
 Layout owns three orthogonal jobs, chosen by `variant`:
@@ -354,14 +425,19 @@ Layout owns three orthogonal jobs, chosen by `variant`:
 - **grid** — an N-column grid. Children span with the SAME
   `al-u-grid__item col:N` classes the `.al-u-grid` utility uses; there is only
   one span system in the design system.
-- **bento** — a 12-column auto-row grid for `<al-bento-item>` children.
+- **bento** — a 12-column auto-row grid; children are tiles that span with the
+  same `al-u-grid__item col:N` / `row:N` classes.
 
 ```html
 <al-layout variant="constrained" size="xl">
-  <al-hero bleed></al-hero>
+  <section bleed class="feature-band">…full-width band…</section>
   <al-heading tagName="h2">Features</al-heading>
 </al-layout>
 ```
+
+`bleed` is read by the layout, not declared by any component, so it goes on a
+plain element. (`<al-hero>` belongs to the Southleft brand layer,
+`@southleft/sl-web-components`, not to this library.)
 
 Two behaviours worth knowing:
 
@@ -394,7 +470,7 @@ Two behaviours worth knowing:
 - <al-button-group behavior="stacked">
 + <al-layout>
 - <al-button-group behavior="stretched">
-+ <al-layout direction="row" stretchItems>
++ <al-layout variant="grid" columns="2" gap="sm" noCollapse>  <!-- one column per button; add fullWidth to each al-button -->
 - <al-button-group behavior="responsive">
 + <al-layout direction="row" responsive>
 
@@ -443,7 +519,11 @@ express — but their arrangement props are gone. Nest the slotted content in an
 |---|---|---|
 | `al-checkbox-group` | `<fieldset>`/`<legend>`, field note, required/disabled cascade | `variant="horizontal"` |
 | `al-radio-group` | the above + arrow-key roving selection | `variant="horizontal"` |
-| `al-toggle-button-group` | single-select state, click-outside deselect | `orientation`, `gap` |
+
+`al-toggle-button-group` was in this table until 2026-08-27, when it was
+removed too: a row of `<al-toggle-button>` now sits in
+`<al-layout direction="row" gap="none">`, and whatever owns the selection
+state owns it explicitly.
 
 `al-chip-group` and `al-toast-group` have been **removed** entirely. Replace
 `<al-chip-group>` with `<al-layout direction="row" wrap>`; the "+N" overflow

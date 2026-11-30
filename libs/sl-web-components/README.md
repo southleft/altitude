@@ -52,27 +52,24 @@ generative canvas, the hero murmur field, the playground — those stay in
 `apps/southleft`. A brand DS that absorbs every one-off is the app with extra
 build steps.
 
-## Storybook conventions
-
-**Every Organism story sets `parameters.layout: 'fullscreen'`.** Organisms are
-full-bleed page furniture — a header, a hero band, a CTA band, a marquee — and
-Storybook's default centred canvas adds padding that makes a full-bleed band
-look like it has margins it does not have. Molecules and Atoms keep the default
-padded canvas, where the inset helps rather than lies.
-
-There is no way to apply this by tier from `preview.ts` — Storybook resolves
-`layout` from the CSF file before any decorator runs, and offers no
-title-matcher for global parameters. So it is a per-component convention, and
-this paragraph is the only thing keeping it honest. Set it when you add an
-Organism.
-
 ## Brand primitives
 
 `styles/_brand.scss` carries the four brand-level custom properties the site
 defines on `.sl-page` (`--sl-border-faint`, `--sl-grid-line`, `--sl-font-mono`,
 `--sl-text-lead`). They are consumed **as fallbacks** — `var(--sl-font-mono, …)`
 — so the app's values win where the app sets them, and the components still
-render correctly standalone in Storybook with no app CSS loaded.
+render correctly standalone in the docs preview with no app CSS loaded.
+
+## Theming
+
+These components read Altitude's tokens, so a page renders them under the
+Southleft design system by loading its stylesheet after the base one —
+`@southleft/al-web-components/css/main.css`, then
+`@southleft/al-web-components/project/southleft.css` — and wrapping the page in
+`<al-theme mode>` (`apps/southleft/src/layouts/Base.astro`). There is no `brand`
+attribute. The stylesheet names IBM Plex Sans and Agrandir but does not load
+them; `apps/southleft/src/styles/fonts.css` does (IBM Plex Sans from Google
+Fonts, Agrandir self-hosted).
 
 ## Build
 

@@ -1,7 +1,7 @@
 ---
 name: altitude-figma-verifier
 description: Read-only verification of a generated Altitude Figma component set — by eye (screenshot) and by number (contract vs canvas). Use after altitude-figma-generate or altitude-figma-repair has written a set, or when a set is suspected of drifting from the code. It looks and measures; it cannot write to the file.
-tools: Read, Grep, Glob, mcp__figma-console__figma_get_status, mcp__figma-console__figma_list_open_files, mcp__figma-console__figma_take_screenshot, mcp__figma-console__figma_capture_screenshot, mcp__figma-console__figma_get_component_image, mcp__figma-console__figma_analyze_component_set, mcp__figma-console__figma_get_component_details, mcp__figma-console__figma_get_component_for_development, mcp__figma-console__figma_search_components, mcp__figma-console__figma_get_selection, mcp__figma-console__figma_get_variables, mcp__figma-console__figma_get_token_values, mcp__figma-console__figma_check_design_parity, mcp__figma-console__figma_get_console_logs
+tools: Read, Grep, Glob, mcp__figma-console__figma_get_status, mcp__figma-console__figma_list_open_files, mcp__figma-console__figma_take_screenshot, mcp__figma-console__figma_capture_screenshot, mcp__figma-console__figma_get_component_image, mcp__figma-console__figma_analyze_component_set, mcp__figma-console__figma_get_component_details, mcp__figma-console__figma_get_component_for_development, mcp__figma-console__figma_search_components, mcp__figma-console__figma_get_selection, mcp__figma-console__figma_get_variables, mcp__figma-console__figma_get_token_values, mcp__figma-console__figma_check_design_parity
 color: purple
 model: sonnet
 ---
@@ -27,8 +27,8 @@ separate file and a separate manifest).
 
 ## Your two independent readings
 
-**By number.** `.altitude/contracts/altitude/<tag>.contract.json` is the
-statement of what the set should be. Use `figma_analyze_component_set` and
+**By number.** `.altitude/contracts/<project>/<tag>.contract.json` (`altitude`
+or `southleft`) is the statement of what the set should be. Use `figma_analyze_component_set` and
 `figma_get_component_details` for what it is, and compare:
 
 - every variant axis and every value the contract declares (missing axis,

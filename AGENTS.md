@@ -7,7 +7,9 @@ agents should read it before authoring or modifying component code.
 
 A monorepo on **pnpm 9 workspaces** (Node 22 LTS) shipping two libraries:
 
-- `@southleft/al-web-components` — Lit 3.3 web components (~65 today).
+- `@southleft/al-web-components` — Lit 3.3 web components. The roster is
+  `libs/al-web-components/components/bundle.ts` and the CEM; no count is typed here,
+  because a typed count goes stale with the next component.
 - `@southleft/al-react` — `@lit/react` wrappers, one per web component (React 19).
 
 Plus a brand layer: `@southleft/sl-web-components` (`libs/sl-web-components`) — Southleft's
@@ -34,7 +36,7 @@ obligations — no script can check them, so they are on you and the PR reviewer
   [`.altitude/migration.schema.json`](./.altitude/migration.schema.json).
   *(CI: `migration-gate`, `schema-validate-migration`, `gate-self-test`)*
 - **G3 — Prove a new pattern on a small set of components before scaling it**
-  to all ~65. The five that carried the v2 patterns — `button`, `input`,
+  to all of them. The five that carried the v2 patterns — `button`, `input`,
   `select`, `dialog`, `theme-switcher` — are still the natural first five, and
   a handful of tools and docs still call them "the pilots". *(review obligation)*
 - **G4 — Codemod-or-rebuild.** If an automated codemod cannot bridge a
@@ -54,7 +56,8 @@ obligations — no script can check them, so they are on you and the PR reviewer
   `useDefineForClassFields: false`. Don't touch. *(review obligation — no
   script asserts it)* The setting that decides the **shipped** semantics is
   esbuild's, not tsc's, and after the 2026-08-27 cleanup there is exactly ONE
-  place that sets it: `libs/al-web-components/vite.config.mjs:119-123`. The two
+  place that sets it: the `esbuild.tsconfigRaw.compilerOptions` block in
+  `libs/al-web-components/vite.config.mjs`. The two
   Storybook configs this used to also cite went with Storybook (retired
   2026-08-25) and `vite.spike.config.mjs` went with the dead Vite-migration
   scaffolding (retired 2026-08-27) - all three paths no longer exist, so do not
@@ -105,7 +108,7 @@ non-negotiables that came out of the v2 session:
 | Process map — which commands, gates and docs apply to each kind of change | [`.altitude/WORKFLOWS.md`](./.altitude/WORKFLOWS.md) |
 | Token engine docs | [`.altitude/TOKENS.md`](./.altitude/TOKENS.md) |
 | Design-system projects (which Figma file each DS is checked against) | [`.altitude/ds-projects.json`](./.altitude/ds-projects.json) + [`.altitude/DS-PROJECTS.md`](./.altitude/DS-PROJECTS.md) — **parity is multi-project.** `altitude` is the default; `southleft` targets the "Southleft V5" file. Select with `--project <id>` or `DS_PROJECT`. Never hardcode a Figma file key, manifest path or "Altitude" string in parity tooling again — read it from the registry. Validate with `pnpm run check:ds-projects`. |
-| Brand contract + token reachability map | [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) — **read before editing any `tier-2/brand/` file.** A brand carries the whole look (typography, radius, shadow, border width, spacing), and several obvious overrides are inert: `--al-theme-typography-*` has zero consumers, `theme.space.{sm,md,lg}` belongs to the `density` axis, `theme.border.radius.sm` is unused, and `letterSpacing` is dropped by the formatter. **Adding a *new* brand** (not editing an existing one) is § 9 of that doc — an ordered 7-site checklist; there is no scaffold, and `altitude_generate_theme` is not one. |
+| Brand contract + token reachability map | [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) — **read before editing any `tier-2/brand/` file.** A brand carries the whole look (typography, radius, shadow, border width, spacing), and several obvious overrides are inert: `--al-theme-typography-*` has zero consumers, `theme.space.{sm,md,lg}` belongs to the `density` axis, and `theme.border.radius.sm` is unused. (A preset's `letterSpacing` now reaches CSS as a `-letter-spacing` companion property; it used to be dropped.) **Adding a *new* brand** (not editing an existing one) is § 9 of that doc — an ordered checklist: the token set, both entries in the `brands` array, the surfaces that enumerate brands, the harnesses. There is no scaffold, and `altitude_generate_theme` is not one. A brand reaches a page as its own stylesheet, `project/<brand>.css` — `<al-theme>` has no `brand` attribute. |
 | Build pipeline docs | [`.altitude/BUILD.md`](./.altitude/BUILD.md) |
 | Pinned target versions | [`.altitude/targets.json`](./.altitude/targets.json) |
 | Migration manifest | [`.altitude/migration.json`](./.altitude/migration.json) |
@@ -208,8 +211,22 @@ to exactly ONE token, walking past the emphasis rungs that resolve to the same v
 `altitude_check_parity` (per-project Figma ↔ code parity, each entry carrying a ready-to-run
 `aiPrompt`), and `altitude_list_ds_projects` (the design systems this repo drives, from
 `.altitude/ds-projects.json`). It is a reader of the same generated artifacts as everything else
-on this page, never a second source of truth. Registered in [`.mcp.json`](./.mcp.json) as
-`altitude` (stdio); `pnpm --filter @southleft/al-web-components start` also serves it over HTTP
+on this page, never a second source of truth. **It is not pre-registered in a fresh clone:**
+`.mcp.json` is gitignored (it holds each machine's local servers), so add the `altitude` stdio
+entry to your own copy, run from the repo root (Node 22):
+
+```json
+{
+  "mcpServers": {
+    "altitude": {
+      "command": "node",
+      "args": ["--experimental-strip-types", "--no-warnings", "libs/altitude-mcp/src/server.mjs"]
+    }
+  }
+}
+```
+
+`pnpm --filter @southleft/al-web-components start` also serves it over HTTP
 on :6017 (`POST /mcp`, `GET /parity.json`). See
 [`libs/altitude-mcp/README.md`](./libs/altitude-mcp/README.md) for the full tool contract and
 example calls. (`pnpm run check:mcp-docs` asserts this list matches the registered tools.)
@@ -241,10 +258,10 @@ For a web component (`libs/al-web-components/components/<name>/`):
    `--al-<component>-<role>` variables that consumers can set to
    customize a single instance without touching the theme. It does
    **NOT** enumerate the global `--al-theme-*` tokens the component
-   merely consumes. Example: `<al-button>` exposes
-   `--al-button-background` as its own override hook (a `@cssproperty`);
-   the `--al-theme-color-background-neutral-default` token it falls back to is
-   NOT a `@cssproperty` of al-button. Over-documenting consumed theme
+   merely consumes. Example: `<al-chip>` exposes
+   `--al-chip-background` as its own override hook (a `@cssproperty`);
+   the `--al-theme-color-background-transparent-default` token it falls back to is
+   NOT a `@cssproperty` of al-chip. Over-documenting consumed theme
    tokens pollutes the manifest with cssproperties the component
    doesn't actually own, degrading the digest's value for downstream
    agents.
@@ -275,15 +292,17 @@ For a web component (`libs/al-web-components/components/<name>/`):
    - **`register({ elements: [[tagName, ClassRef]], suffix?, prefix? })`**
      is the **intra-component** helper used by composites that inject
      sub-components into their own template (e.g. `al-chip` injects
-     `al-icon-close`). It returns a `Map<originalTag, registeredTag>`
+     `al-icon` for its ×). It returns a `Map<originalTag, registeredTag>`
      consumed by `unsafeStatic` in the render template. The canonical
      shape mirrors `chip.ts`:
      ```ts
+     registerIcons({ x }); // the glyph the template renders, from '../icon/glyphs'
+     // …
      private elementMap = register({
-       elements: [[ALIconClose.el, ALIconClose]],
+       elements: [[ALIcon.el, ALIcon]],
        suffix: (globalThis as any).alAutoRegistry === true ? '' : PackageJson.version
      });
-     private iconCloseEl = unsafeStatic(this.elementMap.get(ALIconClose.el));
+     private iconEl = unsafeStatic(this.elementMap.get(ALIcon.el));
      ```
      Every shipped composite uses this — `chip.ts`, `alert.ts`,
      `toast.ts`, etc. — and that is correct; do NOT replace those
@@ -372,26 +391,28 @@ as "not a violation." The severity column tells you the weight; the
 existence of a missing item is always reportable.
 
 **`bundle.ts` safety note — do not emit a single-line `bundle.ts` as
-your output.** The file is hand-maintained and currently exports ~65
-components. Writing your output to the path literally with only one
+your output.** The file is hand-maintained and exports every
+component. Writing your output to the path literally with only one
 line wipes every other component. If your scaffolder emits files as
 `{path, content}` objects, the content for `bundle.ts` MUST be the
 entire file with the new line inserted alphabetically — or your fix is
 a patch, not a full-file replacement. The pattern in the existing file
-is:
+is (`scripts/check-bundle-completeness.js` looks for the `'./<name>/<name>'`
+specifier):
 
 ```ts
-export { ALAccordion } from './accordion/accordion';
-export { ALAccordionPanel } from './accordion-panel/accordion-panel';
-// …65 more lines, alphabetical by tag name…
-export { ALToggle } from './toggle/toggle';
+export * from './ALElement';
+export * from './accordion/accordion';
+export * from './accordion-panel/accordion-panel';
+// …one line per component, alphabetical by directory name…
+export * from './tooltip/tooltip';
 ```
 
 When unsure, Read `libs/al-web-components/components/bundle.ts` first
 and emit the full file with one new export added.
 
-A display-only atom (badge, chip, stat-card) does not need a play test
-or interaction handler. An interactive composite (menu, dialog) does.
+A display-only atom (badge, stat) does not need a play test or
+interaction handler. An interactive composite (menu, dialog) does.
 
 ### Naming and API conventions
 
@@ -400,19 +421,19 @@ every shipped component. Mirror them when scaffolding a new component:
 
 | Severity | Concern | Convention | Example |
 |---|---|---|---|
-| **blocker** | **Class name** | PascalCase with a **capitalized `AL`** prefix — `ALTag`, not `AlTag`. Must match the `bundle.ts` export and the `HTMLElementTagNameMap` value. | `export class ALStatCard extends ALElement` |
-| **blocker** | **Primary action** | `<al-button>` with **no** `variant` attribute — "primary" is the implicit default. The `variant` enum is only `'secondary' \| 'tertiary' \| 'bare' \| 'danger'`. | `<al-button>Save</al-button>` |
+| **blocker** | **Class name** | PascalCase with a **capitalized `AL`** prefix — `ALDatePicker`, not `AlDatePicker`. Must match the `bundle.ts` export and the `HTMLElementTagNameMap` value. | `export class ALDatePicker extends ALElement` |
+| **blocker** | **Primary action** | `<al-button>` with no `variant`, or `variant="primary"` — the two render identically. The enum is `'primary' \| 'secondary' \| 'tertiary' \| 'neutral' \| 'bare'`, strongest emphasis first. There is **no** `danger` variant: a destructive confirm is a primary button with destructive copy, and status colour belongs to `al-badge` / `al-alert`. | `<al-button>Save</al-button>` |
 | **blocker** | **Boolean property names** | Prefix with `is*` (state) or `has*` (capability) | `isDisabled`, `isPressed`, `isExpanded`, `hasBadge` |
 | **blocker** | **Event names** | Camel-case `on<Component><Action>` | `onChipClose`, `onMenuItemSelect`, `onAccordionPanelOpen` / `onAccordionPanelClose` |
 | **blocker** | **Event dispatch** | Use `this.dispatch({ eventName, e, detailObj })` — the ALElement helper, not raw `dispatchEvent` | see "ALElement public API" below |
-| **enhancement** | **Component-tier CSS variables** | **OPTIONAL** for display atoms (badge, chip, stat-card) — the canonical chip precedent references `--al-theme-*` tokens directly without an intermediate `--al-<component>-*` hook. Use `--al-<component>-<role>` with a `var(--al-theme-*, …)` fallback ONLY when the component needs a *named, documented override surface* (e.g. `al-button` exposes `--al-button-background` so consumers can override per-button without forking the theme). Absence is NOT a violation. | `var(--al-button-background, var(--al-theme-color-background-neutral-default))` for an interactive control; bare `var(--al-theme-color-content-neutral-weak)` for a display atom |
+| **enhancement** | **Component-tier CSS variables** | **OPTIONAL.** A component may read `--al-theme-*` tokens directly with no intermediate `--al-<component>-*` hook. Add `--al-<component>-<role>` with a `var(--al-theme-*, …)` fallback ONLY when the component needs a *named, documented override surface* — `al-chip` exposes `--al-chip-background` / `--al-chip-color` / `--al-chip-border` …, `al-stat` exposes only `--al-stat-value-color`. Declare each with `@cssproperty` (rule 4 above). Absence is NOT a violation. | `var(--al-chip-background, var(--al-theme-color-background-transparent-default))` for an owned hook; bare `var(--al-theme-color-content-neutral-weak)` where none is needed |
 | **blocker** | **Typography** | Set type via the `al-theme-typography-*` mixins (`@include al-theme-typography-display-sm-bold;`, `@include al-theme-typography-body-sm;`, etc.). Do NOT hand-assemble from raw `--al-font-size-*` / `--al-font-weight-*` / `--al-line-height-*` primitives. The mixins live in `libs/al-web-components/styles/core/mixins/typography.scss`. | `@include al-theme-typography-heading-md-bold;` |
-| **blocker** | **BEM class prefix** | `al-c-<component>` for the root element, `al-c-<component>__<part>` for parts, `al-c-<component>--<modifier>` for variants | `.al-c-button`, `.al-c-button__icon`, `.al-c-button--danger` |
+| **blocker** | **BEM class prefix** | `al-c-<component>` for the root element, `al-c-<component>__<part>` for parts, `al-c-<component>--<modifier>` for variants | `.al-c-button`, `.al-c-button__icon`, `.al-c-button--secondary` |
 | **blocker** | **SCSS cascade layer** | Wrap every rule in `@layer al.component { … }` so consumers can override via the `al.override` layer | (see `components/divider/divider.scss`) |
 | **blocker** | **SCSS module imports** | `@use '../../styles/component' as *;` (modern Sass module system — no `@import`) | top of every leaf component .scss |
 | **blocker** | **`bundle.ts`** | **Hand-maintained, alphabetical.** Add one `export …` line for every new component. The bundler picks it up. | `libs/al-web-components/components/bundle.ts` |
-| **medium** | **Story taxonomy** (read by `apps/docs/src/lib/registry.mjs` and the MCP's `stories.mjs` — still load-bearing after Storybook's retirement) | Title prefix decides the tier. `Atoms/X` = standalone primitive (single tag, no composition). `Molecules/X` = composes 2+ atoms. `Organisms/X` = page-level region (header/layout). `Templates/X` = full page templates. | `title: 'Atoms/Stat Card'` |
-| **medium** | **Story format** | **CSF3 object stories** is the target for new components — `const meta = { title, component, tags: ['autodocs'], parameters, argTypes }; export default meta; export const Default = { args: {…} };`. Existing chip/badge precedents still use CSF2 `Template.bind({})` and will be migrated; do not copy that pattern into new stories. Always provide an explicit `render: (args) => html\`…\``  — don't rely on a default Lit renderer. | new component: CSF3; legacy precedent: CSF2 (pending migration) |
+| **medium** | **Story taxonomy** (read by `apps/docs/src/lib/registry.mjs` and the MCP's `stories.mjs` — still load-bearing after Storybook's retirement) | Title prefix decides the docs-sidebar tier: `Atoms/X` = standalone primitive (single tag, no composition), `Molecules/X` = composes 2+ atoms, `Organisms/X` = page-level region (header/layout). Those three are the whole taxonomy (`TIER_ORDER` in `apps/docs/src/lib/registry.mjs`); any other prefix sorts with Organisms. | `title: 'Atoms/Badge'` |
+| **medium** | **Story format** | **CSF3 object stories** is the target for new components — `const meta = { title, component, parameters: { status: { type: 'beta' } }, argTypes }; export default meta; export const Default = { args: {…}, render: (args) => html\`…\` };`. `parameters.status.type` is live: the docs registry reads it as the component's lifecycle. Storybook-only keys do nothing any more — not the `autodocs` tag (the a11y report reads only a `play-fn` tag), not `parameters.docs`. Most existing stories still use CSF2 `Template.bind({})`; do not copy that pattern into new stories. Always provide an explicit `render: (args) => html\`…\``  — don't rely on a default Lit renderer. | new component: CSF3; most existing files: CSF2 |
 | **blocker** | **Display numerics** | Type the value prop as `string` (not `number`). Consumers own locale formatting / digit grouping / unit suffixes; an internal `Intl.NumberFormat` in a display-only atom imposes a locale on every consumer. | `@property() accessor value: string;` on `<al-stat value="1,234">` |
 
 ### Precedent map — which existing component to mirror
@@ -424,13 +445,13 @@ patterns, and JSDoc style.
 | If your new component is… | Mirror | Why |
 |---|---|---|
 | **Small inline labeled atom** (badge/pill/chip-like, dismissible) | `al-chip` | Has `isDismissible` / `isDismissed` boolean prefix and the `onChipClose` event — the canonical small-atom pattern. See "Canonical dismissible-atom recipe" below. |
-| **Metric / stat with directional indicator** (KPI card, stat tile) | `al-badge` (status surface) + compose `<al-icon name="caret-up">` / `<al-icon name="caret-down">` for trend direction | See the full canonical contract immediately below the precedent map — taxonomy, visual surface, value typography, owned hooks, trend polarity. |
+| **Metric / stat with directional indicator** (KPI card, stat tile) | Do not build one — use `al-stat` (`value`, `label`, `description`, `trend`, `delta`, `isPolarityInverted`, `size="lg"` for the one hero figure, an `al-sparkline` or `al-meter` in `slot="chart"`) | A KPI tile already ships; see the next section. A new display atom that only decorates a value mirrors `al-stat`'s shape: a `string` value prop, `trend` for direction, one owned colour hook. |
 | **Notification banner** (auto-dismiss, multiple variants) | `al-toast` | Variant-based status surface with timed dismissal |
 | **Static labeled atom** (no interaction, just a swatch + number) | `al-badge` | Variant-driven display-only atom |
 | **Expandable section** | `al-accordion-panel` | Open/close state pattern, slotted content |
 | **Trigger-and-floating-content composite** (kebab menu, tooltip on click) | `al-popover` + child content | See "Composition recipes" below — trigger slot pattern |
 | **Form input wrapper** | `al-input` | Field-note + variant + isRequired/isDisabled state pattern |
-| **Page section** | `al-layout` (`variant="container"`) | Cascade-layer + max-width pattern |
+| **Page section** | `al-layout` (`variant="constrained"`) | Cascade-layer + max-width pattern; a child marked `bleed` runs edge-to-edge |
 
 If nothing matches: copy the *most recently shipped* atom (`al-chip` is the
 current freshest convention) and ask for review.
@@ -485,10 +506,10 @@ violation — do not flag it in reviews).
 | **blocker** | **Boolean props (when owning state)** | `isDismissible: boolean` (capability) + `isDismissed: boolean` (state) — the `is*` prefix applies. |
 | **blocker** | **Close event** | `this.dispatch({ eventName: 'onChipClose' })` (use ALElement's dispatch — bubbles + composed). Mirror the tag name in the event: an `al-<name>` atom dispatches `on<Name>Close`. |
 | **blocker** | **Focus ring** | `&:focus-visible { @include al-focus; }` on the inner clickable element. Never re-author an outline rule. (Already in the blocker checklist; restated here for visibility.) |
-| **blocker** | **Padding / radius / color tokens** | `padding: var(--al-theme-space-xxs) var(--al-theme-space-sm);`, `border-radius: size(4);` (NOT `--al-theme-border-radius-round` — that's `50%` = circle, not pill), `color: var(--al-theme-color-content-neutral-weak);`. Token names must verify against the digest. |
+| **blocker** | **Padding / radius / color tokens** | Read tokens, through an owned hook where the atom has one. `al-chip` today: `padding: var(--al-chip-padding, 0 var(--al-theme-space-sm));`, `border-radius: var(--al-chip-border-radius, var(--al-theme-border-radius-pill));` (NOT `--al-theme-border-radius-round` — that's `50%` = circle, not pill), `color: var(--al-chip-color, var(--al-theme-color-content-neutral-default));`. Token names must verify against the digest. |
 | **blocker** | **Internal gap** | `gap: var(--al-theme-space-xs);` |
 | **blocker** | **Hide-when-dismissed** | `.al-is-dismissed { display: none; }` inside `@layer al.component { … }`. (Only required when owning `isDismissed`; controlled-close hosts skip this.) |
-| **enhancement** | **Close keyboard** | `handleOnKeydown(e)` on the host: if `e.code === 'Escape' && this.isDismissible` call `close()`. Nice-to-have for keyboard parity; not a review-blocker if absent on a small atom. |
+| **enhancement** | **Close keyboard** | A keydown handler on the host: if `this.isDismissible` and `e.code` is `Escape`, `Delete` or `Backspace`, call `close()` (what `al-chip` does). Nice-to-have for keyboard parity; not a review-blocker if absent on a small atom. |
 | **enhancement** | **Close icon composition** | Compose `<al-icon name="x">` registered via `register({ elements: [[ALIcon.el, ALIcon]], suffix })` + `unsafeStatic` (see "Two registration helpers" rule above), with an accessible name on the surrounding button. The component may instead accept the icon via a slot — both are sanctioned. (Was `<al-icon-close>`; that element still renders, but see "Icon system" below — `name=` is the canonical form for new code.) |
 
 _The "Dismissal model" row above is the single source of truth on
@@ -502,24 +523,57 @@ When you're composing existing components into a pattern, prefer the
 recipes below over inventing wiring. Every recipe was derived from a
 shipped story or page template.
 
+**Page shell (every page, before any recipe below):**
+
+```html
+<html lang="en" data-al-mode="light">
+  <head>
+    <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
+    <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
+    <script>window.alAutoRegistry = true;</script>
+    <script type="module">
+      import '@southleft/al-web-components/components/theme';
+      import '@southleft/al-web-components/components/button';
+    </script>
+  </head>
+  <body>
+    <al-theme mode="light">
+      <al-button>Save</al-button>
+    </al-theme>
+  </body>
+</html>
+```
+
+`main.css` loads first and the design system's stylesheet after it (both
+declare tokens on `:root`; the later one wins). There is no `brand` attribute:
+the design system is the stylesheet. `data-al-mode` on `<html>` is what makes
+the page background follow the mode, because the stylesheet's `:root` default
+is dark and `<al-theme>` renders no box. One design system per page. The
+validator warns about both omissions (`WARN_MISSING_PROJECT_STYLESHEET`,
+`WARN_ROOT_MODE`). Full setup, including React and micro-frontends:
+`libs/al-web-components/README.md` and `.altitude/REGISTRATION.md`.
+
 **Kebab menu (3-dot action menu):**
 
 ```html
-<al-popover variant="menu" position="bottom-right">
-  <al-button slot="trigger" variant="tertiary" hideText label="Open actions"
-             ariaControls="actions-menu">
-    <al-icon name="dots-three-vertical" slot="before" iconTitle="Actions"></al-icon>
+<al-popover variant="menu" position="bottom-left">
+  <al-button slot="trigger" variant="tertiary" hideText label="Open actions">
+    <al-icon name="dots-three-vertical" slot="before"></al-icon>
   </al-button>
-  <al-menu id="actions-menu" label="Actions">
-    <al-menu-item label="Edit">Edit</al-menu-item>
-    <al-menu-item label="Delete">Delete</al-menu-item>
+  <al-menu label="Actions">
+    <al-menu-item value="edit" label="Edit">Edit</al-menu-item>
+    <al-menu-item value="delete" label="Delete">Delete</al-menu-item>
   </al-menu>
 </al-popover>
 ```
 
+`label` names the icon-only button; the glyph inside it needs no `iconTitle`. Do
+not add `ariaControls` here: it renders only on al-button's `href` (link)
+branch, and an id reference cannot cross the shadow boundary anyway.
+
 `al-popover` `position` is one of: `bottom-center` | `bottom-right` | `bottom-left` | `top-center` | `top-right` | `top-left` | `left` | `left-top` | `right` | `right-top` — no `*-end` / `*-start` aliases. `variant="menu"` is the only variant value.
 
-**Anchoring guidance:** for a kebab in `al-card`'s `action-right` slot (top-right corner), use `position="bottom-right"` so the menu opens DOWNWARD and AWAY from the edge of the card. The rule: pick the `position` whose first segment is the OPPOSITE side of the trigger's location (trigger top → menu `bottom-*`, trigger right edge → menu `*-right` so it opens inward).
+**Anchoring guidance:** the first word of `position` is the side of the trigger the panel opens on, the second the direction the panel extends (measured, left-to-right). A trigger at the right edge of its container (a kebab in `al-card`'s `action-right` slot, an account menu at the end of a header) wants `position="bottom-left"`: the panel's right edge meets the trigger's, so it opens DOWNWARD and INWARD. `bottom-right` extends to the right and runs off the edge; it suits a trigger at the left edge.
 
 **Event bind site:** `onMenuItemSelect` is dispatched by `<al-menu-item>` with `bubbles: true, composed: true`, so it surfaces on the surrounding `<al-menu>`. **The canonical bind site is on `<al-menu>`, not the individual items** — the event carries the selected item's `value` in `e.detail`:
 
@@ -549,16 +603,21 @@ slot (body).
 **Header row / atom cluster inside a slot:**
 
 A common pattern — avatar + display name + status badge sitting on one
-line — projects multiple atoms into a single slot. Two important rules:
+line — projects multiple atoms into a single slot. Three rules:
 
-1. **`al-u-*` utilities only adopt into `al-*` shadow roots, NOT into
-   light-DOM `<div>`s projected into slots.** A plain `<div
-   class="al-u-gap-sm">` inside `slot="header"` does NOT pick up the
-   utility class — the rule only lives in shadow trees that adopted
-   the shared utility sheet via `ALElement.getSharedThemeSheet()`.
+1. **Use `<al-layout>`, not a utility-classed `<div>`.** The `.al-u-*`
+   classes in `css/main.css` DO style light-DOM elements, slotted ones
+   included (measured 2026-11-29: a `<div slot="header" class="al-u-gap-sm
+   al-u-gap--row">` in an upgraded `<al-card>` computes `display: flex`, row,
+   12px gap). But the gap utilities only give a flex column or row with a gap.
+   There is no utility for cross-axis alignment, distribution or wrapping
+   (`al-u-align-center` does not exist), and arrangement is `<al-layout>`'s job
+   by rule. The shared utility sheet that `ALElement.connectedCallback()`
+   adopts into each shadow root is what makes `styleModifier` work INSIDE a
+   component; it plays no part in light-DOM markup.
 2. **`<al-layout>` is the arrangement primitive — use it for the cluster.**
    It exposes `direction="row|column"`, `gap`, `align`, `justify`, `wrap`,
-   `grow`, `stretchItems`, `responsive`, `fullHeight`, `noCollapse`, plus
+   `grow`, `responsive`, `fullHeight`, `noCollapse`, plus
    `variant: 'constrained' | 'grid' | 'bento'` with `size` / `gutter` /
    `columns`. A horizontal cluster is `<al-layout direction="row" align="center">`.
    (Historic note: Layout used to be a vertical-only stack. It is not any
@@ -568,8 +627,9 @@ line — projects multiple atoms into a single slot. Two important rules:
    row; `grow` gives its own `justify` room to act on. This is what makes
    `<al-layout slot="footer" direction="row" justify="end" grow>` right-align
    inside a `space-between` dialog/popover footer.
-   Do NOT use a raw `<div>` with `al-u-*` utility classes (silent no-op in
-   light-DOM slot content) or with hand-rolled rem values (token drift).
+   Do NOT use a raw `<div>` with `al-u-*` utility classes (no alignment or
+   wrapping, and arrangement outside `<al-layout>`) or with hand-rolled rem
+   values (token drift).
 
 ```html
 <al-card>
@@ -602,7 +662,7 @@ every section.
 
 ```html
 <al-layout variant="constrained" size="xl" gap="lg">
-  <al-hero bleed></al-hero>
+  <section bleed class="page-banner">…full-width band…</section>
   <al-heading tagName="h1" variant="lg">Page title</al-heading>
   <al-layout variant="grid" columns="12" gap="md">
     <al-card class="al-u-grid__item col:6">…</al-card>
@@ -610,6 +670,12 @@ every section.
   </al-layout>
 </al-layout>
 ```
+
+`bleed` is read by the layout (`::slotted([bleed])`), not declared by any
+component, so put it on a plain element as here. On an `al-*` element the
+validator reports it as an unknown attribute. (`<al-hero>` is a Southleft
+brand-layer component, `@southleft/sl-web-components`, not part of the base
+library.)
 
 **One span system.** A `variant="grid"` child spans with the SAME
 `al-u-grid__item col:N` / `row:N` classes as the light-DOM `.al-u-grid` utility
@@ -619,6 +685,20 @@ every section.
 `variant="grid"` and inherits through the shadow boundary, so a consuming theme
 can define any container shape (a fixed sidebar, an asymmetric split) without
 the design system growing a variant for it. Pair it with `noCollapse`.
+
+**Dashboards: data, changes, gauges, app shell.** Draw data only with the chart
+components: `al-line-chart` (trend), `al-bar-chart` (compare categories,
+`isStacked` for parts per category), `al-candlestick-chart` (OHLC, `hasVolume`),
+`al-segmented-bar` (one total split into parts), `al-sparkline` (word-sized trend
+in a cell or a KPI tile). Never a hand-rolled SVG or a third-party chart library
+in an Altitude surface: the components carry the dataviz tokens, keyboard
+readout, table view and forced-colours support. A signed change is `al-delta`
+(the consumer formats and signs `value`; `trend` is never inferred). A level
+inside known bounds is `al-meter` (`al-progress` is task completion). KPI tile:
+`al-stat` with an `al-sparkline` or `al-meter` in `slot="chart"`. Table cells:
+`al-table` columns with `cellType` `numeric`, `link`, `badge`, `delta`, `meter`
+or `sparkline`. App shell: `al-side-nav` + `al-side-nav-item` in
+`<al-layout variant="grid" gap="none" style="--al-layout-template: auto minmax(0, 1fr)">`.
 
 ### Icon system
 
@@ -634,8 +714,8 @@ Registration is what makes it tree-shakeable and synchronous (so it renders
 under SSR and never flashes an empty box):
 
 ```ts
-import { caretDown } from '@southleft/al-web-components/dist/components/icon/glyphs.js';
-import { registerIcons } from '@southleft/al-web-components/dist/components/icon/registry.js';
+import { caretDown } from '@southleft/al-web-components/components/icon/glyphs';
+import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
 registerIcons({ 'caret-down': caretDown });
 ```
 ```html
@@ -661,9 +741,10 @@ Rules:
   Consequence, and it is intentional: `<al-icon-list>` renders the legacy
   bulleted list (Phosphor `list-dashes`) while `<al-icon name="list">` renders
   the Phosphor hamburger. Do NOT "fix" this.
-- **`lazy.js` is opt-in, not the default.** Import it only when icon names come
-  from data you do not control; it costs ~13 KB gzipped plus a request per icon
-  and cannot render server-side.
+- **The lazy loader (`@southleft/al-web-components/components/icon/lazy`) is
+  opt-in, not the default.** Import it only when icon names come from data you
+  do not control; it costs ~13 KB gzipped plus a request per icon and cannot
+  render server-side.
 - **The icon webfont is gone.** `.icon-<name>` utility classes and the
   `iconfont` `@font-face` no longer exist. `iconfont.css` is an empty
   deprecation stub. Do NOT reintroduce font-based icons.
@@ -671,20 +752,27 @@ Rules:
 ### Utility classes — the complete `.al-u-*` surface
 
 `styleModifier` accepts any of the utility classes below, joined by
-spaces. The list is exhaustive — **do not invent `al-u-justify-end` /
-`al-u-display-flex` / `al-u-align-center` etc.**, they don't exist.
+spaces, and the same classes style light-DOM markup on any page that loads
+`css/main.css`. The list is exhaustive — **do not invent `al-u-justify-end` /
+`al-u-display-flex` / `al-u-align-center` etc.**, they don't exist. The docs
+site's Utilities page (`/docs/utilities`, also `/docs/utilities.md`) is
+generated from the same stylesheets and shows each class's declarations.
 
 Source: `libs/al-web-components/styles/core/utilities/*.scss`.
 
 | Family | Class | Notes |
 |---|---|---|
-| **Spacing** | `al-u-gap[--xxxs|--xxs|--xs|--sm|--md|--lg|--xl|--xxl|--xxxl|--super|--none]` | Vertical stack (flex column) with the named gap |
-| Spacing | `al-u-gap--row` | Modifier — combine with a `al-u-gap-*` size to switch to a horizontal row |
+| **Spacing** | `al-u-gap`, `al-u-gap-{xxxs\|xxs\|xs\|sm\|md\|lg\|xl\|xxl\|xxxl\|super\|none}` | Vertical stack (flex column) with the named `--al-theme-space-*` gap. Single hyphen: `al-u-gap-sm`, not `al-u-gap--sm`. |
+| Spacing | `al-u-gap--row` | Modifier — combine with an `al-u-gap-*` size to switch to a horizontal row (centred on the cross axis) |
 | Spacing | `al-u-flex-direction-row` | Standalone row flex without changing gap |
-| **Grid** | `al-u-grid` | 12-column grid container (uses `--al-grid-cols: 12`) |
+| **Grid** | `al-u-grid` | Grid container; 12 equal `minmax(0, 1fr)` tracks once it holds an `.al-u-grid__item` (the column count is the Sass `$grid-cols`, not a custom property) |
+| Grid | `cols:N`, `cols:N@{xs\|sm\|md\|lg\|xl\|xxl}` on `.al-u-grid` | N equal columns; only N that divides 12 (1, 2, 3, 4, 6, 12) |
+| Grid | `al-u-grid__item` plus `col:N` / `row:N` / `offset:N`, each also with an `@bp` suffix | A cell spanning N columns / rows, or starting at column N |
 | Grid | `al-u-grid--align-center` \| `--align-end` \| `--align-stretch` | `align-items` modifier on the grid |
 | Grid | `al-u-grid--justify-center` \| `--justify-end` \| `--justify-space-between` | `justify-content` modifier on the grid |
-| **Typography** | `al-u-theme-typography-{body|heading|display}-{xs|sm|md|lg}[-bold]` | Maps to the matching mixin |
+| **Typography** | `al-u-theme-typography-{body-xs\|body-sm\|body-md\|body-lg\|heading-sm\|heading-md\|heading-lg\|display-sm\|display-md\|display-lg}[-bold]` | Tier 2 — maps to the matching mixin. Prefer these. |
+| Typography | `al-typography-preset-<same names>[-bold]` | Tier 1 — pins a literal ramp step. No `al-u-` prefix. |
+| **Numeric** | `al-u-tabular-nums` | Tabular figures for columns of numbers; put it on the element that holds the digits |
 | **Visibility** | `al-u-is-vishidden` | Visually-hidden (screen-reader only) |
 | Visibility | `al-u-is-overflow-hidden` | `overflow: hidden` |
 
@@ -703,9 +791,11 @@ drift-gated by the `cem-and-contracts` CI job:
 | **Tokens digest** | `.altitude/ai-readiness/tokens-digest.json` | Does this `--al-*` name exist? Which role/suffix combinations are real? Which names are known hallucination targets (`conventions.notExistDoNotInvent`)? |
 | **CEM digest** | `.altitude/ai-readiness/cem-digest.json` | Does this tag/attribute/slot/event/enum-value exist? Which review findings are sanctioned and must NOT be flagged (each tag's `doNotFlag` array)? |
 
-Both are also mirrored to `/tmp/ai-readiness-tokens-digest.json` and
-`/tmp/ai-readiness-cem-digest.json` — that is the copy the fleet probe
-(`scripts/ai-readiness/run-probe.mjs`) and judge (`run-judge.mjs`) point agents at.
+Both are also written to the OS temp directory as
+`<os.tmpdir()>/ai-readiness-tokens-digest.json` and
+`<os.tmpdir()>/ai-readiness-cem-digest.json` (not a literal `/tmp` on every
+platform) — that is the copy the fleet probe (`scripts/ai-readiness/run-probe.mjs`)
+and judge (`run-judge.mjs`) point agents at.
 Regenerate either with `pnpm --filter @southleft/al-web-components build`, or individually:
 `node scripts/ai-readiness/build-tokens-digest.mjs` /
 `node scripts/ai-readiness/build-cem-digest.mjs`.
@@ -715,51 +805,63 @@ want raw values rather than the convention matrix — is **generated, not tracke
 (run `pnpm --filter @southleft/al-web-components build:tokens` first):
 
 - `libs/al-web-components/styles/dist/tokens.json` — every `--al-*` name with
-  its resolved value (398 as of 2026-08-23; the digest's `total` field is the
-  live count, so read that rather than trusting this sentence).
+  its resolved value. The digest's `total` field is the live count; no count is
+  typed here.
 - `libs/al-web-components/styles/dist-v5/aliases.json` — the frozen alias
   contract (names that cannot drift through 3.0). Byte-identical to
   `libs/al-web-components/dist/css/aliases.json`.
 
-**Suffix matrix — per role, not per family**. The roles + suffixes that actually exist are NOT uniform across the matrix. Verify against `tokens.json` before inventing combinations.
+**Read the conventions from the digest, not from this page.** The tokens
+digest's `conventions` block is generated from the token build, so it cannot
+drift; a hand-typed copy of it here did, twice.
 
-`--al-theme-color-content-<role>[-<suffix>]`:
-
-| Role | Available suffixes |
+| Question | Digest field |
 |---|---|
-| `default` | _(no suffix)_, `-weak` |
-| `primary`, `secondary` | `-default`, `-weak`, `-strong` |
-| `info`, `success`, `warning`, `danger` | `-default`, `-weak` _(no `-strong` / `-stronger`)_ |
-| `inverse` | `-default`, `-strong` |
-| `disabled` | `-default` |
+| Which emphasis rungs does `--al-theme-color-content-<role>-*` have? | `conventions.contentColorSuffixesByRole` |
+| … `background-<role>-*` / `border-<role>-*`? | `conventions.backgroundColorSuffixesByRole` / `borderColorSuffixesByRole` |
+| Font-size stops, font-weight names | `conventions.fontSizeStops` / `fontWeightNames` |
+| Names observed being invented | `conventions.notExistDoNotInvent` |
+| Rungs that resolve to the same colour in a brand + mode | `palette.collapsedLadders` |
 
-The `background-*` and `border-*` families follow a similar role-specific
-pattern (not the same scheme as content). Always grep `tokens.json` to
-confirm a specific combination exists.
+```bash
+node -e "console.log(require('./.altitude/ai-readiness/tokens-digest.json').conventions.contentColorSuffixesByRole)"
+```
 
-**Numeric tiers:**
+What those fields said when this section was last checked (2026-11-29) — the
+digest wins if they disagree:
 
-| Family | Prefix | Tier |
-|---|---|---|
-| Font sizes | `--al-font-size-<n>` | `-10`, `-12`, `-14`, `-16`, `-18`, `-20`, `-24`, `-28`, `-32`, `-36`. **No t-shirt sizes (`-sm` / `-md` / `-lg` / `-2xl`).** |
-| Font weights | `--al-font-weight-<w>` | `-regular`, `-bold`. **No `-light`, `-medium`, `-semibold`, `-heavy`.** |
-| Border width | `--al-theme-border-width-<n>` | `-1`, `-2`, `-4`. |
-| Animation duration | `--al-animation-duration-<n>` | `-2`, `-4`, `-6`, `-8` (×100ms). |
-| Animation timing | `--al-animation-timing-<curve>` | `-ease`, `-linear`, `-cubic-bezier`. |
+- **Colour roles:** `neutral`, `primary`, `secondary`, `tertiary`, `info`,
+  `success`, `warning`, `danger`, `inverse`, `disabled`, plus `transparent` for
+  backgrounds. The rungs run `faint` → `weak` → `default` → `strong` → `bold`,
+  and not every role ships every rung: `content-neutral` has only `faint`,
+  `weak` and `default`; `inverse` has `default` and `strong`
+  (`border-inverse` only `default`); `disabled` only `default`. There is no
+  rung-less name — write `--al-theme-color-content-neutral-default`, never
+  `--al-theme-color-content-neutral`. The role once called `default` is
+  `neutral` (MIGRATION.md §11).
+- **`content-<role>-weak` is the ink painted ON `background-<role>-default`**
+  (a filled button's or badge's label), not a muted tint of the hue
+  (`conventions.inkNamingWarning`).
 
-**T-shirt tiers (spacing + border radius):**
+| Family | Names |
+|---|---|
+| Font size | `--al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112}` — numeric only: no `-18`, no t-shirt sizes (`-sm` / `-md` / `-lg` / `-2xl`) |
+| Font weight | `--al-font-weight-{regular,medium,semibold,bold}` — no `-light`, `-heavy`, `-black` |
+| Border width | semantic `--al-theme-border-width` (1px), `-md`, `-lg`; primitives `--al-border-width-{1,2,4}` |
+| Border radius | `--al-theme-border-radius`, `-xs`, `-sm`, `-md`, `-lg`, `-pill`, `-round` (`-round` is 50%: a circle, not a pill) |
+| Spacing | `--al-theme-space` (1rem), `-xxxs`, `-xxs`, `-xs` (0.5rem), `-sm`, `-md`, `-lg`, `-xl`, `-xxl`, `-xxxl`, `-super`; `-sm` / `-md` / `-lg` move with `density` |
+| Animation duration | semantic `--al-theme-animation-duration`, `-long`; primitives `--al-animation-duration-{1,2,3,4,6,8,12}` (×100ms) |
+| Animation timing | semantic `--al-theme-animation-timing`; primitives `--al-animation-timing-{ease,linear,cubic-bezier,standard,emphasized,entrance,exit,gentle,spring}` |
+| Focus ring | `--al-theme-color-focus-ring` is a real colour token; draw the ring with the `al-focus` mixin rather than an outline of your own |
 
-- `--al-theme-space[-<size>]` — base `--al-theme-space` (1× = 0.5rem), then `-xxxs`, `-xxs`, `-xs`, `-sm`, `-md`, `-lg`, `-xl`, `-xxl`, `-super`.
-- `--al-theme-border-radius[-<size>]` — t-shirt scale.
+**Do not invent** — the digest's `notExistDoNotInvent` list:
+`--al-theme-focus-ring-*` (the real colour is `--al-theme-color-focus-ring`),
+`--al-theme-transition-duration-*` (use `--al-animation-duration-*`),
+`--al-theme-color-content-neutral-bold` and
+`--al-theme-color-content-default-weaker`. T-shirt font sizes do not exist.
 
-**Do not invent:**
-- `--al-theme-focus-ring-*` (doesn't exist; use `outline` rules from the `al-focus` mixin).
-- `--al-theme-transition-duration-*` (use `--al-animation-duration-*`).
-- `--al-theme-color-content-neutral-bold` / `-weaker` (`default` role has only `(none)` and `-weak`).
-- `--al-font-weight-semibold` / `-medium` (only `-regular` and `-bold` exist).
-- T-shirt font sizes — only the numeric tier above.
-
-When in doubt: `grep -c "<your-token-name>" libs/al-web-components/styles/dist/tokens.json` before you ship it.
+When in doubt: `grep -c "<your-token-name>" libs/al-web-components/styles/dist/tokens.json`
+(after `build:tokens`), or read the docs site's `/docs/llms-tokens.txt`, before you ship it.
 
 ### ALElement public API
 
@@ -816,4 +918,7 @@ For a React wrapper (`libs/al-react/src/components/<Name>/`):
   `cssProperties` allow-list (see `scripts/lib/dtcg-token.mjs`).
 - Don't introduce new dependencies without a plan-task mapping.
 - Don't bypass G2 by force-pushing past the migration-gate workflow.
-- Don't add `:root { --al-* }` outside the scoped `<al-theme>` host.
+- Don't hand-write `--al-*` token values into a stylesheet (`:root { --al-… }` or
+  anywhere else). Token values come only from the generated bundles —
+  `css/main.css` and `project/<id>.css`, built from `tokens-dtcg/` — and a
+  component's own override surface is its documented `--al-<component>-*` hooks.

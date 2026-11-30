@@ -1,6 +1,6 @@
 ---
 name: altitude-figma-generate
-description: "Generate a component's Figma page (one frame: a doc header above the lean variant set) FROM THE CODE via the contract pipeline — proven at scale in the 2026-08-26 sweep (35 components generated in one session, zero failures; 17 components ship a figma.gen.json — see .altitude/contracts/COVERAGE.md). Triggers: 'generate <component> in Figma', 'create the Figma set from code', 'regenerate a component page', 'walk through the next component', 'fix the generated set for X'. Encodes the per-component recipe, every figma.gen.json curation key, the three-layer fact model (contract vs curation vs generator), and ~15 traps that each cost real debugging. Read this BEFORE running generate-figma.mjs on a new component."
+description: "Generate a component's Figma page (one frame: a doc header above the lean variant set) FROM THE CODE via the contract pipeline. Whether a component can be generated, and what blocks it, is .altitude/contracts/COVERAGE.md (it points at the current audit); a green generator exit is not proof — check the verification PNG. Triggers: 'generate <component> in Figma', 'create the Figma set from code', 'regenerate a component page', 'walk through the next component', 'fix the generated set for X'. Encodes the per-component recipe, every figma.gen.json curation key, the three-layer fact model (contract vs curation vs generator), and ~15 traps that each cost real debugging. Read this BEFORE running generate-figma.mjs on a new component."
 ---
 
 # altitude-figma-generate
@@ -86,6 +86,8 @@ This is the whole mapping. Anything not in this table does not reach Figma at al
 | `layoutWrap` | **derived** from `layout.wrap` (+ always for `display: grid`) | Figma honours it on HORIZONTAL frames only; the emitters gate on the resolved axis. |
 | `itemSpacing` | **derived** — `bindNum` to the `column-gap`/`gap` token | Bound to a Figma variable, not a literal. |
 | `paddingTop/Bottom/Left/Right` | **derived** — bound to the `padding-*`/`padding` tokens | A `calc()` multiple of a token is silently dropped (Figma variables can't do arithmetic) — sync skill trap 22. |
+| CSS **margins** → `itemSpacing` / padding / a `<name> margin` wrapper | **measured** — `layout.margin` `[t,r,b,l]` px + `tokens['margin-*']` (measure-lib `marginFacts`, in-flow boxes only; a nested instance carries its HOST's margin) | `planMargins` in `build-set-code.mjs`, per parent: equal sibling spacing on the main axis → the parent's `itemSpacing` (bound to the shared token) when it has no gap of its own; a first/last child's edge margin or a cross-axis margin every child shares → the parent's padding when it has none; anything else → the child's own padding (unpainted, non-FIXED auto-layout frame) or a transparent `<name> margin` wrapper. Tokens are read back against the measured px. Auto on both cross sides = centring wrapper; one-sided auto, negative margins and block edge margins that may collapse through are NAMED (`margin-*`). Never absolute. Before this, margins never reached Figma (al-alert's icon abutted its message; al-stat's change line sat 12px tight). |
+| leading padding from `layout.insetStart` / `layout.insetBlockStart` | **derived** in emit-contracts from the measured x/y geometry (leading space beyond the parent's gap) | Literal, no token, leading edge only: the fallback for contracts measured before margins were. Where the parent's margins explain an inset exactly, the margin translation supersedes it; a mismatch keeps the inset and is named `margin-inset-mismatch`. |
 | `counterAxisAlignItems` | **derived** from `layout.align`, flex nodes only | Lossy 3-value map: `stretch` and `baseline` both collapse to `MIN`. Costs nothing today (3 and 1 nodes respectively across the whole set). |
 | `primaryAxisAlignItems` | **derived** from `layout.justify`, flex nodes only | Lossy 4-value map: `space-around`/`space-evenly` collapse to `MIN`. Zero occurrences today. |
 | `primaryAxisSizingMode` / `counterAxisSizingMode` | **hardcoded `'AUTO'`** everywhere | Hug on both axes. See "hug vs fill" below — this is a known limitation, not a decision you should replicate by hand. |
@@ -138,6 +140,13 @@ wherever a measured fact backs it. The rules, all in `buildAnatomyChildren`:
   REWRAP treatment: fonts loaded, inner TEXT `textAutoResize='HEIGHT'` + FILL, then
   the instance resized to its measured `box.w`. (Instance inner TEXT nodes ARE writable
   once fonts are loaded — unlike nested-instance geometry.)
+- **Conformed interior fill** (2026-11-29): that resize leaves a HUG master frame at its
+  natural width, and the MASTER's alignment places the spare space (List Item centres its
+  link). A FRAME whose name equals the first BEM class of a measured child that spans ITS
+  measured parent (95%) is set FILL, descending level by level through paired frames of
+  definite width (Input's bordered box sits inside its container: Search drew it 128 of
+  223 wide); reported as `nestedInteriorFilled`. Probed live: an instance's padding and
+  alignment and a sublayer's sizing take overrides; a sublayer's `layoutMode` is ignored.
 
 **Known remaining gap: grids.** `display:grid` maps to HORIZONTAL+WRAP, which has no
 track widths, so the fill cascade CANNOT propagate through a grid container (e.g.

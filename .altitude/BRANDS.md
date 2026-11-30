@@ -4,9 +4,14 @@
 > actually reach a rendered component, and which ones are silently inert.
 > Companion to [`TOKENS.md`](./TOKENS.md), which covers the pipeline itself.
 
-A brand in Altitude is **the whole look**, not the accent hue. `brand` is one of
-the four axes on `<al-theme brand mode density contrast>`; `mode`, `density` and
-`contrast` own specific token slices (see §5) and `brand` owns everything else.
+A brand in Altitude is **the whole look**, not the accent hue. Since 2026-09-10
+(#42) a brand is not an attribute: it is a design system's token set, built
+into one stylesheet per system, `@southleft/al-web-components/project/<brand>.css`
+(the default mode — dark — in full on `:root, [data-al-project='<brand>']`, plus
+`[data-al-mode='light']` / `[data-al-mode='dark']` deltas). A page renders a
+brand by loading that stylesheet after `css/main.css`. `<al-theme>`'s attributes
+`mode`, `density`, `contrast`, `motion` and `shape` own specific token slices
+(see §5); the brand owns everything else.
 
 ---
 
@@ -75,8 +80,14 @@ the name-stability gate for no benefit — but it is not a brand lever.
 
 ### 1.3 Consumed but **undefined** — phantoms
 
+**Re-measured 2026-11-29 with `node scripts/check-token-usage.mjs`: zero
+token-level phantoms.** `pnpm run gate:token-usage` (`--fail-on-phantom`) keeps
+it at zero. The table below is the 2026-07-28 record, kept for its history;
+every row in it is resolved — `--al-theme-color-focus-ring` is a real tier-3
+token now, and components read `--al-theme-color-background-transparent-default`.
+
 Token-level phantoms (a component asks for an `--al-theme-*` that no token
-emits, so the declaration is invalid and drops):
+emits, so the declaration is invalid and drops), as of 2026-07-28:
 
 | Property | Site | Status |
 |---|---|---|
@@ -115,7 +126,7 @@ composites.**
 
 ### The mechanism, verified
 
-`brandConfig()` (`styles/tokens-config.v5.mjs:278-328`) puts tier-1 in
+`brandConfig()` (in `styles/tokens-config.v5.mjs`) puts tier-1 in
 `include` and `tokens-dtcg/tier-2/brand/<brand>/*.json` in `source`. Style
 Dictionary resolves `source` **over** `include`, so a tier-1-shaped token
 authored in a brand directory overrides the shared primitive **for that brand's
@@ -138,7 +149,7 @@ Three options were on the table:
 | Option | Verdict |
 |---|---|
 | **(a) tier-1-shaped overrides in `tier-2/brand/<brand>/`** | **CHOSEN.** Works today, no build-machinery change, contained to one bundle. Bends tier discipline — hence this document. |
-| (b) reinstate a `tier-3/brand/<brand>/` layer | Rejected. The glob was deliberately removed one spec ago (`tokens-config.v5.mjs:294-303`), and putting **tier-1** primitives in **tier-3** inverts the tier numbering — more confusing, not less. It would also need a `tokens-config.v5.mjs` edit, which G8 watches. |
+| (b) reinstate a `tier-3/brand/<brand>/` layer | Rejected. The glob was deliberately removed one spec ago (in `tokens-config.v5.mjs`), and putting **tier-1** primitives in **tier-3** inverts the tier numbering — more confusing, not less. It would also need a `tokens-config.v5.mjs` edit, which G8 watches. |
 | (c) rewrite the 26 `al-theme-typography-*` mixins to consume tier-2 | Rejected — explicitly out of scope for this spec, and it changes every component's compiled output. Worth doing later; it is the only fix that makes tier-2 typography live. |
 
 To keep the exception loud, per-brand primitive overrides live in a file named
@@ -147,16 +158,21 @@ named `typography.json` under `tier-2/brand/` would be inert.
 
 ### What a preset override can and cannot change
 
-`formatTypographyValue` (`tokens-config.v5.mjs:45-49`) emits only
+`formatTypographyValue()` (`tokens-config.v5.mjs`) emits the `font` shorthand:
 
 ```
 <font-weight> <font-size>/<line-height> <font-family>, sans-serif
 ```
 
-**`letterSpacing` and `textDecoration` are dropped.** Overriding
-`letter-spacing.*` in a preset composite is inert — verified in the same
-scratch build (`{letter-spacing.1}` produced no tracking in the output). Do not
-use tracking as a brand lever through presets.
+**Tracking is carried beside it, not in it.** When this section was written
+(2026-07-28) `letterSpacing` and `textDecoration` were dropped, and a
+`{letter-spacing.1}` override produced no tracking. That is no longer true for
+tracking: the pipeline now emits a companion
+`--al-typography-preset-<n>[-bold|-medium|-semibold]-letter-spacing` for every
+preset (`formatLetterSpacingValue()`; `normal` where none is authored), and the
+`al-typography-preset-*` mixins read it. A brand can restate a preset's
+tracking. For `textDecoration`, read the comment above
+`formatTextDecorationValue()` before relying on it.
 
 Consequence of the mixin hardcoding `--al-typography-preset-body-md`: under
 branding, `preset.N` names a **slot** ("the body-md slot"), not a literal size.
@@ -213,7 +229,7 @@ least-used spacing tokens; the four highest-traffic ones are free.
 
 | Axis | Owns | Where |
 |---|---|---|
-| `mode` | `theme.color.background.neutral-default`, `theme.color.content.neutral-default` | `components/theme/theme.scss:11-17` |
+| `mode` | every token whose value differs between light and dark (most of `theme.color.*`) | the `[data-al-mode='light']` / `[data-al-mode='dark']` blocks of `project/<brand>.css`, built from `tokens-dtcg/tier-2/theme/<mode>/`, `tier-3/theme/<mode>/` and the brand's `mode/<mode>/` files; `<al-theme>` mirrors `mode` onto itself as `data-al-mode` |
 | `density` | `theme.space.{sm,md,lg}` | `tokens-dtcg/tier-2/axis/density/` |
 | `contrast` | `theme.color.border.neutral-default`, `theme.opacity.disabled` | `tokens-dtcg/tier-2/axis/contrast/` |
 | `motion` | legacy `theme.animation.duration.{@,long}` + the `-role-{fast,base,slow}` / `-timing-role-{standard,emphasized}` tokens (spec 2026-08-20-token-axes-expansion) | `tokens-dtcg/tier-2/axis/motion/` |
@@ -252,11 +268,21 @@ Rules:
 4. **No `theme.border.radius.sm`** — zero consumers (§1.2).
 5. **Leave `theme.border.radius.round` at 50%** unless you intend square
    avatars, toggles and spinners.
-6. **Tracking is not a lever** — `letterSpacing` is dropped by the formatter
-   (§2).
+6. **Tracking goes through the preset too** — a preset's `letterSpacing` is
+   emitted as its `-letter-spacing` companion property, which the typography
+   mixins read (§2). (Until the companion existed, tracking was dropped and
+   this rule said it was not a lever.)
 7. `altitude` is the **neutral reference**. It is what an adopter renders with
-   no `brand` set, so its bundle must stay byte-identical to the base theme
-   bundle apart from additive tokens. Do not give altitude character.
+   only `css/main.css` loaded (whose `:root` carries the base dark tokens), so
+   its bundles must stay byte-identical to the base theme bundles apart from
+   additive tokens. Do not give altitude character.
+8. **Overriding the primary ramp changes the chart palette.** Categorical slot
+   1 (`theme.color.dataviz.categorical.1`) is `color.primary.500`. If the new
+   primary shares a hue family with another categorical slot, restate that slot
+   in `mode/<mode>/colors.json` with a `color.dataviz.*` primitive — southleft's
+   orange-red primary displaces slot 2's orange with `color.dataviz.blue.450`
+   (light) / `.400` (dark). `pnpm run check:dataviz-palette` fails until the set
+   is legible again (see `TOKENS.md` § Data-visualization tokens).
 
 ---
 
@@ -389,13 +415,16 @@ bundles. Details: `.altitude/baselines/README.md`.
 ## 9. Adding a new brand — the quick start
 
 > §6 says what a brand token set **may contain**. This section says what you
-> **do**, in order, to make `<al-theme brand="yourbrand">` real. Traced against
-> the code on 2026-08-23; every path below was verified.
+> **do**, in order, to make `@southleft/al-web-components/project/yourbrand.css`
+> exist and to make the surfaces that list brands know about it. Re-traced
+> against the code on 2026-11-29, after the `brand` attribute was removed
+> (2026-09-10, #42): there is no `<al-theme brand>` to widen any more.
 >
 > **There is no scaffold.** No plop template, no `scripts/*` generator. The MCP
 > tool `altitude_generate_theme` is *not* one — it runs an in-memory OKLCH
 > solver (`.altitude/AI-THEME.md`) and writes no files, and its raw hex output
-> violates rule 1 below anyway. Adding a brand is a hand edit in ~7 places.
+> violates rule 1 below anyway. Adding a brand is a hand edit in a handful of
+> places.
 >
 > Precedent to copy: `git show 5575fac` added four brands; `git show 02a0900`
 > removed six. The union of those two diffs is the checklist.
@@ -403,8 +432,9 @@ bundles. Details: `.altitude/baselines/README.md`.
 ### 9.0 Before you start — read these three
 
 1. **§1** — the reachability map. Several obvious overrides change nothing.
-2. **§6** — the contract's 7 rules. Rule 1 (reference, never literal) and
-   rule 7 (`altitude` stays neutral) are gate-enforced.
+2. **§6** — the contract's 8 rules. Rule 1 (reference, never literal),
+   rule 7 (`altitude` stays neutral) and rule 8 (`check:dataviz-palette`) are
+   gate-enforced.
 3. **[`AXES.md`](./AXES.md) §1-2** — a brand look is a *recipe* across axes, not
    one attribute flip, and there are **no per-brand shape/motion files**.
 
@@ -428,7 +458,7 @@ A brand has two ways to recolour. It can repoint the SEMANTIC layer
 (`colors.json`, `theme.color.*`) at different stops of the shared ramp, or it can
 override the RAMP ITSELF in `color-primitives.json` — declaring
 `color.primary.100-900` / `color.neutral.100-900` with its own values, emitted
-only into `:host([brand=<brand>])`.
+only into that brand's bundles (`project/<brand>.css`).
 
 Prefer the ramp override. Southleft did the other thing first: it declared a
 parallel `color.southleft.*` namespace and pointed its semantics there, which
@@ -474,10 +504,10 @@ The rest of the `$extensions` block (`org.primer.llm` usage,
 you by `pnpm run generate:token-metadata`; `pnpm run check:token-metadata` is
 its drift gate. Run both after adding a brand file.
 
-**No registration step.** `brandSources()`
-(`tokens-config.v5.mjs:474`) globs `tier-2/brand/<brand>/*.json`, so a new file
-in that directory is picked up on the next `build:tokens`. The only file that
-must name your brand is the `brands` array (§9.3).
+**No registration step for files.** `brandSources()` in
+`tokens-config.v5.mjs` globs `tier-2/brand/<brand>/*.json`, so a new file in
+that directory is picked up on the next `build:tokens`. The only build file
+that must name your brand is the `brands` array (§9.3).
 
 Every value is a `{…}` reference to a tier-1 primitive (§6 rule 1). If the
 primitive you need does not exist, add it **additively** to
@@ -509,9 +539,9 @@ This one is on you: **it is a review obligation, not a checked rule.**
 (`:102, :106, :117, :133, :138, :153, :171`) — none of them look at animation
 or shape properties — and no script reads `tier-2/brand/**` to validate which
 token paths a brand file touched. A brand that overrides motion **builds and
-ships silently**. Verified 2026-08-23: no `dist-v5/scss/host/tokens-brand-*.scss`
-partial contains the string `animation`, and all 13 motion tokens resolve
-identically across altitude/southleft × light/dark. That is the current state
+ships silently**. Verified 2026-08-23 (on the brand host partials of the time):
+no brand delta contained the string `animation`, and all 13 motion tokens
+resolved identically across altitude/southleft × light/dark. That is the state
 of an ungated rule, not a guarantee — keep it true.
 
 Contrast this with §9.4's failure mode, which is its mirror image: there, a
@@ -523,11 +553,12 @@ brand that does *too little* silently does nothing; here, a brand that reaches
 The rule above is **motion-only**. Shape's role tokens are a different case,
 and the difference is not cosmetic:
 
-`southleft/borders.json:32, :36` defines `theme.border.radius.role-surface`
-and `role-action`, and they emit as real `:host([brand='southleft'])`
-declarations (`dist-v5/scss/host/tokens-brand-southleft.scss:30-31`). So a
-brand setting shape role radii is shipped, working precedent — do not read the
-motion rule as forbidding it.
+`southleft/borders.json` defines `theme.border.radius.role-surface`
+and `role-action`, and they emit as real declarations in southleft's bundle
+(the `:root, [data-al-project='southleft']` block of `project/southleft.css`;
+at the time of the measurement below, a `:host([brand='southleft'])` partial).
+So a brand setting shape role radii is shipped, working precedent — do not
+read the motion rule as forbidding it.
 
 **But it contradicts a stated invariant, and someone should decide which one
 is right.** `AXES.md` §2.1/§2.3 (a theme.scss comment until 2026-10) says the shape role tokens have no tier-2
@@ -539,7 +570,8 @@ hold for southleft: with `shape` unset its `role-action` is *present*, so
 `--al-theme-border-radius`.
 
 Measured 2026-08-23 — computed values at an element inside each brand's
-`<al-theme>` on the built site:
+`<al-theme>` on the built site (then selected by the since-removed `brand`
+attribute; not re-measured under the per-project bundles):
 
 | brand | `shape` | `role-action` | `role-surface` | legacy radius |
 |---|---|---|---|---|
@@ -573,19 +605,21 @@ you get the same look with no invariant to argue about.
 
 A brand's top-level `colors.json` is **theme-independent by construction** — the
 same file builds against both the light and dark includes, so a value there
-lands in the mode-invariant `:host([brand='x'])` block. For a value that must
-flip with `mode` (a neutral canvas, a paper/ink pair), put it in
-`tier-2/brand/<brand>/mode/<theme>/colors.json`.
+resolves the same in both modes and lands in the `:root, [data-al-project='x']`
+block of `project/x.css` only. For a value that must flip with `mode` (a neutral
+canvas, a paper/ink pair), put it in
+`tier-2/brand/<brand>/mode/<theme>/colors.json`; values that differ by mode are
+what the bundle's `[data-al-mode]` blocks carry.
 
-The nesting is load-bearing. The top-level glob (`tokens-config.v5.mjs:474`) is
-deliberately **non-recursive**; the mode file is picked up only by the explicit
-`existsSync` check at `tokens-config.v5.mjs:476-478`. Rationale: the comment at
-`tokens-config.v5.mjs:451-472`. Precedent: southleft's light "paper" mode.
+The nesting is load-bearing. The top-level glob in `brandSources()`
+(`tokens-config.v5.mjs`) is deliberately **non-recursive**; the mode file is
+picked up only by its explicit `existsSync` check. Rationale: the comment above
+`brandSources()`. Precedent: southleft's light "paper" mode.
 
 ### 9.3 The one config edit
 
-`libs/al-web-components/styles/tokens-config.v5.mjs:589-602` — the `brands`
-array is **hardcoded**, one entry per brand × mode you intend to ship:
+`libs/al-web-components/styles/tokens-config.v5.mjs` → the `brands` array in
+`build()` is **hardcoded**. Add **both** a light and a dark entry:
 
 ```js
 const brands = [
@@ -593,64 +627,60 @@ const brands = [
   { theme: 'dark',  brand: 'altitude' },
   { theme: 'dark',  brand: 'southleft' },
   { theme: 'light', brand: 'southleft' },
+  { theme: 'light', brand: '<brand>' },   // <- add
   { theme: 'dark',  brand: '<brand>' },   // <- add
 ];
 ```
 
-A brand with no entry for a mode has **no `:host` block for that mode** — under
-that mode it renders its mode-invariant identity over the base theme's colours.
-That is what the compile-time `PresetBundle` union in
-`libs/al-web-components/theme-presets.ts` exists to guard.
+Both are required now. The per-project bundle step (§ 4 of the same file,
+"PER-PROJECT BUNDLES") reads `dist-v5/css/brand/tokens-<brand>-light.css` AND
+`-dark.css` for every brand in the array and composes them into one
+`dist-v5/css/project/<brand>.css`, so a brand with a single entry makes
+`build:tokens` throw (`readDeclarations` is a plain `fs.readFile`). The
+compile-time `PresetBundle` union in `libs/al-web-components/theme-presets.ts`
+lists the same pairs.
 
 ### 9.4 Build, then check the emitter actually emitted
 
 ```bash
 pnpm --filter @southleft/al-web-components build:tokens
 ls libs/al-web-components/styles/dist-v5/css/brand/tokens-<brand>-*.css
-ls libs/al-web-components/styles/dist-v5/scss/host/tokens-brand-<brand>*.scss
+ls libs/al-web-components/styles/dist-v5/css/project/<brand>.css
 ```
 
-**`components/theme/theme.scss` needs no edit.** It has a single
-`@use '../../styles/dist-v5/scss/host'` (`theme.scss:13`), and the emitter
-regenerates `host/_index.scss` with the full `@use` list in specificity-correct
-order (`tokens-config.v5.mjs:733-745`).
+`project/<brand>.css` is what a page loads; the library build publishes it as
+`@southleft/al-web-components/project/<brand>.css`. Open it and check that its
+`:root, [data-al-project='<brand>']` block carries your values — a token you
+expected to move that still reads the base value is the "silent no-op" of
+§9.1.
 
-**If the host partial is missing, the brand is a silent no-op.** The emitter
-skips an empty delta (`tokens-config.v5.mjs:706, 715-717`) — which is exactly
-why there is no `tokens-brand-altitude.scss`. A missing file means your values
-resolved identically to the base theme: the attribute will parse and do nothing.
+**`components/theme/theme.scss` needs no edit, and neither does `theme.ts`.**
+The theme host carries no palette and has no `brand` attribute; it loads only
+the four axis partials. (The emitter still writes `:host([brand])` partials
+into `dist-v5/scss/host/`, but nothing has loaded them since 2026-09-10.)
 
-### 9.5 Widen the surface (7 sites)
+### 9.5 Widen the surfaces that enumerate brands
 
 Anchors, not line numbers — line numbers in this table went stale twice.
 
 | # | File → anchor | Edit |
 |---|---|---|
-| 1 | `components/theme/theme.ts` → the `brand` property's literal union | The brand literal union **and** its JSDoc. This is the source of truth. |
-| 2 | `custom-elements.json`, `schemas/al-theme.schema.json` → the `brand` enum | **Generated** — do not hand-edit. Run `pnpm --filter @southleft/al-web-components build:custom-elements.json`. |
-| 3 | `components/theme-switcher/theme-switcher.ts` → the SCSS `@use` block, the `ThemeKey` union, the `BRANDS` array | SCSS import comes from legacy `styles/dist/scss/brand/`, **not** `dist-v5`. |
-| 4 | `libs/al-web-components/theme-presets.ts` → `export type PresetBundle` | Add the brand × mode pairs the token pipeline actually emits. **Required** — this union is a compile-time guard: a brand with no build for a mode has no `:host` block for it, and the pair would render that brand's mode-independent identity over the wrong mode's colours. |
-| 5 | `libs/al-web-components/theme-presets.ts` → `export const PRESETS` | **Read the `WHY A SEPARATE ARRAY` comment above `SOUTHLEFT_PRESETS` first.** `PRESETS` is the REFERENCE brand only and is what `apps/home/scripts/generate-stats.js` counts as "recipes shipped" — appending a second brand there changes a published number. Give a new brand its own array on the `SOUTHLEFT_PRESETS` pattern and let `ALL_PRESETS` pick it up. |
-| 6 | `libs/altitude-mcp/src/server.mjs` → the `z.enum([...])` on `altitude_get_tokens` | The enum, plus the prose naming the shipped brands. |
-| 7 | `.altitude/visual-compare/harness/<brand>.html` | Copy `southleft.html`, swap the single `<link>` to `tokens-<brand>-<mode>.css`. Then add the column to `harness/index.html`. |
+| 1 | `libs/al-web-components/theme-presets.ts` → `export type PresetBundle` | Add the brand × mode pairs the token pipeline actually emits (both, per §9.3). |
+| 2 | `libs/al-web-components/theme-presets.ts` → `export const PRESETS` | **Read the `WHY A SEPARATE ARRAY` comment above `SOUTHLEFT_PRESETS` first.** `PRESETS` is the REFERENCE brand only and is what `apps/home/scripts/generate-stats.js` counts as "recipes shipped" — appending a second brand there changes a published number. Give a new brand its own array on the `SOUTHLEFT_PRESETS` pattern and let `ALL_PRESETS` pick it up. |
+| 3 | `libs/altitude-mcp/src/lib/tools.mjs` → the `brand` `z.enum([...])` on `altitude_get_tokens` | The enum, plus the prose naming the shipped brands. |
+| 4 | `.altitude/visual-compare/harness/<brand>.html` | Copy `southleft.html`, swap the single `<link>` to `tokens-<brand>-<mode>.css`. Then add the column to `harness/index.html`. |
+| 5 | `scripts/build-brand-compare.mjs` → `const BRANDS` | Add the brand, so `brands:compare` renders and checks its column. |
+| 6 (optional) | `components/theme-switcher/theme-switcher.ts` → the SCSS imports, the `ThemeKey` union, the `BRANDS` array | Only if the deprecated switcher should offer it. Its global-swap path imports legacy `styles/dist/scss/brand/`, **not** `dist-v5`; its scoped path can only set `mode`, because a switcher cannot change the stylesheet the page loaded. |
 
-**One site was removed, not renumbered.** The old site 7 was the `ALTheme` story
-in `@southleft/al-react` — a Storybook control. Storybook was retired
-**2026-08-25** and that package ships no story files at all now, so there is
-nothing to edit there. `ALThemeProps` derives from
-the generated wrapper, so the type still flows from site 1 with no React source
-edit.
-
-### 9.6 Widen the three brand lists in the harnesses
-
-```
-.altitude/visual-compare/harness/scoped.js:31-34   const BRANDS = [[id, description], …]
-scripts/build-brand-compare.mjs:35                 const BRANDS = ['altitude', 'southleft']
-scripts/check-scoped-theming.mjs:49                const BRANDS = ['altitude', 'southleft']
-```
+**Sites that no longer exist.** `theme.ts`'s `brand` union and the generated
+`brand` enum in `custom-elements.json` / `schemas/al-theme.schema.json` went
+with the attribute (2026-09-10). The `ALTheme` story in `@southleft/al-react`
+went with Storybook (2026-08-25). `check-scoped-theming.mjs` and
+`harness/scoped.js` no longer list brands — they test mode scoping on one
+system's bundle.
 
 `scripts/check-brand-distinctiveness.js` needs **no** edit — it discovers brands
-from `readdirSync(dist-v5/css/brand)` (`:87-93`).
+from `readdirSync` of the built `css/brand/` directory.
 
 ### 9.7 Verify
 
@@ -659,41 +689,38 @@ pnpm --filter @southleft/al-web-components build       # full: dist + css, not j
 pnpm --filter @southleft/al-web-components test:tokens
 pnpm run test:brands            # distinctiveness — see §8
 pnpm run brands:compare         # regenerates .altitude/visual-compare/brands.dark.png
-pnpm run test:scoped-theming    # regenerates .altitude/visual-compare/brands.scoped.png
+pnpm run check:dataviz-palette  # the chart palette, per brand × mode (rule 8)
 pnpm run gate:token-usage       # no phantom tokens
 node scripts/capture-token-baseline.js   # MANDATORY, same PR — AGENTS.md G8
 ```
 
-The two gates a new brand most often trips:
+The gate a new brand most often trips is **`test:brands`**: the brand must
+differ from *every* other brand on at least 3 of the 5 marker properties, and
+vary at least 3 **non-colour** axes vs `altitude`. A colours-only brand fails.
+It also fails a `--al-theme-typography-*` override with no matching
+`--al-typography-preset-*` change (the inert-override smell test, §2).
 
-- **`test:brands`** — the brand must differ from *every* other brand on at least
-  3 of the 5 marker properties, and vary at least 3 **non-colour** axes vs
-  `altitude`. A colours-only brand fails. It also fails a
-  `--al-theme-typography-*` override with no matching `--al-typography-preset-*`
-  change (the inert-override smell test, §2).
-- **`test:scoped-theming`** — asserts the number of distinct computed
-  `--al-theme-color-background-primary-default` values across sibling hosts is
-  **exactly** `BRANDS.length` (`check-scoped-theming.mjs:143-146`). A new brand
-  that shares a primary background with an existing one fails.
-
-The token baseline is a hard CI gate with no tolerance (`AGENTS.md:62-65`, G8);
+The token baseline is a hard CI gate with no tolerance (AGENTS.md, G8);
 procedure in [`TOKENS.md`](./TOKENS.md) § "Rebaselining after a token change".
 
 ### 9.8 Optional — register a DS project
 
-**A brand does not need one.** The dependency runs the other way:
-`scripts/check-ds-projects.mjs:144-149` (R9) requires every registered project
-to *have* a brand token set, not the reverse. A brand on its own already gives
-you `<al-theme brand="x">`, the scoped `:host` blocks, and the built bundles.
+**A brand does not need one.** The dependency runs the other way: R9 in
+`scripts/check-ds-projects.mjs` requires every registered project to *have* a
+brand token set, not the reverse. A brand on its own already gives you its
+built bundles and `project/<brand>.css`, which any page can load.
 
 Add a `.altitude/ds-projects.json` entry only if the brand needs its **own Figma
 file parity tracking** and a **scoped docs site** at `/<id>/`. Required fields
-(`ds-projects.schema.json:34-42`, `additionalProperties: false`): `id`, `name`,
-`brand`, `figma{fileKey,fileName,urlBase}`,
-`paths{figmaSyncDir,parityManifest,opsDir}`, `library`, `prompts`. Procedure:
-[`DS-PROJECTS.md`](./DS-PROJECTS.md) § "Adding a project". `apps/docs` picks a
-new project up with **zero code changes** — enforced by
-`pnpm run gate:docs-generalises`.
+(the `project` definition in `ds-projects.schema.json`,
+`additionalProperties: false`): `id`, `name`, `brand`,
+`figma{fileKey,fileName,urlBase}`, `paths{figmaSyncDir,parityManifest,opsDir}`,
+`library`, `prompts`. Procedure: [`DS-PROJECTS.md`](./DS-PROJECTS.md)
+§ "Adding a project". `apps/docs` picks a new project up with **zero code
+changes** — enforced by `pnpm run gate:docs-generalises` — but its pages link
+`project/<id>.css` by the project **id**, while the token build names each
+bundle after the **brand**. Keep `id` equal to `brand` (both shipped projects
+do), or the link 404s and the site renders the base tokens.
 
 Note that `llms.txt` derives its brand count from `ds-projects.json`, not from
 the token directories, so a brand without a project entry will not appear there.

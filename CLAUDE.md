@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Altitude is a design system created by Southleft.com. Documentation is generated from the code and published at [altitude.pages.dev/docs](https://altitude.pages.dev/docs) (source: `apps/docs`).
 
-This is a monorepo using **pnpm workspaces** (pnpm 9, Node 22 LTS) with two main library packages (`@southleft/al-web-components` and `@southleft/al-react`) and the example apps in `apps/`: `angular`, `astro` (replaced the retired Enhance fixture), `home` (the public homepage), `mfe` (micro-frontend/versioned-registry fixture), `react`, `ssr`, `svelte`, and `web-components` (vanilla). Workspace filter names are `al-app-*` (e.g. `pnpm --filter al-app-astro`). (`apps/knapsack` was retired 2026-08-24 — see `.mm/notes/`.)
+This is a monorepo using **pnpm workspaces** (pnpm 9, Node 22 LTS) with two main library packages (`@southleft/al-web-components` and `@southleft/al-react`), the Southleft brand layer (`@southleft/sl-web-components`, `libs/sl-web-components`), the MCP server (`@southleft/altitude-mcp`, `libs/altitude-mcp`), and the apps in `apps/`: `docs` (the documentation site — the deployed product surface), `southleft` (southleft.com, the reference consumer of the brand layer), the example fixtures `angular`, `astro` (replaced the retired Enhance fixture), `mfe` (micro-frontend/versioned-registry fixture), `react`, `ssr`, `svelte` and `web-components` (vanilla), plus `home` (the old homepage — PARKED 2026-08-27: not in `build:all`, not deployed; the site root redirects to `/docs/`) and `open-pencil` (the OpenPencil canvas editor — a separate Bun workspace excluded in `pnpm-workspace.yaml`, built last and soft by `build:app-open-pencil`). Workspace filter names are `al-app-*` (e.g. `pnpm --filter al-app-astro`). (`apps/knapsack` was retired 2026-08-24 — see `.mm/notes/`.)
 
 The toolchain is **Vite 7** (`^7.1.12` in both libraries) for the library and story-fixture builds, **Sass 1.101** with the modern compiler API and the modern `@use`/`@forward` module system, **Lit 3.3** for the web components, **React 19** for the React wrappers, and **ESLint 9** flat config + typescript-eslint 8 for linting.
 
@@ -98,7 +98,7 @@ from inside the sandbox (`figma.root.name` + `figma.fileKey` against
 - Built with Lit 3.3 for web components
 - All components extend `ALElement` base class
 - Components live in `components/[component-name]/`
-- Each component has: `.ts` (logic), `.scss` (styles), `.stories.ts` (rendered by the story fixture — CSF3 objects outlived Storybook's retirement)
+- Each component has: `.ts` (logic), `.scss` (styles), `.stories.ts` (CSF stories — read by the story fixture, the docs site's examples and the MCP; most existing files still use CSF2 `Template.bind({})`, write new ones as CSF3 objects)
 - Global styles and design tokens in `styles/`
 - Cascade layers: `@layer al.reset, al.base, al.theme, al.component, al.override` — declared once in `styles/core/layers.scss`
 
@@ -106,7 +106,7 @@ from inside the sandbox (`figma.root.name` + `figma.fileKey` against
 - React 19 wrapper components using `@lit/react`
 - Components wrap the web components from @southleft/al-web-components via `workspace:*` dep
 - Located in `src/components/[ComponentName]/`
-- Each has: `.tsx` (component). This package ships **no story files** — the `.stories.tsx` files went with Storybook's retirement (2026-08-25); only the plop templates still emit one.
+- Each has: `<Name>.tsx` (component) and `index.tsx` (barrel). This package ships **no story files** — the `.stories.tsx` files went with Storybook's retirement (2026-08-25), and the React plop generator no longer emits one.
 
 ### Design Tokens
 - **Edit `libs/al-web-components/styles/tokens-dtcg/**.json`** — the tracked,
@@ -125,27 +125,48 @@ from inside the sandbox (`figma.root.name` + `figma.fileKey` against
     `cssProperties` allow-list; a token without one gets no allow-list.
   See `scripts/lib/dtcg-token.mjs` — use `authoredType()` when you need what a token is
   FOR, `dtcgType()` when you need standards conformance. Getting this backwards silently
-  degrades 163 of 555 tokens.
+  degrades every token whose `$type` collapsed to `dimension` (sizing, spacing, radius,
+  border width, font size, line height) to a bare `dimension` with no usable semantic.
 - When adding a token by hand, set `$value`, `$type` **and** the `cssType` extension;
   then run `pnpm run generate:token-metadata` to fill in the derived metadata.
 - Built via **Style Dictionary v5** to CSS custom properties, JSON, and TypeScript types
-- Token tiers: tier-1 (base values), tier-2 (semantic tokens), tier-3 (brand/theme tokens)
+- Token tiers: tier-1 (primitives), tier-2 (semantic `theme.*` tokens, plus the
+  `theme/<mode>/`, `axis/<axis>/` and `brand/<brand>/` sets), tier-3 (theme-level aliases
+  such as the header surfaces and the focus ring)
 - See `.altitude/TOKENS.md` § Overview for the stage-by-stage table, and `llms.txt`
   for the consumer-facing view — all three must keep naming `tokens-dtcg/` as the source.
 
 ### Theming
-- Scoped `<al-theme brand mode density contrast motion shape>` host (Phase 4) — sets tokens on `:host`, not `:root`
-- `brand` and `mode` come from generated `:host([brand])` / `:host([mode])` partials
-  (`styles/dist-v5/scss/host/`, emitted by `tokens-config.v5.mjs`);
-  `density`, `contrast`, `motion`, `shape` are DTCG mode files
-  (`tokens-dtcg/tier-2/axis/<axis>/<mode>.json`, `.altitude/AXES.md`)
-- Those partials are **deltas** over the base `:root` bundle — `<al-theme>` composes on top of
-  `dist/css/main.css`, it does not replace it
-- Multiple brands can coexist in the same page. Proof: `pnpm test:scoped-theming` +
-  `.altitude/visual-compare/brands.scoped.png` (two brands — altitude, southleft — one document,
-  one `:root`)
+- **A design system is a stylesheet, not an attribute.** Each system ships one bundle,
+  `@southleft/al-web-components/project/<id>.css` (emitted by `styles/tokens-config.v5.mjs`,
+  § 4 "PER-PROJECT BUNDLES", into `styles/dist-v5/css/project/`; the package serves it from
+  `dist/css/css/project/`). It carries the default mode — dark — in full on
+  `:root, [data-al-project='<id>']`, plus `[data-al-mode='light']` / `[data-al-mode='dark']`
+  deltas. `<al-theme>`'s `brand` attribute was removed on 2026-09-10 (#42); the CEM has no
+  `brand` and the validator rejects it.
+- A page loads `css/main.css` (reset, cascade layers, base element styles, utilities and a
+  default token set) **first**, then the project bundle. Both declare tokens on `:root` at the
+  same specificity, so the later file wins — reversed, a Southleft page renders Altitude's
+  type, radii and dark colours (measured 2026-11-29). The page also sets `data-al-mode` on
+  `<html>`, since `<al-theme>` does not repaint the page background.
+- `<al-theme mode density contrast motion shape>` (`components/theme/theme.ts`,
+  `display: contents`) is the scoped axis host and carries no palette. It mirrors `mode` onto
+  itself as `data-al-mode` for the bundle's blocks to match; `density`, `contrast`, `motion`,
+  `shape` are DTCG mode files (`tokens-dtcg/tier-2/axis/<axis>/<mode>.json`, `.altitude/AXES.md`)
+  emitted as the `:host([…])` partials `theme.scss` loads (`styles/dist-v5/scss/host/axis/`).
+  A nested host inherits every axis it does not set, `mode` included, except `contrast`, which
+  resets to `normal`. The axis rules are `:host` rules, and a document rule matching the same
+  element beats them: on a host that also carries `data-al-project`, `contrast="more"` is a
+  no-op (measured 2026-11-29), so put an axis on a nested host instead (`.altitude/AXES.md` §2).
+- **One design system per page.** The `[data-al-mode]` blocks are not scoped by project, so with
+  two bundles loaded the later one supplies the mode values for every subtree and the other
+  system's mode-dependent colours are wrong (measured 2026-11-29). An element carrying
+  `data-al-project` without a mode also restarts that system in its default (dark) mode.
+- Proof of mode/axis scoping (nesting, versioned tags, reduced motion):
+  `pnpm test:scoped-theming`, which writes `.altitude/visual-compare/brands.scoped.png`.
+  Cross-system identity: `pnpm test:brands` / `pnpm brands:compare`.
 - See `MIGRATION.md` for the v1→v2 theming migration and `.altitude/BRANDS.md` for what a brand
-  may override
+  token set may override and how to add one
 
 ### Component Patterns
 All components follow consistent patterns:
@@ -157,7 +178,7 @@ All components follow consistent patterns:
 - SCSS imported as `import styles from './X.scss'` (Vite rewrites to `?inline`)
 - **Arrangement belongs to `<al-layout>`, not to new components.** `al-layout` is
   the single layout primitive (`direction`, `gap`, `align`, `justify`, `wrap`,
-  `grow`, `stretchItems`, `responsive`, `fullHeight`, `noCollapse`, plus the
+  `grow`, `responsive`, `fullHeight`, `noCollapse`, plus the
   `constrained` / `grid` / `bento` variants with `size` / `gutter` / `columns`). When building a new component **or page section**, nest
   slotted content in `<al-layout>` instead of adding your own
   `orientation`/`gap`/`alignment` prop or hand-rolling flex/grid for slotted
@@ -178,7 +199,10 @@ All components follow consistent patterns:
 - Three consumer registration paths (see `.altitude/REGISTRATION.md` for the full model):
   template frameworks set `window.alAutoRegistry = true` **inline in `<head>`** so deep imports
   self-register; React apps skip the flag (every `@southleft/al-react` wrapper registers its element with a
-  version suffix); micro-frontends skip it and call `registerAltitude({ mode: 'versioned' })`.
+  version suffix); micro-frontends skip it and call
+  `registerAltitude({ mode: 'versioned', suffix: '1-0-0' }, [[ALButton.el, ALButton], …])` —
+  both the `suffix` and the `elements` list are required (no suffix throws in dev and registers
+  nothing in prod, `directives/register.ts`), and the markup then uses the suffixed tags.
   Composites read the flag at module-eval time to pick their sub-component suffix — it is
   load-bearing, not a boot convenience
 
@@ -187,9 +211,12 @@ All components follow consistent patterns:
 - `apps/ssr/` is the reference fixture
 - See `.altitude/SSR.md` for the browser matrix and the four-step DSD hydration sequence
   (template parse → inline registry flag → `customElements.define` upgrade → `data-hydration` flip)
-- Known cost (`.altitude/SSR.md`): `<al-theme>` serializes every scoped brand/mode block into each
-  host's DSD template (~19.6KB per element) — acceptable with a single root `<al-theme>`, a real
-  cost if rendering many themed islands server-side
+- `<al-theme>`'s DSD template carries only its axis rules — about 4 KB of CSS text
+  (the inlined sheet in `libs/al-web-components/dist/components/theme/theme.js`, measured
+  2026-11-29). The ~19.6 KB per-host palette cost
+  went with the `brand` attribute: the palette is the page's project stylesheet. A page rendered
+  for no-JavaScript must serialize `data-al-mode` beside `mode`, because the host writes that
+  mirror in a JavaScript lifecycle (`apps/ssr/scripts/build.mjs`; `.altitude/SSR.md`)
 
 ### Deployments
 - Automatic deployments to Cloudflare Pages on PR/merge to main
@@ -200,7 +227,7 @@ All components follow consistent patterns:
 
 - The base class `ALElement` provides common functionality like event dispatching, slot checking, and theme integration
 - All web components use shadow DOM with adopted stylesheets for theming
-- `ALElement.getSharedThemeSheet()` adopts the shared utility CSS (`styles/shadow-utilities.scss` → `.al-u-*` classes) into every component's shadow root, so components that accept utility classes via `styleModifier` work without needing the entire main.scss
+- `ALElement.connectedCallback()` adopts the shared utility CSS (`styles/shadow-utilities.scss` → `.al-u-*` classes) into every component's shadow root, so components that accept utility classes via `styleModifier` work without needing the entire main.scss. The sheet is built once by the module-private `getSharedThemeSheet()` in `components/ALElement.ts` and exposed to components as `this.getGlobalStyles()`
 - The React components are auto-generated wrappers that forward props and events to the underlying web components
 - Use the plop generators when creating new components to ensure consistency
 

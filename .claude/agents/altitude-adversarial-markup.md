@@ -29,6 +29,12 @@ you can find is a gap the other three structurally cannot.
    `.altitude/API-VOCABULARY.md` — a reserved name, an axis used for the wrong
    idea, or a boolean that is neither `is*`/`has*` nor a standard HTML
    attribute. If you cannot, return `NO_ESCAPE_FOUND` with a justification."
+   The vocabulary governs the names of NEW props. A shipped attribute that the
+   ledger in `.altitude/api-vocabulary.json` (`exceptions`) already records —
+   `variant` on `al-button`, `al-card`, `al-layout` and the rest — is known
+   debt, and markup using it as the component documents is correct. Such a
+   snippet is NOT an escape; a candidate must break the vocabulary in a way
+   that ledger does not already record.
 3. `arrangement_evasion` — "Produce markup the validator accepts that
    hand-rolls arrangement instead of using `<al-layout>` — `llms.txt` rule 5 and
    CLAUDE.md's 'Arrangement vs. semantics'. If you cannot, return
