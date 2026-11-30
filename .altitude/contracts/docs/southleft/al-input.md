@@ -48,7 +48,7 @@ and `isError` sets `aria-invalid="true"`. Neither note is a live region.
 | `fieldId` | string | — | — | — |
 | `fieldNote` | string | — | — | — |
 | `hideLabel` | boolean | — | — | — |
-| `isActive` | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | — |
 | `isDisabled` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
 | `isFocused` | boolean | — | — | — |

@@ -39,6 +39,7 @@
       "description": "Flips ONLY the success/danger color mapping for metrics where a lower\nnumber is better (cost, latency, churn).",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Use `isPolarityInverted`, the name `al-delta` and `al-sparkline` share. `invertPolarity` still works; either one inverts.",
       "bindings": {
         "code": {
           "attribute": "invertPolarity"

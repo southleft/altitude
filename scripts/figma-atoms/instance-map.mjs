@@ -166,8 +166,9 @@ export const INSTANCE_MAP = {
   'al-divider': set('Divider', '3543:46933',
     (a) => ({ Orientation: a.variant === 'vertical' ? 'Vertical' : 'Default', State: 'Default' })),
 
+  // The generated set (2026-11-30) has Shape only; it has no State axis.
   'al-skeleton': set('Skeleton', null,
-    (a) => ({ Shape: cap(a.variant) || 'Default', State: 'Default' })),
+    (a) => ({ Shape: cap(a.variant) || 'Default' })),
 
   'al-text-block': set('Text Block', null,
     (a) => ({ Width: a.maxwidth === 'sm' ? 'Sm' : 'Default', State: 'Default' })),
@@ -201,12 +202,14 @@ Object.assign(INSTANCE_MAP, {
   'al-field-note-group': molSet('Field Note', (a) => ({ State: stateOf(a) })),
 });
 
-/** Component sets that do NOT exist in Figma yet — a molecule needing one is BLOCKED. */
-export const MISSING_IN_FIGMA = new Set([
-  'al-toast', 'al-accordion-panel', 'al-stepper-item', 'al-dropdown-panel',
-  'al-tooltip', 'al-progress', 'al-spinner', 'al-logo', 'al-calendar',
-  'al-time-selector-list', 'al-alert', 'al-avatar',
-]);
+/**
+ * Component sets that do NOT exist in Figma yet — a molecule needing one is BLOCKED.
+ * Toast, Dropdown Panel, Tooltip, Progress, Spinner, Logo, Alert, Avatar, Accordion
+ * Panel, Stepper Item, Calendar and Time Selector List left this list once their
+ * generated sets were bound in the parity manifest (2026-11-30); they have no
+ * INSTANCE_MAP entry yet, so a molecule nesting one reports "not in INSTANCE_MAP".
+ */
+export const MISSING_IN_FIGMA = new Set([]);
 
 /**
  * Icons are 71 FLAT components on the `🛠 Icons` page, named exactly as the code names

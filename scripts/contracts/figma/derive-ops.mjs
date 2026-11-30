@@ -33,7 +33,7 @@ import {
   docHeaderDescription,
   docHeaderDocsUrl,
 } from './doc-header-style.mjs';
-import { normKey, STATE_ORDER, BOOLEAN_AXIS_CANONICAL_ORDER } from './conventions.mjs';
+import { normKey, STATE_ORDER, BOOLEAN_AXIS_CANONICAL_ORDER, ARRANGEMENT_PRIMITIVES } from './conventions.mjs';
 import { DEFAULT_COMPONENT_CONFIG } from './component-config.mjs';
 
 /** Anatomy node (contract.schema.json shape) -> build-tree node carrying only
@@ -93,6 +93,12 @@ function hasNestedAnnotation(n) {
  * text leaf there (the walk builds the root's CHILDREN).
  */
 function ownTextLeaves(root, literalClasses = new Set()) {
+  return ownTextLeafNodes(root, literalClasses).map((n) => n.text);
+}
+
+/** The own text LEAF NODES (same walk as ownTextLeaves), so a caller can read
+ * which slot each one renders (`renders.slot`). */
+function ownTextLeafNodes(root, literalClasses = new Set()) {
   const out = [];
   const visit = (n, isRoot) => {
     if (!n) return;
@@ -104,7 +110,7 @@ function ownTextLeaves(root, literalClasses = new Set()) {
       if (!kids.length) {
         const isFormControl = ['input', 'textarea', 'select'].includes(String(n.tag));
         const isLiteral = String(n.cls || '').split(/\s+/).some((c) => literalClasses.has(c));
-        if (n.text && !isFormControl && !isLiteral) out.push(n.text);
+        if (n.text && !isFormControl && !isLiteral) out.push(n);
         return;
       }
     }
@@ -132,6 +138,73 @@ export function usesAnatomyWalk({ root, caseRoots = [], axes = [], literalClasse
   if (hasNestedAnnotation(root) || caseRoots.some((c) => hasNestedAnnotation(c.root))) return true;
   if (axes.some((a) => a.kind === 'case')) return true;
   return ownTextLeaves(root, literalClasses).length > 1;
+}
+
+/**
+ * COVERAGE MISSES (2026-11-30, gen-fixes): every prop and slot of the contract
+ * this set does not represent, NAMED in the run's degradations, one entry each
+ * (`unrepresented-prop:<name>`, `unrepresented-slot:<name>`), unless curated
+ * out (bindings.figma.omit / slots[].figmaOmit). Represented means a variant
+ * axis (the enum axis; a case axis's backing props or slot; a non-default
+ * option its is/has-prefixed prop names: State=Disabled <- isDisabled,
+ * Checked=Indeterminate <- isIndeterminate), a component property (Is
+ * Full Width, Slot Before/After), or a node some variant draws that renders it
+ * (anatomyNode `renders`: read through the arrangement primitive, never inside
+ * another nested component, never in a <=2px visually hidden box). Before this
+ * a coverage gap was silent: al-stat's size and polarity had no variant, no
+ * property and no line anywhere in the run.
+ */
+function coverageMisses({ contract, variantProp, caseAxisBacking, axes, layoutBooleans, fullWidthName, drawnTrees, nestedProps }) {
+  const props = new Set();
+  const slots = new Set();
+  // nestedProps "$expose": [props] - the nested instance is exposed
+  // (isExposedInstance), so those props are edited through its own properties.
+  for (const entry of Object.values(nestedProps || {})) {
+    for (const one of (Array.isArray(entry) ? entry : [entry])) for (const n of ((one && one.$expose) || [])) props.add(n);
+  }
+  if (variantProp) props.add(variantProp.name);
+  for (const b of caseAxisBacking) {
+    for (const p of b.props) props.add(p);
+    if (b.slot !== null) slots.add(b.slot);
+  }
+  const optionKeys = new Set(axes.flatMap((a) => a.values.filter((v) => v !== a.default)).map(normKey));
+  for (const p of contract.props || []) if (optionKeys.has(normKey(String(p.name).replace(/^(is|has)(?=[A-Z])/, '')))) props.add(p.name);
+  for (const b of layoutBooleans) {
+    if (b.isOmit) continue;
+    if (b.kind === 'fullWidth') props.add(fullWidthName);
+    else slots.add(b.side);
+  }
+  const walk = (n, isRoot) => {
+    if (!n || (!isRoot && n.box && n.box.w <= 2 && n.box.h <= 2)) return;
+    if (n.renders?.prop) props.add(n.renders.prop);
+    if (typeof n.renders?.slot === 'string') slots.add(n.renders.slot);
+    if (!isRoot && n.component && !ARRANGEMENT_PRIMITIVES.includes(n.component)) return;
+    for (const c of n.children || []) walk(c, false);
+  };
+  for (const t of drawnTrees) walk(t, true);
+  const out = [];
+  for (const p of contract.props || []) {
+    if (props.has(p.name) || p.bindings?.figma?.omit) continue;
+    out.push(`unrepresented-prop:${p.name} — ${/^[aeiou]/.test(p.type) ? 'an' : 'a'} ${p.type} prop${p.deprecated ? ' (deprecated)' : ''} with no variant axis, ` +
+      'component property or drawn layer in this set; curate bindings.figma.omit with an omitReason if that is deliberate.');
+  }
+  for (const s of contract.slots || []) {
+    if (slots.has(s.name) || s.figmaOmit) continue;
+    out.push(`unrepresented-slot:${s.name || '(default)'} — no variant axis, component property or drawn layer in this set; ` +
+      'curate figmaOmit with a figmaOmitReason if that is deliberate.');
+  }
+  return out;
+}
+
+/** The first text-bearing node, depth-first (the label recipe draws its copy). */
+function firstTextNode(n) {
+  if (!n) return null;
+  if (n.text) return n;
+  for (const c of n.children || []) {
+    const t = firstTextNode(c);
+    if (t) return t;
+  }
+  return null;
 }
 
 /** default-first (G5): the axis default at index 0, every other value after it
@@ -193,6 +266,9 @@ export function convertAnatomyNode(node) {
     // carried through verbatim so the set builder can place an INSTANCE of
     // that component's own Figma set here instead of rebuilding the subtree.
     ...(node.component ? { component: node.component } : {}),
+    // Which prop or slot this node draws (contract anatomyNode.renders): names
+    // the text layer and feeds the coverage misses below.
+    ...(node.renders ? { renders: node.renders } : {}),
     // Measured rendered text + size (Checkbox walkthrough) — real label
     // copy and leaf-glyph geometry, straight from the contract.
     ...(node.text ? { text: node.text } : {}),
@@ -211,6 +287,8 @@ export function convertAnatomyNode(node) {
     ...(node.fwCss ? { fwCss: node.fwCss } : {}),
     ...(node.bcCss ? { bcCss: node.bcCss, bwPx: node.bwPx, ...(node.bw4 ? { bw4: node.bw4 } : {}) } : {}),
     ...(node.radPx ? { radPx: node.radPx } : {}),
+    ...(node.textCase ? { textCase: node.textCase } : {}),
+    ...(node.placeholder ? { placeholder: true } : {}),
     ...(node.absPos ? { absPos: node.absPos } : {}),
     ...(node.imgB64 ? { imgB64: node.imgB64 } : {}),
     ...(node.ffCss ? { ffCss: node.ffCss } : {}),
@@ -219,6 +297,7 @@ export function convertAnatomyNode(node) {
     ...(node.mbPx ? { mbPx: node.mbPx } : {}),
     ...(node.mrPx ? { mrPx: node.mrPx } : {}),
     ...(node.inlineFlow ? { inlineFlow: true } : {}),
+    ...(node.ownTextAfter ? { ownTextAfter: true } : {}),
     ...(node.gridCols ? { gridCols: node.gridCols } : {}),
     // STRUCTURED PAINT FACTS (contract.schema.json spacer / gradients / shadow
     // / svg, measured 2026-11-29): an in-flow visibility:hidden box to reserve,
@@ -591,6 +670,9 @@ export function buildOps(contract, {
     return new Set(byValue.values()).size === byValue.size ? byValue : null; // two values at one width: not a breakpoint either
   };
   const caseAxisDefs = [];
+  // What backs each fanned case axis (its props, or its slot): read by the
+  // coverage misses below, kept out of the ops axes so their bytes stay put.
+  const caseAxisBacking = [];
   if (anatomyCases.length > 1) {
     const dimValues = new Map();
     for (const c of anatomyCases) for (const [k, v] of Object.entries(c.dims)) {
@@ -640,6 +722,7 @@ export function buildOps(contract, {
         ? Object.keys(optionToRaw).sort((a, b) => (viewportOf.get(optionToRaw[b]) - viewportOf.get(optionToRaw[a])) || a.localeCompare(b))
         : Object.keys(optionToRaw).sort();
       const caseDefault = optionOf(baseDims[dim] ?? [...values][0]);
+      caseAxisBacking.push({ props: backing.map((p) => p.name), slot: cur && typeof cur.slot === 'string' ? cur.slot : null });
       caseAxisDefs.push({
         name: cur?.property || (viewportOf ? 'Breakpoint' : titleize(dim)),
         // G5: default-first, then the declared (alphabetical / widest-first) order.
@@ -749,7 +832,7 @@ export function buildOps(contract, {
 
   // Converted ONCE, indexed the same as anatomyCases — each fanned variant
   // resolves its own tree (and base tokens) from here via rootIndex.
-  const caseRoots = (caseAxisDefs.length || enumDimName) ? anatomyCases.map((c) => ({ case: c.case, root: convertAnatomyNode(c.root) })) : [];
+  const caseRoots = (caseAxisDefs.length || enumDimName) ? anatomyCases.map((c) => ({ case: c.case, root: convertAnatomyNode(c.root), ...(c.stateOverrides ? { stateOverrides: convertStateOverrides(c.stateOverrides) } : {}) })) : [];
 
 
   /** T23: cartesian product of a list of {values:[...]} — used to fan out
@@ -869,6 +952,28 @@ export function buildOps(contract, {
       const own = ownTextLeaves(r, literalClasses);
       if (own.length) { textDefault = own[0]; textDefaultMeasured = true; break; }
     }
+    // ONE TEXT PROPERTY PER TEXT SLOT (2026-11-30, accordion-panel verify):
+    // when the drawn own text comes from two or more slots, a single 'Text'
+    // reached only the first and left the rest static copy (the panel body).
+    // Each slot gets its own property, named from the slot ('header' ->
+    // 'Header'; the default slot -> 'Body', the name build-code-connect.mjs
+    // already maps to the default slot), default = its first drawn copy,
+    // default tree first. The builder wires each by matching that copy.
+    const slotFirst = new Map();
+    for (const r of candidates) {
+      for (const leaf of ownTextLeafNodes(r, literalClasses)) {
+        const sl = leaf.renders?.slot;
+        if (typeof sl === 'string' && !slotFirst.has(sl)) slotFirst.set(sl, leaf.text);
+      }
+    }
+    if (slotFirst.size > 1) {
+      const titleCase = (x) => String(x).split(/[-_\s]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+      for (const [sl, text] of [...slotFirst].reverse()) {
+        const name = sl === '' ? 'Body' : titleCase(sl);
+        componentProperties.unshift({ name, type: 'TEXT', default: text, slot: sl });
+      }
+      textDefault = null;
+    }
   } else {
     const measured = firstAnatomyText(contract.anatomy?.root);
     textDefault = measured || contract.name || tag;
@@ -890,7 +995,13 @@ export function buildOps(contract, {
 
   const degradations = [];
   if (!root) degradations.push('anatomy unavailable on this contract — no structural/token facts to build from.');
-  if (droppedStates.length) {
+  // A case axis named State that already carries the option (al-date-picker's
+  // Default/Disabled/Error compound) supplies that state from its own measured
+  // case, so the line would contradict the built axis (verify 2026-11-30).
+  const caseStateValues = new Set(axes.filter((a) => a.kind === 'case' && a.name === 'State').flatMap((a) => a.values));
+  const reportedDropped = droppedStates.filter((s) => !caseStateValues.has(s));
+  if (reportedDropped.length) {
+    const droppedStates = reportedDropped;
     degradations.push(
       `declared state${droppedStates.length > 1 ? 's' : ''} ${droppedStates.join(', ')} carr${droppedStates.length > 1 ? 'y' : 'ies'} ` +
       'no distinguishing fact (no conditionalBindings.state delta, no compound variant+state delta, no measured ' +
@@ -913,6 +1024,7 @@ export function buildOps(contract, {
       'fan out from anatomy.cases — every combination builds from its OWN measured case tree (structure included), ' +
       'with conditionalBindings variant/state deltas layered on top. Measured stateOverrides were diffed against the ' +
       'BASE case only and are applied to every combination as an approximation.' +
+      (caseRoots.some((c) => c.stateOverrides) ? ' Exception: a case carrying its OWN measured state diff (anatomy.cases[].stateOverrides) uses that diff instead.' : '') +
       (unmatched ? ' At least one combination had NO matching measured case and fell back to the base tree.' : ''),
     );
   }
@@ -942,7 +1054,7 @@ export function buildOps(contract, {
       'anatomy carries no measured text — the label recipe draws its label from the Text component property, whose ' +
       'default is therefore a placeholder (the contract\'s display name), not measured copy.',
     );
-  } else if (!textDefault && contract.anatomySource !== 'measured-page' && root) {
+  } else if (!textDefault && !componentProperties.some((p) => p.type === 'TEXT') && contract.anatomySource !== 'measured-page' && root) {
     degradations.push(
       'no measured text outside nested instances — no Text component property is emitted: any copy belongs to the ' +
       'nested sets\' own Text properties, and an unwired property would control nothing.',
@@ -1039,6 +1151,15 @@ export function buildOps(contract, {
       'prop/slot is real in code but deliberately excluded from the generated Figma surface), not a degradation ' +
       'in the "missing measured fact" sense — see .altitude/contracts/README.md § Figma-expression opt-out.',
     );
+  }
+  if (contract.anatomySource !== 'measured-page') {
+    // The trees the variants are drawn from; the label recipe draws one text.
+    const drawnTrees = walkBuild
+      ? [...new Set(variants.map((v) => (typeof v.rootIndex === 'number' && v.rootIndex >= 0 ? caseRoots[v.rootIndex]?.root : root)))]
+      : (textDefault ? [firstTextNode(root)].filter(Boolean) : []);
+    degradations.push(...coverageMisses({
+      contract, variantProp, caseAxisBacking, axes, layoutBooleans, fullWidthName: config.fullWidthProp, drawnTrees, nestedProps: config.nestedProps,
+    }));
   }
 
   return {

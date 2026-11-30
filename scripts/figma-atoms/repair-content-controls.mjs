@@ -29,7 +29,7 @@ const buttonRows=button.children.map(v=>{
  return {v,text:texts[0],before:before[0],after:after[0]};
 });
 const inputRows=input.children.map(v=>{
- const label=own(v,n=>n.name==='al-c-input__label'),text=own(v,n=>n.type==='TEXT'&&n.name==='Label'),footer=own(v,n=>n.name==='al-c-input__footer');
+ const label=own(v,n=>n.name==='al-c-input__label'),text=own(v,n=>n.type==='TEXT'&&/^label$/i.test(n.name)),footer=own(v,n=>n.name==='al-c-input__footer');
  if(label.length!==1||text.length!==1||footer.length!==1)throw new Error('Unexpected Input anatomy: '+v.name);
  return {v,label:label[0],text:text[0],footer:footer[0]};
 });

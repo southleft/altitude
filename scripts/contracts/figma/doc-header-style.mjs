@@ -45,7 +45,8 @@
  * its grid (the sheet container hugs the wider child — left-aligned, clean). */
 export const DOC_HEADER_MIN_WIDTH_PX = 1220;
 
-export const DOC_HEADER_MASTER_NAME = 'Documentation Header';
+// Leading '_' keeps the doc helper out of the published library (renamed live 2026-11-30).
+export const DOC_HEADER_MASTER_NAME = '_Documentation Header';
 export const DOC_HEADER_MASTER_PAGE = 'Documentation';
 export const DOC_HEADER_DESCRIPTION_MAX = 200;
 export const DOC_HEADER_LINK_TEXT = 'View full documentation';

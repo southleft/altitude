@@ -6,8 +6,8 @@
  * From .altitude/contracts/altitude/al-button.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Button" (3538:36730) -> Web Components.
- * Mapped: State -> isDisabled; Shape -> isPill; Size -> size; Variant -> variant;
- *   Text -> default slot; nested components -> default slot.
+ * Mapped: Icon Only -> hideText; State -> isDisabled; Shape -> isPill; Size -> size;
+ *   Variant -> variant; Text -> default slot; nested components -> default slot.
  * Not mapped (reasons in skipped.json): Show Text (BOOLEAN).
  * Omitted by the contract: ariaControls; fullWidth; href; isAriaDisabled; isExpanded; isPressed;
  *   name; target; type; value.
@@ -16,6 +16,8 @@ import figma from 'figma'
 
 const instance = figma.selectedInstance
 
+// Icon Only (VARIANT) -> hideText
+const hideText = instance.getEnum('Icon Only', { Yes: true })
 // State (VARIANT) -> isDisabled
 const isDisabled = instance.getEnum('State', { Disabled: true })
 // Shape (VARIANT) -> isPill
@@ -31,7 +33,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
   ${node.executeTemplate().example}`)
 
 export default {
-  example: figma.code`<al-button${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
+  example: figma.code`<al-button${hideText ? ' hideText' : ''}${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
   imports: [
     'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
     'import { ALButton } from \'@southleft/al-web-components/components/button\'',
@@ -41,8 +43,8 @@ export default {
   metadata: {
     nestable: true,
     props: {
-      slotActions: figma.code`<al-button slot="actions"${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
-      slotTrigger: figma.code`<al-button slot="trigger"${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
+      slotActions: figma.code`<al-button slot="actions"${hideText ? ' hideText' : ''}${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
+      slotTrigger: figma.code`<al-button slot="trigger"${hideText ? ' hideText' : ''}${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
     },
   },
 }

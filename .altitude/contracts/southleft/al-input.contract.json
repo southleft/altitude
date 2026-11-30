@@ -87,6 +87,7 @@
       "description": "True while the field has a value; maintained by the component.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Since v2. This existed to float the label out of the field, and\nv2 retired the floating label — the label is now top-aligned and never\nmoves, so NOTHING in this library styles `.al-is-active` any more. The\nproperty and the class are retained (still derived from \"the field has a\nvalue\") purely so consumer CSS keyed on that hook does not break silently;\nthey will be removed in the next major. Note the name is also a misnomer\nhere: everywhere else in the library `isActive` means open/expanded\n(`al-accordion-panel`, `al-alert`), never \"has content\".",
       "bindings": {
         "code": {
           "attribute": "isActive"

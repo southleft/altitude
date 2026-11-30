@@ -23,14 +23,16 @@ and for a cmd/ctrl+K action search use `al-command-palette`.
 
 ## Figma
 
-No Figma component set is mapped for `al-dropdown-panel` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Dropdown Panel**
+- Node id: `4122:11853` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4122-11853)
 
 ## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `hasFooter` | boolean | — | `false` | — |
-| `hasHeader` | boolean | — | `false` | — |
+| `hasFooter` (deprecated) | boolean | — | `false` | — |
+| `hasHeader` (deprecated) | boolean | — | `false` | — |
 | `hasScroll` | boolean | — | — | — |
 
 #### `hasFooter`

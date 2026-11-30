@@ -6,7 +6,7 @@
  * From .altitude/contracts/altitude/al-combobox.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Combobox" (3694:11119) -> React.
- * Mapped: Label -> hideLabel.
+ * Mapped: Label -> hideLabel; State -> isDisabled; State -> isError.
  * Not mapped (reasons in skipped.json): Text (TEXT).
  * Omitted by the contract: ariaDescribedBy; errorNote; fieldId; fieldNote; filterMode;
  *   isActiveDropdown; isOptional; isRequired; label; noResultsText; placeholder; selectedValue;
@@ -19,9 +19,13 @@ const instance = figma.selectedInstance
 
 // Label (VARIANT) -> hideLabel
 const hideLabel = instance.getEnum('Label', { Hidden: true })
+// State (VARIANT) -> isDisabled
+const isDisabled = instance.getEnum('State', { Disabled: true })
+// State (VARIANT) -> isError
+const isError = instance.getEnum('State', { Error: true })
 
 export default {
-  example: figma.code`<ALCombobox${figma.helpers.react.renderProp('hideLabel', hideLabel)}></ALCombobox>`,
+  example: figma.code`<ALCombobox${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}></ALCombobox>`,
   imports: [
     'import { ALCombobox } from \'@southleft/al-react\'',
   ],

@@ -20,7 +20,9 @@ element; put the panels after a real heading when the section titles matter to t
 
 ## Figma
 
-No Figma component set is mapped for `al-accordion-panel` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Accordion Panel**
+- Node id: `4156:18746` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4156-18746)
 
 ## Props (3)
 

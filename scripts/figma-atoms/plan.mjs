@@ -292,12 +292,18 @@ export const PLAN = [
     },
     { slots: text('Chip') }),
 
+  // Measured FULL-WIDTH like al-banner: .al-c-alert is a block-level flex row
+  // and its body is width:100% (alert.scss), so on a page the close X sits at
+  // the far right; shrink-wrapped it sat right after the text. Heading is the
+  // Default story's ('Heads up.'): it adds the title row and moves the icon
+  // and actions to the top / bottom (.al-has-title).
   atom('al-alert', 'Alert',
     {
       Variant: enumAxis('variant', ['success', 'warning', 'danger']),
       Dismissible: boolAxis('isDismissible', 'no', 'yes'),
+      Heading: { values: ['no', 'yes'], attrs: (v) => (v === 'yes' ? { heading: 'Heads up.' } : {}) },
     },
-    { always: { isactive: true }, slots: text('Alert message') }),
+    { always: { isactive: true }, slots: text('Alert message'), fill: () => true, fillWidth: 600 }),
 
   atom('al-toast', 'Toast',
     {
@@ -572,6 +578,9 @@ export const PLAN = [
     {
       stateCases: { Disabled: { isdisabled: true } },
       slots: () => [{ name: 'header', html: 'Panel header' }, { html: 'Panel body content' }],
+      // width:100% (accordion-panel.scss): shrink-wrapped it measured its copy (175px).
+      fill: () => true,
+      fillWidth: 400,
     }),
 
   // Header / Footer are OPTIONAL CONTENT: the header and footer rows render only
@@ -618,11 +627,22 @@ export const PLAN = [
       note: 'The southleft value is a LOGO ASSET, not the pruned Southleft brand theme.',
     }),
 
-  atom('al-calendar', 'Calendar', { Default: { values: ['default'], attrs: () => ({}) } },
-    { note: 'Single default variant — a full date grid, not a variant matrix.' }),
+  // Selected: a highlighted day (setActiveDate, the clock-pinned June 2026 grid;
+  // .al-is-active = background primary-default). The month/year view
+  // (showMonthPopup, @internal) is an absolute overlay and is not measured.
+  atom('al-calendar', 'Calendar',
+    { Selected: { values: ['no', 'yes'], attrs: (v) => (v === 'yes' ? { setactivedate: '2026-06-18' } : {}) } },
+    { note: 'A full date grid; Selected=yes highlights June 18.' }),
 
+  // Direction is the real prop (`direction="row"` sets --row); a row is a strip of
+  // 48 slots, so it is measured full-bleed at a representative width. Selected
+  // highlights the 1:00 AM slot (activeTime, 24h HH:mm), inside the visible window.
   atom('al-time-selector-list', 'Time Selector List',
-    { Orientation: enumAxis('orientation', ['horizontal']) }),
+    {
+      Direction: enumAxis('direction', ['row']),
+      Selected: { values: ['no', 'yes'], attrs: (v) => (v === 'yes' ? { activetime: '01:00' } : {}) },
+    },
+    { fill: (r) => r.Direction === 'row', fillWidth: 480 }),
 
   /* ======================= MOLECULES =======================================
    * Composites. The nested al-* children below are NOT re-drawn — measure-lib marks
@@ -727,6 +747,8 @@ export const PLAN = [
     { Expanded: boolAxis('expandAll', 'collapsed', 'expanded') },
     {
       slots: () => [{ html: ['Label', 'Label', 'Label'].map((l) => `<al-accordion-panel><div slot="header">${l}</div><div>Accordion Panel</div></al-accordion-panel>`).join('') }],
+      fill: () => true, // width:100% (accordion.scss), as al-accordion-panel
+      fillWidth: 400,
     }),
 
   // Deps: al-button. An overlay: `isactive` holds it open, which is the only
@@ -1126,12 +1148,27 @@ export const PLAN = [
       note: 'Deps: al-list-item. The list itself paints nothing; it owns direction and overflow only.',
     }),
 
+  // Trend, Size and Polarity as on al-delta; Polarity swaps only the ink. The
+  // full matrix is measured on purpose (no al-delta omit row): a combination
+  // with no measured case builds from the BASE tree (derive-ops), so an omitted
+  // Trend=default x inverted row would draw Size=lg at md. The icon slot is
+  // optional content, the stepper-item Icon pattern (__icon backs no prop;
+  // figma.gen.json pairs the dimension with the slot). The glyph is the KPIBand
+  // story's warning-circle: the harness bundle registers only the glyphs the
+  // components themselves import, so a story-only glyph (currency-dollar,
+  // package) measures as an EMPTY 24px svg.
   atom('al-stat', 'Stat',
-    { Trend: enumAxis('trend', ['up', 'down']) },
+    {
+      Trend: enumAxis('trend', ['up', 'down']),
+      Size: enumAxis('size', ['lg']),
+      Polarity: boolAxis('isPolarityInverted', 'default', 'inverted'),
+      Icon: boolAxis('__icon', 'no', 'yes'),
+    },
     {
       always: { value: '128', label: 'Deployments', delta: '12%' },
+      slots: (r) => (r.Icon === 'yes' ? [{ html: '<al-icon slot="icon" name="warning-circle"></al-icon>' }] : []),
       states: ['Default'],
-      note: 'trend=none is the implicit default. delta only renders alongside a trend.',
+      note: 'trend=none is the implicit default. The change line renders whenever delta is set (stat.ts render).',
     }),
 
   // Inline signed change. The Trend axis sets the content with it, so a Down

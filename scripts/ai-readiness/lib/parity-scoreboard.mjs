@@ -573,8 +573,11 @@ export function buildParityMetrics(facts) {
   ms[1] = {
     ...ms[1],
     ...common,
+    // sampleSize: zero problems over zero components examined is not a pass (finalize), and an
+    // empty denominator scores 0 rather than `1 - null` = 1.
+    sampleSize: universe,
     value: drift,
-    score: 1 - ratio(drift, universe),
+    score: 1 - (ratio(drift, universe) ?? 1),
     display: `${drift} (code ${s['code-drift'] ?? 0}, figma ${s['figma-drift'] ?? 0}, conflict ${s.conflict ?? 0})`,
     detail: { codeDrift: byStatus('code-drift'), figmaDrift: byStatus('figma-drift'), conflict: byStatus('conflict') },
     next: 'Decide direction per tag (code owns values/usage/existence; canvas owns axis labels), repair, re-refresh.',
@@ -582,8 +585,9 @@ export function buildParityMetrics(facts) {
   ms[2] = {
     ...ms[2],
     ...common,
+    sampleSize: universe,
     value: missing,
-    score: 1 - ratio(missing, universe),
+    score: 1 - (ratio(missing, universe) ?? 1),
     display: `${missing} (in figma ${s['missing-in-figma'] ?? 0}, in code ${s['missing-in-code'] ?? 0})`,
     detail: { missingInFigma: byStatus('missing-in-figma'), missingInCode: (p.figmaOnly ?? []).map((f) => f.figma?.name).filter(Boolean).sort(byString) },
     next: 'Generate the missing sets (build lane), then map them in the parity manifest.',
@@ -692,8 +696,9 @@ export function buildLibraryMetrics(facts, policy) {
   ms[1] = {
     ...ms[1],
     ...common,
+    sampleSize: L.paired + codeOnly.kept.length,
     value: codeOnly.kept.length,
-    score: 1 - ratio(codeOnly.kept.length, L.paired + codeOnly.kept.length),
+    score: 1 - (ratio(codeOnly.kept.length, L.paired + codeOnly.kept.length) ?? 1),
     display: String(codeOnly.kept.length),
     detail: { codeOnly: cap(sortStrings(codeOnly.kept), 40), excludedByParity: excludedNames.size, accepted: codeOnly.acceptedCount, staleAcceptances: codeOnly.stale },
     next: 'Each code-only component needs a set (build lane) or a recorded exclusion.',
@@ -701,8 +706,9 @@ export function buildLibraryMetrics(facts, policy) {
   ms[2] = {
     ...ms[2],
     ...common,
+    sampleSize: L.paired + figmaOnly.kept.length,
     value: figmaOnly.kept.length,
-    score: 1 - ratio(figmaOnly.kept.length, L.paired + figmaOnly.kept.length),
+    score: 1 - (ratio(figmaOnly.kept.length, L.paired + figmaOnly.kept.length) ?? 1),
     display: `${figmaOnly.kept.length}${figmaOnly.acceptedCount ? ` (+${figmaOnly.acceptedCount} accepted)` : ''}`,
     detail: { figmaOnly: cap(sortStrings(figmaOnly.kept), 40), retiredInFigma: L.retired, accepted: figmaOnly.acceptedCount, staleAcceptances: figmaOnly.stale },
     next: 'Delete leftovers (pilots, archives) or record why a Figma-only component exists.',

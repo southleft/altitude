@@ -15,6 +15,7 @@
       "description": "Deprecated alias for `position=\"right\"`, kept so existing markup keeps working; `position`\nwins when both are set.",
       "type": "string",
       "rawType": "'right'",
+      "deprecated": "Use `position`. `alignment` was a third spelling of the placement axis.",
       "bindings": {
         "code": {
           "attribute": "alignment"
@@ -236,6 +237,9 @@
             {
               "tag": "div",
               "cls": "al-c-drawer__body",
+              "renders": {
+                "slot": ""
+              },
               "text": "Drawer content",
               "fsPx": 16,
               "lhPx": 24,
@@ -347,6 +351,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-drawer__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Drawer content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -458,6 +465,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-drawer__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Drawer content",
                   "fsPx": 16,
                   "lhPx": 24,

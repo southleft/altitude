@@ -47,8 +47,8 @@ and `isError` sets `aria-invalid="true"`. Neither note is a live region.
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
-| `hideLabel` | boolean | — | — | — |
-| `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
+| `hideLabel` | boolean | — | — | **Show Label** (BOOLEAN) |
+| `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isFocused` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
@@ -62,7 +62,7 @@ and `isError` sets `aria-invalid="true"`. Neither note is a live region.
 | `min` | number | — | — | _not expressed in Figma (by design)_ |
 | `minLength` | number | — | — | _not expressed in Figma (by design)_ |
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
-| `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
+| `placeholder` | string | — | — | **Placeholder** (TEXT) |
 | `type` | enum | `email`, `hidden`, `number`, `password`, `tel`, `text`, `url` | `'text'` | _not expressed in Figma (by design)_ |
 | `value` | string | — | — | _not expressed in Figma (by design)_ |
 
@@ -209,7 +209,7 @@ The field's text.
 Set it to prefill the field; it updates as the user types, and it is what
 the owning form submits.
 
-**Figma-expression opt-out (T27):** `ariaDescribedBy`, `autoComplete`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isOptional`, `isReadonly`, `isRequired`, `label`, `max`, `maxLength`, `min`, `minLength`, `name`, `placeholder`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `autoComplete`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isOptional`, `isReadonly`, `isRequired`, `label`, `max`, `maxLength`, `min`, `minLength`, `name`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 

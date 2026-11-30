@@ -6,13 +6,16 @@
  * From .altitude/contracts/altitude/al-heading.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Heading" (3543:47001) -> React.
- * Mapped: Variant -> variant; Text -> default slot; nested components -> default slot.
+ * Mapped: Weight -> isBold; Variant -> variant; Text -> default slot;
+ *   nested components -> default slot.
  * Omitted by the contract: tagName.
  */
 import figma from 'figma'
 
 const instance = figma.selectedInstance
 
+// Weight (VARIANT) -> isBold
+const isBold = instance.getEnum('Weight', { Bold: true })
 // Variant (VARIANT) -> variant
 const variant = instance.getEnum('Variant', { 'Display Lg': 'display-lg', 'Display Md': 'display-md', 'Display Sm': 'display-sm', Lg: 'lg', Md: 'md', Sm: 'sm' })
 // Text (TEXT) -> the default slot
@@ -22,7 +25,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
   ${node.executeTemplate().example}`)
 
 export default {
-  example: figma.code`<ALHeading${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALHeading>`,
+  example: figma.code`<ALHeading${figma.helpers.react.renderProp('isBold', isBold)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALHeading>`,
   imports: [
     'import { ALHeading } from \'@southleft/al-react\'',
   ],

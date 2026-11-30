@@ -4,7 +4,7 @@
   "inputs": {
     "projection": {
       "file": ".altitude/figma-sync/canvas-projection.json",
-      "factsDigest": "sha256:caf7848873198502a0c66780cff8d31d5b885280254ffdeb66a87353cfaf1b57"
+      "factsDigest": "sha256:d3cf98a08774e05f035067d3e863a73ab8e1b70812136856342cb5254cf66725"
     },
     "cem": "libs/al-web-components/custom-elements.json",
     "reactBarrel": "libs/al-react/src/index.ts",
@@ -15,23 +15,14 @@
   },
   "counts": {
     "contracts": 102,
-    "componentsCovered": 40,
-    "componentsSkipped": 62,
-    "wcFiles": 40,
-    "reactFiles": 40,
-    "figmaProperties": 124,
-    "figmaPropertiesUnmapped": 26
+    "componentsCovered": 59,
+    "componentsSkipped": 43,
+    "wcFiles": 59,
+    "reactFiles": 59,
+    "figmaProperties": 188,
+    "figmaPropertiesUnmapped": 53
   },
   "componentsWithoutFigmaNodeId": [
-    "al-accordion",
-    "al-accordion-panel",
-    "al-alert",
-    "al-avatar",
-    "al-calendar",
-    "al-command-palette",
-    "al-date-picker",
-    "al-date-time-picker",
-    "al-dropdown-panel",
     "al-focus-trap",
     "al-footer",
     "al-header",
@@ -73,18 +64,8 @@
     "al-icon-warning-circle",
     "al-icon-warning-triangle",
     "al-layout",
-    "al-list",
-    "al-logo",
-    "al-search",
-    "al-skeleton",
-    "al-spinner",
-    "al-stat",
-    "al-stepper",
-    "al-stepper-item",
     "al-testimonial",
-    "al-theme",
-    "al-time-selector-list",
-    "al-toast"
+    "al-theme"
   ],
   "componentsWithoutProjectionEntry": [],
   "componentsWithoutReactWrapper": [],
@@ -93,10 +74,46 @@
   "componentsOnAnotherFigmaFile": [],
   "propsDeprecatedInCode": [
     {
+      "tag": "al-alert",
+      "prop": "title",
+      "contractBinding": "omit",
+      "reason": "deprecated in code (CEM): Use `heading`. As an attribute, `title` is also the native HTML tooltip, so the heading text pops up when the pointer rests anywhere on the alert. Still rendered when `heading` is not set."
+    },
+    {
+      "tag": "al-calendar",
+      "prop": "iconName",
+      "contractBinding": null,
+      "reason": "deprecated in code (CEM): Never implemented and never read; it will be removed. Remove it from your markup."
+    },
+    {
       "tag": "al-combobox",
       "prop": "align",
       "contractBinding": "omit",
       "reason": "deprecated in code (CEM): Use `position`. `align` is the cross-axis alignment name everywhere else in the library, and this component used to overwrite it with the flipped placement."
+    },
+    {
+      "tag": "al-command-palette",
+      "prop": "ariaLabel",
+      "contractBinding": null,
+      "reason": "deprecated in code (CEM): Use `dialogLabel`. This name shadows the element's built-in `ariaLabel` (ARIA reflection), so `aria-label=\"…\"` on the host was silently ignored."
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "isActive",
+      "contractBinding": "omit",
+      "reason": "deprecated in code (CEM): Read `value` to know whether a date is set. `isActive` means \"open\" everywhere else in the library (al-dialog, al-drawer, al-command-palette)."
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "isoFormat",
+      "contractBinding": "omit",
+      "reason": "deprecated in code (CEM): Not read by al-date-picker. (al-date-time-picker uses its own `isoFormat`.)"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "isActive",
+      "contractBinding": "omit",
+      "reason": "deprecated in code (CEM): Read `value` to know whether a moment is set. `isActive` means \"open\" everywhere else in the library (al-dialog, al-drawer, al-command-palette)."
     },
     {
       "tag": "al-divider",
@@ -109,6 +126,18 @@
       "prop": "alignment",
       "contractBinding": "Alignment",
       "reason": "deprecated in code (CEM): Use `position`. `alignment` was a third spelling of the placement axis."
+    },
+    {
+      "tag": "al-dropdown-panel",
+      "prop": "hasFooter",
+      "contractBinding": null,
+      "reason": "deprecated in code (CEM): The footer row is detected from the `footer` slot. The flag still forces the treatment on, for markup that relied on it."
+    },
+    {
+      "tag": "al-dropdown-panel",
+      "prop": "hasHeader",
+      "contractBinding": null,
+      "reason": "deprecated in code (CEM): The header row is detected from the `header` slot. The flag still forces the treatment on, for markup that relied on it."
     },
     {
       "tag": "al-file-upload",
@@ -141,10 +170,22 @@
       "reason": "deprecated in code (CEM): Has no effect and will be removed; there is nothing to replace it with."
     },
     {
+      "tag": "al-search",
+      "prop": "isActive",
+      "contractBinding": null,
+      "reason": "deprecated in code (CEM): Nothing reads it. Use `isActiveDropdown` for the open state of the results panel and `value` for the query."
+    },
+    {
       "tag": "al-select",
       "prop": "isActive",
       "contractBinding": null,
       "reason": "deprecated in code (CEM): Has no visible effect. To know whether an option is selected, check `value`; to know whether the panel is open, read `isActiveDropdown`."
+    },
+    {
+      "tag": "al-stat",
+      "prop": "invertPolarity",
+      "contractBinding": "omit",
+      "reason": "deprecated in code (CEM): Use `isPolarityInverted`, the name `al-delta` and `al-sparkline` share. `invertPolarity` still works; either one inverts."
     },
     {
       "tag": "al-table",
@@ -160,6 +201,26 @@
     }
   ],
   "propsOmittedByContract": [
+    {
+      "tag": "al-accordion",
+      "prop": "expandOneOnly",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-alert",
+      "prop": "autoClose",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-alert",
+      "prop": "autoCloseDelay",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-alert",
+      "prop": "isActive",
+      "reason": "contract marks bindings.figma.omit"
+    },
     {
       "tag": "al-badge",
       "prop": "position",
@@ -381,6 +442,211 @@
       "reason": "contract marks bindings.figma.omit"
     },
     {
+      "tag": "al-date-picker",
+      "prop": "ariaDescribedBy",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "dateFormat",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "disabledMaxDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "disabledMinDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "fieldId",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "isDayShortHand",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "isOptional",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "isRequired",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "multiYear",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "name",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "nextButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "previousButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "selectedDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "setActiveDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "startOnMonday",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "value",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "ariaDescribedBy",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "cancelLabel",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "dateFormat",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "disabledMaxDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "disabledMinDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "fieldId",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "is24HourFormat",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "isDayShortHand",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "isOptional",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "isRequired",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "isoFormat",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "multiYear",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "name",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "nextButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "previousButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "selectedDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "setActiveDate",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "setActiveTime",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "startOnMonday",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "submitLabel",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "timeEnd",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "timeIncrements",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "timeSelectorLabel",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "timeStart",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "value",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
       "tag": "al-dialog",
       "prop": "disableClickOutside",
       "reason": "contract marks bindings.figma.omit"
@@ -567,11 +833,6 @@
     },
     {
       "tag": "al-input",
-      "prop": "placeholder",
-      "reason": "contract marks bindings.figma.omit"
-    },
-    {
-      "tag": "al-input",
       "prop": "type",
       "reason": "contract marks bindings.figma.omit"
     },
@@ -688,6 +949,16 @@
     {
       "tag": "al-list-item",
       "prop": "value",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-logo",
+      "prop": "href",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-logo",
+      "prop": "label",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -1031,6 +1302,16 @@
       "reason": "contract marks bindings.figma.omit"
     },
     {
+      "tag": "al-skeleton",
+      "prop": "height",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-skeleton",
+      "prop": "width",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
       "tag": "al-tab-panel",
       "prop": "isActive",
       "reason": "contract marks bindings.figma.omit"
@@ -1146,6 +1427,21 @@
       "reason": "contract marks bindings.figma.omit"
     },
     {
+      "tag": "al-toast",
+      "prop": "autoClose",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-toast",
+      "prop": "autoCloseDelay",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-toast",
+      "prop": "isActive",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
       "tag": "al-toggle",
       "prop": "fieldId",
       "reason": "contract marks bindings.figma.omit"
@@ -1183,24 +1479,6 @@
   ],
   "propsBoundToMissingFigmaProperty": [
     {
-      "tag": "al-button",
-      "prop": "hideText",
-      "property": "Icon Only",
-      "detail": "the contract binds `hideText` to \"Icon Only\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
-      "tag": "al-combobox",
-      "prop": "isDisabled",
-      "property": "State",
-      "detail": "the contract binds `isDisabled` to \"State\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
-      "tag": "al-combobox",
-      "prop": "isError",
-      "property": "State",
-      "detail": "the contract binds `isError` to \"State\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
       "tag": "al-input",
       "prop": "labelPosition",
       "property": "Label Position",
@@ -1211,61 +1489,27 @@
       "prop": "variant",
       "property": "Variant",
       "detail": "the contract binds `variant` to \"Variant\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
-      "tag": "al-range",
-      "prop": "hideLabel",
-      "property": "Show Label",
-      "detail": "the contract binds `hideLabel` to \"Show Label\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
-      "tag": "al-select",
-      "prop": "isDisabled",
-      "property": "State",
-      "detail": "the contract binds `isDisabled` to \"State\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
-      "tag": "al-select",
-      "prop": "isError",
-      "property": "State",
-      "detail": "the contract binds `isError` to \"State\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
-    {
-      "tag": "al-textarea",
-      "prop": "hideLabel",
-      "property": "Show Label",
-      "detail": "the contract binds `hideLabel` to \"Show Label\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
     }
   ],
-  "contractOptionsMissingInFigma": [
-    {
-      "tag": "al-heading",
-      "prop": "isBold",
-      "axis": "Weight",
-      "option": "Bold",
-      "detail": "the contract lists \"Bold\" on \"Weight\"; the set has no such option"
-    },
-    {
-      "tag": "al-range",
-      "prop": "isDisabled",
-      "axis": "State",
-      "option": "Error",
-      "detail": "the contract lists \"Error\" on \"State\"; the set has no such option"
-    },
-    {
-      "tag": "al-range",
-      "prop": "isError",
-      "axis": "State",
-      "option": "Error",
-      "detail": "the contract lists \"Error\" on \"State\"; the set has no such option"
-    }
-  ],
+  "contractOptionsMissingInFigma": [],
   "propsUnmapped": [
     {
-      "tag": "al-heading",
-      "prop": "isBold",
-      "axis": "Weight",
-      "detail": "boolean prop against axis \"Weight\" [Default]: no option matches the prop name and the axis is not a Yes/No, On/Off or Hidden/Shown pair"
+      "tag": "al-alert",
+      "prop": "heading",
+      "axis": "Heading",
+      "detail": "prop is typed `string`, which enumerates no code values, but the contract binds it to variant axis \"Heading\" [No, Yes]"
+    },
+    {
+      "tag": "al-date-picker",
+      "prop": "label",
+      "axis": "Label",
+      "detail": "prop is typed `string`, which enumerates no code values, but the contract binds it to variant axis \"Label\" [Hidden, Shown]"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "prop": "label",
+      "axis": "Label",
+      "detail": "prop is typed `string`, which enumerates no code values, but the contract binds it to variant axis \"Label\" [Hidden, Shown]"
     },
     {
       "tag": "al-input-stepper",
@@ -1274,10 +1518,10 @@
       "detail": "prop is typed `string`, which enumerates no code values, but the contract binds it to variant axis \"Label\" [Hidden, Shown]"
     },
     {
-      "tag": "al-range",
-      "prop": "isError",
-      "axis": "State",
-      "detail": "boolean prop against axis \"State\" [Active, Default, Disabled, Focus, Hover]: no option matches the prop name and the axis is not a Yes/No, On/Off or Hidden/Shown pair"
+      "tag": "al-search",
+      "prop": "label",
+      "axis": "Label",
+      "detail": "prop is typed `string`, which enumerates no code values, but the contract binds it to variant axis \"Label\" [Hidden, Shown]"
     },
     {
       "tag": "al-select",
@@ -1293,6 +1537,13 @@
       "prop": "type",
       "axis": "Shape",
       "detail": "\"Default\" on axis \"Shape\" -> attribute omitted",
+      "option": "Default"
+    },
+    {
+      "tag": "al-list",
+      "prop": "direction",
+      "axis": "Direction",
+      "detail": "\"Default\" on axis \"Direction\" -> attribute omitted",
       "option": "Default"
     },
     {
@@ -1331,7 +1582,28 @@
       "option": "Default"
     },
     {
+      "tag": "al-stepper",
+      "prop": "variant",
+      "axis": "Variant",
+      "detail": "\"Default\" on axis \"Variant\" -> attribute omitted",
+      "option": "Default"
+    },
+    {
       "tag": "al-tabs",
+      "prop": "variant",
+      "axis": "Variant",
+      "detail": "\"Default\" on axis \"Variant\" -> attribute omitted",
+      "option": "Default"
+    },
+    {
+      "tag": "al-time-selector-list",
+      "prop": "direction",
+      "axis": "Direction",
+      "detail": "\"Default\" on axis \"Direction\" -> attribute omitted",
+      "option": "Default"
+    },
+    {
+      "tag": "al-toast",
       "prop": "variant",
       "axis": "Variant",
       "detail": "\"Default\" on axis \"Variant\" -> attribute omitted",
@@ -1401,9 +1673,58 @@
       "axis": "Position",
       "detail": "code value \"top-right\" has no option on Figma axis \"Position\"",
       "option": "top-right"
+    },
+    {
+      "tag": "al-time-selector-list",
+      "prop": "direction",
+      "axis": "Direction",
+      "detail": "code value \"column\" has no option on Figma axis \"Direction\"",
+      "option": "column"
     }
   ],
   "figmaPropertiesUnmapped": [
+    {
+      "tag": "al-accordion-panel",
+      "property": "Expanded",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-accordion-panel",
+      "property": "Position",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-accordion-panel",
+      "property": "State",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-alert",
+      "property": "Dismissible",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-alert",
+      "property": "Text",
+      "type": "TEXT",
+      "reason": "it is the visible heading, and the contract binds `heading` to \"Heading\""
+    },
+    {
+      "tag": "al-avatar",
+      "property": "Badge",
+      "type": "VARIANT",
+      "reason": "variant axis named like slot \"badge\" but not a two-value on/off axis"
+    },
+    {
+      "tag": "al-avatar",
+      "property": "Size",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
     {
       "tag": "al-breadcrumbs",
       "property": "State",
@@ -1429,6 +1750,24 @@
       "reason": "the contract binds `hideText` to \"Icon Only\""
     },
     {
+      "tag": "al-calendar",
+      "property": "Selected",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-calendar",
+      "property": "State",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-calendar",
+      "property": "Text",
+      "type": "TEXT",
+      "reason": "no `label` prop, and no default slot"
+    },
+    {
       "tag": "al-chip",
       "property": "State",
       "type": "VARIANT",
@@ -1441,6 +1780,24 @@
       "reason": "it is the visible label, and the contract omits `label` (bindings.figma.omit)"
     },
     {
+      "tag": "al-command-palette",
+      "property": "Content",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-date-picker",
+      "property": "State",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "property": "State",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
       "tag": "al-dialog",
       "property": "Text",
       "type": "TEXT",
@@ -1451,6 +1808,12 @@
       "property": "Alignment",
       "type": "VARIANT",
       "reason": "variant axis no contract prop binds (add a binding or pairWith) — the contract binds it to `alignment`, which is deprecated in code; curate the replacement prop onto it (bindings.figma.pairWith)"
+    },
+    {
+      "tag": "al-dropdown-panel",
+      "property": "Text",
+      "type": "TEXT",
+      "reason": "no `label` prop, and the default slot holds elements, not text"
     },
     {
       "tag": "al-empty-state",
@@ -1477,16 +1840,22 @@
       "reason": "it is the visible label, and the contract omits `label` (bindings.figma.omit)"
     },
     {
-      "tag": "al-input",
-      "property": "Value",
-      "type": "TEXT",
-      "reason": "the contract omits `value` (bindings.figma.omit)"
-    },
-    {
       "tag": "al-input-stepper",
       "property": "Text",
       "type": "TEXT",
       "reason": "it is the visible label, and the contract binds `label` to \"Label\""
+    },
+    {
+      "tag": "al-logo",
+      "property": "Brand",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-logo",
+      "property": "Tagline",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
     },
     {
       "tag": "al-menu",
@@ -1513,10 +1882,58 @@
       "reason": "no `label` prop, and no default slot"
     },
     {
-      "tag": "al-select",
+      "tag": "al-search",
+      "property": "State",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-skeleton",
+      "property": "Shape",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-spinner",
+      "property": "Size",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-spinner",
+      "property": "Tone",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-stat",
+      "property": "Polarity",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-stat",
       "property": "Text",
       "type": "TEXT",
-      "reason": "it is the visible label, and the contract binds `label` to \"Label\""
+      "reason": "`label` is an accessible name only (no `hideLabel`/`hideLegend`), not visible copy, and no default slot"
+    },
+    {
+      "tag": "al-stepper-item",
+      "property": "Orientation",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-stepper-item",
+      "property": "Position",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-stepper-item",
+      "property": "Status",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
     },
     {
       "tag": "al-tab-panel",
@@ -1549,6 +1966,30 @@
       "reason": "single-value axis [Default]: nothing to map"
     },
     {
+      "tag": "al-time-selector-list",
+      "property": "Selected",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-time-selector-list",
+      "property": "State",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-time-selector-list",
+      "property": "Text",
+      "type": "TEXT",
+      "reason": "no `label` prop, and no default slot"
+    },
+    {
+      "tag": "al-toast",
+      "property": "Dismissible",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
       "tag": "al-toggle",
       "property": "Text",
       "type": "TEXT",
@@ -1561,11 +2002,62 @@
       "reason": "interaction states only [Default, Focus, Hover]: CSS pseudo-states, no attribute to write"
     }
   ],
-  "slotsOmittedByContract": [],
+  "slotsOmittedByContract": [
+    {
+      "tag": "al-date-picker",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-date-picker",
+      "slot": "field-note",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-date-time-picker",
+      "slot": "field-note",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-stat",
+      "slot": "chart",
+      "reason": "contract marks the slot figmaOmit"
+    }
+  ],
   "slotsNotExpressedInFigma": [
+    {
+      "tag": "al-alert",
+      "slot": "action",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
+      "tag": "al-alert",
+      "slot": "icon",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
+      "tag": "al-avatar",
+      "slot": "badge",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
     {
       "tag": "al-banner",
       "slot": "icon",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
+      "tag": "al-calendar",
+      "slot": "after",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
+      "tag": "al-calendar",
+      "slot": "before",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
@@ -1581,16 +2073,6 @@
     {
       "tag": "al-card",
       "slot": "actions-start",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-card",
-      "slot": "footer",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-card",
-      "slot": "header",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
@@ -1754,6 +2236,16 @@
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
+      "tag": "al-search",
+      "slot": "emptyMessage",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
+      "tag": "al-search",
+      "slot": "error",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
       "tag": "al-select",
       "slot": "error",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
@@ -1779,6 +2271,16 @@
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
+      "tag": "al-toast",
+      "slot": "actions",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
+      "tag": "al-toast",
+      "slot": "icon",
+      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
+    },
+    {
       "tag": "al-tooltip",
       "slot": "prefix",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
@@ -1790,6 +2292,24 @@
       "slot": "footer",
       "gate": "Footer",
       "detail": "\"Footer\" shows/hides the slot, but no property or connected child supplies its content"
+    },
+    {
+      "tag": "al-dropdown-panel",
+      "slot": "footer",
+      "gate": "Footer",
+      "detail": "\"Footer\" shows/hides the slot, but no property or connected child supplies its content"
+    },
+    {
+      "tag": "al-dropdown-panel",
+      "slot": "header",
+      "gate": "Header",
+      "detail": "\"Header\" shows/hides the slot, but no property or connected child supplies its content"
+    },
+    {
+      "tag": "al-stat",
+      "slot": "icon",
+      "gate": "Icon",
+      "detail": "\"Icon\" shows/hides the slot, but no property or connected child supplies its content"
     }
   ],
   "slotContentNotConnected": [
@@ -1831,6 +2351,39 @@
     }
   ],
   "nestedChildRouting": [
+    {
+      "tag": "al-accordion",
+      "slot": "(default)",
+      "accepts": [
+        "al-accordion-panel"
+      ],
+      "anyExcept": null
+    },
+    {
+      "tag": "al-accordion-panel",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": [
+        "al-icon"
+      ]
+    },
+    {
+      "tag": "al-alert",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": [
+        "al-button",
+        "al-icon"
+      ]
+    },
+    {
+      "tag": "al-avatar",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": [
+        "al-badge"
+      ]
+    },
     {
       "tag": "al-badge",
       "slot": "(default)",
@@ -1921,6 +2474,24 @@
       ]
     },
     {
+      "tag": "al-command-palette",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": [
+        "al-button",
+        "al-focus-trap",
+        "al-icon"
+      ]
+    },
+    {
+      "tag": "al-command-palette",
+      "slot": "trigger",
+      "accepts": [
+        "al-button"
+      ],
+      "anyExcept": null
+    },
+    {
       "tag": "al-dialog",
       "slot": "(default)",
       "accepts": null,
@@ -1940,6 +2511,14 @@
         "al-focus-trap",
         "al-icon"
       ]
+    },
+    {
+      "tag": "al-dropdown-panel",
+      "slot": "(default)",
+      "accepts": [
+        "al-list"
+      ],
+      "anyExcept": null
     },
     {
       "tag": "al-empty-state",
@@ -2006,6 +2585,14 @@
       ]
     },
     {
+      "tag": "al-list",
+      "slot": "(default)",
+      "accepts": [
+        "al-list-item"
+      ],
+      "anyExcept": null
+    },
+    {
       "tag": "al-list-item",
       "slot": "(default)",
       "accepts": null,
@@ -2022,6 +2609,12 @@
         "al-list"
       ],
       "anyExcept": null
+    },
+    {
+      "tag": "al-logo",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": []
     },
     {
       "tag": "al-menu",
@@ -2092,6 +2685,23 @@
       "anyExcept": null
     },
     {
+      "tag": "al-search",
+      "slot": "(default)",
+      "accepts": [
+        "al-list",
+        "al-list-item"
+      ],
+      "anyExcept": null
+    },
+    {
+      "tag": "al-search",
+      "slot": "field-note",
+      "accepts": [
+        "al-field-note"
+      ],
+      "anyExcept": null
+    },
+    {
       "tag": "al-select",
       "slot": "(default)",
       "accepts": [
@@ -2105,6 +2715,30 @@
       "slot": "field-note",
       "accepts": [
         "al-field-note"
+      ],
+      "anyExcept": null
+    },
+    {
+      "tag": "al-stepper",
+      "slot": "(default)",
+      "accepts": [
+        "al-stepper-item"
+      ],
+      "anyExcept": null
+    },
+    {
+      "tag": "al-stepper-item",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": [
+        "al-icon"
+      ]
+    },
+    {
+      "tag": "al-stepper-item",
+      "slot": "icon",
+      "accepts": [
+        "al-icon"
       ],
       "anyExcept": null
     },
@@ -2149,6 +2783,16 @@
         "al-field-note"
       ],
       "anyExcept": null
+    },
+    {
+      "tag": "al-toast",
+      "slot": "(default)",
+      "accepts": null,
+      "anyExcept": [
+        "al-button",
+        "al-icon",
+        "al-progress"
+      ]
     },
     {
       "tag": "al-toggle-button",

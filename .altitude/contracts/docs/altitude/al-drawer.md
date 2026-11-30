@@ -35,7 +35,7 @@ actions or a hint anchored to a control (`al-popover`, `al-tooltip`), or for an 
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `alignment` | string | `'right'` | — | **Alignment** (VARIANT): `Default`, `Right` |
+| `alignment` (deprecated) | string | `'right'` | — | **Alignment** (VARIANT): `Default`, `Right` |
 | `closeButtonText` | string | — | `'Close'` | — |
 | `disableBackdropClick` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `hasBackdrop` | boolean | — | — | _not expressed in Figma (by design)_ |

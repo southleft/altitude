@@ -57,6 +57,7 @@
       "description": "Hides the caption visually while keeping it in the accessibility tree.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Use `isCaptionHidden`. `hideCaption` still works, and either one hides the caption.",
       "bindings": {
         "code": {
           "attribute": "hideCaption"
@@ -335,6 +336,9 @@
                 {
                   "tag": "caption",
                   "cls": "al-c-table__caption",
+                  "renders": {
+                    "prop": "caption"
+                  },
                   "text": "Team roster",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -433,7 +437,8 @@
                             "display": "table-cell",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {
                             "background-color": {
@@ -486,6 +491,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "box": {
                                 "w": 162.4,
                                 "h": 44
@@ -536,7 +542,8 @@
                             "display": "table-cell",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {
                             "background-color": {
@@ -589,6 +596,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "box": {
                                 "w": 100.3,
                                 "h": 44
@@ -630,6 +638,7 @@
                           "lhPx": 20,
                           "ffCss": "IBM Plex Mono",
                           "fwCss": "600",
+                          "textCase": "UPPER",
                           "bw4": [
                             0,
                             0,
@@ -644,7 +653,8 @@
                             "display": "table-cell",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {
                             "background-color": {
@@ -718,6 +728,7 @@
                           "lhPx": 20,
                           "ffCss": "IBM Plex Mono",
                           "fwCss": "600",
+                          "textCase": "UPPER",
                           "bw4": [
                             0,
                             0,
@@ -732,7 +743,8 @@
                             "display": "table-cell",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {
                             "background-color": {
@@ -1798,6 +1810,9 @@
                     {
                       "tag": "caption",
                       "cls": "al-c-table__caption",
+                      "renders": {
+                        "prop": "caption"
+                      },
                       "text": "Team roster",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -1896,7 +1911,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -1949,6 +1965,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 162.4,
                                     "h": 44
@@ -1999,7 +2016,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -2052,6 +2070,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 100.3,
                                     "h": 44
@@ -2093,6 +2112,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -2107,7 +2127,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -2181,6 +2202,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -2195,7 +2217,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -3261,6 +3284,9 @@
                     {
                       "tag": "caption",
                       "cls": "al-c-table__caption",
+                      "renders": {
+                        "prop": "caption"
+                      },
                       "text": "Team roster",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -3359,7 +3385,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -3412,6 +3439,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 162.4,
                                     "h": 44
@@ -3462,7 +3490,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -3515,6 +3544,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 100.3,
                                     "h": 44
@@ -3556,6 +3586,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -3570,7 +3601,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -3644,6 +3676,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -3658,7 +3691,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -4724,6 +4758,9 @@
                     {
                       "tag": "caption",
                       "cls": "al-c-table__caption",
+                      "renders": {
+                        "prop": "caption"
+                      },
                       "text": "Team roster",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -4936,7 +4973,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -4989,6 +5027,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 162.4,
                                     "h": 44
@@ -5039,7 +5078,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -5092,6 +5132,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 100.3,
                                     "h": 44
@@ -5133,6 +5174,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -5147,7 +5189,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -5221,6 +5264,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -5235,7 +5279,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -6486,6 +6531,168 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0.0.1.0.1.0": {
+              "color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              }
+            },
+            "0.0.0.1.0.2.0": {
+              "color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              }
+            },
+            "0.0.0.2.0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.1": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.2": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.3": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.4": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.1": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.2": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.3": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.4": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.1": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.2": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.3": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.4": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0.1.0.1.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0.1.0.2.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -6585,6 +6792,9 @@
                     {
                       "tag": "caption",
                       "cls": "al-c-table__caption",
+                      "renders": {
+                        "prop": "caption"
+                      },
                       "text": "Team roster",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -6797,7 +7007,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -6850,6 +7061,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 162.4,
                                     "h": 44
@@ -6900,7 +7112,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -6953,6 +7166,7 @@
                                   "lhPx": 20,
                                   "ffCss": "IBM Plex Mono",
                                   "fwCss": "600",
+                                  "textCase": "UPPER",
                                   "box": {
                                     "w": 100.3,
                                     "h": 44
@@ -6994,6 +7208,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -7008,7 +7223,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -7082,6 +7298,7 @@
                               "lhPx": 20,
                               "ffCss": "IBM Plex Mono",
                               "fwCss": "600",
+                              "textCase": "UPPER",
                               "bw4": [
                                 0,
                                 0,
@@ -7096,7 +7313,8 @@
                                 "display": "table-cell",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "textAlign": "center"
                               },
                               "tokens": {
                                 "background-color": {
@@ -8347,6 +8565,168 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0.0.1.0.1.0": {
+              "color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              }
+            },
+            "0.0.0.1.0.2.0": {
+              "color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              }
+            },
+            "0.0.0.2.0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.1": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.2": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.3": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.0.4": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.1": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.2": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.3": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.1.4": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.1": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.2": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.3": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            "0.0.0.2.2.4": {
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0.1.0.1.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0.1.0.2.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       }
     ],

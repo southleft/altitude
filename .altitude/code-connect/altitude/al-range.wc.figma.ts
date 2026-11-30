@@ -6,7 +6,8 @@
  * From .altitude/contracts/altitude/al-range.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Range" (3558:61875) -> Web Components.
- * Mapped: Behavior -> behavior; Output -> hasOutput; State -> isDisabled.
+ * Mapped: Behavior -> behavior; Output -> hasOutput; Tooltip -> hasTooltip;
+ *   Show Label -> hideLabel; State -> isDisabled; State -> isError.
  * Omitted by the contract: ariaDescribedBy; errorNote; fieldId; fieldNote; handleLabelUnit; label;
  *   lowerRangeValue; max; maxSelected; min; minSelected; name; step; upperRangeValue; value.
  */
@@ -21,11 +22,17 @@ const behavior = instance.getEnum('Behavior', {
 })
 // Output (VARIANT) -> hasOutput
 const hasOutput = instance.getEnum('Output', { Yes: true })
+// Tooltip (VARIANT) -> hasTooltip
+const hasTooltip = instance.getEnum('Tooltip', { Yes: true })
+// Show Label (BOOLEAN, inverted) -> hideLabel
+const hideLabel = instance.getBoolean('Show Label', { true: undefined, false: true })
 // State (VARIANT) -> isDisabled
 const isDisabled = instance.getEnum('State', { Disabled: true })
+// State (VARIANT) -> isError
+const isError = instance.getEnum('State', { Error: true })
 
 export default {
-  example: figma.code`<al-range${behavior ? ` behavior="${behavior}"` : ''}${hasOutput ? ' hasOutput' : ''}${isDisabled ? ' isDisabled' : ''}></al-range>`,
+  example: figma.code`<al-range${behavior ? ` behavior="${behavior}"` : ''}${hasOutput ? ' hasOutput' : ''}${hasTooltip ? ' hasTooltip' : ''}${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}></al-range>`,
   imports: [
     'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
     'import { ALRange } from \'@southleft/al-web-components/components/range\'',

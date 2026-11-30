@@ -77,9 +77,9 @@ export const FOCUS_RING_WEIGHT = 2;
  * are COLOR | FLOAT | STRING | BOOLEAN only — scripts/build-figma-payload.mjs
  * routes `boxShadow` to `styles.effect`). A contract maps the elevation roles of
  * tokens-dtcg/tier-2/shadows.json (theme.box-shadow.{xs,sm,@,md,lg,xl}) to the
- * path `theme/box-shadow/<role>`, while the Altitude file names its six effect
- * styles `box-shadow/<role>` (rebuilt 2026-08-30, .altitude/FIGMA-SYNC.md: "All
- * 6 rebuilt as single-stop warm shadows").
+ * path `theme/box-shadow/<role>`, which is also what the Altitude file names its
+ * six effect styles since the 2026-11-30 variable sync. `box-shadow/<role>` (the
+ * 2026-08-30 rebuild's names) stays second, for a file not yet synced.
  *
  * An EXPLICIT ALLOWLIST, never a guess: a contract token resolves to an effect
  * style only through the names listed for it here, tried in order (the
@@ -233,6 +233,14 @@ export const ICON_WRAPPER_COMPONENT_NAME = 'Icon';
  * only these exact axis names are treated as the icon-only face.
  */
 export const ICON_ONLY_AXIS_NAMES = ['Icon Only'];
+
+/** The library's arrangement primitive (CLAUDE.md "Arrangement belongs to
+ * al-layout"): it has no Figma set BY DESIGN, so the builder draws its subtree
+ * as this component's own frames, and whatever it wraps is this component's API
+ * (al-banner's message and link sit inside two al-layouts). emit-contracts
+ * rendersOf and derive-ops' coverage walk see through it; every other nested
+ * component is an instance boundary. */
+export const ARRANGEMENT_PRIMITIVES = Object.freeze(['al-layout']);
 
 /** The label/heading text color token for generated documentation surfaces —
  * a real content token (the same one al-button's own anatomy root binds for

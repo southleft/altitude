@@ -49,7 +49,7 @@ API it falls back to absolute positioning, which such a container clips.
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `hasSearch` | boolean | — | `false` | _not expressed in Figma (by design)_ |
 | `hideLabel` | boolean | — | — | **Label** (VARIANT): `Hidden`, `Shown` |
-| `isActive` | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | — |
 | `isActiveDropdown` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |

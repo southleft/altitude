@@ -26,7 +26,9 @@ result set (use `<al-empty-state>`).
 
 ## Figma
 
-No Figma component set is mapped for `al-skeleton` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Skeleton**
+- Node id: `4156:18295` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4156-18295)
 
 ## Props (3)
 

@@ -21,7 +21,9 @@ text too, so the link reads as, for example, "Altitude By Southleft".
 
 ## Figma
 
-No Figma component set is mapped for `al-logo` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Logo**
+- Node id: `4121:11462` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4121-11462)
 
 ## Props (3)
 

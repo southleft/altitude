@@ -148,7 +148,8 @@
             "display": "flex",
             "direction": "row",
             "align": "center",
-            "justify": "center"
+            "justify": "center",
+            "relInsetStart": 52
           },
           "tokens": {
             "column-gap": {
@@ -198,9 +199,29 @@
                   "code": "--al-theme-border-width",
                   "figma": "theme/border/width/@"
                 },
+                "border-bottom-left-radius": {
+                  "code": "--al-theme-border-radius-round",
+                  "figma": "theme/border/radius/round"
+                },
+                "border-bottom-right-radius": {
+                  "code": "--al-theme-border-radius-round",
+                  "figma": "theme/border/radius/round"
+                },
+                "border-radius": {
+                  "code": "--al-theme-border-radius-round",
+                  "figma": "theme/border/radius/round"
+                },
                 "border-top-color": {
                   "code": "--al-theme-color-border-neutral-default",
                   "figma": "theme/color/border/neutral-default"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius-round",
+                  "figma": "theme/border/radius/round"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius-round",
+                  "figma": "theme/border/radius/round"
                 },
                 "border-top-width": {
                   "code": "--al-theme-border-width",
@@ -224,7 +245,17 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "margin": [
+                  15.5,
+                  0,
+                  15.5,
+                  0
+                ],
+                "marginAuto": [
+                  "top",
+                  "bottom"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -328,6 +359,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-stepper-item__title",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Step",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -406,6 +440,9 @@
                     {
                       "tag": "span",
                       "cls": "",
+                      "renders": {
+                        "slot": "description"
+                      },
                       "text": "Supporting text",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -482,7 +519,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -532,13 +570,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -563,7 +621,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -662,6 +730,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -740,6 +811,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -816,7 +890,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -866,13 +941,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -897,7 +992,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -1026,6 +1131,9 @@
                               "tag": "span",
                               "cls": "al-c-icon",
                               "component": "al-icon",
+                              "renders": {
+                                "slot": "icon"
+                              },
                               "box": {
                                 "w": 20,
                                 "h": 20
@@ -1086,6 +1194,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -1164,6 +1275,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1240,7 +1354,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -1290,13 +1405,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -1320,7 +1455,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -1424,6 +1569,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -1502,6 +1650,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1578,7 +1729,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -1628,13 +1780,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -1658,7 +1830,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -1792,6 +1974,9 @@
                               "tag": "span",
                               "cls": "al-c-icon",
                               "component": "al-icon",
+                              "renders": {
+                                "slot": "icon"
+                              },
                               "box": {
                                 "w": 20,
                                 "h": 20
@@ -1852,6 +2037,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -1930,6 +2118,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2006,7 +2197,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -2051,13 +2243,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -2159,7 +2371,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -2258,6 +2480,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -2336,6 +2561,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2412,7 +2640,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -2457,13 +2686,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -2565,7 +2814,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -2694,6 +2953,9 @@
                               "tag": "span",
                               "cls": "al-c-icon",
                               "component": "al-icon",
+                              "renders": {
+                                "slot": "icon"
+                              },
                               "box": {
                                 "w": 20,
                                 "h": 20
@@ -2754,6 +3016,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -2832,6 +3097,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2908,7 +3176,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -2953,13 +3222,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -3060,7 +3349,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -3164,6 +3463,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -3242,6 +3544,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -3318,7 +3623,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -3363,13 +3669,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -3470,7 +3796,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -3604,6 +3940,9 @@
                               "tag": "span",
                               "cls": "al-c-icon",
                               "component": "al-icon",
+                              "renders": {
+                                "slot": "icon"
+                              },
                               "box": {
                                 "w": 20,
                                 "h": 20
@@ -3664,6 +4003,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -3742,6 +4084,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -3818,7 +4163,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -3868,9 +4214,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -3895,7 +4261,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -3994,6 +4370,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -4072,6 +4451,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -4148,7 +4530,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -4198,9 +4581,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -4225,7 +4628,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -4354,6 +4767,9 @@
                               "tag": "span",
                               "cls": "al-c-icon",
                               "component": "al-icon",
+                              "renders": {
+                                "slot": "icon"
+                              },
                               "box": {
                                 "w": 20,
                                 "h": 20
@@ -4414,6 +4830,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -4492,6 +4911,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -4568,7 +4990,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -4618,9 +5041,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -4644,7 +5087,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -4748,6 +5201,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -4826,6 +5282,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -4902,7 +5361,8 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "center"
+                "justify": "center",
+                "relInsetStart": 52
               },
               "tokens": {
                 "column-gap": {
@@ -4952,9 +5412,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -4978,7 +5458,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      15.5,
+                      0,
+                      15.5,
+                      0
+                    ],
+                    "marginAuto": [
+                      "top",
+                      "bottom"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -5112,6 +5602,9 @@
                               "tag": "span",
                               "cls": "al-c-icon",
                               "component": "al-icon",
+                              "renders": {
+                                "slot": "icon"
+                              },
                               "box": {
                                 "w": 20,
                                 "h": 20
@@ -5172,6 +5665,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -5250,6 +5746,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -5376,13 +5875,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -5407,7 +5926,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -5510,6 +6039,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -5588,6 +6120,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -5714,13 +6249,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -5745,7 +6300,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -5800,7 +6365,13 @@
                     "direction": "row",
                     "align": "flex-start",
                     "justify": "flex-start",
-                    "wrap": "wrap"
+                    "wrap": "wrap",
+                    "margin": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ]
                   },
                   "tokens": {
                     "column-gap": {
@@ -5821,6 +6392,9 @@
                       "tag": "span",
                       "cls": "al-c-icon",
                       "component": "al-icon",
+                      "renders": {
+                        "slot": "icon"
+                      },
                       "box": {
                         "w": 20,
                         "h": 20
@@ -5955,6 +6529,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -6033,6 +6610,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -6159,13 +6739,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -6189,7 +6789,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -6297,6 +6907,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -6375,6 +6988,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -6501,13 +7117,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-primary-default",
                       "figma": "theme/color/border/primary-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -6531,7 +7167,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -6591,7 +7237,13 @@
                     "direction": "row",
                     "align": "flex-start",
                     "justify": "flex-start",
-                    "wrap": "wrap"
+                    "wrap": "wrap",
+                    "margin": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ]
                   },
                   "tokens": {
                     "column-gap": {
@@ -6612,6 +7264,9 @@
                       "tag": "span",
                       "cls": "al-c-icon",
                       "component": "al-icon",
+                      "renders": {
+                        "slot": "icon"
+                      },
                       "box": {
                         "w": 20,
                         "h": 20
@@ -6746,6 +7401,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -6824,6 +7482,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -6945,13 +7606,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -7053,7 +7734,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -7156,6 +7847,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -7234,6 +7928,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -7355,13 +8052,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -7463,7 +8180,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -7518,7 +8245,13 @@
                     "direction": "row",
                     "align": "flex-start",
                     "justify": "flex-start",
-                    "wrap": "wrap"
+                    "wrap": "wrap",
+                    "margin": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ]
                   },
                   "tokens": {
                     "column-gap": {
@@ -7539,6 +8272,9 @@
                       "tag": "span",
                       "cls": "al-c-icon",
                       "component": "al-icon",
+                      "renders": {
+                        "slot": "icon"
+                      },
                       "box": {
                         "w": 20,
                         "h": 20
@@ -7673,6 +8409,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -7751,6 +8490,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -7872,13 +8614,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -7979,7 +8741,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -8087,6 +8859,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -8165,6 +8940,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -8286,13 +9064,33 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
                     },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-content-neutral-weak",
                       "figma": "theme/color/content/neutral-weak"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -8393,7 +9191,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -8453,7 +9261,13 @@
                     "direction": "row",
                     "align": "flex-start",
                     "justify": "flex-start",
-                    "wrap": "wrap"
+                    "wrap": "wrap",
+                    "margin": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ]
                   },
                   "tokens": {
                     "column-gap": {
@@ -8474,6 +9288,9 @@
                       "tag": "span",
                       "cls": "al-c-icon",
                       "component": "al-icon",
+                      "renders": {
+                        "slot": "icon"
+                      },
                       "box": {
                         "w": 20,
                         "h": 20
@@ -8608,6 +9425,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -8686,6 +9506,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -8812,9 +9635,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -8839,7 +9682,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -8942,6 +9795,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -9020,6 +9876,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -9146,9 +10005,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -9173,7 +10052,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {},
                   "children": []
@@ -9228,7 +10117,13 @@
                     "direction": "row",
                     "align": "flex-start",
                     "justify": "flex-start",
-                    "wrap": "wrap"
+                    "wrap": "wrap",
+                    "margin": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ]
                   },
                   "tokens": {
                     "column-gap": {
@@ -9249,6 +10144,9 @@
                       "tag": "span",
                       "cls": "al-c-icon",
                       "component": "al-icon",
+                      "renders": {
+                        "slot": "icon"
+                      },
                       "box": {
                         "w": 20,
                         "h": 20
@@ -9383,6 +10281,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -9461,6 +10362,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -9587,9 +10491,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -9613,7 +10537,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -9721,6 +10655,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -9799,6 +10736,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -9925,9 +10865,29 @@
                       "code": "--al-theme-border-width",
                       "figma": "theme/border/width/@"
                     },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
                     "border-top-color": {
                       "code": "--al-theme-color-border-neutral-default",
                       "figma": "theme/color/border/neutral-default"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-round",
+                      "figma": "theme/border/radius/round"
                     },
                     "border-top-width": {
                       "code": "--al-theme-border-width",
@@ -9951,7 +10911,17 @@
                     "display": "flex",
                     "direction": "row",
                     "align": "center",
-                    "justify": "center"
+                    "justify": "center",
+                    "margin": [
+                      0,
+                      15.5,
+                      0,
+                      15.5
+                    ],
+                    "marginAuto": [
+                      "right",
+                      "left"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -10011,7 +10981,13 @@
                     "direction": "row",
                     "align": "flex-start",
                     "justify": "flex-start",
-                    "wrap": "wrap"
+                    "wrap": "wrap",
+                    "margin": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ]
                   },
                   "tokens": {
                     "column-gap": {
@@ -10032,6 +11008,9 @@
                       "tag": "span",
                       "cls": "al-c-icon",
                       "component": "al-icon",
+                      "renders": {
+                        "slot": "icon"
+                      },
                       "box": {
                         "w": 20,
                         "h": 20
@@ -10166,6 +11145,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-stepper-item__title",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "Step",
                           "fsPx": 16,
                           "lhPx": 24,
@@ -10244,6 +11226,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "description"
+                          },
                           "text": "Supporting text",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -10275,6 +11260,7 @@
   },
   "tokens": [
     "--al-font-weight-semibold",
+    "--al-theme-border-radius-round",
     "--al-theme-border-width",
     "--al-theme-color-background-transparent-default",
     "--al-theme-color-border-neutral-default",
@@ -10298,9 +11284,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Stepper Item",
+      "nodeId": "4161:12962",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4161-12962"
     }
   }
 }

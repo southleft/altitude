@@ -101,6 +101,7 @@
       "description": "True while the field holds text. Set by the component on every edit; it adds\nthe `al-is-active` class and nothing else.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Since v2 — see `al-input`'s `isActive`. The floating label it\ndrove is retired; the property and `.al-is-active` are retained only so\nconsumer CSS hooks do not break silently, and go in the next major.",
       "bindings": {
         "code": {
           "attribute": "isActive"
@@ -439,6 +440,9 @@
             {
               "tag": "span",
               "cls": "",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -804,6 +808,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -1173,6 +1180,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -1474,6 +1484,40 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.1.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          }
         }
       },
       {
@@ -1550,6 +1594,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -1933,6 +1980,16 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "disabled": {
+            "0.1.0": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -2009,6 +2066,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -2374,6 +2434,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -2743,6 +2806,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -3044,6 +3110,40 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.1.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          }
         }
       },
       {
@@ -3120,6 +3220,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -3503,6 +3606,16 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "disabled": {
+            "0.1.0": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -3579,6 +3692,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "prop": "label"
+                  },
                   "text": "Label",
                   "fsPx": 16,
                   "lhPx": 24,

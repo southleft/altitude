@@ -38,7 +38,9 @@ positioning, which such a container clips.
 
 ## Figma
 
-No Figma component set is mapped for `al-search` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Search**
+- Node id: `4141:15424` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4141-15424)
 
 ## Props (18)
 
@@ -51,13 +53,13 @@ No Figma component set is mapped for `al-search` in the **Altitude Design System
 | `fieldId` | string | — | — | — |
 | `fieldNote` | string | — | — | — |
 | `hideLabel` | boolean | — | — | — |
-| `isActive` | boolean | — | `false` | — |
+| `isActive` (deprecated) | boolean | — | `false` | — |
 | `isActiveDropdown` | boolean | — | `false` | — |
 | `isDisabled` | boolean | — | — | — |
 | `isDynamic` | boolean | — | — | — |
 | `isEmpty` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
-| `label` | string | — | `'Search'` | — |
+| `label` | string | — | `'Search'` | **Label** (VARIANT): `Hidden`, `Shown` |
 | `maxlength` | number | — | — | — |
 | `placeholder` | string | — | — | — |
 | `position` | enum | `bottom`, `top` | `'bottom'` | — |
@@ -155,7 +157,10 @@ fills the field without firing any event.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `label` (Figma property "Label")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Hidden`, `Shown`
 
 ## States
 

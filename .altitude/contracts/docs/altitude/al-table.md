@@ -55,7 +55,7 @@ honour are reported once in the console.
 | `caption` | string | — | — | _not expressed in Figma (by design)_ |
 | `columns` | string | `Array<ALTableColumn>` | — | _not expressed in Figma (by design)_ |
 | `data` | string | `Array<ALTableRow>` | — | _not expressed in Figma (by design)_ |
-| `hideCaption` | boolean | — | — | _not expressed in Figma (by design)_ |
+| `hideCaption` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isCaptionHidden` | boolean | — | `false` | — |
 | `isSelectable` | boolean | — | — | **Selectable** (VARIANT): `No`, `Yes` |
 | `rowKey` | string | — | `'id'` | _not expressed in Figma (by design)_ |

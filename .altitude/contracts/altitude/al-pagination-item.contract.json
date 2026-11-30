@@ -210,6 +210,9 @@
             {
               "tag": "a",
               "cls": "al-c-pagination__link",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -311,6 +314,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -339,7 +345,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=No,Kind=expandable, State=Disabled",
@@ -370,6 +377,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -398,7 +408,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=No,Kind=number",
@@ -493,6 +504,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -662,6 +676,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -736,6 +753,46 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -767,6 +824,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item al-is-selected",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -795,7 +855,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=Yes,Kind=expandable, State=Disabled",
@@ -826,6 +887,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item al-is-disabled al-is-selected",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -854,7 +918,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=Yes,Kind=number",
@@ -949,6 +1014,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -1019,6 +1087,60 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            },
+            "0.0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -1118,6 +1240,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -1192,6 +1317,60 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            },
+            "0.0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       }
     ],

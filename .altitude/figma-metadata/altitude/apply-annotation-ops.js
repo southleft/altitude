@@ -12,7 +12,7 @@
 // Prereq: node scripts/contracts/figma/build-annotation-ops.mjs --stage
 //         node scripts/figma-atoms/bridge-io.mjs --port 9229
 // Run:    figma_execute({ code: <this file>, timeout: 300000 }). Re-running is safe: every write is idempotent.
-// Payload sha256:7c9390d05c4b3069: 40 bound sets, 24 pending (skipped by name).
+// Payload sha256:27b7493401dfefaa: 59 bound sets, 5 pending (skipped by name).
 const DRY_RUN = false; // true: report what WOULD change, write nothing
 const ONLY = []; // limit the run to these tags, e.g. ["al-button"]; [] = every bound set
 const PAYLOAD_URL = 'http://localhost:9229/altitude-annotation-ops.json';
@@ -23,7 +23,7 @@ try { res = await fetch(PAYLOAD_URL); } catch (e) { throw new Error('Cannot reac
 if (!res.ok) throw new Error('Payload not served (HTTP ' + res.status + ') at ' + PAYLOAD_URL + ': run the generator with --stage.');
 const payload = await res.json();
 if (payload.generator !== "scripts/contracts/figma/build-annotation-ops.mjs" || payload.schemaVersion !== 1) throw new Error('Unexpected payload: ' + payload.generator + ' v' + payload.schemaVersion);
-if (payload.digest !== "sha256:7c9390d05c4b3069") throw new Error('The served payload (' + payload.digest + ') is not the one this snippet was generated with (sha256:7c9390d05c4b3069): re-run the generator with --stage.');
+if (payload.digest !== "sha256:27b7493401dfefaa") throw new Error('The served payload (' + payload.digest + ') is not the one this snippet was generated with (sha256:27b7493401dfefaa): re-run the generator with --stage.');
 if (payload.figma.fileKey !== figma.fileKey) throw new Error('Payload is for file ' + payload.figma.fileKey + ', this is ' + figma.fileKey);
 
 // A pinned id can resolve to a DETACHED node (removed false, no page in its parent chain);
@@ -41,7 +41,8 @@ function within(p) {
 function textOf(a) { return String(a.labelMarkdown || a.label || ''); }
 function plainOf(a) { return String(a.label || a.labelMarkdown || ''); }
 // Comparison ignores markdown punctuation and whitespace, which Figma may normalize on store.
-function squash(s) { return String(s || '').replace(/[\s*_`\\#>+\-]/g, ''); }
+// Figma also stores a space beside inline code as a numeric entity (&#32;, live 2026-11-30): decode first.
+function squash(s) { return String(s || '').replace(/&#(x?)([0-9a-f]+);/gi, function (m, x, d) { return String.fromCharCode(parseInt(d, x ? 16 : 10)); }).replace(/[\s*_`\\#>+\-]/g, ''); }
 function copyAnn(a) {
   const o = {};
   if (a.labelMarkdown) o.labelMarkdown = a.labelMarkdown; else if (a.label) o.label = a.label;

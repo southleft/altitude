@@ -24,7 +24,9 @@ alert pauses the countdown.
 
 ## Figma
 
-No Figma component set is mapped for `al-alert` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Alert**
+- Node id: `4153:17588` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-17588)
 
 ## Props (8)
 
@@ -33,11 +35,11 @@ No Figma component set is mapped for `al-alert` in the **Altitude Design System*
 | `autoClose` | boolean | — | `false` | _not expressed in Figma (by design)_ |
 | `autoCloseDelay` | number | — | `3` | _not expressed in Figma (by design)_ |
 | `closeLabel` | string | — | `'Close'` | — |
-| `heading` | string | — | — | — |
+| `heading` | string | — | — | **Heading** (VARIANT): `No`, `Yes` |
 | `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDismissible` | boolean | — | — | — |
-| `title` | string | — | — | — |
-| `variant` | enum | `danger`, `info`, `success`, `warning` | — | — |
+| `title` (deprecated) | string | — | — | _not expressed in Figma (by design)_: Deprecated alias of heading (alert.ts @deprecated): the Heading axis already expresses it. |
+| `variant` | enum | `danger`, `info`, `success`, `warning` | — | **Variant** (VARIANT): `Danger`, `Info`, `Success`, `Warning` |
 
 #### `autoClose`
 
@@ -84,11 +86,19 @@ Tone of the alert: info (the default), success, warning or danger.
 - **warning** renders a warning state: warning icon on a warning-tinted surface
 - **danger** renders an error state: danger icon on a danger-tinted surface
 
-**Figma-expression opt-out (T27):** `autoClose`, `autoCloseDelay`, `isActive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `autoClose`, `autoCloseDelay`, `isActive`, `title` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `heading` (Figma property "Heading")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
+
+### `variant` (Figma property "Variant")
+
+- Code values: `danger`, `info`, `success`, `warning`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Danger`, `Info`, `Success`, `Warning`
 
 ## States
 
@@ -116,7 +126,7 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=default,Dismissible=no` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Dismissible=no,Heading=no` (source: `measured`)
 
 ### Root — `<div class="al-c-alert al-is-active">`
 
@@ -151,6 +161,16 @@ _None._
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | --al-icon-fill | `--al-theme-color-content-danger-default` | `theme/color/content/danger-default` |
+
+#### `info`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
+| border-width | `--al-theme-border-width` | `theme/border/width/@` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 
 #### `success`
 

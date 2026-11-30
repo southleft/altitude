@@ -23,14 +23,16 @@ disabled and skipped.
 
 ## Figma
 
-No Figma component set is mapped for `al-time-selector-list` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Time Selector List**
+- Node id: `4158:29984` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4158-29984)
 
 ## Props (11)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `activeTime` | string | — | — | — |
-| `direction` | enum | `column`, `row` | — | — |
+| `direction` | enum | `column`, `row` | — | **Direction** (VARIANT): `Default`, `Row` |
 | `disabledMaxTime` | string | — | — | — |
 | `disabledMinTime` | string | — | — | — |
 | `is24HourFormat` | boolean | — | — | — |
@@ -102,7 +104,10 @@ covers the whole day.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `direction` (Figma property "Direction")
+
+- Code values: `column`, `row`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Row`
 
 ## States
 
@@ -125,7 +130,7 @@ _No slots declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Orientation=default` (source: `measured`)
+**Anatomy case measured:** `Direction=default,Selected=no` (source: `measured`)
 
 ### Root — `<div class="al-c-time-selector-list">`
 

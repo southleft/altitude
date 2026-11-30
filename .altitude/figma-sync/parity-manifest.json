@@ -3,30 +3,185 @@
   "figmaFileId": "y83n4o9LOGs74oAoguFcGS",
   "figmaObservedFileId": "y83n4o9LOGs74oAoguFcGS",
   "created": "2026-08-22T03:30:29.826Z",
-  "figmaLastRefreshed": "2026-11-26T02:26:26.776Z",
+  "figmaLastRefreshed": "2026-11-30T19:02:45.869Z",
   "components": {
     "al-accordion-panel": {
-      "figma": null,
+      "figma": {
+        "name": "Accordion Panel",
+        "nodeId": "4156:18746"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "07ed84a4df81d572e010e092db73dc3ab667b993",
+      "figmaContract": {
+        "props": {
+          "Header": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Body": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Disabled",
+              "Hover"
+            ]
+          },
+          "Expanded": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Position": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Last"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Expanded=No, Position=Default",
+          "State=Default, Expanded=No, Position=Last",
+          "State=Default, Expanded=Yes, Position=Default",
+          "State=Default, Expanded=Yes, Position=Last",
+          "State=Disabled, Expanded=No, Position=Default",
+          "State=Disabled, Expanded=No, Position=Last",
+          "State=Disabled, Expanded=Yes, Position=Default",
+          "State=Disabled, Expanded=Yes, Position=Last",
+          "State=Hover, Expanded=No, Position=Default",
+          "State=Hover, Expanded=No, Position=Last",
+          "State=Hover, Expanded=Yes, Position=Default",
+          "State=Hover, Expanded=Yes, Position=Last"
+        ]
+      }
     },
     "al-accordion": {
-      "figma": null,
+      "figma": {
+        "name": "Accordion",
+        "nodeId": "4159:30150"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "7a094f1e59f85c2e278eb6a1c0e93c50c3cdc954",
+      "figmaContract": {
+        "props": {
+          "Expand All": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "Expand All=No",
+          "Expand All=Yes"
+        ]
+      }
     },
     "al-alert": {
-      "figma": null,
+      "figma": {
+        "name": "Alert",
+        "nodeId": "4153:17588"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "3a8a7d4b739bd0e318676731e00af661bc2c3e8a",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Dismissible": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Heading": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Variant": {
+            "type": "VARIANT",
+            "options": [
+              "Danger",
+              "Info",
+              "Success",
+              "Warning"
+            ]
+          }
+        },
+        "variants": [
+          "Dismissible=No, Heading=No, Variant=Danger",
+          "Dismissible=No, Heading=No, Variant=Info",
+          "Dismissible=No, Heading=No, Variant=Success",
+          "Dismissible=No, Heading=No, Variant=Warning",
+          "Dismissible=No, Heading=Yes, Variant=Danger",
+          "Dismissible=No, Heading=Yes, Variant=Info",
+          "Dismissible=No, Heading=Yes, Variant=Success",
+          "Dismissible=No, Heading=Yes, Variant=Warning",
+          "Dismissible=Yes, Heading=No, Variant=Danger",
+          "Dismissible=Yes, Heading=No, Variant=Info",
+          "Dismissible=Yes, Heading=No, Variant=Success",
+          "Dismissible=Yes, Heading=No, Variant=Warning",
+          "Dismissible=Yes, Heading=Yes, Variant=Danger",
+          "Dismissible=Yes, Heading=Yes, Variant=Info",
+          "Dismissible=Yes, Heading=Yes, Variant=Success",
+          "Dismissible=Yes, Heading=Yes, Variant=Warning"
+        ]
+      }
     },
     "al-avatar": {
-      "figma": null,
+      "figma": {
+        "name": "Avatar",
+        "nodeId": "4153:17029"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "bb38e0b347e5fe22fcdf17fb0716198b2ecd0ad3",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Badge": {
+            "type": "VARIANT",
+            "options": [
+              "Danger",
+              "None",
+              "Success",
+              "Warning"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Sm"
+            ]
+          }
+        },
+        "variants": [
+          "Badge=Danger, Size=Default",
+          "Badge=Danger, Size=Sm",
+          "Badge=None, Size=Default",
+          "Badge=None, Size=Sm",
+          "Badge=Success, Size=Default",
+          "Badge=Success, Size=Sm",
+          "Badge=Warning, Size=Default",
+          "Badge=Warning, Size=Sm"
+        ]
+      }
     },
     "al-badge": {
       "figma": {
@@ -125,7 +280,7 @@
         "figmaDigest": "1f720a2af3eab6ed53edccbb84436ed8b27ec19a",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "de8c4d979411ea94575dcd4d8d153623ca626dd1",
+      "figmaCurrentDigest": "6e2acc2690444e2aa51b5ffb7410687310b18f53",
       "figmaContract": {
         "props": {
           "Text": {
@@ -183,7 +338,7 @@
         "contractVersion": "1.0.0",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "7dd1081ae2d7ac2c83fe1e9e342e9f23d89a68fa",
+      "figmaCurrentDigest": "5a532a12f047d604a51a543e22786abee332dadf",
       "figmaContract": {
         "props": {
           "Text": {
@@ -459,10 +614,46 @@
       }
     },
     "al-calendar": {
-      "figma": null,
+      "figma": {
+        "name": "Calendar",
+        "nodeId": "4161:16768"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "0e143b3cebc8000a16a153225d0b46cf8b4008a3",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Disabled",
+              "Focus",
+              "Hover"
+            ]
+          },
+          "Selected": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Selected=No",
+          "State=Default, Selected=Yes",
+          "State=Disabled, Selected=No",
+          "State=Disabled, Selected=Yes",
+          "State=Focus, Selected=No",
+          "State=Focus, Selected=Yes",
+          "State=Hover, Selected=No",
+          "State=Hover, Selected=Yes"
+        ]
+      }
     },
     "al-card": {
       "figma": {
@@ -470,11 +661,27 @@
         "nodeId": "3702:12161"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "d3a930cb42eb7abfb3f0655a5174f2a16988f0c5",
+      "figmaCurrentDigest": "f8a5ad07eb56f71ae5ebe41caec5b1750d2d1831",
       "figmaContract": {
         "props": {
-          "Text": {
+          "Header": {
             "type": "TEXT",
+            "options": null
+          },
+          "Body": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Footer": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Show Header": {
+            "type": "BOOLEAN",
+            "options": null
+          },
+          "Show Footer": {
+            "type": "BOOLEAN",
             "options": null
           },
           "Variant": {
@@ -563,7 +770,7 @@
         "figmaDigest": "d25ae5c815b9feccf32b361b1ca92c0914964e47",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "adee37a2e3f0555ac6cb6d03a83afd3922d6fc69",
+      "figmaCurrentDigest": "272988f810cb247548a9a2c70d74cb828c780d17",
       "figmaContract": {
         "props": {
           "Text": {
@@ -611,6 +818,8 @@
           "State=Disabled, Checked=On, Label=Shown",
           "State=Error, Checked=Off, Label=Hidden",
           "State=Error, Checked=Off, Label=Shown",
+          "State=Error, Checked=On, Label=Hidden",
+          "State=Error, Checked=On, Label=Shown",
           "State=Focus, Checked=Indeterminate, Label=Hidden",
           "State=Focus, Checked=Indeterminate, Label=Shown",
           "State=Focus, Checked=Off, Label=Hidden",
@@ -773,24 +982,99 @@
     "al-command-palette": {
       "figma": {
         "name": "Command Palette",
-        "nodeId": null
+        "nodeId": "4162:18423"
       },
-      "lastSync": {
-        "date": "2026-08-22T03:30:29.827Z",
-        "codeHash": "8aaab1abb9225521af0df3c99e8f1563ca0ed856",
-        "figmaDigest": "acfbe7fc472f03a34073e15c1ad0a0de596d3cc7"
-      },
-      "figmaCurrentDigest": "absent"
+      "lastSync": null,
+      "figmaCurrentDigest": "4df0475a829801c212fa04db7bdc1729061ca733",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Content": {
+            "type": "VARIANT",
+            "options": [
+              "Empty",
+              "Populated"
+            ]
+          }
+        },
+        "variants": [
+          "Content=Empty",
+          "Content=Populated"
+        ]
+      }
     },
     "al-date-picker": {
-      "figma": null,
+      "figma": {
+        "name": "Date Picker",
+        "nodeId": "4162:18779"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "061aa2687a3cfc9c4f35c4b6f0b34b9945335aec",
+      "figmaContract": {
+        "props": {
+          "Label": {
+            "type": "VARIANT",
+            "options": [
+              "Hidden",
+              "Shown"
+            ]
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Disabled",
+              "Error"
+            ]
+          }
+        },
+        "variants": [
+          "Label=Hidden, State=Default",
+          "Label=Hidden, State=Disabled",
+          "Label=Hidden, State=Error",
+          "Label=Shown, State=Default",
+          "Label=Shown, State=Disabled",
+          "Label=Shown, State=Error"
+        ]
+      }
     },
     "al-date-time-picker": {
-      "figma": null,
+      "figma": {
+        "name": "Date Time Picker",
+        "nodeId": "4162:19105"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "fe771a21f35af485beb8bebf231b0a91cc376ede",
+      "figmaContract": {
+        "props": {
+          "Label": {
+            "type": "VARIANT",
+            "options": [
+              "Hidden",
+              "Shown"
+            ]
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Disabled",
+              "Error"
+            ]
+          }
+        },
+        "variants": [
+          "Label=Hidden, State=Default",
+          "Label=Hidden, State=Disabled",
+          "Label=Hidden, State=Error",
+          "Label=Shown, State=Default",
+          "Label=Shown, State=Disabled",
+          "Label=Shown, State=Error"
+        ]
+      }
     },
     "al-dialog": {
       "figma": {
@@ -878,10 +1162,40 @@
       }
     },
     "al-dropdown-panel": {
-      "figma": null,
+      "figma": {
+        "name": "Dropdown Panel",
+        "nodeId": "4122:11853"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "aaed0009a7e5a2197bd9b01375721779c3b017db",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Footer": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Header": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "Footer=No, Header=No",
+          "Footer=No, Header=Yes",
+          "Footer=Yes, Header=No",
+          "Footer=Yes, Header=Yes"
+        ]
+      }
     },
     "al-empty-state": {
       "figma": {
@@ -1336,7 +1650,7 @@
         "contractVersion": "1.1.0",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "4284d4ddd5a8ceaef0f0eb8135509aadb69b9b5f",
+      "figmaCurrentDigest": "f534a4af9ccc7b787d4a28a078a7095a55561124",
       "figmaContract": {
         "props": {
           "Text": {
@@ -1351,7 +1665,7 @@
             "type": "BOOLEAN",
             "options": null
           },
-          "Value": {
+          "Placeholder": {
             "type": "TEXT",
             "options": null
           },
@@ -1513,15 +1827,63 @@
       }
     },
     "al-list": {
-      "figma": null,
+      "figma": {
+        "name": "List",
+        "nodeId": "4139:14873"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "5a16cae28c610ccd6c5e329d0de60f14327912b1",
+      "figmaContract": {
+        "props": {
+          "Direction": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Row"
+            ]
+          }
+        },
+        "variants": [
+          "Direction=Default",
+          "Direction=Row"
+        ]
+      }
     },
     "al-logo": {
-      "figma": null,
+      "figma": {
+        "name": "Logo",
+        "nodeId": "4121:11462"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "936ded6c8edabe96fc649983ff6a518648aa40d3",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Brand": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Southleft"
+            ]
+          },
+          "Tagline": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "Brand=Default, Tagline=No",
+          "Brand=Default, Tagline=Yes",
+          "Brand=Southleft, Tagline=No",
+          "Brand=Southleft, Tagline=Yes"
+        ]
+      }
     },
     "al-menu-item": {
       "figma": {
@@ -1537,7 +1899,7 @@
         "contractVersion": "1.1.0",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "bcbcb343e5cddb5568570f7c66ab6417501a7196",
+      "figmaCurrentDigest": "8d3e2416ec93fc23f6288668239d3f1740e0e5a3",
       "figmaContract": {
         "props": {
           "Text": {
@@ -1883,7 +2245,7 @@
         "contractVersion": "1.1.0",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "309f1700e960c097a6cc9ba9d71a8dc151647ca5",
+      "figmaCurrentDigest": "797d29d99c2a7e36abcfc0dcf005ef5ae3b2f10d",
       "figmaContract": {
         "props": {
           "Text": {
@@ -1926,6 +2288,8 @@
           "State=Disabled, Checked=On, Label=Shown",
           "State=Error, Checked=Off, Label=Hidden",
           "State=Error, Checked=Off, Label=Shown",
+          "State=Error, Checked=On, Label=Hidden",
+          "State=Error, Checked=On, Label=Shown",
           "State=Focus, Checked=Off, Label=Hidden",
           "State=Focus, Checked=Off, Label=Shown",
           "State=Focus, Checked=On, Label=Hidden",
@@ -1951,7 +2315,7 @@
         "contractVersion": "1.0.0",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "e8276d95eaca380cd751040ac95867a0000e902d",
+      "figmaCurrentDigest": "94b323fdad647a1664df4b5818301b5e5c099b29",
       "figmaContract": {
         "props": {
           "Show Label": {
@@ -1982,40 +2346,79 @@
               "No",
               "Yes"
             ]
+          },
+          "Tooltip": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
           }
         },
         "variants": [
-          "State=Active, Behavior=Default, Output=No",
-          "State=Active, Behavior=Default, Output=Yes",
-          "State=Active, Behavior=Range, Output=No",
-          "State=Active, Behavior=Range, Output=Yes",
-          "State=Default, Behavior=Default, Output=No",
-          "State=Default, Behavior=Default, Output=Yes",
-          "State=Default, Behavior=Range, Output=No",
-          "State=Default, Behavior=Range, Output=Yes",
-          "State=Disabled, Behavior=Default, Output=No",
-          "State=Disabled, Behavior=Default, Output=Yes",
-          "State=Disabled, Behavior=Range, Output=No",
-          "State=Disabled, Behavior=Range, Output=Yes",
-          "State=Error, Behavior=Default, Output=No",
-          "State=Error, Behavior=Default, Output=Yes",
-          "State=Error, Behavior=Range, Output=No",
-          "State=Error, Behavior=Range, Output=Yes",
-          "State=Focus, Behavior=Default, Output=No",
-          "State=Focus, Behavior=Default, Output=Yes",
-          "State=Focus, Behavior=Range, Output=No",
-          "State=Focus, Behavior=Range, Output=Yes",
-          "State=Hover, Behavior=Default, Output=No",
-          "State=Hover, Behavior=Default, Output=Yes",
-          "State=Hover, Behavior=Range, Output=No",
-          "State=Hover, Behavior=Range, Output=Yes"
+          "State=Active, Behavior=Default, Output=No, Tooltip=No",
+          "State=Active, Behavior=Default, Output=Yes, Tooltip=No",
+          "State=Active, Behavior=Range, Output=No, Tooltip=No",
+          "State=Active, Behavior=Range, Output=Yes, Tooltip=No",
+          "State=Default, Behavior=Default, Output=No, Tooltip=No",
+          "State=Default, Behavior=Default, Output=No, Tooltip=Yes",
+          "State=Default, Behavior=Default, Output=Yes, Tooltip=No",
+          "State=Default, Behavior=Default, Output=Yes, Tooltip=Yes",
+          "State=Default, Behavior=Range, Output=No, Tooltip=No",
+          "State=Default, Behavior=Range, Output=Yes, Tooltip=No",
+          "State=Disabled, Behavior=Default, Output=No, Tooltip=No",
+          "State=Disabled, Behavior=Default, Output=Yes, Tooltip=No",
+          "State=Disabled, Behavior=Range, Output=No, Tooltip=No",
+          "State=Disabled, Behavior=Range, Output=Yes, Tooltip=No",
+          "State=Error, Behavior=Default, Output=No, Tooltip=No",
+          "State=Error, Behavior=Default, Output=Yes, Tooltip=No",
+          "State=Error, Behavior=Range, Output=No, Tooltip=No",
+          "State=Error, Behavior=Range, Output=Yes, Tooltip=No",
+          "State=Focus, Behavior=Default, Output=No, Tooltip=No",
+          "State=Focus, Behavior=Default, Output=Yes, Tooltip=No",
+          "State=Focus, Behavior=Range, Output=No, Tooltip=No",
+          "State=Focus, Behavior=Range, Output=Yes, Tooltip=No",
+          "State=Hover, Behavior=Default, Output=No, Tooltip=No",
+          "State=Hover, Behavior=Default, Output=Yes, Tooltip=No",
+          "State=Hover, Behavior=Range, Output=No, Tooltip=No",
+          "State=Hover, Behavior=Range, Output=Yes, Tooltip=No"
         ]
       }
     },
     "al-search": {
-      "figma": null,
+      "figma": {
+        "name": "Search",
+        "nodeId": "4141:15424"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "61a2ce9d2b0171e1665285afe76e64bfc416ea3e",
+      "figmaContract": {
+        "props": {
+          "Label": {
+            "type": "VARIANT",
+            "options": [
+              "Hidden",
+              "Shown"
+            ]
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Disabled",
+              "Error"
+            ]
+          }
+        },
+        "variants": [
+          "Label=Hidden, State=Default",
+          "Label=Hidden, State=Disabled",
+          "Label=Hidden, State=Error",
+          "Label=Shown, State=Default",
+          "Label=Shown, State=Disabled",
+          "Label=Shown, State=Error"
+        ]
+      }
     },
     "al-select": {
       "figma": {
@@ -2023,13 +2426,9 @@
         "nodeId": "3704:13389"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "e075e57020b79eefa1512887683a762e0d86c029",
+      "figmaCurrentDigest": "e7a339a75687780b54bb04aaf97d842b012c7a61",
       "figmaContract": {
         "props": {
-          "Text": {
-            "type": "TEXT",
-            "options": null
-          },
           "Slot Before": {
             "type": "BOOLEAN",
             "options": null
@@ -2061,55 +2460,230 @@
       }
     },
     "al-skeleton": {
-      "figma": null,
+      "figma": {
+        "name": "Skeleton",
+        "nodeId": "4156:18295"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
+      "figmaCurrentDigest": "806269313d3a22eadacbe8479df4fe19e643105a",
       "figmaContract": {
         "props": {
-          "State": {
-            "type": "VARIANT",
-            "options": [
-              "Default"
-            ]
-          },
           "Shape": {
             "type": "VARIANT",
             "options": [
-              "Default",
               "Circle",
+              "Default",
               "Square"
             ]
           }
         },
         "variants": [
-          "State=Default, Shape=Circle",
-          "State=Default, Shape=Default",
-          "State=Default, Shape=Square"
+          "Shape=Circle",
+          "Shape=Default",
+          "Shape=Square"
         ]
-      },
-      "note": "Intentionally NOT in Figma - the owner deleted the Skeleton set/page on 2026-08-27. Do not re-add without an explicit request."
+      }
     },
     "al-spinner": {
-      "figma": null,
+      "figma": {
+        "name": "Spinner",
+        "nodeId": "4119:11315"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "303221870782bb32b29be6dc2a0fc16e0639d535",
+      "figmaContract": {
+        "props": {
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Small"
+            ]
+          },
+          "Tone": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Inverted"
+            ]
+          }
+        },
+        "variants": [
+          "Size=Default, Tone=Default",
+          "Size=Default, Tone=Inverted",
+          "Size=Small, Tone=Default",
+          "Size=Small, Tone=Inverted"
+        ]
+      }
     },
     "al-stat": {
-      "figma": null,
+      "figma": {
+        "name": "Stat",
+        "nodeId": "4153:16663"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "ee1d27c3a832ed5be6963d7417521de7cc67645f",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Icon": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Polarity": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Inverted"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Lg",
+              "Md"
+            ]
+          },
+          "Trend": {
+            "type": "VARIANT",
+            "options": [
+              "Down",
+              "None",
+              "Up"
+            ]
+          }
+        },
+        "variants": [
+          "Icon=No, Polarity=Default, Size=Lg, Trend=Down",
+          "Icon=No, Polarity=Default, Size=Lg, Trend=None",
+          "Icon=No, Polarity=Default, Size=Lg, Trend=Up",
+          "Icon=No, Polarity=Default, Size=Md, Trend=Down",
+          "Icon=No, Polarity=Default, Size=Md, Trend=None",
+          "Icon=No, Polarity=Default, Size=Md, Trend=Up",
+          "Icon=No, Polarity=Inverted, Size=Lg, Trend=Down",
+          "Icon=No, Polarity=Inverted, Size=Lg, Trend=None",
+          "Icon=No, Polarity=Inverted, Size=Lg, Trend=Up",
+          "Icon=No, Polarity=Inverted, Size=Md, Trend=Down",
+          "Icon=No, Polarity=Inverted, Size=Md, Trend=None",
+          "Icon=No, Polarity=Inverted, Size=Md, Trend=Up",
+          "Icon=Yes, Polarity=Default, Size=Lg, Trend=Down",
+          "Icon=Yes, Polarity=Default, Size=Lg, Trend=None",
+          "Icon=Yes, Polarity=Default, Size=Lg, Trend=Up",
+          "Icon=Yes, Polarity=Default, Size=Md, Trend=Down",
+          "Icon=Yes, Polarity=Default, Size=Md, Trend=None",
+          "Icon=Yes, Polarity=Default, Size=Md, Trend=Up",
+          "Icon=Yes, Polarity=Inverted, Size=Lg, Trend=Down",
+          "Icon=Yes, Polarity=Inverted, Size=Lg, Trend=None",
+          "Icon=Yes, Polarity=Inverted, Size=Lg, Trend=Up",
+          "Icon=Yes, Polarity=Inverted, Size=Md, Trend=Down",
+          "Icon=Yes, Polarity=Inverted, Size=Md, Trend=None",
+          "Icon=Yes, Polarity=Inverted, Size=Md, Trend=Up"
+        ]
+      }
     },
     "al-stepper-item": {
-      "figma": null,
+      "figma": {
+        "name": "Stepper Item",
+        "nodeId": "4161:12962"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "1011674901d32a5c0ffadf00bb0b7bb8955fe09f",
+      "figmaContract": {
+        "props": {
+          "Body": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Description": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Icon": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Orientation": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Vertical"
+            ]
+          },
+          "Position": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Last"
+            ]
+          },
+          "Status": {
+            "type": "VARIANT",
+            "options": [
+              "Active",
+              "Complete",
+              "Default"
+            ]
+          }
+        },
+        "variants": [
+          "Icon=No, Orientation=Default, Position=Default, Status=Active",
+          "Icon=No, Orientation=Default, Position=Default, Status=Complete",
+          "Icon=No, Orientation=Default, Position=Default, Status=Default",
+          "Icon=No, Orientation=Default, Position=Last, Status=Active",
+          "Icon=No, Orientation=Default, Position=Last, Status=Complete",
+          "Icon=No, Orientation=Default, Position=Last, Status=Default",
+          "Icon=No, Orientation=Vertical, Position=Default, Status=Active",
+          "Icon=No, Orientation=Vertical, Position=Default, Status=Complete",
+          "Icon=No, Orientation=Vertical, Position=Default, Status=Default",
+          "Icon=No, Orientation=Vertical, Position=Last, Status=Active",
+          "Icon=No, Orientation=Vertical, Position=Last, Status=Complete",
+          "Icon=No, Orientation=Vertical, Position=Last, Status=Default",
+          "Icon=Yes, Orientation=Default, Position=Default, Status=Active",
+          "Icon=Yes, Orientation=Default, Position=Default, Status=Complete",
+          "Icon=Yes, Orientation=Default, Position=Default, Status=Default",
+          "Icon=Yes, Orientation=Default, Position=Last, Status=Active",
+          "Icon=Yes, Orientation=Default, Position=Last, Status=Complete",
+          "Icon=Yes, Orientation=Default, Position=Last, Status=Default",
+          "Icon=Yes, Orientation=Vertical, Position=Default, Status=Active",
+          "Icon=Yes, Orientation=Vertical, Position=Default, Status=Complete",
+          "Icon=Yes, Orientation=Vertical, Position=Default, Status=Default",
+          "Icon=Yes, Orientation=Vertical, Position=Last, Status=Active",
+          "Icon=Yes, Orientation=Vertical, Position=Last, Status=Complete",
+          "Icon=Yes, Orientation=Vertical, Position=Last, Status=Default"
+        ]
+      }
     },
     "al-stepper": {
-      "figma": null,
+      "figma": {
+        "name": "Stepper",
+        "nodeId": "4161:17159"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "e7786b089a5e4b4ea62b5799ab6bbca3f69846bc",
+      "figmaContract": {
+        "props": {
+          "Variant": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Vertical"
+            ]
+          }
+        },
+        "variants": [
+          "Variant=Default",
+          "Variant=Vertical"
+        ]
+      }
     },
     "al-tab-panel": {
       "figma": {
@@ -2154,7 +2728,7 @@
         "figmaDigest": "32277d5ac3d0d607db31acf450765670a4d28a7a",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "6153c83519dd8f36fe433093155d58231087e140",
+      "figmaCurrentDigest": "50b6593ee65f6c2e628a65737543e880ed93bfa6",
       "figmaContract": {
         "props": {
           "Text": {
@@ -2171,7 +2745,7 @@
               "Hover"
             ]
           },
-          "Active": {
+          "Selected": {
             "type": "VARIANT",
             "options": [
               "No",
@@ -2180,16 +2754,16 @@
           }
         },
         "variants": [
-          "State=Active, Active=No",
-          "State=Active, Active=Yes",
-          "State=Default, Active=No",
-          "State=Default, Active=Yes",
-          "State=Disabled, Active=No",
-          "State=Disabled, Active=Yes",
-          "State=Focus, Active=No",
-          "State=Focus, Active=Yes",
-          "State=Hover, Active=No",
-          "State=Hover, Active=Yes"
+          "State=Active, Selected=No",
+          "State=Active, Selected=Yes",
+          "State=Default, Selected=No",
+          "State=Default, Selected=Yes",
+          "State=Disabled, Selected=No",
+          "State=Disabled, Selected=Yes",
+          "State=Focus, Selected=No",
+          "State=Focus, Selected=Yes",
+          "State=Hover, Selected=No",
+          "State=Hover, Selected=Yes"
         ]
       }
     },
@@ -2365,7 +2939,7 @@
       "lastSync": null,
       "figmaCurrentDigest": null,
       "excluded": true,
-      "note": "Owns no pixels — an al-button + al-popover + al-menu composition; a Figma set would duplicate three components (altitude-figma-sync: NOT_COMPONENTS)."
+      "note": "Has no Figma component set by design: it draws nothing of its own and is composed from Button, Popover and Menu, so a set would duplicate those three."
     },
     "al-theme": {
       "figma": null,
@@ -2373,16 +2947,101 @@
       "figmaCurrentDigest": null
     },
     "al-time-selector-list": {
-      "figma": null,
+      "figma": {
+        "name": "Time Selector List",
+        "nodeId": "4158:29984"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "4c814b0f542ea5d54c307bbc45ab32710ae1367e",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Disabled",
+              "Hover"
+            ]
+          },
+          "Direction": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Row"
+            ]
+          },
+          "Selected": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Direction=Default, Selected=No",
+          "State=Default, Direction=Default, Selected=Yes",
+          "State=Default, Direction=Row, Selected=No",
+          "State=Default, Direction=Row, Selected=Yes",
+          "State=Disabled, Direction=Default, Selected=No",
+          "State=Disabled, Direction=Default, Selected=Yes",
+          "State=Disabled, Direction=Row, Selected=No",
+          "State=Disabled, Direction=Row, Selected=Yes",
+          "State=Hover, Direction=Default, Selected=No",
+          "State=Hover, Direction=Default, Selected=Yes",
+          "State=Hover, Direction=Row, Selected=No",
+          "State=Hover, Direction=Row, Selected=Yes"
+        ]
+      }
     },
     "al-toast": {
-      "figma": null,
+      "figma": {
+        "name": "Toast",
+        "nodeId": "4153:16065"
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build."
+      "figmaCurrentDigest": "46ed73195f582f7006dd71d67e1205aa759054b9",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Dismissible": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Variant": {
+            "type": "VARIANT",
+            "options": [
+              "Danger",
+              "Default",
+              "Info",
+              "Success",
+              "Warning"
+            ]
+          }
+        },
+        "variants": [
+          "Dismissible=No, Variant=Danger",
+          "Dismissible=No, Variant=Default",
+          "Dismissible=No, Variant=Info",
+          "Dismissible=No, Variant=Success",
+          "Dismissible=No, Variant=Warning",
+          "Dismissible=Yes, Variant=Danger",
+          "Dismissible=Yes, Variant=Default",
+          "Dismissible=Yes, Variant=Info",
+          "Dismissible=Yes, Variant=Success",
+          "Dismissible=Yes, Variant=Warning"
+        ]
+      }
     },
     "al-toggle-button": {
       "figma": {
@@ -2516,7 +3175,6 @@
       },
       "lastSync": null,
       "figmaCurrentDigest": "588e03d15dedd3ad496267caecec88474a770e22",
-      "note": "Known missing in Figma (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build.",
       "figmaContract": {
         "props": {
           "Text": {
@@ -2554,7 +3212,7 @@
     }
   },
   "figmaOnly": [],
-  "updated": "2026-11-30T01:41:26.979Z",
+  "updated": "2026-11-30T19:06:47.118Z",
   "project": "altitude",
   "figmaFileName": "Altitude Design System"
 }

@@ -39,9 +39,9 @@ item: the slotted text is already the accessible name.
 | `groupId` | string | — | — | _not expressed in Figma (by design)_ |
 | `href` | string | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
-| `isExpandableHeader` | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
+| `isExpandableHeader` (deprecated) | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
 | `isExpanded` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `isFocused` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
+| `isFocused` (deprecated) | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
 | `isHeader` | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
 | `isSelected` | boolean | — | — | **Selected** (VARIANT): `No`, `Yes` |
 | `label` | string | — | — | — |

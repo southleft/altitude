@@ -26,7 +26,9 @@ placeholder that previews the layout of content still loading (use
 
 ## Figma
 
-No Figma component set is mapped for `al-spinner` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Spinner**
+- Node id: `4119:11315` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4119-11315)
 
 ## Props (3)
 

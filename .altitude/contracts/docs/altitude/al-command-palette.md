@@ -22,15 +22,15 @@ confirmation (`al-dialog`).
 ## Figma
 
 - Component set: **Command Palette**
-- Node id: not pinned (`nodeId: null`) — resolve this set by **NAME** via the parity manifest (`.altitude/figma-sync/parity-manifest.json`) or the `altitude_check_parity` MCP tool at need. Node ids for by-name-mapped components are re-minted when their Figma page is rebuilt, so a value hard-coded here would go stale — see `.altitude/PARITY.md`.
-- File: https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/
+- Node id: `4162:18423` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4162-18423)
 
 ## Props (9)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `actions` | string | `Array<ALCommandAction>` | `[]` | — |
-| `ariaLabel` | string | — | — | — |
+| `ariaLabel` (deprecated) | string | — | — | — |
 | `dialogLabel` | string | — | `'Command palette'` | — |
 | `emptyText` | string | — | `'No matching commands'` | — |
 | `enableShortcut` | boolean | — | — | — |
@@ -141,9 +141,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-command-palette`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (21)
+## Tokens referenced (22)
 
-`--al-font-weight-semibold`, `--al-theme-border-radius-lg`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-box-shadow-lg`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon`, `--al-theme-space-md`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-border-radius-lg`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-box-shadow-lg`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon`, `--al-theme-space-md`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-space-xxxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`
 
 ---
 

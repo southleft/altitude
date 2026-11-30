@@ -6,8 +6,9 @@
  * From .altitude/contracts/altitude/al-card.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Card" (3702:12161) -> React.
- * Mapped: Variant -> variant; Text -> default slot; nested components -> default slot;
- *   nested al-avatar -> slot "image".
+ * Mapped: Variant -> variant; Body -> default slot; nested components -> default slot;
+ *   Show Footer -> shows slot "footer"; Footer -> slot "footer";
+ *   Show Header -> shows slot "header"; Header -> slot "header"; nested al-avatar -> slot "image".
  * Omitted by the contract: fill.
  */
 import figma from 'figma'
@@ -16,17 +17,27 @@ const instance = figma.selectedInstance
 
 // Variant (VARIANT) -> variant
 const variant = instance.getEnum('Variant', { Bare: 'bare', Default: 'default' })
-// Text (TEXT) -> the default slot
-const text = instance.getString('Text')
+// Body (TEXT) -> the default slot
+const body = instance.getString('Body')
 // Nested instances with Code Connect -> the default slot (any except al-avatar, al-layout: drawn by the component itself or routed to another slot)
 const children = instance.findConnectedInstances((node) => node.codeConnectId() !== 'al-avatar' && node.codeConnectId() !== 'al-layout').map((node) => figma.code`
   ${node.executeTemplate().example}`)
+// Show Footer (BOOLEAN) -> shows slot "footer"
+const showFooter = instance.getBoolean('Show Footer')
+// Footer (TEXT) -> slot "footer"
+const footer = instance.getString('Footer')
+// Show Header (BOOLEAN) -> shows slot "header"
+const showHeader = instance.getBoolean('Show Header')
+// Header (TEXT) -> slot "header"
+const header = instance.getString('Header')
 // Nested instances with Code Connect -> slot "image" (al-avatar)
 const imageChildren = instance.findConnectedInstances((node) => node.codeConnectId() === 'al-avatar').map((node) => figma.code`
   ${node.executeTemplate().metadata.props.slotImage}`)
 
 export default {
-  example: figma.code`<ALCard${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${imageChildren}${children.length || imageChildren.length ? '\n' : ''}</ALCard>`,
+  example: figma.code`<ALCard${figma.helpers.react.renderProp('variant', variant)}>${body}${children}${showFooter && footer ? figma.code`
+  <span slot="footer">${footer}</span>` : ''}${showHeader && header ? figma.code`
+  <span slot="header">${header}</span>` : ''}${imageChildren}${children.length || showFooter && footer || showHeader && header || imageChildren.length ? '\n' : ''}</ALCard>`,
   imports: [
     'import { ALCard } from \'@southleft/al-react\'',
   ],

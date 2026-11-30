@@ -94,7 +94,7 @@
         0
       ],
       "box": {
-        "w": 175,
+        "w": 400,
         "h": 57
       },
       "layout": {
@@ -123,7 +123,7 @@
           "tag": "div",
           "cls": "al-c-accordion-panel__header",
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 56
           },
           "layout": {
@@ -138,7 +138,7 @@
               "tag": "button",
               "cls": "al-c-accordion-panel__button",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -230,6 +230,9 @@
                     {
                       "tag": "span",
                       "cls": "",
+                      "renders": {
+                        "slot": "header"
+                      },
                       "text": "Panel header",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -243,7 +246,8 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "textAlign": "center"
                       },
                       "tokens": {},
                       "children": []
@@ -349,7 +353,7 @@
           "cls": "al-c-accordion-panel__body",
           "spacer": true,
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 0
           },
           "layout": {
@@ -376,7 +380,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -401,7 +405,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -416,7 +420,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -508,6 +512,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -521,7 +528,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -627,7 +635,7 @@
               "cls": "al-c-accordion-panel__body",
               "spacer": true,
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 0
               },
               "layout": {
@@ -654,7 +662,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -679,7 +687,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -694,7 +702,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -790,6 +798,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -803,7 +814,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -909,7 +921,7 @@
               "cls": "al-c-accordion-panel__body",
               "spacer": true,
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 0
               },
               "layout": {
@@ -922,7 +934,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Expanded=No,Position=middle",
@@ -936,7 +949,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -965,7 +978,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -980,7 +993,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1072,6 +1085,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1085,7 +1101,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1191,7 +1208,7 @@
               "cls": "al-c-accordion-panel__body",
               "spacer": true,
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 0
               },
               "layout": {
@@ -1218,7 +1235,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -1247,7 +1264,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1262,7 +1279,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1358,6 +1375,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1371,7 +1391,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1477,7 +1498,7 @@
               "cls": "al-c-accordion-panel__body",
               "spacer": true,
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 0
               },
               "layout": {
@@ -1490,7 +1511,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Expanded=Yes,Position=last",
@@ -1504,7 +1526,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -1529,7 +1551,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1544,7 +1566,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1636,6 +1658,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1649,7 +1674,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1754,7 +1780,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1769,7 +1795,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1804,6 +1830,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -1862,7 +1891,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -1887,7 +1916,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1902,7 +1931,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1998,6 +2027,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2011,7 +2043,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -2116,7 +2149,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2131,7 +2164,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2166,6 +2199,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -2210,7 +2246,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Expanded=Yes,Position=middle",
@@ -2224,7 +2261,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -2253,7 +2290,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2268,7 +2305,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2360,6 +2397,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2373,7 +2413,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -2478,7 +2519,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2493,7 +2534,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2528,6 +2569,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -2586,7 +2630,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -2615,7 +2659,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2630,7 +2674,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2726,6 +2770,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2739,7 +2786,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -2844,7 +2892,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2859,7 +2907,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2894,6 +2942,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -2938,7 +2989,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       }
     ],
     "stateOverrides": {
@@ -2983,9 +3035,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Accordion Panel",
+      "nodeId": "4156:18746",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4156-18746"
     }
   }
 }

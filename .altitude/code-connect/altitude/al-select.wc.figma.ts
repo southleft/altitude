@@ -6,9 +6,8 @@
  * From .altitude/contracts/altitude/al-select.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Select" (3704:13389) -> Web Components.
- * Mapped: Label -> hideLabel; nested al-list/al-list-item -> default slot;
- *   nested al-field-note -> slot "field-note".
- * Not mapped (reasons in skipped.json): Text (TEXT).
+ * Mapped: Label -> hideLabel; State -> isDisabled; State -> isError;
+ *   nested al-list/al-list-item -> default slot; nested al-field-note -> slot "field-note".
  * Omitted by the contract: align; ariaDescribedBy; errorNote; fieldId; fieldNote; hasSearch;
  *   isActiveDropdown; isOptional; isReadonly; isRequired; name; placeholder; value.
  * Deprecated in code, never mapped: isActive.
@@ -19,6 +18,10 @@ const instance = figma.selectedInstance
 
 // Label (VARIANT) -> hideLabel
 const hideLabel = instance.getEnum('Label', { Hidden: true })
+// State (VARIANT) -> isDisabled
+const isDisabled = instance.getEnum('State', { Disabled: true })
+// State (VARIANT) -> isError
+const isError = instance.getEnum('State', { Error: true })
 // Nested instances with Code Connect -> the default slot (al-list, al-list-item)
 const children = instance.findConnectedInstances((node) => node.codeConnectId() === 'al-list' || node.codeConnectId() === 'al-list-item').map((node) => figma.code`
   ${node.executeTemplate().example}`)
@@ -27,7 +30,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
   ${node.executeTemplate().metadata.props.slotFieldNote}`)
 
 export default {
-  example: figma.code`<al-select${hideLabel ? ' hideLabel' : ''}>${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</al-select>`,
+  example: figma.code`<al-select${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}>${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</al-select>`,
   imports: [
     'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
     'import { ALSelect } from \'@southleft/al-web-components/components/select\'',

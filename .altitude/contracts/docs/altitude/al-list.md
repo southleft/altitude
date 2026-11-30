@@ -30,14 +30,16 @@ list item.
 
 ## Figma
 
-No Figma component set is mapped for `al-list` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **List**
+- Node id: `4139:14873` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4139-14873)
 
 ## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `behavior` | string | `'overflow'` | — | — |
-| `direction` | string | `'row'` | — | — |
+| `direction` | string | `'row'` | — | **Direction** (VARIANT): `Default`, `Row` |
 
 #### `behavior`
 
@@ -52,7 +54,10 @@ Set to `row` to lay the items out side by side, wrapping onto new lines unless
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `direction` (Figma property "Direction")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Row`
 
 ## States
 

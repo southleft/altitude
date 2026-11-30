@@ -264,6 +264,7 @@
       "description": "Has no effect: browsers ignore `value` on a file input.",
       "type": "string",
       "rawType": "string",
+      "deprecated": "There is nothing to set. Read the files from\n`onFileUploadFileUpload` instead.",
       "bindings": {
         "code": {
           "attribute": "value"
@@ -365,6 +366,9 @@
         {
           "tag": "label",
           "cls": "al-c-file-upload__label",
+          "renders": {
+            "prop": "label"
+          },
           "text": "File upload",
           "fsPx": 16,
           "lhPx": 24,
@@ -519,6 +523,9 @@
               "tag": "span",
               "cls": "al-c-icon al-c-icon--xxl",
               "component": "al-icon",
+              "renders": {
+                "slot": ""
+              },
               "box": {
                 "w": 36,
                 "h": 36
@@ -681,6 +688,9 @@
               "tag": "button",
               "cls": "al-c-button al-c-button--tertiary al-c-button--md",
               "component": "al-button",
+              "renders": {
+                "slot": ""
+              },
               "box": {
                 "w": 83.8,
                 "h": 40
@@ -967,6 +977,9 @@
             {
               "tag": "label",
               "cls": "al-c-file-upload__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "File upload",
               "fsPx": 16,
               "lhPx": 24,
@@ -1121,6 +1134,9 @@
                   "tag": "span",
                   "cls": "al-c-icon al-c-icon--xxl",
                   "component": "al-icon",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 36,
                     "h": 36
@@ -1283,6 +1299,9 @@
                   "tag": "button",
                   "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 83.8,
                     "h": 40
@@ -1573,6 +1592,9 @@
             {
               "tag": "label",
               "cls": "al-c-file-upload__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "File upload",
               "fsPx": 16,
               "lhPx": 24,
@@ -1731,6 +1753,9 @@
                   "tag": "span",
                   "cls": "al-c-icon al-c-icon--xxl",
                   "component": "al-icon",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 36,
                     "h": 36
@@ -1893,6 +1918,9 @@
                   "tag": "button",
                   "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 83.8,
                     "h": 40
@@ -2187,6 +2215,9 @@
             {
               "tag": "label",
               "cls": "al-c-file-upload__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "File upload",
               "fsPx": 16,
               "lhPx": 24,
@@ -2341,6 +2372,9 @@
                   "tag": "span",
                   "cls": "al-c-icon al-c-icon--xxl",
                   "component": "al-icon",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 36,
                     "h": 36
@@ -2503,6 +2537,9 @@
                   "tag": "button",
                   "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 83.8,
                     "h": 40
@@ -2879,6 +2916,9 @@
             {
               "tag": "label",
               "cls": "al-c-file-upload__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "File upload",
               "fsPx": 16,
               "lhPx": 24,
@@ -3033,6 +3073,9 @@
                   "tag": "span",
                   "cls": "al-c-icon al-c-icon--xxl",
                   "component": "al-icon",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 36,
                     "h": 36
@@ -3195,6 +3238,9 @@
                   "tag": "button",
                   "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 83.8,
                     "h": 40
@@ -3485,6 +3531,9 @@
             {
               "tag": "label",
               "cls": "al-c-file-upload__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "File upload",
               "fsPx": 16,
               "lhPx": 24,
@@ -3643,6 +3692,9 @@
                   "tag": "span",
                   "cls": "al-c-icon al-c-icon--xxl",
                   "component": "al-icon",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 36,
                     "h": 36
@@ -3805,6 +3857,9 @@
                   "tag": "button",
                   "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 83.8,
                     "h": 40
@@ -4099,6 +4154,9 @@
             {
               "tag": "label",
               "cls": "al-c-file-upload__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "File upload",
               "fsPx": 16,
               "lhPx": 24,
@@ -4253,6 +4311,9 @@
                   "tag": "span",
                   "cls": "al-c-icon al-c-icon--xxl",
                   "component": "al-icon",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 36,
                     "h": 36
@@ -4415,6 +4476,9 @@
                   "tag": "button",
                   "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 83.8,
                     "h": 40

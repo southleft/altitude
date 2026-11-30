@@ -34,7 +34,7 @@ positioning, which such a container clips.
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `align` | enum | `bottom`, `top` | `'bottom'` | _not expressed in Figma (by design)_ |
+| `align` (deprecated) | enum | `bottom`, `top` | `'bottom'` | _not expressed in Figma (by design)_ |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
 | `clearButtonText` | string | — | `'Clear'` | — |
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |

@@ -42,7 +42,7 @@ field note and, while `isError`, the error note are referenced by
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
-| `count` | number | — | — | _not expressed in Figma (by design)_ |
+| `count` (deprecated) | number | — | — | _not expressed in Figma (by design)_ |
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
@@ -224,6 +224,15 @@ How the buttons are arranged.
 | gap | `--al-theme-space-xxs` | `theme/space/xxs` |
 | row-gap | `--al-theme-space-xxs` | `theme/space/xxs` |
 
+### State overrides (measured, root node)
+
+**`hover`**
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| border-color | `--al-theme-color-border-neutral-bold` | `theme/color/border/neutral-bold` |
+| border-top-color | `--al-theme-color-border-neutral-bold` | `theme/color/border/neutral-bold` |
+
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
 This component's `.scss` has no BEM modifier classes and no nested pseudo-class/attribute state rules that resolve to a single `--al-*` token — no conditional bindings to derive (T18; see `.altitude/contracts/README.md`).
@@ -234,9 +243,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-input-stepper`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (22)
+## Tokens referenced (23)
 
-`--al-button-height`, `--al-button-padding`, `--al-button-width`, `--al-font-family-mono`, `--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
+`--al-button-height`, `--al-button-padding`, `--al-button-width`, `--al-font-family-mono`, `--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-bold`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

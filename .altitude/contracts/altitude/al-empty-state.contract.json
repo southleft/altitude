@@ -135,6 +135,9 @@
               "tag": "span",
               "cls": "al-c-icon",
               "component": "al-icon",
+              "renders": {
+                "slot": "icon"
+              },
               "box": {
                 "w": 36,
                 "h": 36
@@ -211,6 +214,9 @@
         {
           "tag": "p",
           "cls": "al-c-empty-state__heading",
+          "renders": {
+            "prop": "heading"
+          },
           "text": "No results found",
           "fsPx": 20,
           "lhPx": 28,
@@ -250,6 +256,9 @@
         {
           "tag": "p",
           "cls": "al-c-empty-state__description",
+          "renders": {
+            "prop": "description"
+          },
           "text": "Try adjusting your filters or search terms.",
           "fsPx": 14,
           "lhPx": 20,
@@ -325,6 +334,9 @@
               "tag": "button",
               "cls": "al-c-button al-c-button--primary al-c-button--md",
               "component": "al-button",
+              "renders": {
+                "slot": "actions"
+              },
               "box": {
                 "w": 111.9,
                 "h": 40

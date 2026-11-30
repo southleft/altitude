@@ -48,7 +48,17 @@ export function fileGuardSnippet(SC) {
  * type stays token-referenced. Each restore is recorded in
  * LINE_HEIGHT_RESTORED for the run's result (never silent), and a restored
  * node is not counted as linked. Callers that pass no map (the doc header)
- * link exactly as before. */
+ * link exactly as before.
+ *
+ * HIDDEN AND DECORATED STYLES (2026-11-30). A style named with a leading '_'
+ * is hidden from publishing (the variable sync renamed the italic and
+ * underline variants to _typography/...): never a link target. Family + style
+ * + size can still name several styles; the one whose text decoration and
+ * text case equal the node's own wins, and none links when no candidate
+ * matches, because linking would add (or remove) an underline or a case
+ * change the measured text does not have. The builder sets neither on the
+ * text it draws, so its text only ever links a plain style. First match used
+ * to win, so list order could put an underline on plain text. */
 export function textStyleLinkSnippet() {
   return String.raw`
     const LINE_HEIGHT_RESTORED = [];
@@ -58,14 +68,22 @@ export function textStyleLinkSnippet() {
       const styleKey = (fam, sty, size) => fam + '|' + sty + '|' + Math.round(size);
       const byKey = new Map();
       for (const s of styles) {
+        if (String(s.name || '').charAt(0) === '_') continue;
         const k = styleKey(s.fontName.family, s.fontName.style, s.fontSize);
-        if (!byKey.has(k)) byKey.set(k, s);
+        if (!byKey.has(k)) byKey.set(k, []);
+        byKey.get(k).push(s);
       }
+      const looks = (x) => {
+        const d = x && x.textDecoration && x.textDecoration !== figma.mixed ? x.textDecoration : 'NONE';
+        const c = x && x.textCase && x.textCase !== figma.mixed ? x.textCase : 'ORIGINAL';
+        return d + '|' + c;
+      };
       let linked = 0;
       for (const t of nodes) {
         const fn = t.fontName;
         if (!fn || fn === figma.mixed) continue;
-        const st = byKey.get(styleKey(fn.family, fn.style, t.fontSize));
+        const look = looks(t);
+        const st = (byKey.get(styleKey(fn.family, fn.style, t.fontSize)) || []).find((s) => looks(s) === look);
         if (!st) continue;
         try { await t.setTextStyleIdAsync(st.id); linked++; } catch (e) { continue; /* leave literal */ }
         const want = measured ? measured.get(t) : null;

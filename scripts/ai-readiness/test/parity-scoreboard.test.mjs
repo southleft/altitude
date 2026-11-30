@@ -17,6 +17,7 @@ import {
   buildCodeConnectMetrics,
   buildContractMetrics,
   buildLibraryMetrics,
+  buildParityMetrics,
   buildMetadataMetrics,
   buildVariableMetrics,
   finalize,
@@ -154,6 +155,30 @@ console.log('\n==> builders: accepted items, partial and vacuous inputs');
   const cc = buildCodeConnectMetrics({ inputs: { 'code-connect-audit': { present: true, ok: true, file: 'code-connect-audit.json', caveats: [], data: audit } } }, ccPol).map((m) => finalize(m, ccPol));
   assert('audit "pass" with 0 errors over 0 indexed docs is NOT a pass', cc[2].status === STATUS.OPEN && cc[2].caveats.some((c) => c.startsWith('vacuous')));
   assert('absent dry run / publish inputs are NOT MEASURED', cc[0].status === STATUS.NOT_MEASURED && cc[3].status === STATUS.NOT_MEASURED);
+}
+
+console.log('\n==> zero problems over zero things examined is never a pass (review 2026-11-30)');
+{
+  // An empty or fully excluded roster: universe 0, so `1 - ratio(0, 0)` was `1 - null` = 1 and
+  // drift/missing/code-only/figma-only read PASS with score 1 while in-sync stayed OPEN 0.
+  const pol = { targets: { 'parity.in-sync': { op: '>=', value: 1 }, 'parity.drift': { op: '<=', value: 0 }, 'parity.missing': { op: '<=', value: 0 }, 'parity.observed': { op: '>=', value: 1 }, 'library.code-only': { op: '<=', value: 0 }, 'library.figma-only': { op: '<=', value: 0 }, 'library.paired': { op: '>=', value: 1 }, 'library.property-drift': { op: '<=', value: 0 } }, accepted: {} };
+  const empty = { parity: { ok: true, summary: { excluded: 3 }, components: [{ tag: 'al-a', status: 'excluded' }, { tag: 'al-b', status: 'excluded' }, { tag: 'al-c', status: 'excluded' }], observation: {} } };
+  const [, drift, missing] = buildParityMetrics(empty).map((m) => finalize(m, pol));
+  for (const m of [drift, missing]) {
+    assert(`${m.id} over an empty universe is OPEN with score 0, not PASS 1`, m.status === STATUS.OPEN && m.score === 0 && m.caveats.some((c) => c.startsWith('vacuous')));
+  }
+  const lib = { inputs: { 'library-parity': { present: true, ok: true, file: 'library-parity.json', caveats: [], data: { paired: 0, pairs: [], figmaOnly: [], codeOnly: [], retired: [], properties: null, propertyParity: [] } } } };
+  const [, codeOnly, figmaOnly] = buildLibraryMetrics(lib, pol).map((m) => finalize(m, pol));
+  for (const m of [codeOnly, figmaOnly]) {
+    assert(`${m.id} with nothing paired or listed is OPEN with score 0, not PASS 1`, m.status === STATUS.OPEN && m.score === 0 && m.caveats.some((c) => c.startsWith('vacuous')));
+  }
+  // …while a real universe with no problems still passes.
+  const real = { parity: { ok: true, summary: { 'in-sync': 2 }, components: [{ tag: 'al-a', status: 'in-sync' }, { tag: 'al-b', status: 'in-sync' }], observation: {} } };
+  const [, d2, m2] = buildParityMetrics(real).map((m) => finalize(m, pol));
+  assert('a non-empty universe with 0 drift / 0 missing still PASSes with score 1', d2.status === STATUS.PASS && d2.score === 1 && m2.status === STATUS.PASS && m2.score === 1);
+  const lib2 = { inputs: { 'library-parity': { present: true, ok: true, file: 'library-parity.json', caveats: [], data: { paired: 4, pairs: [], figmaOnly: [], codeOnly: [], retired: [], properties: null, propertyParity: [] } } } };
+  const [, c2, f2] = buildLibraryMetrics(lib2, pol).map((m) => finalize(m, pol));
+  assert('paired components with nothing code-only / figma-only still PASS', c2.status === STATUS.PASS && c2.score === 1 && f2.status === STATUS.PASS && f2.score === 1);
 }
 
 console.log('\n==> annotation categories: label, never name; unknown is never passing (review 2026-11-29 §5.1)');

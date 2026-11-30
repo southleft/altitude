@@ -372,6 +372,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-list-item__text",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "List item",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -385,7 +388,8 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "textAlign": "center"
                       },
                       "tokens": {},
                       "children": []
@@ -522,6 +526,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -535,7 +542,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -676,6 +684,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -689,7 +700,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -701,6 +713,28 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -830,6 +864,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -843,7 +880,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -984,6 +1022,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -997,7 +1038,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1009,6 +1051,40 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-danger-weak",
+                "figma": "theme/color/background/danger-weak"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-danger-weak",
+                "figma": "theme/color/background/danger-weak"
+              },
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -1142,6 +1218,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1155,7 +1234,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1296,6 +1376,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1309,7 +1392,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1321,6 +1405,28 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -1458,6 +1564,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1471,7 +1580,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1616,6 +1726,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1629,7 +1742,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1766,6 +1880,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1920,6 +2037,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1945,6 +2065,28 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -2074,6 +2216,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2228,6 +2373,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2253,6 +2401,40 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-danger-weak",
+                "figma": "theme/color/background/danger-weak"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-danger-weak",
+                "figma": "theme/color/background/danger-weak"
+              },
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -2386,6 +2568,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2540,6 +2725,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2565,6 +2753,28 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -2702,6 +2912,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2860,6 +3073,9 @@
                         {
                           "tag": "div",
                           "cls": "al-c-list-item__text",
+                          "renders": {
+                            "slot": ""
+                          },
                           "text": "List item",
                           "fsPx": 14,
                           "lhPx": 20,

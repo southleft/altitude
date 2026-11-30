@@ -30,7 +30,7 @@ stand-alone toggle (use `<al-toggle-button>`).
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `isActive` | boolean | — | — | **Active** (VARIANT): `No`, `Yes` |
+| `isActive` | boolean | — | — | **Selected** (VARIANT): `No`, `Yes` |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Focus`, `Hover` |
 
 #### `isActive`
@@ -46,7 +46,7 @@ and arrow-key navigation in `<al-tabs>` skips over it.
 
 ## Variant axes
 
-### `isActive` (Figma property "Active")
+### `isActive` (Figma property "Selected")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`

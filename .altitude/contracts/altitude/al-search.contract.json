@@ -101,6 +101,7 @@
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
+      "deprecated": "Nothing reads it. Use `isActiveDropdown` for the open state of\nthe results panel and `value` for the query.",
       "bindings": {
         "code": {
           "attribute": "isActive"
@@ -179,7 +180,14 @@
         "code": {
           "attribute": "label"
         },
-        "figma": null
+        "figma": {
+          "kind": "VARIANT",
+          "property": "Label",
+          "options": [
+            "Hidden",
+            "Shown"
+          ]
+        }
       }
     },
     {
@@ -483,6 +491,12 @@
                         "w": 223,
                         "h": 40
                       },
+                      "padPx": [
+                        0,
+                        12,
+                        0,
+                        44
+                      ],
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
@@ -786,6 +800,12 @@
                                 "w": 0,
                                 "h": 0
                               },
+                              "padPx": [
+                                8,
+                                8,
+                                8,
+                                8
+                              ],
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -869,6 +889,12 @@
                                 "w": 0,
                                 "h": 0
                               },
+                              "padPx": [
+                                8,
+                                8,
+                                8,
+                                8
+                              ],
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -946,6 +972,12 @@
                                 "w": 0,
                                 "h": 0
                               },
+                              "padPx": [
+                                8,
+                                8,
+                                8,
+                                8
+                              ],
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -1268,6 +1300,12 @@
                             "w": 223,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            12,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -1571,6 +1609,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -1654,6 +1698,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -1731,6 +1781,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -2057,6 +2113,12 @@
                             "w": 223,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            12,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -2368,6 +2430,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -2451,6 +2519,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -2528,6 +2602,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -2858,6 +2938,12 @@
                             "w": 223,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            12,
+                            0,
+                            44
+                          ],
                           "shadow": [
                             {
                               "x": 0,
@@ -3174,6 +3260,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -3257,6 +3349,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -3334,6 +3432,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -3746,6 +3850,12 @@
                             "w": 223,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            12,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -4049,6 +4159,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -4132,6 +4248,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -4209,6 +4331,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -4535,6 +4663,12 @@
                             "w": 223,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            12,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -4846,6 +4980,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -4929,6 +5069,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -5006,6 +5152,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -5336,6 +5488,12 @@
                             "w": 223,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            12,
+                            0,
+                            44
+                          ],
                           "shadow": [
                             {
                               "x": 0,
@@ -5652,6 +5810,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -5735,6 +5899,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -5812,6 +5982,12 @@
                                     "w": 0,
                                     "h": 0
                                   },
+                                  "padPx": [
+                                    8,
+                                    8,
+                                    8,
+                                    8
+                                  ],
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -6118,9 +6294,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Search",
+      "nodeId": "4141:15424",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4141-15424"
     }
   }
 }

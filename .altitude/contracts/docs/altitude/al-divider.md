@@ -26,7 +26,7 @@ flex row it needs a parent with a height.
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `orientation` | enum | `horizontal`, `vertical` | `'horizontal'` | **Orientation** (VARIANT): `Horizontal`, `Vertical` |
-| `variant` | string | `'vertical'` | — | **Orientation** (VARIANT): `Horizontal`, `Vertical` |
+| `variant` (deprecated) | string | `'vertical'` | — | **Orientation** (VARIANT): `Horizontal`, `Vertical` |
 
 #### `orientation`
 

@@ -66,7 +66,7 @@ so it would be a dead tab stop.
 | `textConfig` | string | `FileUploadTextConfig` | `{ fileFormatErrorText: defaultTextConfig.fileFormatErrorText, fileSizeErrorText: defaultTextConfig.fileSizeErrorText }` | _not expressed in Figma (by design)_ |
 | `uploadFiles` | string | `FileUploadProgressStream[]` | — | _not expressed in Figma (by design)_ |
 | `uploadTime` | number | — | `1` | _not expressed in Figma (by design)_ |
-| `value` | string | — | — | _not expressed in Figma (by design)_ |
+| `value` (deprecated) | string | — | — | _not expressed in Figma (by design)_ |
 
 #### `accept`
 

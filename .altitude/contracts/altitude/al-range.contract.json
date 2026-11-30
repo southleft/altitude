@@ -128,7 +128,15 @@
         "code": {
           "attribute": "hasTooltip"
         },
-        "figma": null
+        "figma": {
+          "kind": "VARIANT",
+          "property": "Tooltip",
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "pairWith": "Tooltip"
+        }
       }
     },
     {
@@ -421,6 +429,9 @@
         {
           "tag": "label",
           "cls": "al-c-range__label",
+          "renders": {
+            "prop": "label"
+          },
           "text": "Label",
           "fsPx": 16,
           "lhPx": 24,
@@ -729,6 +740,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1041,6 +1055,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1361,6 +1378,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1759,6 +1779,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -2115,6 +2138,68 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              }
+            }
+          },
+          "focus": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "disabled": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -2154,6 +2239,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -2526,6 +2614,40 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          }
         }
       },
       {
@@ -2561,6 +2683,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3011,6 +3136,16 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "disabled": {
+            "0.1.3": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -3046,6 +3181,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3055,6 +3193,12 @@
                 "w": 119.9,
                 "h": 64
               },
+              "padPx": [
+                0,
+                0,
+                40,
+                0
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -3337,6 +3481,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -4.9,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -3460,6 +3609,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": 24.2,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -3740,6 +3894,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3749,6 +3906,12 @@
                 "w": 119.9,
                 "h": 64
               },
+              "padPx": [
+                0,
+                0,
+                40,
+                0
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -4035,6 +4198,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -4.9,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -4158,6 +4326,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": 24.2,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -4434,6 +4607,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -4443,6 +4619,12 @@
                 "w": 130.8,
                 "h": 64
               },
+              "padPx": [
+                0,
+                0,
+                40,
+                0
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -4725,6 +4907,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -4.8,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -4848,6 +5035,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": 35,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -5214,6 +5406,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -5509,6 +5704,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -5,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -5632,6 +5832,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": -27.7,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -6141,6 +6346,132 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              }
+            }
+          },
+          "focus": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "disabled": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.3.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -6180,6 +6511,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -6479,6 +6813,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -5,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -6602,6 +6941,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": -27.7,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -7127,6 +7471,68 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          }
         }
       },
       {
@@ -7162,6 +7568,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -7457,6 +7866,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -5,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -7580,6 +7994,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": -27.7,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -8187,6 +8606,34 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "disabled": {
+            "0.1.3.0": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.3.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.0": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       }
     ]

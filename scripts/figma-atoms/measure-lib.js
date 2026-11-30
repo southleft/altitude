@@ -74,7 +74,7 @@
     'padding-block', 'padding-inline',
     'gap', 'column-gap', 'row-gap',
     'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
-    'text-decoration-line', 'text-transform',
+    'text-decoration-line', 'text-transform', 'text-align',
     'outline-color', 'outline-width', 'outline-style', 'outline-offset',
     'width', 'height', 'min-width', 'min-height',
     // PER-SIDE and LOGICAL border shorthands. `border:` was read but none of these
@@ -304,6 +304,34 @@
   }
 
   /**
+   * Specificity of a selector LIST against one element: the highest of the
+   * complex selectors that match it, never the sum of all of them. Summing
+   * ranked `:focus-visible, :hover { outline: none }` over the later
+   * `:focus-visible { outline: ring }` and `:disabled, :disabled:focus,
+   * :disabled:hover` over `.al-is-active` (al-calendar, 2026-11-30): the
+   * browser draws the ring and keeps a disabled active day's fill.
+   */
+  function specFor(el, sel) {
+    const list = [];
+    let d = 0, start = 0;
+    for (let i = 0; i < sel.length; i++) {
+      const c = sel[i];
+      if (c === '(' || c === '[') d++;
+      else if (c === ')' || c === ']') d--;
+      else if (c === ',' && d === 0) { list.push(sel.slice(start, i)); start = i + 1; }
+    }
+    list.push(sel.slice(start));
+    if (list.length === 1) return spec(sel);
+    let best = -1;
+    for (const one of list) {
+      let hit = false;
+      try { hit = el.matches(one); } catch (e) { continue; }
+      if (hit) best = Math.max(best, spec(one));
+    }
+    return best < 0 ? spec(sel) : best;
+  }
+
+  /**
    * Authored declarations that apply to `el`, last-wins by (specificity, order).
    * Returns { prop: authoredValue } where authoredValue may be `var(--al-…)`.
    */
@@ -313,7 +341,7 @@
       let hit = false;
       try { hit = el.matches(r.sel); } catch (e) { continue; }
       if (!hit) continue;
-      const rank = spec(r.sel) * 100000 + r.order;
+      const rank = specFor(el, r.sel) * 100000 + r.order;
       // Iterating a CSSStyleDeclaration yields LONGHANDS. When a shorthand contains a
       // var() the browser cannot expand it at parse time — the longhands become
       // "pending substitution" and getPropertyValue returns ''. So probe the shorthands
@@ -534,6 +562,15 @@
         // even under a stretching parent (spec 2026-08-28-layout-fill-and-
         // grow-facts).
         alignSelf: cs.alignSelf && cs.alignSelf !== 'auto' && cs.alignSelf !== 'normal' ? cs.alignSelf : null,
+        // overflow-x / overflow-y as COMPUTED, recorded only when either axis
+        // is not 'visible' (the initial value; same null-at-initial discipline
+        // as wrap/grow/alignSelf). It is the one fact that says a box clips its
+        // content: build-set-code.mjs sets clipsContent from it and nowhere
+        // else, because createFrame clips by default while a CSS box paints its
+        // overflow (focus halos and error rings on nested fields were cut at
+        // plain wrapper edges, repair-input 2026-11-30). UA sheets count: a
+        // textarea computes overflow auto.
+        overflow: cs.overflowX !== 'visible' || cs.overflowY !== 'visible' ? [cs.overflowX, cs.overflowY] : null,
         pos: cs.position, vis: cs.visibility, opacityRaw: cs.opacity,
         gap: cs.columnGap === 'normal' ? 0 : px(cs.columnGap),
         pad: [px(cs.paddingTop), px(cs.paddingRight), px(cs.paddingBottom), px(cs.paddingLeft)],
@@ -1053,7 +1090,7 @@
       for (const p of ['--al-raw-background', '--al-raw-background-image']) {
         const v = r.style.getPropertyValue(p).trim();
         if (!v) continue;
-        const score = (r.style.getPropertyPriority(p) === 'important' ? 1e12 : 0) + spec(r.sel) * 100000 + r.order;
+        const score = (r.style.getPropertyPriority(p) === 'important' ? 1e12 : 0) + specFor(el, r.sel) * 100000 + r.order;
         if (!best || score >= best.score) best = { value: v, score };
       }
     }
@@ -1484,6 +1521,23 @@
     if (!node.kids.length) {
       const t = (el.textContent || '').trim();
       if (t) node.text = t;
+      else {
+        // An empty input paints its PLACEHOLDER, in its ::placeholder colour. Without
+        // this the box measured as an empty leaf and al-command-palette's search row
+        // drew only its magnifier (2026-11-30). valueColor/valueToken keep the typed
+        // text's own colour.
+        const ph = placeholderFact(el);
+        if (ph) {
+          node.placeholder = { valueColor: node.computed.fc, valueToken: (node.tokens && node.tokens.color) || null };
+          node.text = ph.text;
+          if (ph.color) node.computed.fc = ph.color;
+          if (node.tokens) {
+            if (ph.token) node.tokens.color = ph.token;
+            else delete node.tokens.color;
+          }
+          if (node.authored && ph.token) node.authored.color = 'var(--al-' + ph.token + ')';
+        }
+      }
     } else {
       // MIXED CONTENT. `.sl-token-chip` is `<span class="__dot"></span>--sl-color-red-500: ...`
       // -- an element child followed by a bare text node. Keying text off "has no kids"
@@ -1494,6 +1548,35 @@
       if (own) node.ownText = own;
     }
     return node;
+  }
+
+  /** An empty <input>/<textarea>'s placeholder: { text, color, token }, or null. The
+   * colour is the ::placeholder computed colour; the token is the winning authored
+   * `color` of a `<sel>::placeholder` rule whose <sel> matches the element. */
+  function placeholderFact(el) {
+    if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return null;
+    if (el.value) return null;
+    const text = (el.getAttribute('placeholder') || '').trim();
+    if (!text) return null;
+    let color = null;
+    try { color = getComputedStyle(el, '::placeholder').color || null; } catch (e) { /* unsupported */ }
+    let token = null, best = -1;
+    for (const r of rulesFor(el)) {
+      if (r.sel.indexOf('::placeholder') < 0) continue;
+      const v = r.style.getPropertyValue('color').trim();
+      if (!v) continue;
+      for (const part of splitTop(r.sel, ',')) {
+        const m = part.match(/^(.*)::placeholder\s*$/);
+        if (!m) continue;
+        const base = m[1].trim() || '*';
+        let ok = false;
+        try { ok = el.matches(base); } catch (e) { continue; }
+        if (!ok) continue;
+        const score = (r.style.getPropertyPriority('color') === 'important' ? 1e12 : 0) + spec(base) * 100000 + r.order;
+        if (score >= best) { best = score; token = tokenOf(unwrapVar(el, v)); }
+      }
+    }
+    return { text, color, token };
   }
 
   window.__debug = { expand, classifyBorder, parts, box, unwrapVar, tokenOf, spec, authored, rulesOf,

@@ -373,9 +373,10 @@ You MUST follow these. Each names a failure mode observed in generated code.
       system after the fact.
    3. Render components inside \`<al-theme mode="${otherMode}">\`. The host sets mode,
       density, contrast, motion and shape for its subtree; nest another only to
-      change an axis for one region (a nested host inherits the mode). Two systems
-      on one page: load both stylesheets and mark each subtree
-      \`data-al-project="<id>"\`.
+      change an axis for one region (a nested host inherits the mode). One design
+      system per page: the stylesheets' \`[data-al-mode]\` blocks are not scoped by
+      system, so with two loaded each subtree renders some of the other system's
+      mode colours.
 5. You must arrange sibling components with \`<al-layout>\` and its props — not
    hand-rolled flex or grid, and not a new \`*-group\` wrapper. The groups that
    exist do so for their SEMANTICS (fieldset/legend, roving keyboard selection,
@@ -448,7 +449,10 @@ ${link('The complete model', '.altitude/REGISTRATION.md', 'which path to take an
   registers its element with a version suffix.
 - **Micro-frontends** — set no flag and register explicitly. The element list is
   required, and so is \`suffix\` in versioned mode: without it the call throws in
-  development and registers nothing in production.
+  development and registers nothing in production. Write the suffixed tag in your
+  markup — the plain tag is never defined. The validator checks a suffixed tag
+  against its base element when the suffix starts with a digit or is passed to
+  \`registerAltitude\` in a file it scans; otherwise pass \`--suffix <s>\`.
 
 \`\`\`js
 ${MFE_EXAMPLE}

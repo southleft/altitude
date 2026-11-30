@@ -6,15 +6,15 @@
  * From .altitude/contracts/altitude/al-tab.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Tab" (3543:47793) -> Web Components.
- * Mapped: Active -> isActive; State -> isDisabled; Text -> default slot;
+ * Mapped: Selected -> isActive; State -> isDisabled; Text -> default slot;
  *   nested components -> default slot.
  */
 import figma from 'figma'
 
 const instance = figma.selectedInstance
 
-// Active (VARIANT) -> isActive
-const isActive = instance.getEnum('Active', { Yes: true })
+// Selected (VARIANT) -> isActive
+const isActive = instance.getEnum('Selected', { Yes: true })
 // State (VARIANT) -> isDisabled
 const isDisabled = instance.getEnum('State', { Disabled: true })
 // Text (TEXT) -> the default slot

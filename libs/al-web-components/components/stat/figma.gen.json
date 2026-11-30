@@ -1,13 +1,63 @@
 {
-  "$comment": "Per-component Figma-generation config (recognized keys: scripts/contracts/figma/component-config.mjs). State 2026-11-29 (gen-al-stat, figma-build lane, phase 1B regeneration): GENERATED as set 'Stat' on page '🛠 Stat' (section Molecules: it nests Icon; story title Molecules/Stat). Axis: Trend = Default/Down/Up, a measured case axis that auto-pairs with the prop trend by name (derive-ops buildOps, case axes), so no caseAxes; 3 variants, 3/3 measured boxes joined, each built from its own case tree; Trend=Default is the defaultVariant and sits top-left. No anatomyCase: the code default trend='none' (attribute omitted) is measured as 'Trend=default', which alphabetical-first already samples; a pin would only add a silent-fallback risk (emit-contracts falls back to alphabetical-first without a word). The option label stays 'Default', not 'None': it is the library's attribute-omitted spelling, build-code-connect maps it to an omitted attribute, and a valueMap relabel would unjoin the measured box (measured-boxes keys on the option label). For a 1:1 'None', measure trend='none' explicitly in the plan instead. nestedIconGlyphs (per-variant form): Trend=Up -> CaretUp, Trend=Down -> CaretDown, as stat.ts renders <al-icon name=caret-up|caret-down>; Trend=Default renders no icon, so no default is declared. Declaring al-icon is also what gates the measured 12x12 resize and the recolour to the icon's MEASURED svg fill token (content/success-default, content/danger-default); the glyph is swapped inside the Icon wrapper's SLOT. Hug width kept (no rootWidth): 127.5 measured is the shrink-to-fit width of 'Deployments' plus md padding and the 1px border (the harness renders each case inline-block); every text is one left-aligned line, so a hug master set to Fill in a grid track renders like the CSS. Spacing: the change line's margin-block-start var(--al-theme-space-sm) (stat.scss .al-c-stat__trend) is a MEASURED margin (contract layout.margin [12,0,0,0] plus the margin-top token) and reaches Figma as paddingTop BOUND to theme/space/sm on the unpainted al-c-stat__trend frame (build-set-code planMargins: the root has its own gap and the margin is not an edge, so it lands on the child's own padding); the derived layout.insetBlockStart (also 12) is superseded and drawn once. Remaining gaps no key can fix: (1) Coverage: scripts/figma-atoms/plan.mjs measures Trend x (value, label, delta) only, so size='lg', isPolarityInverted (and its deprecated alias invertPolarity, a colour flip only), the description footnote and the icon and chart slots have no variant or property, although the contract now carries them (bindings.figma null). A Size and a Polarity case dimension plus caseAxes would add them; land that BEFORE dashboards instance this set, because a regeneration mints a new node id. (2) One Text property ('Text', the value); the label and delta are plain text layers, and every text layer is named 'Label' (derive-ops and build-set-code generic conventions). (3) The value's linked text style binds typography/letter-spacing/1 as 1px where CSS tracks 0.01em (0.32px at 32px), so '128' renders about 1px wider: a foundation-variable fact, not this config.",
-  "nestedIconGlyphs": {
-    "al-icon": {
-      "byAxis": {
-        "Trend": {
-          "Up": "CaretUp",
-          "Down": "CaretDown"
-        }
+  "$comment": "Per-component Figma-generation config (keys: scripts/contracts/figma/component-config.mjs). State 2026-11-30 (gen-fixes). Axes: four measured case dimensions (scripts/figma-atoms/plan.mjs al-stat), each variant built from its own case tree. Trend pairs with prop trend; its attribute-omitted default is relabelled None, the code's own 'none' (stat.ts trend 'up' | 'down' | 'none'), so the options are the code's values (measured-boxes joins through optionToRaw, so a relabel no longer unjoins the box). Size pairs with prop size, default relabelled Md ('md' | 'lg'; lg is the hero figure). Polarity pairs with isPolarityInverted, which swaps only the success/danger ink (Default / Inverted, as on al-delta). Icon pairs with the icon slot, the stepper-item pattern: the plan's __icon attribute backs no prop. 24 variants: the full matrix is measured, because a combination with no measured case builds from the base (md) tree. No anatomyCase: alphabetical-first is the code default 'Trend=default,Size=default,Polarity=default,Icon=no'. nestedIconGlyphs, per al-icon occurrence in document order: with Icon=Yes the first is the slotted icon (WarningCircle: the plan slots the KPIBand story's warning-circle, a glyph the measurement bundle registers; a story-only glyph such as currency-dollar measures as an empty svg) and the second the trend caret; with Icon=No the first is the caret, which the Icon map has no entry for, so the Trend map picks CaretUp / CaretDown (glyphForVariant reads byAxis in sorted order, Icon before Trend). The contract curates the deprecated invertPolarity and the chart slot as omitted, each with its reason. Hug width kept (no rootWidth): the tile hugs one-line texts, and a hug master set to Fill in a grid track renders like the CSS. Known gaps: description (the footnote) is named unrepresented-prop by the generator; the value's linked text style tracks 1px where CSS tracks 0.01em (a foundation variable).",
+  "caseAxes": [
+    {
+      "dimension": "Trend",
+      "prop": "trend",
+      "valueMap": {
+        "default": "None",
+        "up": "Up",
+        "down": "Down"
+      }
+    },
+    {
+      "dimension": "Size",
+      "prop": "size",
+      "valueMap": {
+        "default": "Md",
+        "lg": "Lg"
+      }
+    },
+    {
+      "dimension": "Polarity",
+      "prop": "isPolarityInverted",
+      "property": "Polarity",
+      "valueMap": {
+        "default": "Default",
+        "inverted": "Inverted"
+      }
+    },
+    {
+      "dimension": "Icon",
+      "slot": "icon",
+      "property": "Icon",
+      "valueMap": {
+        "no": "No",
+        "yes": "Yes"
       }
     }
+  ],
+  "nestedIconGlyphs": {
+    "al-icon": [
+      {
+        "byAxis": {
+          "Icon": {
+            "Yes": "WarningCircle"
+          },
+          "Trend": {
+            "Up": "CaretUp",
+            "Down": "CaretDown"
+          }
+        }
+      },
+      {
+        "byAxis": {
+          "Trend": {
+            "Up": "CaretUp",
+            "Down": "CaretDown"
+          }
+        }
+      }
+    ]
   }
 }

@@ -30,7 +30,9 @@ shown. Escape closes a dismissible toast only while focus is inside it.
 
 ## Figma
 
-No Figma component set is mapped for `al-toast` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Toast**
+- Node id: `4153:16065` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-16065)
 
 ## Props (7)
 
@@ -42,7 +44,7 @@ No Figma component set is mapped for `al-toast` in the **Altitude Design System*
 | `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDismissible` | boolean | — | — | — |
 | `showProgress` | boolean | — | — | — |
-| `variant` | enum | `danger`, `info`, `success`, `warning` | — | — |
+| `variant` | enum | `danger`, `info`, `success`, `warning` | — | **Variant** (VARIANT): `Danger`, `Default`, `Info`, `Success`, `Warning` |
 
 #### `autoClose`
 
@@ -86,7 +88,10 @@ change. Unset, there is no icon.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `variant` (Figma property "Variant")
+
+- Code values: `danger`, `info`, `success`, `warning`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Danger`, `Default`, `Info`, `Success`, `Warning`
 
 ## States
 

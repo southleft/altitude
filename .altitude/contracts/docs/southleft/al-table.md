@@ -55,7 +55,7 @@ honour are reported once in the console.
 | `caption` | string | — | — | — |
 | `columns` | string | `Array<ALTableColumn>` | — | — |
 | `data` | string | `Array<ALTableRow>` | — | — |
-| `hideCaption` | boolean | — | — | — |
+| `hideCaption` (deprecated) | boolean | — | — | — |
 | `isCaptionHidden` | boolean | — | `false` | — |
 | `isSelectable` | boolean | — | — | — |
 | `rowKey` | string | — | `'id'` | — |

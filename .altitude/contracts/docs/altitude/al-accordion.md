@@ -20,13 +20,15 @@ When not to use it:
 
 ## Figma
 
-No Figma component set is mapped for `al-accordion` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Accordion**
+- Node id: `4159:30150` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4159-30150)
 
 ## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `expandAll` | boolean | — | — | — |
+| `expandAll` | boolean | — | — | **Expand All** (VARIANT): `No`, `Yes` |
 | `expandOneOnly` | boolean | — | — | _not expressed in Figma (by design)_ |
 
 #### `expandAll`
@@ -47,7 +49,10 @@ turned on stay open until another panel opens.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `expandAll` (Figma property "Expand All")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
 
 ## States
 

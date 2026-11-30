@@ -218,6 +218,10 @@ async function main() {
 
   const outPath = writeOps(SC, COMPONENT, ops);
   console.log(`[generate-figma] ${SC.id}/${COMPONENT}: wrote ${ops.variants.length} variant ops -> ${outPath}`);
+  // Coverage gaps are named in the ops degradations (derive-ops coverageMisses);
+  // say so here too, so a run never reads as complete while it is not.
+  const unrepresented = (ops.degradations ?? []).filter((d) => /^unrepresented-(prop|slot):/.test(d)).map((d) => d.split(' ')[0]);
+  if (unrepresented.length) console.log(`[generate-figma] coverage: ${unrepresented.length} prop/slot(s) the set does not represent (named in the ops degradations): ${unrepresented.join(', ')}`);
 
   // DEGENERATE-CONTRACT GUARD. A contract whose measured root box has no
   // width did not measure small — it measured NOTHING, which is what happens
@@ -282,14 +286,43 @@ async function main() {
   // WORK per call (bounded scan budget, T21's icons-visible measurement
   // dance skipped entirely once every slot is axis-mode — see the comments
   // in build-set-code.mjs), not this number.
-  const text = await call(SHIM_PORT, 'figma_execute', { code, fileKey: SC.fileKey, timeout: 90000 });
-  let payload;
-  try { payload = JSON.parse(text); } catch { console.error(text); process.exit(1); }
-  if (payload.success === false || payload.error) {
-    console.error('[generate-figma] BUILD FAILED:', payload.error || payload);
-    process.exit(1);
+  // CHUNKED BUILD: a partial result carries the loose variant ids built so
+  // far; resume with them until a call combines the set. Report fields are
+  // merged across calls (arrays concatenated, counts summed). A failure
+  // removes the loose variants, which the name-scoped clear never reaches.
+  let prebuilt = [];
+  const carry = {};
+  const removeLoose = async () => {
+    if (!prebuilt.length) return;
+    await call(SHIM_PORT, 'figma_execute', {
+      code: `for (const id of ${JSON.stringify(prebuilt)}) { const n = await figma.getNodeByIdAsync(id); if (n && n.type === 'COMPONENT' && n.parent && n.parent.type === 'PAGE') n.remove(); } return true;`,
+      fileKey: SC.fileKey, timeout: 30000,
+    }).catch(() => console.error('[generate-figma] could not remove loose variants: ' + prebuilt.join(',')));
+  };
+  let result;
+  for (let round = 0; round < 20; round += 1) {
+    const roundCode = prebuilt.length ? buildPluginCode({ ...ops, prebuiltVariants: prebuilt }, SC, config, { pageSection }) : code;
+    const text = await call(SHIM_PORT, 'figma_execute', { code: roundCode, fileKey: SC.fileKey, timeout: 90000 });
+    let payload;
+    try { payload = JSON.parse(text); } catch { console.error(text); await removeLoose(); process.exit(1); }
+    if (payload.success === false || payload.error) {
+      console.error('[generate-figma] BUILD FAILED:', payload.error || payload);
+      await removeLoose();
+      process.exit(1);
+    }
+    result = typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+    for (const [k, v] of Object.entries(result)) {
+      if (k === 'partial' || k === 'built') continue;
+      if (!result.partial && !(k in carry)) continue;
+      if (Array.isArray(v)) carry[k] = [...(carry[k] || []), ...v];
+      else if (typeof v === 'number') carry[k] = (carry[k] || 0) + v;
+    }
+    if (!result.partial) break;
+    prebuilt = result.built;
+    console.log(`[generate-figma] chunked build: ${prebuilt.length}/${ops.variants.length} variants built, resuming`);
   }
-  const result = typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+  if (result.partial) { console.error('[generate-figma] BUILD FAILED: chunked build did not finish'); await removeLoose(); process.exit(1); }
+  for (const [k, v] of Object.entries(carry)) result[k] = Array.isArray(v) ? [...new Set(v)] : v;
   console.log(JSON.stringify(result, null, 2));
 
   /* ---------------------------------------------------------------------

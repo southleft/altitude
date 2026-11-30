@@ -18,7 +18,9 @@ When not to use it:
 
 ## Figma
 
-No Figma component set is mapped for `al-avatar` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Avatar**
+- Node id: `4153:17029` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-17029)
 
 ## Props (3)
 

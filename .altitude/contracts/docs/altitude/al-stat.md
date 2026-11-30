@@ -33,7 +33,9 @@ slotted chart keeps its own name: give the sparkline or meter a `label`.
 
 ## Figma
 
-No Figma component set is mapped for `al-stat` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Stat**
+- Node id: `4153:16663` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-16663)
 
 ## Props (8)
 
@@ -41,11 +43,11 @@ No Figma component set is mapped for `al-stat` in the **Altitude Design System**
 | --- | --- | --- | --- | --- |
 | `delta` | string | — | — | — |
 | `description` | string | — | — | — |
-| `invertPolarity` | boolean | — | — | — |
+| `invertPolarity` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated alias of isPolarityInverted (stat.ts @deprecated): either one inverts, and the Polarity axis already expresses it. |
 | `isPolarityInverted` | boolean | — | `false` | — |
 | `label` | string | — | — | — |
-| `size` | enum | `lg`, `md` | `'md'` | — |
-| `trend` | enum | `down`, `none`, `up` | `'none'` | — |
+| `size` | enum | `lg`, `md` | `'md'` | **Size** (VARIANT): `Lg`, `Md` |
+| `trend` | enum | `down`, `none`, `up` | `'none'` | **Trend** (VARIANT): `Down`, `None`, `Up` |
 | `value` | string | — | — | — |
 
 #### `delta`
@@ -95,9 +97,19 @@ Trend direction. Never inferred from `delta`.
 The display value, e.g. "1,234" or "$4.2M". Typed as a string — the
 consumer owns locale formatting, digit grouping, and unit suffixes.
 
+**Figma-expression opt-out (T27):** `invertPolarity` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `size` (Figma property "Size")
+
+- Code values: `lg`, `md`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Lg`, `Md`
+
+### `trend` (Figma property "Trend")
+
+- Code values: `down`, `none`, `up`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Down`, `None`, `Up`
 
 ## States
 
@@ -107,8 +119,10 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `chart` | Optional word-sized chart under the change line: an `al-sparkline` (the value's recent history) or an `al-meter` (the value against a limit). It takes the tile's full width; give it its own `label`. | — | — |
+| `chart` | Optional word-sized chart under the change line: an `al-sparkline` (the value's recent history) or an `al-meter` (the value against a limit). It takes the tile's full width; give it its own `label`. | — | not expressed (by design): Holds an al-sparkline or al-meter, each with its own set: compose that instance under the change line rather than fanning every Stat variant by chart type. |
 | `icon` | Optional leading icon, rendered above the value. | — | — |
+
+**Figma-expression opt-out (T27):** `chart` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (0)
 
@@ -121,7 +135,7 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Trend=default` (source: `measured`)
+**Anatomy case measured:** `Trend=default,Size=default,Polarity=default,Icon=no` (source: `measured`)
 
 ### Root — `<div class="al-c-stat">`
 

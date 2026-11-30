@@ -29,6 +29,7 @@
       "description": "The current value.",
       "type": "number",
       "rawType": "number",
+      "deprecated": "Use `value`. `count` is an alias for `value` (the attribute\nand the property both still work): reading it returns `value`, setting it\nsets `value`. It used to be the only thing the component rendered and\nemitted, while `value` was silently ignored.",
       "bindings": {
         "code": {
           "attribute": "count"
@@ -386,6 +387,9 @@
         {
           "tag": "label",
           "cls": "al-c-input-stepper__label",
+          "renders": {
+            "prop": "label"
+          },
           "text": "Label",
           "fsPx": 16,
           "lhPx": 24,
@@ -644,6 +648,22 @@
                             "w": 16,
                             "h": 16
                           },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": [
+                              {
+                                "tag": "path",
+                                "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                "fill": {
+                                  "token": {
+                                    "code": "--al-theme-color-content-neutral-default",
+                                    "figma": "theme/color/content/neutral-default"
+                                  },
+                                  "currentColor": true
+                                }
+                              }
+                            ]
+                          },
                           "layout": {
                             "display": "flex",
                             "direction": "row",
@@ -692,6 +712,12 @@
                 "w": 56,
                 "h": 38
               },
+              "padPx": [
+                1,
+                8,
+                1,
+                8
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -891,6 +917,22 @@
                             "w": 16,
                             "h": 16
                           },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": [
+                              {
+                                "tag": "path",
+                                "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                "fill": {
+                                  "token": {
+                                    "code": "--al-theme-color-content-neutral-default",
+                                    "figma": "theme/color/content/neutral-default"
+                                  },
+                                  "currentColor": true
+                                }
+                              }
+                            ]
+                          },
                           "layout": {
                             "display": "flex",
                             "direction": "row",
@@ -1060,6 +1102,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1318,6 +1363,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -1366,6 +1427,12 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -1564,6 +1631,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -1734,6 +1817,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -2004,6 +2090,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -2052,6 +2154,12 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -2255,6 +2363,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -2397,7 +2521,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=hidden,Variant=segmented, State=Error",
@@ -2432,6 +2557,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -2694,6 +2822,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -2742,6 +2886,12 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -2940,6 +3090,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -3165,7 +3331,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=hidden,Variant=trailing",
@@ -3200,6 +3367,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3458,6 +3628,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -3506,6 +3692,12 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -3704,6 +3896,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -3874,6 +4082,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -4144,6 +4355,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -4192,6 +4419,12 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -4395,6 +4628,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -4537,7 +4786,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=hidden,Variant=trailing, State=Error",
@@ -4572,6 +4822,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -4834,6 +5087,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -4882,6 +5151,12 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -5080,6 +5355,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -5305,7 +5596,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=segmented",
@@ -5340,6 +5632,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -5598,6 +5893,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -5646,6 +5957,12 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -5844,6 +6161,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -6014,6 +6347,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -6284,6 +6620,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -6332,6 +6684,12 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -6535,6 +6893,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -6677,7 +7051,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=segmented, State=Error",
@@ -6712,6 +7087,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -6974,6 +7352,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -7022,6 +7416,12 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -7220,6 +7620,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -7445,7 +7861,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=trailing",
@@ -7480,6 +7897,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -7738,6 +8158,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -7786,6 +8222,12 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -7984,6 +8426,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -8154,6 +8612,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -8424,6 +8885,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -8472,6 +8949,12 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -8675,6 +9158,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -8817,7 +9316,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=trailing, State=Error",
@@ -8852,6 +9352,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -9114,6 +9617,22 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -9162,6 +9681,12 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -9360,6 +9885,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -9585,9 +10126,24 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {}
+      }
+    ],
+    "stateOverrides": {
+      "hover": {
+        "0.1": {
+          "border-color": {
+            "code": "--al-theme-color-border-neutral-bold",
+            "figma": "theme/color/border/neutral-bold"
+          },
+          "border-top-color": {
+            "code": "--al-theme-color-border-neutral-bold",
+            "figma": "theme/color/border/neutral-bold"
+          }
         }
       }
-    ]
+    }
   },
   "tokens": [
     "--al-button-height",
@@ -9602,6 +10158,7 @@
     "--al-theme-border-width",
     "--al-theme-color-background-neutral-default",
     "--al-theme-color-background-transparent-default",
+    "--al-theme-color-border-neutral-bold",
     "--al-theme-color-border-neutral-strong",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",

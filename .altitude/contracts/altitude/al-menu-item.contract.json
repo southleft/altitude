@@ -64,6 +64,7 @@
       "description": "Marks a header (`isHeader`) as the header of a collapsible group, with a generated group id.\n`<al-menu>` still honours it.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Give the header a `groupId` instead (`<al-menu-item isHeader groupId=\"reports\">`).",
       "bindings": {
         "code": {
           "attribute": "isExpandableHeader"
@@ -99,6 +100,7 @@
       "description": "Has no effect: keyboard focus is real DOM focus, moved by `<al-menu>`'s roving tab stop.\n`<al-menu>` writes `false` here when focus moves on, and nothing reads it.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Has no effect and will be removed; there is nothing to replace it with.",
       "bindings": {
         "code": {
           "attribute": "isFocused"
@@ -1291,6 +1293,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -1486,6 +1491,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -1681,6 +1689,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -3266,6 +3277,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -3461,6 +3475,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -3656,6 +3673,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,

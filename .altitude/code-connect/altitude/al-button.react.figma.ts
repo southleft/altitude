@@ -6,8 +6,8 @@
  * From .altitude/contracts/altitude/al-button.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Button" (3538:36730) -> React.
- * Mapped: State -> isDisabled; Shape -> isPill; Size -> size; Variant -> variant;
- *   Text -> default slot; nested components -> default slot.
+ * Mapped: Icon Only -> hideText; State -> isDisabled; Shape -> isPill; Size -> size;
+ *   Variant -> variant; Text -> default slot; nested components -> default slot.
  * Not mapped (reasons in skipped.json): Show Text (BOOLEAN).
  * Omitted by the contract: ariaControls; fullWidth; href; isAriaDisabled; isExpanded; isPressed;
  *   name; target; type; value.
@@ -16,6 +16,8 @@ import figma from 'figma'
 
 const instance = figma.selectedInstance
 
+// Icon Only (VARIANT) -> hideText
+const hideText = instance.getEnum('Icon Only', { Yes: true })
 // State (VARIANT) -> isDisabled
 const isDisabled = instance.getEnum('State', { Disabled: true })
 // Shape (VARIANT) -> isPill
@@ -31,7 +33,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
   ${node.executeTemplate().example}`)
 
 export default {
-  example: figma.code`<ALButton${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
+  example: figma.code`<ALButton${figma.helpers.react.renderProp('hideText', hideText)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
   imports: [
     'import { ALButton } from \'@southleft/al-react\'',
   ],
@@ -39,8 +41,8 @@ export default {
   metadata: {
     nestable: true,
     props: {
-      slotActions: figma.code`<ALButton slot="actions"${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
-      slotTrigger: figma.code`<ALButton slot="trigger"${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
+      slotActions: figma.code`<ALButton slot="actions"${figma.helpers.react.renderProp('hideText', hideText)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
+      slotTrigger: figma.code`<ALButton slot="trigger"${figma.helpers.react.renderProp('hideText', hideText)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
     },
   },
 }

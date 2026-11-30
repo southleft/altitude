@@ -24,37 +24,39 @@ when a calendar should stay visible on the page (`al-calendar`).
 
 ## Figma
 
-No Figma component set is mapped for `al-date-picker` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Date Picker**
+- Node id: `4162:18779` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4162-18779)
 
 ## Props (25)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaDescribedBy` | string | — | — | — |
-| `dateFormat` | enum | `MM/dd/yyyy`, `MMM dd yyyy`, `MMM dd, yyyy`, `dd MMM yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd` | `'MMM dd, yyyy'` | — |
-| `disabledMaxDate` | string | `string \| Date` | — | — |
-| `disabledMinDate` | string | `string \| Date` | — | — |
+| `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_: Accessibility wiring (aria-describedby); no visual face. |
+| `dateFormat` | enum | `MM/dd/yyyy`, `MMM dd yyyy`, `MMM dd, yyyy`, `dd MMM yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd` | `'MMM dd, yyyy'` | _not expressed in Figma (by design)_: Formats the selected date's text only; the field draws whatever string it holds, which a designer types into the exposed Input Text/Placeholder. Six format values would be six identical variants. |
+| `disabledMaxDate` | string | `string \| Date` | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
+| `disabledMinDate` | string | `string \| Date` | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
 | `errorNote` | string | — | — | — |
-| `fieldId` | string | — | — | — |
+| `fieldId` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
 | `fieldNote` | string | — | — | — |
 | `hideLabel` | boolean | — | — | — |
-| `isActive` | boolean | — | — | — |
-| `isDayShortHand` | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated; the open popup is internal state (isActiveCalendar), and the open face is the Calendar set. |
+| `isDayShortHand` | boolean | — | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
 | `isDisabled` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
-| `isoFormat` | string | — | `'yyyy-MM-dd'` | — |
-| `isOptional` | boolean | — | — | — |
-| `isRequired` | boolean | — | — | — |
-| `label` | string | — | `'Date'` | — |
-| `multiYear` | number | — | `3` | — |
-| `name` | string | — | — | — |
-| `nextButtonText` | string | — | `'Next Month'` | — |
+| `isoFormat` (deprecated) | string | — | `'yyyy-MM-dd'` | _not expressed in Figma (by design)_: Deprecated; output format of value only, no visual face. |
+| `isOptional` | boolean | — | — | _not expressed in Figma (by design)_: Adds ' (Optional)' to the label inside the nested Input. The Input set has no Optional property to pass through, so a designer types the marker into the exposed label Text; a real toggle needs that property on the Input set first. |
+| `isRequired` | boolean | — | — | _not expressed in Figma (by design)_: Adds ' *' to the label inside the nested Input. The Input set has no Required property to pass through, so a designer types the marker into the exposed label Text; a real toggle needs that property on the Input set first. |
+| `label` | string | — | `'Date'` | **Label** (VARIANT): `Hidden`, `Shown` |
+| `multiYear` | number | — | `3` | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
+| `name` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
+| `nextButtonText` | string | — | `'Next Month'` | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. (accessible name of the month nav button). |
 | `placeholder` | string | — | — | — |
-| `previousButtonText` | string | — | `'Previous Month'` | — |
-| `selectedDate` | string | — | — | — |
-| `setActiveDate` | string | `string \| Date` | — | — |
-| `startOnMonday` | boolean | — | — | — |
-| `value` | string | — | — | — |
+| `previousButtonText` | string | — | `'Previous Month'` | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. (accessible name of the month nav button). |
+| `selectedDate` | string | — | — | _not expressed in Figma (by design)_: The chosen date; it appears as the field text, which a designer types into the exposed Input. Data or form wiring with no visual face in the closed field. |
+| `setActiveDate` | string | `string \| Date` | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. (sets the month the popup opens on). |
+| `startOnMonday` | boolean | — | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
+| `value` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
 
 #### `ariaDescribedBy`
 
@@ -172,9 +174,14 @@ The date shown in the field, formatted with `dateFormat` (for example `Nov 29, 2
 a day sets it. Setting it fills the field's text only: use `setActiveDate` to also highlight
 that day in the calendar.
 
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `dateFormat`, `disabledMaxDate`, `disabledMinDate`, `fieldId`, `isActive`, `isDayShortHand`, `isoFormat`, `isOptional`, `isRequired`, `multiYear`, `name`, `nextButtonText`, `previousButtonText`, `selectedDate`, `setActiveDate`, `startOnMonday`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `label` (Figma property "Label")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Hidden`, `Shown`
 
 ## States
 
@@ -184,8 +191,10 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
-| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the exposed Field Note instance, whose Text a designer edits. |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | not expressed (by design): Rich content in place of the fieldNote string; the field note is the exposed Field Note instance, whose Text a designer edits. |
+
+**Figma-expression opt-out (T27):** `error`, `field-note` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 

@@ -45,7 +45,7 @@ two single sliders, where that matters.
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `handleLabelUnit` | string | — | — | _not expressed in Figma (by design)_ |
 | `hasOutput` | boolean | — | — | **Output** (VARIANT): `No`, `Yes` |
-| `hasTooltip` | boolean | — | — | — |
+| `hasTooltip` | boolean | — | — | **Tooltip** (VARIANT): `No`, `Yes` |
 | `hideLabel` | boolean | — | — | **Show Label** (BOOLEAN) |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
@@ -167,6 +167,11 @@ Single mode: the current value. Defaults to `min`; updates as the user drags or 
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Range`
 
 ### `hasOutput` (Figma property "Output")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
+
+### `hasTooltip` (Figma property "Tooltip")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`

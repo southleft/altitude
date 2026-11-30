@@ -354,6 +354,29 @@ console.log('\n==> expressions inside bindings are skipped whole');
   const jsx = run('import { ALButton } from "@southleft/al-react";\nexport const X = () => <ALButton onClick={(e) => { if (e.detail > 1) { go({ a: { b: 1 } }); } }}>Go</ALButton>;\n', { ext: 'jsx' });
   assert('a JSX handler with nested blocks is one expression', codes(jsx).length === 0, seen(jsx));
 
+  /*
+   * A lone quote inside an expression — an apostrophe in a comment, JSX text, a regex — must not
+   * abort the expression scan. When it did, the `>` of `=>` ended the tag and every attribute
+   * after the handler went unchecked: `variant="bogus"` and an icon-only `hideText` reported
+   * nothing (review 2026-11-30, validator-tokenizer-unterminated-quote).
+   */
+  const R = 'import { ALButton, ALIcon, ALTooltip } from "@southleft/al-react";\n';
+  for (const [name, src, code] of [
+    ['an apostrophe in a // comment', R + 'export const X = () => (\n  <ALButton onClick={() => {\n    // don\'t double-submit\n    go();\n  }} variant="bogus">Go</ALButton>\n);\n', 'ERR_INVALID_ENUM'],
+    ['an apostrophe in a /* */ comment', R + 'export const X = () => <ALButton onClick={() => { /* it\'s fine */ go(); }} variant="bogus">Go</ALButton>;\n', 'ERR_INVALID_ENUM'],
+    ['an apostrophe in a comment before hideText (icon-only)', R + 'export const X = () => (\n  <ALButton onClick={() => {\n    // open the user\'s menu\n    toggle();\n  }} hideText>\n    <ALIcon name="menu" />\n  </ALButton>\n);\n', 'ERR_A11Y_NAME'],
+    ['an apostrophe in a regex literal', R + "export const X = () => <ALButton onClick={() => /^[a-z']+$/.test(v)} variant=\"bogus\">Go</ALButton>;\n", 'ERR_INVALID_ENUM'],
+    ['an apostrophe in JSX text inside a prop', R + 'export const X = () => <ALTooltip content={<p>Don\'t do this</p>} position="sideways">x</ALTooltip>;\n', 'ERR_INVALID_ENUM'],
+    ['an apostrophe in JSX text inside a handler', R + 'export const X = () => <ALButton onClick={() => setMsg(<p>Don\'t do this</p>)} variant="bogus">Go</ALButton>;\n', 'ERR_INVALID_ENUM'],
+  ]) {
+    const r = run(src, { ext: 'jsx' });
+    assert(`${name} does not end the tag early (${code} after it is still caught)`, has(r, code), seen(r));
+  }
+  const litComment = run('export const t = html`<al-button @click=${() => {\n  // don\'t double-submit\n  go();\n}} variant="bogus">Go</al-button>`;', { ext: 'ts' });
+  assert('…the same in a Lit binding, with no stray "}" attribute', has(litComment, 'ERR_INVALID_ENUM') && !has(litComment, 'ERR_UNKNOWN_ATTRIBUTE'), seen(litComment));
+  const url = run(R + 'export const X = () => <ALButton onClick={() => go("https://x.test/a")} variant="bogus">Go</ALButton>;\n', { ext: 'jsx' });
+  assert('a URL inside a string is not read as a // comment', has(url, 'ERR_INVALID_ENUM') && codes(url).length === 1, seen(url));
+
   const fixture = spawnSync(process.execPath, [CLI, '--json', resolve(REPO, 'libs/al-web-components/cli/__fixtures__/lit-bindings.mjs')], { encoding: 'utf8' });
   const fx = JSON.parse(fixture.stdout.trim()).data;
   assert('cli/__fixtures__/lit-bindings.mjs scans with zero violations', fixture.status === 0 && fx.violations.length === 0 && fx.totalUsages >= 6,
@@ -416,10 +439,14 @@ console.log('\n==> WARN_FALSE_BOOLEAN (rule 3)');
    * the text. Components that install their own converter read "false" as false. The evidence is
    * the component's own module (source here, compiled dist in an install), so this asserts both
    * sides against real components: al-button.hideText has no converter, al-toggle.isDisabled has
-   * one. Skipped by name when neither the source nor dist can be read.
+   * one. Skipped by name ONLY when neither the source nor dist can be read: when the evidence
+   * exists the probe must fire, so a regression in the rule fails here instead of skipping.
    */
   const probe = run('<al-button hideText="false">Save</al-button>');
-  if (has(probe, 'WARN_FALSE_BOOLEAN')) {
+  const evidence = ['libs/al-web-components/components/button/button.ts', 'libs/al-web-components/dist/components/button/button.js']
+    .some((f) => existsSync(resolve(REPO, f)));
+  if (evidence) {
+    assert('WARN_FALSE_BOOLEAN probe fires (converter evidence IS readable)', has(probe, 'WARN_FALSE_BOOLEAN'), seen(probe));
     pair('WARN_FALSE_BOOLEAN',
       '<al-button hideText="false">Save</al-button>',
       '<al-button>Save</al-button>');
@@ -442,6 +469,11 @@ console.log('\n==> a removed attribute names what replaced it');
   const d = detailFor(brand, 'ERR_UNKNOWN_ATTRIBUTE');
   assert('<al-theme brand> is still unknown', has(brand, 'ERR_UNKNOWN_ATTRIBUTE'), seen(brand));
   assert('…and the detail names the stylesheet for the value written (project/southleft.css)', /project\/southleft\.css/.test(d), d);
+  // The hint names a FILE, so it may only name one that ships (review 2026-11-30: brand="default"
+  // produced "load project/default.css", which 404s, and the repaired page then validated clean).
+  const invented = detailFor(run('<al-theme brand="default"><al-button>Go</al-button></al-theme>'), 'ERR_UNKNOWN_ATTRIBUTE');
+  assert('an unshipped brand value is not turned into a stylesheet name', !/project\/default\.css/.test(invented)
+    && /project\/<id>\.css/.test(invented) && /shipped ones are: altitude, southleft/.test(invented), invented);
   const other = run('<al-button colour="red">Go</al-button>');
   assert('an attribute that never existed gets no replacement hint', !/removed on/.test(detailFor(other, 'ERR_UNKNOWN_ATTRIBUTE')), detailFor(other, 'ERR_UNKNOWN_ATTRIBUTE'));
 }
@@ -481,6 +513,13 @@ pair('WARN_MISSING_PROJECT_STYLESHEET',
   assert('a local stylesheet (which may @import it) stands the rule down', !has(local, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(local));
   const delegated = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<BaseHead title="Stock" />' }), { ext: 'astro' });
   assert('a <head> delegated to a framework component stands the rule down', !has(delegated, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(delegated));
+  const unshipped = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/default.css" />' }));
+  assert('a project stylesheet that does not ship (project/default.css) still fires, naming the shipped ones',
+    has(unshipped, 'WARN_MISSING_PROJECT_STYLESHEET') && /project\/default\.css.*not a shipped design system.*altitude, southleft/.test(detailFor(unshipped, 'WARN_MISSING_PROJECT_STYLESHEET')), seen(unshipped));
+  const placeholder = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/<id>.css" />' }));
+  assert('…so does the hint\'s `<id>` placeholder copied verbatim', has(placeholder, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(placeholder));
+  const southleft = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/southleft.css" />' }));
+  assert('…a shipped one (project/southleft.css) does not', !has(southleft, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(southleft));
   const clean = run(page({ html: '<html lang="en" data-al-mode="light">' }));
   assert('the complete page (llms.txt rule 4, in order) is clean', clean.status === 0 && codes(clean).length === 0, seen(clean));
 }
@@ -493,6 +532,32 @@ for (const [file, flagged] of [['bad.html', [3, 4, 5, 6, 7]], ['bad.jsx', [7, 8,
   const lines = [...new Set(v.map((x) => x.line))].sort((a, b) => a - b);
   assert(`${file}: one finding per flagged line, none on the "valid" lines`, JSON.stringify(lines) === JSON.stringify(flagged),
     `lines ${JSON.stringify(lines)} — ${v.map((x) => `${x.line}:${x.code}`).join(', ')}`);
+}
+
+// ── 8i. versioned (micro-frontend) tags resolve to their base element ───────────────────────
+console.log('\n==> versioned tags (registerAltitude mode: versioned) are checked, not unknown');
+{
+  /*
+   * llms.txt's MFE recipe registers `al-button-2-0-0` and says to write that tag; versioned mode
+   * defines ONLY the suffixed alias (directives/register.ts). The validator resolved tags by exact
+   * CEM name, so rule 7 ("repair every ERR_*") could only be satisfied by renaming the tag to one
+   * that never upgrades (review 2026-11-30, llms-mfe-rule7-unsatisfiable).
+   */
+  const recipe = "<script type=\"module\">\nregisterAltitude({ mode: 'versioned', suffix: '2-0-0' }, [[ALButton.el, ALButton]]);\n</script>\n";
+  const ok = run(recipe + '<al-theme-2-0-0 mode="dark"><al-button-2-0-0 variant="secondary">Go</al-button-2-0-0></al-theme-2-0-0>');
+  assert('a version-suffixed tag is not ERR_UNKNOWN_COMPONENT', ok.status === 0 && codes(ok).length === 0, seen(ok));
+  const bad = run(recipe + '<al-theme-2-0-0 mode="dark"><al-button-2-0-0 variant="nope">Go</al-button-2-0-0></al-theme-2-0-0>');
+  assert('…and its attributes are value-checked against the base element', has(bad, 'ERR_INVALID_ENUM') && !has(bad, 'ERR_UNKNOWN_COMPONENT'), seen(bad));
+  const word = run('<al-theme mode="dark"><al-button-primary>Go</al-button-primary></al-theme>');
+  assert('an undeclared word suffix (al-button-primary) is still unknown', has(word, 'ERR_UNKNOWN_COMPONENT'), seen(word));
+  const declared = run("<script type=\"module\">\nconst HOST = 'shell';\nregisterAltitude({ mode: 'versioned', suffix: HOST }, els);\n</script>\n<al-theme-shell mode=\"dark\"><al-button-shell>Go</al-button-shell></al-theme-shell>");
+  assert('a word suffix declared through a const passed to registerAltitude resolves', declared.status === 0 && codes(declared).length === 0, seen(declared));
+  const flagged = run('<al-theme-shell mode="dark"><al-button-shell>Go</al-button-shell></al-theme-shell>', { args: ['--suffix', 'shell'] });
+  assert('--suffix declares one registered outside the scanned files', flagged.status === 0 && codes(flagged).length === 0 && flagged.data?.totalUsages === 2, seen(flagged));
+  const mfeDir = spawnSync(process.execPath, [CLI, '--json', resolve(REPO, 'apps/mfe')], { encoding: 'utf8' });
+  const mv = JSON.parse(mfeDir.stdout.trim()).data;
+  assert('apps/mfe (the micro-frontend fixture) has no ERR_UNKNOWN_COMPONENT', !mv.violations.some((v) => v.code === 'ERR_UNKNOWN_COMPONENT'),
+    mv.violations.map((v) => `${v.code} ${v.component}`).join(', '));
 }
 
 // ── 9. exit codes — a warning must not fail a build unless --strict ─────────────────────────
@@ -514,6 +579,32 @@ console.log('\n==> exit codes');
 
   const warnRate = run('<al-button style="background-color: #ff0000">Go</al-button>');
   assert('a warning does not reduce passRate', warnRate.data.passRate === 1, String(warnRate.data.passRate));
+}
+
+// ── 9b. a large report survives a pipe ───────────────────────────────────────────────────────
+console.log('\n==> a report larger than the pipe buffer arrives whole');
+{
+  /*
+   * The CLI used to write its envelope and then call process.exit(), which on a pipe drops
+   * whatever the kernel buffer has not taken yet: 64 KiB on macOS, 8 KiB on Node 20. The MCP
+   * spawns it with stdout piped, so `altitude_validate({ path: 'apps' })` failed with "did not
+   * emit valid JSON" once the apps/ report grew past 64 KiB (review 2026-11-30). Asynchronous
+   * spawn on purpose — that is what libs/altitude-mcp/src/lib/validate.mjs does.
+   */
+  const big = join(WORK, 'big-report.html');
+  writeFileSync(big, Array.from({ length: 600 }, (_, i) => `<al-button colour="red" variant="nope-${i}">Go</al-button>`).join('\n'), 'utf8');
+  const { spawn } = await import('node:child_process');
+  const got = await new Promise((done) => {
+    const child = spawn(process.execPath, [CLI, '--json', big], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.on('close', (code) => done({ out, code }));
+  });
+  let parsed = null;
+  try { parsed = JSON.parse(got.out.trim()); } catch { /* asserted below */ }
+  assert(`a ${got.out.length}-byte report (> 64 KiB) parses through a pipe`, got.out.length > 65536 && parsed?.data?.errorCount >= 1200,
+    `received ${got.out.length} bytes, parse ${parsed ? 'ok' : 'FAILED'}`);
+  assert('…and the exit code is still 1', got.code === 1, `exit ${got.code}`);
 }
 
 // ── 10. every emitted code has a repair-map entry ────────────────────────────────────────────

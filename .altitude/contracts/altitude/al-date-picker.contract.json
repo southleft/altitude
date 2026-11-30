@@ -19,7 +19,10 @@
         "code": {
           "attribute": "ariaDescribedBy"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility wiring (aria-describedby); no visual face."
+        }
       }
     },
     {
@@ -40,7 +43,10 @@
         "code": {
           "attribute": "dateFormat"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Formats the selected date's text only; the field draws whatever string it holds, which a designer types into the exposed Input Text/Placeholder. Six format values would be six identical variants."
+        }
       }
     },
     {
@@ -52,7 +58,10 @@
         "code": {
           "attribute": "disabledMaxDate"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -64,7 +73,10 @@
         "code": {
           "attribute": "disabledMinDate"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -88,7 +100,10 @@
         "code": {
           "attribute": "fieldId"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field."
+        }
       }
     },
     {
@@ -120,11 +135,15 @@
       "description": "Set to `true` once the user picks a date (it does NOT mean the calendar is open). Nothing in\nthe library styles it any more; it remains, with its `al-is-active` class, only for consumer\nCSS that keyed on it.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Read `value` to know whether a date is set. `isActive` means \"open\" everywhere\nelse in the library (al-dialog, al-drawer, al-command-palette).",
       "bindings": {
         "code": {
           "attribute": "isActive"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Deprecated; the open popup is internal state (isActiveCalendar), and the open face is the Calendar set."
+        }
       }
     },
     {
@@ -136,7 +155,10 @@
         "code": {
           "attribute": "isDayShortHand"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -169,11 +191,15 @@
       "type": "string",
       "rawType": "string",
       "default": "'yyyy-MM-dd'",
+      "deprecated": "Not read by al-date-picker. (al-date-time-picker uses its own `isoFormat`.)",
       "bindings": {
         "code": {
           "attribute": "isoFormat"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Deprecated; output format of value only, no visual face."
+        }
       }
     },
     {
@@ -185,7 +211,10 @@
         "code": {
           "attribute": "isOptional"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Adds ' (Optional)' to the label inside the nested Input. The Input set has no Optional property to pass through, so a designer types the marker into the exposed label Text; a real toggle needs that property on the Input set first."
+        }
       }
     },
     {
@@ -197,7 +226,10 @@
         "code": {
           "attribute": "isRequired"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Adds ' *' to the label inside the nested Input. The Input set has no Required property to pass through, so a designer types the marker into the exposed label Text; a real toggle needs that property on the Input set first."
+        }
       }
     },
     {
@@ -210,7 +242,14 @@
         "code": {
           "attribute": "label"
         },
-        "figma": null
+        "figma": {
+          "kind": "VARIANT",
+          "property": "Label",
+          "options": [
+            "Hidden",
+            "Shown"
+          ]
+        }
       }
     },
     {
@@ -223,7 +262,10 @@
         "code": {
           "attribute": "multiYear"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -235,7 +277,10 @@
         "code": {
           "attribute": "name"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field."
+        }
       }
     },
     {
@@ -248,7 +293,10 @@
         "code": {
           "attribute": "nextButtonText"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. (accessible name of the month nav button)."
+        }
       }
     },
     {
@@ -273,7 +321,10 @@
         "code": {
           "attribute": "previousButtonText"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. (accessible name of the month nav button)."
+        }
       }
     },
     {
@@ -285,7 +336,10 @@
         "code": {
           "attribute": "selectedDate"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "The chosen date; it appears as the field text, which a designer types into the exposed Input. Data or form wiring with no visual face in the closed field."
+        }
       }
     },
     {
@@ -297,7 +351,10 @@
         "code": {
           "attribute": "setActiveDate"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field. (sets the month the popup opens on)."
+        }
       }
     },
     {
@@ -309,7 +366,10 @@
         "code": {
           "attribute": "startOnMonday"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -321,7 +381,10 @@
         "code": {
           "attribute": "value"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field."
+        }
       }
     }
   ],
@@ -342,11 +405,15 @@
   "slots": [
     {
       "name": "error",
-      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set."
+      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the exposed Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
-      "description": "Rich content to show instead of the `fieldNote` text."
+      "description": "Rich content to show instead of the `fieldNote` text.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the fieldNote string; the field note is the exposed Field Note instance, whose Text a designer edits."
     }
   ],
   "composition": {
@@ -548,6 +615,12 @@
                         "w": 259,
                         "h": 40
                       },
+                      "padPx": [
+                        0,
+                        48,
+                        0,
+                        44
+                      ],
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
@@ -1071,6 +1144,12 @@
                             "w": 259,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -1598,6 +1677,12 @@
                             "w": 259,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -1619,16 +1704,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-content-neutral-default",
-                              "figma": "theme/color/content/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-content-neutral-default",
-                              "figma": "theme/color/content/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -2141,6 +2226,12 @@
                             "w": 259,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            44
+                          ],
                           "shadow": [
                             {
                               "x": 0,
@@ -2767,6 +2858,12 @@
                             "w": 259,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -3294,6 +3391,12 @@
                             "w": 259,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            44
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -3315,16 +3418,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-content-neutral-default",
-                              "figma": "theme/color/content/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-content-neutral-default",
-                              "figma": "theme/color/content/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -3837,6 +3940,12 @@
                             "w": 259,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            44
+                          ],
                           "shadow": [
                             {
                               "x": 0,
@@ -4343,9 +4452,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Date Picker",
+      "nodeId": "4162:18779",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4162-18779"
     }
   }
 }

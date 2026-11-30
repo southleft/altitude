@@ -120,12 +120,12 @@ function buildPropsSection(props) {
   const rows = props.map((p) => {
     const valuesCell = p.values?.length ? codeList(p.values) : p.type === 'enum' ? '—' : code(p.rawType !== p.type ? p.rawType : null);
     const figmaCell = p.bindings?.figma?.omit
-      ? '_not expressed in Figma (by design)_'
+      ? `_not expressed in Figma (by design)_${p.bindings.figma.omitReason ? `: ${p.bindings.figma.omitReason}` : ''}`
       : p.bindings?.figma
         ? `**${p.bindings.figma.property}** (${p.bindings.figma.kind})` +
           (p.bindings.figma.options?.length ? `: ${codeList(p.bindings.figma.options)}` : '')
         : '—';
-    return [code(p.name), p.type, valuesCell, p.default !== undefined ? code(p.default) : '—', figmaCell];
+    return [code(p.name) + (p.deprecated ? ' (deprecated)' : ''), p.type, valuesCell, p.default !== undefined ? code(p.default) : '—', figmaCell];
   });
   const main = table(['Name', 'Type', 'Values', 'Default', 'Figma'], rows);
   const described = props.filter((p) => p.description);
@@ -165,7 +165,7 @@ function buildSlotsSection(slots) {
     code(s.name || '(default)'),
     s.description ?? '—',
     s.figmaPlaceholder ? code(s.figmaPlaceholder) : '—',
-    s.figmaOmit ? 'not expressed (by design)' : s.figmaAxis ? 'VARIANT axis' : '—',
+    s.figmaOmit ? `not expressed (by design)${s.figmaOmitReason ? `: ${s.figmaOmitReason}` : ''}` : s.figmaAxis ? 'VARIANT axis' : '—',
   ]);
   const main = table(['Slot', 'Description', 'Figma placeholder', 'Figma fan-out'], rows);
   const hasPlaceholder = slots.some((s) => s.figmaPlaceholder);

@@ -43,7 +43,7 @@ slotted chart keeps its own name: give the sparkline or meter a `label`.
 | --- | --- | --- | --- | --- |
 | `delta` | string | — | — | — |
 | `description` | string | — | — | — |
-| `invertPolarity` | boolean | — | — | — |
+| `invertPolarity` (deprecated) | boolean | — | — | — |
 | `isPolarityInverted` | boolean | — | `false` | — |
 | `label` | string | — | — | — |
 | `size` | enum | `lg`, `md` | `'md'` | — |

@@ -33,7 +33,7 @@ No Figma component set is mapped for `al-drawer` in the **Southleft Design Syste
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `alignment` | string | `'right'` | — | — |
+| `alignment` (deprecated) | string | `'right'` | — | — |
 | `closeButtonText` | string | — | `'Close'` | — |
 | `disableBackdropClick` | boolean | — | — | — |
 | `hasBackdrop` | boolean | — | — | — |

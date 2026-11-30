@@ -16,6 +16,7 @@
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
+      "deprecated": "The footer row is detected from the `footer` slot. The flag still forces the\ntreatment on, for markup that relied on it.",
       "bindings": {
         "code": {
           "attribute": "hasFooter"
@@ -29,6 +30,7 @@
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
+      "deprecated": "The header row is detected from the `header` slot. The flag still forces the\ntreatment on, for markup that relied on it.",
       "bindings": {
         "code": {
           "attribute": "hasHeader"
@@ -163,6 +165,9 @@
             {
               "tag": "div",
               "cls": "al-c-dropdown-panel__body",
+              "renders": {
+                "slot": ""
+              },
               "text": "Dropdown content",
               "fsPx": 16,
               "lhPx": 24,
@@ -305,6 +310,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -443,6 +451,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -523,6 +534,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
                   "text": "Footer",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -666,6 +680,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "slot": "header"
+                  },
                   "text": "Header",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -725,6 +742,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -889,6 +909,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "slot": "header"
+                  },
                   "text": "Header",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -948,6 +971,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -1028,6 +1054,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
                   "text": "Footer",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -1071,9 +1100,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Dropdown Panel",
+      "nodeId": "4122:11853",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4122-11853"
     }
   }
 }

@@ -446,6 +446,36 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       if (layout.display === 'grid') return true;
       return layout.wrap === 'wrap' || layout.wrap === 'wrap-reverse';
     }
+    // CLIP FROM CODE (2026-11-30, rules lane). A box clips its content only
+    // when its measured overflow (layout.overflow: computed overflow-x and
+    // overflow-y, recorded by measure-lib.js only when not visible) is
+    // hidden, clip, auto or scroll on either axis. Every other generated frame
+    // paints its overflow, as CSS does: focus halos and error rings on nested
+    // fields were cut at plain wrapper edges because createFrame clips by
+    // default (repair-input). The decision is made once, in the closing pass
+    // after combineAsVariants, from a plugin-data mark set where the frame is
+    // created (a mark survives a chunked build; an in-memory id set would
+    // not).
+    const CLIP_MARK = 'al.clipByCode';
+    const RING_MARK = 'al.outlineRingHost';
+    function overflowClips(layout) {
+      const o = layout && layout.overflow;
+      if (!Array.isArray(o)) return false;
+      return o.some(function (v) { return v === 'hidden' || v === 'clip' || v === 'auto' || v === 'scroll'; });
+    }
+    function markClip(node, layout) {
+      if (!overflowClips(layout)) return;
+      try { node.setPluginData(CLIP_MARK, '1'); } catch (e) { misses.add('clip-mark-failed:' + node.name); }
+    }
+    /** The documented exception (repair-input, probe-ring-render): Figma
+     *  draws a DROP_SHADOW's spread only on a frame that clips its content;
+     *  on a non-clipping frame a spread-only ring renders nothing at all. A
+     *  frame carrying a spread drop shadow therefore keeps clipping even where
+     *  its code does not clip, which is faithful while its content fits. */
+    function hasSpreadDropShadow(node) {
+      const effects = node && Array.isArray(node.effects) ? node.effects : [];
+      return effects.some(function (e) { return e && e.type === 'DROP_SHADOW' && e.visible !== false && Number(e.spread) !== 0 && isFinite(Number(e.spread)); });
+    }
 
     // ── STRUCTURED PAINT FACTS (2026-11-29) ────────────────────────────────
     // The measurement records them (measure-lib.js), the contract and ops
@@ -509,7 +539,10 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         };
         if (!L.inset) eff.showShadowBehindNode = false;
         if (colorVar) {
-          try { eff = figma.variables.setBoundVariableForEffect(eff, 'color', colorVar); }
+          // setBoundVariableForEffect returns the effect with spread reset to
+          // 0 (read back live, repair-input 2026-11-30); put it back.
+          const spread0 = eff.spread;
+          try { eff = figma.variables.setBoundVariableForEffect(eff, 'color', colorVar); eff = Object.assign({}, eff, { spread: spread0 }); }
           catch (e) { misses.add('shadow-colour-bind-failed:' + colorVar.name); }
         }
         out.push(eff);
@@ -743,6 +776,27 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         if (!bv || bv.id !== vv.id) misses.add('stroke-weight-binding-dropped:' + label + ':' + field + ':' + name);
       }
     }
+    // TRANSPARENT BORDER (2026-11-30, gen-al-accordion-panel). A drawn border
+    // width (bw4) with a width token and NO colour token is CSS's space-
+    // reserving transparent border (accordion-panel scss '.al-is-last {
+    // border-color: transparent }'; chip secondary): every such node in
+    // spec-light measures bc rgba(0,0,0,0). Without a stroke the border's
+    // pixels vanish from layout (the last panel drew 56 against a measured
+    // 57). Keep the weights on a zero-opacity, unbound stroke; LISTED in the
+    // run result, never silent.
+    var TRANSPARENT_STROKE_NODES = [];
+    async function applyTransparentBorder(node, t2, bw4, label) {
+      if (!Array.isArray(bw4) || !bw4.some((w) => w > 0)) return false;
+      if (t2['border-color'] || t2['border-top-color']) return false;
+      if (!(t2['border-width'] || t2['border-top-width'])) return false;
+      node.strokes = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 0 }];
+      node.strokeAlign = 'INSIDE';
+      [node.strokeTopWeight, node.strokeRightWeight, node.strokeBottomWeight, node.strokeLeftWeight] = bw4;
+      node.strokesIncludedInLayout = true;
+      await bindStrokeWeights(node, t2, bw4, label);
+      TRANSPARENT_STROKE_NODES.push(label + ':' + bw4.join('/'));
+      return true;
+    }
 
     // ROOT SIZE TOKEN (FIGMA-CLEANLINESS rule 8). pinned must be exactly
     // true (rootWidth/rootHeight: the MEASURED box); a curated number is not
@@ -875,14 +929,59 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       if ((t2['border-color'] || t2['border-top-color']) && Array.isArray(n.bw4) && n.bw4.some((bw) => bw > 0)) return true;
       return !!((n.gradients && n.gradients.length) || (n.shadow && n.shadow.length));
     }
+    /** TEXT LAYER NAME (2026-11-30, gen-fixes): what the text IS in code, so a
+     *  designer or an AI reading the layers sees value / label / delta, never
+     *  'Label' on every text. First match wins: the prop it renders (contract
+     *  renders.prop), the named slot it fills (renders.slot), its own BEM element
+     *  (al-c-stat__value: 'value') or block (al-c-range-prefix-text, al-c-badge),
+     *  then its parent's (a classless span takes its container's name), the tag.
+     *  The Text property is wired by copy, never by layer name, so this changes
+     *  no wiring. */
+    function textLayerName(n, parentNode) {
+      if (n.renders && n.renders.prop) return n.renders.prop;
+      if (n.renders && n.renders.slot) return n.renders.slot;
+      const bem = function (x, elementOnly) {
+        const toks = String((x && x.cls) || '').split(/\s+/);
+        for (const c of toks) { const m = /^al-c-[a-z0-9-]+__([a-z0-9-]+)$/.exec(c); if (m) return m[1]; }
+        if (elementOnly) return null;
+        for (const c of toks) { const m = /^al-c-([a-z0-9-]+)$/.exec(c); if (m) return m[1]; }
+        return null;
+      };
+      return bem(n, true) || bem(n, false) || bem(parentNode, true) || bem(parentNode, false) || String(n.tag || 'text');
+    }
     function promoteTextBox(n, t2) {
       const textTokens = {};
       for (const k of TEXT_TOKEN_KEYS) if (t2[k]) textTokens[k] = t2[k];
       const textChild = { tag: n.tag, cls: n.cls || null, text: n.text, layout: null, tokens: textTokens, children: [] };
-      for (const k of ['fsPx', 'lhPx', 'ffCss', 'fwCss', 'runs']) if (n[k] !== undefined) textChild[k] = n[k];
+      for (const k of ['fsPx', 'lhPx', 'ffCss', 'fwCss', 'runs', 'renders', 'textCase']) if (n[k] !== undefined) textChild[k] = n[k];
+      if (n.layout && n.layout.textAlign) textChild.textAlign = n.layout.textAlign;
       const promoted = Object.assign({}, n, { children: [textChild], __textBox: true });
       delete promoted.text;
       return promoted;
+    }
+    /** TEXT FACTS (2026-11-30, gen-al-calendar): the contract's inherited
+     *  text-align and text-transform on a text node. textCase is applied
+     *  AFTER the style link pass: the link matches case too, and the file has
+     *  no uppercase styles, so a cased node stayed unlinked. */
+    const TEXT_CASED = [];
+    function applyTextFacts(tn, n) {
+      const ta = n.textAlign || (n.layout && n.layout.textAlign);
+      try { if (ta) tn.textAlignHorizontal = ta === 'center' ? 'CENTER' : 'RIGHT'; } catch (e) { misses.add('text-align-failed:' + tn.name); }
+      if (n.textCase) TEXT_CASED.push([tn, n.textCase]);
+    }
+    /** Container side: inline-level children follow text-align along the
+     *  inline axis; a button centres them on the block axis. Flex and grid
+     *  boxes never carry these facts. */
+    function applyFlowAlign(f, layout) {
+      if (!layout || !f.layoutMode || f.layoutMode === 'NONE') return;
+      const v = f.layoutMode === 'VERTICAL';
+      if (layout.textAlign) {
+        const al = layout.textAlign === 'center' ? 'CENTER' : 'MAX';
+        if (v) f.counterAxisAlignItems = al; else f.primaryAxisAlignItems = al;
+      }
+      if (layout.blockCenter) {
+        if (v) f.primaryAxisAlignItems = 'CENTER'; else f.counterAxisAlignItems = 'CENTER';
+      }
     }
     /** Never smaller than the measured box: a box sized by CSS (the 32px
      *  counter, a table column's width) outgrows its content in the browser,
@@ -1705,6 +1804,15 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     // Interior frames of conformed nested instances switched to FILL (see
     // CONFORMED INTERIOR FILL). Reported in the run's result as tag:frame.
     const NESTED_INTERIOR_FILLED = [];
+    const NESTED_ICON_OVERFLOW = []; // glyphs drawn larger than their wrapper (named, not a missing var)
+    // ONE-LINE TEXT NEVER WRAPS (2026-11-30, gen-al-stepper-item): a text
+    // leaf the browser measured on ONE line, filling a parent pinned to that
+    // measured width, wraps in Figma when Figma's own text width rounds past
+    // it (stepper-item's 'Supporting text': 102.4 measured, 103 in Figma,
+    // drawn on two lines and 20px taller). Checked after the style link pass,
+    // which can change the glyph metrics; a wrapped leaf goes back to hug.
+    const ONE_LINE_FILL = [];
+    const ONE_LINE_UNWRAPPED = [];
     // CONTAINING BLOCKS (2026-11-29, repair-al-toast): the frame of every
     // anatomy node whose children are being built, outermost first, so the
     // last entry is the 'parent' of the running buildAnatomyChildren call and
@@ -1724,8 +1832,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     const IMAGE_TARGETS = [];
     const BUILD_T0 = Date.now();
 
+    // The building variant's state diffs: its case's own when the contract
+    // carries one (anatomy.cases[].stateOverrides), else the sampled case's.
+    let CUR_STATE_OVERRIDES = OPS.stateOverrides || {};
     function overrideFor(state, path, cssProp) {
-      const st = OPS.stateOverrides[state.toLowerCase()];
+      const st = CUR_STATE_OVERRIDES[state.toLowerCase()];
       if (!st) return null;
       const at = st[path];
       return at ? at[cssProp] || null : null;
@@ -1811,7 +1922,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         // every node path against Default) — the walk applies them so a
         // Hover/Active column actually differs where the CSS says it does.
         const stateKey = state ? String(state).toLowerCase() : null;
-        const overrides = (stateKey && stateKey !== 'default' && OPS.stateOverrides && OPS.stateOverrides[stateKey] && OPS.stateOverrides[stateKey][childPath]) || null;
+        const overrides = (stateKey && stateKey !== 'default' && CUR_STATE_OVERRIDES[stateKey] && CUR_STATE_OVERRIDES[stateKey][childPath]) || null;
         const t = { ...(child.tokens || {}), ...(overrides || {}) };
         // Visually-hidden subtree (sr-only pattern): a measured box of ~1px
         // clips its full-size content — present for screen readers, not for
@@ -1912,7 +2023,20 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           //      without losing rules 1-2.
           // Applied BEFORE curation (NESTED_PROPS below), so explicit curation
           // still wins on any key both speak to.
+          const measTexts = [];
+          (function collectMT(n, owner, hidden) {
+            const clipped = hidden || !!(n.box && n.box.w <= 1 && n.box.h <= 1);
+            const own = n.cls ? String(n.cls).split(/\s+/)[0] : owner;
+            if (n.text && String(n.text).trim() && !clipped) measTexts.push({ cls: own, text: String(n.text) });
+            for (const c of (n.children || [])) collectMT(c, own, clipped);
+          })(child, null, false);
+          const textByClass = (tn) => {
+            const keys = [tn.parent && tn.parent.name, tn.name].filter(Boolean);
+            for (const k of keys) { const m = measTexts.find((x) => x.cls === k); if (m) return m.text; }
+            return null;
+          };
           let iconOnlyFace = false;
+          let glyphsCurated = false;
           if (set.type === 'COMPONENT_SET') {
             const derived = {};
             const derivedAxisOn = {};
@@ -1967,7 +2091,25 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
               for (const c of (n.children || [])) { const t = findText(c); if (t) return t; }
               return null;
             })(child);
-            if (firstText) {
+            // MEASURED COPY BY CLASS (2026-11-30, gen-al-stepper). A set with
+            // several TEXT properties got the FIRST measured text on its FIRST
+            // property: a Stepper's active item put its counter "2" in Body
+            // and kept the "1" placeholder in its counter. Each TEXT property
+            // now takes the measured text whose nearest classed element names
+            // the wired node's parent frame (its BEM class, FIGMA-CLEANLINESS
+            // rule 4) or the node itself. Only when no property pairs by class
+            // does the first-text rule stand (single-label atoms: button,
+            // chip). Unwired master literals pair the same way after the
+            // curated swap below (NESTED MEASURED LITERALS).
+            let pairedText = 0;
+            const instTextNodes = inst.findAll((n) => n.type === 'TEXT');
+            for (const k of Object.keys(defs)) {
+              if (!defs[k] || defs[k].type !== 'TEXT') continue;
+              const wiredNode = instTextNodes.find((tn) => (tn.componentPropertyReferences || {}).characters === k);
+              const mt = wiredNode ? textByClass(wiredNode) : null;
+              if (mt !== null) { derived[k.split('#')[0]] = mt; pairedText += 1; }
+            }
+            if (firstText && !pairedText) {
               const textDef = Object.keys(defs).find((k) => defs[k] && defs[k].type === 'TEXT');
               if (textDef) derived[textDef.split('#')[0]] = firstText;
             }
@@ -2017,9 +2159,16 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             //   "$when"      gates the whole entry (no match -> nothing applied)
             //   "$overrides" merges extra props on top of the base ones, first
             //                match onward, so the common props stay written once
+            // The interaction State is not a case axis, so it is absent from
+            // axisValues: a State condition falls back to this variant's own
+            // state (al-calendar's nav buttons follow its Disabled row).
             const matches = (cond) => {
               const av = axisValues || {};
               for (const k of Object.keys(cond || {})) {
+                if (k === 'State' && !(k in av) && state) {
+                  if (String(state).toLowerCase() !== String(cond[k]).toLowerCase()) return false;
+                  continue;
+                }
                 if (String(av[k]) !== String(cond[k])) return false;
               }
               return true;
@@ -2036,7 +2185,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             }
             const applied = {};
             for (const friendly of Object.keys(wanted || {})) {
-              if (friendly === '$glyphs' || friendly === '$when' || friendly === '$overrides' || friendly === '$stroke') continue; // not properties
+              if (friendly === '$glyphs' || friendly === '$when' || friendly === '$overrides' || friendly === '$stroke' || friendly === '$expose') continue; // not properties
               const key = resolveNestedPropKey(inst, friendly);
               // A curated property the target set does not expose is a real
               // disagreement between curation and the live set (a renamed axis,
@@ -2055,7 +2204,17 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             // through the nested instance's override tree, in document order.
             // Runs AFTER setProperties, which would otherwise discard it.
             const wantGlyphs = (wanted && wanted.$glyphs) || null;
+            // $expose (2026-11-30, fix2-al-date-picker): the composite's copy
+            // lives on the nested set's own properties (Input Text/Placeholder,
+            // Field Note Text). Exposing the instance surfaces them on the
+            // composite's instances, so a designer edits the copy without
+            // drilling in. The listed contract props count as represented.
+            if (wanted && Array.isArray(wanted.$expose)) {
+              try { inst.isExposedInstance = true; }
+              catch (e) { misses.add('nested-expose-failed:' + child.component + ':' + e.message); }
+            }
             if (wantGlyphs && wantGlyphs.length) {
+              glyphsCurated = true;
               const wrappers = [];
               (function collectWrappers(n) {
                 if (!('children' in n)) return;
@@ -2121,6 +2280,24 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
               }
             }
           }
+          // NESTED MEASURED LITERALS (2026-11-30, gen-al-stepper). A visible
+          // TEXT node no property controls (a master literal, the Stepper
+          // Item counter "1") takes the measured copy its class pairs with
+          // (textByClass above) as a direct instance override, so the steps
+          // read 2 and 3 as in the browser. Runs AFTER the curated swap, which
+          // discards child edits. A failed write is named, never silent.
+          for (const tn of inst.findAll((n) => n.type === 'TEXT')) {
+            if (!tn.visible || (tn.componentPropertyReferences || {}).characters) continue;
+            const mt = textByClass(tn);
+            if (mt === null || mt === tn.characters) continue;
+            try {
+              const fnts = tn.getRangeAllFontNames(0, tn.characters.length);
+              let ok = true;
+              for (const fnt of fnts) { if (!(await loadFontPair(fnt))) ok = false; }
+              if (ok) tn.characters = mt;
+              else misses.add('nested-literal-font:' + child.component + ':' + tn.name);
+            } catch (e) { misses.add('nested-literal-failed:' + child.component + ':' + tn.name + ':' + e.message); }
+          }
           // NESTED ICON SIZE (2026-11-29, decision #17). A composite may resize
           // the icon INSIDE a nested component: alert.scss and toast.scss set
           // --al-icon-width/height to theme/icon/@ (16px) on their close
@@ -2139,7 +2316,13 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           // nested sets' wrappers (al-input's, 20px against measured 24px in
           // date-picker/select) are a separate, unaudited follow-up and keep
           // today's behaviour.
-          if (iconOnlyFace) {
+          // Also runs for CURATED glyphs ($glyphs, 2026-11-30): a composite
+          // that picks the icon also sizes it (date-picker's caret is
+          // al-c-icon--lg, 24px, in al-input's 20px Icon After). A wrapper
+          // ignores resize AND a rebound size variable (probed live), so a
+          // LARGER measured icon is drawn as the glyph at its measured size,
+          // centred in the wrapper's slot (the wrapper does not clip), and named.
+          if (iconOnlyFace || glyphsCurated) {
             const measuredIcons = [];
             (function collectIcons(n) {
               if (n.component && /^al-icon/.test(n.component) && n.box && n.box.w >= 1 && n.box.h >= 1) { measuredIcons.push(n.box); return; }
@@ -2158,10 +2341,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
                 const wrap = shownWrappers[wi];
                 const mb = measuredIcons[wi];
                 if (mb.w > wrap.width + 0.5 || mb.h > wrap.height + 0.5) {
-                  misses.add('nested-icon-larger-than-wrapper:' + child.component + ':' + Math.round(mb.w) + 'x' + Math.round(mb.h) + '>' + Math.round(wrap.width) + 'x' + Math.round(wrap.height));
-                  continue;
+                  NESTED_ICON_OVERFLOW.push(child.component + ':' + wrap.name + ':' + Math.round(mb.w) + 'x' + Math.round(mb.h) + '>' + Math.round(wrap.width) + 'x' + Math.round(wrap.height));
                 }
-                if (mb.w >= wrap.width - 0.5 && mb.h >= wrap.height - 0.5) continue;
+                if (Math.abs(mb.w - wrap.width) <= 0.5 && Math.abs(mb.h - wrap.height) <= 0.5) continue;
                 const glyph = wrap.findOne((g) => g.type === 'INSTANCE');
                 if (!glyph) { misses.add('nested-icon-size-glyph-missing:' + child.component); continue; }
                 try {
@@ -2363,6 +2545,24 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
                       }
                       const definite = k.layoutSizingHorizontal === 'FILL' || k.layoutSizingHorizontal === 'FIXED';
                       if (definite && (k.layoutMode === 'HORIZONTAL' || k.layoutMode === 'VERTICAL')) fillInterior(k, twins[0]);
+                    }
+                    // REPLACED-LEAF TEXT FILL (2026-11-30, gen-al-date-picker). A paired
+                    // frame whose measured twin is a childless box with no measured text (or only its placeholder)
+                    // is a replaced element (input.al-c-input__input): its copy is the
+                    // value/placeholder the measurement cannot see, drawn across its whole
+                    // content box. Its one TEXT child stands in for that box, so it fills
+                    // (one line, clipped, as an input renders). Without this the HUG
+                    // placeholder pulled Icon After next to the copy (Date Picker
+                    // Label=Shown) while the browser pins it to the right edge.
+                    const defW = frame.layoutSizingHorizontal === 'FILL' || frame.layoutSizingHorizontal === 'FIXED';
+                    if (frame !== inst && defW && frame.layoutMode === 'HORIZONTAL' && !(measured.children || []).length && (!measured.text || measured.placeholder)) {
+                      const texts = frame.children.filter((c) => c.type === 'TEXT' && c.visible);
+                      if (texts.length === 1) {
+                        const t = texts[0];
+                        try { t.layoutSizingHorizontal = 'FILL'; t.textAutoResize = 'HEIGHT'; t.textTruncation = 'ENDING'; t.maxLines = 1; } catch (e) { /* named below */ }
+                        if (t.layoutSizingHorizontal === 'FILL') NESTED_INTERIOR_FILLED.push(child.component + ':' + frame.name + '/' + t.name);
+                        else misses.add('nested-leaf-text-fill-ignored:' + child.component + ':' + frame.name);
+                      }
                     }
                   };
                   fillInterior(inst, child);
@@ -2591,7 +2791,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
          *
          * NOTE: no backticks in comments here - trap 3.
          */
-        const isFormControl = ['input', 'textarea', 'select'].indexOf(String(child.tag)) !== -1;
+        // An empty control's measured PLACEHOLDER (child.placeholder) is its text, so it
+        // is drawn as one (al-command-palette's search input, 2026-11-30).
+        const isFormControl = ['input', 'textarea', 'select'].indexOf(String(child.tag)) !== -1 && !child.placeholder;
         // G1: a painted text leaf becomes a box holding its text (see
         // promoteTextBox). Promoted, it has a child, so it is no longer a text
         // leaf and the container path below draws it.
@@ -2608,8 +2810,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           // parameterized component, and the Text-property wiring stamps its
           // default over whichever 'Label' it picks (it took the footer's
           // quote, then the cite, in successive rounds). Literal: names are
-          // never wired (trap 7's convention).
-          tn.name = 'Label';
+          // never wired (trap 7's convention). A component text is named for
+          // what it is in code (textLayerName).
+          tn.name = textLayerName(child, node);
           // Weight: token first, then the page-lane measured font-weight
           // literal (the lead rendered Bold when the site says 400 — hero
           // round 4). Family: the measured per-node family (round 6 — the
@@ -2629,6 +2832,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           if (child.fsPx) tn.fontSize = child.fsPx;
           if (child.lhPx) tn.lineHeight = { unit: 'PIXELS', value: child.lhPx };
           if (child.lhPx && OPS.anatomySource !== 'measured-page') measuredLineHeight.set(tn, child.lhPx);
+          applyTextFacts(tn, child);
           // PADDING WRAPPER (round 8 — the terminal body's 20/24 padding):
           // a text leaf emitted as bare TEXT loses its padding box. Real
           // measured padding gets a transparent auto-layout wrapper that
@@ -2696,6 +2900,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             else if (ps === 'FIXED' || ps === 'FILL' || (holder !== parent && holder.layoutMode === 'VERTICAL' && holder.layoutSizingHorizontal === 'FILL')) {
               tn.textAutoResize = 'HEIGHT';
               tn.layoutSizingHorizontal = 'FILL';
+              if (child.box && child.box.h <= (child.fsPx ? child.fsPx * 1.9 : 40)) ONE_LINE_FILL.push(tn);
             }
           } catch (e) { /* not an auto-layout child */ }
           const ownColor = t['color'] && t['color'] !== caseRootColor ? t['color'] : null;
@@ -2787,6 +2992,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           g.name = child.cls ? String(child.cls).split(/\s+/)[0] : child.tag;
           parent.appendChild(g);
           g.fills = [];
+          markClip(g, child.layout);
           g.resize(bw, bh);
           // ABSOLUTE OVERLAY (texture/murmur — same rule as the container
           // branch): measured offset, document order preserves z-order.
@@ -2915,6 +3121,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         f.name = child.component ? child.component + ' (set unresolved)' : (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag);
         parent.appendChild(f);
         f.fills = [];
+        markClip(f, child.layout);
         // ABSOLUTE OVERLAY (page lane; hero round 4): the hero's texture and
         // murmur layers are position:absolute stacked BEHIND the content.
         // Auto layout would stack them as flow siblings; layoutPositioning
@@ -2953,6 +3160,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           f.counterAxisAlignItems = child.layout.align === 'center' ? 'CENTER' : child.layout.align === 'flex-end' ? 'MAX' : 'MIN';
           f.primaryAxisAlignItems = child.layout.justify === 'center' ? 'CENTER' : child.layout.justify === 'flex-end' ? 'MAX' : child.layout.justify === 'space-between' ? 'SPACE_BETWEEN' : 'MIN';
         }
+        if (!isFlex && !(child.layout && /grid/.test(String(child.layout.display)))) applyFlowAlign(f, child.layout);
         f.primaryAxisSizingMode = 'AUTO';
         f.counterAxisSizingMode = 'AUTO';
         if (child.layout?.fillInline) {
@@ -3051,6 +3259,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           await applyGradients(f, child.gradients, child.box, f.name);
         }
         await applyShadow(f, t['box-shadow'], child.shadow, f.name);
+        if (t['outline-color']) OWN_OUTLINES.push({ f: f, color: t['outline-color'], width: t['outline-width'], offset: t['outline-offset'] });
         bindNum(f, 'itemSpacing', t['column-gap'] || t['gap']);
         bindNum(f, 'paddingTop', t['padding-top'] || t['padding']);
         bindNum(f, 'paddingBottom', t['padding-bottom'] || t['padding']);
@@ -3187,6 +3396,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
               } catch (e) { f.strokeWeight = child.bwPx; }
             } else f.strokeWeight = child.bwPx;
           }
+        } else if (child.bw4) {
+          await applyTransparentBorder(f, t, child.bw4, f.name);
         }
         bindNum(f, 'opacity', t['opacity']);
         // MIXED CONTENT (footer round 3): a frame node carries its OWN text
@@ -3204,6 +3415,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           tn2.name = 'Literal: ' + String(mixedText).slice(0, 24);
           tn2.fontName = await fontFam(child.ffCss, styleFromWeightVar(t['font-weight']) || weightStyleFromCss(child.fwCss) || 'Regular');
           tn2.characters = mixedText;
+          applyTextFacts(tn2, { textCase: child.textCase });
           tn2.fontSize = LABEL_FONT_SIZE;
           if (child.fsPx) tn2.fontSize = child.fsPx;
           if (child.lhPx) tn2.lineHeight = { unit: 'PIXELS', value: child.lhPx };
@@ -3212,7 +3424,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             const psm = f.layoutSizingHorizontal;
             if (f.layoutMode === 'VERTICAL' && (psm === 'FIXED' || psm === 'FILL')) { tn2.textAutoResize = 'HEIGHT'; tn2.layoutSizingHorizontal = 'FILL'; }
           } catch (e) { /* not sizable */ }
-          const p3 = await boundSolid(t['color'] || null);
+          // No own colour token: inherit, as CSS does (the palette footer's hint
+          // text drew black, 2026-11-30). The page lane keeps its literal fcCss.
+          const p3 = await boundSolid(t['color'] || (child.fcCss ? null : (nodeColor || 'theme/color/content/neutral-default')));
           if (p3) tn2.fills = [p3];
           else if (child.fcCss) { const lp3 = cssSolid(child.fcCss); if (lp3) tn2.fills = [lp3]; }
           textNodes.push(tn2);
@@ -3222,7 +3436,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         // A leading dash/em-dash means the text CONTINUES its sibling
         // ("<span>Jessi Hall</span> — Producer") — emit it after (T24: the
         // testimonial attribution rendered role-then-name).
-        const textTrails = tinyFirstKid || /^[\s–—-]/.test(String(mixedText || ''));
+        const textTrails = tinyFirstKid || child.ownTextAfter || /^[\s–—-]/.test(String(mixedText || ''));
         if (!textTrails) await emitOwnText();
         CB_STACK.push(f);
         try { await buildAnatomyChildren(child, f, state, childPath, nodeColor, axisValues, caseRootColor, iconCursor, propsCursor); }
@@ -3245,6 +3459,34 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           // 16px glyph): nothing in it has font metrics, so a shortfall is a
           // CSS-imposed size, not noise. Boxes holding text keep hug.
           growToBox(f, child.box);
+        }
+        // RELATIVE OFFSET (contract layout.relInsetStart, 2026-11-30,
+        // fix-al-stepper-item). A position:relative box paints its content
+        // dx px right of the slot it occupies; the slot keeps its measured
+        // size. Auto layout form: the frame keeps the measured width (FIXED,
+        // height still hugs), dx becomes leading padding, content packs at the
+        // start and is not clipped, so it overflows the trailing edge exactly
+        // as in CSS (the stepper's connector runs on toward the next step).
+        // Exact only when the built content fills the measured width and the
+        // box paints nothing of its own; anything else is NAMED.
+        const relPx = (child.layout && child.layout.relInsetStart) || 0;
+        if (relPx && f && !f.removed) {
+          const relName = child.component || (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag);
+          const tAllR = Object.assign({}, child.tokens || {}, STATE_TOKENS_BY_PATH[childPath] || {}, t);
+          const paintsR = hasVisibleBoxPaint(child, tAllR) || !!(tAllR['box-shadow'] || tAllR['outline-color']
+            || (child.shadow && child.shadow.length) || child.imgB64 || child.imgRef || child.bgCss || child.bcCss);
+          const fits = child.box && Math.abs(f.width - child.box.w) <= 1.5;
+          if (relPx > 0 && fits && !paintsR && !tAllR['padding-left'] && !tAllR['padding']
+            && f.layoutMode === 'HORIZONTAL' && f.layoutPositioning !== 'ABSOLUTE') {
+            try {
+              f.paddingLeft = (f.paddingLeft || 0) + relPx;
+              f.primaryAxisAlignItems = 'MIN';
+              f.primaryAxisSizingMode = 'FIXED';
+              f.resize(child.box.w, Math.max(f.height, 0.01));
+              f.counterAxisSizingMode = 'AUTO';
+              f.clipsContent = false;
+            } catch (e) { misses.add('rel-inset-unexpressed:' + relName + ':' + relPx); }
+          } else misses.add('rel-inset-unexpressed:' + relName + ':' + relPx);
         }
       }
       // ROW STRETCH INTO A HUGGING ROW (2026-11-29, gen-al-alert). In CSS a
@@ -3323,6 +3565,48 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     // for an end edge, STRETCH for both, MIN otherwise), so later resizes (the
     // end-of-run text-style link, an instance a designer stretches) keep it
     // there. A placement that does not stick within half a pixel is named.
+    // OWN OUTLINE (2026-11-30, fix-al-calendar). A box whose own CSS draws an
+    // outline (the measured state carries outline-color: al-focus on a
+    // calendar day) gets a 'Focus Ring': an ABSOLUTE, unfilled child grown
+    // by offset + width on every side, its stroke bound to the outline
+    // colour and width, its corners the box's plus that distance. An outline
+    // takes no layout space in CSS, so an overlay is exact where a wrapper
+    // would shift the grid. Drawn once every size in the variant is final.
+    const OWN_OUTLINES = [];
+    async function numOf(name) {
+      if (!name || !V[name]) return 0;
+      const v0 = await rawOf(V[name]);
+      return typeof v0 === 'number' ? v0 : 0;
+    }
+    async function drawOwnOutlines() {
+      for (const o of OWN_OUTLINES) {
+        const f = o.f;
+        try {
+          const w0 = await numOf(o.width);
+          const off0 = await numOf(o.offset);
+          if (!(w0 > 0)) { misses.add('outline-width-unresolved:' + f.name); continue; }
+          const d0 = w0 + off0;
+          const ring = figma.createFrame();
+          ring.name = 'Focus Ring';
+          ring.fills = [];
+          f.appendChild(ring);
+          if (f.layoutMode && f.layoutMode !== 'NONE') ring.layoutPositioning = 'ABSOLUTE';
+          ring.resize(f.width + 2 * d0, f.height + 2 * d0);
+          ring.x = -d0; ring.y = -d0;
+          const rp = await boundSolid(o.color);
+          if (rp) { ring.strokes = [rp]; ring.strokeAlign = 'INSIDE'; ring.strokeWeight = w0; bindNum(ring, 'strokeWeight', o.width); }
+          const rad = [f.topLeftRadius, f.topRightRadius, f.bottomRightRadius, f.bottomLeftRadius].map(function (r0) { return (r0 || 0) > 0 ? r0 + d0 : 0; });
+          ring.topLeftRadius = rad[0]; ring.topRightRadius = rad[1]; ring.bottomRightRadius = rad[2]; ring.bottomLeftRadius = rad[3];
+          // A CSS outline is painted outside the box and its own overflow
+          // never clips it, so the host stays unclipped even where its code
+          // clips (the closing clip pass reads this mark).
+          f.clipsContent = false;
+          try { f.setPluginData(RING_MARK, '1'); } catch (e) { misses.add('clip-mark-failed:' + f.name); }
+        } catch (e) { misses.add('outline-ring-failed:' + f.name + ':' + e.message); }
+      }
+      OWN_OUTLINES.length = 0;
+    }
+
     function anchorOverlays() {
       for (const o of OVERLAYS) {
         const n = o.n;
@@ -3380,8 +3664,13 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     }
 
     async function buildVariant(state, variant, axisValues, tokens, variantName, vroot) {
+      const ownCase = CASE_ROOTS ? CASE_ROOTS.find((c) => c.root === vroot && c.stateOverrides) : null;
+      CUR_STATE_OVERRIDES = (ownCase && ownCase.stateOverrides) || OPS.stateOverrides || {};
       const comp = figma.createComponent();
-      comp.clipsContent = ${JSON.stringify(Boolean(config.rootClip))};
+      // The root clips where its code clips (measured overflow) or where the
+      // curation says so (rootClip, kept for roots measured before overflow
+      // was); a spread shadow keeps it clipping in the closing pass.
+      comp.clipsContent = ${JSON.stringify(Boolean(config.rootClip))} || overflowClips(vroot && vroot.layout);
       comp.name = variantName;
       page.appendChild(comp); // combineAsVariants requires siblings already on the target page
       comp.fills = [];
@@ -3425,6 +3714,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         comp.counterAxisAlignItems = vroot.layout.align === 'center' ? 'CENTER' : vroot.layout.align === 'flex-end' ? 'MAX' : 'MIN';
         comp.primaryAxisAlignItems = vroot.layout.justify === 'center' ? 'CENTER' : vroot.layout.justify === 'flex-end' ? 'MAX' : vroot.layout.justify === 'space-between' ? 'SPACE_BETWEEN' : 'MIN';
       }
+      else if (vroot && !/grid/.test(String(vroot.layout && vroot.layout.display))) applyFlowAlign(comp, vroot.layout);
       // HUG both axes — no pixel geometry exists to target a FIXED size
       // against, and resize() is never called (Sizing Modes ref trap). These
       // must be set for EVERY root, not just flex ones: hug is what replaces
@@ -3519,6 +3809,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             await bindStrokeWeights(comp, { ...vrootTokens, ...tokens }, vroot.bw4, variantName);
           }
         }
+      } else if (vroot && vroot.bw4) {
+        await applyTransparentBorder(comp, { ...vrootTokens, ...tokens }, vroot.bw4, variantName);
       }
 
       if (USE_ANATOMY_WALK) {
@@ -3754,11 +4046,76 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       packSpaceBetween(comp);
       // Last: every size in this variant is final (see anchorOverlays).
       anchorOverlays();
+      await drawOwnOutlines();
       return comp;
     }
 
+    // CHUNKED BUILD (2026-11-30): a set too big for one bridge call (al-time-
+    // selector-list: 12 variants x 149 nodes) returns partial after CHUNK_MS
+    // with its loose variant ids; the CLI calls again with them as
+    // OPS.prebuiltVariants. A call that resumes and builds anything also
+    // returns partial, so the finishing call only combines. Text post-work
+    // runs per call on that call's own text nodes; the CLI merges the
+    // per-call report fields.
+    function finishText() {
+      return linkTextStyles(textNodes, measuredLineHeight).then(function (linked0) {
+        for (const pair of TEXT_CASED) { try { pair[0].textCase = pair[1]; } catch (e) { misses.add('text-case-failed:' + pair[0].name); } }
+        for (const t1 of ONE_LINE_FILL) {
+          try {
+            const lh1 = (t1.lineHeight && t1.lineHeight.unit === 'PIXELS') ? t1.lineHeight.value : t1.fontSize * 1.4;
+            if (t1.height > lh1 * 1.5) {
+              t1.layoutSizingHorizontal = 'HUG';
+              t1.textAutoResize = 'WIDTH_AND_HEIGHT';
+              ONE_LINE_UNWRAPPED.push(t1.name + ':' + t1.characters.slice(0, 24));
+            }
+          } catch (e) { misses.add('one-line-unwrap-failed:' + t1.name); }
+        }
+        if (OPS.anatomySource === 'measured-page') {
+          for (const t2 of textNodes) {
+            try {
+              if (!t2.textStyleId && t2.fontName !== figma.mixed) {
+                misses.add('text-style-unlinked:' + t2.fontName.family + '/' + t2.fontName.style + '/' + Math.round(t2.fontSize));
+              }
+            } catch (e) { /* mixed-font node */ }
+          }
+        }
+        return linked0;
+      });
+    }
+    const PREBUILT = OPS.prebuiltVariants || [];
+    const CHUNK_MS = 12000;
     const comps = [];
-    for (const v of OPS.variants) comps.push(await buildVariant(v.state, v.variant, v.axisValues || {}, v.tokens || {}, v.name, rootForVariant(v)));
+    let builtThisCall = 0;
+    for (let vi = 0; vi < OPS.variants.length; vi++) {
+      const v = OPS.variants[vi];
+      if (vi < PREBUILT.length) {
+        const pc = await figma.getNodeByIdAsync(PREBUILT[vi]);
+        if (!pc || pc.type !== 'COMPONENT') throw new Error('chunk-prebuilt-missing:' + PREBUILT[vi]);
+        comps.push(pc);
+        continue;
+      }
+      if (builtThisCall > 0 && Date.now() - BUILD_T0 > CHUNK_MS) break;
+      comps.push(await buildVariant(v.state, v.variant, v.axisValues || {}, v.tokens || {}, v.name, rootForVariant(v)));
+      builtThisCall += 1;
+    }
+    if (comps.length < OPS.variants.length || (PREBUILT.length > 0 && builtThisCall > 0)) {
+      const linkedChunk = await finishText();
+      return JSON.stringify({
+        partial: true,
+        built: comps.map((c) => c.id),
+        imageTargets: IMAGE_TARGETS,
+        missingVars: [...misses],
+        textStylesLinked: linkedChunk,
+        textNodesTotal: textNodes.length,
+        textLineHeightRestored: [...new Set(LINE_HEIGHT_RESTORED)],
+        spaceBetweenPacked: [...new Set(spaceBetweenPacked)],
+        nestedInteriorFilled: [...new Set(NESTED_INTERIOR_FILLED)], nestedIconOverflow: [...new Set(NESTED_ICON_OVERFLOW)],
+        overlaysPlaced: [...new Set(OVERLAYS_PLACED)],
+        strokeWeightLiteralSides: STROKE_WEIGHT_LITERAL_SIDES,
+        transparentBorderStrokes: TRANSPARENT_STROKE_NODES,
+        oneLineUnwrapped: [...new Set(ONE_LINE_UNWRAPPED)],
+      });
+    }
 
     // T21/T23/T28: pitch must reserve room for the WIDEST a variant can
     // ever render. Axis-mode slots/full-width already bake each variant's
@@ -3866,6 +4223,47 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     const set = figma.combineAsVariants(gridOrder.map((o) => o.comp), page);
     set.name = OPS.componentSetName;
     set.x = 0; set.y = 0;
+
+    // CLIP FROM CODE, closing pass (2026-11-30, rules lane; replaces the
+    // fix2-al-date-picker "unclip unless rounded" guess). createFrame clips by
+    // default, but a CSS box paints its overflow unless its computed overflow
+    // says otherwise: Date Picker's Error ring (a 1px spread shadow on the
+    // nested Input) lost its bottom row to the plain __body wrapper, and the
+    // rounded Select / Combobox / Pagination / Search containers cut their
+    // rings too. Every generated FRAME inside each variant (never an instance
+    // interior) now clips exactly when (a) its measured overflow clips
+    // (CLIP_MARK) and it hosts no drawn outline ring (RING_MARK: CSS never
+    // clips an element's own outline), or (b) it carries a spread drop shadow
+    // (the documented exception, see hasSpreadDropShadow). The variant root
+    // was decided at creation from rootClip and its own overflow; (b) applies
+    // to it too. The marks are cleared so no plugin data is left in the file.
+    // The set itself stops clipping, since its variants sit flush at 0,0 and a
+    // ring outside the first row/column would be cut.
+    {
+      const stack = [];
+      for (const v of set.children) {
+        if (v.type === 'COMPONENT' && !v.clipsContent && hasSpreadDropShadow(v)) v.clipsContent = true;
+        if ('children' in v) stack.push(...v.children);
+      }
+      while (stack.length) {
+        const n = stack.pop();
+        if (n.type === 'INSTANCE') continue;
+        if (n.type === 'FRAME') {
+          let byCode = false;
+          let ringHost = false;
+          try {
+            byCode = n.getPluginData(CLIP_MARK) === '1';
+            ringHost = n.getPluginData(RING_MARK) === '1';
+            if (byCode) n.setPluginData(CLIP_MARK, '');
+            if (ringHost) n.setPluginData(RING_MARK, '');
+          } catch (e) { misses.add('clip-mark-unreadable:' + n.name); }
+          const want = (byCode && !ringHost) || hasSpreadDropShadow(n);
+          if (n.clipsContent !== want) n.clipsContent = want;
+        }
+        if ('children' in n) stack.push(...n.children);
+      }
+      try { set.clipsContent = false; } catch (e) { misses.add('set-unclip-failed:' + e.message); }
+    }
 
     // T21: combineAsVariants sizes the resulting COMPONENT_SET (layoutMode
     // NONE — a static bounding box, not a HUG frame) from its children's
@@ -4048,19 +4446,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
 
     // Best-effort text-style linkage — scoped to just the text nodes THIS
     // run created (see plugin-snippets.mjs's linkTextStyles).
-    const linked = await linkTextStyles(textNodes, measuredLineHeight);
     // Page-lane runs REPORT every text node that ends the run with no style
-    // binding (owner catch, round 10): what the eye caught on the heading
-    // becomes a named miss on every run.
-    if (OPS.anatomySource === 'measured-page') {
-      for (const t2 of textNodes) {
-        try {
-          if (!t2.textStyleId && t2.fontName !== figma.mixed) {
-            misses.add('text-style-unlinked:' + t2.fontName.family + '/' + t2.fontName.style + '/' + Math.round(t2.fontSize));
-          }
-        } catch (e) { /* mixed-font node */ }
-      }
-    }
+    // binding (owner catch, round 10): finishText names it as a miss.
+    const linked = await finishText();
 
     return JSON.stringify({
       imageTargets: IMAGE_TARGETS,
@@ -4079,9 +4467,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       textNodesTotal: textNodes.length,
       textLineHeightRestored: [...new Set(LINE_HEIGHT_RESTORED)],
       spaceBetweenPacked: [...new Set(spaceBetweenPacked)],
-      nestedInteriorFilled: [...new Set(NESTED_INTERIOR_FILLED)],
+      nestedInteriorFilled: [...new Set(NESTED_INTERIOR_FILLED)], nestedIconOverflow: [...new Set(NESTED_ICON_OVERFLOW)],
       overlaysPlaced: [...new Set(OVERLAYS_PLACED)],
       strokeWeightLiteralSides: STROKE_WEIGHT_LITERAL_SIDES,
+      transparentBorderStrokes: TRANSPARENT_STROKE_NODES,
+      oneLineUnwrapped: [...new Set(ONE_LINE_UNWRAPPED)],
       presentationFrame: presentationFrame.id,
       presentationFrameFill: SITE_BG_FIGMA_VAR,
       presentationFramePadding: FRAME_PADDING_FIGMA_VAR,
