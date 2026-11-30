@@ -80,17 +80,36 @@ export function loadMeasuredIndex(syncDir) {
  * The measured box for one contract variant, or null when nothing measured
  * that exact combination.
  *
+ * CASE AXES JOIN THROUGH THEIR OWN FACTS (G6, 2026-11-29). A case axis names
+ * the measured DIMENSION it fans out (`dimension`) and the raw measured value
+ * behind each Figma option (`optionToRaw`) — so the join key uses those, never
+ * the Figma spelling. Keying on option labels missed every renamed axis or
+ * value: accordion-panel's Position=Default is the measured `middle` (6/12
+ * joined), accordion's "Expand All" is the measured `Expanded` dimension (0/2),
+ * and a curated `implicitDefault` value is the one the harness leaves out of
+ * the case string altogether (search / both pickers / checkbox-group /
+ * radio-group State=Default rows, 4/6 and 8/12). Axes without those facts
+ * (slot / full-width booleans, the enum axis) keep the exact old behaviour.
+ *
  * @param {Map} byKey        this tag's measured index
  * @param {string} anatomyCase the contract's sampled case, e.g. "Variant=default,Shape=label"
  * @param {object} variant   a generated-ops variant ({ state, variant, axisValues })
  * @param {string} enumAxisName the name of the enum axis `variant` belongs to
+ * @param {object[]} [axes]  the ops artifact's `axes` (case axes carry dimension/optionToRaw)
  */
-export function measuredBoxFor(byKey, anatomyCase, variant, enumAxisName) {
+export function measuredBoxFor(byKey, anatomyCase, variant, enumAxisName, axes = []) {
   if (!byKey) return null;
   // Start from the case the anatomy was sampled at, then let the variant's own
   // axes override it — a variant names only the dimensions it varies.
   const dims = parseCase(anatomyCase);
   if (enumAxisName && variant.variant != null) dims.set(norm(enumAxisName), norm(variant.variant));
-  for (const [axis, value] of Object.entries(variant.axisValues ?? {})) dims.set(norm(axis), norm(value));
+  const caseAxisByName = new Map((axes ?? []).filter((a) => a?.kind === 'case' && a.dimension && a.optionToRaw).map((a) => [a.name, a]));
+  for (const [axis, value] of Object.entries(variant.axisValues ?? {})) {
+    const ax = caseAxisByName.get(axis);
+    if (!ax) { dims.set(norm(axis), norm(value)); continue; }
+    const raw = Object.prototype.hasOwnProperty.call(ax.optionToRaw, value) ? ax.optionToRaw[value] : value;
+    if (ax.implicitDefault !== undefined && raw === ax.implicitDefault) dims.delete(norm(ax.dimension));
+    else dims.set(norm(ax.dimension), norm(raw));
+  }
   return byKey.get(keyOf(dims, variant.state)) ?? null;
 }

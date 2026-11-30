@@ -4,7 +4,29 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<nav>`
 
-Component: al-pagination
+Page navigation for a long, paged result set such as a table: previous and
+next controls, page numbers with ellipsis menus for the pages in between, a
+"Viewing 1 - 20 of 200" range label and a page-size select.
+
+Use it below (or above) an `al-table` or a list whose rows you slice by page
+yourself: set `totalRecords` (and optionally `pageSize`, `pageSizeOptions`
+and `currentItem`), listen for `onPaginationChange` and render the rows for
+`e.detail.pageNumber` and `e.detail.pageSize`. It does not slice data.
+`variant="small"` is the compact form (previous, range label, next) for a
+card or a narrow panel.
+
+Do not use it for a step-by-step flow (use `al-stepper`), for switching views
+of one record (use `al-tabs`), or for a short list that fits on one page.
+
+Behaviour: pages are `ceil(totalRecords / pageSize)` (at least one). Changing
+`totalRecords` or `pageSize` after the first render returns to page 1 unless
+`currentItem` is set in the same update; `currentItem` is clamped to the page
+count once `totalRecords` is known. The full pager switches to the compact
+one on viewports 786px wide and narrower.
+
+Accessibility: a `<nav>` named by `ariaLabel` (default "Pagination"); the
+current page carries `aria-current="page"`; previous and next are named by
+`prevButtonText` and `nextButtonText` and work with Enter and Space.
 
 ## Figma
 
@@ -28,44 +50,46 @@ Component: al-pagination
 
 #### `ariaLabel`
 
-Aria label attribute for accessibility
-Provides an accessible name for the navigation element
+The accessible name of the `<nav>` landmark. Defaults to "Pagination"; set it to tell several
+paginations on one page apart (for example "Orders pages").
 
 #### `currentItem`
 
-Current page number being displayed
+The current page number, starting at 1. Defaults to 1. Set it to open on another page (it is
+kept on the first render and clamped to the page count); it updates as the user pages.
 
 #### `nextButtonText`
 
-Text displayed on the next button
+The accessible name of the next-page control, which shows only an icon. Defaults to "Next";
+set it to localise.
 
 #### `pageSize`
 
-Number of records to display per page
+The number of records per page. Defaults to 10. Include it in `pageSizeOptions`.
 
 #### `pageSizeLabel`
 
-Label text for the page size dropdown
+The label of the page-size select. Defaults to "Show".
 
 #### `pageSizeOptions`
 
-Dropdown options for choosing the number of items displayed per page.
-Include the `pageSize` value in this list, or the page-size select renders
-a value that matches none of its options. The default list includes the
-default `pageSize` of 10.
+The page sizes the page-size select offers. Defaults to `[10, 20, 40, 60, 80, 100]`. As an
+attribute, write a JSON array: `pageSizeOptions="[10, 25, 50]"`. Include the `pageSize` value
+in this list, or the page-size select renders a value that matches none of its options.
 
 #### `prevButtonText`
 
-Text displayed on the previous button
+The accessible name of the previous-page control, which shows only an icon. Defaults to
+"Previous"; set it to localise.
 
 #### `totalRecords`
 
-Total number of records
-Represents the total size of the data set
+The total number of records in the data set, which with `pageSize` gives the page count.
 
 #### `variant`
 
-Variant of pagination (e.g., 'small' for a compact view)
+Set to `small` for the compact pager at every width: previous, the range label and next, with
+no page numbers and no page-size select. Omit it for the full pager.
 
 **Figma-expression opt-out (T27):** `ariaLabel`, `currentItem`, `nextButtonText`, `pageSize`, `pageSizeLabel`, `pageSizeOptions`, `prevButtonText`, `totalRecords` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -84,16 +108,16 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `inpage-label` | Label for the in-page pagination controls. | — | — |
-| `label` | If content is slotted, it will override the default pagination label | — | — |
-| `next` | If content is slotted, it will override the default "next" icon | — | — |
-| `prev` | If content is slotted, it will override the default "previous" icon | — | — |
+| `inpage-label` | Replaces the range label of the compact pager (`variant="small"`, and the full pager on narrow viewports). | — | — |
+| `label` | Replaces the "Viewing 1 - 20 of 200" range label of the full pager (use it to localise the text). | — | — |
+| `next` | Replaces the next-page icon. Rendered by `variant="small"` and the wide full pager; the narrow full pager keeps the icon. | — | — |
+| `prev` | Replaces the previous-page icon. Rendered by `variant="small"` and the wide full pager; the narrow full pager keeps the icon. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onPaginationChange` | Fired when the page or page size changes. Detail: `{ pageNumber, pageSize, totalRecordSize }`. |
+| `onPaginationChange` | Fired when the user picks a page (a number, previous, next or a page in an ellipsis menu) or a page size. `e.detail.pageNumber` is the new 1-based page, `e.detail.pageSize` the rows per page, `e.detail.totalRecordSize` the `totalRecords`. Not fired for programmatic changes (setting `currentItem`, `pageSize` or `totalRecords`). |
 
 ## Accessibility
 
@@ -121,9 +145,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-pagination`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (18)
+## Tokens referenced (19)
 
-`--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-color-background-primary-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-primary-weak`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-color-background-primary-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-primary-weak`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

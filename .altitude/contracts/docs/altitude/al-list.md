@@ -4,7 +4,29 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<ul>`
 
-Component: al-list
+A list of `<al-list-item>` rows: a stacked list by default, a wrapping row with
+`direction="row"`, or a single horizontally scrolling row with
+`direction="row" behavior="overflow"`.
+
+Use it for a list of navigation rows, the options inside a dropdown surface
+(al-select, al-search and al-combobox render their options this way), a
+nested tree of expandable rows, or a short row of items. Nest a list in an
+item's `items` slot to build expandable rows or, with the item's
+`behavior="flyout"`, flyout submenus.
+
+Do not use it to arrange arbitrary content (use `al-layout`), for tabular
+data (use `al-table`), for a menu of actions opened from a trigger (use
+`al-menu` inside `al-popover`), or for a form choice (use `al-select`,
+`al-radio-group` or `al-checkbox-group`). Its children should be
+`<al-list-item>` elements.
+
+Behaviour: on every update the list writes an inline
+`--al-list-item-link-padding-inline-start` on each slotted item, 8px at the
+top level and 16px per level of nesting, so nested rows indent. It skips this
+when any item uses `behavior="flyout"`.
+
+Accessibility: renders `<ul role="list">`; each slotted item renders its own
+list item.
 
 ## Figma
 
@@ -19,14 +41,14 @@ No Figma component set is mapped for `al-list` in the **Altitude Design System**
 
 #### `behavior`
 
-Behavior
-- **overflow** turns the list into an overflow list
+Set to `overflow` to keep a `direction="row"` list on one line that scrolls horizontally,
+with fade gradients at whichever edge has hidden items. Omit it for the normal list.
+Without `direction="row"` it only makes the list scrollable.
 
 #### `direction`
 
-Orientation
-- default renders a stacked list
-- **horizontal** renders the list side-by-side and wraps unless overflow is turned on
+Set to `row` to lay the items out side by side, wrapping onto new lines unless
+`behavior="overflow"` is set. Omit it for a stacked (column) list; `row` is the only value.
 
 ## Variant axes
 
@@ -40,7 +62,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The list items | — | — |
+| `(default)` | The `<al-list-item>` elements. | — | — |
 
 ## Events (0)
 
@@ -69,9 +91,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-list`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (5)
+## Tokens referenced (6)
 
-`--al-list-item-link-padding-inline-start`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-list-item-link-padding-inline-start`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-space-xxxs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

@@ -1,0 +1,18 @@
+{
+  "$comment": "Per-component Figma-generation config (scripts/contracts/figma/component-config.mjs). Reviewed 2026-11-29 (build prep). OWNER GATE: .altitude/figma-sync/parity-manifest.json records 'Intentionally NOT in Figma - the owner deleted the Skeleton set/page on 2026-08-27. Do not re-add without an explicit request.' This file is the right curation IF a re-add is confirmed; it does not authorize one. anatomyCase: the code default is NO variant attribute, i.e. the plain rectangular .al-c-skeleton (skeleton.ts render(): only the --circle/--square modifiers exist); alphabetical-first sampled 'Shape=circle'. caseAxes: the measured dimension 'Shape' (plan.mjs al-skeleton: Shape = enumAxis('variant', ['circle','square'])) is backed by the prop variant, which the auto-mapper cannot pair by name; 'Shape' with Default/Circle/Square is the deleted set's observed axis (parity-manifest figmaContract) and what instance-map.mjs:169-170 expects, and the labels normalise to the measured values so all 3 measured boxes join. rootWidth/rootHeight: no content sizes a skeleton (width var(--al-skeleton-width, 100%), aspect-ratio 1/1 for circle/square; skeleton.scss), so hug turns Circle/Square into 32x16 pills; true keeps each case's measured box (Default 32x16, Circle 32x32, Square 32x32) as a resizable FIXED frame. Do NOT add bindings.figma.pairWith 'Shape' to variant: the manifest still carries the deleted set's digest, so the pairing would resolve at once, make variant the ENUM axis, and the next (re)generation would select no per-case trees (derive-ops.mjs:522) and fall back to the icon-label-icon recipe that draws a 'Skeleton' label (build-set-code.mjs:894). BLOCKERS no curation key can fix: (1) the fill is background: linear-gradient(background-neutral-default, background-neutral-strong); the measurement records no token for it and the component lane paints only background-color (build-set-code.mjs:2062), so every variant builds UNFILLED and the run logs no miss: a silent, invisible set; (2) the measured boxes are the padding box of a width:100% bar in a shrink-to-fit harness case (the Divider trap-12 pattern; plan.mjs measures it without fill), so Default is 32x16, not a bar. Also: a fresh set's default variant is its top-left cell, Shape=Circle (altitude-figma-repair trap 15); anatomyCase does not move it.",
+  "anatomyCase": "Shape=default",
+  "caseAxes": [
+    {
+      "dimension": "Shape",
+      "prop": "variant",
+      "property": "Shape",
+      "valueMap": {
+        "default": "Default",
+        "circle": "Circle",
+        "square": "Square"
+      }
+    }
+  ],
+  "rootWidth": true,
+  "rootHeight": true
+}

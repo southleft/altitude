@@ -4,7 +4,7 @@
   "name": "Breadcrumbs",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-breadcrumbs",
+  "description": "The trail of links from the top of a site's hierarchy to the current page, such as\n\"Inventory / Warehouses / Austin\", so people can see where they are and jump back up. Put one at the\ntop of a page, above its heading.\n\nFill it with `<al-breadcrumbs-item>` elements in order. The breadcrumbs mark the last item as the\ncurrent page (`aria-current=\"page\"`) and add separators after the others, so do not set\n`isCurrent` or `hasSeparator` yourself. Give every item except the last an `href`. Set `isTruncated`\nto fold the middle items into a \"…\" menu on deep hierarchies.\n\nWhen not to use it:\n- Steps of a task or a checkout flow: use `al-stepper`.\n- Moving between pages of a list: use `al-pagination`.\n- Primary navigation between sections: use the header navigation or `al-tabs`.\n\nAccessibility: renders a `<nav>` landmark named by `label`, containing an ordered list; the current\nitem is announced as the current page.",
   "semantics": {
     "element": "nav",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "isTruncated",
-      "description": "Truncated attribute\n- **true** Collapse items under a ALPanel based on the itemsBefore/AfterCollpase properties\n- **false** Do not collapse any breacrumb items",
+      "description": "Folds the middle items into a \"…\" overflow menu, keeping the first and last items visible.\n\n`itemsBeforeCollapse` and `itemsAfterCollapse` set how many items stay visible on each side;\nnothing is folded when they already cover every item. In this mode the items are re-rendered\nfrom their markup, so event listeners attached to the original items are not carried over and\nlater changes to the items are not reflected until the breadcrumbs re-render.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "itemsAfterCollapse",
-      "description": "Number of items to display after the Panel in the Truncated treatment\n- Default is 1",
+      "description": "Number of trailing items left visible after the overflow menu when `isTruncated` is set.\n\nAt least 1 is always kept, so the current page stays visible.",
       "type": "number",
       "rawType": "number",
       "default": "1",
@@ -41,7 +41,7 @@
     },
     {
       "name": "itemsBeforeCollapse",
-      "description": "Number of items to display before the Panel in the Truncated treatment\n- Default is 1",
+      "description": "Number of leading items left visible before the overflow menu when `isTruncated` is set.",
       "type": "number",
       "rawType": "number",
       "default": "1",
@@ -56,7 +56,7 @@
     },
     {
       "name": "label",
-      "description": "Label attribute\n- Provides an accessible name for the breadcrumbs element",
+      "description": "Accessible name of the navigation landmark (`aria-label` on the `<nav>`).",
       "type": "string",
       "rawType": "string",
       "default": "'Breadcrumb'",
@@ -68,17 +68,16 @@
       }
     },
     {
-      "name": "menuId",
-      "description": "Menu id\n- Unique id that associates the menu and popover components used in truncated breadcrumbs, so that the popover closes when a menu item is selected",
+      "name": "overflowLabel",
+      "description": "Accessible name of the \"…\" button that opens the folded items when `isTruncated` is set.",
       "type": "string",
       "rawType": "string",
+      "default": "'More Items'",
       "bindings": {
         "code": {
-          "attribute": "menuId"
+          "attribute": "overflowLabel"
         },
-        "figma": {
-          "omit": true
-        }
+        "figma": null
       }
     }
   ],
@@ -86,7 +85,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The breadcrumbs content, a set of breadcrumb items"
+      "description": "The breadcrumb items: `<al-breadcrumbs-item>` elements, top level first, current page last."
     }
   ],
   "composition": {

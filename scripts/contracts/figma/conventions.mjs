@@ -72,6 +72,35 @@ export const THEME_MODE_COLLECTION_NAME = 'Tier 2 | Theme';
  * fact of its own (see build-set-code.mjs's Focus block, T30). */
 export const FOCUS_RING_WEIGHT = 2;
 
+/**
+ * box-shadow tokens are EFFECT STYLES in Figma, not variables (Figma variables
+ * are COLOR | FLOAT | STRING | BOOLEAN only — scripts/build-figma-payload.mjs
+ * routes `boxShadow` to `styles.effect`). A contract maps the elevation roles of
+ * tokens-dtcg/tier-2/shadows.json (theme.box-shadow.{xs,sm,@,md,lg,xl}) to the
+ * path `theme/box-shadow/<role>`, while the Altitude file names its six effect
+ * styles `box-shadow/<role>` (rebuilt 2026-08-30, .altitude/FIGMA-SYNC.md: "All
+ * 6 rebuilt as single-stop warm shadows").
+ *
+ * An EXPLICIT ALLOWLIST, never a guess: a contract token resolves to an effect
+ * style only through the names listed for it here, tried in order (the
+ * contract's own spelling first, then the file's). An unlisted token is NOT an
+ * effect style — build-set-code.mjs then reads it as a colour variable (CSS
+ * `box-shadow: 0 0 0 1px var(--al-theme-color-border-danger-default)` binds a
+ * COLOUR token under the box-shadow property) and draws the measured geometry
+ * with that variable bound to the effect colour. A listed token whose styles are
+ * all absent from the file degrades to the measured geometry plus a NAMED miss
+ * (`effect-style-not-found:<token>`), never a silent unbound shadow.
+ * Extend this map by hand, per a confirmed effect-style name in the file.
+ */
+export const EFFECT_STYLE_NAMES_BY_TOKEN = Object.freeze({
+  'theme/box-shadow/xs': Object.freeze(['theme/box-shadow/xs', 'box-shadow/xs']),
+  'theme/box-shadow/sm': Object.freeze(['theme/box-shadow/sm', 'box-shadow/sm']),
+  'theme/box-shadow/@': Object.freeze(['theme/box-shadow/@', 'box-shadow/@']),
+  'theme/box-shadow/md': Object.freeze(['theme/box-shadow/md', 'box-shadow/md']),
+  'theme/box-shadow/lg': Object.freeze(['theme/box-shadow/lg', 'box-shadow/lg']),
+  'theme/box-shadow/xl': Object.freeze(['theme/box-shadow/xl', 'box-shadow/xl']),
+});
+
 // ── Phosphor icon resolution (library-wide — the icon SOURCE is a property
 //    of the Figma file/library, not of any one component) ──────────────────
 
@@ -192,6 +221,18 @@ export const PHOSPHOR_NAME_ALIASES = {
  * stable across the owner's own edits to her file.
  */
 export const ICON_WRAPPER_COMPONENT_NAME = 'Icon';
+
+/**
+ * Decision #17 (2026-11-29): the VARIANT axis a set uses for its ICON-ONLY face —
+ * the square, label-hidden rendering. al-button's `hideText` (the
+ * `.al-c-button--icon-only` modifier: padding theme/space/xs, label visually
+ * hidden) pairs with `Icon Only = No | Yes` on the Button set. A nested instance
+ * whose measured subtree shows an icon and NO visible text (every copy inside a
+ * 1x1 sr-only clip, or none at all) is switched to the axis's truthy option by
+ * build-set-code.mjs, even when no BEM modifier names the axis. Allowlist-shaped:
+ * only these exact axis names are treated as the icon-only face.
+ */
+export const ICON_ONLY_AXIS_NAMES = ['Icon Only'];
 
 /** The label/heading text color token for generated documentation surfaces —
  * a real content token (the same one al-button's own anatomy root binds for

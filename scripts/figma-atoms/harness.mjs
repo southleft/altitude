@@ -57,7 +57,11 @@ function renderCase(tag, c) {
     ? ` data-alprops="${esc(JSON.stringify(c.props))}"`
     : '';
   const measureRoot = c.measureRoot ? ` data-measure-root="${esc(c.measureRoot)}"` : '';
-  return `<div class="case" data-case="${esc(c.id)}"${measureRoot}${fill}${fw}><${tag}${attrs}${props}>${slots}</${tag}></div>`;
+  // Informational: the viewport this case is served (and measured) in. See page().
+  const viewport = c.viewport ? ` data-viewport="${Number(c.viewport)}"` : '';
+  // A deeper measurement walk for this case only (measure-lib.js __spec reads it).
+  const maxDepth = c.maxDepth ? ` data-max-depth="${Number(c.maxDepth)}"` : '';
+  return `<div class="case" data-case="${esc(c.id)}"${measureRoot}${viewport}${maxDepth}${fill}${fw}><${tag}${attrs}${props}>${slots}</${tag}></div>`;
 }
 
 // main.css bakes DARK into :root. A branded project overrides BOTH modes with its
@@ -67,10 +71,22 @@ const TOKENS_HREF = {
   dark: brandCssHref(SC, 'dark', SC.libRoots[0]),
 };
 
-function page(mode, onlyTag = null, onlyCase = null) {
+/**
+ * One page per VIEWPORT. A case that pins a viewport (plan.mjs atom() `viewport`, the
+ * organism breakpoints) is served only on `?viewport=<px>`, which the driver loads in a
+ * browser viewport of exactly that width — @media rules resolve against the viewport,
+ * never against the case's own box. The default page (no param) holds every case that
+ * pins none, so a plan without viewports renders exactly as it always did. On a
+ * viewport page #root drops its 24px inset: the full-bleed case IS the viewport's width,
+ * and the inset would push its last 24px off-screen.
+ */
+function page(mode, onlyTag = null, onlyCase = null, viewport = null) {
+  const onPage = (c) => (viewport ? String(c.viewport) === String(viewport) : !c.viewport);
   const blocks = ATOMS
     .filter(a => !onlyTag || a.tag === onlyTag)
-    .map((a) => `<section data-atom="${a.key || a.tag}">${a.cases.filter(c => !onlyCase || c.id === onlyCase).map((c) => renderCase(a.tag, c)).join('\n')}</section>`)
+    .map((a) => ({ a, cases: a.cases.filter(c => (!onlyCase || c.id === onlyCase) && onPage(c)) }))
+    .filter(({ cases }) => cases.length)
+    .map(({ a, cases }) => `<section data-atom="${a.key || a.tag}">${cases.map((c) => renderCase(a.tag, c)).join('\n')}</section>`)
     .join('\n');
 
   // alAutoRegistry must be set INLINE IN <head> before any deep import evaluates —
@@ -91,7 +107,7 @@ ${TOKENS_HREF[mode] ? `<link rel="stylesheet" href="${TOKENS_HREF[mode]}">` : ''
      otherwise an inline-block wrapper shrink-wraps it and the case measures as hug. */
   .case[data-fill="1"] { display: block; width: 320px; }
   #root { padding: 24px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-</style>
+${viewport ? '  #root { padding: 0; }\n' : ''}</style>
 </head>
 <body>
 <div id="root">
@@ -190,7 +206,7 @@ createServer((req, res) => {
     const mode = /[?&]mode=light/.test(req.url) ? 'light' : 'dark';
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     const params = new URL(req.url, 'http://localhost').searchParams;
-    return res.end(page(mode, params.get('component'), params.get('case')));
+    return res.end(page(mode, params.get('component'), params.get('case'), params.get('viewport')));
   }
   if (url === '/__bundle.js') {
     // dist/ ships bare `lit` specifiers the browser cannot resolve; serve the

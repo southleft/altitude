@@ -53,6 +53,133 @@ function normalizeCssProp(cssProp) {
   return cssProp === 'background' ? 'background-color' : cssProp;
 }
 
+/** The four corner longhands, in Figma's corner order (TL, TR, BR, BL). */
+export const CORNER_RADIUS_PROPS = Object.freeze([
+  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius',
+]);
+
+/**
+ * PER-CORNER RADIUS (G8, 2026-11-29). The builder binds each corner to its OWN
+ * longhand token, because the corners can differ (the dropdown header row is
+ * `r r 0 0`, measured as TL/TR longhands only). A measured node always carries
+ * the longhands its shorthand expands to, but an SCSS-derived layer
+ * (conditionalBindings) records only the `border-radius` the stylesheet wrote —
+ * so without this a variant whose radius differs from the measured base (the
+ * southleft card's `service`/`tool` variants) would keep the base corners. A
+ * layer that names the shorthand and NO longhand therefore speaks for all four
+ * corners; one that names any longhand already says per corner what it means.
+ */
+function expandRadiusShorthand(map) {
+  if (!map['border-radius'] || CORNER_RADIUS_PROPS.some((p) => map[p])) return map;
+  for (const p of CORNER_RADIUS_PROPS) map[p] = map['border-radius'];
+  return map;
+}
+
+/** Does any node BELOW this one carry a nested-component annotation? (The root
+ * itself is this contract's own component and is never annotated.) */
+function hasNestedAnnotation(n) {
+  for (const c of n?.children || []) if (c.component || hasNestedAnnotation(c)) return true;
+  return false;
+}
+
+/**
+ * Every text the anatomy WALK draws as this component's OWN TEXT node, in
+ * document order: a childless, text-bearing node (the walk's text-leaf rule)
+ * that is not inside a nested component (an instance boundary — its copy is
+ * that set's own Text property), not inside a visually-hidden (<=2px, sr-only)
+ * subtree, not a form control (drawn as a box), and not a curated literal glyph
+ * (`textContent` classes, drawn as an unwired 'Literal:' node). Mirrors
+ * build-set-code.mjs's buildAnatomyChildren skip rules; the root is never a
+ * text leaf there (the walk builds the root's CHILDREN).
+ */
+function ownTextLeaves(root, literalClasses = new Set()) {
+  const out = [];
+  const visit = (n, isRoot) => {
+    if (!n) return;
+    if (!isRoot) {
+      if (n.component) return;
+      if (n.box && n.box.w <= 2 && n.box.h <= 2) return;
+      if (n.svg || n.spacer) return;
+      const kids = n.children || [];
+      if (!kids.length) {
+        const isFormControl = ['input', 'textarea', 'select'].includes(String(n.tag));
+        const isLiteral = String(n.cls || '').split(/\s+/).some((c) => literalClasses.has(c));
+        if (n.text && !isFormControl && !isLiteral) out.push(n.text);
+        return;
+      }
+    }
+    for (const c of n.children || []) visit(c, false);
+  };
+  visit(root, true);
+  return out;
+}
+
+/**
+ * THE build-path decision, made once (it used to be recomputed inside the
+ * plugin code from the same ops): does this set build by WALKING its anatomy,
+ * or by the icon–label–icon pilot recipe (al-button's T12–T30 path)?
+ *   - a composite (a nested-component annotation anywhere) walks;
+ *   - a case-axis component walks (its STRUCTURE differs per case);
+ *   - and (2026-11-29) a component whose anatomy carries MORE THAN ONE own text
+ *     leaf walks — it is structurally richer than icon–label–icon, and the pilot
+ *     recipe draws exactly one label, so al-testimonial came out as its quote
+ *     alone and al-time-selector-list as one bold 'Time' with no list. Measured
+ *     blast radius across both projects: those two tags only (every pilot-built
+ *     set in the file has at most one text).
+ * build-set-code.mjs embeds this value, so ops and plugin cannot disagree.
+ */
+export function usesAnatomyWalk({ root, caseRoots = [], axes = [], literalClasses } = {}) {
+  if (hasNestedAnnotation(root) || caseRoots.some((c) => hasNestedAnnotation(c.root))) return true;
+  if (axes.some((a) => a.kind === 'case')) return true;
+  return ownTextLeaves(root, literalClasses).length > 1;
+}
+
+/** default-first (G5): the axis default at index 0, every other value after it
+ * in the axis's existing (declared) order. The set builder lays variants out in
+ * value order and Figma's default variant is the top-left cell, so this is what
+ * makes a fresh set — and every instance placed from it — default to the CODE
+ * default rather than to whichever option sorts first (al-avatar's Badge=Danger,
+ * al-search's Label=Hidden, al-stepper-item's Status=Active). */
+function defaultFirst(values, dflt) {
+  return values.includes(dflt) ? [dflt, ...values.filter((v) => v !== dflt)] : [...values];
+}
+
+/** Contract paint ({ token, color, currentColor }) -> ops paint carrying the
+ * Figma variable NAME (or the measured colour when no variable maps). */
+function convertPaint(p) {
+  if (!p) return null;
+  return {
+    ...(p.token?.figma ? { figma: p.token.figma } : {}),
+    ...(p.color ? { color: p.color } : {}),
+    ...(p.currentColor ? { currentColor: true } : {}),
+  };
+}
+
+/** Contract gradient -> ops gradient (stop tokens collapsed to variable names). */
+function convertGradient(g) {
+  return {
+    ...g,
+    stops: (g.stops || []).map((s) => ({
+      ...(s.pos !== undefined ? { pos: s.pos } : {}),
+      ...(s.posCss ? { posCss: s.posCss } : {}),
+      ...(s.token?.figma ? { figma: s.token.figma } : {}),
+      ...(s.color ? { color: s.color } : {}),
+    })),
+  };
+}
+
+/** Contract inline-svg fact -> ops vector fact (paints collapsed the same way). */
+function convertSvg(svg) {
+  return {
+    ...svg,
+    shapes: (svg.shapes || []).map((s) => ({
+      ...s,
+      ...(s.fill ? { fill: convertPaint(s.fill) } : {}),
+      ...(s.stroke ? { stroke: convertPaint(s.stroke) } : {}),
+    })),
+  };
+}
+
 export function convertAnatomyNode(node) {
   if (!node) return null;
   const tokens = {};
@@ -93,6 +220,21 @@ export function convertAnatomyNode(node) {
     ...(node.mrPx ? { mrPx: node.mrPx } : {}),
     ...(node.inlineFlow ? { inlineFlow: true } : {}),
     ...(node.gridCols ? { gridCols: node.gridCols } : {}),
+    // STRUCTURED PAINT FACTS (contract.schema.json spacer / gradients / shadow
+    // / svg, measured 2026-11-29): an in-flow visibility:hidden box to reserve,
+    // background gradients with per-stop variables, box-shadow geometry (its
+    // effect-style token stays in `tokens['box-shadow']`), and an inline SVG as
+    // path data with per-shape paint variables. Present only where measured,
+    // so every other node's ops are byte-identical. build-set-code.mjs draws
+    // all four (2026-11-29): a spacer is an unpainted frame of the measured
+    // box, a gradient is a GRADIENT_* fill whose stops bind their variables,
+    // a shadow is the effect style its token names (or DROP_SHADOW geometry),
+    // and an svg is vectors from figma.createNodeFromSvg with each shape's
+    // paint bound to its token variable.
+    ...(node.spacer ? { spacer: true } : {}),
+    ...(node.gradients ? { gradients: node.gradients.map(convertGradient) } : {}),
+    ...(node.shadow ? { shadow: node.shadow } : {}),
+    ...(node.svg ? { svg: convertSvg(node.svg) } : {}),
     layout: node.layout || null,
     tokens,
     children: (node.children || []).map(convertAnatomyNode).filter(Boolean),
@@ -139,6 +281,7 @@ export function convertStateOverrides(stateOverrides) {
       for (const [cssProp, binding] of Object.entries(props || {})) {
         if (binding && binding.figma) resolved[normalizeCssProp(cssProp)] = binding.figma;
       }
+      expandRadiusShorthand(resolved);
       if (Object.keys(resolved).length) paths[path] = resolved;
     }
     if (Object.keys(paths).length) out[state] = paths;
@@ -153,7 +296,7 @@ export function convertStateOverrides(stateOverrides) {
 export function figmaMapOf(bindingMap) {
   const out = {};
   for (const [cssProp, tb] of Object.entries(bindingMap || {})) if (tb && tb.figma) out[normalizeCssProp(cssProp)] = tb.figma;
-  return out;
+  return expandRadiusShorthand(out);
 }
 
 /**
@@ -295,11 +438,13 @@ export function buildOps(contract, {
   const defaultFromCode = codeDefault
     ? variantValues.find((v) => normKey(v) === normKey(codeDefault))
     : undefined;
+  const variantDefault = defaultFromCode || (variantValues.includes('Primary') ? 'Primary' : variantValues[0]);
   const variantAxis = variantValues.length
     ? {
         name: variantAxisName,
-        values: variantValues,
-        default: defaultFromCode || (variantValues.includes('Primary') ? 'Primary' : variantValues[0]),
+        // G5: default-first, then the remaining options alphabetically.
+        values: defaultFirst(variantValues, variantDefault),
+        default: variantDefault,
       }
     : null;
 
@@ -423,6 +568,28 @@ export function buildOps(contract, {
   for (const [dim, dflt] of implicitDefaults) if (!(dim in baseDims)) baseDims[dim] = dflt;
   const titleize = (v) => (v ? String(v)[0].toUpperCase() + String(v).slice(1) : v);
   const strippedPropKey = (name) => normKey(String(name).replace(/^(is|has)(?=[A-Z])/, ''));
+  // Viewport-backed dimensions (.altitude/FIGMA-CLEANLINESS.md rules 9-10: an
+  // organism is drawn at 1440 / 768 / 350 with a variant per breakpoint).
+  // plan.mjs can pin the browser VIEWPORT a case is measured in, so its @media
+  // rules resolve as on a real page of that width; measure-components.mjs
+  // stamps that viewport on the row and the contract keeps it per case
+  // (anatomy.cases[].viewport). A dimension whose EVERY case carries one, with
+  // one distinct viewport per value, is WHERE the component renders, not
+  // something it is told: no code prop backs it, and none ever should. It fans
+  // out as the library's Breakpoint VARIANT axis, widest first, each value
+  // built from the tree measured in its own viewport. Positive by
+  // construction: no measured viewport fact, no axis. Returns Map(raw value ->
+  // viewport px), or null when the dimension is not viewport-backed.
+  const viewportsOf = (dim) => {
+    const byValue = new Map();
+    for (const c of anatomyCases) {
+      const vp = Number(c.viewport);
+      if (!(vp >= 1) || !(dim in c.dims)) return null;
+      if (byValue.has(c.dims[dim]) && byValue.get(c.dims[dim]) !== vp) return null; // one value measured at two widths: not a breakpoint
+      byValue.set(c.dims[dim], vp);
+    }
+    return new Set(byValue.values()).size === byValue.size ? byValue : null; // two values at one width: not a breakpoint either
+  };
   const caseAxisDefs = [];
   if (anatomyCases.length > 1) {
     const dimValues = new Map();
@@ -443,8 +610,14 @@ export function buildOps(contract, {
       // is still never fabricated, it just no longer has to be spelled by one
       // prop to count as backed.
       const curProps = cur && Array.isArray(cur.props) ? cur.props : null;
+      const viewportOf = viewportsOf(dim);
       let backing;
-      if (cur?.slot) {
+      if (viewportOf) {
+        backing = []; // the measured viewport IS the backing fact (see viewportsOf)
+      } else if (cur && typeof cur.slot === 'string') {
+        // `slot: ""` names the DEFAULT slot (its contract name is ''): a truthiness
+        // test dropped that dimension silently, so a default-slot optional content
+        // dimension (al-logo's tagline) could never be curated.
         const slot = (contract.slots || []).find(s => s.name === cur.slot);
         if (!slot || slot.figmaOmit) continue;
         backing = [];
@@ -463,14 +636,27 @@ export function buildOps(contract, {
       const optionOf = (raw) => valueMap[raw] || titleize(raw);
       const optionToRaw = {};
       for (const raw of values) optionToRaw[optionOf(raw)] = raw;
-      const options = Object.keys(optionToRaw).sort();
+      const options = viewportOf
+        ? Object.keys(optionToRaw).sort((a, b) => (viewportOf.get(optionToRaw[b]) - viewportOf.get(optionToRaw[a])) || a.localeCompare(b))
+        : Object.keys(optionToRaw).sort();
+      const caseDefault = optionOf(baseDims[dim] ?? [...values][0]);
       caseAxisDefs.push({
-        name: cur?.property || titleize(dim),
-        values: options,
-        default: optionOf(baseDims[dim] ?? [...values][0]),
+        name: cur?.property || (viewportOf ? 'Breakpoint' : titleize(dim)),
+        // G5: default-first, then the declared (alphabetical / widest-first) order.
+        values: defaultFirst(options, caseDefault),
+        default: caseDefault,
         kind: 'case',
         dimension: dim,
         optionToRaw,
+        // G6: the raw value the harness leaves UNSPELLED in a case string (no
+        // "State=" key IS State=Default). measured-boxes.mjs drops the dimension
+        // from its join key for that value, exactly as the measured row omits
+        // it — without this the State=Default rows of search, both pickers,
+        // checkbox-group and radio-group could never join their measured box.
+        ...(cur?.implicitDefault !== undefined ? { implicitDefault: cur.implicitDefault } : {}),
+        // Option -> the viewport (px) its tree was measured in. Only on a
+        // viewport-backed axis, so every other axis serializes as before.
+        ...(viewportOf ? { viewports: Object.fromEntries(options.map((o) => [o, viewportOf.get(optionToRaw[o])])) } : {}),
       });
     }
   }
@@ -537,7 +723,9 @@ export function buildOps(contract, {
   // Text default: the component's own MEASURED copy when the anatomy carries
   // it ('Checkbox label', 'Button'), the display name otherwise — so the set
   // and its sheet instances read like the app, not like a name placeholder.
-  const componentProperties = [{ name: 'Text', type: 'TEXT', default: firstAnatomyText(contract.anatomy?.root) || contract.name || tag }];
+  // The Text property itself is decided below, once the build path is known
+  // (G7: a walk-built set gets one only when it draws own text to wire it to).
+  const componentProperties = [];
   for (const b of layoutBooleans) {
     if (b.isOmit) continue; // T27: omitted -> nothing at all, no axis, no property, no instance
     if (!b.isAxis) componentProperties.push({ name: b.propertyName, type: 'BOOLEAN', default: false, ...(b.layerName ? { layerName: b.layerName } : {}) });
@@ -562,6 +750,7 @@ export function buildOps(contract, {
   // Converted ONCE, indexed the same as anatomyCases — each fanned variant
   // resolves its own tree (and base tokens) from here via rootIndex.
   const caseRoots = (caseAxisDefs.length || enumDimName) ? anatomyCases.map((c) => ({ case: c.case, root: convertAnatomyNode(c.root) })) : [];
+
 
   /** T23: cartesian product of a list of {values:[...]} — used to fan out
    * every curated boolean axis alongside State x Variant. Order preserved:
@@ -632,6 +821,61 @@ export function buildOps(contract, {
   }
   variants.sort((a, b) => a.name.localeCompare(b.name));
 
+  /**
+   * THE TEXT PROPERTY (G7, 2026-11-29) — never one wired to nothing.
+   *
+   * It used to be emitted unconditionally with firstAnatomyText(), which
+   * descends INTO nested components. The builder wires the property only to a
+   * variant's OWN text nodes (findOwnNode never enters an instance), so every
+   * composite whose copy lives in nested instances (accordion, stepper, list,
+   * search, both pickers) shipped a 'Text' property that controlled nothing,
+   * and components with no text at all (spinner, skeleton) shipped one too.
+   * An orphan property is worse than none: designers and AI readers both take
+   * it at its word.
+   *
+   *  - a WALK-built set gets a Text property only when it draws own text: the
+   *    first own text leaf of the trees its variants are built from, base case
+   *    first (al-logo's tagline exists only in its Tagline=Yes variants);
+   *  - a page section (measured-page) never gets one — the page lane names
+   *    every text 'Literal:', so nothing would ever be wired;
+   *  - the icon–label–icon recipe always draws its label FROM the property, so
+   *    it keeps the old rule (measured copy, else the display name).
+   */
+  const literalClasses = new Set(Object.keys(config.textContent || {}));
+  const walkBuild = usesAnatomyWalk({ root, caseRoots, axes, literalClasses });
+  let textDefault = null;
+  let textDefaultMeasured = false;
+  if (contract.anatomySource === 'measured-page') {
+    textDefault = null;
+  } else if (walkBuild) {
+    // Only trees some variant is actually BUILT from: a measured case no axis
+    // fans out (al-menu-item's Role=header, whose own __link text exists in no
+    // variant) has no node for the property to be wired to.
+    // The DEFAULT variant's tree is searched first, so the property carries the
+    // code-default copy (al-command-palette: 'File', not the empty state's
+    // message), then the base tree, then every other built case in order.
+    const builtFromBase = variants.some((v) => typeof v.rootIndex !== 'number' || v.rootIndex < 0);
+    const builtCases = [...new Set(variants.map((v) => v.rootIndex).filter((i) => typeof i === 'number' && i >= 0))].sort((a, b) => a - b);
+    const defaultVariant = variants.find((v) => v.state === 'Default'
+      && (!variantAxis || v.variant === variantAxis.default)
+      && booleanAxisDefs.every((a) => v.axisValues[a.name] === a.default));
+    const defaultIdx = defaultVariant && typeof defaultVariant.rootIndex === 'number' && defaultVariant.rootIndex >= 0 ? defaultVariant.rootIndex : null;
+    const candidates = [
+      ...(defaultIdx !== null ? [caseRoots[defaultIdx]?.root] : []),
+      ...(builtFromBase ? [root] : []),
+      ...builtCases.filter((i) => i !== defaultIdx).map((i) => caseRoots[i]?.root),
+    ];
+    for (const r of candidates) {
+      const own = ownTextLeaves(r, literalClasses);
+      if (own.length) { textDefault = own[0]; textDefaultMeasured = true; break; }
+    }
+  } else {
+    const measured = firstAnatomyText(contract.anatomy?.root);
+    textDefault = measured || contract.name || tag;
+    textDefaultMeasured = !!measured;
+  }
+  if (textDefault) componentProperties.unshift({ name: 'Text', type: 'TEXT', default: textDefault });
+
   // Spec 2026-08-26-contract-coverage…: the nesting facts the builder acts
   // on. `nestedSets` lists every component annotated in this anatomy with
   // the Figma set NAME to resolve it by (real-set name from the sibling
@@ -665,7 +909,7 @@ export function buildOps(contract, {
   if (caseAxisDefs.length) {
     const unmatched = variants.some((v) => v.rootIndex === -1);
     degradations.push(
-      `case axes ${caseAxisDefs.map((a) => `${a.name} (dimension "${a.dimension}" ↔ prop, options ${a.values.join('/')})`).join('; ')} ` +
+      `case axes ${caseAxisDefs.map((a) => `${a.name} (dimension "${a.dimension}" ↔ ${a.viewports ? `measured viewport ${Object.values(a.viewports).join('/')}px` : 'prop'}, options ${a.values.join('/')})`).join('; ')} ` +
       'fan out from anatomy.cases — every combination builds from its OWN measured case tree (structure included), ' +
       'with conditionalBindings variant/state deltas layered on top. Measured stateOverrides were diffed against the ' +
       'BASE case only and are applied to every combination as an approximation.' +
@@ -690,10 +934,48 @@ export function buildOps(contract, {
       'renders with the SAME root/state tokens; only the State axis carries a measured delta.',
     );
   }
-  degradations.push(
-    'anatomy carries no literal text content (contract.schema.json\'s anatomyNode has no `text` field) — ' +
-    'the Text component property default is a placeholder (the contract\'s display name), not measured copy.',
-  );
+  // The Text-property note is conditional now (G7): it used to claim on EVERY
+  // set that the default was a display-name placeholder, which was false for
+  // every set built from measured copy and misled whoever read it.
+  if (textDefault && !textDefaultMeasured) {
+    degradations.push(
+      'anatomy carries no measured text — the label recipe draws its label from the Text component property, whose ' +
+      'default is therefore a placeholder (the contract\'s display name), not measured copy.',
+    );
+  } else if (!textDefault && contract.anatomySource !== 'measured-page' && root) {
+    degradations.push(
+      'no measured text outside nested instances — no Text component property is emitted: any copy belongs to the ' +
+      'nested sets\' own Text properties, and an unwired property would control nothing.',
+    );
+  }
+  // Paint facts a static component cannot carry whole: an ANIMATED svg shape
+  // (its opacity is a moment of the animation, never recorded) is drawn at its
+  // authored paint, and a gradient whose background-size makes it an animated
+  // tile is drawn at background-position 0 0 (its first keyframe and the CSS
+  // initial value). Both are listed so the static set is not read as the motion.
+  const svgAnimations = new Set();
+  const tiledGradients = new Set();
+  const scanPaintFacts = (n) => {
+    if (!n) return;
+    for (const s of n.svg?.shapes || []) if (s.animation) svgAnimations.add(s.animation);
+    for (const g of n.gradients || []) if (g.size) tiledGradients.add(g.size);
+    if (n.component) return; // an instance boundary: that set draws its own paint
+    for (const c of n.children || []) scanPaintFacts(c);
+  };
+  // Only the anatomy walk draws these facts; the label recipe never visits them.
+  if (walkBuild) for (const r of [root, ...caseRoots.map((c) => c.root)]) scanPaintFacts(r);
+  if (svgAnimations.size) {
+    degradations.push(
+      `inline SVG shapes animate (${[...svgAnimations].sort().join(', ')}) — the set draws every shape as a vector at its ` +
+      'authored, token-bound paint; the motion (and the opacity it moves through) is not a static fact and is not drawn.',
+    );
+  }
+  if (tiledGradients.size) {
+    degradations.push(
+      `a background gradient is sized ${[...tiledGradients].sort().join(', ')} (an animated tile) — it is drawn at ` +
+      'background-position 0 0, the first keyframe and the CSS initial value, with every stop bound to its variable.',
+    );
+  }
   const slotSides = layoutBooleans.filter((b) => b.kind === 'slot' && !b.isOmit);
   const sidesWithPlaceholder = slotSides.filter((b) => b.iconName).map((b) => b.side);
   const sidesWithoutPlaceholder = slotSides.filter((b) => !b.iconName).map((b) => b.side);

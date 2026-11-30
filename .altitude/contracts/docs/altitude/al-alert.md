@@ -4,56 +4,87 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-alert
+An inline, in-flow message about the state of the page or a section, such as "3 items are low on
+stock" or "Your changes could not be saved", with an optional heading, action and close button.
+
+It renders as soon as it is on the page: an unset `isActive` counts as shown, and only `false` (the
+property, or `isActive="false"`) hides it. Tone comes from `variant`: info (the default), success,
+warning or danger, each with its own icon and tinted surface.
+
+When not to use it:
+- A page-wide announcement bar above the layout: use `al-banner`.
+- Brief feedback after an action that should disappear on its own: use `al-toast`.
+- Anything that must stop the user until they respond: use `al-dialog`.
+- A short status label on a row or a card: use `al-badge`.
+
+Accessibility: the surface is `role="alert"`, an assertive live region, so a screen reader announces
+it when it appears or its text changes. Keep it for messages that deserve the interruption. The
+close button is a real button named by `closeLabel`. With `autoClose`, hovering or focusing the
+alert pauses the countdown.
 
 ## Figma
 
 No Figma component set is mapped for `al-alert` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (6)
+## Props (8)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `autoClose` | boolean | — | `false` | — |
-| `autoCloseDelay` | number | — | `3` | — |
-| `isActive` | boolean | — | — | — |
+| `autoClose` | boolean | — | `false` | _not expressed in Figma (by design)_ |
+| `autoCloseDelay` | number | — | `3` | _not expressed in Figma (by design)_ |
+| `closeLabel` | string | — | `'Close'` | — |
+| `heading` | string | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDismissible` | boolean | — | — | — |
 | `title` | string | — | — | — |
-| `variant` | enum | `danger`, `success`, `warning` | — | — |
+| `variant` | enum | `danger`, `info`, `success`, `warning` | — | — |
 
 #### `autoClose`
 
-Auto close?
-- Set whether you want the alert to auto close. Adjust the autoCloseDelay if you want longer than 3 seconds
+Closes the alert by itself `autoCloseDelay` seconds after it is shown.
+
+The countdown starts whenever the alert becomes visible (on first render or through `open()`) and
+pauses while the pointer is over the alert or focus is inside it.
 
 #### `autoCloseDelay`
 
-Auto close delay
-1. Number of seconds to close the alert when autoClose is enabled
-2. Default amount is 3
+Seconds an auto-closing alert stays visible; used only with `autoClose`.
+
+#### `closeLabel`
+
+Accessible name of the close button shown by `isDismissible`.
+
+#### `heading`
+
+Bold heading line shown above the message.
 
 #### `isActive`
 
-isActive boolean
-- If true, the alert displays on the page
-- If false, the alert is hidden from the page
+Whether the alert is shown; unset (the default) shows it and `false` hides it.
+
+Set it to `false` (property, or the attribute `isActive="false"`) to keep an alert hidden until
+`open()` shows it. Removing a previously set attribute also hides it. Setting the property does
+not fire `open`/`close`; `open()` and `close()` do.
 
 #### `isDismissible`
 
-Dismissible?
-- If true, displays a close button with close functionality on the alert
+Shows a close button that hides the alert and fires `close`.
 
 #### `title`
 
-Optional title of the alert
+Bold heading line shown above the message.
 
 #### `variant`
 
-Variants
-- **default** renders a alert that represents an informative state
-- **success** renders a alert that represents a success state
-- **warning** renders a alert that represents a warning state
-- **danger** renders a alert that represents an danger state
+Tone of the alert: info (the default), success, warning or danger.
+
+- **info** renders the informative treatment (info icon on the neutral surface), and is what an
+  omitted `variant` renders — named so the default is expressible
+- **success** renders a success state: success icon on a success-tinted surface
+- **warning** renders a warning state: warning icon on a warning-tinted surface
+- **danger** renders an error state: danger icon on a danger-tinted surface
+
+**Figma-expression opt-out (T27):** `autoClose`, `autoCloseDelay`, `isActive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -67,16 +98,16 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The alert's main content or title | — | — |
-| `action` | Optional action control displayed with the alert content. | — | — |
-| `icon` | Slot in an icon to override the default one | — | — |
+| `(default)` | The message text, shown under the `heading`. | — | — |
+| `action` | An optional action, typically an `<al-button size="sm">`, shown at the end of the alert. | — | — |
+| `icon` | Replaces the variant's default icon. | — | — |
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `close` | Fired when the alert is dismissed. Detail: `{ active }` — the new visibility state. Note this event name is unprefixed, unlike the rest of the library. |
-| `open` | Fired when the alert becomes visible. Detail: `{ active }` — the new visibility state. Note this event name is unprefixed, unlike the rest of the library. |
+| `close` | Fired when the alert closes through the close button, `autoClose` or `close()`. `detail.active` is `false`. Unprefixed, unlike the rest of the library. |
+| `open` | Fired when `open()` shows the alert. `detail.active` is `true`. Unprefixed, unlike the rest of the library; the name is kept for compatibility. |
 
 ## Accessibility
 
@@ -85,19 +116,18 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=danger,Dismissible=no` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Dismissible=no` (source: `measured`)
 
-### Root — `<div class="al-c-alert al-c-alert--danger al-is-active">`
+### Root — `<div class="al-c-alert al-is-active">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-danger-weak` | `theme/color/background/danger-weak` |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
 | border | `--al-theme-border-width` | `theme/border/width/@` |
 | border-bottom-left-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
 | border-bottom-right-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
-| border-color | `--al-theme-color-border-danger-weak` | `theme/color/border/danger-weak` |
 | border-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
-| border-top-color | `--al-theme-color-border-danger-weak` | `theme/color/border/danger-weak` |
+| border-top-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
 | border-top-left-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
 | border-top-right-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
 | border-top-width | `--al-theme-border-width` | `theme/border/width/@` |
@@ -148,9 +178,9 @@ _None._
 - Tag: `al-alert`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (9)
+## Tokens referenced (10)
 
-`--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius-md`, `--al-theme-border-width`, `--al-theme-color-background-danger-weak`, `--al-theme-color-border-danger-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-space`, `--al-theme-space-sm`
+`--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius-md`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-weak`, `--al-theme-color-content-info-default`, `--al-theme-color-content-neutral-default`, `--al-theme-space`, `--al-theme-space-sm`
 
 ---
 

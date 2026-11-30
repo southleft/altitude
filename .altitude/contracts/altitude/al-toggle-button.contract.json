@@ -4,7 +4,7 @@
   "name": "Toggle Button",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-toggle-button",
+  "description": "A button with a selected (pressed) state: one segment of a view switch or\nrange picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the\ntrigger of an `<al-popover>` it contains. It renders `role=\"button\"` with\n`aria-pressed`, takes focus, and responds to click, Enter and Space.\n\nSelection model:\n\n- Activating it SELECTS it; activating a selected button keeps it selected.\n  With `hasToggle` it toggles instead (activating a selected button\n  deselects it). `hasToggle` is switched on automatically when the first\n  child is an `<al-popover>` or `<al-menu>`.\n- A button that controls a popup (it contains an `<al-popover>` or\n  `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects\n  on a click outside it and on Escape, as its popup closes.\n- Any other button keeps its selection until it is activated again (with\n  `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:\n  whatever owns the selection deselects the others.\n\nSegmented control (single select), with the selection owned by the page:\n\n```html\n<div role=\"group\" aria-label=\"Chart range\" id=\"range\">\n  <al-layout direction=\"row\" gap=\"none\">\n    <al-toggle-button variant=\"background\" isSelected>1D</al-toggle-button>\n    <al-toggle-button variant=\"background\">1W</al-toggle-button>\n    <al-toggle-button variant=\"background\">1M</al-toggle-button>\n  </al-layout>\n</div>\n<script>\n  const range = document.getElementById('range');\n  range.addEventListener('onToggleButtonSelect', (e) => {\n    for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;\n  });\n</script>\n```\n\nDo not use it for a one-off command (use `<al-button>`), for an on/off\nsetting that applies immediately (use `<al-toggle>`), or for choosing one\noption inside a form (use `<al-radio-group>`). Do not slot another\ninteractive control into it, other than the `<al-popover>` / `<al-menu>`\nit is built to host: the whole button is one `role=\"button\"`.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "hasToggle",
-      "description": "Has toggle?\n- Dynamically enabled when the first slotted element is an ALPopover or ALMenu.\n- **true** toggles the isSelected state on activation.\n- **false** selects on activation; Escape or an outside click can deselect.",
+      "description": "Makes activation toggle the selection (a selected button deselects when\nactivated again) instead of always selecting. Switched on automatically\nwhen the first child is an `<al-popover>` or `<al-menu>`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "isSelected",
-      "description": "Indicates the selected state of the toggle button.",
+      "description": "Whether the button is selected (pressed), mirrored to `aria-pressed`. Set\nit to choose the initial selection, or to deselect a sibling in a group;\nsetting it fires no event.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -47,7 +47,7 @@
     },
     {
       "name": "isSmall",
-      "description": "If true, a fixed width will be set on the button.\n- Dynamically set based on the slotted component",
+      "description": "Removes the content padding. Set automatically after the first layout when\nthe content is 48px wide or less (an icon-only button), and never unset\nagain by the component.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -67,7 +67,7 @@
     },
     {
       "name": "label",
-      "description": "Accessible name for an icon-only toggle button. Visible slotted text supplies\nthe name when this property is omitted.",
+      "description": "Accessible name for an icon-only toggle button, e.g. \"Grid view\". When set\nit replaces the visible text as the button's name; omit it when the slotted\ntext already says what the button does.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -79,7 +79,7 @@
     },
     {
       "name": "variant",
-      "description": "Variant\n- **default** renders the toggle button without background styles\n- **background** renders the toggle button with background styles",
+      "description": "`background` gives the button a filled surface with a hairline border, the\nusual look for segments in a row. Unset, the button is transparent until\nhovered or selected.",
       "type": "string",
       "rawType": "'background'",
       "bindings": {
@@ -100,17 +100,17 @@
   "events": [
     {
       "name": "onToggleButtonDeselect",
-      "description": "Fired when the button becomes deselected. Detail: `{ item, selected }`."
+      "description": "Fired when the button is deselected by activation (`hasToggle`), Escape or an outside click (popup-controlling buttons only), its popover's close button, or `deselectToggleButton()`. Setting `isSelected` directly fires nothing."
     },
     {
       "name": "onToggleButtonSelect",
-      "description": "Fired when the button becomes selected. Detail: `{ item, selected }`."
+      "description": "Fired each time the button is activated into (or stays in) the selected state, and by `selectToggleButton()`. `item` is the button element."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The content to display in the toggle button"
+      "description": "The button content: text, an icon (set `label` when it is icon-only), an `<al-avatar>`, or an `<al-popover>` / `<al-menu>` it opens."
     }
   ],
   "composition": {

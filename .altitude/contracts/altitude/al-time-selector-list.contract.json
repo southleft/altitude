@@ -4,7 +4,7 @@
   "name": "Time Selector List",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-time-selector-list",
+  "description": "A scrollable list of time-slot buttons for one day, under a small heading\n(\"Time\"). The slots are generated, not slotted: every `timeIncrements`\nminutes from midnight, or only between the `timeStart` and `timeEnd` hours.\nClicking a slot highlights it and fires `onTimeSelectorListChange` with the\nformatted time. It is the time column of `<al-date-time-picker>`, and works\non its own for picking an appointment or delivery slot.\n\nDo not use it to pick a date (use `<al-date-picker>`, or\n`<al-date-time-picker>` for both), or for free-form time entry. The list\nrenders its own `<h4>` heading, so it does not fit inside a form field\nlabel.\n\nKeyboard: every slot is a native `<button>` with `aria-pressed`, so Tab moves\nthrough the slots one by one (there is no arrow-key navigation) and Enter or\nSpace picks one. Slots outside `disabledMinTime`..`disabledMaxTime` are\ndisabled and skipped.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "activeTime",
-      "description": "Sets a specific time to be active (24-hour format, e.g., activeTime=\"16:00\" for 4 PM).",
+      "description": "Highlights the slot at this time as the current choice, as a 24-hour\n`HH:mm` string, e.g. `activeTime=\"16:00\"` for 4 PM. It is a starting\nhighlight: once the user picks a slot, that slot is highlighted instead.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -24,9 +24,13 @@
     },
     {
       "name": "direction",
-      "description": "Determines the direction of the time selector ('row' renders items in a row).",
-      "type": "string",
-      "rawType": "'row'",
+      "description": "Lays the slots out as a vertical scrolling column (`column`, the default\nwhen unset) or a single horizontal row with the heading beside it (`row`,\nwhich `<al-date-time-picker>` uses on small screens).",
+      "type": "enum",
+      "rawType": "'row' | 'column'",
+      "values": [
+        "column",
+        "row"
+      ],
       "bindings": {
         "code": {
           "attribute": "direction"
@@ -36,7 +40,7 @@
     },
     {
       "name": "disabledMaxTime",
-      "description": "The maximum time to disable for time display (24-hour format, e.g., disabledMaxTime=\"16:00\" for 4 PM).",
+      "description": "Disables every slot after this time, as a 24-hour `HH:mm` string (e.g.\n`disabledMaxTime=\"16:00\"`). The slots still render, greyed out.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -48,7 +52,7 @@
     },
     {
       "name": "disabledMinTime",
-      "description": "The minimum time to disable for time display (24-hour format, e.g., disabledMinTime=\"16:00\" for 4 PM).",
+      "description": "Disables every slot before this time, as a 24-hour `HH:mm` string (e.g.\n`disabledMinTime=\"09:30\"`). The slots still render, greyed out.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -60,7 +64,7 @@
     },
     {
       "name": "is24HourFormat",
-      "description": "Determines whether to use a 24-hour time format.",
+      "description": "Shows the slots on a 24-hour clock (`HH:mm`, e.g. \"00:30\", \"16:00\").\nTakes precedence over `timeFormat` while set.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -72,7 +76,7 @@
     },
     {
       "name": "resetTime",
-      "description": "Sets the active time selector to an inactive state.",
+      "description": "Clears the highlight of the slot the user picked, falling back to\n`activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;\npicking a slot clears it again. It is a boolean attribute, so any value\n(even `\"false\"`) turns it on.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -84,7 +88,7 @@
     },
     {
       "name": "timeEnd",
-      "description": "The maximum time displayed between times (24-hour format, e.g., timeEnd=${16} for 4 PM).",
+      "description": "Last hour shown, 0-23; its `:00` slot is the last in the list (e.g.\n`timeEnd=\"17\"` ends at 5:00 PM). Only applies together with `timeStart`.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -96,7 +100,7 @@
     },
     {
       "name": "timeFormat",
-      "description": "Specifies the date format for UI display (e.g., 'h:mm a').",
+      "description": "The date-fns format pattern for each slot's label and for the event value,\ne.g. `h:mm a` (the default, \"9:30 AM\") or `HH:mm`. Ignored while\n`is24HourFormat` is set.",
       "type": "string",
       "rawType": "string",
       "default": "'h:mm a'",
@@ -109,7 +113,7 @@
     },
     {
       "name": "timeIncrements",
-      "description": "Increments in minutes for the time display.",
+      "description": "Minutes between consecutive slots, e.g. `15` for quarter hours. Defaults to 30.",
       "type": "number",
       "rawType": "number",
       "default": "30",
@@ -121,21 +125,8 @@
       }
     },
     {
-      "name": "times",
-      "description": "Container for the current times within the month.",
-      "type": "string",
-      "rawType": "{ value: Date; available: boolean }[]",
-      "default": "[]",
-      "bindings": {
-        "code": {
-          "attribute": "times"
-        },
-        "figma": null
-      }
-    },
-    {
       "name": "timeSelectorLabel",
-      "description": "The label for the time selector heading.",
+      "description": "The text of the list's heading. Defaults to \"Time\".",
       "type": "string",
       "rawType": "string",
       "default": "'Time'",
@@ -148,7 +139,7 @@
     },
     {
       "name": "timeStart",
-      "description": "The minimum time displayed between times (24-hour format, e.g., timeStart=${16} for 4 PM).",
+      "description": "First hour shown, 0-23 (e.g. `timeStart=\"9\"` starts the list at 9:00).\nOnly applies together with `timeEnd`; with either one missing the list\ncovers the whole day.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -162,7 +153,7 @@
   "events": [
     {
       "name": "onTimeSelectorListChange",
-      "description": "Fired when a time is selected. Detail: `{ value }` — formatted per `timeFormat`."
+      "description": "Fired when the user picks an enabled slot. `value` is the slot formatted with the display format: `HH:mm` when `is24HourFormat`, otherwise `timeFormat` (default `h:mm a`, e.g. \"9:30 AM\")."
     }
   ],
   "slots": [],
@@ -219,6 +210,15 @@
                 "w": 88,
                 "h": 40
               },
+              "shadow": [
+                {
+                  "x": 0,
+                  "y": 12,
+                  "blur": 32,
+                  "spread": -8,
+                  "color": "rgba(19, 19, 17, 0.3)"
+                }
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -4201,6 +4201,15 @@
                     "w": 88,
                     "h": 40
                   },
+                  "shadow": [
+                    {
+                      "x": 0,
+                      "y": 12,
+                      "blur": 32,
+                      "spread": -8,
+                      "color": "rgba(19, 19, 17, 0.3)"
+                    }
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
@@ -8183,6 +8192,15 @@
                     "w": 88,
                     "h": 40
                   },
+                  "shadow": [
+                    {
+                      "x": 0,
+                      "y": 12,
+                      "blur": 32,
+                      "spread": -8,
+                      "color": "rgba(19, 19, 17, 0.3)"
+                    }
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",

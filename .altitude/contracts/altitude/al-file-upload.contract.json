@@ -4,7 +4,7 @@
   "name": "File Upload",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-file-upload",
+  "description": "A labelled drop zone for picking files, plus the list of picked files with\na status per file. The whole zone is the native file input, so clicking\nanywhere in it (or pressing Enter / Space while it has focus) opens the\nfile browser, and files can be dropped onto it.\n\nIt UPLOADS NOTHING. Your code reads the files from\n`onFileUploadFileUpload` (each entry's `file` is the `File`), sends them,\nand reports back through `uploadFiles`. Until you do, every accepted file\nshows \"uploading\" with a SIMULATED progress bar that turns to \"success\"\nafter `uploadTime` seconds whether or not anything was sent; report\n`Failed` (with a `statusText`) before then to show a failure instead.\n\nValidation happens on pick: a file larger than `fileSizeLimit` or not\nmatching `accept` is listed as failed, with the matching `textConfig`\nmessage, and is still included in the event so you can decide what to do.\nWithout `multiple`, the picker allows one file per pick, but picks and\ndrops still add to the list; remove the old file yourself if you need a\nsingle file.\n\nIt is NOT form-associated: nothing is submitted with an owning `form`, and\n`name` and `isRequired` only reach the internal input. Use the event to\ncollect the files.\n\nUse it for attaching documents or images to a record. Do not use it for a\nsingle avatar or image crop (build on a plain file input with a preview),\nor for picking from files already stored in your system (use a list or\ntable with selection).\n\nAccessibility: the label is associated with the input (visually hidden\nwith `hideLabel`); the field note and, while `isError`, the error note are\nreferenced by `aria-describedby`; `isError` sets `aria-invalid`. Keyboard\nfocus is shown as a ring around the drop zone. Each listed file has a\nremove button named \"Remove\" plus the file name (fixed English). Slot no\ninteractive control into the drop zone: it sits under the invisible input,\nso it would be a dead tab stop.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "accept",
-      "description": "Acceptable file types for upload\n- Example: '.jpg, .png, .gif'",
+      "description": "The accepted file types, as in the native `accept` attribute.\nA comma-separated list of extensions (`.pdf, .png`), MIME types\n(`application/pdf`) and wildcards (`image/*`), case-insensitive. It\nfilters the file browser and validates every picked or dropped file; a\nfile that matches no entry is listed as failed. Unset accepts anything.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "ariaDescribedBy",
-      "description": "Aria described-by attribute\n- Connects the field note in the select to the select menu for accessibility",
+      "description": "The id given to the rendered field note, which the input's `aria-describedby` points at.\nGenerated when a field note is shown and no id was supplied. It names the\ninternal note; it is not a way to point at an element of your own.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -40,7 +40,7 @@
     },
     {
       "name": "errorNote",
-      "description": "Text for the error note",
+      "description": "Error text rendered while `isError` is set.\nReferenced by the input's `aria-describedby` while it shows. For a failure\nof one file, report it through `uploadFiles` instead.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -54,7 +54,7 @@
     },
     {
       "name": "fieldId",
-      "description": "Unique ID of the field",
+      "description": "The id of the internal file input, used to associate the label.\nGenerated when omitted.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -68,7 +68,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "Text for the field note",
+      "description": "Helper text rendered inside the drop zone, under its content.\nReferenced by the input's `aria-describedby`; say what is accepted (\"PDF\nor PNG, up to 10 MB each\").",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -82,7 +82,7 @@
     },
     {
       "name": "fileSizeLimit",
-      "description": "Maximum file size allowed for upload in MB",
+      "description": "The largest file accepted, in megabytes.\nDefaults to 75. Larger files are listed as failed with\n`textConfig.fileSizeErrorText`. A megabyte is 1,048,576 bytes on Windows\nand 1,000,000 bytes elsewhere, matching what each system's file browser\nreports.",
       "type": "number",
       "rawType": "number",
       "default": "75",
@@ -97,7 +97,7 @@
     },
     {
       "name": "hideLabel",
-      "description": "Indicates if the label is hidden",
+      "description": "Hides the label visually while keeping it as the input's accessible name.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -117,7 +117,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Indicates if the field is disabled",
+      "description": "Disables the file input and dims the whole component; drops are ignored.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -139,7 +139,7 @@
     },
     {
       "name": "isError",
-      "description": "Indicates if the field note is in error state",
+      "description": "Shows the error treatment, renders `errorNote` (or the `error` slot) and sets `aria-invalid=\"true\"` on the input.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -161,7 +161,7 @@
     },
     {
       "name": "isRequired",
-      "description": "Indicates if the field is required",
+      "description": "Sets `required` on the internal file input.\nIt shows no marker and blocks nothing: the component is not form-\nassociated, so no form sees it. Validate in your own code.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -175,7 +175,7 @@
     },
     {
       "name": "label",
-      "description": "Label for the form field",
+      "description": "The visible label and the drop zone's accessible name (\"Attachments\").\nAlways set it; hide it visually with `hideLabel`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -189,7 +189,7 @@
     },
     {
       "name": "multiple",
-      "description": "Allows multiple files to be added to the file upload",
+      "description": "Lets the file browser select several files at once.\nWithout it the browser allows one per pick, but picks and drops still add\nto the list.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -203,7 +203,7 @@
     },
     {
       "name": "name",
-      "description": "Name attribute for the checkbox",
+      "description": "Sets `name` on the internal file input.\nThis component is not form-associated, so nothing is submitted under it:\ncollect the files from `onFileUploadFileUpload`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -217,7 +217,7 @@
     },
     {
       "name": "textConfig",
-      "description": "Configuration for text messages in file upload\n- Specifies error text for unsupported file formats and size exceeded messages",
+      "description": "The two failure messages shown under a file that fails validation on pick.\nShape: `{ fileFormatErrorText, fileSizeErrorText }`. Defaults to \"Failed,\nfile format error\" and \"Failed, file size exceeded the size limit\". Set it\nas a property (or a JSON attribute) to localise or reword them.",
       "type": "string",
       "rawType": "FileUploadTextConfig",
       "default": "{ fileFormatErrorText: defaultTextConfig.fileFormatErrorText, fileSizeErrorText: defaultTextConfig.fileSizeErrorText }",
@@ -232,7 +232,7 @@
     },
     {
       "name": "uploadFiles",
-      "description": "Files to be uploaded from the application\n- Represents the status of the files",
+      "description": "Your report of the real upload status of each listed file.\nShape: `[{ fileId, file, status, statusText }]`, where `fileId` is the\n`fieldId` from the event detail and `status` is `Uploading`, `Success` or\n`Failed` (with `statusText` as the message). Assign a NEW array (as a\nproperty) each time; entries whose `fileId` is not listed are ignored.",
       "type": "string",
       "rawType": "FileUploadProgressStream[]",
       "bindings": {
@@ -246,7 +246,7 @@
     },
     {
       "name": "uploadTime",
-      "description": "Time taken for uploading\n- Defaults to 1 second",
+      "description": "Seconds before an accepted file still marked `Uploading` flips to `Success` on its own.\nThe progress bar is SIMULATED. Defaults to 1. Raise it past your real\nupload time if you report statuses through `uploadFiles`.",
       "type": "number",
       "rawType": "number",
       "default": "1",
@@ -261,7 +261,7 @@
     },
     {
       "name": "value",
-      "description": "Value associated with the field",
+      "description": "Has no effect: browsers ignore `value` on a file input.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -277,25 +277,25 @@
   "events": [
     {
       "name": "onFileUploadFileRemove",
-      "description": "Fired when a file is removed. Detail: `{ updatedFiles }` — the remaining files after removal, not the removed one."
+      "description": "Fired when the user removes a file from the list. Detail: `{ updatedFiles, removedFile }`: the files still listed, and the one removed (cancel its upload if it is in flight)."
     },
     {
       "name": "onFileUploadFileUpload",
-      "description": "Fired when files are added. Detail: `{ uploadedFiles }` — the files accepted by this interaction."
+      "description": "Fired when files are picked or dropped. Detail: `{ uploadedFiles }`, one entry per file added by this interaction (failed ones included); read `entry.file` for the `File` and keep `entry.fieldId` to report its status through `uploadFiles`."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The component's content"
+      "description": "The drop-zone content: typically a large decorative `al-icon` (`name=\"cloud-arrow-up\"` or `name=\"file-text\"`) and a short instruction such as \"Drag files here or click to browse\". Text only; no buttons or links (they would sit under the input and do nothing)."
     },
     {
       "name": "error",
-      "description": "Error text replacing the errorNote property."
+      "description": "Replaces the `errorNote` text with your own content. Shown only while `isError` is set."
     },
     {
       "name": "field-note",
-      "description": "Helper text replacing the fieldNote property."
+      "description": "Replaces the `fieldNote` text with your own content."
     }
   ],
   "composition": {
@@ -328,6 +328,7 @@
   },
   "states": [
     "hover",
+    "focus",
     "disabled"
   ],
   "anatomySource": "measured",
@@ -436,8 +437,8 @@
               "figma": "theme/border/radius/@"
             },
             "border-top-color": {
-              "code": "--al-theme-color-border-neutral-default",
-              "figma": "theme/color/border/neutral-default"
+              "code": "--al-theme-color-border-neutral-strong",
+              "figma": "theme/color/border/neutral-strong"
             },
             "border-top-left-radius": {
               "code": "--al-theme-border-radius",
@@ -614,8 +615,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -678,7 +679,7 @@
             },
             {
               "tag": "button",
-              "cls": "al-c-button al-c-button--tertiary",
+              "cls": "al-c-button al-c-button--tertiary al-c-button--md",
               "component": "al-button",
               "box": {
                 "w": 83.8,
@@ -734,6 +735,10 @@
                 "column-gap": {
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
+                },
+                "font-size": {
+                  "code": "--al-font-size-14",
+                  "figma": "typography/font-size/14"
                 },
                 "font-weight": {
                   "code": "--al-font-weight-semibold",
@@ -1034,8 +1039,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -1212,8 +1217,8 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -1276,7 +1281,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--tertiary",
+                  "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
                   "box": {
                     "w": 83.8,
@@ -1332,6 +1337,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -1640,8 +1649,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -1818,8 +1827,8 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -1882,7 +1891,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--tertiary",
+                  "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
                   "box": {
                     "w": 83.8,
@@ -1938,6 +1947,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -2246,8 +2259,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -2424,8 +2437,8 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -2488,7 +2501,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--tertiary",
+                  "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
                   "box": {
                     "w": 83.8,
@@ -2544,6 +2557,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -2934,8 +2951,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -3112,8 +3129,8 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -3176,7 +3193,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--tertiary",
+                  "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
                   "box": {
                     "w": 83.8,
@@ -3232,6 +3249,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -3540,8 +3561,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -3718,8 +3739,8 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -3782,7 +3803,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--tertiary",
+                  "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
                   "box": {
                     "w": 83.8,
@@ -3838,6 +3859,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -4146,8 +4171,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -4324,8 +4349,8 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -4388,7 +4413,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--tertiary",
+                  "cls": "al-c-button al-c-button--tertiary al-c-button--md",
                   "component": "al-button",
                   "box": {
                     "w": 83.8,
@@ -4444,6 +4469,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -4764,12 +4793,14 @@
     }
   },
   "tokens": [
+    "--al-font-size-14",
     "--al-font-weight-semibold",
     "--al-theme-border-radius",
     "--al-theme-border-width",
     "--al-theme-color-background-neutral-default",
     "--al-theme-color-background-transparent-default",
     "--al-theme-color-border-neutral-default",
+    "--al-theme-color-border-neutral-strong",
     "--al-theme-color-border-primary-default",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",

@@ -1,0 +1,20 @@
+{
+  "$comment": "Per-component Figma-generation config (scripts/contracts/figma/component-config.mjs; altitude-figma-generate skill). Build prep 2026-11-29. anatomyCase: pinned to the code default - stepper.ts:24 'accessor variant' has no initializer, so the horizontal list; alphabetical-first already picks 'Variant=default', pinned so a future case dimension cannot silently re-pick it (accordion / input-stepper precedent). No caseAxes: the measured 'Variant' dimension (plan.mjs atom('al-stepper'): enumAxis variant) pairs with the variant prop by name, giving Variant = Default/Vertical with both measured boxes joined (432x92, 146.39x261). It is deliberately NOT renamed to Orientation to match Stepper Item: an axis named differently from its measured dimension joins no measured box (measured-boxes.mjs keys on name=value), and check-parity then refuses mark-synced. nestedProps: every nested Stepper Item instance is created from that set's top-left variant (build-set-code.mjs:974 set.defaultVariant), which the alphabetical grid makes 'Orientation=Default, Position=Default, Status=Active'. VARIANT-FROM-MODIFIER (build-set-code.mjs:981) can only switch an axis whose value a class names; it cannot express the ABSENCE of al-is-active/al-is-complete, so without curation the third (plain) step renders Active. Entries are POSITIONAL (document order, per variant) and restate exactly what the measurement shows: plan.mjs atom('al-stepper') slots an iscomplete item, an isactive item, then a plain item, and stepper.ts:53-57 sets isLast on the last item only. They are explicit on Status and Position for every item so a renamed Stepper Item option surfaces as a named nested-prop-not-found miss instead of a silent wrong face. Orientation is not curated: it derives from the measured al-c-stepper-item--vertical class. Delete this block once the generator orders axis values default-first. Not curated: rootWidth (stepper.scss:17 width: fit-content - it hugs), nestedIconGlyphs (the check-circle lives inside the Stepper Item instance, which the walk never descends into; declaring it here would only add a Phosphor lookup the normal path does not need). Inherits every Stepper Item gap (counter drawn as bare text, relative-offset counters, hidden-connector space - see stepper-item/figma.gen.json); the Stepper's own Text property ('Label') has no TEXT node of its own to wire to, because all copy lives inside the nested instances.",
+  "anatomyCase": "Variant=default",
+  "nestedProps": {
+    "al-stepper-item": [
+      {
+        "Status": "Complete",
+        "Position": "Default"
+      },
+      {
+        "Status": "Active",
+        "Position": "Default"
+      },
+      {
+        "Status": "Default",
+        "Position": "Last"
+      }
+    ]
+  }
+}

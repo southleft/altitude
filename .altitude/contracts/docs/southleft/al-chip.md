@@ -4,7 +4,18 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<button>`
 
-Component: al-chip
+A compact pill that labels a value the user applied or can remove: an active filter
+("Category: Electronics"), a selected tag, a recipient. With `isDismissible` it shows an × that
+removes it, and Escape, Delete or Backspace remove it while it has focus.
+
+Every chip renders a native `<button>`, so it is focusable and clickable: listen for the native
+`click` event to make a chip do something (reopen the filter it represents, toggle it), and for
+`onChipClose` to learn it was dismissed. Several chips sit in an
+`<al-layout direction="row" gap="xs" wrap>`; there is no chip-group component.
+
+Do not use it for a read-only status or category label: that is `al-badge`, which is not a tab
+stop. Use `al-toggle-button` for an on/off choice, `al-button` for an action, and `al-link` for
+navigation.
 
 ## Figma
 
@@ -23,31 +34,28 @@ Component: al-chip
 
 #### `isDismissed`
 
-Is dismissed property
-- **true** Hides the chip
-- **false** Shows the chip
+Whether the chip has been dismissed. A dismissed chip is hidden (`display: none`) and its host
+carries the `al-is-dismissed` class. Set it back to `false` to show the chip again.
 
 #### `isDismissible`
 
-Dismissible property
-- **true** Adds an X to hide the chip on click
-- **false** Hides the X so the chip can not be hidden
+Shows an × after the label that removes the chip, and lets Escape, Delete or Backspace remove
+it while it has focus. Removing sets `isDismissed` and fires `onChipClose`.
 
 #### `type`
 
-Type variant
-- **default** A chip with rounded corners
-- **squared** A chip with squared corners
+The chip's corner shape. Omit it for the pill (fully rounded ends); `squared` uses the theme's
+standard corner radius instead. (This is the chip's shape axis under a historical name; it
+has nothing to do with a button's `type`.)
 
 #### `variant`
 
-Variant — an EMPHASIS axis, matching `al-button`. Status is not on this
-axis: `al-badge` and `al-alert` carry info/success/warning/danger.
-- **default** the resting outlined pill (the `tertiary` treatment)
-- **primary** a chip filled with the primary role
-- **secondary** a chip filled with the secondary role
-- **tertiary** an outlined chip on a transparent ground
-- **neutral** a low-emphasis filled chip
+Visual emphasis of the chip (the same axis as `al-button`; status colours belong to
+`al-badge` and `al-alert`). Omit it for the resting outlined pill, which `tertiary` restates.
+- **primary** filled with the primary role
+- **secondary** filled with the secondary role
+- **tertiary** hairline outline on a transparent ground (the same as omitting it)
+- **neutral** a low-emphasis grey fill
 - **bare** no fill and no border
 
 ## Variant axes
@@ -65,13 +73,13 @@ axis: `al-badge` and `al-alert` carry info/success/warning/danger.
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The chip content | — | — |
+| `(default)` | The chip label. Put an `<al-icon>` before the text for a leading icon. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onChipClose` | Fired when the chip's remove control is activated. Carries no detail payload; read the chip's own properties from `event.target`. |
+| `onChipClose` | Fired once when the chip is dismissed: its × is clicked, Escape/Delete/Backspace is pressed while it has focus, or `close()` is called. The detail carries nothing; read the chip from `event.target`. |
 
 ## Accessibility
 

@@ -4,7 +4,16 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<hr>`
 
-Component: al-divider
+A one-pixel rule that separates two groups of content, drawn horizontally (the default) or
+vertically. It renders a native `<hr>`, so assistive technology announces it as a separator.
+
+Use it where a visible line carries meaning: between unrelated sections of a panel or card
+body, between a toolbar's groups (`orientation="vertical"`), or above a list's footer.
+
+Do not use it to make space: spacing between siblings is `<al-layout gap="…">`, and a border
+that belongs to a surface is that surface's own (`al-card`, `al-dropdown-panel`). A vertical
+divider stretches to the height of the flex row it sits in (a row `<al-layout>`); outside a
+flex row it needs a parent with a height.
 
 ## Figma
 
@@ -12,19 +21,31 @@ Component: al-divider
 - Node id: `3543:46933` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3543-46933)
 
-## Props (1)
+## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
+| `orientation` | enum | `horizontal`, `vertical` | `'horizontal'` | **Orientation** (VARIANT): `Horizontal`, `Vertical` |
 | `variant` | string | `'vertical'` | — | **Orientation** (VARIANT): `Horizontal`, `Vertical` |
+
+#### `orientation`
+
+The axis the rule is drawn along. `horizontal` spans the container's full width; `vertical`
+spans its full height and sets `aria-orientation="vertical"` on the `<hr>`, so it is announced
+as a vertical separator. A vertical divider stretches to the height of the row it sits in.
 
 #### `variant`
 
-Variant
-- **default** A divider the displays horizontally
-- **vertical** A divider the displays vertically
+Deprecated alias for `orientation="vertical"`, kept so existing markup keeps working.
+`variant="vertical"` draws the vertical rule when `orientation` is not set; `orientation`
+wins when both are present.
 
 ## Variant axes
+
+### `orientation` (Figma property "Orientation")
+
+- Code values: `horizontal`, `vertical`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Horizontal`, `Vertical`
 
 ### `variant` (Figma property "Orientation")
 
@@ -61,7 +82,13 @@ _No events declared._
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
-This component's `.scss` has no BEM modifier classes and no nested pseudo-class/attribute state rules that resolve to a single `--al-*` token — no conditional bindings to derive (T18; see `.altitude/contracts/README.md`).
+### Per-`orientation`
+
+#### `vertical`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| width | `--al-theme-border-width` | `theme/border/width/@` |
 
 ## Code
 

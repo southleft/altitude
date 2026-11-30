@@ -4,7 +4,7 @@
   "name": "Combobox",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-combobox\n\nA text input with a filtered listbox popup, following the WAI-ARIA\ncombobox/listbox/option pattern. Reuses `al-dropdown-panel` for the popup\nsurface, `al-list`/`al-list-item` for options, and `al-input` for the\nfield — the same primitives `al-select` and `al-search` are built on —\nrather than reinventing popover positioning or option rendering.\n\nFiltering is either automatic (`filterMode=\"auto\"`, the default —\n`items` is filtered client-side by a case-insensitive substring match on\n`label`) or manual (`filterMode=\"manual\"` — the consumer listens for\n`onComboboxFilter` and reassigns `items` themselves, e.g. from an async\nAPI call).",
+  "description": "A text field with a filtered list of options: the user types to narrow the list and picks one\noption with the pointer or the keyboard (WAI-ARIA combobox with a listbox popup). Use it when\nthe options are many (roughly 15 or more) or are fetched as the user types: a product, a\ncustomer, a SKU, a city.\n\nOptions come from `items`, an array of `{ label, value?, disabled? }`, set as a JSON attribute\nor as a property. With `filterMode=\"auto\"` (the default) the combobox filters `items` itself by\na case-insensitive substring match on `label`; with `filterMode=\"manual\"` it shows `items` as\ngiven and fires `onComboboxFilter` on every keystroke so you can fetch and reassign them.\n\nDo not use it for a short fixed list where typing adds nothing (5 to 15 options): use\n`al-select`. Use `al-search` for a free-text query that is submitted rather than picked from a\nlist, and `al-radio-group` when every option should stay visible. The value is a single\noption; there is no multi-select mode.\n\nThe open listbox renders in the top layer (the Popover API, anchored to the field), so a\ncombobox is safe inside `al-card` (`overflow: hidden`), an `al-table` cell or a scrolling region:\nno ancestor clips the popup. In a browser without the Popover API it falls back to absolute\npositioning, which such a container clips.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "align",
-      "description": "**Combobox alignment**\n- **bottom** Popup appears below the field\n- **top** Popup appears above the field",
+      "description": "Deprecated alias for `position`, kept so existing markup keeps working. `position` wins when\nboth are set.",
       "type": "enum",
       "rawType": "'bottom' | 'top'",
       "values": [
@@ -31,7 +31,7 @@
     },
     {
       "name": "ariaDescribedBy",
-      "description": "Aria describedby",
+      "description": "The id given to the rendered field note, referenced by the field's `aria-describedby`.\nGenerated when omitted. It is not a reference to an element of yours.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -44,8 +44,21 @@
       }
     },
     {
+      "name": "clearButtonText",
+      "description": "Accessible name of the clear (×) button shown while the field has text. Translate it with\nthe rest of the page.",
+      "type": "string",
+      "rawType": "string",
+      "default": "'Clear'",
+      "bindings": {
+        "code": {
+          "attribute": "clearButtonText"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "errorNote",
-      "description": "The combobox error note",
+      "description": "Error message shown below the field while `isError` is set.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -59,7 +72,7 @@
     },
     {
       "name": "fieldId",
-      "description": "The unique id of the field",
+      "description": "The id given to the text field. Generated when omitted.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -73,7 +86,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "The combobox field note",
+      "description": "Helper text shown below the field.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -87,7 +100,7 @@
     },
     {
       "name": "filterMode",
-      "description": "How `items` is filtered as the user types.\n- **auto** filters `items` client-side by a case-insensitive substring match on `label`\n- **manual** performs no client-side filtering — listen for `onComboboxFilter` and\n  reassign `items` yourself (e.g. after an async request)",
+      "description": "How `items` is filtered as the user types.\n- **auto** filters `items` in the browser by a case-insensitive substring match on `label`\n- **manual** does no filtering: listen for `onComboboxFilter` and reassign `items` yourself,\n  for example with the results of a server search",
       "type": "enum",
       "rawType": "'auto' | 'manual'",
       "values": [
@@ -106,7 +119,7 @@
     },
     {
       "name": "hideLabel",
-      "description": "Hide the label?",
+      "description": "Hides the label visually while keeping it as the field's accessible name. Use it only where a\nvisible heading already says what the field is for.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -126,7 +139,7 @@
     },
     {
       "name": "isActiveDropdown",
-      "description": "Is the listbox popup open?",
+      "description": "Whether the listbox popup is open. The combobox opens and closes it itself; setting it opens\nor closes the popup and fires `onComboboxOpen` / `onComboboxClose` exactly as user\ninteraction does.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -140,7 +153,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "The combobox's disabled attribute",
+      "description": "Disables the field: it cannot be focused, typed in or opened, and renders dimmed.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -161,7 +174,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state",
+      "description": "Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the\nfield.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -182,7 +195,7 @@
     },
     {
       "name": "isOptional",
-      "description": "Optional state",
+      "description": "Adds \"(Optional)\" after the label.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -196,7 +209,7 @@
     },
     {
       "name": "isRequired",
-      "description": "The combobox's required attribute",
+      "description": "Marks the field required: an asterisk is added to the label and the input is `required`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -209,8 +222,21 @@
       }
     },
     {
+      "name": "items",
+      "description": "The options: an array of `{ label: string; value?: string; disabled?: boolean }`. `label` is\nthe visible text (and what `filterMode=\"auto\"` matches); `value` is what selection reports,\nfalling back to `label`; `disabled` shows the option but makes it unselectable. Settable as a\nJSON attribute (`items='[{\"label\":\"Apple\",\"value\":\"apple\"}]'`) or as a property.",
+      "type": "string",
+      "rawType": "Array<ALComboboxItem>",
+      "default": "[]",
+      "bindings": {
+        "code": {
+          "attribute": "items"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "label",
-      "description": "The combobox's label",
+      "description": "The visible label of the field, also used as the listbox's accessible name. Always set it:\nthe default, `'Label'`, is a placeholder.",
       "type": "string",
       "rawType": "string",
       "default": "'Label'",
@@ -225,7 +251,7 @@
     },
     {
       "name": "noResultsText",
-      "description": "Text shown in the popup when no options match the current query.",
+      "description": "Text shown in the popup when no option matches the query.",
       "type": "string",
       "rawType": "string",
       "default": "'No results found'",
@@ -240,7 +266,7 @@
     },
     {
       "name": "placeholder",
-      "description": "Placeholder attribute",
+      "description": "Hint text shown in the empty field. It is not a label: set `label` as well.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -253,8 +279,25 @@
       }
     },
     {
+      "name": "position",
+      "description": "Where the popup opens relative to the field: `bottom` (below) or `top` (above). When there is\nnot enough room below, a `bottom` popup flips above for as long as it is open; the flip is not\nwritten back to this property.",
+      "type": "enum",
+      "rawType": "'bottom' | 'top'",
+      "values": [
+        "bottom",
+        "top"
+      ],
+      "default": "'bottom'",
+      "bindings": {
+        "code": {
+          "attribute": "position"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "selectedValue",
-      "description": "The `value` of the currently selected option, if any. `undefined` while\nthe user is typing a query that doesn't match a committed selection.",
+      "description": "The `value` of the picked option (its `label` when it has no `value`). Cleared to `undefined`\nas soon as the user edits the text again, so it only holds a value that matches the field.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -268,7 +311,7 @@
     },
     {
       "name": "value",
-      "description": "The current text in the input. Reflects the selected option's label once\nan option has been chosen.",
+      "description": "The text in the field. While the user types it is their query; once they pick an option it is\nthat option's `label`. Set it (with `selectedValue`) to show an initial selection.",
       "type": "string",
       "rawType": "string",
       "default": "''",
@@ -285,29 +328,29 @@
   "events": [
     {
       "name": "onComboboxChange",
-      "description": "Fired when an option is selected. Detail: `{ value, label, item }`."
+      "description": "Fired when the user picks an option. `value` is the option's `value`, or its `label` when it has none; `item` is the option object from `items`."
     },
     {
       "name": "onComboboxClose",
-      "description": "Fired when the listbox closes. Detail: `{ active }` — always `false`."
+      "description": "Fired when the listbox closes, by a selection, Escape, Tab, an outside click or clearing `isActiveDropdown`. `active` is always `false`."
     },
     {
       "name": "onComboboxFilter",
-      "description": "Fired as the input text changes, before filtering is applied. Detail: `{ query }`."
+      "description": "Fired on every edit of the text (and with an empty query when the field is cleared), before any filtering. In `filterMode=\"manual\"` this is where you fetch and reassign `items`."
     },
     {
       "name": "onComboboxOpen",
-      "description": "Fired when the listbox opens. Detail: `{ active }` — always `true`."
+      "description": "Fired when the listbox opens, by typing, ArrowDown/ArrowUp, a click on the field or setting `isActiveDropdown`. `active` is always `true`."
     }
   ],
   "slots": [
     {
       "name": "error",
-      "description": "If content is slotted, it will display in place of the errorNote property"
+      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set."
     },
     {
       "name": "field-note",
-      "description": "If content is slotted, it will display in place of the fieldNote property"
+      "description": "Rich content to show instead of the `fieldNote` text."
     }
   ],
   "composition": {
@@ -366,7 +409,7 @@
       "tag": "div",
       "cls": "al-c-combobox al-c-combobox--align-bottom",
       "box": {
-        "w": 229,
+        "w": 223,
         "h": 92
       },
       "layout": {
@@ -395,7 +438,7 @@
           "tag": "div",
           "cls": "al-c-combobox__container",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 68
           },
           "layout": {
@@ -411,7 +454,7 @@
               "cls": "al-c-input",
               "component": "al-input",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 68
               },
               "layout": {
@@ -440,7 +483,7 @@
                   "tag": "label",
                   "cls": "al-c-input__label",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 24
                   },
                   "layout": {
@@ -503,7 +546,7 @@
                   "tag": "div",
                   "cls": "al-c-input__container",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 40
                   },
                   "layout": {
@@ -524,7 +567,7 @@
                         1
                       ],
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -548,16 +591,16 @@
                           "figma": "theme/border/radius/@"
                         },
                         "border-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-radius": {
                           "code": "--al-theme-border-radius",
                           "figma": "theme/border/radius/@"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius",
@@ -686,7 +729,7 @@
           "cls": "al-c-field-note",
           "component": "al-field-note",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 20
           },
           "layout": {
@@ -780,7 +823,7 @@
           "tag": "div",
           "cls": "al-c-combobox al-has-hidden-label al-c-combobox--align-bottom",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 64
           },
           "layout": {
@@ -809,7 +852,7 @@
               "tag": "div",
               "cls": "al-c-combobox__container",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 40
               },
               "layout": {
@@ -825,7 +868,7 @@
                   "cls": "al-c-input al-has-hidden-label",
                   "component": "al-input",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 40
                   },
                   "layout": {
@@ -917,7 +960,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -938,7 +981,7 @@
                             1
                           ],
                           "box": {
-                            "w": 229,
+                            "w": 223,
                             "h": 40
                           },
                           "layout": {
@@ -962,16 +1005,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -1100,7 +1143,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -1194,7 +1237,7 @@
           "tag": "div",
           "cls": "al-c-combobox al-is-disabled al-has-hidden-label al-c-combobox--align-bottom",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 64
           },
           "layout": {
@@ -1223,7 +1266,7 @@
               "tag": "div",
               "cls": "al-c-combobox__container",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 40
               },
               "layout": {
@@ -1239,7 +1282,7 @@
                   "cls": "al-c-input al-has-hidden-label al-is-disabled",
                   "component": "al-input",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 40
                   },
                   "layout": {
@@ -1335,7 +1378,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -1356,7 +1399,7 @@
                             1
                           ],
                           "box": {
-                            "w": 229,
+                            "w": 223,
                             "h": 40
                           },
                           "layout": {
@@ -1526,7 +1569,7 @@
               "cls": "al-c-field-note al-is-disabled",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -1628,7 +1671,7 @@
           "tag": "div",
           "cls": "al-c-combobox al-is-error al-has-hidden-label al-c-combobox--align-bottom",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 88
           },
           "layout": {
@@ -1657,7 +1700,7 @@
               "tag": "div",
               "cls": "al-c-combobox__container",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 40
               },
               "layout": {
@@ -1673,7 +1716,7 @@
                   "cls": "al-c-input al-has-hidden-label al-is-error",
                   "component": "al-input",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 40
                   },
                   "layout": {
@@ -1765,7 +1808,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -1786,7 +1829,7 @@
                             1
                           ],
                           "box": {
-                            "w": 229,
+                            "w": 223,
                             "h": 40
                           },
                           "layout": {
@@ -1952,7 +1995,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -2042,7 +2085,7 @@
               "cls": "al-c-field-note al-is-error",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -2136,7 +2179,7 @@
           "tag": "div",
           "cls": "al-c-combobox al-c-combobox--align-bottom",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 92
           },
           "layout": {
@@ -2165,7 +2208,7 @@
               "tag": "div",
               "cls": "al-c-combobox__container",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 68
               },
               "layout": {
@@ -2181,7 +2224,7 @@
                   "cls": "al-c-input",
                   "component": "al-input",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 68
                   },
                   "layout": {
@@ -2210,7 +2253,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 24
                       },
                       "layout": {
@@ -2273,7 +2316,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -2294,7 +2337,7 @@
                             1
                           ],
                           "box": {
-                            "w": 229,
+                            "w": 223,
                             "h": 40
                           },
                           "layout": {
@@ -2318,16 +2361,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -2456,7 +2499,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -2550,7 +2593,7 @@
           "tag": "div",
           "cls": "al-c-combobox al-is-disabled al-c-combobox--align-bottom",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 92
           },
           "layout": {
@@ -2579,7 +2622,7 @@
               "tag": "div",
               "cls": "al-c-combobox__container",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 68
               },
               "layout": {
@@ -2595,7 +2638,7 @@
                   "cls": "al-c-input al-is-disabled",
                   "component": "al-input",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 68
                   },
                   "layout": {
@@ -2624,7 +2667,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 24
                       },
                       "layout": {
@@ -2691,7 +2734,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -2712,7 +2755,7 @@
                             1
                           ],
                           "box": {
-                            "w": 229,
+                            "w": 223,
                             "h": 40
                           },
                           "layout": {
@@ -2882,7 +2925,7 @@
               "cls": "al-c-field-note al-is-disabled",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -2984,7 +3027,7 @@
           "tag": "div",
           "cls": "al-c-combobox al-is-error al-c-combobox--align-bottom",
           "box": {
-            "w": 229,
+            "w": 223,
             "h": 116
           },
           "layout": {
@@ -3013,7 +3056,7 @@
               "tag": "div",
               "cls": "al-c-combobox__container",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 68
               },
               "layout": {
@@ -3029,7 +3072,7 @@
                   "cls": "al-c-input al-is-error",
                   "component": "al-input",
                   "box": {
-                    "w": 229,
+                    "w": 223,
                     "h": 68
                   },
                   "layout": {
@@ -3058,7 +3101,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 24
                       },
                       "layout": {
@@ -3121,7 +3164,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 229,
+                        "w": 223,
                         "h": 40
                       },
                       "layout": {
@@ -3142,7 +3185,7 @@
                             1
                           ],
                           "box": {
-                            "w": 229,
+                            "w": 223,
                             "h": 40
                           },
                           "layout": {
@@ -3308,7 +3351,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -3398,7 +3441,7 @@
               "cls": "al-c-field-note al-is-error",
               "component": "al-field-note",
               "box": {
-                "w": 229,
+                "w": 223,
                 "h": 20
               },
               "layout": {
@@ -3495,7 +3538,7 @@
     "--al-theme-border-radius",
     "--al-theme-border-width",
     "--al-theme-color-background-neutral-default",
-    "--al-theme-color-border-neutral-default",
+    "--al-theme-color-border-neutral-strong",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",
     "--al-theme-size-control",

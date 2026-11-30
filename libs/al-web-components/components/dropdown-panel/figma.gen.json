@@ -1,0 +1,16 @@
+{
+  "$comment": "Per-component Figma-generation config (scripts/contracts/figma/component-config.mjs; altitude-figma-generate skill). GENERATED 2026-11-29: set 'Dropdown Panel' on page '🛠 Dropdown Panel' (Atoms), 4 variants Footer[No/Yes] x Header[No/Yes], each built from its own measured case. caseAxes: Header and Footer are OPTIONAL-CONTENT dimensions backed by the header/footer SLOTS, not by hasHeader/hasFooter, which the code deprecates ('@deprecated The header row is detected from the header slot', dropdown-panel.ts): the header and footer rows render only when their slot has content, so plan.mjs measures each yes case with that slot filled ('Header' / 'Footer'). Same slot form as dialog/figma.gen.json (Footer). No/Yes keep the harness spelling, so Footer=No, Header=No (the code default) is the set's top-left default variant. anatomyCase is not curated: alphabetical-first 'Header=no,Footer=no' already is the code default. rootWidth: the panel is a block whose width comes from its host (.al-c-select__panel, .al-c-combobox__panel and .al-c-search__dropdown-panel are width:100%), not from its content, and its rows are full-width blocks (the header row draws a 1px border box); true keeps the measured width so header/body/footer FILL it and an instance stretches to its container. KNOWN GAPS (named at generation, not curatable here): the header row's margin-block-end:-1px has no auto-layout expression, so the Header=Yes variants are 1px taller than the browser; hasScroll (160px max-height + overflow:auto) has no measured case; the panel's elevation is the foundation effect style box-shadow/lg, whose colour (rgba(25,22,14,0.16), one mode) is lighter than the code token (rgba(19,19,17,0.3) light, 0.6 dark).",
+  "caseAxes": [
+    {
+      "dimension": "Footer",
+      "slot": "footer",
+      "property": "Footer"
+    },
+    {
+      "dimension": "Header",
+      "slot": "header",
+      "property": "Header"
+    }
+  ],
+  "rootWidth": true
+}

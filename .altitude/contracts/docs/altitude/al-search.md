@@ -4,18 +4,46 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-search
+A search field: a labelled text input with a search icon, a clear (×)
+button while it has text, an optional Search button, and an optional
+suggestions panel. Use it for free-text queries — searching a product
+catalogue, filtering a table by name or SKU, finding a page.
+
+Query → results is YOUR job: the component does not filter. Listen to
+`onSearchChange` (every keystroke, and `null` when cleared), then render the
+matching results as `<al-list-item value="…">` elements inside one
+`<al-list>` in the default slot (use `variant="static"` items). The panel is
+shown while the field has text; with no results, set `isEmpty` and put a
+message in the `emptyMessage` slot. ArrowDown / ArrowUp highlight results,
+Enter or a click chooses one (the field takes its value, the panel closes
+and `onSearchSelect` fires). Enter with nothing highlighted, or the Search
+button (`buttonText`), fires `onSearchSubmit` with the query. Escape closes
+the panel; Ctrl+Alt+Space opens it without typing.
+
+Do not use it for: choosing one value from a fixed list (use `<al-select>`,
+which has a `hasSearch` filter box); free text that must match one of a set
+of items (use `<al-combobox>`); an app-wide command or navigation search
+(use `<al-command-palette>`); any other text entry (use `<al-input>`).
+
+Accessibility limitation: highlighted results are marked `aria-selected`,
+but the field cannot point `aria-activedescendant` at them across the
+shadow boundary, so screen readers do not announce the highlight while
+arrowing; Enter still chooses it.
+
+The open results panel renders in the top layer (the Popover API, anchored
+to the field), so a search is safe inside `<al-card>` (`overflow: hidden`) or
+a scrolling region: no ancestor clips the panel. A closed panel takes no
+space. In a browser without the Popover API it falls back to absolute
+positioning, which such a container clips.
 
 ## Figma
 
 No Figma component set is mapped for `al-search` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (21)
+## Props (18)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaActiveDescendantId` | string | — | — | — |
-| `ariaControlsId` | string | — | — | — |
 | `ariaDescribedBy` | string | — | — | — |
 | `buttonText` | string | — | — | — |
 | `clearButtonText` | string | — | `'Clear text'` | — |
@@ -29,98 +57,101 @@ No Figma component set is mapped for `al-search` in the **Altitude Design System
 | `isDynamic` | boolean | — | — | — |
 | `isEmpty` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
-| `isFocusedIn` | boolean | — | — | — |
 | `label` | string | — | `'Search'` | — |
 | `maxlength` | number | — | — | — |
-| `placeholder` | string | — | `'Find asset'` | — |
+| `placeholder` | string | — | — | — |
 | `position` | enum | `bottom`, `top` | `'bottom'` | — |
 | `value` | string | — | — | — |
 
-#### `ariaActiveDescendantId`
-
-Active element in the dropdown panel
-1. This is used to read out the active value to the user
-
-#### `ariaControlsId`
-
-The unique id of the field
-
 #### `ariaDescribedBy`
 
-Aria describedby
-1. Used to connect the field note and errorNote for accessibility
+Id given to the rendered field note.
 
 #### `buttonText`
 
-Search button text
+Shows a primary Search button after the field, with this text (e.g.
+`buttonText="Search"`). Clicking it fires `onSearchSubmit`. Unset (the
+default) renders no button; Enter still submits.
 
 #### `clearButtonText`
 
-Clear button text
+Accessible name of the clear (×) button shown while the field has text
+(default `'Clear text'`).
 
 #### `errorNote`
 
-Error message for the field
+Error message shown under the field while `isError` is set.
 
 #### `fieldId`
 
-The unique id of the field
+Id of the inner text field. Generated when unset; set it only when
+something outside must reference the field by id.
 
 #### `fieldNote`
 
-Description for the field
+Helper text shown under the field.
 
 #### `hideLabel`
 
-Visually hide the label from the UI
+Hides the label visually while keeping it as the field's accessible name.
 
 #### `isActive`
 
-Active state
+Has no visible effect.
 
 #### `isActiveDropdown`
 
-Active state
+Whether the results panel is open. The search opens it while the field has
+text and closes it on Escape, an outside click, Tab, a chosen result or a
+submit; set it to open or close the panel from code.
 
 #### `isDisabled`
 
-Disabled attribute
+Disables the field (and the Search button): it cannot be focused or typed into.
 
 #### `isDynamic`
 
-is Dynamic
+Chooses `position` automatically each time the results panel opens: `top`
+when the panel would not fit between the field and the bottom of the page,
+otherwise `bottom`. (It used to decide once, on first render, before any
+results existed, so it nearly always chose `bottom`.)
 
 #### `isEmpty`
 
-Use this Flag along with emptyMessage named slot to report error message
+Set while your results are empty: the open panel shows the `emptyMessage`
+slot instead of the results (or nothing when that slot is empty).
 
 #### `isError`
 
-Error state
-
-#### `isFocusedIn`
-
-Focused in menu toggle
+Shows the error styling, and `errorNote` (or the `error` slot) under the field.
 
 #### `label`
 
-Label of the form field
+The field's visible label, which is also its accessible name (default
+`'Search'`). Say what is searched, e.g. `label="Search inventory"`; add
+`hideLabel` to hide it visually while keeping it for screen readers.
 
 #### `maxlength`
 
-Maxlength of characters for the search
+Maximum number of characters the field accepts.
 
 #### `placeholder`
 
-Placeholder text
+Hint shown in the empty field, e.g. `placeholder="Search products, SKUs, suppliers"`.
+No default.
 
 #### `position`
 
-Position property
+Which side of the field the results panel opens on (default `bottom`).
+With `isDynamic` the component sets it itself each time the panel opens.
+- **bottom** the panel opens below the field
+- **top** the panel opens above the field
 
 #### `value`
 
-Input value
+The query text the field shows. Updated as the user types and when a
+result is chosen (to that result's value); clearing empties it. Setting it
+fills the field without firing any event.
 
 ## Variant axes
 
@@ -134,27 +165,29 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The search's dropdown content | — | — |
-| `emptyMessage` | Content displayed when there are no matching results. | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `(default)` | The results: one `<al-list>` of `<al-list-item value="…" variant="static">` elements, filtered by you. | — | — |
+| `emptyMessage` | Content shown in the panel instead of the results while `isEmpty` is set, e.g. "No products match". | — | — |
+| `error` | Replaces the `errorNote` text with custom content; shown only while `isError` is set. | — | — |
+| `field-note` | Replaces the `fieldNote` text with custom content (an `<al-field-note>`). | — | — |
 
-## Events (1)
+## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onSearchChange` | Fired when the search query changes. Detail: `{ value }`. |
+| `onSearchChange` | Fired as the user types: `value` is the current query. Fired with `value: null` when the clear (×) button empties the field. Not fired when `value` is set programmatically or a result is chosen. |
+| `onSearchSelect` | Fired when the user chooses a result (click, or Enter on the highlighted one). `value` is the result's `value` (its text when it has none) and `label` its text; the field's `value` is set to it. |
+| `onSearchSubmit` | Fired when the user submits the query: the Search button (`buttonText`) is clicked, or Enter is pressed while no result is highlighted. `value` is the query text. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaActiveDescendantId`, `ariaControlsId`, `ariaDescribedBy`
+- ARIA-bearing attributes: `ariaDescribedBy`
 - CSS parts: —
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Label=hidden` (source: `measured`)
+**Anatomy case measured:** `Label=shown` (source: `measured`)
 
-### Root — `<div class="al-c-search al-has-hidden-label">`
+### Root — `<div class="al-c-search">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
@@ -172,9 +205,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-search`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (17)
+## Tokens referenced (20)
 
-`--al-icon-height`, `--al-icon-width`, `--al-input-padding-start`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-icon-height`, `--al-icon-width`, `--al-input-padding-start`, `--al-list-item-link-padding-inline-start`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-box-shadow-lg`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-space-xxxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

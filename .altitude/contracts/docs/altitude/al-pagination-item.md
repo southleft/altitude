@@ -4,7 +4,21 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<li>`
 
-Component: al-pagination-item
+One control of an `<al-pagination>`: a page number, the previous or next
+arrow, or (with `isExpandable`) the slot that holds an ellipsis menu.
+
+It is rendered by `al-pagination` and is not meant for direct composition:
+use `<al-pagination totalRecords="…">`, which builds these items, keeps the
+current page, and fires `onPaginationChange`. Compose it yourself only to
+build a custom pager, inside an `<ol>` or `<ul>`.
+
+Behaviour: with `href` the item is a link; without it, it is a button-like
+control (`role="button"`) that activates on click, Enter and Space by firing
+a `click` on the item. A disabled item is out of the tab order, its link does
+not navigate and the keyboard does not activate it.
+
+Accessibility: `isSelected` renders `aria-current="page"`; `ariaLabel` names
+the control when its content is only an icon.
 
 ## Figma
 
@@ -24,25 +38,27 @@ Component: al-pagination-item
 
 #### `ariaLabel`
 
-Aria label for the link for accessibility
+The accessible name of the item's link or button, such as "Previous" for an icon-only arrow.
+Omit it when the content is visible text (a page number).
 
 #### `href`
 
-Href for link
+The URL of the page this item links to. Without it, the item is a button-like control and the
+owning pagination handles the click.
 
 #### `isDisabled`
 
-Disabled state
+Whether the item is disabled (such as "previous" on the first page): dimmed, out of the tab
+order, not followed or activated by the keyboard, and marked `aria-disabled`.
 
 #### `isExpandable`
 
-Expandable
-- **true** the item contains a popover with a list of page links
-- **false** the item contains a single page link
+Whether the item holds an ellipsis menu of the hidden pages rather than a single page link:
+the default slot is rendered as-is, without the item's own link or button.
 
 #### `isSelected`
 
-Selected state
+Whether this item is the current page: highlighted, and marked `aria-current="page"`.
 
 **Figma-expression opt-out (T27):** `ariaLabel`, `href` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -71,7 +87,7 @@ Selected state
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The pagination item's content | — | — |
+| `(default)` | The item's content: the page number, an arrow icon, or (with `isExpandable`) the ellipsis popover. | — | — |
 
 ## Events (0)
 

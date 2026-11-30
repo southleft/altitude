@@ -4,7 +4,7 @@
   "name": "Spinner",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: el-spinner\n\nSpinner is used when retrieving data or performing slow computations, to notify users that their action is being processed.",
+  "description": "An indeterminate loading indicator: eight wedges that pulse in turn. Use it\nwhile data is being fetched or a slow computation runs and you cannot say\nhow long it will take — a table or chart waiting for its first response, a\npanel refreshing after a filter change.\n\nLayout: the spinner is an overlay. It is absolutely centred on its nearest\nPOSITIONED ancestor (`position: absolute` at 50% / 50%) and its host takes\nno space in the flow (a zero-height block). Put it inside the region that is\nloading and give that region `position: relative` (and a height), or it\ncentres on whatever positioned ancestor is further up — possibly the page.\n\nAccessibility: it renders a `role=\"status\"` polite live region whose text is\n`label` (visually hidden), so screen readers can find \"Loading\". Also set\n`aria-busy=\"true\"` on the region that is loading, and remove the spinner (and\nthe `aria-busy`) once the content has arrived.\n\nDo not use it for: progress you can measure (use `<al-progress>`); a\nplaceholder that previews the layout of content still loading (use\n`<al-skeleton>`); an empty result (use `<al-empty-state>`).",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "inverted",
-      "description": "Inverted variant\n1) Used for dark backgrounds",
+      "description": "Light-on-dark colouring (wedges in the light background colour) for a\nspinner placed on a dark or primary-coloured surface.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -23,8 +23,21 @@
       }
     },
     {
+      "name": "label",
+      "description": "Text announced by screen readers for the spinner (visually hidden).\nDefaults to `'Loading'`; say what is loading, e.g. `label=\"Loading orders\"`.",
+      "type": "string",
+      "rawType": "string",
+      "default": "'Loading'",
+      "bindings": {
+        "code": {
+          "attribute": "label"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "small",
-      "description": "Small loader",
+      "description": "Renders the small spinner (16px, the `--al-theme-icon` size) instead of\nthe default 24px one (`--al-theme-icon-lg`).",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -43,7 +56,7 @@
   },
   "states": [],
   "anatomySource": "measured",
-  "anatomyCase": "Tone=default",
+  "anatomyCase": "Tone=default,Size=default",
   "anatomy": {
     "root": {
       "tag": "div",
@@ -75,6 +88,99 @@
           "box": {
             "w": 24,
             "h": 24
+          },
+          "svg": {
+            "viewBox": "0 0 24 24",
+            "shapes": [
+              {
+                "tag": "path",
+                "d": "M11.392,5.4988V0c-2.8598,.1429-5.4556,1.2851-7.4465,3.0851l3.8864,3.8869c.9845-.8171,2.2134-1.3484,3.5601-1.4733Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M6.9719,7.832L3.0856,3.9451C1.2856,5.936,.1423,8.5318,0,11.3922H5.4992c.1244-1.3468,.6556-2.5757,1.4727-3.5602Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M5.4991,12.6084H-.0002c.1429,2.8593,1.2856,5.4556,3.0856,7.4465l3.8869-3.8869c-.8171-.984-1.3489-2.2129-1.4733-3.5596h.0001Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M7.8319,17.028l-3.8864,3.8869c1.9904,1.8,4.5867,2.9427,7.4465,3.0851v-5.4988c-1.3472-.1243-2.5756-.6562-3.5601-1.4732Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M12.6081,18.5013v5.4988c2.8598-.1429,5.4556-1.2851,7.4471-3.0851l-3.8869-3.8869c-.9846,.8171-2.2135,1.3483-3.5602,1.4732Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M18.501,12.6084c-.1243,1.3467-.6561,2.5756-1.4732,3.5596l3.8869,3.8869c1.8-1.9909,2.9427-4.5872,3.0856-7.4465h-5.4993Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M18.501,11.3923h5.4993c-.1429-2.8598-1.2851-5.4562-3.0856-7.4471l-3.8869,3.8869c.8171,.984,1.3489,2.2129,1.4732,3.5602Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              },
+              {
+                "tag": "path",
+                "d": "M16.1682,6.9722l3.8863-3.8869C18.0642,1.2853,15.4678,.1426,12.608,.0002V5.499c1.3472,.1244,2.5756,.6562,3.5602,1.4733h0Z",
+                "fill": {
+                  "token": {
+                    "code": "--al-theme-color-content-neutral-default",
+                    "figma": "theme/color/content/neutral-default"
+                  }
+                },
+                "animation": "fadeInOut"
+              }
+            ]
           },
           "layout": {
             "display": "block",
@@ -219,7 +325,7 @@
     },
     "cases": [
       {
-        "case": "Tone=default",
+        "case": "Tone=default,Size=default",
         "root": {
           "tag": "div",
           "cls": "al-c-spinner",
@@ -250,6 +356,99 @@
               "box": {
                 "w": 24,
                 "h": 24
+              },
+              "svg": {
+                "viewBox": "0 0 24 24",
+                "shapes": [
+                  {
+                    "tag": "path",
+                    "d": "M11.392,5.4988V0c-2.8598,.1429-5.4556,1.2851-7.4465,3.0851l3.8864,3.8869c.9845-.8171,2.2134-1.3484,3.5601-1.4733Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M6.9719,7.832L3.0856,3.9451C1.2856,5.936,.1423,8.5318,0,11.3922H5.4992c.1244-1.3468,.6556-2.5757,1.4727-3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M5.4991,12.6084H-.0002c.1429,2.8593,1.2856,5.4556,3.0856,7.4465l3.8869-3.8869c-.8171-.984-1.3489-2.2129-1.4733-3.5596h.0001Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M7.8319,17.028l-3.8864,3.8869c1.9904,1.8,4.5867,2.9427,7.4465,3.0851v-5.4988c-1.3472-.1243-2.5756-.6562-3.5601-1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M12.6081,18.5013v5.4988c2.8598-.1429,5.4556-1.2851,7.4471-3.0851l-3.8869-3.8869c-.9846,.8171-2.2135,1.3483-3.5602,1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,12.6084c-.1243,1.3467-.6561,2.5756-1.4732,3.5596l3.8869,3.8869c1.8-1.9909,2.9427-4.5872,3.0856-7.4465h-5.4993Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,11.3923h5.4993c-.1429-2.8598-1.2851-5.4562-3.0856-7.4471l-3.8869,3.8869c.8171,.984,1.3489,2.2129,1.4732,3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M16.1682,6.9722l3.8863-3.8869C18.0642,1.2853,15.4678,.1426,12.608,.0002V5.499c1.3472,.1244,2.5756,.6562,3.5602,1.4733h0Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  }
+                ]
               },
               "layout": {
                 "display": "block",
@@ -394,7 +593,275 @@
         }
       },
       {
-        "case": "Tone=inverted",
+        "case": "Tone=default,Size=small",
+        "root": {
+          "tag": "div",
+          "cls": "al-c-spinner al-c-spinner--small",
+          "box": {
+            "w": 16,
+            "h": 16
+          },
+          "layout": {
+            "display": "block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "height": {
+              "code": "--al-theme-icon",
+              "figma": "theme/icon/@"
+            },
+            "width": {
+              "code": "--al-theme-icon",
+              "figma": "theme/icon/@"
+            }
+          },
+          "children": [
+            {
+              "tag": "svg",
+              "cls": "",
+              "box": {
+                "w": 16,
+                "h": 16
+              },
+              "svg": {
+                "viewBox": "0 0 24 24",
+                "shapes": [
+                  {
+                    "tag": "path",
+                    "d": "M11.392,5.4988V0c-2.8598,.1429-5.4556,1.2851-7.4465,3.0851l3.8864,3.8869c.9845-.8171,2.2134-1.3484,3.5601-1.4733Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M6.9719,7.832L3.0856,3.9451C1.2856,5.936,.1423,8.5318,0,11.3922H5.4992c.1244-1.3468,.6556-2.5757,1.4727-3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M5.4991,12.6084H-.0002c.1429,2.8593,1.2856,5.4556,3.0856,7.4465l3.8869-3.8869c-.8171-.984-1.3489-2.2129-1.4733-3.5596h.0001Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M7.8319,17.028l-3.8864,3.8869c1.9904,1.8,4.5867,2.9427,7.4465,3.0851v-5.4988c-1.3472-.1243-2.5756-.6562-3.5601-1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M12.6081,18.5013v5.4988c2.8598-.1429,5.4556-1.2851,7.4471-3.0851l-3.8869-3.8869c-.9846,.8171-2.2135,1.3483-3.5602,1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,12.6084c-.1243,1.3467-.6561,2.5756-1.4732,3.5596l3.8869,3.8869c1.8-1.9909,2.9427-4.5872,3.0856-7.4465h-5.4993Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,11.3923h5.4993c-.1429-2.8598-1.2851-5.4562-3.0856-7.4471l-3.8869,3.8869c.8171,.984,1.3489,2.2129,1.4732,3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M16.1682,6.9722l3.8863-3.8869C18.0642,1.2853,15.4678,.1426,12.608,.0002V5.499c1.3472,.1244,2.5756,.6562,3.5602,1.4733h0Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-content-neutral-default",
+                        "figma": "theme/color/content/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  }
+                ]
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "fillInline": true
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Tone=inverted,Size=default",
         "root": {
           "tag": "div",
           "cls": "al-c-spinner al-c-spinner--inverted",
@@ -425,6 +892,99 @@
               "box": {
                 "w": 24,
                 "h": 24
+              },
+              "svg": {
+                "viewBox": "0 0 24 24",
+                "shapes": [
+                  {
+                    "tag": "path",
+                    "d": "M11.392,5.4988V0c-2.8598,.1429-5.4556,1.2851-7.4465,3.0851l3.8864,3.8869c.9845-.8171,2.2134-1.3484,3.5601-1.4733Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M6.9719,7.832L3.0856,3.9451C1.2856,5.936,.1423,8.5318,0,11.3922H5.4992c.1244-1.3468,.6556-2.5757,1.4727-3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M5.4991,12.6084H-.0002c.1429,2.8593,1.2856,5.4556,3.0856,7.4465l3.8869-3.8869c-.8171-.984-1.3489-2.2129-1.4733-3.5596h.0001Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M7.8319,17.028l-3.8864,3.8869c1.9904,1.8,4.5867,2.9427,7.4465,3.0851v-5.4988c-1.3472-.1243-2.5756-.6562-3.5601-1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M12.6081,18.5013v5.4988c2.8598-.1429,5.4556-1.2851,7.4471-3.0851l-3.8869-3.8869c-.9846,.8171-2.2135,1.3483-3.5602,1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,12.6084c-.1243,1.3467-.6561,2.5756-1.4732,3.5596l3.8869,3.8869c1.8-1.9909,2.9427-4.5872,3.0856-7.4465h-5.4993Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,11.3923h5.4993c-.1429-2.8598-1.2851-5.4562-3.0856-7.4471l-3.8869,3.8869c.8171,.984,1.3489,2.2129,1.4732,3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M16.1682,6.9722l3.8863-3.8869C18.0642,1.2853,15.4678,.1426,12.608,.0002V5.499c1.3472,.1244,2.5756,.6562,3.5602,1.4733h0Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  }
+                ]
               },
               "layout": {
                 "display": "block",
@@ -567,10 +1127,279 @@
             }
           ]
         }
+      },
+      {
+        "case": "Tone=inverted,Size=small",
+        "root": {
+          "tag": "div",
+          "cls": "al-c-spinner al-c-spinner--small al-c-spinner--inverted",
+          "box": {
+            "w": 16,
+            "h": 16
+          },
+          "layout": {
+            "display": "block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "height": {
+              "code": "--al-theme-icon",
+              "figma": "theme/icon/@"
+            },
+            "width": {
+              "code": "--al-theme-icon",
+              "figma": "theme/icon/@"
+            }
+          },
+          "children": [
+            {
+              "tag": "svg",
+              "cls": "",
+              "box": {
+                "w": 16,
+                "h": 16
+              },
+              "svg": {
+                "viewBox": "0 0 24 24",
+                "shapes": [
+                  {
+                    "tag": "path",
+                    "d": "M11.392,5.4988V0c-2.8598,.1429-5.4556,1.2851-7.4465,3.0851l3.8864,3.8869c.9845-.8171,2.2134-1.3484,3.5601-1.4733Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M6.9719,7.832L3.0856,3.9451C1.2856,5.936,.1423,8.5318,0,11.3922H5.4992c.1244-1.3468,.6556-2.5757,1.4727-3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M5.4991,12.6084H-.0002c.1429,2.8593,1.2856,5.4556,3.0856,7.4465l3.8869-3.8869c-.8171-.984-1.3489-2.2129-1.4733-3.5596h.0001Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M7.8319,17.028l-3.8864,3.8869c1.9904,1.8,4.5867,2.9427,7.4465,3.0851v-5.4988c-1.3472-.1243-2.5756-.6562-3.5601-1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M12.6081,18.5013v5.4988c2.8598-.1429,5.4556-1.2851,7.4471-3.0851l-3.8869-3.8869c-.9846,.8171-2.2135,1.3483-3.5602,1.4732Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,12.6084c-.1243,1.3467-.6561,2.5756-1.4732,3.5596l3.8869,3.8869c1.8-1.9909,2.9427-4.5872,3.0856-7.4465h-5.4993Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M18.501,11.3923h5.4993c-.1429-2.8598-1.2851-5.4562-3.0856-7.4471l-3.8869,3.8869c.8171,.984,1.3489,2.2129,1.4732,3.5602Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  },
+                  {
+                    "tag": "path",
+                    "d": "M16.1682,6.9722l3.8863-3.8869C18.0642,1.2853,15.4678,.1426,12.608,.0002V5.499c1.3472,.1244,2.5756,.6562,3.5602,1.4733h0Z",
+                    "fill": {
+                      "token": {
+                        "code": "--al-theme-color-background-neutral-default",
+                        "figma": "theme/color/background/neutral-default"
+                      }
+                    },
+                    "animation": "fadeInOut"
+                  }
+                ]
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "fillInline": true
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 4.7,
+                    "h": 5
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                },
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 5,
+                    "h": 4.7
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
       }
     ]
   },
   "tokens": [
+    "--al-theme-color-content-neutral-default",
     "--al-theme-icon-lg"
   ],
   "a11y": {

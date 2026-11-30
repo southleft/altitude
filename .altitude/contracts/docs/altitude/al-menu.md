@@ -4,7 +4,32 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A vertical list of navigation destinations or item-level actions, with roving keyboard focus across its items. It is the list itself, not the popover around it: pair it with a trigger and a floating container when you need it to open and close.
+A vertical list of `<al-menu-item>` destinations or actions with a single tab
+stop and arrow-key navigation, optionally grouped under collapsible headers.
+
+Use it for a kebab or account menu (inside `al-popover` with
+`variant="menu"`, which closes on selection), a navigation section, or any
+short list of item-level actions. It is the list only: it does not position
+itself or open and close; put it in `al-popover` for that.
+
+Do not use it for a value the user picks and a form submits (use
+`al-select`), for data rows (use `al-list` or `al-table`), or for a single
+action (use `al-button`).
+
+Keyboard: the menu is one tab stop (roving tabindex). ArrowDown and
+ArrowRight move to the next item, ArrowUp and ArrowLeft to the previous one,
+both wrapping; Home and End jump to the first and last item. Items in a
+collapsed group are skipped.
+
+Accessibility: renders a labelled `<ul role="list">` (named by `label`), not
+`role="menu"`, because every item renders a real link or button. Inside
+`al-popover`, the popover reports the open state on its trigger
+(`isExpanded`, so `aria-expanded`); an `aria-controls` id reference cannot
+reach into the trigger's shadow root, so it is not the mechanism.
+
+Example:
+
+    <al-menu label="Row actions"
 
 ## Figma
 
@@ -25,36 +50,33 @@ A vertical list of navigation destinations or item-level actions, with roving ke
 
 #### `height`
 
-Height property
-- If set, the menu will be constrained to this height in px and enable vertical scrolling
+The height of the item list in pixels; the list scrolls vertically when its items are taller.
+Omit it to fit the items.
 
 #### `id`
 
-Id attribute
-- Unique id used for A11y
-- Associate the menu with the trigger that controls its open/close state
+The menu element's id. When omitted, a unique one is generated. Reflected to the `id`
+attribute, so an id set as a property (as React does) lands in the DOM; it used to stay a
+property only, so neither a generated nor a React-set id could be found in the document.
 
 #### `indentGroupItems`
 
-Indent group items attribute
-**true** - Applies padding to left align the text on group Menu Items with the text of the group Header
-**false** - Does not apply extra padding
+Whether items in a group are indented so their text lines up with the group header's text
+(past the header's `before` content). Omit it for no extra indentation.
 
 #### `label`
 
-Label attribute
-- Sets ariaLabel for A11y
+The accessible name of the menu's list (its `aria-label`), which tells it apart from other
+lists on the page. Defaults to "Menu"; set it to what the menu is for, such as "Row actions".
 
 #### `variant`
 
-Variant
-- **default** Display the menu items with a background and padding
-- **simple** Display the menu items without a background and padding
+Set to `simple` to drop the menu's own surface (no background, padding or corner radius), for
+a menu placed on an existing surface such as a side panel. Omit it for the default surface.
 
 #### `width`
 
-Width property
-- If set, the menu will be constrained to this width in px
+The width of the item list in pixels. Omit it to fill the container.
 
 **Figma-expression opt-out (T27):** `height`, `id`, `indentGroupItems`, `label`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -73,13 +95,13 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The menu items in the menu (children must be `<al-menu-item>`). | — | — |
+| `(default)` | The `<al-menu-item>` elements. A header item (`isHeader`) with a `groupId` starts a collapsible group of the items that follow it, up to the next header. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onMenuItemSelect` | Bubbled from `<al-menu-item>` (bubbles + composed). Bind the listener HERE on `<al-menu>`, not on each item. `e.detail.value` carries the selected item's `value` attribute. Example: <al-menu @onMenuItemSelect=${(e) => handleSelect(e.detail.value)}> <al-menu-item value="edit">Edit</al-menu-item> </al-menu> |
+| `onMenuItemSelect` | Bubbled from `<al-menu-item>` (bubbles and is composed) when an item is selected. Bind the listener here on `<al-menu>`, not on each item: `e.detail.value` is the selected item's `value`, `e.detail.item` the item element. |
 
 ## Accessibility
 

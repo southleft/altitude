@@ -1,0 +1,30 @@
+{
+  "$comment": "Per-component Figma-generation config (recognized keys: scripts/contracts/figma/component-config.mjs; absoluteOverlays is read by scripts/contracts/emit-contracts.mjs). Reviewed 2026-11-29 (prep lane; gaps closed by generator-gaps-build and repair-al-toast). Line numbers cite the working-tree toast.ts / toast.scss / toast.stories.ts of 2026-11-29. anatomyCase: the code default is NO variant and NOT dismissible - toast.ts:106-107 'accessor variant' and :128-129 'accessor isDismissible' carry no default, description defaults to '' (:113), and with no variant (and no slotted icon) render() emits no icon wrapper at all (:276). That is the measured case 'Variant=default,Dismissible=no' (shots light|dark/al-toast--Variant_default_Dismissible_no.png: text-only, 132x44). Alphabetical-first sampled 'Variant=danger,Dismissible=no' and made Danger the set default. The icon-less base does not lose the nested sets: derive-ops.mjs collects them from every case tree, not just the base. No caseAxes: Variant pairs with 'variant' by name and Dismissible with 'isDismissible' via the is-prefix strip (2 case axes, 10 variants; Default = no icon, which is no attribute in code: toast.stories.ts:19 'There is no default value'). Dismissible stays a No/Yes VARIANT axis, as on the real Banner and Chip sets. absoluteOverlays: the close button is a TRUE overlay. toast.scss:142-147 positions its al-button HOST absolute at inset-inline-end / inset-block-start var(--al-theme-space-xxs) inside the position:relative toast root (:21), toast.ts:288-295 renders it inside the static .al-c-toast__wrapper, and the dismissible root reserves its room with a literal padding-inline-end: 44px (toast.scss:39-41). measure-lib records the host as hostPos absolute + hostInset [top, right]; emit-contracts selects it by the host class below, measures it from its containing block (absPos up 1 = the toast root, inset top 4 / right 4) and carries the 44px as padPx; build-set-code places the Button INSTANCE absolute in the toast root, constrained right/top, so a stretched toast keeps the X in its top-right corner as CSS does. nestedProps al-button: Variant=Bare, Size=Md, Icon Only=Yes and Text='Close' are deliberately NOT curated: build-set-code.mjs VARIANT-FROM-MODIFIER, BOOLEAN-AXIS-FROM-MODIFIER and TEXT-FROM-ANATOMY derive them from the measured classes al-c-button--bare / --md / --icon-only and the measured sr-only copy 'Close', and a stale curation would override those facts. Curated only what no carried fact says: Show Text=false, Slot Before=true / Slot After=false (the measured host fills only slot=before), $glyphs X (icons/close.ts -> phosphor/x). nestedIconGlyphs: the builder's per-VARIANT form, read off toast.ts:255-264: Info=Info (iconInfoEl), Success=CheckCircle (iconDoneEl -> icons/success.ts -> phosphor/check-circle), Warning=Warning (iconWarningTriangleEl -> icons/warning-triangle.ts -> phosphor/warning), Danger=WarningCircle (iconWarningEl -> icons/warning-circle.ts -> phosphor/warning-circle); Default rows render no icon, so the default is never reached. The tone needs no key: the nested icon recolours to its MEASURED svg fill token (the --al-icon-fill chain, toast.scss:80-103). The four glyphs must each resolve in-file (trap 8). No rootWidth: toast.scss:24 is width:100%, but the harness measures the toast shrink-wrapped (hug-width shots) and no fill case is measured; pinning the measured width would leave the message no slack for Figma's text metrics (84px against Chrome's 83.73). KNOWN GAPS, no measured case and so no Figma expression: description (toast.ts:279; the stories' default args set one, toast.stories.ts:41-43), showProgress (the al-progress bar, toast.ts:297), and the actions and icon slots.",
+  "anatomyCase": "Variant=default,Dismissible=no",
+  "absoluteOverlays": [
+    "al-c-toast__close-button"
+  ],
+  "nestedProps": {
+    "al-button": {
+      "Show Text": false,
+      "Slot Before": true,
+      "Slot After": false,
+      "$glyphs": [
+        "X"
+      ]
+    }
+  },
+  "nestedIconGlyphs": {
+    "al-icon": {
+      "default": "Info",
+      "byAxis": {
+        "Variant": {
+          "Info": "Info",
+          "Success": "CheckCircle",
+          "Warning": "Warning",
+          "Danger": "WarningCircle"
+        }
+      }
+    }
+  }
+}

@@ -2,9 +2,22 @@
 
 # al-logo — Logo
 
-**Status:** `source` · **Version:** `1.0.0` · **Element:** `<a>`
+**Status:** `source` · **Version:** `1.1.0` · **Element:** `<a>`
 
-Component: al-logo
+The product wordmark, drawn as inline SVG and always wrapped in a link.
+
+Use it once per surface, in the header or footer, to link back to the home
+page (`href`, default `/`). Omit `variant` for the Altitude wordmark; set
+`variant="southleft"` for the Southleft wordmark. Text in the default slot
+renders as a small tagline under the mark, inside the same link.
+
+Do not use it for a decorative illustration or for a third-party brand mark;
+use an `<img>` with its own `alt` text. It is not an unlinked graphic: the
+component always renders an `<a href>`.
+
+Accessibility: the SVG is `role="img"` named by `label` (default "Altitude"
+or "Southleft"), which names the link. A slotted tagline is part of the link
+text too, so the link reads as, for example, "Altitude By Southleft".
 
 ## Figma
 
@@ -14,27 +27,29 @@ No Figma component set is mapped for `al-logo` in the **Altitude Design System**
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `href` | string | — | `'/'` | — |
-| `label` | string | — | — | — |
+| `href` | string | — | `'/'` | _not expressed in Figma (by design)_ |
+| `label` | string | — | — | _not expressed in Figma (by design)_ |
 | `variant` | string | `'southleft'` | — | — |
 
 #### `href`
 
-The logo link URL
+The URL the logo links to. Defaults to `/` (the site root); the logo always renders as a link.
 
 #### `label`
 
-A11y — the accessible name of the logo mark.
+The accessible name of the wordmark, which also names the link. Defaults to the brand the
+`variant` draws ("Altitude" or "Southleft").
 
 The logo renders an inline `<svg>` inside an `<a>`; an `<svg>` with no
 `role`/name contributes nothing to name-from-content, so the link was
-nameless (axe `link-name`). Defaults to the wordmark the variant draws.
+nameless (axe `link-name`). The SVG is therefore `role="img"` with this
+label as its `aria-label`.
 
 #### `variant`
 
-The logo variant
-- **default** displays the Altitude logo
-- **southleft** displays the Southleft logo
+Which brand's wordmark to draw: omit it for the Altitude wordmark, or set `southleft` for the Southleft wordmark.
+
+**Figma-expression opt-out (T27):** `href`, `label` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -48,7 +63,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The component content | — | — |
+| `(default)` | Optional tagline text shown under the wordmark, inside the link (it becomes part of the link's accessible name). | — | — |
 
 ## Events (0)
 
@@ -61,7 +76,7 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Brand=default` (source: `measured`)
+**Anatomy case measured:** `Brand=default,Tagline=no` (source: `measured`)
 
 ### Root — `<a class="al-c-logo">`
 
@@ -82,9 +97,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-logo`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (4)
+## Tokens referenced (6)
 
-`--al-font-weight-semibold`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-xxs`, `--al-theme-typography-body-xs-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-default`, `--al-theme-space-xxs`, `--al-theme-typography-body-xs-semibold-letter-spacing`
 
 ---
 

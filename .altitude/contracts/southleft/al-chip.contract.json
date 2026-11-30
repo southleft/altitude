@@ -4,7 +4,7 @@
   "name": "Chip",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-chip",
+  "description": "A compact pill that labels a value the user applied or can remove: an active filter\n(\"Category: Electronics\"), a selected tag, a recipient. With `isDismissible` it shows an × that\nremoves it, and Escape, Delete or Backspace remove it while it has focus.\n\nEvery chip renders a native `<button>`, so it is focusable and clickable: listen for the native\n`click` event to make a chip do something (reopen the filter it represents, toggle it), and for\n`onChipClose` to learn it was dismissed. Several chips sit in an\n`<al-layout direction=\"row\" gap=\"xs\" wrap>`; there is no chip-group component.\n\nDo not use it for a read-only status or category label: that is `al-badge`, which is not a tab\nstop. Use `al-toggle-button` for an on/off choice, `al-button` for an action, and `al-link` for\nnavigation.",
   "semantics": {
     "element": "button",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "isDismissed",
-      "description": "Is dismissed property\n- **true** Hides the chip\n- **false** Shows the chip",
+      "description": "Whether the chip has been dismissed. A dismissed chip is hidden (`display: none`) and its host\ncarries the `al-is-dismissed` class. Set it back to `false` to show the chip again.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "isDismissible",
-      "description": "Dismissible property\n- **true** Adds an X to hide the chip on click\n- **false** Hides the X so the chip can not be hidden",
+      "description": "Shows an × after the label that removes the chip, and lets Escape, Delete or Backspace remove\nit while it has focus. Removing sets `isDismissed` and fires `onChipClose`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -36,7 +36,7 @@
     },
     {
       "name": "type",
-      "description": "Type variant\n- **default** A chip with rounded corners\n- **squared** A chip with squared corners",
+      "description": "The chip's corner shape. Omit it for the pill (fully rounded ends); `squared` uses the theme's\nstandard corner radius instead. (This is the chip's shape axis under a historical name; it\nhas nothing to do with a button's `type`.)",
       "type": "string",
       "rawType": "'squared'",
       "bindings": {
@@ -48,7 +48,7 @@
     },
     {
       "name": "variant",
-      "description": "Variant — an EMPHASIS axis, matching `al-button`. Status is not on this\naxis: `al-badge` and `al-alert` carry info/success/warning/danger.\n- **default** the resting outlined pill (the `tertiary` treatment)\n- **primary** a chip filled with the primary role\n- **secondary** a chip filled with the secondary role\n- **tertiary** an outlined chip on a transparent ground\n- **neutral** a low-emphasis filled chip\n- **bare** no fill and no border",
+      "description": "Visual emphasis of the chip (the same axis as `al-button`; status colours belong to\n`al-badge` and `al-alert`). Omit it for the resting outlined pill, which `tertiary` restates.\n- **primary** filled with the primary role\n- **secondary** filled with the secondary role\n- **tertiary** hairline outline on a transparent ground (the same as omitting it)\n- **neutral** a low-emphasis grey fill\n- **bare** no fill and no border",
       "type": "enum",
       "rawType": "'neutral' | 'bare' | 'primary' | 'secondary' | 'tertiary'",
       "values": [
@@ -80,13 +80,13 @@
   "events": [
     {
       "name": "onChipClose",
-      "description": "Fired when the chip's remove control is activated. Carries no detail payload; read the chip's own properties from `event.target`."
+      "description": "Fired once when the chip is dismissed: its × is clicked, Escape/Delete/Backspace is pressed while it has focus, or `close()` is called. The detail carries nothing; read the chip from `event.target`."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The chip content"
+      "description": "The chip label. Put an `<al-icon>` before the text for a leading icon."
     }
   ],
   "composition": {

@@ -4,15 +4,39 @@
   "name": "Divider",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-divider",
+  "description": "A one-pixel rule that separates two groups of content, drawn horizontally (the default) or\nvertically. It renders a native `<hr>`, so assistive technology announces it as a separator.\n\nUse it where a visible line carries meaning: between unrelated sections of a panel or card\nbody, between a toolbar's groups (`orientation=\"vertical\"`), or above a list's footer.\n\nDo not use it to make space: spacing between siblings is `<al-layout gap=\"…\">`, and a border\nthat belongs to a surface is that surface's own (`al-card`, `al-dropdown-panel`). A vertical\ndivider stretches to the height of the flex row it sits in (a row `<al-layout>`); outside a\nflex row it needs a parent with a height.",
   "semantics": {
     "element": "hr",
     "role": null
   },
   "props": [
     {
+      "name": "orientation",
+      "description": "The axis the rule is drawn along. `horizontal` spans the container's full width; `vertical`\nspans its full height and sets `aria-orientation=\"vertical\"` on the `<hr>`, so it is announced\nas a vertical separator. A vertical divider stretches to the height of the row it sits in.",
+      "type": "enum",
+      "rawType": "'horizontal' | 'vertical'",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "'horizontal'",
+      "bindings": {
+        "code": {
+          "attribute": "orientation"
+        },
+        "figma": {
+          "kind": "VARIANT",
+          "property": "Orientation",
+          "options": [
+            "Horizontal",
+            "Vertical"
+          ]
+        }
+      }
+    },
+    {
       "name": "variant",
-      "description": "Variant\n- **default** A divider the displays horizontally\n- **vertical** A divider the displays vertically",
+      "description": "Deprecated alias for `orientation=\"vertical\"`, kept so existing markup keeps working.\n`variant=\"vertical\"` draws the vertical rule when `orientation` is not set; `orientation`\nwins when both are present.",
       "type": "string",
       "rawType": "'vertical'",
       "bindings": {
@@ -130,6 +154,16 @@
     "--al-theme-border-width",
     "--al-theme-color-border-neutral-default"
   ],
+  "conditionalBindings": {
+    "orientation": {
+      "vertical": {
+        "width": {
+          "code": "--al-theme-border-width",
+          "figma": "theme/border/width/@"
+        }
+      }
+    }
+  },
   "a11y": {
     "ariaAttributes": [],
     "cssParts": []

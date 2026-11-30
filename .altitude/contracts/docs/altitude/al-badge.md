@@ -4,7 +4,19 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-badge
+A short, non-interactive label for a status, category or count, such as "Active", "Low stock",
+"v2.0" or "12". Tone comes from `variant` (neutral by default, or info, success, warning, danger);
+`isDot` shrinks it to a dot, and `position` pins it to a corner of its parent, like a notification
+marker on an icon button.
+
+When not to use it:
+- Something the user can click, remove or toggle: use `al-chip`, `al-button` or `al-toggle-button`.
+- A message that needs a sentence and possibly an action: use `al-alert`.
+- A figure with a label and a trend: use `al-stat`.
+
+Accessibility: a badge is plain text to assistive technology, with no role of its own. A dot hides
+its text visually but keeps it readable by screen readers, so always put the status text in the slot;
+colour alone is not announced.
 
 ## Figma
 
@@ -22,12 +34,16 @@ Component: al-badge
 
 #### `isDot`
 
-isDot boolean
-- Makes the badge a small dot only
+Renders the badge as a small dot instead of a text pill.
+
+The slotted text stays in the accessibility tree, visually hidden, so keep a label in the slot.
 
 #### `position`
 
-Positions the badge absolutely to its parent container.
+Pins the badge to a corner of its parent element, centred on that corner.
+
+Side effect: the badge sets `position: relative` inline on its parent element so the corner
+offsets resolve against it. Leave it unset for a badge that sits in the text flow.
 - **top-left** places the badge to the top left
 - **top-right** places the badge to the top right
 - **bottom-left** places the badge to the bottom left
@@ -35,7 +51,8 @@ Positions the badge absolutely to its parent container.
 
 #### `variant`
 
-State variant
+Tone of the badge: neutral (the default), info, success, warning or danger.
+
 - **neutral** renders the non-status badge, and is what an omitted
   `variant` renders — named so the axis is expressible in code the way the
   Figma set names it, rather than living as the absence of a value
@@ -66,7 +83,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The badge content | — | — |
+| `(default)` | The badge text. Keep it to a word or two, or a number. Still required with `isDot`, where it is visually hidden but read by screen readers. | — | — |
 
 ## Events (0)
 
@@ -81,7 +98,7 @@ _No events declared._
 
 **Anatomy case measured:** `Variant=default,Shape=label` (source: `measured`)
 
-### Root — `<div class="al-c-badge">`
+### Root — `<div class="al-c-badge al-c-badge--neutral">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |

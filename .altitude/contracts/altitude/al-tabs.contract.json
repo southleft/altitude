@@ -4,7 +4,7 @@
   "name": "Tabs",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-tabs",
+  "description": "A tab set: a row of `<al-tab>` labels that switches which `<al-tab-panel>`\nbelow it is visible. Use it to divide ONE context into peer views the user\nmoves between without leaving the page (Positions / Open orders / History\nunder a portfolio; Overview / Usage / Tokens on a component page).\n\nStructure: every direct `<al-tab>` child goes in the default slot and every\n`<al-tab-panel slot=\"panel\">` in the `panel` slot. They pair up by ORDER —\nthe first tab shows the first panel — so keep the two lists the same length.\n`<al-tabs>` owns all selection state: it sets `isActive` on exactly one tab\nand its panel from `activeIndex`. Tabs and panels added later are wired up\nautomatically.\n\nKeyboard: the tabs form one Tab stop (roving `tabindex`). ArrowLeft and\nArrowRight move to the previous / next enabled tab and show its panel\n(wrapping at both ends); Home and End jump to the first / last enabled tab.\nDisabled tabs are skipped. Keys pressed inside a panel are never intercepted.\nWhen the tabs overflow their container, Previous / Next buttons appear at\nthe ends of the row; each selects the neighbouring tab.\n\nDo not use it for: navigation between pages or routes (use links, e.g.\n`<al-link>` or `<al-menu>`); a multi-step task with an order\n(`<al-stepper>`); collapsible sections the user may open several of at once\n(`<al-accordion>`); a choice of value inside a form (`<al-radio-group>` or\n`<al-select>`).",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "activeIndex",
-      "description": "Active tab state\n- Sets the initial active tab (e.g. 0 sets the first tab, 1 sets the second tab, etc.)",
+      "description": "Zero-based index of the selected tab. Defaults to `0` (the first tab).\nSet it to choose the initial tab or to switch tabs from code — the matching\npanel is shown and every other one hidden. Setting it does NOT fire\n`onTabsChange`; user selections update it before that event fires.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "variant",
-      "description": "Tabs variant\n- **default** Tabs are left-aligned, and the width of each tab is defined by the length of its content\n- **stretch** Tabs stretch horizontally to have equal widths, which is calculated by the width of the screen divided by the number of tabs",
+      "description": "Tab layout. Unset (the default) sizes each tab to its label and packs them\nfrom the start; `stretch` makes every tab an equal share of the full width\n(it sets each tab's `--al-tab-width` to `100%`).\n- **stretch** tabs grow to equal widths across the whole tab row",
       "type": "string",
       "rawType": "'stretch'",
       "bindings": {
@@ -47,17 +47,17 @@
   "events": [
     {
       "name": "onTabsChange",
-      "description": "Fired when the active tab changes, whether by user interaction or programmatically. Detail: `{ value, activeTabIdx }`."
+      "description": "Fired when the USER selects a tab: a click, ArrowLeft/ArrowRight/Home/End, or a scroll button. Clicking the tab that is already selected fires it again. NOT fired when `activeIndex` is set programmatically. `value` is the selected `<al-tab>` element and `activeTabIdx` its zero-based index."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The tab items for the tabs"
+      "description": "The `<al-tab>` elements, in display order."
     },
     {
       "name": "panel",
-      "description": "The tab panels that correspond to the slotted tab items"
+      "description": "The `<al-tab-panel slot=\"panel\">` elements, in the same order as the tabs."
     }
   ],
   "composition": {
@@ -617,7 +617,7 @@
                   "cls": "al-c-tab al-is-disabled",
                   "component": "al-tab",
                   "box": {
-                    "w": 97,
+                    "w": 96.9,
                     "h": 38
                   },
                   "layout": {
@@ -695,7 +695,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "500",
                       "box": {
-                        "w": 65,
+                        "w": 64.9,
                         "h": 16
                       },
                       "layout": {
@@ -1407,7 +1407,7 @@
                       "cls": "al-c-tab al-is-disabled",
                       "component": "al-tab",
                       "box": {
-                        "w": 97,
+                        "w": 96.9,
                         "h": 38
                       },
                       "layout": {
@@ -1485,7 +1485,7 @@
                           "ffCss": "Public Sans",
                           "fwCss": "500",
                           "box": {
-                            "w": 65,
+                            "w": 64.9,
                             "h": 16
                           },
                           "layout": {
@@ -2213,7 +2213,7 @@
                       "cls": "al-c-tab al-is-disabled",
                       "component": "al-tab",
                       "box": {
-                        "w": 97,
+                        "w": 96.9,
                         "h": 38
                       },
                       "layout": {
@@ -2295,7 +2295,7 @@
                           "ffCss": "Public Sans",
                           "fwCss": "500",
                           "box": {
-                            "w": 65,
+                            "w": 64.9,
                             "h": 16
                           },
                           "layout": {

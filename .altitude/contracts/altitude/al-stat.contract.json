@@ -4,7 +4,7 @@
   "name": "Stat",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-stat\n\nA single KPI tile — value, label, and an optional trend delta with a\ndirectional chevron. Follows the design system's canonical stat-card\ncontract (value/label/trend/delta/invertPolarity). Composes into a \"KPI\nband\" by placing several `<al-stat>` inside a grid (see the KPI Band\nstory) or an `<al-layout variant=\"bento\">`.",
+  "description": "A KPI tile: one headline value with its label, an optional change line (a direction caret and\nthe delta text, coloured by whether the change is good), an optional word-sized chart and an\noptional footnote. Use it for the figures a dashboard leads with: inventory value, open\norders, portfolio value, uptime.\n\n`value` and `delta` are text you format: the component never parses or formats a number.\n`trend` is set explicitly, never inferred from `delta`. Up is success ink and down is danger\nink until `isPolarityInverted` marks a metric where lower is better (cost, latency, churn),\nwhich swaps only the colours. `size=\"lg\"` is the hero figure: use it for the one number the\npage is about, and `md` (the default) for the tiles around it.\n\nPut an `al-sparkline` (the value's recent shape) or an `al-meter` (the value against a limit)\nin `slot=\"chart\"`; it renders under the change line, full width. Place tiles side by side with\n`al-layout variant=\"grid\"` and `.al-u-grid__item` span classes on each `al-stat`, never page\nCSS.\n\nWhen not to use it:\n- A change inside running text or a table cell: use `al-delta`.\n- A level against a capacity, on its own: use `al-meter`.\n- Many values to compare, sort or scan: use `al-table`.\n- A series people need to read values from: use `al-line-chart`.\n\nAccessibility: the caret is decorative; the direction is read as visually hidden text before\nthe delta (\"Trending up, +12%\"), so it never depends on colour or the glyph. Whether the change\nis good is carried by colour only, so let `delta` or `description` say it when it matters. The\nslotted chart keeps its own name: give the sparkline or meter a `label`.",
   "semantics": {
     "element": "div",
     "role": null
@@ -24,7 +24,7 @@
     },
     {
       "name": "description",
-      "description": "Optional supporting description rendered below the trend row.",
+      "description": "Optional footnote rendered last, below the change line and the chart, such as the period or\nthe time of the reading (\"As of 3:59 PM ET\", \"Trailing 90 days\").",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -36,12 +36,25 @@
     },
     {
       "name": "invertPolarity",
-      "description": "Flips ONLY the success/danger color mapping for metrics where a lower\nnumber is better (cost, latency, churn). The chevron direction and the\naccessible \"Trending up/down\" text always reflect the literal `trend`\nvalue — only the color changes.",
+      "description": "Flips ONLY the success/danger color mapping for metrics where a lower\nnumber is better (cost, latency, churn).",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
         "code": {
           "attribute": "invertPolarity"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "isPolarityInverted",
+      "description": "Marks a metric where a lower number is better (cost, latency, churn), so down reads as\nsuccess and up as danger. Only the colour changes: the chevron and the \"Trending up/down\"\ntext always follow `trend`. Same name and meaning as on `al-delta` and `al-sparkline`, so\nset it on a slotted sparkline too.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "default": "false",
+      "bindings": {
+        "code": {
+          "attribute": "isPolarityInverted"
         },
         "figma": null
       }
@@ -59,8 +72,25 @@
       }
     },
     {
+      "name": "size",
+      "description": "The tile's scale.\n- **md** (default) the value in display-sm type (32px in Altitude), for a band of KPI tiles\n- **lg** the hero figure: the value in display-lg type (48px in Altitude) with a larger label\n  and change line, for the one number the page is about. Use one per dashboard.\n\nBoth values step down a size below the md breakpoint, as the display type scale does.",
+      "type": "enum",
+      "rawType": "'md' | 'lg'",
+      "values": [
+        "lg",
+        "md"
+      ],
+      "default": "'md'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "trend",
-      "description": "Trend direction.\n- **none** (default) No trend indicator is rendered\n- **up** Renders an up chevron\n- **down** Renders a down chevron",
+      "description": "Trend direction. Never inferred from `delta`.\n- **none** (default) No trend indicator is rendered\n- **up** Renders an up chevron, in success ink (danger with `isPolarityInverted`)\n- **down** Renders a down chevron, in danger ink (success with `isPolarityInverted`)",
       "type": "enum",
       "rawType": "'up' | 'down' | 'none'",
       "values": [
@@ -92,6 +122,10 @@
   "events": [],
   "slots": [
     {
+      "name": "chart",
+      "description": "Optional word-sized chart under the change line: an `al-sparkline` (the value's recent history) or an `al-meter` (the value against a limit). It takes the tile's full width; give it its own `label`."
+    },
+    {
       "name": "icon",
       "description": "Optional leading icon, rendered above the value."
     }
@@ -102,12 +136,6 @@
         "tag": "al-icon",
         "evidence": [
           "import"
-        ]
-      },
-      {
-        "tag": "al-layout",
-        "evidence": [
-          "template"
         ]
       }
     ]
@@ -289,7 +317,14 @@
             "display": "flex",
             "direction": "row",
             "align": "center",
-            "justify": "normal"
+            "justify": "normal",
+            "insetBlockStart": 12,
+            "margin": [
+              12,
+              0,
+              0,
+              0
+            ]
           },
           "tokens": {
             "color": {
@@ -311,6 +346,10 @@
             "letter-spacing": {
               "code": "--al-theme-typography-body-xs-letter-spacing",
               "figma": null
+            },
+            "margin-top": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
             },
             "row-gap": {
               "code": "--al-theme-space-xxs",
@@ -519,7 +558,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "insetBlockStart": 12,
+                "margin": [
+                  12,
+                  0,
+                  0,
+                  0
+                ]
               },
               "tokens": {
                 "color": {
@@ -541,6 +587,10 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-xs-letter-spacing",
                   "figma": null
+                },
+                "margin-top": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
                 },
                 "row-gap": {
                   "code": "--al-theme-space-xxs",
@@ -749,7 +799,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "insetBlockStart": 12,
+                "margin": [
+                  12,
+                  0,
+                  0,
+                  0
+                ]
               },
               "tokens": {
                 "color": {
@@ -771,6 +828,10 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-xs-letter-spacing",
                   "figma": null
+                },
+                "margin-top": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
                 },
                 "row-gap": {
                   "code": "--al-theme-space-xxs",
@@ -800,6 +861,21 @@
                       "box": {
                         "w": 12,
                         "h": 12
+                      },
+                      "svg": {
+                        "viewBox": "0 0 256 256",
+                        "shapes": [
+                          {
+                            "tag": "path",
+                            "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                            "fill": {
+                              "token": {
+                                "code": "--al-theme-color-content-danger-default",
+                                "figma": "theme/color/content/danger-default"
+                              }
+                            }
+                          }
+                        ]
                       },
                       "layout": {
                         "display": "flex",
@@ -1060,7 +1136,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "insetBlockStart": 12,
+                "margin": [
+                  12,
+                  0,
+                  0,
+                  0
+                ]
               },
               "tokens": {
                 "color": {
@@ -1082,6 +1165,10 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-xs-letter-spacing",
                   "figma": null
+                },
+                "margin-top": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
                 },
                 "row-gap": {
                   "code": "--al-theme-space-xxs",
@@ -1111,6 +1198,21 @@
                       "box": {
                         "w": 12,
                         "h": 12
+                      },
+                      "svg": {
+                        "viewBox": "0 0 256 256",
+                        "shapes": [
+                          {
+                            "tag": "path",
+                            "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                            "fill": {
+                              "token": {
+                                "code": "--al-theme-color-content-success-default",
+                                "figma": "theme/color/content/success-default"
+                              }
+                            }
+                          }
+                        ]
                       },
                       "layout": {
                         "display": "flex",
@@ -1207,6 +1309,7 @@
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",
     "--al-theme-space-md",
+    "--al-theme-space-sm",
     "--al-theme-space-xs",
     "--al-theme-space-xxs",
     "--al-theme-typography-body-sm",
@@ -1219,6 +1322,7 @@
   "a11y": {
     "ariaAttributes": [],
     "cssParts": [
+      "chart",
       "container",
       "trend",
       "value"

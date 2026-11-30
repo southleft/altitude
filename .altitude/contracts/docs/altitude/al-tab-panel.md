@@ -4,7 +4,20 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-tab-panel
+The content area for one tab of an `<al-tabs>` set. Place it inside
+`<al-tabs>` with `slot="panel"`; it pairs with the `<al-tab>` at the same
+position (first panel ↔ first tab). Any content goes in its default slot —
+text, `<al-table>`, `<al-layout>` compositions, forms.
+
+Only the selected panel is rendered; the others are `display: none`, so
+their content is not laid out, not focusable and not read by screen readers.
+`<al-tabs>` manages which panel is shown and names each panel after its tab
+(`role="tabpanel"` with an `aria-label` copied from the tab's text). The
+panel itself is a Tab stop so keyboard users can reach content that has no
+focusable element.
+
+Do not use it outside `<al-tabs>` — on its own it stays hidden unless
+`isActive` is set. For a titled region on a page use `<al-card>`.
 
 ## Figma
 
@@ -12,35 +25,19 @@ Component: al-tab-panel
 - Node id: `3543:47875` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3543-47875)
 
-## Props (4)
+## Props (1)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaId` | string | — | — | _not expressed in Figma (by design)_ |
-| `ariaLabelledBy` | string | — | — | _not expressed in Figma (by design)_ |
-| `idx` | number | — | `0` | _not expressed in Figma (by design)_ |
 | `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
-
-#### `ariaId`
-
-ID used to connect the tab panel to the tab aria-controls
-
-#### `ariaLabelledBy`
-
-Aria labelledby property
-- Used to connect tab trigger and tab panel for accessibility
-
-#### `idx`
-
-Index to track tab panel
 
 #### `isActive`
 
-Active state
-- **true** Renders a tab panel with selected/active state
-- **false** Renders a tab panel without selected/active state
+Whether this panel is shown. Managed by the parent `<al-tabs>`, which shows
+the panel at its `activeIndex` and hides the rest; set `activeIndex` on
+`<al-tabs>` instead of this. An inactive panel is `display: none`.
 
-**Figma-expression opt-out (T27):** `ariaId`, `ariaLabelledBy`, `idx`, `isActive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `isActive` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -54,7 +51,7 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The tab panel content | — | — |
+| `(default)` | The panel content. | — | — |
 
 ## Events (0)
 
@@ -62,7 +59,7 @@ _No events declared._
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaId`, `ariaLabelledBy`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings

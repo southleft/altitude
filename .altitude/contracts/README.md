@@ -288,8 +288,12 @@ are shared across every cell. Per-Variant colors and Hover/Disabled deltas
 come from `conditionalBindings`; a component with none renders every cell
 identically. `active` has no SCSS source in `al-button` (no `&:active`
 rule), so its row renders as Default until a component's `.scss` defines
-one. Anatomy carries no literal text content, so the Text property's
-default is a placeholder.
+one. The Text property carries MEASURED copy (anatomy `text`): a walk-built
+set gets one only when it draws own text outside nested instances (its
+copy otherwise belongs to the nested sets' own Text properties), and the
+builder removes — and names, `component-property-unwired-removed:<name>` —
+any property it could wire to no node (2026-11-29). Only the label recipe
+falls back to the display name, and says so in `degradations`.
 
 ### Slot placeholder instances
 

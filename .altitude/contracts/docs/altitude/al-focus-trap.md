@@ -4,7 +4,32 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
 
-Component: al-focus-trap
+Keeps keyboard focus inside its slotted content while `isActive` is true:
+Tab from the last focusable element wraps to the first, and Shift+Tab from
+the first wraps to the last. It is the focus-containment primitive inside
+`al-dialog`, `al-drawer` (modal), `al-popover` and `al-command-palette`.
+
+Use it directly only when you build your own modal surface. If you need a
+dialog, a side panel or an anchored panel, use `al-dialog`, `al-drawer` or
+`al-popover`, which already own a trap plus everything a trap alone does
+not do.
+
+What it does:
+- Recomputes the focusable set on every Tab, so content that appears,
+  disappears or becomes enabled after activation is respected. Focusable
+  elements inside nested shadow roots and slots count; `inert`, hidden and
+  disabled elements do not.
+- On activation (after `transitionDelay` ms) moves focus to, in order:
+  `initialFocusEl` when you set it to an element inside the trap; else the
+  first focusable element carrying the `al-is-selected` class; else the
+  first focusable element; else the first slotted element itself, made
+  programmatically focusable with `tabindex="-1"`.
+
+What it does NOT do (the owning surface must):
+- restore focus to the trigger when it is released;
+- close on Escape;
+- make the page behind it `inert` or hide it from assistive technology;
+- add any role or `aria-modal`. It renders no semantics of its own.
 
 ## Figma
 
@@ -19,12 +44,16 @@ No Figma component set is mapped for `al-focus-trap` in the **Altitude Design Sy
 
 #### `isActive`
 
-Is the focus trap active?
+Turns the trap on.
+Setting it to true places initial focus (after `transitionDelay`) and
+starts wrapping Tab; setting it to false stops wrapping. Releasing the trap
+does not move focus anywhere.
 
 #### `transitionDelay`
 
-Delay in milliseconds before the focus trap is activated.
-- Can be set by the component using focus trap, when there is a css transition that needs to complete before the focus trap activates.
+Milliseconds to wait after `isActive` becomes true before placing initial focus.
+Set it to the length of an opening transition, because an element that is
+still `visibility: hidden` cannot receive focus. Defaults to 0.
 
 ## Variant axes
 
@@ -38,7 +67,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The content to trap in the focus trap | — | — |
+| `(default)` | The content to contain. Every slotted element counts towards the trap; when nothing inside is focusable, the first slotted element receives focus. | — | — |
 
 ## Events (0)
 

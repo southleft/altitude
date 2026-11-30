@@ -4,18 +4,33 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-time-selector-list
+A scrollable list of time-slot buttons for one day, under a small heading
+("Time"). The slots are generated, not slotted: every `timeIncrements`
+minutes from midnight, or only between the `timeStart` and `timeEnd` hours.
+Clicking a slot highlights it and fires `onTimeSelectorListChange` with the
+formatted time. It is the time column of `<al-date-time-picker>`, and works
+on its own for picking an appointment or delivery slot.
+
+Do not use it to pick a date (use `<al-date-picker>`, or
+`<al-date-time-picker>` for both), or for free-form time entry. The list
+renders its own `<h4>` heading, so it does not fit inside a form field
+label.
+
+Keyboard: every slot is a native `<button>` with `aria-pressed`, so Tab moves
+through the slots one by one (there is no arrow-key navigation) and Enter or
+Space picks one. Slots outside `disabledMinTime`..`disabledMaxTime` are
+disabled and skipped.
 
 ## Figma
 
 No Figma component set is mapped for `al-time-selector-list` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (12)
+## Props (11)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `activeTime` | string | — | — | — |
-| `direction` | string | `'row'` | — | — |
+| `direction` | enum | `column`, `row` | — | — |
 | `disabledMaxTime` | string | — | — | — |
 | `disabledMinTime` | string | — | — | — |
 | `is24HourFormat` | boolean | — | — | — |
@@ -23,57 +38,67 @@ No Figma component set is mapped for `al-time-selector-list` in the **Altitude D
 | `timeEnd` | number | — | — | — |
 | `timeFormat` | string | — | `'h:mm a'` | — |
 | `timeIncrements` | number | — | `30` | — |
-| `times` | string | `{ value: Date; available: boolean }[]` | `[]` | — |
 | `timeSelectorLabel` | string | — | `'Time'` | — |
 | `timeStart` | number | — | — | — |
 
 #### `activeTime`
 
-Sets a specific time to be active (24-hour format, e.g., activeTime="16:00" for 4 PM).
+Highlights the slot at this time as the current choice, as a 24-hour
+`HH:mm` string, e.g. `activeTime="16:00"` for 4 PM. It is a starting
+highlight: once the user picks a slot, that slot is highlighted instead.
 
 #### `direction`
 
-Determines the direction of the time selector ('row' renders items in a row).
+Lays the slots out as a vertical scrolling column (`column`, the default
+when unset) or a single horizontal row with the heading beside it (`row`,
+which `<al-date-time-picker>` uses on small screens).
 
 #### `disabledMaxTime`
 
-The maximum time to disable for time display (24-hour format, e.g., disabledMaxTime="16:00" for 4 PM).
+Disables every slot after this time, as a 24-hour `HH:mm` string (e.g.
+`disabledMaxTime="16:00"`). The slots still render, greyed out.
 
 #### `disabledMinTime`
 
-The minimum time to disable for time display (24-hour format, e.g., disabledMinTime="16:00" for 4 PM).
+Disables every slot before this time, as a 24-hour `HH:mm` string (e.g.
+`disabledMinTime="09:30"`). The slots still render, greyed out.
 
 #### `is24HourFormat`
 
-Determines whether to use a 24-hour time format.
+Shows the slots on a 24-hour clock (`HH:mm`, e.g. "00:30", "16:00").
+Takes precedence over `timeFormat` while set.
 
 #### `resetTime`
 
-Sets the active time selector to an inactive state.
+Clears the highlight of the slot the user picked, falling back to
+`activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;
+picking a slot clears it again. It is a boolean attribute, so any value
+(even `"false"`) turns it on.
 
 #### `timeEnd`
 
-The maximum time displayed between times (24-hour format, e.g., timeEnd=${16} for 4 PM).
+Last hour shown, 0-23; its `:00` slot is the last in the list (e.g.
+`timeEnd="17"` ends at 5:00 PM). Only applies together with `timeStart`.
 
 #### `timeFormat`
 
-Specifies the date format for UI display (e.g., 'h:mm a').
+The date-fns format pattern for each slot's label and for the event value,
+e.g. `h:mm a` (the default, "9:30 AM") or `HH:mm`. Ignored while
+`is24HourFormat` is set.
 
 #### `timeIncrements`
 
-Increments in minutes for the time display.
-
-#### `times`
-
-Container for the current times within the month.
+Minutes between consecutive slots, e.g. `15` for quarter hours. Defaults to 30.
 
 #### `timeSelectorLabel`
 
-The label for the time selector heading.
+The text of the list's heading. Defaults to "Time".
 
 #### `timeStart`
 
-The minimum time displayed between times (24-hour format, e.g., timeStart=${16} for 4 PM).
+First hour shown, 0-23 (e.g. `timeStart="9"` starts the list at 9:00).
+Only applies together with `timeEnd`; with either one missing the list
+covers the whole day.
 
 ## Variant axes
 
@@ -91,7 +116,7 @@ _No slots declared._
 
 | Name | Description |
 | --- | --- |
-| `onTimeSelectorListChange` | Fired when a time is selected. Detail: `{ value }` — formatted per `timeFormat`. |
+| `onTimeSelectorListChange` | Fired when the user picks an enabled slot. `value` is the slot formatted with the display format: `HH:mm` when `is24HourFormat`, otherwise `timeFormat` (default `h:mm a`, e.g. "9:30 AM"). |
 
 ## Accessibility
 

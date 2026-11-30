@@ -4,7 +4,7 @@
   "name": "Accordion",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-accordion",
+  "description": "A bordered, vertically stacked set of collapsible sections (`<al-accordion-panel>`), each with a\nheader button that shows or hides its body. Use it for FAQs, settings groups and long details pages\nwhere people need only a few sections at a time.\n\nThe accordion numbers its panels, marks the last one (which drops its divider) and, with\n`expandOneOnly`, keeps at most one open. Panel events (`onAccordionPanelOpen`,\n`onAccordionPanelClose`, detail `{ index, expanded }`) bubble, so one listener on the accordion\nobserves every panel.\n\nWhen not to use it:\n- Switching between peer views of the same content: use `al-tabs`.\n- A list of actions or destinations: use `al-menu`.\n- Content everyone must read: do not hide it behind a toggle.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "expandAll",
-      "description": "Expand all?\n- All panels will be in expand or open state when it's true",
+      "description": "Opens every enabled panel; setting it back to false closes them all.\n\nApplied on first render, whenever it changes, and to panels added later while it is true.\nIt sets each panel's `isActive` directly, so it fires no panel events.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -24,14 +24,16 @@
     },
     {
       "name": "expandOneOnly",
-      "description": "Single panel only?\n- Display only a single panel at a time",
+      "description": "Keeps at most one panel open: opening a panel closes the others.\n\nEach panel it closes fires `onAccordionPanelClose`. Panels that are already open when it is\nturned on stay open until another panel opens.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
         "code": {
           "attribute": "expandOneOnly"
         },
-        "figma": null
+        "figma": {
+          "omit": true
+        }
       }
     }
   ],
@@ -39,7 +41,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The accordion content, a set of accordion panels"
+      "description": "One or more `<al-accordion-panel>` elements."
     }
   ],
   "composition": {
@@ -47,7 +49,6 @@
       {
         "tag": "al-accordion-panel",
         "evidence": [
-          "template",
           "import"
         ]
       }
@@ -311,6 +312,19 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -336,6 +350,23 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 153.4,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
             }
           ]
         },
@@ -538,6 +569,19 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -563,6 +607,23 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 153.4,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
             }
           ]
         },
@@ -761,6 +822,19 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
@@ -786,6 +860,23 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 153.4,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
             }
           ]
         }
@@ -1048,6 +1139,19 @@
                                     "w": 24,
                                     "h": 24
                                   },
+                                  "svg": {
+                                    "viewBox": "0 0 256 256",
+                                    "shapes": [
+                                      {
+                                        "tag": "path",
+                                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                        "fill": {
+                                          "color": "rgb(29, 29, 26)",
+                                          "currentColor": true
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -1073,6 +1177,23 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-accordion-panel__body",
+                  "spacer": true,
+                  "box": {
+                    "w": 153.4,
+                    "h": 0
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
                 }
               ]
             },
@@ -1275,6 +1396,19 @@
                                     "w": 24,
                                     "h": 24
                                   },
+                                  "svg": {
+                                    "viewBox": "0 0 256 256",
+                                    "shapes": [
+                                      {
+                                        "tag": "path",
+                                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                        "fill": {
+                                          "color": "rgb(29, 29, 26)",
+                                          "currentColor": true
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -1300,6 +1434,23 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-accordion-panel__body",
+                  "spacer": true,
+                  "box": {
+                    "w": 153.4,
+                    "h": 0
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
                 }
               ]
             },
@@ -1498,6 +1649,19 @@
                                     "w": 24,
                                     "h": 24
                                   },
+                                  "svg": {
+                                    "viewBox": "0 0 256 256",
+                                    "shapes": [
+                                      {
+                                        "tag": "path",
+                                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                        "fill": {
+                                          "color": "rgb(29, 29, 26)",
+                                          "currentColor": true
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "layout": {
                                     "display": "flex",
                                     "direction": "row",
@@ -1523,6 +1687,23 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-accordion-panel__body",
+                  "spacer": true,
+                  "box": {
+                    "w": 153.4,
+                    "h": 0
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
                 }
               ]
             }
@@ -1784,6 +1965,19 @@
                                   "box": {
                                     "w": 24,
                                     "h": 24
+                                  },
+                                  "svg": {
+                                    "viewBox": "0 0 256 256",
+                                    "shapes": [
+                                      {
+                                        "tag": "path",
+                                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                        "fill": {
+                                          "color": "rgb(29, 29, 26)",
+                                          "currentColor": true
+                                        }
+                                      }
+                                    ]
                                   },
                                   "layout": {
                                     "display": "flex",
@@ -2087,6 +2281,19 @@
                                   "box": {
                                     "w": 24,
                                     "h": 24
+                                  },
+                                  "svg": {
+                                    "viewBox": "0 0 256 256",
+                                    "shapes": [
+                                      {
+                                        "tag": "path",
+                                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                        "fill": {
+                                          "color": "rgb(29, 29, 26)",
+                                          "currentColor": true
+                                        }
+                                      }
+                                    ]
                                   },
                                   "layout": {
                                     "display": "flex",
@@ -2386,6 +2593,19 @@
                                   "box": {
                                     "w": 24,
                                     "h": 24
+                                  },
+                                  "svg": {
+                                    "viewBox": "0 0 256 256",
+                                    "shapes": [
+                                      {
+                                        "tag": "path",
+                                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                        "fill": {
+                                          "color": "rgb(29, 29, 26)",
+                                          "currentColor": true
+                                        }
+                                      }
+                                    ]
                                   },
                                   "layout": {
                                     "display": "flex",

@@ -58,7 +58,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { scope, projectArg } from '../figma-atoms/project-scope.mjs';
-import { loadComponentConfig } from './figma/component-config.mjs';
+import { loadComponentConfig, componentPageSection } from './figma/component-config.mjs';
 import { buildOps } from './figma/derive-ops.mjs';
 import { buildPluginCode } from './figma/build-set-code.mjs';
 import { loadMeasuredIndex, measuredBoxFor } from './figma/measured-boxes.mjs';
@@ -95,6 +95,17 @@ const CHECK_DETERMINISM = process.argv.includes('--check-determinism');
 // it asked for.
 if (process.argv.includes('--sheet')) {
   console.error('[generate-figma] --sheet is retired. The doc header is now generated above the set by the ordinary run; the variant break-out grid is not generated at all — expand variants with Propstar. Re-run without --sheet.');
+  process.exit(2);
+}
+// A LIVE run writes a component set into the Figma file, so it must NAME its
+// target: an allowlist-shaped guard, not a default. On 2026-11-29 a run that
+// meant to stay offline fell through both defaults (al-button, page "Contract
+// Pilot") and left a duplicate "Button" set in the library, which breaks every
+// by-name set lookup (repair trap 10) and shows AI readers two Buttons.
+// Offline modes (--ops-only, --check-determinism) still default to al-button.
+if (!OPS_ONLY && !CHECK_DETERMINISM && (!argOf('--component') || !argOf('--page'))) {
+  console.error('[generate-figma] refusing a LIVE run without an explicit --component <tag> AND --page "<page name>". '
+    + 'Use --ops-only or --check-determinism to stay offline.');
   process.exit(2);
 }
 
@@ -198,7 +209,7 @@ async function main() {
     const { enumAxis } = classifyAxes(ops.axes ?? []);
     let matched = 0;
     for (const v of ops.variants ?? []) {
-      const box = measuredBoxFor(byTag, ops.anatomyCase, v, enumAxis?.name ?? null);
+      const box = measuredBoxFor(byTag, ops.anatomyCase, v, enumAxis?.name ?? null, ops.axes ?? []);
       if (box) { v.expected = box; matched++; }
     }
     ops.measuredVariants = matched;
@@ -254,7 +265,13 @@ async function main() {
     process.exit(1);
   }
 
-  const code = buildPluginCode(ops, SC, config);
+  // FIGMA-CLEANLINESS rule 3: a page this run CREATES is filed under its
+  // page-list section, which the code states (the story title's first
+  // segment). An existing page is never moved. null = no section fact, which
+  // the builder names as a miss if it has to create the page.
+  const pageSection = componentPageSection(REPO_ROOT, COMPONENT, configRoots);
+  console.log(`[generate-figma] page section (story title): ${pageSection ?? 'none'}`);
+  const code = buildPluginCode(ops, SC, config, { pageSection });
   // T28: CONFIRMED LIVE — the Desktop Bridge enforces a hard ~30s execution
   // ceiling per figma_execute call, completely independent of this timeout
   // value (an unbounded scan and, separately, a large fan-out set with

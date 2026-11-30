@@ -4,29 +4,52 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: el-spinner
+An indeterminate loading indicator: eight wedges that pulse in turn. Use it
+while data is being fetched or a slow computation runs and you cannot say
+how long it will take — a table or chart waiting for its first response, a
+panel refreshing after a filter change.
 
-Spinner is used when retrieving data or performing slow computations, to notify users that their action is being processed.
+Layout: the spinner is an overlay. It is absolutely centred on its nearest
+POSITIONED ancestor (`position: absolute` at 50% / 50%) and its host takes
+no space in the flow (a zero-height block). Put it inside the region that is
+loading and give that region `position: relative` (and a height), or it
+centres on whatever positioned ancestor is further up — possibly the page.
+
+Accessibility: it renders a `role="status"` polite live region whose text is
+`label` (visually hidden), so screen readers can find "Loading". Also set
+`aria-busy="true"` on the region that is loading, and remove the spinner (and
+the `aria-busy`) once the content has arrived.
+
+Do not use it for: progress you can measure (use `<al-progress>`); a
+placeholder that previews the layout of content still loading (use
+`<al-skeleton>`); an empty result (use `<al-empty-state>`).
 
 ## Figma
 
 No Figma component set is mapped for `al-spinner` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (2)
+## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `inverted` | boolean | — | — | — |
+| `label` | string | — | `'Loading'` | — |
 | `small` | boolean | — | `false` | — |
 
 #### `inverted`
 
-Inverted variant
-1) Used for dark backgrounds
+Light-on-dark colouring (wedges in the light background colour) for a
+spinner placed on a dark or primary-coloured surface.
+
+#### `label`
+
+Text announced by screen readers for the spinner (visually hidden).
+Defaults to `'Loading'`; say what is loading, e.g. `label="Loading orders"`.
 
 #### `small`
 
-Small loader
+Renders the small spinner (16px, the `--al-theme-icon` size) instead of
+the default 24px one (`--al-theme-icon-lg`).
 
 ## Variant axes
 
@@ -51,7 +74,7 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Tone=default` (source: `measured`)
+**Anatomy case measured:** `Tone=default,Size=default` (source: `measured`)
 
 ### Root — `<div class="al-c-spinner">`
 
@@ -70,9 +93,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-spinner`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (1)
+## Tokens referenced (2)
 
-`--al-theme-icon-lg`
+`--al-theme-color-content-neutral-default`, `--al-theme-icon-lg`
 
 ---
 

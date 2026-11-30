@@ -4,7 +4,7 @@
   "name": "Checkbox",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-checkbox",
+  "description": "A single checkbox with its label, for a yes/no choice the user confirms later (with a form's\nsubmit or an \"Apply\" button): accepting terms, opting into email, picking several options from\na list. It also has a tri-state `isIndeterminate` form for a \"select all\" checkbox whose\nchildren are only partly checked.\n\nInside a `<form>` it is form-associated like a native checkbox: when checked, `name` is\nsubmitted with `value` (or `\"on\"` when no value is set); when unchecked or disabled, nothing is\nsubmitted; and `form.reset()` restores the state the `isChecked` attribute gives.\n\nDo not use it for a setting that takes effect the moment it is flipped: that is `al-toggle`.\nFor one choice out of several use `al-radio-group`. Two or more related checkboxes belong in an\n`al-checkbox-group`, which supplies the shared label (legend), field note and error.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaDescribedBy",
-      "description": "aria-describedby attribute\n- Applied to the field note or error note for A11y",
+      "description": "The id given to the rendered field note, which the input's `aria-describedby` points at.\nGenerated when omitted. It is not a reference to an element of yours: to describe the\ncheckbox, use `fieldNote` or the `field-note` slot.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "errorNote",
-      "description": "Error message\n- An error field note that displays below the checkbox input",
+      "description": "Error message shown below the checkbox while `isError` is set.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -40,7 +40,7 @@
     },
     {
       "name": "fieldId",
-      "description": "Id attribute\n- The ID used for A11y and to associate the label with the input",
+      "description": "The id of the native input inside the component, which its label points at. Generated when\nomitted; you rarely need to set it, because ids inside the component cannot be referenced\nfrom the page.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -54,7 +54,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "Field note\n- The helper text that displays below the checkbox input",
+      "description": "Helper text shown below the checkbox. The input is described by it (`aria-describedby`).",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -68,7 +68,7 @@
     },
     {
       "name": "hideLabel",
-      "description": "Hide label?\n- If true, hides the label from displaying",
+      "description": "Hides the label text visually while keeping it as the checkbox's accessible name. Use it only\nwhere the purpose is clear from the context, such as a row-selection checkbox in a table.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -88,7 +88,7 @@
     },
     {
       "name": "isChecked",
-      "description": "Checked attribute\n- Changes the component's treatment to represent an checked state",
+      "description": "Whether the checkbox is checked. User interaction toggles it and fires `onCheckboxChange`;\nsetting it from code updates the box silently.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -109,7 +109,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute\n- Changes the component's treatment to represent a disabled state",
+      "description": "Disables the checkbox: it cannot be toggled or focused, renders dimmed, and is left out of\nform submission.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -132,7 +132,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state\n- Changes the component's treatment to represent an error state",
+      "description": "Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the\ncheckbox. Without `isError` the error note is not rendered at all. The danger edge shows\nwhether the box is unchecked, checked or indeterminate.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -155,7 +155,7 @@
     },
     {
       "name": "isIndeterminate",
-      "description": "Indeterminate state\n- Changes the component's treatment to represent an indeterminate state\n\nRendered as BOTH `.indeterminate` and `aria-checked=\"mixed\"`. It used to be\nneither — only an `al-is-indeterminate` class — so a tri-state \"select all\"\nlooked mixed and announced as plain unchecked. `.indeterminate` has no\ncontent attribute at all (there is no `?indeterminate` that could work) and\nis what paints the native glyph; `aria-checked` is what a screen reader\nreads. Left undefined when not indeterminate, so the input's own checked\nstate is announced rather than shadowed by a stale value.",
+      "description": "Shows the mixed (\"partly checked\") state, for a \"select all\" checkbox whose children are only\npartly checked. It is rendered on the native input (`indeterminate`) and announced as\n`aria-checked=\"mixed\"`. The first user toggle clears it; it never comes back on its own.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -176,7 +176,7 @@
     },
     {
       "name": "isRequired",
-      "description": "Required attribute\n- Sets the checkbox to be required for validation",
+      "description": "Marks the checkbox as required. The native input inside carries `required`, so assistive\ntechnology announces it. It does not block form submission or show a message by itself:\nvalidate in your submit handler and set `isError` with an `errorNote`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -190,7 +190,7 @@
     },
     {
       "name": "name",
-      "description": "Name attribute",
+      "description": "The name the value is submitted under when the checkbox sits in a `<form>`. Reflected to the\nhost attribute, which is what form association reads.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -204,7 +204,7 @@
     },
     {
       "name": "value",
-      "description": "Value attribute",
+      "description": "The value submitted with `name` while the checkbox is checked (`\"on\"` when unset), and the\n`value` reported in `onCheckboxChange` and by `al-checkbox-group`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -220,21 +220,21 @@
   "events": [
     {
       "name": "onCheckboxChange",
-      "description": "Fired when the checked state changes. Detail: `{ checked, indeterminate, value }`."
+      "description": "Fired when the user toggles the checkbox (pointer, Space or Enter). `checked` is the new state; `indeterminate` is always `false` after a user toggle; `value` is the checkbox's `value`. Not fired when `isChecked` is set from code."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The component content that appears next to the checkbox"
+      "description": "The label text. It stays the checkbox's accessible name even when `hideLabel` hides it visually."
     },
     {
       "name": "error",
-      "description": "If content is slotted, it will display in place of the errorNote property"
+      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set."
     },
     {
       "name": "field-note",
-      "description": "If content is slotted, it will display in place of the fieldNote property"
+      "description": "Rich content to show instead of the `fieldNote` text."
     }
   ],
   "composition": {
@@ -381,10 +381,10 @@
                   "tag": "span",
                   "cls": "al-c-checkbox__custom-check",
                   "bw4": [
-                    1,
-                    1,
-                    1,
-                    1
+                    2,
+                    2,
+                    2,
+                    2
                   ],
                   "box": {
                     "w": 18,
@@ -402,8 +402,8 @@
                       "figma": "theme/color/background/transparent-default"
                     },
                     "border": {
-                      "code": "--al-theme-border-width",
-                      "figma": "theme/border/width/@"
+                      "code": "--al-theme-border-width-md",
+                      "figma": "theme/border/width/md"
                     },
                     "border-bottom-left-radius": {
                       "code": "--al-theme-border-radius-xs",
@@ -418,8 +418,8 @@
                       "figma": "theme/border/radius/xs"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius-xs",
@@ -430,8 +430,8 @@
                       "figma": "theme/border/radius/xs"
                     },
                     "border-top-width": {
-                      "code": "--al-theme-border-width",
-                      "figma": "theme/border/width/@"
+                      "code": "--al-theme-border-width-md",
+                      "figma": "theme/border/width/md"
                     }
                   },
                   "children": []
@@ -677,10 +677,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -698,8 +698,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -730,8 +730,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -992,8 +992,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -1271,10 +1271,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -1292,8 +1292,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -1324,8 +1324,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -1571,10 +1571,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -1592,8 +1592,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -1624,8 +1624,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -1886,8 +1886,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -2165,10 +2165,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -2186,8 +2186,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -2218,8 +2218,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -2465,10 +2465,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -2486,8 +2486,8 @@
                           "figma": "theme/color/background/transparent-default"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -2502,8 +2502,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -2514,8 +2514,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -2761,10 +2761,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -2782,8 +2782,8 @@
                           "figma": "theme/color/background/transparent-default"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -2798,8 +2798,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -2810,8 +2810,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "opacity": {
                           "code": "--al-theme-opacity-disabled",
@@ -3069,10 +3069,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -3090,8 +3090,8 @@
                           "figma": "theme/color/background/transparent-default"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -3122,8 +3122,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -3369,10 +3369,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -3390,8 +3390,8 @@
                           "figma": "theme/color/background/transparent-default"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -3406,8 +3406,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -3418,8 +3418,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -3665,10 +3665,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -3686,8 +3686,8 @@
                           "figma": "theme/color/background/transparent-default"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -3702,8 +3702,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -3714,8 +3714,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "opacity": {
                           "code": "--al-theme-opacity-disabled",
@@ -3973,10 +3973,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -3994,8 +3994,8 @@
                           "figma": "theme/color/background/transparent-default"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -4026,8 +4026,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -4273,10 +4273,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -4294,8 +4294,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -4326,8 +4326,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -4588,8 +4588,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -4867,10 +4867,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -4888,8 +4888,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -4920,8 +4920,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -5167,10 +5167,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -5188,8 +5188,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -5220,8 +5220,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -5482,8 +5482,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -5761,10 +5761,10 @@
                       "tag": "span",
                       "cls": "al-c-checkbox__custom-check",
                       "bw4": [
-                        1,
-                        1,
-                        1,
-                        1
+                        2,
+                        2,
+                        2,
+                        2
                       ],
                       "box": {
                         "w": 18,
@@ -5782,8 +5782,8 @@
                           "figma": "theme/color/content/primary-weak"
                         },
                         "border": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         },
                         "border-bottom-left-radius": {
                           "code": "--al-theme-border-radius-xs",
@@ -5814,8 +5814,8 @@
                           "figma": "theme/border/radius/xs"
                         },
                         "border-top-width": {
-                          "code": "--al-theme-border-width",
-                          "figma": "theme/border/width/@"
+                          "code": "--al-theme-border-width-md",
+                          "figma": "theme/border/width/md"
                         }
                       },
                       "children": []
@@ -5977,11 +5977,10 @@
     "--al-theme-border-radius-lg",
     "--al-theme-border-radius-round",
     "--al-theme-border-radius-xs",
-    "--al-theme-border-width",
     "--al-theme-border-width-md",
     "--al-theme-color-background-neutral-strong",
     "--al-theme-color-background-transparent-default",
-    "--al-theme-color-border-neutral-default",
+    "--al-theme-color-border-neutral-strong",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-focus-ring",
     "--al-theme-opacity-disabled",

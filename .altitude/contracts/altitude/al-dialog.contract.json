@@ -4,43 +4,28 @@
   "name": "Dialog",
   "version": "1.0.0",
   "status": "source",
-  "description": "A modal panel for a focused task or decision, with optional header and footer content.\nUse the trigger slot to open it and provide a clear heading and dismissal action.",
+  "description": "A modal panel centred over the page for a focused task or decision that must be finished or\ndismissed before the user goes on: confirming a destructive action, editing a record, a short\nform. While it is open the rest of the page is inert, focus is trapped inside, and page scroll\nis locked; on close, focus returns to the control that opened it (or to whatever had focus).\n\nOpen it with a control in the `trigger` slot, with `open()`, or by setting `isActive` (the\nsame side effects and events follow every path). It closes on its close (×) button, Escape, a\nclick outside the panel (unless `disableClickOutside`), `close()`, or clearing `isActive`. Give\nit a `heading` (or `header` content): that is its accessible name. Put the actions in the\n`footer`, typically an `<al-layout direction=\"row\" justify=\"end\">` of buttons.\n\nDo not use it for supporting content the user works alongside (`al-drawer`), for a hint or a\nfew actions anchored to a control (`al-tooltip`, `al-popover`), for a message on the page\n(`al-alert`, `al-banner`), for feedback that dismisses itself (`al-toast`), or for an action\nsearch (`al-command-palette`).",
   "semantics": {
     "element": "div",
     "role": null
   },
   "props": [
     {
-      "name": "ariaLabelledBy",
-      "description": "Aria Labelled By attribute\n- Dynamically set for A11y",
+      "name": "closeButtonText",
+      "description": "Accessible name of the close (×) button in the header. Translate it with the rest of the page.",
       "type": "string",
       "rawType": "string",
+      "default": "'Close'",
       "bindings": {
         "code": {
-          "attribute": "ariaLabelledBy"
+          "attribute": "closeButtonText"
         },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
-      "name": "dialogTrigger",
-      "description": "The modal trigger if it not slotted in the 'trigger' slot\n- Must be set by the trigger's click callback when it calls the modal's open method",
-      "type": "string",
-      "rawType": "any",
-      "bindings": {
-        "code": {
-          "attribute": "dialogTrigger"
-        },
-        "figma": {
-          "omit": true
-        }
+        "figma": null
       }
     },
     {
       "name": "disableClickOutside",
-      "description": "Disable click outside\n- **true** Disables closing the dialog on click outside of the dialog container\n- **false** Enables closing the dialog on click outside of the dialog container",
+      "description": "Keeps the dialog open when the user clicks outside it. Set it when closing by accident would\nlose work, such as a form; Escape and the close button still close it.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -54,7 +39,7 @@
     },
     {
       "name": "heading",
-      "description": "Heading text that appears in the header region",
+      "description": "The dialog's title, shown in the header (as an `<h1>`) and used as its accessible name. Set it,\nor slot `header` content: without either the dialog has no accessible name.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -68,7 +53,7 @@
     },
     {
       "name": "isActive",
-      "description": "Is active?\n- **true** Shows the dialog container\n- **false** Hides the dialog container",
+      "description": "Whether the dialog is open. Setting it opens or closes the dialog exactly as `open()` /\n`close()` do: the inert page, focus trap and restore, scroll lock and the open/close events\nall follow.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -80,7 +65,7 @@
     },
     {
       "name": "transitionDelay",
-      "description": "Number of ms of the dialog's open/close css transition delay\n- Used to delay focus trap activation",
+      "description": "Milliseconds to wait after opening before the focus trap moves focus into the dialog, matching\nthe open transition. Lower it if you shorten the transition.",
       "type": "number",
       "rawType": "number",
       "default": "400",
@@ -95,7 +80,7 @@
     },
     {
       "name": "width",
-      "description": "The width of the dialog container\n- If no value is entered, it defaults to 432px",
+      "description": "Width of the dialog panel in pixels, applied through `--al-dialog-container-width`. Omit it\nto size the panel to its content (between the small and medium layout widths).",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -111,33 +96,33 @@
   "events": [
     {
       "name": "onDialogClose",
-      "description": "Fired when the dialog closes by any means, including backdrop click and Escape. Detail: `{ active, item }`."
+      "description": "Fired when the dialog closes, by any means (close button, Escape, outside click, `close()` or clearing `isActive`). `active` is `false`; `item` is the dialog element."
     },
     {
       "name": "onDialogCloseButton",
-      "description": "Fired only when the dialog's close button is activated. Detail: `{ active, item }`. Use `onDialogClose` to catch every close path."
+      "description": "Fired, after `onDialogClose`, only when the close (×) button was used. Listen to `onDialogClose` to catch every close path."
     },
     {
       "name": "onDialogOpen",
-      "description": "Fired when the dialog opens. Detail: `{ active, item }` — the new open state and the dialog element itself."
+      "description": "Fired when the dialog opens, by any means (trigger, `open()` or setting `isActive`). `active` is `true`; `item` is the dialog element."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The main body of the dialog"
+      "description": "The dialog body."
     },
     {
       "name": "footer",
-      "description": "The footer of the dialog that appears below the main slot"
+      "description": "The dialog's actions, below the body."
     },
     {
       "name": "header",
-      "description": "The header of the dialog that appears above the main slot"
+      "description": "Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name."
     },
     {
       "name": "trigger",
-      "description": "The trigger that opens/closes the dialog"
+      "description": "Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space."
     }
   ],
   "composition": {
@@ -145,7 +130,6 @@
       {
         "tag": "al-button",
         "evidence": [
-          "template",
           "import"
         ]
       },
@@ -404,7 +388,7 @@
             },
             {
               "tag": "button",
-              "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+              "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
               "component": "al-button",
               "box": {
                 "w": 40,
@@ -448,6 +432,10 @@
                 "column-gap": {
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
+                },
+                "font-size": {
+                  "code": "--al-font-size-14",
+                  "figma": "typography/font-size/14"
                 },
                 "font-weight": {
                   "code": "--al-font-weight-semibold",
@@ -668,7 +656,7 @@
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 107.8,
+                "w": 107.7,
                 "h": 19
               },
               "layout": {
@@ -950,7 +938,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 40,
@@ -994,6 +982,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -1214,7 +1206,7 @@
                   "ffCss": "Public Sans",
                   "fwCss": "400",
                   "box": {
-                    "w": 107.8,
+                    "w": 107.7,
                     "h": 19
                   },
                   "layout": {
@@ -1496,7 +1488,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 40,
@@ -1540,6 +1532,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -1776,7 +1772,7 @@
                   "ffCss": "Public Sans",
                   "fwCss": "400",
                   "box": {
-                    "w": 107.8,
+                    "w": 107.7,
                     "h": 19
                   },
                   "layout": {
@@ -1911,7 +1907,7 @@
                   "children": [
                     {
                       "tag": "button",
-                      "cls": "al-c-button al-c-button--bare",
+                      "cls": "al-c-button al-c-button--bare al-c-button--md",
                       "component": "al-button",
                       "box": {
                         "w": 69.8,
@@ -1955,6 +1951,10 @@
                         "column-gap": {
                           "code": "--al-theme-space-xs",
                           "figma": "theme/space/xs"
+                        },
+                        "font-size": {
+                          "code": "--al-font-size-14",
+                          "figma": "typography/font-size/14"
                         },
                         "font-weight": {
                           "code": "--al-font-weight-semibold",
@@ -2036,6 +2036,7 @@
     ]
   },
   "tokens": [
+    "--al-font-size-14",
     "--al-font-weight-semibold",
     "--al-icon-height",
     "--al-icon-width",
@@ -2057,9 +2058,7 @@
     "--al-theme-typography-heading-sm-letter-spacing"
   ],
   "a11y": {
-    "ariaAttributes": [
-      "ariaLabelledBy"
-    ],
+    "ariaAttributes": [],
     "keyboard": [
       {
         "keys": "Enter",

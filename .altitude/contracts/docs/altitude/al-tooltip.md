@@ -4,7 +4,34 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A small floating label attached to a trigger, shown on hover and on focus. It owns the show/hide debounce and the positioning; you give it the control to attach to via the `trigger` slot and the text via the default slot.
+A small floating label attached to a trigger, shown on hover and on keyboard
+focus: the name of an icon-only control, the definition of a term, a
+keyboard shortcut. You slot the element it describes into `trigger` and the
+text into the default slot; the panel is `role="tooltip"` and hidden from
+assistive technology until shown.
+
+It opens on pointer hover and on focus of the trigger, closes when the
+pointer leaves, on Escape or Tab, when focus leaves the trigger, and on a
+click outside; clicking the trigger (or Enter/Space) toggles it. With
+`isInteractive` it ignores hover and focus and opens only on click, so the
+pointer can move into it.
+
+Prefer a non-focusable trigger (a `<span>` or an icon): the tooltip then
+gives the trigger its tab stop and wires `aria-describedby` to it. A focusable
+slotted control (an `<al-button>`) keeps its own tab stop and opens the
+tooltip on focus, but the description cannot reach it across the shadow
+boundary, so give that control its own accessible name.
+
+Do not use it for information the user needs to complete a task (put helper
+text under the field, e.g. `fieldNote` on `<al-input>`), for content longer
+than a phrase or with its own controls (use `<al-popover>`), or to report the
+result of an action (use `<al-toast>`).
+
+The shown panel renders in the top layer (the Popover API, anchored to the
+trigger), so a tooltip is safe inside `<al-card>`, an `<al-table>` cell or a
+scrolling region: an ancestor that clips overflow does not cut it off. In a
+browser without the Popover API it falls back to absolute positioning beside
+the trigger, which such an ancestor clips.
 
 ## Figma
 
@@ -25,39 +52,37 @@ A small floating label attached to a trigger, shown on hover and on focus. It ow
 
 #### `ariaDescribedBy`
 
-Aria Described By attribute
-- Dynamically set for A11y
+The `id` the component gives its own panel, which the trigger wrapper's
+`aria-describedby` points at. Despite the name it is not a reference to
+your own element. Generated; set it only when you need a stable id.
 
 #### `hasArrow`
 
-Displays the arrow on the tooltip container
+Draws the small arrow on the panel, pointing at the trigger. On by
+default; turn it off with `hasArrow="false"` or the property.
 
 #### `isActive`
 
-Is active?
-- **true** Shows the tooltip container
-- **false** Hides the tooltip container
+Whether the panel is shown. Set and cleared by hover, focus and click; set
+it yourself to show the tooltip from code (prefer `open()` / `close()`,
+which also fire the events).
 
 #### `isDynamic`
 
-Is dynamic?
-- **true** Dynamically position the tooltip container based on it's position in the viewport
-- **false** Positions the tooltip container based on the position property
+Each time it opens, checks whether the panel would overflow the viewport
+and, if so, rewrites `position` to the opposite side.
 
 #### `isInteractive`
 
-Is interactive?
-- **true** Tooltip container is visible on click and not hover/focus
-- **false** Tooltip container is visible on hover/focus
+Opens and closes only on click (or Enter/Space on the trigger), ignoring
+hover and focus, so the pointer can move into the panel. An outside click,
+Escape or Tab still closes it.
 
 #### `position`
 
-Positions the dropdown tooltip absolutely to the trigger.
-- **default** places the tooltip to the top
-- **top** places the tooltip to the top
-- **bottom** places the tooltip to the bottom
-- **left** places the tooltip to the left
-- **right** places the tooltip to the right
+The side of the trigger the panel opens on: `top` (the default), `bottom`,
+`left` or `right`. With `isDynamic` the component may change it to keep the
+panel on screen.
 
 **Figma-expression opt-out (T27):** `ariaDescribedBy`, `isDynamic`, `isInteractive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -81,16 +106,16 @@ Positions the dropdown tooltip absolutely to the trigger.
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The content that appears inside the tooltip | — | — |
-| `prefix` | The content that appears before the main content | — | — |
-| `trigger` | The trigger that opens the tooltip | — | — |
+| `(default)` | The tooltip text. Keep it to a short phrase. | — | — |
+| `prefix` | Optional content before the text inside the panel, e.g. a keyboard shortcut such as `⌘ C`. | — | — |
+| `trigger` | The element the tooltip describes and opens from, e.g. `<span slot="trigger">Reorder point</span>` or an `<al-button slot="trigger">`. | — | — |
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onTooltipClose` | Fired when the tooltip hides. Detail: `{ active }`. |
-| `onTooltipOpen` | Fired when the tooltip becomes visible. Detail: `{ active }`. |
+| `onTooltipClose` | Fired each time the tooltip is hidden (pointer leave, Escape, Tab, focus leaving the trigger, outside click, or `close()`). |
+| `onTooltipOpen` | Fired each time the tooltip is shown (hover, focus, click, Enter/Space, or `open()`). |
 
 ## Accessibility
 

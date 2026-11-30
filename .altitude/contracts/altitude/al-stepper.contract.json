@@ -4,7 +4,7 @@
   "name": "Stepper",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-stepper",
+  "description": "A read-only progress indicator for an ordered, multi-step task — checkout,\nonboarding, a setup wizard. It shows every step with its number, which steps\nare complete and which one is current.\n\nPut one `<al-stepper-item>` per step in the default slot, in order. The\nstepper numbers them (1, 2, 3 …), hides the connector after the last one and\napplies its orientation to every item; steps added or removed later are\nrenumbered. YOU drive progress: as the user advances, set `isComplete` on\nfinished steps and `isActive` on the current one (it gets\n`aria-current=\"step\"`).\n\nIt is display-only: it fires no events and its steps are not clickable or\nfocusable, so put the Back / Next controls (`<al-button>`) in your own\nlayout. Renders a `<ul role=\"list\">` of steps.\n\nDo not use it for: switching between peer views (use `<al-tabs>`); progress\nof a single operation (use `<al-progress>`); showing where a page sits in a\nhierarchy (use `<al-breadcrumbs>`); paging through results (use `<al-pagination>`).",
   "semantics": {
     "element": "ul",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "variant",
-      "description": "Variant\n- **default** renders a Stepper with a horizontal layout\n- **vertical** renders a Stepper with a vertical layout",
+      "description": "Orientation of the whole stepper; it is pushed to every `<al-stepper-item>`.\nUnset (the default) lays the steps out in a row with the labels under\nthe numbers.\n- **vertical** stacks the steps in a column, labels beside the numbers",
       "type": "string",
       "rawType": "'vertical'",
       "bindings": {
@@ -27,7 +27,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The stepper content, a set of stepper items"
+      "description": "The `<al-stepper-item>` elements, one per step, in order."
     }
   ],
   "composition": {
@@ -205,6 +205,22 @@
                           "box": {
                             "w": 16,
                             "h": 16
+                          },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": [
+                              {
+                                "tag": "path",
+                                "d": "M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
+                                "fill": {
+                                  "token": {
+                                    "code": "--al-theme-color-content-inverse-default",
+                                    "figma": "theme/color/content/inverse-default"
+                                  },
+                                  "currentColor": true
+                                }
+                              }
+                            ]
                           },
                           "layout": {
                             "display": "flex",
@@ -912,6 +928,23 @@
                     }
                   },
                   "children": []
+                },
+                {
+                  "tag": "hr",
+                  "cls": "al-c-stepper-item__hr",
+                  "spacer": true,
+                  "box": {
+                    "w": 92,
+                    "h": 1
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "tokens": {},
+                  "children": []
                 }
               ]
             },
@@ -1277,6 +1310,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-inverse-default",
+                                        "figma": "theme/color/content/inverse-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -1984,6 +2033,23 @@
                         }
                       },
                       "children": []
+                    },
+                    {
+                      "tag": "hr",
+                      "cls": "al-c-stepper-item__hr",
+                      "spacer": true,
+                      "box": {
+                        "w": 92,
+                        "h": 1
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "tokens": {},
+                      "children": []
                     }
                   ]
                 },
@@ -2349,6 +2415,22 @@
                               "box": {
                                 "w": 16,
                                 "h": 16
+                              },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-inverse-default",
+                                        "figma": "theme/color/content/inverse-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
                               },
                               "layout": {
                                 "display": "flex",
@@ -3063,6 +3145,23 @@
                           "figma": "theme/color/content/neutral-default"
                         }
                       },
+                      "children": []
+                    },
+                    {
+                      "tag": "hr",
+                      "cls": "al-c-stepper-item__hr",
+                      "spacer": true,
+                      "box": {
+                        "w": 1,
+                        "h": 35
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "tokens": {},
                       "children": []
                     }
                   ]

@@ -4,7 +4,27 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
 
-Component: al-theme
+A theming host: wraps a subtree and sets its colour mode and four token axes
+(density, contrast, motion, shape) for every component inside it. It renders
+nothing of its own (`display: contents`), so it never affects layout.
+
+A theme host does not choose the design system. The palette comes from the
+system's stylesheet, `@southleft/al-web-components/project/<id>.css`, which
+the page must load (after `main.css`). There is no `brand` attribute. Two
+systems on one page: load both stylesheets and mark each subtree with
+`data-al-project="<id>"`.
+
+Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
+another `<al-theme>` only to change an axis for one region (a compact data
+table, a dark sidebar). A nested host inherits every axis it does not set,
+including `mode`, except `contrast`, which resets to `normal` unless the
+nested host sets `contrast="more"` too. The page's own background
+is not repainted by this element; set `data-al-mode` on `<html>` as well if
+the body colour must follow the mode.
+
+Do not use it to style one component (use that component's own props or
+`--al-<component>-*` hooks), or to switch design systems (load the system's
+stylesheet).
 
 ## Figma
 
@@ -16,34 +36,40 @@ No Figma component set is mapped for `al-theme` in the **Altitude Design System*
 | --- | --- | --- | --- | --- |
 | `contrast` | enum | `more`, `normal` | `'normal'` | — |
 | `density` | enum | `comfortable`, `compact`, `cozy` | `'comfortable'` | — |
-| `mode` | enum | `dark`, `light` | `'light'` | — |
+| `mode` | string | `'light' \| 'dark' \| undefined` | — | — |
 | `motion` | string | `'full' \| 'reduced' \| 'expressive' \| undefined` | — | — |
 | `shape` | string | `'default' \| 'sharp' \| 'pill' \| undefined` | — | — |
 
 #### `contrast`
 
-Contrast axis.
+Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so
+disabled content clears WCAG AA text contrast, and draws neutral borders in
+`currentColor`. Any host without `contrast="more"` renders `normal`,
+including one nested inside a `contrast="more"` host.
 
 #### `density`
 
-Density axis.
+Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`
+steps that components pad and gap with; `comfortable` is the stylesheet's
+own spacing. Unset, a nested host inherits its ancestor's density.
 
 #### `mode`
 
-Color mode.
+Colour mode of the subtree: `light` or `dark`. Mirrored onto the host as
+`data-al-mode`, which the design system's stylesheet
+(`project/<id>.css`) selects on; the values themselves live there.
 
-The VALUES no longer live in this component. They live in the design
-system's own stylesheet (`@southleft/al-web-components/project/<id>.css`),
-which carries `:root` for the default mode and `[data-al-mode='…']` for the
-others — the same shape Figma uses, where one collection holds Light and
-Dark as two modes of one system.
+Unset, the host inherits the mode of the nearest ancestor that sets one: an
+enclosing `<al-theme>` or any element carrying `data-al-mode` (for
+example `<html data-al-mode="dark">`). An outermost host with no such
+ancestor renders `light`, as it always has, and so does a host that
+carries its own `data-al-project` (it starts a new design-system scope).
 
-This property is mirrored onto the host as `data-al-mode` so that stylesheet
-matches. A data attribute rather than reusing `[mode]` directly, for two
-reasons: the versioned registry renames the TAG (`al-theme-1-2-3`), so a
-tag-qualified selector would stop matching; and a bare `[mode='light']` in a
-global stylesheet would match unrelated elements. `data-al-mode` also means
-a page can set a mode on `<html>` or any subtree with no component at all.
+A data attribute rather than `[mode]`: the versioned registry renames the
+tag (`al-theme-1-2-3`), so a tag-qualified selector would stop matching,
+and a bare `[mode='light']` in a global stylesheet would match unrelated
+elements. It also means a page can set a mode on `<html>` or any element
+with no component at all.
 
 #### `motion`
 
@@ -75,7 +101,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The content tree the theme applies to. | — | — |
+| `(default)` | The content the theme applies to. | — | — |
 
 ## Events (0)
 

@@ -4,7 +4,7 @@
   "name": "Heading",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-heading",
+  "description": "A section or page title: renders a real `h1`–`h6` element with the system's\nheading typography.\n\nChoose the two properties independently. `tagName` is the document-outline\nLEVEL (one `h1` per page, then `h2` for sections, `h3` inside them; never\nskip a level for looks). `variant` is the visual SIZE. A dashboard card\ntitle is typically `tagName=\"h3\" variant=\"sm\"`, a page title\n`tagName=\"h1\" variant=\"lg\"` and a marketing hero `variant=\"display-lg\"`.\n\nSizes step down one notch at viewports 768px wide and narrower: `sm`\nrenders at the body-lg size, `md` at sm, `lg` at md, `display-sm` at lg,\nand so on. The weight is regular unless `isBold` is set.\n\nDo not use it for body copy or labels (use `al-text-block`), for a title a\ncomponent already renders from its own property (the `heading` of\n`al-dialog`, `al-popover` or `al-empty-state`), or for a KPI value (use\n`al-stat`). Do not pick a heading level to get a size; pick the level from\nthe outline and the size from `variant`.\n\nNote: the `tagName` PROPERTY shadows the native `Element.tagName`, so\n`heading.tagName` returns the level (`\"h2\"`), not `\"AL-HEADING\"`. Use\n`localName` when you need the element's own tag.",
   "semantics": {
     "element": "h2",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "isBold",
-      "description": "Is bold?\n- **true** Renders the heading with semibold font weight\n- **false** Renders the heading with regular font weight",
+      "description": "Renders the heading in the semibold weight instead of the regular weight.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "tagName",
-      "description": "Heading tag name\n- **h1** renders an `h1` tag\n- **h2** renders an `h2` tag, this is the default\n- **h3** renders an `h3` tag\n- **h4** renders an `h4` tag\n- **h5** renders an `h5` tag\n- **h6** renders an `h6` tag",
+      "description": "The heading element to render (`h1` to `h6`): its level in the document outline.\nDefaults to `h2`. Any other value also renders an `h2`, so `tagName=\"p\"`\ndoes not produce a paragraph.\n\nThis property shadows the native `Element.tagName`: reading\n`heading.tagName` returns this value, so use `localName` to get\n`\"al-heading\"`.",
       "type": "enum",
       "rawType": "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'",
       "values": [
@@ -45,7 +45,7 @@
     },
     {
       "name": "variant",
-      "description": "Heading variants\n- **default** renders a heading with the XL font styles\n- **sm** renders a heading with the SM font styles\n- **md** renders a heading with the MD font styles\n- **lg** renders a heading with the LG font styles\n- **display-sm** renders a heading with the Display SM font styles\n- **display-md** renders a heading with the Display MD font styles\n- **display-lg** renders a heading with the Display LG font styles",
+      "description": "The visual size, independent of the heading level.\nUnset renders the `sm` size, so `variant=\"sm\"` and no variant look the\nsame.\n- **sm** (default) heading-sm: 20px / 28px\n- **md** heading-md: 24px / 32px\n- **lg** heading-lg: 28px / 36px\n- **display-sm** display-sm: 32px / 40px\n- **display-md** display-md: 36px / 44px\n- **display-lg** display-lg: 48px / 52px\n\nPixel values are the Altitude project's at viewports wider than 768px;\neach size steps down one notch at 768px and narrower, and a brand\nstylesheet may restate them.",
       "type": "enum",
       "rawType": "'display-lg' | 'display-md' | 'display-sm' | 'lg' | 'md' | 'sm'",
       "values": [
@@ -80,7 +80,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The heading content"
+      "description": "The heading text. A slotted `a` inherits the heading colour, loses its underline and dims on hover, so a linked heading needs no extra styling."
     }
   ],
   "composition": {

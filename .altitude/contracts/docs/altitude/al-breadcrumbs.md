@@ -4,7 +4,22 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<nav>`
 
-Component: al-breadcrumbs
+The trail of links from the top of a site's hierarchy to the current page, such as
+"Inventory / Warehouses / Austin", so people can see where they are and jump back up. Put one at the
+top of a page, above its heading.
+
+Fill it with `<al-breadcrumbs-item>` elements in order. The breadcrumbs mark the last item as the
+current page (`aria-current="page"`) and add separators after the others, so do not set
+`isCurrent` or `hasSeparator` yourself. Give every item except the last an `href`. Set `isTruncated`
+to fold the middle items into a "…" menu on deep hierarchies.
+
+When not to use it:
+- Steps of a task or a checkout flow: use `al-stepper`.
+- Moving between pages of a list: use `al-pagination`.
+- Primary navigation between sections: use the header navigation or `al-tabs`.
+
+Accessibility: renders a `<nav>` landmark named by `label`, containing an ordered list; the current
+item is announced as the current page.
 
 ## Figma
 
@@ -20,35 +35,36 @@ Component: al-breadcrumbs
 | `itemsAfterCollapse` | number | — | `1` | _not expressed in Figma (by design)_ |
 | `itemsBeforeCollapse` | number | — | `1` | _not expressed in Figma (by design)_ |
 | `label` | string | — | `'Breadcrumb'` | — |
-| `menuId` | string | — | — | _not expressed in Figma (by design)_ |
+| `overflowLabel` | string | — | `'More Items'` | — |
 
 #### `isTruncated`
 
-Truncated attribute
-- **true** Collapse items under a ALPanel based on the itemsBefore/AfterCollpase properties
-- **false** Do not collapse any breacrumb items
+Folds the middle items into a "…" overflow menu, keeping the first and last items visible.
+
+`itemsBeforeCollapse` and `itemsAfterCollapse` set how many items stay visible on each side;
+nothing is folded when they already cover every item. In this mode the items are re-rendered
+from their markup, so event listeners attached to the original items are not carried over and
+later changes to the items are not reflected until the breadcrumbs re-render.
 
 #### `itemsAfterCollapse`
 
-Number of items to display after the Panel in the Truncated treatment
-- Default is 1
+Number of trailing items left visible after the overflow menu when `isTruncated` is set.
+
+At least 1 is always kept, so the current page stays visible.
 
 #### `itemsBeforeCollapse`
 
-Number of items to display before the Panel in the Truncated treatment
-- Default is 1
+Number of leading items left visible before the overflow menu when `isTruncated` is set.
 
 #### `label`
 
-Label attribute
-- Provides an accessible name for the breadcrumbs element
+Accessible name of the navigation landmark (`aria-label` on the `<nav>`).
 
-#### `menuId`
+#### `overflowLabel`
 
-Menu id
-- Unique id that associates the menu and popover components used in truncated breadcrumbs, so that the popover closes when a menu item is selected
+Accessible name of the "…" button that opens the folded items when `isTruncated` is set.
 
-**Figma-expression opt-out (T27):** `isTruncated`, `itemsAfterCollapse`, `itemsBeforeCollapse`, `menuId` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `isTruncated`, `itemsAfterCollapse`, `itemsBeforeCollapse` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -62,7 +78,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The breadcrumbs content, a set of breadcrumb items | — | — |
+| `(default)` | The breadcrumb items: `<al-breadcrumbs-item>` elements, top level first, current page last. | — | — |
 
 ## Events (0)
 

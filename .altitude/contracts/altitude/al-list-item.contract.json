@@ -4,7 +4,7 @@
   "name": "List Item",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-list-item",
+  "description": "One row of an `<al-list>`: a link (`href`), a button (the default), or a\nnon-interactive row (`variant=\"static\"`), with optional leading and trailing\ncontent and an optional nested list.\n\nUse it inside `<al-list>` for navigation rows, the options of a dropdown\nsurface (al-select, al-search and al-combobox build their options from it),\nor an expandable tree: put a nested `<al-list slot=\"items\">` in it and the\nrow toggles the nested list on click (`isActive` is the open state), or opens\nit as a flyout submenu with `behavior=\"flyout\"`.\n\nDo not use it outside `<al-list>` (a standalone item has no list semantics),\nfor an action menu opened from a trigger (use `al-menu-item` in `al-menu`),\nor for a table row (use `al-table`).\n\nBehaviour: without `href`, activating the row dispatches `select` with its\n`value`; disabled rows dispatch nothing. When the default slot already holds\na focusable control (a link or checkbox), the row renders a plain wrapper so\nthat control owns the interaction. Arrow keys move focus between sibling rows.\nA flyout re-picks its side on hover so it stays on screen.",
   "semantics": {
     "element": "li",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "behavior",
-      "description": "Target attribute for a link (i.e. set to _blank to open in new tab)\n- **flyout** changes the nested items into flyout menus",
+      "description": "Set to `flyout` to open the nested `items` as a flyout submenu beside the row on hover or\nclick, instead of expanding them inline below it. Omit it for inline expansion.",
       "type": "string",
       "rawType": "'flyout'",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "flyoutPosition",
-      "description": "Flyout position (only use with flyout behavior)\n- **left** positions the flyout menu to the left of the item trigger\n- **bottom** positions the flyout menu below the item trigger",
+      "description": "Which side of the row a flyout opens on (`behavior=\"flyout\"` only): omit it for the right,\nor set `left`, `bottom` or `top`. The row re-picks this on hover to keep the flyout on\nscreen, so a value you set is only the starting side.",
       "type": "enum",
       "rawType": "'left' | 'bottom' | 'top'",
       "values": [
@@ -45,7 +45,7 @@
     },
     {
       "name": "href",
-      "description": "URL if this is an <a> element - this swaps <button> for <a>",
+      "description": "The URL the row links to. With `href` the row renders a link (`<a>`) and dispatches no\n`select` event; without it the row renders a button.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -59,7 +59,7 @@
     },
     {
       "name": "isActive",
-      "description": "Active state",
+      "description": "Whether the row is active. On a row with nested `items` this is the expanded state (or the\nopen flyout), toggled by activating the row and exposed as `aria-expanded`; set it to start\nexpanded. al-select also sets it on the option that matches its value, which gives that\noption the active (neutral-strong) fill.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -83,7 +83,7 @@
     },
     {
       "name": "isCurrent",
-      "description": "Current state. Fills the item with the primary background and the matching\non-primary text colour; when the item renders a link (`href`) the link also\ngets `aria-current=\"page\"`.",
+      "description": "Whether this row is the current one, such as the current page in a navigation list. Fills the\nrow with the primary background and the matching on-primary text colour; when the row renders\na link (`href`) the link also gets `aria-current=\"page\"`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -103,7 +103,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute",
+      "description": "Whether the row is disabled: dimmed, removed from the tab order, its link does not navigate,\nand it dispatches no `select` event.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -127,7 +127,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state\n1. Changes the component's treatment to represent an error",
+      "description": "Whether the row shows the error treatment: danger-coloured text, on a danger-tinted fill\nwhen hovered, focused or active (a current row keeps its current treatment).",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -150,22 +150,8 @@
       }
     },
     {
-      "name": "onClick",
-      "description": "Disabled attribute",
-      "type": "string",
-      "rawType": "() => void",
-      "bindings": {
-        "code": {
-          "attribute": "onClick"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "target",
-      "description": "Target attribute for a link (i.e. set to _blank to open in new tab)\n- **_blank** yields a link that opens in a new tab\n- **_self** yields a link that loads the URL into the same browsing context as the current one. This is the default behavior\n- **_parent** yields a link that loads the URL into the parent browsing context of the current one.\n  If there is no parent, this behaves the same way as _self\n- **_top** yields a link that loads the URL into the top-level browsing context. If there is no parent, this behaves the same way as _self.",
+      "description": "Where a link row (`href`) opens its URL, as the native `target`: `_blank` opens a new tab,\n`_self` (the browser default) the same context, `_parent` the parent context and `_top` the\ntop-level context.",
       "type": "enum",
       "rawType": "'_blank' | '_self' | '_parent' | '_top'",
       "values": [
@@ -185,7 +171,7 @@
     },
     {
       "name": "value",
-      "description": "Value for a list item that needs to return a value to an input in a dropdown. This is required for search/drop-down.\nValue can be a string or object ({lable, value} pair)",
+      "description": "The value reported as `e.detail` of the `select` event when the row is activated. al-select\nand al-search read it to know which option was picked. A string, or an object with at least\n`label` and `value` (set it as a property for an object).",
       "type": "string",
       "rawType": "string | { label: string; value: any; [key: string]: unknown }",
       "bindings": {
@@ -199,7 +185,7 @@
     },
     {
       "name": "variant",
-      "description": "Variants\n- **static** renders a list item that isn't interactive. Use for typeahead dropdowns",
+      "description": "Set to `static` for a row that is not interactive itself (no button, not focusable) and only\nreports clicks; used where an owning listbox drives selection with the arrow keys\n(`aria-activedescendant`), as in a typeahead. Omit it for an interactive row.",
       "type": "string",
       "rawType": "'static'",
       "bindings": {
@@ -217,23 +203,28 @@
       }
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "select",
+      "description": "Fired when a row without `href` is activated (a click, or Enter or Space on its button), including a row that only toggles its nested items. `e.detail` is the row's `value`, not an object wrapping it. Bubbles and is composed. Not fired for disabled rows or link rows. Note the name matches the native `select` event; the React wrapper exposes it as `onListItemSelect`."
+    }
+  ],
   "slots": [
     {
       "name": "",
-      "description": "The content of the list item"
+      "description": "The row's label."
     },
     {
       "name": "after",
-      "description": "Optional trailing content."
+      "description": "Optional trailing content, such as a count or a badge."
     },
     {
       "name": "before",
-      "description": "Optional leading content."
+      "description": "Optional leading content, such as an icon."
     },
     {
       "name": "items",
-      "description": "Nested list items displayed when this item expands."
+      "description": "A nested `<al-list>` shown when the row is expanded (or as a flyout with `behavior=\"flyout\"`)."
     }
   ],
   "composition": {
@@ -248,18 +239,6 @@
         "tag": "al-icon",
         "evidence": [
           "import"
-        ]
-      },
-      {
-        "tag": "al-link",
-        "evidence": [
-          "template"
-        ]
-      },
-      {
-        "tag": "al-list",
-        "evidence": [
-          "template"
         ]
       }
     ]
@@ -298,7 +277,14 @@
             "display": "flex",
             "direction": "row",
             "align": "normal",
-            "justify": "space-between"
+            "justify": "space-between",
+            "insetStart": 2,
+            "margin": [
+              0,
+              2,
+              0,
+              2
+            ]
           },
           "tokens": {
             "font": {
@@ -308,6 +294,14 @@
             "letter-spacing": {
               "code": "--al-theme-typography-body-sm-letter-spacing",
               "figma": null
+            },
+            "margin-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "margin-right": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
             },
             "padding-bottom": {
               "code": "--al-theme-space-xs",
@@ -433,7 +427,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "font": {
@@ -443,6 +444,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -568,7 +577,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -582,6 +598,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -707,7 +731,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "font": {
@@ -717,6 +748,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "opacity": {
                   "code": "--al-theme-opacity-disabled",
@@ -846,12 +885,19 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "color": {
-                  "code": "--al-theme-color-background-danger-default",
-                  "figma": "theme/color/background/danger-default"
+                  "code": "--al-theme-color-content-danger-default",
+                  "figma": "theme/color/content/danger-default"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -860,6 +906,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -985,12 +1039,23 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
                   "code": "--al-theme-color-background-primary-default",
                   "figma": "theme/color/background/primary-default"
+                },
+                "color": {
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -999,6 +1064,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -1124,7 +1197,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -1138,6 +1218,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -1263,12 +1351,23 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
                   "code": "--al-theme-color-background-primary-default",
                   "figma": "theme/color/background/primary-default"
+                },
+                "color": {
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -1277,6 +1376,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "opacity": {
                   "code": "--al-theme-opacity-disabled",
@@ -1406,7 +1513,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -1414,8 +1528,8 @@
                   "figma": "theme/color/background/primary-default"
                 },
                 "color": {
-                  "code": "--al-theme-color-background-danger-default",
-                  "figma": "theme/color/background/danger-default"
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -1424,6 +1538,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -1549,7 +1671,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "font": {
@@ -1559,6 +1688,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -1684,7 +1821,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -1698,6 +1842,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -1823,7 +1975,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "font": {
@@ -1833,6 +1992,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "opacity": {
                   "code": "--al-theme-opacity-disabled",
@@ -1962,12 +2129,19 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "color": {
-                  "code": "--al-theme-color-background-danger-default",
-                  "figma": "theme/color/background/danger-default"
+                  "code": "--al-theme-color-content-danger-default",
+                  "figma": "theme/color/content/danger-default"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -1976,6 +2150,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -2101,12 +2283,23 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
                   "code": "--al-theme-color-background-primary-default",
                   "figma": "theme/color/background/primary-default"
+                },
+                "color": {
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -2115,6 +2308,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -2240,7 +2441,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -2254,6 +2462,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -2379,12 +2595,23 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
                   "code": "--al-theme-color-background-primary-default",
                   "figma": "theme/color/background/primary-default"
+                },
+                "color": {
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -2393,6 +2620,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "opacity": {
                   "code": "--al-theme-opacity-disabled",
@@ -2522,7 +2757,14 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "normal",
-                "justify": "space-between"
+                "justify": "space-between",
+                "insetStart": 2,
+                "margin": [
+                  0,
+                  2,
+                  0,
+                  2
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -2530,8 +2772,8 @@
                   "figma": "theme/color/background/primary-default"
                 },
                 "color": {
-                  "code": "--al-theme-color-background-danger-default",
-                  "figma": "theme/color/background/danger-default"
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
                 },
                 "font": {
                   "code": "--al-theme-typography-body-sm",
@@ -2540,6 +2782,14 @@
                 "letter-spacing": {
                   "code": "--al-theme-typography-body-sm-letter-spacing",
                   "figma": null
+                },
+                "margin-left": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
+                },
+                "margin-right": {
+                  "code": "--al-theme-space-xxxs",
+                  "figma": "theme/space/xxxs"
                 },
                 "padding-bottom": {
                   "code": "--al-theme-space-xs",
@@ -2679,6 +2929,7 @@
     "--al-theme-color-focus-ring",
     "--al-theme-space-xs",
     "--al-theme-space-xxs",
+    "--al-theme-space-xxxs",
     "--al-theme-typography-body-sm",
     "--al-theme-typography-body-sm-letter-spacing"
   ],

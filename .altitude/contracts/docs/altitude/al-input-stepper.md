@@ -4,7 +4,32 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-input-stepper
+A numeric field flanked by decrease and increase buttons, for a small whole
+number the user nudges rather than types: a quantity, a seat count, a
+number of shares.
+
+`value` is the number shown and the number reported. Each button press
+moves it by `step`, typed entry is accepted on commit (blur or Enter), and
+every change is clamped to `min` / `max` when they are set. A button whose
+bound is reached renders disabled. `onInputStepperChange` fires only when
+the value actually changes, never for a press that a bound absorbed.
+
+It is form-associated: with a `name`, its value (as a string) is submitted
+with the owning `form`, except while `isDisabled`. The owning form's
+validation does not see `isRequired`, so validate on submit yourself.
+
+Use it when the value is a small integer and +1/−1 is the common edit. Do
+not use it for free numeric entry such as prices or measurements (use
+`al-input type="number"`), for choosing a point on a continuous scale (use
+`al-range`), or for picking one of a few named options (use `al-select` or
+radios).
+
+Accessibility: the field is a native `input type="number"`, so it is
+announced as a spin button and Up/Down arrows step it natively. The label is
+always rendered (visually hidden with `hideLabel`). The buttons are named
+"Decrease" and "Increase" (fixed English) and are reachable with Tab. The
+field note and, while `isError`, the error note are referenced by
+`aria-describedby`, and `isError` sets `aria-invalid`.
 
 ## Figma
 
@@ -17,7 +42,7 @@ Component: al-input-stepper
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
-| `count` | number | — | `0` | _not expressed in Figma (by design)_ |
+| `count` | number | — | — | _not expressed in Figma (by design)_ |
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
@@ -32,81 +57,102 @@ Component: al-input-stepper
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
 | `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
 | `step` | number | — | `1` | _not expressed in Figma (by design)_ |
-| `value` | number | — | — | _not expressed in Figma (by design)_ |
+| `value` | number | — | `0` | _not expressed in Figma (by design)_ |
 | `variant` | enum | `segmented`, `trailing` | `'segmented'` | **Variant** (VARIANT): `Segmented`, `Trailing` |
 
 #### `ariaDescribedBy`
 
-Aria describedby
-1) Used to connect the field note in select to the select menu for accessibility
+The id given to the rendered field note, which the number input's `aria-describedby` points at.
+Generated when a field note is shown and no id was supplied. It names the
+internal note; it is not a way to point at an element of your own.
 
 #### `count`
 
-Count state
+The current value.
 
 #### `errorNote`
 
-Errornote text
+Error text rendered under the control while `isError` is set, and referenced by the field's `aria-describedby` while it shows.
 
 #### `fieldId`
 
-The unique id of the field
+The id of the internal number input, used to associate the label.
+Generated when omitted.
 
 #### `fieldNote`
 
-Fieldnote text
+Helper text rendered under the control and referenced by the field's `aria-describedby`.
 
 #### `hideLabel`
 
-Hide label?
+Hides the label visually while keeping it as the field's accessible name.
 
 #### `isDisabled`
 
-Disabled attribute
+Disables the field and both buttons, and dims the control.
+Like a native disabled control, a disabled stepper is left out of its
+form's data.
 
 #### `isError`
 
-Error state
+Shows the error treatment (danger border), renders `errorNote` and sets `aria-invalid` on the field.
 
 #### `isReadonly`
 
-Readonly attribute
+Shows the value without letting the user change it: the field is read-only and both buttons are disabled.
 
 #### `isRequired`
 
-Required attribute
+Marks the field required: sets `required` on the internal number input.
+The owning form's constraint validation does not see it, so validate on
+submit yourself.
 
 #### `label`
 
-The form field's label
+The visible label.
+Always set it to something meaningful ("Quantity"): it is the field's
+accessible name, and the default is the placeholder string "Label". Hide it
+visually with `hideLabel`.
 
 #### `max`
 
-Add button icon name
+The highest allowed value.
+Presses and typed entries are clamped to it and the increase button is
+disabled at it. Unset means no upper bound.
 
 #### `min`
 
-Add button icon name
+The lowest allowed value.
+Presses and typed entries are clamped to it and the decrease button is
+disabled at it. Unset means no lower bound, so the value can go negative.
 
 #### `name`
 
-Checkbox name attribute property
+The name the value is submitted under when the stepper is inside a `form`.
+Reflected to the `name` attribute, which is what the form reads, so setting
+it as a property (as the React wrapper does) also works.
 
 #### `placeholder`
 
-Placeholder text
+Hint text shown only while the field is empty, which happens only when `value` is not a finite number (for example `NaN`).
+With the default value of 0 it never shows.
 
 #### `step`
 
-Inremental/Decremental range
+How much one button press changes the value.
+Defaults to 1. Also applied to the native input, so the Up/Down arrow keys
+step by the same amount.
 
 #### `value`
 
-Value
+The current number: what the field shows, what the form submits and what `onInputStepperChange` reports.
+Defaults to 0. Button presses and typed entries are clamped to `min` /
+`max`; a value you set yourself is shown as given. Set it to `NaN` to show
+an empty field (and the `placeholder`).
 
 #### `variant`
 
-Variant
+How the buttons are arranged.
 - `segmented` (default): decrement | value | increment, three segments of
   one bordered box divided by hairlines.
 - `trailing`: the value takes the full width and both steppers stack at the
@@ -146,20 +192,20 @@ Variant
 
 ## States
 
-`focus`, `disabled`
+`hover`, `focus`, `disabled`
 
 ## Slots (2)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `error` | Replaces the `errorNote` text with your own content. Shown only while `isError` is set. | — | — |
+| `field-note` | Replaces the `fieldNote` text with your own content (for example an `al-field-note` with an icon). | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onInputStepperChange` | Fired when the count changes via the increment/decrement controls or direct entry. Detail: `{ value }`. |
+| `onInputStepperChange` | Fired when the value changes through a button press or a committed typed entry. Detail: `{ value: number }`, already clamped. Not fired when a bound absorbed the press or the entry did not change the value. |
 
 ## Accessibility
 
@@ -188,9 +234,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-input-stepper`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (21)
+## Tokens referenced (22)
 
-`--al-button-height`, `--al-button-padding`, `--al-button-width`, `--al-font-family-mono`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
+`--al-button-height`, `--al-button-padding`, `--al-button-width`, `--al-font-family-mono`, `--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

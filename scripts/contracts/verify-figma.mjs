@@ -93,9 +93,17 @@ function titleCase(id) {
 }
 
 /** The builder's own skip predicate, mirrored (build-set-code.mjs walk):
- * sr-only boxes and content-less structural leaves never reach the canvas. */
-function buildable(raw) {
+ * sr-only boxes and content-less structural leaves never reach the canvas.
+ * A SPACER (in-flow visibility:hidden, measured 2026-11-29) is built as an
+ * unpainted frame of its box when that box has area, or when it sits in a
+ * parent with a gap (the gap is what a zero-area spacer contributes). */
+function buildable(raw, parent) {
   if (raw.w !== undefined && raw.w <= 2 && raw.h !== undefined && raw.h <= 2) return false;
+  if (raw.spacer && !(raw.kids ?? []).length) {
+    const pt = parent?.tokens ?? {};
+    const parentGap = !!(pt.gap || pt['column-gap'] || pt['row-gap'] || (parent?.computed?.gap > 0));
+    return (raw.w >= 1 && raw.h >= 1) || parentGap;
+  }
   const c = raw.computed ?? {};
   const hasContent = (raw.kids ?? []).length || Object.keys(raw.tokens ?? {}).length || raw.text || raw.ownText
     // Mirror of the builder's page-lane paints-count-as-content rule.
@@ -118,7 +126,7 @@ function measuredView(raw, rootX, rootY) {
     // colour, so the comparison needs both and has to pick per node type.
     bg: raw.computed?.bg ?? null,
     fc: raw.computed?.fc ?? null,
-    kids: (raw.kids ?? []).filter(buildable).map((k) => measuredView(k, rootX, rootY)),
+    kids: (raw.kids ?? []).filter((k) => buildable(k, raw)).map((k) => measuredView(k, rootX, rootY)),
   };
 }
 

@@ -51,6 +51,16 @@
     'border-top-color', 'border-top-width', 'border-top-style',
     'border-top-left-radius', 'border-top-right-radius',
     'border-bottom-right-radius', 'border-bottom-left-radius',
+    // LOGICAL corner radii — the same gap as logical padding below, one family over.
+    // al-dropdown-panel authors its panel AND body corners only as
+    // `border-start-start-radius: var(--hook, var(--al-theme-border-radius-role-surface, …))`
+    // (dropdown-panel.scss:14-17, :27-30), so probing only the physical corners
+    // recorded no radius token at all: the contract root had none while the browser
+    // computed r=[6,6,6,6], and the generated panel would have had square corners
+    // (found 2026-11-29 in the 22-component build prep). expand() folds these onto
+    // the physical corners, exactly as it folds logical padding.
+    'border-start-start-radius', 'border-start-end-radius',
+    'border-end-end-radius', 'border-end-start-radius',
     'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
     // LOGICAL padding — the library authors these, not the physical longhands, in 27 of
     // its components (list-item, menu-item, input, chip, field-note, tab-panel, …).
@@ -184,6 +194,22 @@
       out['padding-right'] = out['padding-right'] || r;
       out['padding-bottom'] = out['padding-bottom'] || b;
       out['padding-left'] = out['padding-left'] || l;
+    }
+    // LOGICAL -> PHYSICAL corners, BEFORE the `border-radius` shorthand for the same
+    // reason logical padding goes before `padding`: a logical longhand beats the
+    // shorthand, an explicitly authored physical corner (already in `out`) beats
+    // both. LTR + horizontal-tb assumed, the same seam as logical padding:
+    // start-start = top-left, start-end = top-right, end-end = bottom-right,
+    // end-start = bottom-left. The logical names are dropped once folded so no
+    // anatomy key resolves to a null Figma variable.
+    for (const [logical, physical] of [
+      ['border-start-start-radius', 'border-top-left-radius'],
+      ['border-start-end-radius', 'border-top-right-radius'],
+      ['border-end-end-radius', 'border-bottom-right-radius'],
+      ['border-end-start-radius', 'border-bottom-left-radius'],
+    ]) {
+      if (out[logical]) out[physical] = out[physical] || out[logical];
+      delete out[logical];
     }
     if (out['border-radius']) {
       const [tl, tr, br, bl] = box(parts(out['border-radius']));
@@ -542,10 +568,21 @@
    * still walked so a component missing from Figma can fall back to a flattened build.
    */
   function boundary(child, rootBox, depth, arbitrate) {
+    // The HOST's box is what takes part in the parent's layout. A hidden host that is
+    // out of flow (al-search's closed dropdown panel: visibility hidden + absolute)
+    // reserves nothing, so its inner tree must not come back as a spacer (see tree()).
+    const hcs = getComputedStyle(child);
+    if ((hcs.visibility === 'hidden' || hcs.visibility === 'collapse') && (hcs.position === 'absolute' || hcs.position === 'fixed')) return null;
     const innerRules = rulesOf(child.shadowRoot);
     const inner = [...child.shadowRoot.children].find((n) => n.tagName !== 'STYLE');
     const sub = inner ? tree(inner, rootBox, innerRules, depth + 1, arbitrate) : null;
     if (!sub) return null;
+    // The HOST's margin is what spaces this instance inside its parent (the outer
+    // rules, or the host's own :host rules); the inner root's margin is internal to
+    // the nested component's own set, so the host's facts replace it here. A
+    // display:contents host generates no box (al-stat's :host): its inner root IS
+    // the box in the parent's layout, so that root keeps its own margin.
+    if (hcs.display !== 'contents') applyMargin(sub, marginFacts(child, hcs), !sub.spacer);
     sub.host = child.tagName.toLowerCase();
     const ha = {};
     for (const a of child.attributes) ha[a.name] = a.value;
@@ -569,6 +606,16 @@
       if (sn && named.indexOf(sn) === -1) named.push(sn);
     }
     sub.hostSlots = named;
+    // An OUT-OF-FLOW host (al-toast's close al-button: position absolute, anchored
+    // top-right by inset-inline-end / inset-block-start). The host is the box the
+    // composite positions; the inner root walked above stays in flow inside it, so
+    // its own `pos` says nothing about the host. Recorded only for absolute/fixed
+    // (the null-at-initial discipline), with the sides its insets anchor.
+    if (hcs.position === 'absolute' || hcs.position === 'fixed') {
+      sub.hostPos = hcs.position;
+      const hostAnchors = insetSides(child, hcs);
+      if (hostAnchors) sub.hostInset = hostAnchors;
+    }
     return sub;
   }
 
@@ -632,12 +679,707 @@
     return out.length ? out : undefined;
   }
 
+  /* ---------- STRUCTURED PAINT FACTS (2026-11-29) -------------------------------
+   * Four things a component paints that the per-property token walk above cannot
+   * express, found while preparing 22 components for generation. Each is recorded ONLY
+   * on a node that has it (the null-at-initial discipline of wrap/grow), so a node
+   * without one serializes exactly as before, and each carries TOKEN provenance read
+   * from the authored CSS, never inferred from a colour:
+   *
+   *   node.gradients  background-image gradients as stops (token + resolved colour +
+   *                   position). The skeleton fill is `background: linear-gradient(…)`
+   *                   and was kept only as a computed string, so a generated set
+   *                   painted nothing and logged no miss.
+   *   node.shadow     box-shadow as layers (x/y/blur/spread/colour/inset). The token
+   *                   was already recorded under tokens['box-shadow'] (it names a
+   *                   Figma EFFECT STYLE, not a variable), but no geometry was.
+   *   node.svg        an inline <svg> as viewBox + one path per shape, each with its
+   *                   fill/stroke paint resolved to the custom-property CHAIN it came
+   *                   from (presentation attribute, stylesheet rule or currentColor).
+   *                   The logo's two-colour wordmark and the spinner's wedges were
+   *                   `path` leaves with no paint and no geometry.
+   *   node.spacer     a visibility:hidden node that still takes layout space. These
+   *                   were dropped, so a last stepper item hugged 36px where the
+   *                   browser keeps 136px.
+   * Paint/gradient facts are taken in the DEFAULT state only (`arbitrate`), the same
+   * gate as token arbitration: the contract samples default rows for anatomy and
+   * diffs only token maps across states. */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /** Split on a top-level separator, keeping `fn(a, b)` groups whole. */
+  function splitTop(value, sep) {
+    const out = [];
+    let depth = 0, cur = '';
+    for (const ch of String(value)) {
+      if (ch === '(') depth++;
+      if (ch === ')') depth--;
+      if (ch === sep && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  // Per-__spec caches: rule lists per root, rebuilt source rules per shadow root, and
+  // declOn() results per (property, element) — a token lookup walks to :root and
+  // matches every document rule on the way, for every shape that uses that token.
+  let RULES_BY_ROOT = new Map();
+  let RAW_RULES = new Map();
+  let DECLS = new Map();
+  function resetFactCaches() { RULES_BY_ROOT = new Map(); RAW_RULES = new Map(); DECLS = new Map(); }
+
+  /** The rules visible to `node`'s own tree: its shadow root's adopted sheets, or the
+   * document's sheets for light DOM. */
+  function rulesFor(node) {
+    const root = node.getRootNode && node.getRootNode();
+    if (!root) return [];
+    if (!RULES_BY_ROOT.has(root)) RULES_BY_ROOT.set(root, root.host ? rulesOf(root) : docRules());
+    return RULES_BY_ROOT.get(root);
+  }
+
+  /** A selector list's `:host` / `:host(<sel>)` parts, rewritten to test the host
+   * element itself; parts that reach past the host (`:host .x`) are not the host's. */
+  function hostSelector(sel) {
+    const keep = [];
+    for (const part of splitTop(sel, ',')) {
+      if (part === ':host') keep.push('*');
+      else {
+        const m = part.match(/^:host\((.+)\)$/);
+        if (m) keep.push(m[1]);
+      }
+    }
+    return keep.length ? keep.join(', ') : null;
+  }
+
+  /** The winning declaration of `prop` on element `n` itself: inline style, then the
+   * rules of n's own tree, then (lower: the outer context wins over :host) its shadow
+   * root's :host rules. Custom properties keep their raw text, so this is also how a
+   * hook like `--al-icon-fill: var(--al-theme-color-content-success-default)` is read. */
+  function declOn(n, prop) {
+    if (!n || n.nodeType !== 1) return null;
+    if (!DECLS.has(prop)) DECLS.set(prop, new Map());
+    const memo = DECLS.get(prop);
+    if (!memo.has(n)) memo.set(n, declOnUncached(n, prop));
+    return memo.get(n);
+  }
+  function declOnUncached(n, prop) {
+    if (n.style && n.style.getPropertyValue) {
+      const v = n.style.getPropertyValue(prop).trim();
+      if (v) return { value: v, src: 'style' };
+    }
+    const best = (list, selOf) => {
+      let hit = null;
+      for (const r of list) {
+        const sel = selOf(r);
+        if (!sel) continue;
+        let ok = false;
+        try { ok = n.matches(sel); } catch (e) { continue; }
+        if (!ok) continue;
+        const v = r.style.getPropertyValue(prop).trim();
+        if (!v) continue;
+        const score = (r.style.getPropertyPriority(prop) === 'important' ? 1e12 : 0) + spec(sel) * 100000 + r.order;
+        if (!hit || score >= hit.score) hit = { value: v, src: 'rule', score };
+      }
+      return hit;
+    };
+    const outer = best(rulesFor(n), (r) => r.sel);
+    if (outer) return { value: outer.value, src: outer.src };
+    if (n.shadowRoot) {
+      const host = best(rulesOf(n.shadowRoot), (r) => hostSelector(r.sel));
+      if (host) return { value: host.value, src: host.src };
+    }
+    return null;
+  }
+
+  /** Flattened-tree parent: a slotted node inherits from its slot, a shadow root's
+   * top-level element from the host. */
+  function parentOf(n) {
+    return n.assignedSlot || n.parentElement || (n.parentNode && n.parentNode.host) || null;
+  }
+
+  /** Nearest ancestor-or-self of `n` declaring custom property `name`: { value, el }. */
+  function customPropDecl(n, name) {
+    for (let m = n; m; m = parentOf(m)) {
+      const d = declOn(m, name);
+      if (d) return { value: d.value, el: m };
+    }
+    return null;
+  }
+
+  /** Follow a value's var() references through the declarations that define them and
+   * return the custom-property NAMES visited, outermost first (`--al-` stripped):
+   * `var(--al-icon-fill)` -> ['icon-fill', 'theme-color-content-success-default', …].
+   * Component HOOKS (icon-fill, panel-box-shadow) and design TOKENS look alike here;
+   * the Node side keeps the first name its token table knows. Capped at 4 hops. */
+  function varChain(at, value) {
+    const chain = [];
+    let v = unwrapVar(at, value);
+    let n = at;
+    for (let i = 0; i < 4; i++) {
+      const name = tokenOf(v);
+      if (!name) break;
+      chain.push(name);
+      const d = customPropDecl(n, '--al-' + name);
+      if (!d) break;
+      const next = unwrapVar(d.el, d.value);
+      if (!/var\(/i.test(next)) break;
+      v = next;
+      n = d.el;
+    }
+    return chain;
+  }
+
+  /** Where an INHERITED property's value on `el` is declared: the nearest
+   * ancestor-or-self with a style/rule declaration, or (SVG) a presentation attribute,
+   * which beats inheritance but loses to any rule matching the same element. */
+  function inheritedDecl(el, prop) {
+    for (let n = el; n; n = parentOf(n)) {
+      const d = declOn(n, prop);
+      if (d) return { ...d, el: n };
+      if (n.namespaceURI === SVG_NS && n.getAttribute) {
+        const a = (n.getAttribute(prop) || '').trim();
+        if (a && a !== 'inherit') return { value: a, src: 'attr', el: n };
+      }
+    }
+    return null;
+  }
+
+  /** An SVG paint (fill / stroke) with its provenance. `css` is the resolved paint;
+   * `chain` the custom properties it came through; `currentColor` when it resolved
+   * through the inherited text colour. Null when nothing is painted. */
+  function paintOf(el, prop) {
+    const css = getComputedStyle(el).getPropertyValue(prop).trim();
+    if (!css || css === 'none') return null;
+    const out = { css };
+    const d = inheritedDecl(el, prop);
+    if (!d) return out; // the initial black, authored nowhere
+    out.src = d.src;
+    let at = d.el;
+    let v = unwrapVar(at, d.value).trim();
+    if (/^currentcolor$/i.test(v)) {
+      out.currentColor = true;
+      // currentColor resolves against the colour of the element USING it.
+      const c = inheritedDecl(el, 'color');
+      if (!c) return out;
+      at = c.el;
+      v = c.value;
+    }
+    const chain = varChain(at, v);
+    if (chain.length) out.chain = chain;
+    return out;
+  }
+
+  const num = (v) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const r2 = (n) => Math.round(n * 100) / 100;
+
+  /** One SVG basic shape as path data, from its geometry attributes. Null when the
+   * shape uses units this cannot resolve (percentages) or is not a shape. */
+  function shapePath(c) {
+    const tag = c.tagName.toLowerCase();
+    const a = (k) => c.getAttribute(k);
+    if ([...c.attributes].some((x) => /^(x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)$/.test(x.name) && /%/.test(x.value))) return null;
+    if (tag === 'path') return a('d') || null;
+    if (tag === 'line') return `M${num(a('x1'))} ${num(a('y1'))}L${num(a('x2'))} ${num(a('y2'))}`;
+    if (tag === 'polyline' || tag === 'polygon') {
+      const p = (a('points') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+      if (p.length < 4) return null;
+      let d = `M${p[0]} ${p[1]}`;
+      for (let i = 2; i + 1 < p.length; i += 2) d += `L${p[i]} ${p[i + 1]}`;
+      return tag === 'polygon' ? d + 'Z' : d;
+    }
+    if (tag === 'circle' || tag === 'ellipse') {
+      const cx = num(a('cx')), cy = num(a('cy'));
+      const rx = tag === 'circle' ? num(a('r')) : num(a('rx'));
+      const ry = tag === 'circle' ? rx : num(a('ry'));
+      if (!(rx > 0 && ry > 0)) return null;
+      return `M${r2(cx - rx)} ${cy}A${rx} ${ry} 0 1 0 ${r2(cx + rx)} ${cy}A${rx} ${ry} 0 1 0 ${r2(cx - rx)} ${cy}Z`;
+    }
+    if (tag === 'rect') {
+      const x = num(a('x')), y = num(a('y')), w = num(a('width')), h = num(a('height'));
+      if (!(w > 0 && h > 0)) return null;
+      let rx = a('rx') !== null ? num(a('rx')) : null;
+      let ry = a('ry') !== null ? num(a('ry')) : null;
+      if (rx === null) rx = ry || 0;
+      if (ry === null) ry = rx;
+      rx = Math.min(rx, w / 2); ry = Math.min(ry, h / 2);
+      if (!rx || !ry) return `M${x} ${y}H${r2(x + w)}V${r2(y + h)}H${x}Z`;
+      return `M${r2(x + rx)} ${y}H${r2(x + w - rx)}A${rx} ${ry} 0 0 1 ${r2(x + w)} ${r2(y + ry)}`
+        + `V${r2(y + h - ry)}A${rx} ${ry} 0 0 1 ${r2(x + w - rx)} ${r2(y + h)}`
+        + `H${r2(x + rx)}A${rx} ${ry} 0 0 1 ${x} ${r2(y + h - ry)}`
+        + `V${r2(y + ry)}A${rx} ${ry} 0 0 1 ${r2(x + rx)} ${y}Z`;
+    }
+    return null;
+  }
+
+  /** The `transform` of a shape composed with its ancestor groups up to the <svg>, as
+   * [a, b, c, d, e, f]; null when it is the identity. */
+  function shapeMatrix(c, svg) {
+    let m = new DOMMatrix();
+    for (let n = c; n && n !== svg; n = n.parentElement) {
+      const list = n.transform && n.transform.baseVal;
+      if (!list || !list.numberOfItems) continue;
+      const t = list.consolidate();
+      if (!t) continue;
+      const k = t.matrix;
+      m = new DOMMatrix([k.a, k.b, k.c, k.d, k.e, k.f]).multiply(m);
+    }
+    if (m.isIdentity) return null;
+    return [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => Math.round(v * 10000) / 10000);
+  }
+
+  const SVG_SKIP = new Set(['defs', 'title', 'desc', 'style', 'metadata', 'clippath', 'mask', 'lineargradient', 'radialgradient', 'pattern', 'symbol', 'marker', 'filter']);
+  const SVG_SHAPES = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon']);
+
+  /** An inline <svg> as vector facts: viewBox + every painted shape as path data with
+   * its resolved paint. Elements it cannot express (text, use, image, foreignObject,
+   * percentage geometry) are NAMED in `unsupported`, never silently dropped. */
+  function svgFact(svg) {
+    const shapes = [];
+    const unsupported = [];
+    const walk = (n) => {
+      for (const c of n.children) {
+        const tag = c.tagName.toLowerCase();
+        if (SVG_SKIP.has(tag)) continue;
+        const ccs = getComputedStyle(c);
+        if (ccs.display === 'none' || ccs.visibility === 'hidden') continue;
+        if (tag === 'g' || tag === 'a') { walk(c); continue; }
+        if (!SVG_SHAPES.has(tag)) { unsupported.push(tag); continue; }
+        const d = shapePath(c);
+        if (!d) { unsupported.push(tag); continue; }
+        const shape = { tag, d };
+        const fill = paintOf(c, 'fill');
+        if (fill) shape.fill = fill;
+        const stroke = paintOf(c, 'stroke');
+        if (stroke) {
+          shape.stroke = stroke;
+          shape.strokeWidth = num(ccs.strokeWidth);
+          if (ccs.strokeLinecap && ccs.strokeLinecap !== 'butt') shape.linecap = ccs.strokeLinecap;
+          if (ccs.strokeLinejoin && ccs.strokeLinejoin !== 'miter') shape.linejoin = ccs.strokeLinejoin;
+        }
+        if (ccs.fillRule === 'evenodd') shape.fillRule = 'evenodd';
+        const m = shapeMatrix(c, svg);
+        if (m) shape.matrix = m;
+        // A running animation makes computed opacity a snapshot of a moment, so it is
+        // never recorded for an animated shape — only the animation's name is.
+        if (ccs.animationName && ccs.animationName !== 'none') shape.animation = ccs.animationName;
+        else {
+          const op = parseFloat(ccs.opacity);
+          if (Number.isFinite(op) && op < 1) shape.opacity = op;
+          const fo = parseFloat(ccs.fillOpacity);
+          if (Number.isFinite(fo) && fo < 1) shape.fillOpacity = fo;
+        }
+        shapes.push(shape);
+      }
+    };
+    walk(svg);
+    const fact = { viewBox: svg.getAttribute('viewBox') || null, shapes };
+    const par = svg.getAttribute('preserveAspectRatio');
+    if (par && par !== 'xMidYMid meet') fact.preserveAspectRatio = par;
+    if (unsupported.length) fact.unsupported = unsupported;
+    return fact;
+  }
+
+  /** box-shadow layers from the COMPUTED value (Chrome serializes each layer colour
+   * first: `rgba(19, 19, 17, 0.3) 0px 12px 32px -8px[ inset]`). */
+  function shadowLayers(value) {
+    const out = [];
+    for (const layer of splitTop(value, ',')) {
+      const segs = parts(layer);
+      const lens = [];
+      let color = null, inset = false;
+      for (const s of segs) {
+        if (s === 'inset') inset = true;
+        else if (/^-?[\d.]+(px)?$/.test(s)) lens.push(parseFloat(s));
+        else color = s;
+      }
+      if (lens.length < 2) continue;
+      out.push({ x: lens[0], y: lens[1], blur: lens[2] || 0, spread: lens[3] || 0, color, ...(inset ? { inset: true } : {}) });
+    }
+    return out.length ? out : null;
+  }
+
+  /** A host's component CSS rebuilt from its SOURCE TEXT with background declarations
+   * renamed to custom properties. Needed because the CSSOM cannot give the authored
+   * value back: `background: linear-gradient(var(--a) 0%, …)` followed by
+   * `background-size: 400% 400%` leaves every background longhand "pending
+   * substitution", which serializes EMPTY (`background-image: ;` — probed on
+   * al-skeleton 2026-11-29). A custom property keeps its raw text, so the renamed
+   * sheet does. Same rules, same order, same selectors as the adopted sheet. */
+  function rawRulesOf(sr) {
+    if (!sr || !sr.host) return [];
+    if (RAW_RULES.has(sr)) return RAW_RULES.get(sr);
+    const out = [];
+    let order = 0;
+    const visit = (rule) => {
+      if (rule.cssRules && !rule.selectorText) {
+        if (rule.media && !window.matchMedia(rule.media.mediaText).matches) return;
+        for (const r of rule.cssRules) visit(r);
+        return;
+      }
+      if (rule.selectorText) out.push({ sel: rule.selectorText, style: rule.style, order: order++ });
+    };
+    const styles = (sr.host.constructor && sr.host.constructor.elementStyles) || [];
+    for (const s of styles) {
+      const text = s && typeof s.cssText === 'string' ? s.cssText : null;
+      if (!text) continue;
+      try {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(text.replace(/(^|[{;\s])(background-image|background)\s*:/g, '$1--al-raw-$2:'));
+        for (const r of sheet.cssRules) visit(r);
+      } catch (e) { /* unparseable source: no authored text, colours only */ }
+    }
+    RAW_RULES.set(sr, out);
+    return out;
+  }
+
+  /** The winning authored `background` / `background-image` text for `el`, or null.
+   * An inline style wins (al-range writes its track fill as `style.background =
+   * linear-gradient(…)` from JS); otherwise the highest-ranked source rule. */
+  function authoredBackground(el) {
+    if (el.style && el.style.getPropertyValue) {
+      const inline = el.style.getPropertyValue('background-image').trim() || el.style.getPropertyValue('background').trim();
+      if (inline) return inline;
+    }
+    const root = el.getRootNode && el.getRootNode();
+    if (!root || !root.host) return null;
+    let best = null;
+    for (const r of rawRulesOf(root)) {
+      let hit = false;
+      try { hit = el.matches(r.sel); } catch (e) { continue; }
+      if (!hit) continue;
+      for (const p of ['--al-raw-background', '--al-raw-background-image']) {
+        const v = r.style.getPropertyValue(p).trim();
+        if (!v) continue;
+        const score = (r.style.getPropertyPriority(p) === 'important' ? 1e12 : 0) + spec(r.sel) * 100000 + r.order;
+        if (!best || score >= best.score) best = { value: v, score };
+      }
+    }
+    return best ? best.value : null;
+  }
+
+  /** Each top-level layer's gradient function as { type, args }, or null for a
+   * non-gradient layer (url(), none). */
+  function gradientLayers(text) {
+    return splitTop(text, ',').map((layer) => {
+      const m = layer.match(/((?:repeating-)?(?:linear|radial|conic)-gradient)\(/i);
+      if (!m) return null;
+      const start = m.index + m[0].length;
+      let d = 1, j = start;
+      for (; j < layer.length && d > 0; j++) { if (layer[j] === '(') d++; else if (layer[j] === ')') d--; }
+      return { type: m[1].toLowerCase(), args: splitTop(layer.slice(start, j - 1), ',') };
+    });
+  }
+
+  const SIDE_DEG = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 };
+  const isConfigArg = (s) => /^(to\s|-?[\d.]+(deg|grad|rad|turn)\b|circle|ellipse|closest|farthest|at\s|from\s)/i.test(s.trim());
+  const isPos = (s) => /^-?[\d.]+(%|px|rem|em)?$/.test(s);
+
+  /** A gradient's colour stops: [{ color, positions[] }] (colour hints skipped). */
+  function gradientStops(args) {
+    return args.filter((a) => !isConfigArg(a)).map((a) => {
+      const segs = parts(a);
+      const color = segs.find((s) => !isPos(s)) || null;
+      return { color, positions: segs.filter(isPos) };
+    }).filter((s) => s.color);
+  }
+
+  /** Background-image gradients with token provenance: the COMPUTED value gives the
+   * resolved colours and positions, the authored source text (rawRulesOf) gives each
+   * stop's token, kept only when it resolves to that same colour. */
+  function gradientFacts(el, cs) {
+    const computed = gradientLayers(cs.backgroundImage);
+    if (!computed.some(Boolean)) return null;
+    const authoredText = authoredBackground(el);
+    const authored = authoredText ? gradientLayers(authoredText) : [];
+    const sizes = splitTop(cs.backgroundSize || '', ',');
+    const out = [];
+    computed.forEach((g, i) => {
+      if (!g) return;
+      const fact = { type: g.type };
+      if (computed.length > 1) fact.layer = i;
+      const first = g.args[0] && isConfigArg(g.args[0]) ? g.args[0].trim() : null;
+      if (g.type.indexOf('linear') !== -1) {
+        let deg = 180;
+        if (first) {
+          const m = first.match(/^(-?[\d.]+)(deg|grad|rad|turn)$/);
+          if (m) deg = m[2] === 'deg' ? +m[1] : m[2] === 'turn' ? m[1] * 360 : m[2] === 'rad' ? m[1] * 180 / Math.PI : m[1] * 0.9;
+          else if (SIDE_DEG[first] !== undefined) deg = SIDE_DEG[first];
+          else fact.direction = first; // a corner keyword: its angle depends on the box
+        }
+        if (!fact.direction) fact.angle = Math.round((((deg % 360) + 360) % 360) * 100) / 100;
+      } else if (first) fact.shape = first;
+      const a = authored[i] || (authored.length === 1 ? authored[0] : null);
+      // Resolve each authored argument's var() first: a direction can be a hook
+      // (`var(--rtlGradientToRight, to right)`) that is a config arg, not a stop.
+      const aStops = a && a.type === g.type ? gradientStops(a.args.map((x) => unwrapVar(el, x))) : [];
+      const cStops = gradientStops(g.args);
+      fact.stops = cStops.map((s, k) => {
+        const stop = { color: s.color };
+        const p = s.positions[0];
+        if (p && /%$/.test(p)) stop.pos = Math.round(parseFloat(p) * 100) / 10000;
+        else if (p) stop.posCss = p;
+        const as = aStops.length === cStops.length ? aStops[k] : null;
+        if (as) {
+          const resolved = unwrapVar(el, as.color);
+          const t = tokenOf(resolved);
+          const m = resolved.match(/var\(\s*(--[a-z0-9-]+)/i);
+          if (t && m && sameValue(el, getComputedStyle(el).getPropertyValue(m[1]).trim(), s.color)) stop.token = t;
+        }
+        return stop;
+      });
+      const size = sizes[i] || sizes[0];
+      if (size && size !== 'auto' && size !== 'auto auto') fact.size = size;
+      out.push(fact);
+    });
+    return out.length ? out : null;
+  }
+
+  /* ---------- MARGINS (2026-11-29, margin-rule) ---------------------------------
+   * CSS margins were never measured, so they never reached Figma: al-alert's status
+   * icon abutted its message (alert.scss .al-c-alert__icon margin-inline-end:
+   * var(--al-theme-space), 16px in the browser) and al-stat's change line sat 12px
+   * tight under its label (stat.scss margin-block-start: var(--al-theme-space-sm)).
+   * The x/y geometry let emit-contracts DERIVE the space (layout.insetStart /
+   * insetBlockStart), but only as a literal number with no token, and only on the
+   * leading edge of one axis.
+   *
+   * This records the margin itself, on every box that has one:
+   *   node.computed.margin      [top, right, bottom, left] USED px (getComputedStyle
+   *                             resolves margins to used values), null when all four
+   *                             are 0 (the null-at-initial discipline of wrap/grow).
+   *   node.tokens['margin-*']   the token per PHYSICAL side, read from the authored
+   *                             declaration: physical longhands, the LOGICAL
+   *                             longhands (margin-block-start/-end, margin-inline-
+   *                             start/-end) and shorthands (margin-block,
+   *                             margin-inline, margin), folded LTR + horizontal-tb
+   *                             like logical padding (expand()). A token is kept ONLY
+   *                             when the side's winning declaration is a single
+   *                             var() that resolves to the used px, so a negated
+   *                             `calc(var(--x) * -1)` or an `auto` never binds a token.
+   *   node.computed.marginAuto  the sides whose declaration is `auto` (their used px is
+   *                             absorbed free space, not a spacing value).
+   * Margins do not apply to display:contents or table-internal boxes, and vertical
+   * margins do not move a non-replaced inline box, so those are not recorded. A
+   * nested component's node (boundary()) carries its HOST's margin, the box that
+   * takes part in the parent's layout, from the outer rules and the host's own :host
+   * rules; a synthetic slotted-text node carries none (it borrows its slot parent's
+   * describe()). Rules are matched UNREWRITTEN and every side is arbitrated against
+   * the used value, in every state: a margin is a default-state fact here, so it never
+   * creates a spurious stateOverrides delta. */
+  const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'];
+  const MARGIN_NAMES = ['margin', 'margin-block', 'margin-inline', 'margin-block-start', 'margin-block-end',
+    'margin-inline-start', 'margin-inline-end', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left'];
+  const REPLACED_TAGS = new Set(['IMG', 'SVG', 'svg', 'VIDEO', 'CANVAS', 'IFRAME', 'INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'OBJECT', 'EMBED']);
+
+  /** One declaration block's margin text per physical side: [{ side, value, prop, rank }],
+   * rank preferring the more specific name inside the same block (physical longhand
+   * 3 > logical longhand 2 > logical shorthand 1 > `margin` 0). Every name is offered
+   * as a candidate; the used value arbitrates, as pick() does. */
+  function marginTextsOf(style) {
+    const out = [];
+    const get = (p) => (style && style.getPropertyValue ? style.getPropertyValue(p).trim() : '');
+    const push = (side, value, prop, rank) => { if (value) out.push({ side, value, prop, rank }); };
+    const m = get('margin');
+    if (m) { const [t, r, b, l] = box(parts(m)); push('top', t, 'margin', 0); push('right', r, 'margin', 0); push('bottom', b, 'margin', 0); push('left', l, 'margin', 0); }
+    const mb = get('margin-block');
+    if (mb) { const p = parts(mb); push('top', p[0], 'margin-block', 1); push('bottom', p[1] || p[0], 'margin-block', 1); }
+    const mi = get('margin-inline');
+    if (mi) { const p = parts(mi); push('left', p[0], 'margin-inline', 1); push('right', p[1] || p[0], 'margin-inline', 1); }
+    push('top', get('margin-block-start'), 'margin-block-start', 2);
+    push('bottom', get('margin-block-end'), 'margin-block-end', 2);
+    push('left', get('margin-inline-start'), 'margin-inline-start', 2);
+    push('right', get('margin-inline-end'), 'margin-inline-end', 2);
+    for (const side of MARGIN_SIDES) push(side, get('margin-' + side), 'margin-' + side, 3);
+    return out;
+  }
+
+  /** The rules a box's margin can come from, highest tier first: its inline style,
+   * the rules of its own tree scope (rulesFor), ::slotted() rules of the slot it is
+   * assigned to, and, for a component HOST, its shadow root's :host rules (the outer
+   * context wins over :host for normal declarations, the inner one for !important). */
+  function marginCandidates(el, textsOf) {
+    const cands = [];
+    const add = (style, tier, score) => {
+      for (const c of (textsOf || marginTextsOf)(style)) {
+        const important = !!(style.getPropertyPriority && style.getPropertyPriority(c.prop) === 'important');
+        cands.push({ side: c.side, value: unwrapVar(el, c.value), score: (important ? 1e15 + (4 - tier) * 1e13 : tier * 1e13) + score * 10 + c.rank });
+      }
+    };
+    if (el.style) add(el.style, 4, 0);
+    const scan = (list, tier, selOf) => {
+      for (const r of list) {
+        const sel = selOf(r);
+        if (!sel) continue;
+        let ok = false;
+        try { ok = el.matches(sel); } catch (e) { continue; }
+        if (ok) add(r.style, tier, spec(sel) * 100000 + r.order);
+      }
+    };
+    scan(rulesFor(el), 3, (r) => r.sel);
+    if (el.assignedSlot) {
+      const slotted = (sel) => {
+        const keep = [];
+        for (const part of splitTop(sel, ',')) {
+          const m = part.match(/::slotted\((.+)\)\s*$/);
+          if (m) keep.push(m[1]);
+        }
+        return keep.length ? keep.join(', ') : null;
+      };
+      scan(rulesFor(el.assignedSlot), 2, (r) => slotted(r.sel));
+    }
+    if (el.shadowRoot) scan(rulesOf(el.shadowRoot), 1, (r) => hostSelector(r.sel));
+    cands.sort((a, b) => b.score - a.score);
+    return cands;
+  }
+
+  /** Margin facts of a rendered box (see the block comment above), or null. */
+  function marginFacts(el, cs) {
+    const d = cs.display;
+    if (!d || d === 'none' || d === 'contents' || (d.indexOf('table-') === 0 && d !== 'table-caption')) return null;
+    const used = [cs.marginTop, cs.marginRight, cs.marginBottom, cs.marginLeft].map((v) => r2(parseFloat(v) || 0));
+    if (d === 'inline' && !REPLACED_TAGS.has(el.tagName)) { used[0] = 0; used[2] = 0; }
+    if (!used.some((v) => Math.abs(v) >= 0.01)) return null;
+    const cands = marginCandidates(el);
+    const tokens = {};
+    const auto = [];
+    MARGIN_SIDES.forEach((side, i) => {
+      if (Math.abs(used[i]) < 0.01) return;
+      const mine = cands.filter((c) => c.side === side);
+      if (mine.length && /^auto$/i.test(mine[0].value)) { auto.push(side); return; }
+      for (const c of mine) {
+        const m = String(c.value).match(/^var\(\s*(--al-[a-z0-9-]+)\s*\)$/i);
+        if (!m) continue;
+        const resolved = getComputedStyle(el).getPropertyValue(m[1]).trim();
+        const rp = asPx(resolved, el);
+        if (rp !== null && Math.abs(rp - used[i]) < 0.5) { tokens['margin-' + side] = tokenOf(c.value); break; }
+      }
+    });
+    return { px: used, tokens, auto };
+  }
+
+  /** Attach margin facts to a measured node (or clear them: m null): px on
+   * `computed`, tokens beside the node's other authored tokens. A node with no
+   * margin gets NO key, so its serialization is exactly what it was before margins
+   * were measured. `withTokens` is false for a spacer (it records no tokens). */
+  function applyMargin(node, m, withTokens) {
+    if (node.computed) { delete node.computed.margin; delete node.computed.marginAuto; }
+    if (node.tokens) for (const side of MARGIN_SIDES) delete node.tokens['margin-' + side];
+    if (!m) return;
+    if (!node.computed) node.computed = {};
+    node.computed.margin = m.px;
+    if (m.auto.length) node.computed.marginAuto = m.auto;
+    if (withTokens) {
+      if (!node.tokens) node.tokens = {};
+      Object.assign(node.tokens, m.tokens);
+    }
+  }
+
+  /* ---------- INSET ANCHORS (2026-11-29, repair-al-toast) -----------------------
+   * An absolutely positioned box is placed against the edges its insets ANCHOR, and
+   * stays there when its containing block resizes: al-toast's close button is
+   * `position: absolute; inset-inline-end: var(--al-theme-space-xxs);
+   * inset-block-start: var(--al-theme-space-xxs)` (toast.scss
+   * .al-c-toast__close-button), so it holds the toast's top-right corner however wide
+   * the toast grows. The used x/y cannot say which edges those are, and neither can
+   * getComputedStyle: for a positioned box the resolved value of an `auto` inset is
+   * its USED px (CSSOM), so every side reads as a number. The authored declarations
+   * decide, read exactly like margins (marginCandidates: inline style, the box's own
+   * tree scope, ::slotted() rules, a host's :host rules; inside one block a physical
+   * longhand outranks a logical longhand, which outranks inset-block / inset-inline,
+   * which outranks `inset`), folded LTR + horizontal-tb.
+   *   node.computed.inset   the physical sides whose winning declaration is not
+   *                         `auto` (or an unresolvable var(), which computes to auto),
+   *                         on a position:absolute|fixed box only; no key when none
+   *                         is anchored (the box keeps its static position, at the
+   *                         start edges).
+   * A nested component's node carries its HOST's position and anchors instead
+   * (boundary(): hostPos / hostInset): the host is the box a composite positions,
+   * while the inner root measured for it stays in flow inside the host (al-toast's
+   * close al-button measured its inner <button> as position:relative, and the
+   * absolute host was never recorded, so the X built in flow and every dismissible
+   * toast came out 72px tall instead of 44/56). */
+  function insetTextsOf(style) {
+    const out = [];
+    const get = (p) => (style && style.getPropertyValue ? style.getPropertyValue(p).trim() : '');
+    const push = (side, value, prop, rank) => { if (value) out.push({ side, value, prop, rank }); };
+    const all = get('inset');
+    if (all) { const [t, r, b, l] = box(parts(all)); push('top', t, 'inset', 0); push('right', r, 'inset', 0); push('bottom', b, 'inset', 0); push('left', l, 'inset', 0); }
+    const ib = get('inset-block');
+    if (ib) { const p = parts(ib); push('top', p[0], 'inset-block', 1); push('bottom', p[1] || p[0], 'inset-block', 1); }
+    const ii = get('inset-inline');
+    if (ii) { const p = parts(ii); push('left', p[0], 'inset-inline', 1); push('right', p[1] || p[0], 'inset-inline', 1); }
+    push('top', get('inset-block-start'), 'inset-block-start', 2);
+    push('bottom', get('inset-block-end'), 'inset-block-end', 2);
+    push('left', get('inset-inline-start'), 'inset-inline-start', 2);
+    push('right', get('inset-inline-end'), 'inset-inline-end', 2);
+    for (const side of MARGIN_SIDES) push(side, get(side), side, 3);
+    return out;
+  }
+
+  /** The anchored sides of a position:absolute|fixed box (see the block comment
+   * above), or null: not positioned out of flow, or no side anchored. */
+  function insetSides(el, cs) {
+    if (!cs || (cs.position !== 'absolute' && cs.position !== 'fixed')) return null;
+    const cands = marginCandidates(el, insetTextsOf);
+    const sides = MARGIN_SIDES.filter((side) => {
+      const mine = cands.filter((c) => c.side === side);
+      const v = mine.length ? String(mine[0].value).trim() : '';
+      return v !== '' && !/^auto$/i.test(v);
+    });
+    return sides.length ? sides : null;
+  }
+
+  /** Does anything inside a hidden node opt back in with visibility:visible? */
+  function visibleInside(el) {
+    const scan = (root) => {
+      for (const c of root.querySelectorAll('*')) {
+        const ccs = getComputedStyle(c);
+        if (ccs.visibility === 'visible' && ccs.display !== 'none') return true;
+        if (c.shadowRoot && scan(c.shadowRoot)) return true;
+      }
+      return false;
+    };
+    return scan(el) || (el.shadowRoot ? scan(el.shadowRoot) : false);
+  }
+
   function tree(el, rootBox, rules, depth, arbitrate) {
     if (depth > MAX_DEPTH) return null;
     const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return null;
+    if (cs.display === 'none') return null;
+    // visibility:hidden paints nothing but, IN FLOW, still takes its box (the last
+    // stepper item's connector: opacity 0 + visibility hidden, 136px of row). Such a
+    // node becomes a SPACER: its box and layout facts, no tokens, no text, so a
+    // builder reserves the space without painting. A hidden ROOT renders nothing, and
+    // an out-of-flow (absolute/fixed) hidden node keeps no space: both are dropped, as
+    // before. Descendants are walked only if one opts back in with visibility:visible.
+    const hidden = cs.visibility === 'hidden' || cs.visibility === 'collapse';
+    if (hidden && (depth === 0 || cs.position === 'absolute' || cs.position === 'fixed')) return null;
     const node = describe(el, rootBox, rules, arbitrate);
     node.kids = [];
+    if (hidden) {
+      node.authored = {};
+      node.tokens = {};
+      node.unmatched = [];
+      node.spacer = true;
+    }
+    // A spacer's margin takes part in layout too; it just records no token.
+    applyMargin(node, marginFacts(el, cs), !hidden);
+    // The edges an absolute/fixed box's insets anchor (see insetSides).
+    const anchors = insetSides(el, cs);
+    if (anchors) node.computed.inset = anchors;
+    if (hidden && !visibleInside(el)) return node;
+    if (arbitrate && !hidden) {
+      const gradients = gradientFacts(el, cs);
+      if (gradients) node.gradients = gradients;
+      if (cs.boxShadow && cs.boxShadow !== 'none') {
+        const shadow = shadowLayers(cs.boxShadow);
+        if (shadow) node.shadow = shadow;
+      }
+      if (el.namespaceURI === SVG_NS && el.tagName.toLowerCase() === 'svg') node.svg = svgFact(el);
+    }
     node.pseudo = pseudoBoxes(el, cs);
     // A <canvas> is PAINTED BY JS and has no CSS to read — the hero's sparse glyph field
     // (+ o > -) is one, so a CSS-only walk sees an empty box. Export its pixels instead.
@@ -754,7 +1496,8 @@
     return node;
   }
 
-  window.__debug = { expand, classifyBorder, parts, box, unwrapVar, tokenOf, spec, authored, rulesOf };
+  window.__debug = { expand, classifyBorder, parts, box, unwrapVar, tokenOf, spec, authored, rulesOf,
+    svgFact, paintOf, varChain, gradientFacts, shadowLayers, authoredBackground, resetFactCaches };
 
   /**
    * Rules visible to LIGHT DOM. `rulesOf` reads adoptedStyleSheets, which is right for a
@@ -799,6 +1542,7 @@
     const out = [];
     const prev = MAX_DEPTH;
     MAX_DEPTH = Number(maxDepth) || 14;
+    resetFactCaches();
     const rules = docRules();
     for (const el of document.querySelectorAll(selector)) {
       const rb = el.getBoundingClientRect();
@@ -818,6 +1562,7 @@
     state = state || 'default';
     const pseudos = STATE_PSEUDO[state];
     if (!pseudos) throw new Error('unknown state ' + state);
+    resetFactCaches();
 
     // Add the marker class so pseudo-rewritten selectors can match. We never inject
     // styles — matching is all we need, the values come from the authored rules.
@@ -847,7 +1592,20 @@
         if (!rootEl) continue;
         const rules = rewrite(rulesOf(host.shadowRoot));
         const rb = rootEl.getBoundingClientRect();
-        out.push({ tag: section.dataset.atom, case: wrap.dataset.case, state, root: tree(rootEl, rb, rules, 0, pseudos.length === 0) });
+        // Per-case depth (plan.mjs atom() `maxDepth`, served as data-max-depth):
+        // an ORGANISM is a composition of slotted layouts, as deep as a page
+        // section — the base footer's link copy sits at depth 10 (footer >
+        // layout > layout > column > list > list-item > its link/body/text
+        // wrappers > al-link > text), far below the component default of 6,
+        // so it was never measured. A case without the attribute walks
+        // exactly as before.
+        const depthBefore = MAX_DEPTH;
+        if (wrap.dataset.maxDepth) MAX_DEPTH = Number(wrap.dataset.maxDepth) || depthBefore;
+        try {
+          out.push({ tag: section.dataset.atom, case: wrap.dataset.case, state, root: tree(rootEl, rb, rules, 0, pseudos.length === 0) });
+        } finally {
+          MAX_DEPTH = depthBefore;
+        }
       }
     }
 

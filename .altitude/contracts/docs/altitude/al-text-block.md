@@ -4,7 +4,21 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-text-block
+A container for long-form body copy: CMS output, article text, legal copy,
+release notes. Slot ordinary HTML (`<p>`, `<h1>`-`<h6>`, `<ul>`, `<ol>`, `<a>`,
+`<blockquote>`) and the component sets the type, the heading scale and the
+vertical rhythm, so rich text renders on-system without any classes.
+
+It styles its DIRECT children only (`::slotted()` cannot reach deeper): a
+heading wrapped in a `<div>` keeps the page's default styling. Children stack
+in one column with a `--al-theme-space` gap, and each child is only as wide
+as its content (up to the block's width). Body text is body-md; use
+`--al-text-block-font` for lead copy.
+
+Do not use it for a single heading (use `<al-heading>`), for a short label or
+one-line caption (plain text or a typography utility class), or to lay out
+components (use `<al-layout>`). It owns no arrangement beyond the text
+column.
 
 ## Figma
 
@@ -20,8 +34,9 @@ Component: al-text-block
 
 #### `maxWidth`
 
-Prevents the text passage from expanding full width
-- **sm** Add a max width of --al-theme-layout-max-width-sm
+Caps the line length of the text. `sm` limits the block to
+`--al-theme-layout-max-width-sm` (600px); leave it unset for the full
+width of the container.
 
 **Figma-expression opt-out (T27):** `maxWidth` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -37,7 +52,7 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The text passage content | — | — |
+| `(default)` | The text content: paragraphs, headings, lists, links and blockquotes as direct children. | — | — |
 
 ## Events (0)
 

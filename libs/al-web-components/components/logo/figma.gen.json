@@ -1,0 +1,22 @@
+{
+  "$comment": "Per-component Figma-generation config (scripts/contracts/figma/component-config.mjs). GENERATED 2026-11-29 (figma-build gen-al-logo): set 'Logo' on page '🛠 Logo' (Atoms, between List Item and Pagination Item), Brand[Default/Southleft] x Tagline[No/Yes], 4 variants, every one joined to its measured box. anatomyCase 'Brand=default,Tagline=no' is the code default: no variant attribute (the Altitude wordmark) and an empty default slot, the bare logo al-header and al-footer nest; it sorts first and is pinned for stability. caseAxes: the measured dimension 'Brand' (plan.mjs al-logo) is backed by the prop variant (CEM type 'southleft'), which the auto-mapper cannot pair by name. 'Brand' names the LOGO ASSET the variant prop draws, not the <al-theme brand> theme. instance-map.southleft.mjs expects 'Brand' too, but reads a.brand, an attribute al-logo does not have, so it always resolves Default (its own bug, another lane). Tagline pairs the DEFAULT slot (slot \"\"), measured with the Default story's 'By Southleft' (logo.stories.ts); that text is the set's Text property. Build prep (2026-11-29) simulated that pairing Brand to variant through bindings.figma.pairWith makes the run drop the case trees and draw a label instead, so leave it unpaired. rootWidth/rootHeight: true pin each variant's measured box (201.86 or 190.05 wide; 27.98 bare, 47.98 with the tagline). The bare 28 includes the 4px flex gap before the empty tagline. The mark and wordmark are vectors from the measured svg fact (path data; fills bound to theme/color/content/primary-default and theme/color/content/neutral-default, read from the SVG presentation attributes in logo.ts). The tagline's margin-inline-start (--al-logo-tagline-margin-inline-start, 28px under the wordmark; 0 for Southleft) reaches Figma as the contract fact layout.insetStart, drawn as the tagline frame's leading padding. Known gaps, each named: (1) in the Tagline=No rows the wordmark sits 2px lower than in the browser inside the 28px box, because the empty 0x0 tagline is skipped, its flex gap goes with it, and justify-content:center centres the 24px svg; (2) the tagline renders with 1px letter spacing: its linked text style typography/body/xs/semibold binds typography/letter-spacing/1 (DTCG '1%', which Figma applies as 1px) where the CSS is 0.01em (0.12px), a library-wide text-style defect shared by every semibold and bold style; (3) the vectors are named 'path 1'/'path 2' because the svg fact records no per-shape class.",
+  "anatomyCase": "Brand=default,Tagline=no",
+  "caseAxes": [
+    {
+      "dimension": "Brand",
+      "prop": "variant",
+      "property": "Brand",
+      "valueMap": {
+        "default": "Default",
+        "southleft": "Southleft"
+      }
+    },
+    {
+      "dimension": "Tagline",
+      "slot": "",
+      "property": "Tagline"
+    }
+  ],
+  "rootWidth": true,
+  "rootHeight": true
+}

@@ -4,7 +4,30 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-tabs
+A tab set: a row of `<al-tab>` labels that switches which `<al-tab-panel>`
+below it is visible. Use it to divide ONE context into peer views the user
+moves between without leaving the page (Positions / Open orders / History
+under a portfolio; Overview / Usage / Tokens on a component page).
+
+Structure: every direct `<al-tab>` child goes in the default slot and every
+`<al-tab-panel slot="panel">` in the `panel` slot. They pair up by ORDER —
+the first tab shows the first panel — so keep the two lists the same length.
+`<al-tabs>` owns all selection state: it sets `isActive` on exactly one tab
+and its panel from `activeIndex`. Tabs and panels added later are wired up
+automatically.
+
+Keyboard: the tabs form one Tab stop (roving `tabindex`). ArrowLeft and
+ArrowRight move to the previous / next enabled tab and show its panel
+(wrapping at both ends); Home and End jump to the first / last enabled tab.
+Disabled tabs are skipped. Keys pressed inside a panel are never intercepted.
+When the tabs overflow their container, Previous / Next buttons appear at
+the ends of the row; each selects the neighbouring tab.
+
+Do not use it for: navigation between pages or routes (use links, e.g.
+`<al-link>` or `<al-menu>`); a multi-step task with an order
+(`<al-stepper>`); collapsible sections the user may open several of at once
+(`<al-accordion>`); a choice of value inside a form (`<al-radio-group>` or
+`<al-select>`).
 
 ## Figma
 
@@ -21,14 +44,17 @@ Component: al-tabs
 
 #### `activeIndex`
 
-Active tab state
-- Sets the initial active tab (e.g. 0 sets the first tab, 1 sets the second tab, etc.)
+Zero-based index of the selected tab. Defaults to `0` (the first tab).
+Set it to choose the initial tab or to switch tabs from code — the matching
+panel is shown and every other one hidden. Setting it does NOT fire
+`onTabsChange`; user selections update it before that event fires.
 
 #### `variant`
 
-Tabs variant
-- **default** Tabs are left-aligned, and the width of each tab is defined by the length of its content
-- **stretch** Tabs stretch horizontally to have equal widths, which is calculated by the width of the screen divided by the number of tabs
+Tab layout. Unset (the default) sizes each tab to its label and packs them
+from the start; `stretch` makes every tab an equal share of the full width
+(it sets each tab's `--al-tab-width` to `100%`).
+- **stretch** tabs grow to equal widths across the whole tab row
 
 **Figma-expression opt-out (T27):** `activeIndex` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -47,14 +73,14 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The tab items for the tabs | — | — |
-| `panel` | The tab panels that correspond to the slotted tab items | — | — |
+| `(default)` | The `<al-tab>` elements, in display order. | — | — |
+| `panel` | The `<al-tab-panel slot="panel">` elements, in the same order as the tabs. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onTabsChange` | Fired when the active tab changes, whether by user interaction or programmatically. Detail: `{ value, activeTabIdx }`. |
+| `onTabsChange` | Fired when the USER selects a tab: a click, ArrowLeft/ArrowRight/Home/End, or a scroll button. Clicking the tab that is already selected fires it again. NOT fired when `activeIndex` is set programmatically. `value` is the selected `<al-tab>` element and `activeTabIdx` its zero-based index. |
 
 ## Accessibility
 

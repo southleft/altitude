@@ -4,7 +4,24 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<div>`
 
-Component: al-radio
+One option of a single-choice question: a radio button with its label (the
+default slot), an optional field note and an optional error note.
+
+Put the options of one question inside an `<al-radio-group label="…">`,
+which supplies the fieldset and legend that name the question, one tab stop,
+arrow-key selection and `onRadioGroupChange`. Radios outside a group that
+share a `name` (in the same document or shadow root, and the same form)
+behave like a native radio group: checking one unchecks the others, the
+group is one tab stop (the checked radio, or the first enabled one), and the
+arrow keys move the selection.
+
+Do not use it for an option that can be turned off on its own or for
+several independent choices (use `al-checkbox`), for an on/off setting that
+applies immediately (use `al-toggle`), or for a long list of options (use
+`al-select`).
+
+Note: the radio is not form-associated; its value does not reach `FormData`.
+Read the checked radio's `value` from `onRadioChange` or `onRadioGroupChange`.
 
 ## Figma
 
@@ -30,55 +47,54 @@ Component: al-radio
 
 #### `ariaDescribedBy`
 
-aria-describedby attribute
-- Applied to the field note or error note for A11y
+The id given to the field note, which the input references with `aria-describedby`. Generated
+when a `fieldNote` is set; it is not a reference to an element of yours.
 
 #### `errorNote`
 
-Error message
-- An error field note that displays below the radio input
+Error text shown below the radio (with the `error` slot as an alternative). Pair it with `isError`.
 
 #### `fieldId`
 
-Id attribute
-- The ID used for A11y and to associate the label with the input
+The id of the radio's input, which its `<label>` points at. A unique id is generated when omitted.
 
 #### `fieldNote`
 
-Field note
-- The helper text that displays below the radio input
+Helper text shown below the radio, referenced by the input's `aria-describedby`.
 
 #### `hideLabel`
 
-Hide label?
-- If true, hides the label from displaying
+Whether the label is visually hidden. It stays the radio's accessible name.
 
 #### `isChecked`
 
-Checked attribute
+Whether the radio is checked. Checking one (by the user or by setting this) unchecks the
+other radios of its group. Activating a checked radio leaves it checked: a radio is only
+unchecked by choosing another.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Whether the radio is disabled: it cannot be checked, focused or reached with the arrow keys.
 
 #### `isError`
 
-Error state
-- Changes the component's treatment to represent an error state
+Whether the radio shows the error treatment. Set it with an `errorNote`; inside a group, set
+the error on the group instead. The danger edge shows whether or not the radio is checked.
 
 #### `isRequired`
 
-Required attribute
-- Sets the radio to be required for validation
+Whether a choice is required: sets `required` on the input for constraint validation.
+Inside a group, set it on the group, which passes it to every radio.
 
 #### `name`
 
-Name attribute
+The name shared by the radios of one question. Radios outside an al-radio-group that share a
+name (in the same root and form) form a group of their own.
 
 #### `value`
 
-Value attribute
+The value this option stands for, reported as `e.detail.value` of `onRadioChange` and
+`onRadioGroupChange`.
 
 **Figma-expression opt-out (T27):** `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `isRequired`, `name`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -112,15 +128,15 @@ Value attribute
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The component content that appears next to the radio | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `(default)` | The option's label text. | — | — |
+| `error` | Replaces the `errorNote` text with custom content. | — | — |
+| `field-note` | Replaces the `fieldNote` text with custom content (such as an `al-field-note` with an icon). | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onRadioChange` | Fired when this radio becomes checked. Detail: `{ checked, name, value }`. |
+| `onRadioChange` | Fired when this radio becomes checked by the user: a click or Space, Enter, or an arrow key that moves the selection onto it. `e.detail` carries `checked` (true), the radio's `name` and its `value`. Bubbles and is composed. Not fired when `isChecked` is set directly. |
 
 ## Accessibility
 
@@ -172,9 +188,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-radio`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (14)
+## Tokens referenced (13)
 
-`--al-theme-border-radius-round`, `--al-theme-border-width`, `--al-theme-border-width-md`, `--al-theme-color-background-neutral-strong`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-focus-ring`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`
+`--al-theme-border-radius-round`, `--al-theme-border-width-md`, `--al-theme-color-background-neutral-strong`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-focus-ring`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`
 
 ---
 

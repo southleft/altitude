@@ -2,18 +2,22 @@
 
 # al-command-palette — Command Palette
 
-**Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
+**Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-command-palette
+A modal search over the app's actions, in the cmd/ctrl+K style: the user types, the matching
+actions are fuzzy-ranked, and Enter or a click runs one ("Go to Orders", "Export inventory",
+"Switch to dark theme"). The component only reports the choice through
+`onCommandPaletteAction`; your handler performs it.
 
-A cmd/ctrl+k overlay with fuzzy search over a provided action list.
-Reuses `al-focus-trap` for the same focus-containment behavior as
-`al-dialog`/`al-popover`, and the same "always-rendered, opacity/visibility
-toggled" overlay shape as `al-dialog` for its backdrop + transition.
+Open it with a control in the `trigger` slot, with Cmd/Ctrl+K when `enableShortcut` is set,
+with `open()`, or by setting `isActive`. While open it traps focus, makes the rest of the page
+inert and locks page scroll; closing (Escape, a click on the backdrop, or choosing an action)
+returns focus to where it was. The action list is `actions`, an array of
+`{ id, label, group?, keywords?, icon? }`.
 
-The `actions` array is the entire action-provider API: `{ id, label, group?,
-keywords?, icon? }`. `icon` names must already be registered (see the icon
-system section of AGENTS.md) — the palette does not register glyphs on your behalf.
+Do not use it to filter data on the page (`al-search`, or `al-combobox` to pick a value), for a
+short list of actions attached to one control (`al-popover` with `al-menu`), or for a form or
+confirmation (`al-dialog`).
 
 ## Figma
 
@@ -21,12 +25,13 @@ system section of AGENTS.md) — the palette does not register glyphs on your be
 - Node id: not pinned (`nodeId: null`) — resolve this set by **NAME** via the parity manifest (`.altitude/figma-sync/parity-manifest.json`) or the `altitude_check_parity` MCP tool at need. Node ids for by-name-mapped components are re-minted when their Figma page is rebuilt, so a value hard-coded here would go stale — see `.altitude/PARITY.md`.
 - File: https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/
 
-## Props (8)
+## Props (9)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `actions` | string | `Array<ALCommandAction>` | `[]` | — |
-| `ariaLabel` | string | — | `'Command palette'` | — |
+| `ariaLabel` | string | — | — | — |
+| `dialogLabel` | string | — | `'Command palette'` | — |
 | `emptyText` | string | — | `'No matching commands'` | — |
 | `enableShortcut` | boolean | — | — | — |
 | `isActive` | boolean | — | — | — |
@@ -36,12 +41,22 @@ system section of AGENTS.md) — the palette does not register glyphs on your be
 
 #### `actions`
 
-Settable as a JSON attribute as well as a property, so the palette can be
-driven from static HTML and SSR — not only from JavaScript.
+The actions to search: an array of `{ id: string; label: string; group?: string;
+keywords?: string[]; icon?: string }`. `label` is shown and matched; `keywords` are matched
+but not shown; actions with the same `group` render under that group heading (ungrouped ones
+first); `icon` is a registered `<al-icon>` name (the palette does not register glyphs for you);
+`id` comes back in `onCommandPaletteAction`. Settable as a JSON attribute as well as a
+property, so the palette works from static HTML and SSR.
 
 #### `ariaLabel`
 
-Accessible label for the dialog surface.
+Deprecated alias for `dialogLabel`, kept so existing markup keeps working; `dialogLabel` wins
+when both are set. Its HTML attribute is `arialabel`, not `aria-label`: an `aria-label` on
+the host labels nothing.
+
+#### `dialogLabel`
+
+Accessible name of the palette's dialog, announced when it opens.
 
 #### `emptyText`
 
@@ -49,29 +64,28 @@ Text shown when no action matches the query.
 
 #### `enableShortcut`
 
-Opt-in: when true, a document-level Cmd/Ctrl+K listener toggles the palette open.
+Opt in to a document-level Cmd/Ctrl+K shortcut that toggles the palette. Off by default, so
+two palettes, or a page that already owns the shortcut, do not collide.
 
 #### `isActive`
 
-Is the palette open?
+Whether the palette is open. Setting it opens or closes the palette exactly as `open()` /
+`close()` do: focus, page inertness, scroll lock and the open/close events all follow.
 
 #### `placeholder`
 
-Input placeholder text.
+Hint text in the search field. It is not the field's accessible name; see `searchLabel`.
 
 #### `searchLabel`
 
-Accessible name for the search input.
-
-NOT the placeholder. A placeholder is not an accessible name — it is
-removed from the accessibility tree the moment the user types, so the field
-a screen-reader user is mid-way through becomes an unnamed combobox. The
-two are set separately for that reason.
+Accessible name of the search field. It is set separately from `placeholder` because a
+placeholder is not an accessible name: it disappears from the accessibility tree as soon as
+the user types.
 
 #### `transitionDelay`
 
-Number of ms of the palette's open/close CSS transition delay, used to delay
-focus trap activation. Mirrors al-dialog's `transitionDelay`.
+Milliseconds to wait after opening before focus moves into the search field, matching the
+open transition. Lower it if you shorten the transition.
 
 ## Variant axes
 
@@ -79,21 +93,22 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 ## States
 
-_No interaction states recorded._
+`focus`
 
-## Slots (1)
+## Slots (2)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | Optional content rendered above the results list (e.g. recent-searches). | — | — |
+| `(default)` | Optional content shown above the results list, such as a "Recent" note. | — | — |
+| `trigger` | Optional control that opens the palette when activated, such as `<al-button>Search…</al-button>`. Without it, open the palette with the shortcut, `open()` or `isActive`. | — | — |
 
 ## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onCommandPaletteAction` | Fired when an action is chosen (click or Enter). Detail: `{ action }` — the selected `ALCommandAction`. |
-| `onCommandPaletteClose` | Fired when the palette closes by any means (Escape, backdrop click, or an action being chosen). Detail: `{ active }` — always `false`. |
-| `onCommandPaletteOpen` | Fired when the palette opens. Detail: `{ active }` — always `true`. |
+| `onCommandPaletteAction` | Fired when the user chooses an action (click, or Enter on the highlighted one), just before the palette closes. `action` is the chosen entry of `actions`. |
+| `onCommandPaletteClose` | Fired when the palette closes, by any means (Escape, a backdrop click, choosing an action, `close()` or clearing `isActive`). `active` is always `false`. |
+| `onCommandPaletteOpen` | Fired when the palette opens, by any means (trigger, shortcut, `open()` or setting `isActive`). `active` is always `true`. |
 
 ## Accessibility
 
@@ -102,7 +117,19 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-Anatomy was not measured when this contract was authored (`anatomySource: "unavailable"`) — see `.altitude/contracts/README.md` § Anatomy availability is best-effort. No root-level token table to show.
+**Anatomy case measured:** `Content=populated` (source: `measured`)
+
+### Root — `<div class="al-c-command-palette__container">`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| border-bottom-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-bottom-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| box-shadow | `--al-theme-box-shadow-lg` | `theme/box-shadow/lg` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
@@ -114,9 +141,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-command-palette`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (0)
+## Tokens referenced (21)
 
-_None._
+`--al-font-weight-semibold`, `--al-theme-border-radius-lg`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-box-shadow-lg`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon`, `--al-theme-space-md`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`
 
 ---
 

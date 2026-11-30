@@ -4,7 +4,15 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<li>`
 
-Component: al-breadcrumbs-item
+One step of an `<al-breadcrumbs>` trail: a link to an ancestor page, or the current page as plain
+text. Use it only inside `<al-breadcrumbs>`, which marks the last item as current and adds the
+separators.
+
+Give every ancestor an `href` so it renders a real link. The current item (`isCurrent`, set by the
+parent on the last item) renders plain text with `aria-current="page"` when it has no `href`, or a
+link removed from the tab order when it has one. A non-current item without `href` renders a
+`<button>` that does nothing by itself: handle its `click` (for client-side routing) or give it an
+`href`.
 
 ## Figma
 
@@ -12,40 +20,36 @@ Component: al-breadcrumbs-item
 - Node id: `3538:36342` (pinned)
 - [Open in Figma](https://www.figma.com/design/jwNINBLB0oBnxx3MQK9gr3/?node-id=3538-36342)
 
-## Props (5)
+## Props (4)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `hasSeparator` | boolean | — | — | — |
 | `href` | string | — | — | — |
 | `isCurrent` | boolean | — | — | — |
-| `isTruncated` | boolean | — | — | — |
 | `target` | enum | `_blank`, `_parent`, `_self`, `_top` | — | — |
 
 #### `hasSeparator`
 
-Indicates whether or not to add a separator icon after the breadcrumb item
+Shows the "/" separator after the item.
+
+`<al-breadcrumbs>` sets it on every item except the last, so you only set it on an item used
+outside a breadcrumbs trail.
 
 #### `href`
 
-Link URL
+URL of the page this item links to; without it the item renders text or a button.
 
 #### `isCurrent`
 
-Indicates if this the is the currently active breadcrumb item
-- **true** This is the current breadcrumb
-- **false** This is not the current breadcrumb
+Marks the item as the current page: `aria-current="page"`, out of the tab order, no hover.
 
-#### `isTruncated`
-
-Truncated attribute
-- Dynamically set by the ALBreadcrumbs
-- **true** The slotted content does not display in an <a></a> or <button></button>
-- **false** The slotted content does displays in an <a></a> or <button></button>
+`<al-breadcrumbs>` sets it on its last item and clears it on the others, so you only set it on
+an item used outside a breadcrumbs trail.
 
 #### `target`
 
-Target attribute for a link (i.e. set to _blank to open in new tab)
+Where the link opens (`_blank` for a new tab); used only with `href`.
 
 ## Variant axes
 
@@ -59,7 +63,7 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The breadcrumb item's content, typically text | — | — |
+| `(default)` | The item's label: the page title, optionally preceded by an `<al-icon>`. | — | — |
 
 ## Events (0)
 

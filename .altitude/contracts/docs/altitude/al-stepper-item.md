@@ -4,7 +4,19 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<li>`
 
-Component: al-stepper-item
+One step of an `<al-stepper>`: a numbered circle, a connector line to the
+next step, a label and an optional description. Use it only as a direct
+child of `<al-stepper>`, which numbers the steps, flags the last one and sets
+the orientation — do not set `stepNumber`, `isLast` or `variant` yourself
+inside a stepper; they are overwritten.
+
+You set the step's progress: `isComplete` replaces the number with a check
+mark; `isActive` highlights the current step and marks it
+`aria-current="step"`. Leave both unset for a step that is still to come.
+Completion is shown visually only — if screen-reader users need it, say it
+in the label or description text.
+
+Not interactive: it renders no button or link and fires no events.
 
 ## Figma
 
@@ -22,31 +34,31 @@ No Figma component set is mapped for `al-stepper-item` in the **Altitude Design 
 
 #### `isActive`
 
-Is active?
-- A visual representation of a step with an active/current state
+Marks this step as the current one: highlighted counter and
+`aria-current="step"`. Set it on exactly one step at a time.
 
 #### `isComplete`
 
-Is complete?
-- A visual representation of a step with a completed state
+Marks this step as finished: the step number is replaced by a check mark
+and the text is de-emphasised.
 
 #### `isLast`
 
-Is last?
-- A visual representation of the last step within an ALStepper
-- Dynamically set by the parent
+Hides the connector line after this step. Set automatically by the parent
+`<al-stepper>` on its last item (and cleared on the others whenever steps
+change); set it yourself only on a step rendered outside a stepper.
 
 #### `stepNumber`
 
-Step number
-- The number that appears for each step
-- Dynically set by the parent
+The number shown in the step's circle (default `1`). Set automatically by
+the parent `<al-stepper>` from the step's position (1, 2, 3 …), overwriting
+any value you set; set it yourself only on a step rendered outside a stepper.
 
 #### `variant`
 
-Variant
-- **default** renders a Stepper item with a horizontal layout
-- **vertical** renders a Stepper item with a vertical layout
+Orientation of the step. Set by the parent `<al-stepper>` from its own
+`variant`; unset (the default) is the row layout with the label under the number.
+- **vertical** puts the label beside the number and the connector below it
 
 ## Variant axes
 
@@ -60,9 +72,9 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The label for each stepper item | — | — |
-| `description` | The description that displays below the label | — | — |
-| `icon` | The icon that displays next to the label | — | — |
+| `(default)` | The step label (short text, e.g. "Shipping"). | — | — |
+| `description` | Optional supporting text shown under the label. | — | — |
+| `icon` | Optional `<al-icon>` shown with the label (beside it in a row stepper, before the text in a vertical one). | — | — |
 
 ## Events (0)
 
@@ -75,9 +87,9 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Orientation=default,Status=Active,Position=last` (source: `measured`)
+**Anatomy case measured:** `Orientation=default,Status=Default,Position=middle,Icon=no` (source: `measured`)
 
-### Root — `<li class="al-c-stepper-item al-is-active al-is-last">`
+### Root — `<li class="al-c-stepper-item">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
@@ -97,9 +109,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-stepper-item`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (10)
+## Tokens referenced (11)
 
-`--al-font-weight-semibold`, `--al-theme-border-width`, `--al-theme-color-background-primary-default`, `--al-theme-color-border-primary-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-primary-weak`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-border-width`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md-semibold-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

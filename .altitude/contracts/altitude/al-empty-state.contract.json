@@ -4,7 +4,7 @@
   "name": "Empty State",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-empty-state\n\nA centered \"nothing here yet\" placeholder — empty search results, empty\ntables/lists, zero-data dashboard states.",
+  "description": "A centred placeholder for a region that has nothing to show yet: an icon or\nillustration, a short heading, one supporting sentence and an optional row\nof actions.\n\nUse it for zero-data states: a search or filter that matched nothing, an\nempty table or list, a dashboard panel before its first data arrives, or a\nfirst-run screen that should point at the first action (\"Create your first\nproject\"). Render it IN PLACE of the empty content, inside the same card or\npanel, so the surrounding layout does not jump.\n\nDo not use it for errors (a failed request is `al-alert` or `al-banner`),\nfor loading (`al-skeleton` or `al-spinner`), or for a transient\nconfirmation (`al-toast`).\n\nAccessibility:\n- `heading` renders as a styled paragraph, not a heading element, so it does\n  not add an entry to the document outline. When the empty state is the\n  main content of a page, put a real `al-heading` above it.\n- It is not a live region. Showing it after a search announces nothing; if\n  the user must hear \"No results\", place it inside your own\n  `role=\"status\"` container.\n- The icon slot is decorative: give an `al-icon` no `iconTitle` and an\n  `img` an empty `alt`.\n- The `hidden` attribute hides it, even though the host is\n  `display: contents`.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "description",
-      "description": "Supporting description text.",
+      "description": "One sentence below the heading that says what to do next.\nFor example \"Try a different search term\". Omit it and nothing renders in\nits place.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "heading",
-      "description": "The empty-state heading.",
+      "description": "Short title of the empty state, such as \"No results found\".\nRenders as a semibold paragraph, not a heading element. Omit it and\nnothing renders in its place.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -43,11 +43,11 @@
   "slots": [
     {
       "name": "actions",
-      "description": "Optional action row (buttons/links), rendered below the description."
+      "description": "Optional actions (`al-button`, `al-link`), rendered below the description in a centred row that wraps."
     },
     {
       "name": "icon",
-      "description": "Optional icon or illustration, rendered above the heading."
+      "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically."
     }
   ],
   "composition": {
@@ -61,7 +61,7 @@
       "tag": "div",
       "cls": "al-c-empty-state",
       "box": {
-        "w": 299.1,
+        "w": 299,
         "h": 264
       },
       "layout": {
@@ -116,9 +116,20 @@
             "display": "flex",
             "direction": "row",
             "align": "normal",
-            "justify": "normal"
+            "justify": "normal",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
           },
-          "tokens": {},
+          "tokens": {
+            "margin-bottom": {
+              "code": "--al-theme-space-xs",
+              "figma": "theme/space/xs"
+            }
+          },
           "children": [
             {
               "tag": "span",
@@ -142,6 +153,21 @@
                   "box": {
                     "w": 36,
                     "h": 36
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-neutral-weak",
+                            "figma": "theme/color/content/neutral-weak"
+                          }
+                        }
+                      }
+                    ]
                   },
                   "layout": {
                     "display": "flex",
@@ -198,7 +224,8 @@
             "display": "block",
             "direction": "row",
             "align": "normal",
-            "justify": "normal"
+            "justify": "normal",
+            "insetBlockStart": 8
           },
           "tokens": {
             "color": {
@@ -229,7 +256,7 @@
           "ffCss": "Public Sans",
           "fwCss": "400",
           "box": {
-            "w": 267.1,
+            "w": 267,
             "h": 20
           },
           "layout": {
@@ -266,7 +293,14 @@
             "direction": "row",
             "align": "center",
             "justify": "center",
-            "wrap": "wrap"
+            "wrap": "wrap",
+            "insetBlockStart": 12,
+            "margin": [
+              12,
+              0,
+              0,
+              0
+            ]
           },
           "tokens": {
             "column-gap": {
@@ -277,6 +311,10 @@
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
             },
+            "margin-top": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
+            },
             "row-gap": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
@@ -285,7 +323,7 @@
           "children": [
             {
               "tag": "button",
-              "cls": "al-c-button",
+              "cls": "al-c-button al-c-button--primary al-c-button--md",
               "component": "al-button",
               "box": {
                 "w": 111.9,
@@ -329,6 +367,10 @@
                 "column-gap": {
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
+                },
+                "font-size": {
+                  "code": "--al-font-size-14",
+                  "figma": "typography/font-size/14"
                 },
                 "font-weight": {
                   "code": "--al-font-weight-semibold",
@@ -406,6 +448,7 @@
     }
   },
   "tokens": [
+    "--al-font-size-14",
     "--al-font-weight-semibold",
     "--al-icon-height",
     "--al-icon-width",
@@ -416,6 +459,7 @@
     "--al-theme-color-content-primary-weak",
     "--al-theme-size-control",
     "--al-theme-space",
+    "--al-theme-space-sm",
     "--al-theme-space-xs",
     "--al-theme-typography-body-sm",
     "--al-theme-typography-body-sm-letter-spacing",

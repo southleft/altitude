@@ -4,19 +4,25 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-combobox
+A text field with a filtered list of options: the user types to narrow the list and picks one
+option with the pointer or the keyboard (WAI-ARIA combobox with a listbox popup). Use it when
+the options are many (roughly 15 or more) or are fetched as the user types: a product, a
+customer, a SKU, a city.
 
-A text input with a filtered listbox popup, following the WAI-ARIA
-combobox/listbox/option pattern. Reuses `al-dropdown-panel` for the popup
-surface, `al-list`/`al-list-item` for options, and `al-input` for the
-field — the same primitives `al-select` and `al-search` are built on —
-rather than reinventing popover positioning or option rendering.
+Options come from `items`, an array of `{ label, value?, disabled? }`, set as a JSON attribute
+or as a property. With `filterMode="auto"` (the default) the combobox filters `items` itself by
+a case-insensitive substring match on `label`; with `filterMode="manual"` it shows `items` as
+given and fires `onComboboxFilter` on every keystroke so you can fetch and reassign them.
 
-Filtering is either automatic (`filterMode="auto"`, the default —
-`items` is filtered client-side by a case-insensitive substring match on
-`label`) or manual (`filterMode="manual"` — the consumer listens for
-`onComboboxFilter` and reassigns `items` themselves, e.g. from an async
-API call).
+Do not use it for a short fixed list where typing adds nothing (5 to 15 options): use
+`al-select`. Use `al-search` for a free-text query that is submitted rather than picked from a
+list, and `al-radio-group` when every option should stay visible. The value is a single
+option; there is no multi-select mode.
+
+The open listbox renders in the top layer (the Popover API, anchored to the field), so a
+combobox is safe inside `al-card` (`overflow: hidden`), an `al-table` cell or a scrolling region:
+no ancestor clips the popup. In a browser without the Popover API it falls back to absolute
+positioning, which such a container clips.
 
 ## Figma
 
@@ -24,12 +30,13 @@ API call).
 - Node id: `3694:11119` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3694-11119)
 
-## Props (17)
+## Props (20)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `align` | enum | `bottom`, `top` | `'bottom'` | _not expressed in Figma (by design)_ |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
+| `clearButtonText` | string | — | `'Clear'` | — |
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
@@ -40,86 +47,111 @@ API call).
 | `isError` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
 | `isOptional` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isRequired` | boolean | — | — | _not expressed in Figma (by design)_ |
+| `items` | string | `Array<ALComboboxItem>` | `[]` | — |
 | `label` | string | — | `'Label'` | _not expressed in Figma (by design)_ |
 | `noResultsText` | string | — | `'No results found'` | _not expressed in Figma (by design)_ |
 | `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
+| `position` | enum | `bottom`, `top` | `'bottom'` | — |
 | `selectedValue` | string | — | — | _not expressed in Figma (by design)_ |
 | `value` | string | — | `''` | _not expressed in Figma (by design)_ |
 
 #### `align`
 
-**Combobox alignment**
-- **bottom** Popup appears below the field
-- **top** Popup appears above the field
+Deprecated alias for `position`, kept so existing markup keeps working. `position` wins when
+both are set.
 
 #### `ariaDescribedBy`
 
-Aria describedby
+The id given to the rendered field note, referenced by the field's `aria-describedby`.
+Generated when omitted. It is not a reference to an element of yours.
+
+#### `clearButtonText`
+
+Accessible name of the clear (×) button shown while the field has text. Translate it with
+the rest of the page.
 
 #### `errorNote`
 
-The combobox error note
+Error message shown below the field while `isError` is set.
 
 #### `fieldId`
 
-The unique id of the field
+The id given to the text field. Generated when omitted.
 
 #### `fieldNote`
 
-The combobox field note
+Helper text shown below the field.
 
 #### `filterMode`
 
 How `items` is filtered as the user types.
-- **auto** filters `items` client-side by a case-insensitive substring match on `label`
-- **manual** performs no client-side filtering — listen for `onComboboxFilter` and
-  reassign `items` yourself (e.g. after an async request)
+- **auto** filters `items` in the browser by a case-insensitive substring match on `label`
+- **manual** does no filtering: listen for `onComboboxFilter` and reassign `items` yourself,
+  for example with the results of a server search
 
 #### `hideLabel`
 
-Hide the label?
+Hides the label visually while keeping it as the field's accessible name. Use it only where a
+visible heading already says what the field is for.
 
 #### `isActiveDropdown`
 
-Is the listbox popup open?
+Whether the listbox popup is open. The combobox opens and closes it itself; setting it opens
+or closes the popup and fires `onComboboxOpen` / `onComboboxClose` exactly as user
+interaction does.
 
 #### `isDisabled`
 
-The combobox's disabled attribute
+Disables the field: it cannot be focused, typed in or opened, and renders dimmed.
 
 #### `isError`
 
-Error state
+Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+field.
 
 #### `isOptional`
 
-Optional state
+Adds "(Optional)" after the label.
 
 #### `isRequired`
 
-The combobox's required attribute
+Marks the field required: an asterisk is added to the label and the input is `required`.
+
+#### `items`
+
+The options: an array of `{ label: string; value?: string; disabled?: boolean }`. `label` is
+the visible text (and what `filterMode="auto"` matches); `value` is what selection reports,
+falling back to `label`; `disabled` shows the option but makes it unselectable. Settable as a
+JSON attribute (`items='[{"label":"Apple","value":"apple"}]'`) or as a property.
 
 #### `label`
 
-The combobox's label
+The visible label of the field, also used as the listbox's accessible name. Always set it:
+the default, `'Label'`, is a placeholder.
 
 #### `noResultsText`
 
-Text shown in the popup when no options match the current query.
+Text shown in the popup when no option matches the query.
 
 #### `placeholder`
 
-Placeholder attribute
+Hint text shown in the empty field. It is not a label: set `label` as well.
+
+#### `position`
+
+Where the popup opens relative to the field: `bottom` (below) or `top` (above). When there is
+not enough room below, a `bottom` popup flips above for as long as it is open; the flip is not
+written back to this property.
 
 #### `selectedValue`
 
-The `value` of the currently selected option, if any. `undefined` while
-the user is typing a query that doesn't match a committed selection.
+The `value` of the picked option (its `label` when it has no `value`). Cleared to `undefined`
+as soon as the user edits the text again, so it only holds a value that matches the field.
 
 #### `value`
 
-The current text in the input. Reflects the selected option's label once
-an option has been chosen.
+The text in the field. While the user types it is their query; once they pick an option it is
+that option's `label`. Set it (with `selectedValue`) to show an initial selection.
 
 **Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `filterMode`, `isActiveDropdown`, `isOptional`, `isRequired`, `label`, `noResultsText`, `placeholder`, `selectedValue`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -148,17 +180,17 @@ an option has been chosen.
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
 
 ## Events (4)
 
 | Name | Description |
 | --- | --- |
-| `onComboboxChange` | Fired when an option is selected. Detail: `{ value, label, item }`. |
-| `onComboboxClose` | Fired when the listbox closes. Detail: `{ active }` — always `false`. |
-| `onComboboxFilter` | Fired as the input text changes, before filtering is applied. Detail: `{ query }`. |
-| `onComboboxOpen` | Fired when the listbox opens. Detail: `{ active }` — always `true`. |
+| `onComboboxChange` | Fired when the user picks an option. `value` is the option's `value`, or its `label` when it has none; `item` is the option object from `items`. |
+| `onComboboxClose` | Fired when the listbox closes, by a selection, Escape, Tab, an outside click or clearing `isActiveDropdown`. `active` is always `false`. |
+| `onComboboxFilter` | Fired on every edit of the text (and with an empty query when the field is cleared), before any filtering. In `filterMode="manual"` this is where you fetch and reassign `items`. |
+| `onComboboxOpen` | Fired when the listbox opens, by typing, ArrowDown/ArrowUp, a click on the field or setting `isActiveDropdown`. `active` is always `true`. |
 
 ## Accessibility
 
@@ -189,7 +221,7 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 
 ## Tokens referenced (17)
 
-`--al-icon-height`, `--al-icon-width`, `--al-input-padding-end`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-icon-height`, `--al-icon-width`, `--al-input-padding-end`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

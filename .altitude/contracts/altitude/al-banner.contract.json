@@ -4,15 +4,28 @@
   "name": "Banner",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-banner\n\nA page-level, full-width announcement bar — distinct from `<al-alert>`\n(which is a card-surfaced, contextual message).\n\nThe banner carries no tone `variant`. A banner is a single structural\nshape whose only behavioural prop is `isDismissible`; its leading icon and\nthat icon's color are the two things a consumer changes, and everything\nelse — the message, the trailing CTA — is slotted content. Override the\nglyph via the `icon` slot and its color via `--al-banner-icon-fill`.",
+  "description": "A page-level, full-width announcement bar for news that concerns the whole page or product, such as\na planned outage, a new feature or an expiring trial, with an optional trailing link and dismiss\ncontrol. Place it at the top of the page, outside the content layout.\n\nIt differs from `<al-alert>`, which sits inside the content it is about: the banner spans the page\nedge to edge on a neutral surface, with a hairline rule below it.\n\nThe banner carries no tone `variant`. A banner is a single structural\nshape whose only behavioural prop is `isDismissible`; its leading icon and\nthat icon's color are the two things a consumer changes, and everything\nelse — the message, the trailing CTA — is slotted content. Override the\nglyph via the `icon` slot and its color via `--al-banner-icon-fill`.\n\nWhen not to use it:\n- A message about one section or form on the page: use `al-alert` inside it.\n- Feedback on an action that should vanish by itself: use `al-toast`.\n- Anything that must block the user until they respond: use `al-dialog`.\n\nAccessibility: the bar is `role=\"status\"`, a polite live region, so a screen reader announces its\ntext without interrupting. The dismiss control is a real button named by `dismissLabel`.",
   "semantics": {
     "element": "div",
     "role": null
   },
   "props": [
     {
+      "name": "dismissLabel",
+      "description": "Accessible name of the dismiss button shown by `isDismissible`.",
+      "type": "string",
+      "rawType": "string",
+      "default": "'Dismiss'",
+      "bindings": {
+        "code": {
+          "attribute": "dismissLabel"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "isDismissed",
-      "description": "Whether the banner has been dismissed. Owned state, toggled by `close()`.",
+      "description": "Whether the banner has been dismissed and is hidden.\n\nSet to true by `close()` and the dismiss button. Set it back to false to show the banner again;\nthe banner does not remember a dismissal across page loads.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -26,7 +39,7 @@
     },
     {
       "name": "isDismissible",
-      "description": "Whether the banner shows a dismiss control.",
+      "description": "Shows a dismiss button at the end of the bar; activating it hides the banner.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -48,7 +61,7 @@
   "events": [
     {
       "name": "onBannerClose",
-      "description": "Fired when the banner is dismissed. Detail: `{ isDismissed }`."
+      "description": "Fired when the banner is dismissed by its close button or `close()`. `detail.isDismissed` is `true`."
     }
   ],
   "slots": [
@@ -68,12 +81,6 @@
   "composition": {
     "renders": [
       {
-        "tag": "al-alert",
-        "evidence": [
-          "template"
-        ]
-      },
-      {
         "tag": "al-button",
         "evidence": [
           "import"
@@ -88,14 +95,7 @@
       {
         "tag": "al-layout",
         "evidence": [
-          "template",
           "import"
-        ]
-      },
-      {
-        "tag": "al-link",
-        "evidence": [
-          "template"
         ]
       }
     ]
@@ -1269,7 +1269,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 40,
@@ -1313,6 +1313,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",

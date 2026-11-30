@@ -2,9 +2,23 @@
 
 # al-date-time-picker — Date Time Picker
 
-**Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
+**Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-date-time-picker
+A read-only field that opens a popup with a calendar and a list of times: the user picks a day
+and a time slot, then confirms with Apply (or discards with Cancel). The field shows the result
+as `dateFormat` plus the time, for example `Nov 29, 2026 4:30 PM`. Use it for one moment in time
+on a slot grid: a delivery window, a pickup time, an appointment.
+
+The field opens and closes the popup on click, Enter or Space. Picking a day moves focus to the
+time list; once a day and a time are picked, Apply is enabled and focused. The field text
+updates as the user picks. Apply confirms; Cancel or Escape closes the popup and reverts the
+field to the last applied date and time (when there is one); a click outside just closes it.
+Times are listed every `timeIncrements` minutes, for the whole day or between `timeStart` and
+`timeEnd`, in 12- or 24-hour form (`is24HourFormat`). Inside a `<form>` it is form-associated:
+`name` is submitted with the displayed `value`.
+
+Do not use it for a date alone (`al-date-picker`), for a time alone (`al-time-selector-list`), or
+for a range or period (there is no range picker: offer presets in an `al-select`).
 
 ## Figma
 
@@ -17,8 +31,8 @@ No Figma component set is mapped for `al-date-time-picker` in the **Altitude Des
 | `ariaDescribedBy` | string | — | — | — |
 | `cancelLabel` | string | — | `'Cancel'` | — |
 | `dateFormat` | enum | `MM/dd/yyyy`, `MMM dd yyyy`, `MMM dd, yyyy`, `dd MMM yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd` | `'MMM dd, yyyy'` | — |
-| `disabledMaxDate` | string | `any` | — | — |
-| `disabledMinDate` | string | `any` | — | — |
+| `disabledMaxDate` | string | `string \| Date` | — | — |
+| `disabledMinDate` | string | `string \| Date` | — | — |
 | `errorNote` | string | — | — | — |
 | `fieldId` | string | — | — | — |
 | `fieldNote` | string | — | — | — |
@@ -37,9 +51,9 @@ No Figma component set is mapped for `al-date-time-picker` in the **Altitude Des
 | `nextButtonText` | string | — | `'Next Month'` | — |
 | `placeholder` | string | — | — | — |
 | `previousButtonText` | string | — | `'Previous Month'` | — |
-| `selectedDate` | string | `any` | — | — |
-| `setActiveDate` | string | `any` | — | — |
-| `setActiveTime` | string | `any` | — | — |
+| `selectedDate` | string | — | — | — |
+| `setActiveDate` | string | `string \| Date` | — | — |
+| `setActiveTime` | string | — | — | — |
 | `startOnMonday` | boolean | — | — | — |
 | `submitLabel` | string | — | `'Apply'` | — |
 | `timeEnd` | number | — | — | — |
@@ -50,138 +64,154 @@ No Figma component set is mapped for `al-date-time-picker` in the **Altitude Des
 
 #### `ariaDescribedBy`
 
-Aria describedby
-- Used to connect the field note in the field to the input for accessibility
+The id given to the rendered field note, referenced by the field's `aria-describedby`.
+Generated when omitted. It is not a reference to an element of yours.
 
 #### `cancelLabel`
 
-Cancel button label
+Text of the popup's Cancel button. Translate it with the page.
 
 #### `dateFormat`
 
-Specify date format for UI display
+How the picked date is written in the field and in `value` (date-fns tokens): `MMM dd, yyyy`
+(the default, `Nov 29, 2026`), `MM/dd/yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd`, `MMM dd yyyy` or
+`dd MMM yyyy`.
 
 #### `disabledMaxDate`
 
-Maximum date for disabled dates (format: yyyy/mm/dd)
+The latest day that can be picked, such as `2026/12/31` (or a `Date`); later days are
+disabled. Without it the limit is the end of the year `multiYear` years ahead.
 
 #### `disabledMinDate`
 
-Minimum date for disabled dates (format: yyyy/mm/dd)
+The earliest day that can be picked, such as `2026/01/01` (or a `Date`); earlier days are
+disabled. Without it the limit is the start of the year `multiYear` years ago.
 
 #### `errorNote`
 
-Error note displayed beneath the field when in an error state
+Error message shown below the field while `isError` is set.
 
 #### `fieldId`
 
-The unique id of the field
+The id given to the field. Generated when omitted.
 
 #### `fieldNote`
 
-The field note displayed beneath the field
+Helper text shown below the field.
 
 #### `hideLabel`
 
-Hide label?
+Hides the label visually while keeping it as the field's accessible name. Use it only where a
+visible heading already says what the field is for.
 
 #### `is24HourFormat`
 
-Use 24 hour time format
+Lists and shows times in 24-hour form (`16:30`) instead of 12-hour form (`4:30 PM`).
 
 #### `isActive`
 
-Indicates whether a date has been selected
+Set to `true` once the user picks a date or a time (it does NOT mean the popup is open).
+Nothing in the library styles it any more; it remains, with its `al-is-active` class, only for
+consumer CSS that keyed on it.
 
 #### `isDayShortHand`
 
-Show the day of the week as a short hand, e.g. "M" for Monday
+Shows the weekday headings as one letter ("M") instead of the short name ("Mon").
 
 #### `isDisabled`
 
-The field's disabled attribute
+Disables the field: it cannot open the popup, renders dimmed, and is left out of form
+submission.
 
 #### `isError`
 
-Error state indicating an issue with the field
+Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+field.
 
 #### `isoFormat`
 
-ISO Format for date
+The date-fns format used internally to re-highlight the previously applied day when the user
+cancels. Leave it at the default; it does not change what the field shows (that is
+`dateFormat`).
 
 #### `isOptional`
 
-Optional state
-- Specifies that a field is optional and adds the text 'optional' to the label
+Adds "(Optional)" after the label.
 
 #### `isRequired`
 
-The field's required attribute
+Marks the field required: an asterisk is added to the label and the input is `required`.
 
 #### `label`
 
-The field's label
+The visible label of the field, also the accessible name of the popup. Always set it to what
+the moment is for ("Delivery window"); the default is a placeholder.
 
 #### `multiYear`
 
-Amount of years to go before and after the current date
+How many years before and after the current year the calendar offers when no
+`disabledMinDate` / `disabledMaxDate` is set.
 
 #### `name`
 
-The field's name attribute
+The name `value` is submitted under when the picker sits in a `<form>`. Reflected to the host
+attribute, which is what form association reads.
 
 #### `nextButtonText`
 
-Next month button text
+Accessible name of the calendar's next-month button. Translate it with the page.
 
 #### `placeholder`
 
-Placeholder attribute
-- Specifies a short hint that describes the expected value of an input element
+Hint text shown in the empty field. It is not a label.
 
 #### `previousButtonText`
 
-Previous month button text
+Accessible name of the calendar's previous-month button. Translate it with the page.
 
 #### `selectedDate`
 
-Holds the selected date value
+The last day the user picked, formatted with `dateFormat`.
 
 #### `setActiveDate`
 
-Set a specific date to be active
+A day to highlight as selected in the calendar, such as `2026/11/29` (or a `Date`).
 
 #### `setActiveTime`
 
-Set a specific time to be active (24 hour format, e.g., setActiveTime="16:00" for 4PM)
+A time to highlight as selected in the time list, in 24-hour `HH:mm` form: `16:00` for 4 PM.
 
 #### `startOnMonday`
 
-Start the day of the week on Monday
+Starts each calendar week on Monday instead of Sunday.
 
 #### `submitLabel`
 
-Submit button label
+Text of the popup's Apply button, which confirms the picked date and time.
 
 #### `timeEnd`
 
-Maximum time for between times display (24 hour format, e.g., timeEnd=${16} for 4PM)
+The last hour listed, 0-23: `17` ends the list at 5:00 PM. Applies only together with
+`timeStart`.
 
 #### `timeIncrements`
 
-Increments of time
+Minutes between the listed times: `30` (the default) lists 9:00, 9:30, 10:00…
 
 #### `timeSelectorLabel`
 
-Time selector heading label
+Heading shown above the time list.
 
 #### `timeStart`
 
-Minimum time for between times display (24 hour format, e.g., timeStart=${16} for 4PM)
+The first hour listed, 0-23: `9` starts the list at 9:00 AM. Applies only together with
+`timeEnd`; with either missing, the whole day is listed.
 
 #### `value`
 
-The field's value attribute
+The text shown in the field: the picked date (in `dateFormat`) and time, such as
+`Nov 29, 2026 4:30 PM`. Picking sets it. Setting it fills the field's text only: use
+`setActiveDate` / `setActiveTime` to also highlight that day and time in the popup.
 
 ## Variant axes
 
@@ -189,23 +219,23 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 ## States
 
-_No interaction states recorded._
+`disabled`
 
 ## Slots (2)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
 
 ## Events (4)
 
 | Name | Description |
 | --- | --- |
-| `onDateTimePickerClose` | Fired when the calendar overlay closes. Detail: `{ activeCalendar }` — the new open state. |
-| `onDateTimePickerDateChange` | Fired when the date portion changes. Detail: `{ value }` — the formatted date-time string. Fires independently of the time portion. |
-| `onDateTimePickerOpen` | Fired when the calendar overlay opens. Detail: `{ activeCalendar }` — the new open state. |
-| `onDateTimePickerTimeChange` | Fired when the time portion changes. Detail: `{ value }` — the formatted date-time string. Fires independently of the date portion. |
+| `onDateTimePickerClose` | Fired when the popup closes (Apply, Cancel, Escape, the field toggled, or a click outside). `activeCalendar` is always `false`. There is no separate "applied" event: read `value` here. |
+| `onDateTimePickerDateChange` | Fired when the user picks a day. `value` is the field's new text: the date, plus the time when one is already picked. |
+| `onDateTimePickerOpen` | Fired when the popup opens. `activeCalendar` is always `true`. |
+| `onDateTimePickerTimeChange` | Fired when the user picks a time. `value` is the field's new text: the date plus the time, or the time alone when no day is picked yet. |
 
 ## Accessibility
 
@@ -214,7 +244,15 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-Anatomy was not measured when this contract was authored (`anatomySource: "unavailable"`) — see `.altitude/contracts/README.md` § Anatomy availability is best-effort. No root-level token table to show.
+**Anatomy case measured:** `Label=shown` (source: `measured`)
+
+### Root — `<div class="al-c-date-time-picker">`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| column-gap | `--al-theme-space-xxs` | `theme/space/xxs` |
+| gap | `--al-theme-space-xxs` | `theme/space/xxs` |
+| row-gap | `--al-theme-space-xxs` | `theme/space/xxs` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
@@ -226,9 +264,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-date-time-picker`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (0)
+## Tokens referenced (18)
 
-_None._
+`--al-icon-height`, `--al-icon-width`, `--al-input-padding-end`, `--al-input-padding-start`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon-lg`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

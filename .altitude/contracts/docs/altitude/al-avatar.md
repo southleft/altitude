@@ -4,7 +4,17 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-avatar
+A person's (or team's) photo, initials or placeholder icon in a 40px circle, with an optional
+status dot. Use it beside a name in lists, table rows, comments and headers.
+
+Supply the accessible name through the content: meaningful `alt` text on a slotted `<img>`, or
+visible initials. The built-in status dot (`hasBadge`) carries no text, so state the status in
+nearby text too, or slot your own badge with a label into `badge`.
+
+When not to use it:
+- A company or product mark: use `al-logo`.
+- A status label on its own: use `al-badge`.
+- An ordinary content image: use `<img>`.
 
 ## Figma
 
@@ -20,23 +30,24 @@ No Figma component set is mapped for `al-avatar` in the **Altitude Design System
 
 #### `badgeVariant`
 
-Badge state variant
-- **default** Displays a badge with the default state
-- **success** renders a badge with success state treatment
-- **warning** renders a badge with warning state treatment
-- **danger** renders a badge with danger state treatment
+Tone of the built-in status dot: success, warning or danger; omit for a neutral dot.
+
+Used only with `hasBadge`. The dot is colour alone and is not announced, so say the status in
+text as well.
+- **success** renders a success (green) dot
+- **warning** renders a warning (amber) dot
+- **danger** renders a danger (red) dot
 
 #### `hasBadge`
 
-Has Badge?
-- If true, shows the badge on the outside of the avatar circle
-- If false, hides the badge
+Shows a status dot at the bottom-right corner (or the content of the `badge` slot).
 
 #### `variant`
 
-Avatar varaint
-- **default** Renders an avatar with an height & width of 40px
-- **sm** Renders an avatar with an height & width of 28px
+Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.
+
+- omitted: 40px circle (`--al-theme-icon-xxxl`) with body-md semibold initials
+- **sm** 32px circle (`--al-theme-icon-xl`) with body-xs semibold initials and a smaller icon
 
 ## Variant axes
 
@@ -50,8 +61,8 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The avatar content. Slot an `<img alt="…">` for a user photo, a single-letter initial string, or an `<al-icon-*>` placeholder. The host **renders as a circle by default** (no `variant` / `shape` attribute is needed for the circular form). The accessible name comes from slotted content — supply meaningful `alt` text on `<img>` or visible initials; a bare `aria-hidden` decorative avatar leaves the avatar unlabeled. | — | — |
-| `badge` | Optional small status indicator rendered as a corner overlay (only honored when `hasBadge` is set). | — | — |
+| `(default)` | The avatar content: an `<img alt="…">` for a photo, one or two initials, or an `<al-icon name="user">` placeholder. The host **renders as a circle by default** (no `variant` / `shape` attribute is needed for the circular form). The accessible name comes from slotted content — supply meaningful `alt` text on `<img>` or visible initials; a bare `aria-hidden` decorative avatar leaves the avatar unlabeled. | — | — |
+| `badge` | Replaces the built-in status dot at the bottom-right corner. Rendered only when `hasBadge` is set. | — | — |
 
 ## Events (0)
 
@@ -64,7 +75,7 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Size=default,Badge=danger` (source: `measured`)
+**Anatomy case measured:** `Size=default,Badge=none` (source: `measured`)
 
 ### Root — `<div class="al-c-avatar">`
 
@@ -94,9 +105,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-avatar`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (11)
+## Tokens referenced (6)
 
-`--al-font-weight-semibold`, `--al-theme-border-radius-round`, `--al-theme-color-background-danger-weak`, `--al-theme-color-background-neutral-bold`, `--al-theme-color-content-danger-default`, `--al-theme-color-content-neutral-default`, `--al-theme-icon-xxxl`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md-semibold-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-border-radius-round`, `--al-theme-color-background-neutral-bold`, `--al-theme-color-content-neutral-default`, `--al-theme-icon-xxxl`, `--al-theme-typography-body-md-semibold-letter-spacing`
 
 ---
 

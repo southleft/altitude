@@ -4,7 +4,26 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<div>`
 
-Component: al-progress
+A determinate progress indicator for a task with a known amount of work: a
+bar by default, or a small ring with `isCircle`. It shows how far
+`currentProgress` has got toward `endProgress`, optionally with a visible
+percentage or "done / total" label.
+
+Use it for uploads, imports, multi-step jobs, or a countdown: set
+`endProgress` below the starting `currentProgress` and it counts down, and
+`duration` animates the value to `endProgress` over that many seconds.
+Update it by setting `currentProgress`, or call `change(delta)`.
+
+Do not use it when the amount of work is unknown (use `al-spinner`), as a
+placeholder while content loads (use `al-skeleton`), or to show a
+measurement that is not task progress, such as a stock level or a capacity:
+it always announces itself as a progress bar and always uses the primary
+fill, so it cannot signal low or high states.
+
+Accessibility: renders `role="progressbar"` with `aria-valuenow`,
+`aria-valuemin` (0), `aria-valuemax` (the value the bar fills against) and
+`aria-valuetext` (the label text), named by `labelAria`. The label stays in
+the accessibility tree when `showLabel` is off.
 
 ## Figma
 
@@ -27,8 +46,7 @@ Component: al-progress
 
 #### `circleSize`
 
-Circle size property
-- Sets the width of the circular progress indicator
+The diameter of the circular indicator; it applies only with `isCircle`.
 - **sm** 16px, and what an omitted `circleSize` renders — named so the axis
   is expressible in code rather than living as the absence of a value
 - **md** 24px
@@ -37,41 +55,38 @@ Circle size property
 
 #### `currentProgress`
 
-The current completed value of the progress
-- Default is 0
+The amount of work done, in the same units as `endProgress`. Defaults to 0. The fill and the
+label follow it on every update.
 
 #### `duration`
 
-Duration of the progress in seconds
-- Default is 0
+How many seconds to animate `currentProgress` from its starting value to `endProgress` after
+the first render. Defaults to 0, which does not animate.
 
 #### `endProgress`
 
-The value at which the progress will end
-- Default is 100
+The value at which the task is complete. Defaults to 100. When it is below the starting
+`currentProgress`, the indicator counts down toward it instead.
 
 #### `isCircle`
 
-Is circle?
-- **true** Displays a circular progress indicator
-- **false** Displays a linear progress indicator
+Whether to draw a circular indicator instead of the linear bar. Its size comes from `circleSize`.
 
 #### `labelAria`
 
-Aria label for A11y
-- Default is "progress"
+The accessible name of the progress bar. Defaults to "progress", which says nothing about the
+task: always set it to what is progressing, such as "Import progress".
 
 #### `labelType`
 
-Label type
-**default** Sets the progress label as a percentage
-**ratio** Sets the progress label as a ratio
+Set to `ratio` to label the progress as "current / end" (for example "3 / 10"). Omit it for a
+percentage label ("30%").
 
 #### `showLabel`
 
-Show label?
-**true** Displays the progress label
-**false** Does not display a progress label
+Whether the label (a percentage, or a ratio with `labelType="ratio"`) is visible next to the
+indicator, set in body-sm whatever the surrounding text. Hidden, it is still read by assistive
+technology.
 
 **Figma-expression opt-out (T27):** `currentProgress`, `duration`, `endProgress`, `labelAria`, `labelType` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -104,7 +119,7 @@ _No slots declared._
 
 | Name | Description |
 | --- | --- |
-| `onProgressChange` | Fired when the progress label updates. Detail: `{ label }` — the rendered label text, not the numeric value. |
+| `onProgressChange` | Fired by `change()` after it adjusts `currentProgress`. `e.detail.label` is the rendered label text ("45%" or "45 / 100"), not the number. Not fired when `currentProgress` is set directly or animated by `duration`. |
 
 ## Accessibility
 
@@ -115,7 +130,7 @@ _No slots declared._
 
 **Anatomy case measured:** `Shape=bar,Size=default,Label=hidden` (source: `measured`)
 
-### Root — `<div class="al-c-progress">`
+### Root — `<div class="al-c-progress al-is-circle-sm">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |

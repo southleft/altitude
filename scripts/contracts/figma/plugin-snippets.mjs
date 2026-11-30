@@ -32,10 +32,28 @@ export function fileGuardSnippet(SC) {
 /** Best-effort text-style linkage (link-text-styles.mjs walks EVERY page in
  * the file, which would break the scratch-page-only guarantee — so this is
  * scoped to just the text nodes a run created). Defined as a function so
- * every caller links its own node list the same way. */
+ * every caller links its own node list the same way.
+ *
+ * MEASURED LINE HEIGHT OUTRANKS THE STYLE LINK (2026-11-29, gen-al-toast).
+ * A style is matched by family + style + size only, and linking replaces the
+ * node's line height with the style's. `measured` (optional Map: text node ->
+ * the MEASURED line height in px) names the nodes whose line height is a
+ * measured fact; where the linked style moves it by more than the verify
+ * gate's tolerance (verify-figma.mjs TOL_PX, 3px), the measured value is put
+ * back. al-toast is the case that found it: CSS line-height 1 (12px) against
+ * typography/body/xs's 20px made every text-only row 8px taller than the
+ * browser. Figma cannot override a style's line height in place: setting it
+ * DETACHES the style (probed live), but the node keeps the font-size /
+ * font-style / letter-spacing VARIABLE bindings the style carried, so the
+ * type stays token-referenced. Each restore is recorded in
+ * LINE_HEIGHT_RESTORED for the run's result (never silent), and a restored
+ * node is not counted as linked. Callers that pass no map (the doc header)
+ * link exactly as before. */
 export function textStyleLinkSnippet() {
   return String.raw`
-    async function linkTextStyles(nodes) {
+    const LINE_HEIGHT_RESTORED = [];
+    const LINE_HEIGHT_TOLERANCE_PX = 3;
+    async function linkTextStyles(nodes, measured) {
       const styles = await figma.getLocalTextStylesAsync();
       const styleKey = (fam, sty, size) => fam + '|' + sty + '|' + Math.round(size);
       const byKey = new Map();
@@ -48,7 +66,24 @@ export function textStyleLinkSnippet() {
         const fn = t.fontName;
         if (!fn || fn === figma.mixed) continue;
         const st = byKey.get(styleKey(fn.family, fn.style, t.fontSize));
-        if (st) { try { await t.setTextStyleIdAsync(st.id); linked++; } catch (e) { /* leave literal */ } }
+        if (!st) continue;
+        try { await t.setTextStyleIdAsync(st.id); linked++; } catch (e) { continue; /* leave literal */ }
+        const want = measured ? measured.get(t) : null;
+        if (!want) continue;
+        const slh = st.lineHeight;
+        const stylePx = slh && slh.unit === 'PIXELS' ? slh.value : (slh && slh.unit === 'PERCENT' ? slh.value / 100 * st.fontSize : null);
+        if (stylePx === null || Math.abs(stylePx - want) <= LINE_HEIGHT_TOLERANCE_PX) continue;
+        try {
+          t.lineHeight = { unit: 'PIXELS', value: want };
+          linked--;
+          LINE_HEIGHT_RESTORED.push(st.name + ' ' + stylePx + '->' + want);
+          // A line box tighter than the font's own height lets the glyphs
+          // overflow it, as CSS does (overflow is visible by default), so the
+          // generated FRAME ancestors stop clipping - createFrame clips by
+          // default and cut the descenders. The variant root (a COMPONENT)
+          // keeps its curated rootClip.
+          if (want < stylePx) for (let up = t.parent; up && up.type === 'FRAME'; up = up.parent) up.clipsContent = false;
+        } catch (e) { misses.add('text-line-height-restore-failed:' + st.name); }
       }
       return linked;
     }

@@ -2,9 +2,27 @@
 
 # al-skeleton — Skeleton
 
-**Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
+**Status:** `source` · **Version:** `1.1.0` · **Element:** `<div>`
 
-Component: al-skeleton
+A pulsing grey placeholder that stands in for content while it loads, so
+the page keeps its final layout instead of jumping when the data arrives.
+Compose several to sketch what is coming: bars for lines of text, a circle
+for an avatar, a square for a thumbnail or chart.
+
+Sizing: with no `width` the placeholder fills its container's width; with no
+`height` it is a single text-line bar (about 16px tall). `width` and
+`height` are numbers of PIXELS. `variant="circle"` / `"square"` keep a 1:1
+aspect ratio, so give them a `width` (their height follows it). For other
+units, set `--al-skeleton-width` / `--al-skeleton-height` from CSS instead.
+
+Accessibility: it renders no text and no role, so screen readers ignore it.
+Put `aria-busy="true"` on the region that is loading and announce the wait
+once (for example with an `<al-spinner label="…">` or visually hidden text);
+swap the skeletons for the real content and clear `aria-busy` when done.
+
+Do not use it for: a wait whose duration or layout you cannot predict
+(use `<al-spinner>`); measurable progress (use `<al-progress>`); an empty
+result set (use `<al-empty-state>`).
 
 ## Figma
 
@@ -14,26 +32,28 @@ No Figma component set is mapped for `al-skeleton` in the **Altitude Design Syst
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `height` | number | — | — | — |
+| `height` | number | — | — | _not expressed in Figma (by design)_ |
 | `variant` | enum | `circle`, `square` | — | — |
-| `width` | number | — | — | — |
+| `width` | number | — | — | _not expressed in Figma (by design)_ |
 
 #### `height`
 
-The height of the skeleton
-- If no value is entered, it defaults to auto
+Height in pixels, as a number (`height="80"`). Unset is one text line
+(about 16px), or the `width` for `circle` / `square`.
 
 #### `variant`
 
-Variant
-- **default** renders a rectangular skeleton
-- **circle** renders a round skeleton
-- **square** renders a sqaure skeleton
+Shape of the placeholder. Unset (the default) is a rounded rectangle —
+a text-line bar.
+- **circle** a circle (1:1), e.g. for an avatar; set `width`
+- **square** a square (1:1) with rounded corners, e.g. for a thumbnail; set `width`
 
 #### `width`
 
-The width of the skeleton
-- If no value is entered, it defaults to 100%
+Width in pixels, as a number (`width="240"`). Unset fills the
+container's width (100%).
+
+**Figma-expression opt-out (T27):** `height`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -58,22 +78,23 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Shape=circle` (source: `measured`)
+**Anatomy case measured:** `Shape=default` (source: `measured`)
 
-### Root — `<div class="al-c-skeleton al-c-skeleton--circle">`
+### Root — `<div class="al-c-skeleton">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-bottom-left-radius | `--al-theme-border-radius-round` | `theme/border/radius/round` |
-| border-bottom-right-radius | `--al-theme-border-radius-round` | `theme/border/radius/round` |
-| border-radius | `--al-theme-border-radius-round` | `theme/border/radius/round` |
-| border-top-left-radius | `--al-theme-border-radius-round` | `theme/border/radius/round` |
-| border-top-right-radius | `--al-theme-border-radius-round` | `theme/border/radius/round` |
+| border-bottom-left-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-bottom-right-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-top-left-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-top-right-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
 | padding | `--al-theme-space-xs` | `theme/space/xs` |
 | padding-bottom | `--al-theme-space-xs` | `theme/space/xs` |
 | padding-left | `--al-theme-space` | `theme/space/@` |
 | padding-right | `--al-theme-space` | `theme/space/@` |
 | padding-top | `--al-theme-space-xs` | `theme/space/xs` |
+| width | `--al-skeleton-width` | — |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
@@ -91,9 +112,9 @@ _No events declared._
 - Tag: `al-skeleton`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (3)
+## Tokens referenced (6)
 
-`--al-theme-border-radius-round`, `--al-theme-space`, `--al-theme-space-xs`
+`--al-skeleton-width`, `--al-theme-border-radius`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-neutral-strong`, `--al-theme-space`, `--al-theme-space-xs`
 
 ---
 

@@ -4,7 +4,47 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<div>`
 
-Component: al-toggle-button
+A button with a selected (pressed) state: one segment of a view switch or
+range picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the
+trigger of an `<al-popover>` it contains. It renders `role="button"` with
+`aria-pressed`, takes focus, and responds to click, Enter and Space.
+
+Selection model:
+
+- Activating it SELECTS it; activating a selected button keeps it selected.
+  With `hasToggle` it toggles instead (activating a selected button
+  deselects it). `hasToggle` is switched on automatically when the first
+  child is an `<al-popover>` or `<al-menu>`.
+- A button that controls a popup (it contains an `<al-popover>` or
+  `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects
+  on a click outside it and on Escape, as its popup closes.
+- Any other button keeps its selection until it is activated again (with
+  `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:
+  whatever owns the selection deselects the others.
+
+Segmented control (single select), with the selection owned by the page:
+
+```html
+<div role="group" aria-label="Chart range" id="range">
+  <al-layout direction="row" gap="none">
+    <al-toggle-button variant="background" isSelected>1D</al-toggle-button>
+    <al-toggle-button variant="background">1W</al-toggle-button>
+    <al-toggle-button variant="background">1M</al-toggle-button>
+  </al-layout>
+</div>
+<script>
+  const range = document.getElementById('range');
+  range.addEventListener('onToggleButtonSelect', (e) => {
+    for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;
+  });
+</script>
+```
+
+Do not use it for a one-off command (use `<al-button>`), for an on/off
+setting that applies immediately (use `<al-toggle>`), or for choosing one
+option inside a form (use `<al-radio-group>`). Do not slot another
+interactive control into it, other than the `<al-popover>` / `<al-menu>`
+it is built to host: the whole button is one `role="button"`.
 
 ## Figma
 
@@ -24,30 +64,33 @@ Component: al-toggle-button
 
 #### `hasToggle`
 
-Has toggle?
-- Dynamically enabled when the first slotted element is an ALPopover or ALMenu.
-- **true** toggles the isSelected state on activation.
-- **false** selects on activation; Escape or an outside click can deselect.
+Makes activation toggle the selection (a selected button deselects when
+activated again) instead of always selecting. Switched on automatically
+when the first child is an `<al-popover>` or `<al-menu>`.
 
 #### `isSelected`
 
-Indicates the selected state of the toggle button.
+Whether the button is selected (pressed), mirrored to `aria-pressed`. Set
+it to choose the initial selection, or to deselect a sibling in a group;
+setting it fires no event.
 
 #### `isSmall`
 
-If true, a fixed width will be set on the button.
-- Dynamically set based on the slotted component
+Removes the content padding. Set automatically after the first layout when
+the content is 48px wide or less (an icon-only button), and never unset
+again by the component.
 
 #### `label`
 
-Accessible name for an icon-only toggle button. Visible slotted text supplies
-the name when this property is omitted.
+Accessible name for an icon-only toggle button, e.g. "Grid view". When set
+it replaces the visible text as the button's name; omit it when the slotted
+text already says what the button does.
 
 #### `variant`
 
-Variant
-- **default** renders the toggle button without background styles
-- **background** renders the toggle button with background styles
+`background` gives the button a filled surface with a hairline border, the
+usual look for segments in a row. Unset, the button is transparent until
+hovered or selected.
 
 **Figma-expression opt-out (T27):** `hasToggle` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -76,14 +119,14 @@ Variant
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The content to display in the toggle button | — | — |
+| `(default)` | The button content: text, an icon (set `label` when it is icon-only), an `<al-avatar>`, or an `<al-popover>` / `<al-menu>` it opens. | — | — |
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onToggleButtonDeselect` | Fired when the button becomes deselected. Detail: `{ item, selected }`. |
-| `onToggleButtonSelect` | Fired when the button becomes selected. Detail: `{ item, selected }`. |
+| `onToggleButtonDeselect` | Fired when the button is deselected by activation (`hasToggle`), Escape or an outside click (popup-controlling buttons only), its popover's close button, or `deselectToggleButton()`. Setting `isSelected` directly fires nothing. |
+| `onToggleButtonSelect` | Fired each time the button is activated into (or stays in) the selected state, and by `selectToggleButton()`. `item` is the button element. |
 
 ## Accessibility
 

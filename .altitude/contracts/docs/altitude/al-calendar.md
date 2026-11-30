@@ -4,22 +4,33 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-calendar
+An inline month grid for picking one day, with previous/next month buttons and a month/year picker.
+It is always visible: use it embedded in a page or panel, such as a booking sidebar or a dashboard
+filter. For a form field that opens a calendar on demand, use `al-date-picker` (date) or
+`al-date-time-picker` (date and time), which embed this grid.
+
+The grid is one tab stop with the WAI-ARIA grid keys: arrows move by day and week, Home/End to the
+week's ends, PageUp/PageDown by month. `disabledMinDate` / `disabledMaxDate` bound the selectable
+range; otherwise navigation spans `multiYear` years either side of `currentDate`. A pick fires
+`onCalendarChange` with the formatted value and the `Date`.
+
+When not to use it:
+- A date in a form: use `al-date-picker`.
+- A date and a time: use `al-date-time-picker`.
+- A range of dates: there is no range calendar yet; offer presets with `al-select`.
 
 ## Figma
 
 No Figma component set is mapped for `al-calendar` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (19)
+## Props (15)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `dateFormat` | enum | `MM/dd/yyyy`, `MMM dd yyyy`, `MMM dd, yyyy`, `dd MMM yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd` | `'MMM dd, yyyy'` | — |
-| `datePickerId` | string | `any` | — | — |
-| `days` | string | `Array<any>` | `[]` | — |
 | `disabled` | boolean | — | — | — |
-| `disabledMaxDate` | string | `any` | — | — |
-| `disabledMinDate` | string | `any` | — | — |
+| `disabledMaxDate` | string | `string \| Date` | — | — |
+| `disabledMinDate` | string | `string \| Date` | — | — |
 | `fullDateFormat` | string | — | `'d, EEEE MMMM yyyy'` | — |
 | `iconName` | string | — | — | — |
 | `isDayShortHand` | boolean | — | `false` | — |
@@ -30,45 +41,39 @@ No Figma component set is mapped for `al-calendar` in the **Altitude Design Syst
 | `resetDates` | boolean | — | `false` | — |
 | `selectedDate` | string | `any` | — | — |
 | `setActiveDate` | string | `any` | — | — |
-| `showMonthPopup` | boolean | — | — | — |
 | `startOnMonday` | boolean | — | `false` | — |
-| `years` | string | `Array<any>` | `[]` | — |
 
 #### `dateFormat`
 
-Specify date format for UI display
-
-#### `datePickerId`
-
-Internal ID only for labeling date picker popup
-
-#### `days`
-
-Container for current days in month
+Format of `detail.value` in `onCalendarChange` (date-fns tokens); the grid itself is unaffected.
 
 #### `disabled`
 
-Disabled attribute
+Disables the whole calendar: no day can be picked and the navigation buttons are disabled.
 
 #### `disabledMaxDate`
 
-Maximum date for disabled dates (format: yyyy/mm/dd)
+Latest selectable day, as a `yyyy/mm/dd` string (or a `Date`); later days are disabled.
+
+Month navigation also stops at its month.
 
 #### `disabledMinDate`
 
-Minimum date for disabled dates (format: yyyy/mm/dd)
+Earliest selectable day, as a `yyyy/mm/dd` string (or a `Date`); earlier days are disabled.
+
+Month navigation also stops at its month.
 
 #### `fullDateFormat`
 
-Specify "full" date format for aria role
+date-fns format of each day button's accessible name, e.g. "15, Sunday March 2026".
 
 #### `iconName`
 
-Field note icon name
+Has no effect: al-calendar renders no field note or icon.
 
 #### `isDayShortHand`
 
-Show the day of the week as a short hand, e.g. "M" for Monday
+Shows one-letter weekday headers (S, M, T…) instead of three-letter ones (Sun, Mon…).
 
 #### `monthSelectorLabel`
 
@@ -82,31 +87,41 @@ al-date-time-picker.
 
 #### `multiYear`
 
-Amount of years to go before and after the current date
+Years before and after `currentDate` offered by the month picker and reachable by navigation.
+
+Without `disabledMinDate` / `disabledMaxDate`, it also bounds which days can be selected.
+
+#### `nextButtonText`
+
+Accessible name of the next-month button (its text is visually hidden).
+
+#### `previousButtonText`
+
+Accessible name of the previous-month button (its text is visually hidden).
 
 #### `resetDates`
 
-Make active calendar date inactive
+While true, the selected day is not highlighted (the selection itself is kept).
+
+`al-date-time-picker` sets it when an edit is cancelled. It is a Boolean attribute: any value,
+`"false"` included, turns it on, so set the property to turn it off.
 
 #### `selectedDate`
 
-Selected date
+The selected day as a `Date`; set it to preselect a day, read it after `onCalendarChange`.
+
+The day is highlighted and gets the grid's tab stop. Picking a day replaces it.
 
 #### `setActiveDate`
 
-Set a specific date to be active
+A day to open the calendar on and highlight, as a `yyyy-mm-dd` string; read when it connects.
 
-#### `showMonthPopup`
-
-Value to track month picker display
+`al-date-picker` and `al-date-time-picker` pass theirs through. When `selectedDate` is set it
+takes precedence for the highlight; for a selection you manage, set `selectedDate` instead.
 
 #### `startOnMonday`
 
-Start the day of the week on Monday
-
-#### `years`
-
-Container for years toggle
+Starts each week on Monday instead of Sunday.
 
 ## Variant axes
 
@@ -120,14 +135,14 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `after` | If content is slotted, it will override the default "next button" icon | — | — |
-| `before` | If content is slotted, it will override the default "previous button" icon | — | — |
+| `after` | Replaces the default icon of the next-month button. | — | — |
+| `before` | Replaces the default icon of the previous-month button. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onCalendarChange` | Fired when a date is selected. Detail: `{ value, rawDate }` — the date formatted per `dateFormat`, and the underlying `Date` object. |
+| `onCalendarChange` | Fired when the user picks an available day. `value` is the day formatted with `dateFormat`; `rawDate` is the `Date` at local midnight. |
 
 ## Accessibility
 
@@ -731,9 +746,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-calendar`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (22)
+## Tokens referenced (23)
 
-`--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-radius-lg`, `--al-theme-border-width-md`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-neutral-strong`, `--al-theme-color-background-transparent-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-md`, `--al-theme-space-xs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-radius-lg`, `--al-theme-border-width-md`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-neutral-strong`, `--al-theme-color-background-transparent-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-md`, `--al-theme-space-xs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`
 
 ---
 

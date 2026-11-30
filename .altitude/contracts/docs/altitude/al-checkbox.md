@@ -4,7 +4,18 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-checkbox
+A single checkbox with its label, for a yes/no choice the user confirms later (with a form's
+submit or an "Apply" button): accepting terms, opting into email, picking several options from
+a list. It also has a tri-state `isIndeterminate` form for a "select all" checkbox whose
+children are only partly checked.
+
+Inside a `<form>` it is form-associated like a native checkbox: when checked, `name` is
+submitted with `value` (or `"on"` when no value is set); when unchecked or disabled, nothing is
+submitted; and `form.reset()` restores the state the `isChecked` attribute gives.
+
+Do not use it for a setting that takes effect the moment it is flipped: that is `al-toggle`.
+For one choice out of several use `al-radio-group`. Two or more related checkboxes belong in an
+`al-checkbox-group`, which supplies the shared label (legend), field note and error.
 
 ## Figma
 
@@ -31,69 +42,66 @@ Component: al-checkbox
 
 #### `ariaDescribedBy`
 
-aria-describedby attribute
-- Applied to the field note or error note for A11y
+The id given to the rendered field note, which the input's `aria-describedby` points at.
+Generated when omitted. It is not a reference to an element of yours: to describe the
+checkbox, use `fieldNote` or the `field-note` slot.
 
 #### `errorNote`
 
-Error message
-- An error field note that displays below the checkbox input
+Error message shown below the checkbox while `isError` is set.
 
 #### `fieldId`
 
-Id attribute
-- The ID used for A11y and to associate the label with the input
+The id of the native input inside the component, which its label points at. Generated when
+omitted; you rarely need to set it, because ids inside the component cannot be referenced
+from the page.
 
 #### `fieldNote`
 
-Field note
-- The helper text that displays below the checkbox input
+Helper text shown below the checkbox. The input is described by it (`aria-describedby`).
 
 #### `hideLabel`
 
-Hide label?
-- If true, hides the label from displaying
+Hides the label text visually while keeping it as the checkbox's accessible name. Use it only
+where the purpose is clear from the context, such as a row-selection checkbox in a table.
 
 #### `isChecked`
 
-Checked attribute
-- Changes the component's treatment to represent an checked state
+Whether the checkbox is checked. User interaction toggles it and fires `onCheckboxChange`;
+setting it from code updates the box silently.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Disables the checkbox: it cannot be toggled or focused, renders dimmed, and is left out of
+form submission.
 
 #### `isError`
 
-Error state
-- Changes the component's treatment to represent an error state
+Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+checkbox. Without `isError` the error note is not rendered at all. The danger edge shows
+whether the box is unchecked, checked or indeterminate.
 
 #### `isIndeterminate`
 
-Indeterminate state
-- Changes the component's treatment to represent an indeterminate state
-
-Rendered as BOTH `.indeterminate` and `aria-checked="mixed"`. It used to be
-neither — only an `al-is-indeterminate` class — so a tri-state "select all"
-looked mixed and announced as plain unchecked. `.indeterminate` has no
-content attribute at all (there is no `?indeterminate` that could work) and
-is what paints the native glyph; `aria-checked` is what a screen reader
-reads. Left undefined when not indeterminate, so the input's own checked
-state is announced rather than shadowed by a stale value.
+Shows the mixed ("partly checked") state, for a "select all" checkbox whose children are only
+partly checked. It is rendered on the native input (`indeterminate`) and announced as
+`aria-checked="mixed"`. The first user toggle clears it; it never comes back on its own.
 
 #### `isRequired`
 
-Required attribute
-- Sets the checkbox to be required for validation
+Marks the checkbox as required. The native input inside carries `required`, so assistive
+technology announces it. It does not block form submission or show a message by itself:
+validate in your submit handler and set `isError` with an `errorNote`.
 
 #### `name`
 
-Name attribute
+The name the value is submitted under when the checkbox sits in a `<form>`. Reflected to the
+host attribute, which is what form association reads.
 
 #### `value`
 
-Value attribute
+The value submitted with `name` while the checkbox is checked (`"on"` when unset), and the
+`value` reported in `onCheckboxChange` and by `al-checkbox-group`.
 
 **Figma-expression opt-out (T27):** `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `isRequired`, `name`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -132,15 +140,15 @@ Value attribute
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The component content that appears next to the checkbox | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `(default)` | The label text. It stays the checkbox's accessible name even when `hideLabel` hides it visually. | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onCheckboxChange` | Fired when the checked state changes. Detail: `{ checked, indeterminate, value }`. |
+| `onCheckboxChange` | Fired when the user toggles the checkbox (pointer, Space or Enter). `checked` is the new state; `indeterminate` is always `false` after a user toggle; `value` is the checkbox's `value`. Not fired when `isChecked` is set from code. |
 
 ## Accessibility
 
@@ -192,9 +200,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-checkbox`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (16)
+## Tokens referenced (15)
 
-`--al-theme-border-radius-lg`, `--al-theme-border-radius-round`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-border-width-md`, `--al-theme-color-background-neutral-strong`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-focus-ring`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`
+`--al-theme-border-radius-lg`, `--al-theme-border-radius-round`, `--al-theme-border-radius-xs`, `--al-theme-border-width-md`, `--al-theme-color-background-neutral-strong`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-focus-ring`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`
 
 ---
 

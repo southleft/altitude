@@ -4,58 +4,15 @@
   "name": "Tab Panel",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-tab-panel",
+  "description": "The content area for one tab of an `<al-tabs>` set. Place it inside\n`<al-tabs>` with `slot=\"panel\"`; it pairs with the `<al-tab>` at the same\nposition (first panel ↔ first tab). Any content goes in its default slot —\ntext, `<al-table>`, `<al-layout>` compositions, forms.\n\nOnly the selected panel is rendered; the others are `display: none`, so\ntheir content is not laid out, not focusable and not read by screen readers.\n`<al-tabs>` manages which panel is shown and names each panel after its tab\n(`role=\"tabpanel\"` with an `aria-label` copied from the tab's text). The\npanel itself is a Tab stop so keyboard users can reach content that has no\nfocusable element.\n\nDo not use it outside `<al-tabs>` — on its own it stays hidden unless\n`isActive` is set. For a titled region on a page use `<al-card>`.",
   "semantics": {
     "element": "div",
     "role": null
   },
   "props": [
     {
-      "name": "ariaId",
-      "description": "ID used to connect the tab panel to the tab aria-controls",
-      "type": "string",
-      "rawType": "string",
-      "bindings": {
-        "code": {
-          "attribute": "ariaId"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
-      "name": "ariaLabelledBy",
-      "description": "Aria labelledby property\n- Used to connect tab trigger and tab panel for accessibility",
-      "type": "string",
-      "rawType": "string",
-      "bindings": {
-        "code": {
-          "attribute": "ariaLabelledBy"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
-      "name": "idx",
-      "description": "Index to track tab panel",
-      "type": "number",
-      "rawType": "number",
-      "default": "0",
-      "bindings": {
-        "code": {
-          "attribute": "idx"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "isActive",
-      "description": "Active state\n- **true** Renders a tab panel with selected/active state\n- **false** Renders a tab panel without selected/active state",
+      "description": "Whether this panel is shown. Managed by the parent `<al-tabs>`, which shows\nthe panel at its `activeIndex` and hides the rest; set `activeIndex` on\n`<al-tabs>` instead of this. An inactive panel is `display: none`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -72,7 +29,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The tab panel content"
+      "description": "The panel content."
     }
   ],
   "composition": {
@@ -221,10 +178,7 @@
     "--al-theme-typography-body-md-letter-spacing"
   ],
   "a11y": {
-    "ariaAttributes": [
-      "ariaId",
-      "ariaLabelledBy"
-    ],
+    "ariaAttributes": [],
     "cssParts": []
   },
   "bindings": {
