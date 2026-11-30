@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-card.schema.json",
   "title": "ALCard (al-card)",
-  "description": "Component: al-card",
+  "description": "A bordered surface that groups one subject (its media, heading, body, actions and footer) so a page\ncan show many of them side by side, such as products, KPIs with a chart, articles or people. The\ncard owns its regions (padding, dividers, the tinted footer); it decides nothing about how cards sit\nnext to each other.\n\nRegions render only when their slot is filled, in this order: `image`, a header row (`header` plus\n`action-right`), the body (default slot), an actions row (`actions-start` / `actions-end`) and\n`footer`. Arrange content inside a region with `<al-layout>`.\n\nWhen not to use it:\n- Arranging boxes with spacing between them: use `al-layout` (its `grid` and `bento` variants lay out\n  a grid of cards).\n- A single number with a label and a trend: use `al-stat`.\n- Rows of comparable fields scanned down a column: use `al-table`.\n- Separating the whole page: one card around everything adds a border and no meaning.\n\nIn a grid row, set `fill` so cards share the row height. The card clips overflow (`overflow: hidden`).\nThe floating panels of al-popover, al-select, al-combobox, al-search, al-date-picker and al-tooltip\nrender in the top layer, so a card does not cut them off. It still cuts off al-date-time-picker's panel.",
   "type": "object",
   "altitude": {
     "tagName": "al-card",
@@ -28,11 +28,11 @@
         "name": "actions-end"
       },
       {
-        "description": "Top-right single control (kebab / overflow menu).",
+        "description": "Top-right single control (kebab / overflow menu), at the end of the header row. Renders the header row even when `header` is empty.",
         "name": "action-right"
       },
       {
-        "description": "Media rendered above the header, INSIDE the card's padding. Takes the full content width; an `<al-avatar>` sits here too, which is the common case across the example apps. NOT flush to the card edge — this line previously claimed it was, and it never has been: `.al-c-card` carries a single outer `padding` and `.al-c-card__image` neither resets nor negates it (card.scss). The claim was wrong rather than the code: the slot is used for avatars in `apps/angular`, `apps/astro` and `apps/svelte`, and bleeding it to the edge would wreck all of them. A card that needs edge-to-edge media wants a card that owns its own padding, not a flag here — see the `article` / `work` variants on Southleft's `al-card` in `libs/sl-web-components`, which move the padding onto the content column.",
+        "description": "Media rendered above the header, inset by the image region's own padding and taking the full content width; an `<al-avatar>` sits here too, which is the common case across the example apps. NOT flush to the card edge: `.al-c-card__image` keeps a 16px inset on every side (card.scss), and bleeding it to the edge would wreck the avatar usages in `apps/angular`, `apps/astro` and `apps/svelte`. A card that needs edge-to-edge media wants a card that owns its own padding, not a flag here — see the `article` / `work` variants on Southleft's `al-card` in `libs/sl-web-components`, which move the padding onto the content column.",
         "name": "image"
       },
       {
@@ -46,7 +46,12 @@
     ],
     "events": [],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Elevation of the card. Defaults to `none` (cards are flat and delimited by their hairline border); set a shadow for a card that floats.",
+        "name": "--al-card-box-shadow"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -57,15 +62,23 @@
       "additionalProperties": false,
       "properties": {
         "layout": {
-          "description": "typescript: 'inline'",
-          "type": "string"
+          "description": "Arrangement of the regions: `default` stacks them, `inline` places them side by side in a row.\n\n- **default** stacks image, header, body, actions and footer top to bottom, each full width.\n  It is what an omitted `layout` renders, and is named so the axis is expressible in code\n  rather than living as the absence of a value\n- **inline** places the regions next to each other (wrapping when they run out of room), for\n  media beside text; the actions column moves to the end",
+          "type": "string",
+          "enum": [
+            "default",
+            "inline"
+          ]
         },
         "variant": {
-          "description": "typescript: 'bare'",
-          "type": "string"
+          "description": "Surface treatment: `default` for the bordered card, `bare` to keep the regions without the surface.\n\n- **default** draws a hairline border, neutral background, surface radius and padded regions,\n  with no shadow. It is what an omitted `variant` renders, and is named so the axis is\n  expressible in code the way the Figma set names it (`Variant=Default`), rather than living\n  as the absence of a value\n- **bare** removes the border, background, radius and region padding, and the header and\n  footer dividers, so only the content and its arrangement remain",
+          "type": "string",
+          "enum": [
+            "default",
+            "bare"
+          ]
         },
         "fill": {
-          "description": "Fill the available block size instead of hugging the content.\n\nFor a card in a grid or a stretched flex row, where a row of cards should\nshare one height and their footers should line up. Reflected, so a page can\nalso select `al-card[fill]`.\n\nIt has to be a property rather than something the page sets from outside:\n`:host` is `display: contents`, so `<al-card>` generates no box and a\n`height: 100%` written on the element is dropped entirely. `apps/southleft`\nhit exactly this and worked around it with\n`style=\"height:100%; box-sizing:border-box\"` at 25 call sites across 13\nfiles — that inline style is what this replaces.",
+          "description": "Fills the available block size instead of hugging the content.\n\nFor a card in a grid or a stretched flex row, where a row of cards should\nshare one height. Reflected, so a page can also select `al-card[fill]`.\n\nIt has to be a property rather than something the page sets from outside:\n`:host` is `display: contents`, so `<al-card>` generates no box and a\n`height: 100%` written on the element is dropped entirely. `apps/southleft`\nhit exactly this and worked around it with\n`style=\"height:100%; box-sizing:border-box\"` at 25 call sites across 13\nfiles — that inline style is what this replaces.",
           "type": "boolean"
         }
       }

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-combobox.schema.json",
   "title": "ALCombobox (al-combobox)",
-  "description": "Component: al-combobox\n\nA text input with a filtered listbox popup, following the WAI-ARIA\ncombobox/listbox/option pattern. Reuses `al-dropdown-panel` for the popup\nsurface, `al-list`/`al-list-item` for options, and `al-input` for the\nfield — the same primitives `al-select` and `al-search` are built on —\nrather than reinventing popover positioning or option rendering.\n\nFiltering is either automatic (`filterMode=\"auto\"`, the default —\n`items` is filtered client-side by a case-insensitive substring match on\n`label`) or manual (`filterMode=\"manual\"` — the consumer listens for\n`onComboboxFilter` and reassigns `items` themselves, e.g. from an async\nAPI call).",
+  "description": "A text field with a filtered list of options: the user types to narrow the list and picks one\noption with the pointer or the keyboard (WAI-ARIA combobox with a listbox popup). Use it when\nthe options are many (roughly 15 or more) or are fetched as the user types: a product, a\ncustomer, a SKU, a city.\n\nOptions come from `items`, an array of `{ label, value?, disabled? }`, set as a JSON attribute\nor as a property. With `filterMode=\"auto\"` (the default) the combobox filters `items` itself by\na case-insensitive substring match on `label`; with `filterMode=\"manual\"` it shows `items` as\ngiven and fires `onComboboxFilter` on every keystroke so you can fetch and reassign them.\n\nDo not use it for a short fixed list where typing adds nothing (5 to 15 options): use\n`al-select`. Use `al-search` for a free-text query that is submitted rather than picked from a\nlist, and `al-radio-group` when every option should stay visible. The value is a single\noption; there is no multi-select mode.\n\nThe open listbox renders in the top layer (the Popover API, anchored to the field), so a\ncombobox is safe inside `al-card` (`overflow: hidden`), an `al-table` cell or a scrolling region:\nno ancestor clips the popup. In a browser without the Popover API it falls back to absolute\npositioning, which such a container clips.",
   "type": "object",
   "altitude": {
     "tagName": "al-combobox",
@@ -16,30 +16,30 @@
     },
     "slots": [
       {
-        "description": "If content is slotted, it will display in place of the fieldNote property",
+        "description": "Rich content to show instead of the `fieldNote` text.",
         "name": "field-note"
       },
       {
-        "description": "If content is slotted, it will display in place of the errorNote property",
+        "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.",
         "name": "error"
       }
     ],
     "events": [
       {
         "name": "onComboboxFilter",
-        "description": "Fired as the input text changes, before filtering is applied. Detail: `{ query }`."
+        "description": "Fired on every edit of the text (and with an empty query when the field is cleared), before any filtering. In `filterMode=\"manual\"` this is where you fetch and reassign `items`."
       },
       {
         "name": "onComboboxChange",
-        "description": "Fired when an option is selected. Detail: `{ value, label, item }`."
+        "description": "Fired when the user picks an option. `value` is the option's `value`, or its `label` when it has none; `item` is the option object from `items`."
       },
       {
         "name": "onComboboxOpen",
-        "description": "Fired when the listbox opens. Detail: `{ active }` — always `true`."
+        "description": "Fired when the listbox opens, by typing, ArrowDown/ArrowUp, a click on the field or setting `isActiveDropdown`. `active` is always `true`."
       },
       {
         "name": "onComboboxClose",
-        "description": "Fired when the listbox closes. Detail: `{ active }` — always `false`."
+        "description": "Fired when the listbox closes, by a selection, Escape, Tab, an outside click or clearing `isActiveDropdown`. `active` is always `false`."
       }
     ],
     "cssParts": [],
@@ -53,8 +53,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "items": {
+          "description": "typescript: Array<ALComboboxItem>",
+          "type": "string"
+        },
         "filterMode": {
-          "description": "How `items` is filtered as the user types.\n- **auto** filters `items` client-side by a case-insensitive substring match on `label`\n- **manual** performs no client-side filtering — listen for `onComboboxFilter` and\n  reassign `items` yourself (e.g. after an async request)",
+          "description": "How `items` is filtered as the user types.\n- **auto** filters `items` in the browser by a case-insensitive substring match on `label`\n- **manual** does no filtering: listen for `onComboboxFilter` and reassign `items` yourself,\n  for example with the results of a server search",
           "type": "string",
           "enum": [
             "auto",
@@ -62,39 +66,51 @@
           ]
         },
         "fieldId": {
-          "description": "The unique id of the field",
+          "description": "The id given to the text field. Generated when omitted.",
           "type": "string"
         },
         "label": {
-          "description": "The combobox's label",
+          "description": "The visible label of the field, also used as the listbox's accessible name. Always set it:\nthe default, `'Label'`, is a placeholder.",
           "type": "string"
         },
         "hideLabel": {
-          "description": "Hide the label?",
+          "description": "Hides the label visually while keeping it as the field's accessible name. Use it only where a\nvisible heading already says what the field is for.",
           "type": "boolean"
         },
         "value": {
-          "description": "The current text in the input. Reflects the selected option's label once\nan option has been chosen.",
+          "description": "The text in the field. While the user types it is their query; once they pick an option it is\nthat option's `label`. Set it (with `selectedValue`) to show an initial selection.",
           "type": "string"
         },
         "selectedValue": {
-          "description": "The `value` of the currently selected option, if any. `undefined` while\nthe user is typing a query that doesn't match a committed selection.",
+          "description": "The `value` of the picked option (its `label` when it has no `value`). Cleared to `undefined`\nas soon as the user edits the text again, so it only holds a value that matches the field.",
           "type": "string"
         },
         "placeholder": {
-          "description": "Placeholder attribute",
+          "description": "Hint text shown in the empty field. It is not a label: set `label` as well.",
           "type": "string"
         },
         "noResultsText": {
-          "description": "Text shown in the popup when no options match the current query.",
+          "description": "Text shown in the popup when no option matches the query.",
+          "type": "string"
+        },
+        "clearButtonText": {
+          "description": "Accessible name of the clear (×) button shown while the field has text. Translate it with\nthe rest of the page.",
           "type": "string"
         },
         "isActiveDropdown": {
-          "description": "Is the listbox popup open?",
+          "description": "Whether the listbox popup is open. The combobox opens and closes it itself; setting it opens\nor closes the popup and fires `onComboboxOpen` / `onComboboxClose` exactly as user\ninteraction does.",
           "type": "boolean"
         },
+        "position": {
+          "description": "Where the popup opens relative to the field: `bottom` (below) or `top` (above). When there is\nnot enough room below, a `bottom` popup flips above for as long as it is open; the flip is not\nwritten back to this property.",
+          "type": "string",
+          "enum": [
+            "bottom",
+            "top"
+          ]
+        },
         "align": {
-          "description": "**Combobox alignment**\n- **bottom** Popup appears below the field\n- **top** Popup appears above the field",
+          "description": "Deprecated alias for `position`, kept so existing markup keeps working. `position` wins when\nboth are set.",
           "type": "string",
           "enum": [
             "bottom",
@@ -102,31 +118,31 @@
           ]
         },
         "fieldNote": {
-          "description": "The combobox field note",
+          "description": "Helper text shown below the field.",
           "type": "string"
         },
         "errorNote": {
-          "description": "The combobox error note",
+          "description": "Error message shown below the field while `isError` is set.",
           "type": "string"
         },
         "ariaDescribedBy": {
-          "description": "Aria describedby",
+          "description": "The id given to the rendered field note, referenced by the field's `aria-describedby`.\nGenerated when omitted. It is not a reference to an element of yours.",
           "type": "string"
         },
         "isRequired": {
-          "description": "The combobox's required attribute",
+          "description": "Marks the field required: an asterisk is added to the label and the input is `required`.",
           "type": "boolean"
         },
         "isOptional": {
-          "description": "Optional state",
+          "description": "Adds \"(Optional)\" after the label.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "The combobox's disabled attribute",
+          "description": "Disables the field: it cannot be focused, typed in or opened, and renders dimmed.",
           "type": "boolean"
         },
         "isError": {
-          "description": "Error state",
+          "description": "Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the\nfield.",
           "type": "boolean"
         }
       }

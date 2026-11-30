@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-input-stepper.schema.json",
   "title": "ALInputStepper (al-input-stepper)",
-  "description": "Component: al-input-stepper",
+  "description": "A numeric field flanked by decrease and increase buttons, for a small whole\nnumber the user nudges rather than types: a quantity, a seat count, a\nnumber of shares.\n\n`value` is the number shown and the number reported. Each button press\nmoves it by `step`, typed entry is accepted on commit (blur or Enter), and\nevery change is clamped to `min` / `max` when they are set. A button whose\nbound is reached renders disabled. `onInputStepperChange` fires only when\nthe value actually changes, never for a press that a bound absorbed.\n\nIt is form-associated: with a `name`, its value (as a string) is submitted\nwith the owning `form`, except while `isDisabled`. The owning form's\nvalidation does not see `isRequired`, so validate on submit yourself.\n\nUse it when the value is a small integer and +1/−1 is the common edit. Do\nnot use it for free numeric entry such as prices or measurements (use\n`al-input type=\"number\"`), for choosing a point on a continuous scale (use\n`al-range`), or for picking one of a few named options (use `al-select` or\nradios).\n\nAccessibility: the field is a native `input type=\"number\"`, so it is\nannounced as a spin button and Up/Down arrows step it natively. The label is\nalways rendered (visually hidden with `hideLabel`). The buttons are named\n\"Decrease\" and \"Increase\" (fixed English) and are reachable with Tab. The\nfield note and, while `isError`, the error note are referenced by\n`aria-describedby`, and `isError` sets `aria-invalid`.",
   "type": "object",
   "altitude": {
     "tagName": "al-input-stepper",
@@ -16,22 +16,35 @@
     },
     "slots": [
       {
-        "description": "If content is slotted, it will display in place of the fieldNote property",
+        "description": "Replaces the `fieldNote` text with your own content (for example an `al-field-note` with an icon).",
         "name": "field-note"
       },
       {
-        "description": "If content is slotted, it will display in place of the errorNote property",
+        "description": "Replaces the `errorNote` text with your own content. Shown only while `isError` is set.",
         "name": "error"
       }
     ],
     "events": [
       {
         "name": "onInputStepperChange",
-        "description": "Fired when the count changes via the increment/decrement controls or direct entry. Detail: `{ value }`."
+        "description": "Fired when the value changes through a button press or a committed typed entry. Detail: `{ value: number }`, already clamped. Not fired when a bound absorbed the press or the entry did not change the value."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Height of the control. Defaults to 40px (50px for `variant=\"trailing\"`, so each stacked button clears the 24px target minimum).",
+        "name": "--al-input-stepper-block-size"
+      },
+      {
+        "description": "Width of each button segment. Defaults to 40px.",
+        "name": "--al-input-stepper-button-size"
+      },
+      {
+        "description": "Width of the number segment. Defaults to 56px; widen it for values of four or more digits.",
+        "name": "--al-input-stepper-value-width"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -42,75 +55,75 @@
       "additionalProperties": false,
       "properties": {
         "fieldId": {
-          "description": "The unique id of the field",
+          "description": "The id of the internal number input, used to associate the label.\nGenerated when omitted.",
           "type": "string"
         },
         "label": {
-          "description": "The form field's label",
+          "description": "The visible label.\nAlways set it to something meaningful (\"Quantity\"): it is the field's\naccessible name, and the default is the placeholder string \"Label\". Hide it\nvisually with `hideLabel`.",
           "type": "string"
         },
         "hideLabel": {
-          "description": "Hide label?",
+          "description": "Hides the label visually while keeping it as the field's accessible name.",
           "type": "boolean"
         },
         "name": {
-          "description": "Checkbox name attribute property",
+          "description": "The name the value is submitted under when the stepper is inside a `form`.\nReflected to the `name` attribute, which is what the form reads, so setting\nit as a property (as the React wrapper does) also works.",
           "type": "string"
         },
         "value": {
-          "description": "Value",
+          "description": "The current number: what the field shows, what the form submits and what `onInputStepperChange` reports.\nDefaults to 0. Button presses and typed entries are clamped to `min` /\n`max`; a value you set yourself is shown as given. Set it to `NaN` to show\nan empty field (and the `placeholder`).",
           "type": "number"
         },
         "fieldNote": {
-          "description": "Fieldnote text",
+          "description": "Helper text rendered under the control and referenced by the field's `aria-describedby`.",
           "type": "string"
         },
         "errorNote": {
-          "description": "Errornote text",
+          "description": "Error text rendered under the control while `isError` is set, and referenced by the field's `aria-describedby` while it shows.",
           "type": "string"
         },
         "min": {
-          "description": "Add button icon name",
+          "description": "The lowest allowed value.\nPresses and typed entries are clamped to it and the decrease button is\ndisabled at it. Unset means no lower bound, so the value can go negative.",
           "type": "number"
         },
         "max": {
-          "description": "Add button icon name",
+          "description": "The highest allowed value.\nPresses and typed entries are clamped to it and the increase button is\ndisabled at it. Unset means no upper bound.",
           "type": "number"
         },
         "ariaDescribedBy": {
-          "description": "Aria describedby\n1) Used to connect the field note in select to the select menu for accessibility",
+          "description": "The id given to the rendered field note, which the number input's `aria-describedby` points at.\nGenerated when a field note is shown and no id was supplied. It names the\ninternal note; it is not a way to point at an element of your own.",
           "type": "string"
         },
         "isRequired": {
-          "description": "Required attribute",
+          "description": "Marks the field required: sets `required` on the internal number input.\nThe owning form's constraint validation does not see it, so validate on\nsubmit yourself.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "Disabled attribute",
+          "description": "Disables the field and both buttons, and dims the control.\nLike a native disabled control, a disabled stepper is left out of its\nform's data.",
           "type": "boolean"
         },
         "isReadonly": {
-          "description": "Readonly attribute",
+          "description": "Shows the value without letting the user change it: the field is read-only and both buttons are disabled.",
           "type": "boolean"
         },
         "placeholder": {
-          "description": "Placeholder text",
+          "description": "Hint text shown only while the field is empty, which happens only when `value` is not a finite number (for example `NaN`).\nWith the default value of 0 it never shows.",
           "type": "string"
         },
         "isError": {
-          "description": "Error state",
+          "description": "Shows the error treatment (danger border), renders `errorNote` and sets `aria-invalid` on the field.",
           "type": "boolean"
         },
         "count": {
-          "description": "Count state",
+          "description": "The current value.",
           "type": "number"
         },
         "step": {
-          "description": "Inremental/Decremental range",
+          "description": "How much one button press changes the value.\nDefaults to 1. Also applied to the native input, so the Up/Down arrow keys\nstep by the same amount.",
           "type": "number"
         },
         "variant": {
-          "description": "Variant\n- `segmented` (default): decrement | value | increment, three segments of\n  one bordered box divided by hairlines.\n- `trailing`: the value takes the full width and both steppers stack at the\n  trailing edge. Denser across, so it fits inside a table row — but it is\n  TALLER by default (50px vs 40px), because two stacked controls in 40px\n  would each be 20px and miss the 24x24 minimum in WCAG 2.2 SC 2.5.8. See\n  input-stepper.scss for the full note and the escape hatch.",
+          "description": "How the buttons are arranged.\n- `segmented` (default): decrement | value | increment, three segments of\n  one bordered box divided by hairlines.\n- `trailing`: the value takes the full width and both steppers stack at the\n  trailing edge. Denser across, so it fits inside a table row — but it is\n  TALLER by default (50px vs 40px), because two stacked controls in 40px\n  would each be 20px and miss the 24x24 minimum in WCAG 2.2 SC 2.5.8. See\n  input-stepper.scss for the full note and the escape hatch.",
           "type": "string",
           "enum": [
             "segmented",

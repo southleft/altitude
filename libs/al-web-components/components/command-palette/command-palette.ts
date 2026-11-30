@@ -6,13 +6,16 @@
  * `chooseAction(results[this.activeIndex])`). A keydown handler on an element
  * that can never receive focus would be dead code, and adding tabindex to the
  * options would BREAK the pattern by moving focus out of the input.
+ * The trigger wrapper is the same shape as al-dialog's: its keyboard path is
+ * the slotted control's own (or `handleTriggerKeydown` for an inert one).
  */
-import { TemplateResult, unsafeCSS } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { PropertyValues, TemplateResult, nothing, unsafeCSS } from 'lit';
+import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { nanoid } from 'nanoid';
+import getFocusableElements from '../../directives/getFocusableElements';
 import { magnifyingGlass } from '../icon/glyphs';
 import { registerIcons } from '../icon/registry';
 import register from '../../directives/register';
@@ -26,22 +29,31 @@ import styles from './command-palette.scss';
 registerIcons({ 'magnifying-glass': magnifyingGlass });
 
 /**
- * Component: al-command-palette
+ * A modal search over the app's actions, in the cmd/ctrl+K style: the user types, the matching
+ * actions are fuzzy-ranked, and Enter or a click runs one ("Go to Orders", "Export inventory",
+ * "Switch to dark theme"). The component only reports the choice through
+ * `onCommandPaletteAction`; your handler performs it.
  *
- * A cmd/ctrl+k overlay with fuzzy search over a provided action list.
- * Reuses `al-focus-trap` for the same focus-containment behavior as
- * `al-dialog`/`al-popover`, and the same "always-rendered, opacity/visibility
- * toggled" overlay shape as `al-dialog` for its backdrop + transition.
+ * Open it with a control in the `trigger` slot, with Cmd/Ctrl+K when `enableShortcut` is set,
+ * with `open()`, or by setting `isActive`. While open it traps focus, makes the rest of the page
+ * inert and locks page scroll; closing (Escape, a click on the backdrop, or choosing an action)
+ * returns focus to where it was. The action list is `actions`, an array of
+ * `{ id, label, group?, keywords?, icon? }`.
  *
- * The `actions` array is the entire action-provider API: `{ id, label, group?,
- * keywords?, icon? }`. `icon` names must already be registered (see the icon
- * system section of AGENTS.md) — the palette does not register glyphs on your behalf.
+ * Do not use it to filter data on the page (`al-search`, or `al-combobox` to pick a value), for a
+ * short list of actions attached to one control (`al-popover` with `al-menu`), or for a form or
+ * confirmation (`al-dialog`).
  *
- * @slot - Optional content rendered above the results list (e.g. recent-searches).
+ * @summary Modal cmd/ctrl+K action search with fuzzy ranking, keyboard navigation and focus restore.
  *
- * @event onCommandPaletteOpen - Fired when the palette opens. Detail: `{ active }` — always `true`.
- * @event onCommandPaletteClose - Fired when the palette closes by any means (Escape, backdrop click, or an action being chosen). Detail: `{ active }` — always `false`.
- * @event onCommandPaletteAction - Fired when an action is chosen (click or Enter). Detail: `{ action }` — the selected `ALCommandAction`.
+ * @slot trigger - Optional control that opens the palette when activated, such as `<al-button>Search…</al-button>`. Without it, open the palette with the shortcut, `open()` or `isActive`.
+ * @slot - Optional content shown above the results list, such as a "Recent" note.
+ *
+ * @fires {CustomEvent<{ active: boolean }>} onCommandPaletteOpen - Fired when the palette opens, by any means (trigger, shortcut, `open()` or setting `isActive`). `active` is always `true`.
+ * @fires {CustomEvent<{ active: boolean }>} onCommandPaletteClose - Fired when the palette closes, by any means (Escape, a backdrop click, choosing an action, `close()` or clearing `isActive`). `active` is always `false`.
+ * @fires {CustomEvent<{ action: { id: string; label: string; group?: string; keywords?: string[]; icon?: string } }>} onCommandPaletteAction - Fired when the user chooses an action (click, or Enter on the highlighted one), just before the palette closes. `action` is the chosen entry of `actions`.
+ *
+ * @cssproperty --al-command-palette-width - Maximum width of the palette panel. Defaults to `560px`; on small screens the panel fills the viewport.
  */
 export class ALCommandPalette extends ALElement {
   static el = 'al-command-palette';
@@ -62,59 +74,67 @@ export class ALCommandPalette extends ALElement {
   }
 
   /**
-   * The action list to search over. The entire action-provider API.
-   */
-  /**
-   * Settable as a JSON attribute as well as a property, so the palette can be
-   * driven from static HTML and SSR — not only from JavaScript.
+   * The actions to search: an array of `{ id: string; label: string; group?: string;
+   * keywords?: string[]; icon?: string }`. `label` is shown and matched; `keywords` are matched
+   * but not shown; actions with the same `group` render under that group heading (ungrouped ones
+   * first); `icon` is a registered `<al-icon>` name (the palette does not register glyphs for you);
+   * `id` comes back in `onCommandPaletteAction`. Settable as a JSON attribute as well as a
+   * property, so the palette works from static HTML and SSR.
    */
   @property({ type: Array })
   accessor actions: Array<ALCommandAction> = [];
 
   /**
-   * Is the palette open?
+   * Whether the palette is open. Setting it opens or closes the palette exactly as `open()` /
+   * `close()` do: focus, page inertness, scroll lock and the open/close events all follow.
    */
   @property({ type: Boolean })
   accessor isActive: boolean;
 
   /**
-   * Opt-in: when true, a document-level Cmd/Ctrl+K listener toggles the palette open.
+   * Opt in to a document-level Cmd/Ctrl+K shortcut that toggles the palette. Off by default, so
+   * two palettes, or a page that already owns the shortcut, do not collide.
    */
   @property({ type: Boolean })
   accessor enableShortcut: boolean;
 
-  /**
-   * Input placeholder text.
-   */
+  /** Hint text in the search field. It is not the field's accessible name; see `searchLabel`. */
   @property()
   accessor placeholder: string = 'Type a command or search…';
 
-  /**
-   * Text shown when no action matches the query.
-   */
+  /** Text shown when no action matches the query. */
   @property()
   accessor emptyText: string = 'No matching commands';
 
   /**
-   * Accessible label for the dialog surface.
+   * Accessible name of the palette's dialog, announced when it opens.
+   * @default 'Command palette'
    */
   @property()
-  accessor ariaLabel: string = 'Command palette';
+  accessor dialogLabel: string;
 
   /**
-   * Accessible name for the search input.
+   * Deprecated alias for `dialogLabel`, kept so existing markup keeps working; `dialogLabel` wins
+   * when both are set. Its HTML attribute is `arialabel`, not `aria-label`: an `aria-label` on
+   * the host labels nothing.
    *
-   * NOT the placeholder. A placeholder is not an accessible name — it is
-   * removed from the accessibility tree the moment the user types, so the field
-   * a screen-reader user is mid-way through becomes an unnamed combobox. The
-   * two are set separately for that reason.
+   * @deprecated Use `dialogLabel`. This name shadows the element's built-in `ariaLabel`
+   * (ARIA reflection), so `aria-label="…"` on the host was silently ignored.
+   */
+  @property()
+  accessor ariaLabel: string;
+
+  /**
+   * Accessible name of the search field. It is set separately from `placeholder` because a
+   * placeholder is not an accessible name: it disappears from the accessibility tree as soon as
+   * the user types.
    */
   @property()
   accessor searchLabel: string = 'Search commands';
 
   /**
-   * Number of ms of the palette's open/close CSS transition delay, used to delay
-   * focus trap activation. Mirrors al-dialog's `transitionDelay`.
+   * Milliseconds to wait after opening before focus moves into the search field, matching the
+   * open transition. Lower it if you shorten the transition.
    */
   @property({ type: Number })
   accessor transitionDelay: number = 200;
@@ -131,10 +151,32 @@ export class ALCommandPalette extends ALElement {
   @state()
   private accessor activeIndex: number = -1;
 
+  /**
+   * True when the slotted trigger contains its own focusable control, in which case the trigger
+   * wrapper must not add a second tab stop.
+   */
+  @state()
+  private accessor triggerHasOwnFocusable: boolean = false;
+
+  @query('.al-c-command-palette__container')
+  private accessor container: HTMLElement;
+
   private listboxId = nanoid();
+
+  /**
+   * Whether the open side effects (inert page, captured focus, open event) are currently applied.
+   * They are applied and undone exactly once per open, whether `open()`/`close()` or a direct
+   * `isActive` change triggered them.
+   */
+  private isOpenApplied = false;
 
   private get results(): Array<ALCommandAction> {
     return fuzzySearchActions(this.actions ?? [], this.query);
+  }
+
+  /** The dialog's accessible name: `dialogLabel`, the deprecated `ariaLabel`, or the default. */
+  private get resolvedDialogLabel(): string {
+    return this.dialogLabel || this.ariaLabel || 'Command palette';
   }
 
   constructor() {
@@ -155,9 +197,20 @@ export class ALCommandPalette extends ALElement {
     super.disconnectedCallback();
     globalThis.removeEventListener('mousedown', this.handleOnClickOutside, false);
     document.removeEventListener('keydown', this.handleGlobalShortcut, false);
+    /* Never leave the page inert or scroll-locked behind a removed palette. */
+    if (this.isOpenApplied) {
+      this.setOutsideInert(false);
+      document.querySelector('body')?.style.removeProperty('overflow');
+      this.isOpenApplied = false;
+    }
   }
 
-  updated(changedProperties: Map<string, unknown>) {
+  firstUpdated() {
+    this.syncTriggerFocusability();
+  }
+
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
     if (changedProperties.has('enableShortcut')) {
       document.removeEventListener('keydown', this.handleGlobalShortcut, false);
       if (this.enableShortcut) {
@@ -165,6 +218,12 @@ export class ALCommandPalette extends ALElement {
       }
     }
     if (changedProperties.has('isActive')) {
+      /* A direct `isActive` change runs the same side effects open()/close() do. */
+      if (this.isActive) {
+        this.applyOpen();
+      } else {
+        this.applyClose();
+      }
       this.setBodyOverflow();
       if (this.isActive) {
         // Focus the search field once the open transition has had time to run.
@@ -198,16 +257,22 @@ export class ALCommandPalette extends ALElement {
     }
   }
 
+  /**
+   * Close on a press outside the panel. The backdrop is drawn inside this component, so the test
+   * is "outside the panel", not "outside the host": testing the host meant a click on the
+   * backdrop counted as inside and never closed the palette.
+   */
   private handleOnClickOutside(e: MouseEvent) {
     if (!this.isActive) {
       return;
     }
-    const didClickInside = e.composedPath().includes(this.shadowRoot?.host as EventTarget);
+    const didClickInside = this.container ? e.composedPath().includes(this.container) : false;
     if (!didClickInside) {
       this.close();
     }
   }
 
+  /** Opens the palette when it is closed and closes it when it is open. */
   public toggle() {
     if (this.isActive) {
       this.close();
@@ -231,17 +296,39 @@ export class ALCommandPalette extends ALElement {
     return active;
   }
 
+  /**
+   * Opens the palette with an empty query: focus moves into the search field after
+   * `transitionDelay`, the rest of the page becomes inert, and `onCommandPaletteOpen` fires.
+   */
   public open() {
-    this.previouslyFocused = this.getActiveElement();
     this.isActive = true;
+    this.applyOpen();
+  }
+
+  /**
+   * Closes the palette, restores the page and returns focus to the element that had it when the
+   * palette opened. Fires `onCommandPaletteClose`.
+   */
+  public close() {
+    this.isActive = false;
+    this.applyClose();
+  }
+
+  /** Open side effects, applied once per open whichever path opened the palette. */
+  private applyOpen() {
+    if (this.isOpenApplied) return;
+    this.isOpenApplied = true;
     this.query = '';
     this.activeIndex = -1;
+    this.previouslyFocused = this.getActiveElement();
     this.setOutsideInert(true);
     this.dispatch({ eventName: 'onCommandPaletteOpen', detailObj: { active: true } });
   }
 
-  public close() {
-    this.isActive = false;
+  /** Close side effects, undone once per close whichever path closed the palette. */
+  private applyClose() {
+    if (!this.isOpenApplied) return;
+    this.isOpenApplied = false;
     this.setOutsideInert(false);
     /* Focus went into the palette's own input; hand it back to whatever the
        user was on before, or it lands on <body>. */
@@ -251,6 +338,24 @@ export class ALCommandPalette extends ALElement {
       setTimeout(() => restoreTo.focus(), 1);
     }
     this.dispatch({ eventName: 'onCommandPaletteClose', detailObj: { active: false } });
+  }
+
+  /**
+   * The trigger wrapper takes its own tab stop only when the slotted trigger has no focusable
+   * control of its own (the same rule as al-dialog's trigger).
+   */
+  private syncTriggerFocusability() {
+    const slotted = Array.from(this.querySelectorAll('[slot="trigger"]'));
+    this.triggerHasOwnFocusable = slotted.some((el) => getFocusableElements(el).length > 0);
+  }
+
+  /** Enter/Space on the wrapper, for an inert slotted trigger. */
+  private handleTriggerKeydown(e: KeyboardEvent) {
+    if (this.triggerHasOwnFocusable) return;
+    if (e.code === 'Enter' || e.code === 'Space') {
+      e.preventDefault();
+      this.open();
+    }
   }
 
   private handleInput(e: Event) {
@@ -353,8 +458,21 @@ export class ALCommandPalette extends ALElement {
 
     return html`
       <div class="${componentClassNames}">
+        ${this.slotNotEmpty('trigger')
+          ? html`
+              <div
+                class="al-c-command-palette__trigger"
+                tabindex=${ifDefined(this.triggerHasOwnFocusable ? undefined : '0')}
+                role=${ifDefined(this.triggerHasOwnFocusable ? undefined : 'button')}
+                @click=${this.open}
+                @keydown=${this.handleTriggerKeydown}
+              >
+                <slot name="trigger" @slotchange=${this.syncTriggerFocusability}></slot>
+              </div>
+            `
+          : nothing}
         <${this.focusTrapEl} .transitionDelay=${this.transitionDelay} ?isActive=${this.isActive}>
-          <div class="al-c-command-palette__container" role="dialog" aria-modal="true" aria-label=${this.ariaLabel}>
+          <div class="al-c-command-palette__container" role="dialog" aria-modal="true" aria-label=${this.resolvedDialogLabel}>
             <div class="al-c-command-palette__search">
               <${this.iconEl} name="magnifying-glass" class="al-c-command-palette__search-icon"></${this.iconEl}>
               <input

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-layout.schema.json",
   "title": "ALLayout (al-layout)",
-  "description": "Component: al-layout\n\nThe single arrangement primitive for the design system. Layout owns three\northogonal jobs, selected by `variant`:\n\n- **flow** (default) — stack or row content with `direction` / `gap` /\n  `align` / `justify` / `wrap`.\n- **constrained** — own the page measure. Children sit in a centred content\n  column capped at `size`, with fluid gutter tracks either side. Any child\n  marked `bleed` breaks out edge-to-edge.\n- **grid** — an N-column grid (`columns`). Children span with the shared\n  `.al-u-grid__item.col:N` classes; there is no second span system.\n- **bento** — a 12-column auto-row grid for asymmetric feature tiles.\n\nSemantic components must not re-implement arrangement. A component that\ngroups things for MEANING (`al-checkbox-group`'s fieldset,\n`al-radio-group`'s roving keyboard selection) keeps only that meaning and\nnests its slotted content in an `<al-layout>`.",
+  "description": "The single arrangement primitive: every \"where do these boxes sit\"\ndecision (direction, gap, alignment, distribution, wrapping, the page\nmeasure, grid columns) is made with `al-layout` and nowhere else. It has no\nsemantics, no role and no visual chrome of its own.\n\nFour jobs, selected by `variant`:\n- **flow** (unset, the default): a column, or a row with\n  `direction=\"row\"`, arranged with `gap`, `align`, `justify`, `wrap`,\n  `grow` and `responsive`.\n- **constrained**: the page measure. Children sit in a centred content\n  column capped at `size`, with gutter tracks either side (`gutter`); a\n  child carrying the `bleed` attribute breaks out edge-to-edge.\n- **grid**: an N-column grid (`columns`, default 12). Children span with\n  the shared `.al-u-grid__item` plus `col:N` / `col:N@md` classes; there is\n  no second span system. Below 768px it collapses to one column unless\n  `noCollapse` is set. `--al-layout-template` replaces the track list\n  entirely (a fixed sidebar, an asymmetric split).\n- **bento**: a 12-column grid with auto rows (at least 256px tall by\n  default) for asymmetric tiles; tiles span with the same `col:N` classes\n  and own their responsive spans, so it never collapses.\n\nRecipes:\n- a dashboard KPI band is `variant=\"grid\"` with tiles classed\n  `al-u-grid__item col:12 col:6@md col:3@xl`;\n- a row of form fields is a `grid`, not a wrapping row: a wrapped flex row\n  puts every field on its own full-width line;\n- a right-aligned action row in a dialog, card or popover footer is\n  `direction=\"row\" justify=\"end\"` plus `grow` (the footer is itself flex);\n- a page shell is `variant=\"constrained\"` with `size=\"xxl\"` (1440px) for a\n  wide dashboard or `size=\"full\"` to fill the viewport between the gutters.\n\nThe host is `display: contents`, so the layout's inner box takes part\ndirectly in a parent flex or grid, and margin, padding or width set on\n`al-layout` from outside is dropped: use `--al-layout-padding` and the\nprops. Every `--al-layout-*` hook applies to the layout it is set on and is\nreset for layouts nested inside it.\n\nDo not use it for something with meaning: a bounded surface is `al-card`,\ngrouped form controls are `al-checkbox-group` / `al-radio-group`, a divider\nis `al-divider`. Semantic components must not re-implement arrangement: a\ncomponent that groups things for MEANING (a fieldset, roving keyboard\nselection) keeps only that meaning and nests its slotted content in an\n`al-layout`. Do not wrap a layout in a `div` that only adds spacing, and do\nnot build a new `*-group` component for arrangement. See \"Arrangement vs.\nsemantics\" in AGENTS.md.",
   "type": "object",
   "altitude": {
     "tagName": "al-layout",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The layout content. Under `variant=\"constrained\"`, a child carrying the `bleed` attribute breaks out of the content column.",
+        "description": "The layout content. Under `variant=\"constrained\"`, a child carrying the `bleed` attribute breaks out of the content column; under `grid` and `bento`, children span with `.al-u-grid__item` plus `col:N` classes.",
         "name": ""
       }
     ],
@@ -24,7 +24,7 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Gap between children, for a value the `gap` prop's scale cannot name. An explicit `gap` prop still wins over it. Prefer the prop.",
+        "description": "Gap between children, for a value the `gap` prop's scale cannot name. An explicit `gap` prop still wins over it. Prefer the prop. Also the bento gap when neither `--al-layout-bento-gap` nor `gap` is set.",
         "name": "--al-layout-gap"
       },
       {
@@ -32,16 +32,28 @@
         "name": "--al-layout-padding"
       },
       {
-        "description": "Gutter track width under `variant=\"constrained\"`. Defaults to a fluid 20px–60px clamp.",
+        "description": "Gutter track width under `variant=\"constrained\"`. Defaults to a fluid 20px–60px clamp; the `gutter` prop sets it from the scale.",
         "name": "--al-layout-gutter"
       },
       {
-        "description": "Content column width under `variant=\"constrained\"`. Set via `size`.",
+        "description": "Content column width under `variant=\"constrained\"`. Set via `size`; any length works, and the column never exceeds the space between the gutters.",
         "name": "--al-layout-measure"
       },
       {
         "description": "Column count under `variant=\"grid\"`. Set via `columns`.",
         "name": "--al-layout-columns"
+      },
+      {
+        "description": "Replaces the whole track list under `variant=\"grid\"` (a `grid-template-columns` value, e.g. `240px minmax(0, 1fr)` for a sidebar shell). Pair it with `noCollapse` when the template must also hold on small screens; set it from a media query to make it responsive.",
+        "name": "--al-layout-template"
+      },
+      {
+        "description": "Gap between tiles under `variant=\"bento\"`. Defaults to `--al-layout-gap`, else `--al-theme-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.",
+        "name": "--al-layout-bento-gap"
+      },
+      {
+        "description": "Minimum row height under `variant=\"bento\"`. Defaults to 16 space units (256px); rows grow to fit their tallest tile. Replaces the deprecated `--al-bento-grid-row-height`, which is still read as a fallback.",
+        "name": "--al-layout-bento-row-height"
       },
       {
         "description": "Height floor when `fullHeight` is set. Defaults to 100vh.",
@@ -58,7 +70,7 @@
       "additionalProperties": false,
       "properties": {
         "variant": {
-          "description": "Style variant\n- **default** a flow layout — a column, or a row with `direction=\"row\"`\n- **constrained** a centred content column with gutter tracks; children\n  marked `bleed` break out edge-to-edge\n- **grid** an N-column grid, sized by `columns`\n- **bento** a 12-column auto-row grid for asymmetric feature tiles",
+          "description": "Which arrangement job the layout does.\nUnset is the flow layout (a column, or a row with `direction=\"row\"`); there\nis no literal `default` or `flow` value.\n- **constrained** a centred content column capped at `size`, with gutter\n  tracks either side; children marked `bleed` break out edge-to-edge\n- **grid** an N-column grid, sized by `columns` (default 12); collapses to\n  one column below 768px unless `noCollapse` is set\n- **bento** a 12-column auto-row grid for asymmetric feature tiles",
           "type": "string",
           "enum": [
             "constrained",
@@ -67,7 +79,7 @@
           ]
         },
         "direction": {
-          "description": "Direction\n- **column** (default) stacks children vertically\n- **row** arranges children horizontally, centered on the cross axis",
+          "description": "The flow direction of the children.\nApplies to the flow layout (unset `variant`).\n- **column** (default) stacks children vertically and stretches them to\n  the full width\n- **row** places children side by side, centred on the cross axis",
           "type": "string",
           "enum": [
             "row",
@@ -75,7 +87,7 @@
           ]
         },
         "gap": {
-          "description": "Gap between children (default is 16px)\n- **none** removes the gap\n- **xs** 4px\n- **sm** 8px\n- **md** 16px (same as the default)\n- **lg** 24px\n- **xl** 32px",
+          "description": "Space between children, from the spacing scale.\nUnset is 16px (or `--al-layout-gap` when set). Works in every variant;\nunder `constrained` it is the vertical gap only, because the gutters are\ntracks.\n- **none** 0\n- **xs** 4px\n- **sm** 8px\n- **md** 16px (same as unset)\n- **lg** 24px\n- **xl** 32px",
           "type": "string",
           "enum": [
             "none",
@@ -87,7 +99,7 @@
           ]
         },
         "align": {
-          "description": "Cross-axis alignment\n- Defaults to `stretch` for a column and `center` for a row",
+          "description": "How children sit on the cross axis (`align-items`).\nUnset is `stretch` for a column (children fill the width) and `center` for\na row.",
           "type": "string",
           "enum": [
             "start",
@@ -97,7 +109,7 @@
           ]
         },
         "justify": {
-          "description": "Main-axis distribution",
+          "description": "How children are distributed along the main axis (`justify-content`).\nUnset is `start`. `between` pushes the first and last child to the edges,\ne.g. a title on the left and an action on the right.",
           "type": "string",
           "enum": [
             "start",
@@ -107,7 +119,7 @@
           ]
         },
         "size": {
-          "description": "Measure — the width of the centred content column under\n`variant=\"constrained\"`. Defaults to the theme's container width.",
+          "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-theme-layout-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-theme-layout-max-width-sm` (600px)\n- **md** `--al-theme-layout-max-width-md` (800px)\n- **lg** `--al-theme-layout-max-width-lg` (1000px)\n- **xl** `--al-theme-layout-max-width` (1260px, the same as unset)\n- **xxl** `--al-theme-layout-max-width-xxl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
           "type": "string",
           "enum": [
             "sm",
@@ -119,7 +131,7 @@
           ]
         },
         "gutter": {
-          "description": "Gutter — the width of the tracks either side of the content column under\n`variant=\"constrained\"`. Defaults to a fluid 20px–60px clamp.",
+          "description": "The width of the tracks either side of the content column under `variant=\"constrained\"`.\nUnset is a fluid 20px–60px clamp (5vw).\n- **none** 0\n- **sm** 16px\n- **md** 24px\n- **lg** 32px",
           "type": "string",
           "enum": [
             "none",
@@ -129,27 +141,27 @@
           ]
         },
         "columns": {
-          "description": "Column count under `variant=\"grid\"` (1–12, default 12)",
+          "description": "The column count under `variant=\"grid\"`, an integer from 1 to 12.\nUnset, or any other value, gives 12 columns.",
           "type": "number"
         },
         "noCollapse": {
-          "description": "Keep the grid's columns at every width\n- By default a grid collapses to a single column below the medium\n  breakpoint so tiles never become unreadably narrow",
+          "description": "Keeps a `variant=\"grid\"` at its column count at every width.\nBy default the grid collapses to a single column below 768px so tiles never\nbecome unreadably narrow.",
           "type": "boolean"
         },
         "wrap": {
-          "description": "Allow children to wrap onto multiple lines",
+          "description": "Lets the children of a row wrap onto more lines instead of shrinking.\nUse it for chip and button rows and for header or footer clusters that must\nreflow on small screens. For a row of form fields, use a grid instead.",
           "type": "boolean"
         },
         "grow": {
-          "description": "Absorb the free space of a flex parent\n- Needed when the layout is slotted into a flex container (such as a\n  dialog or popover footer) and `justify` needs room to act on",
+          "description": "Makes the layout absorb the free space of the flex row it sits in (`flex: 1`).\nNeeded when the layout is slotted into a flex container (a dialog, card or\npopover footer, or another row) and `justify` needs room to act on.",
           "type": "boolean"
         },
         "responsive": {
-          "description": "Collapse a row into a column on small screens",
+          "description": "Turns a row into a full-width column at viewports 480px wide and narrower.\nEvery child, `al-button` included, stretches to 100% width.",
           "type": "boolean"
         },
         "fullHeight": {
-          "description": "Fill at least the height of the viewport\n- Opt in for page shells. Override the height with `--al-layout-min-height`",
+          "description": "Makes the layout at least as tall as the viewport (100vh).\nOpt in for page shells; change the floor with `--al-layout-min-height`.",
           "type": "boolean"
         }
       }

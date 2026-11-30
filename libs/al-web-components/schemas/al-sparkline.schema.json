@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-sparkline.schema.json",
+  "title": "ALSparkline (al-sparkline)",
+  "description": "A word-sized trend line: the shape of a series beside the number it explains, with no axes,\nlabels or interaction. Use it in a KPI tile under the value, in a table column (\"30 days\"),\nor anywhere the direction and shape of a recent history matter more than its exact values.\n\nGive it `values`, oldest first, as a JSON attribute or a JS array of numbers; `null` is a gap.\nThe line fills the width it is given and the height of `size`. Without `trend` it is drawn in\nthe muted colour with the latest point in the accent colour, so it supports the number beside\nit instead of competing with it. With `trend` it takes the positive or negative colour.\n`trend` is never inferred from the values, because whether a series is \"up\" depends on its\nreference point (the previous close, a target, the start of the period), which is yours to\ndecide, as it is for `al-delta`. `isPolarityInverted` marks a metric where lower is better and\nswaps only the colours.\n\nWhen not to use it:\n- When readers need values, dates or a comparison of series: use `al-line-chart`, which has\n  axes, a legend, a crosshair and a table view.\n- For a single current value: use `al-stat` or `al-delta`. A sparkline supports a number; it\n  does not replace one.\n- For a level against a limit: use `al-meter`.\n\nAccessibility: rendered as `role=\"img\"`. Its accessible name is `label` followed by a summary\ncomputed from the values, written with `valueFormat`: \"Inventory value, last 7 weeks: from\n$2.31M to $2.48M, low $2.31M, high $2.48M\". `summary` replaces the computed part, to translate\nit or say what matters more. Colour is not announced, so put the judgement in the text beside\nthe sparkline (an `al-delta`, a stat's change line). The sparkline is not focusable.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-sparkline",
+    "className": "ALSparkline",
+    "module": "components/sparkline/sparkline.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": []
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-sparkline"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "values": {
+          "description": "typescript: Array<number | null>",
+          "type": "string"
+        },
+        "label": {
+          "description": "What the line shows, over what period: \"Inventory value, last 7 weeks\". It is the start of\nthe accessible name; the summary of the values follows it.\n\nAlways set it. Do not repeat the numbers here: the summary already reads them.",
+          "type": "string"
+        },
+        "summary": {
+          "description": "Replaces the computed summary that follows `label` in the accessible name (\"from $2.31M to\n$2.48M, low $2.31M, high $2.48M\"). Set it to translate that sentence, or to say what matters\nmore, such as \"up 7% since Monday\".",
+          "type": "string"
+        },
+        "trend": {
+          "description": "Which way the series moved, which colours the line. It is never inferred from `values`.\n- **none** (default) the muted colour, with the latest point in the accent colour\n- **up** the positive colour (the negative colour with `isPolarityInverted`)\n- **down** the negative colour (the positive colour with `isPolarityInverted`)",
+          "type": "string",
+          "enum": [
+            "up",
+            "down",
+            "none"
+          ]
+        },
+        "isPolarityInverted": {
+          "description": "Marks a metric where a lower number is better (cost, latency, low-stock items), so a rise is\ndrawn in the negative colour and a fall in the positive one. Only the colour changes.",
+          "type": "boolean"
+        },
+        "hasArea": {
+          "description": "Fills the area under the line with a wash of the line's colour. Suits a single hero figure;\nin a column of sparklines, the plain line reads more calmly.",
+          "type": "boolean"
+        },
+        "size": {
+          "description": "Height. The width is always the container's.\n- **sm** (default) 24px, beside running text and in table cells\n- **md** 40px, under a KPI value in `al-stat`",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md"
+          ]
+        },
+        "valueFormat": {
+          "description": "typescript: Intl.NumberFormatOptions",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The BCP 47 locale of the summary's numbers. Defaults to the nearest `lang` attribute above\nthe sparkline, then to the browser's locale.",
+          "type": "string"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

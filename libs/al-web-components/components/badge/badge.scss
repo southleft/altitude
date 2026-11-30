@@ -35,6 +35,15 @@
       max-width: var(--al-theme-space-xs);
       max-height: var(--al-theme-space-xs);
       text-indent: 9999px; // Prevent the text for showing, but is visible to screen readers
+      /*
+       * Clip the indented text. Without this the label was pushed 9999px to the
+       * right and stayed in the page's scrollable overflow: a dot badge with a
+       * label (which it needs, for screen readers) widened the page to ~5000px
+       * and gave it a horizontal scrollbar (measured in badge.test.ts). Clipped
+       * text is still in the accessibility tree. The ring below is absolutely
+       * positioned against an ancestor, so this does not clip it.
+       */
+      overflow: hidden;
 
       /**
        * Dot badge border

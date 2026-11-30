@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-empty-state.schema.json",
   "title": "ALEmptyState (al-empty-state)",
-  "description": "Component: al-empty-state\n\nA centered \"nothing here yet\" placeholder — empty search results, empty\ntables/lists, zero-data dashboard states.",
+  "description": "A centred placeholder for a region that has nothing to show yet: an icon or\nillustration, a short heading, one supporting sentence and an optional row\nof actions.\n\nUse it for zero-data states: a search or filter that matched nothing, an\nempty table or list, a dashboard panel before its first data arrives, or a\nfirst-run screen that should point at the first action (\"Create your first\nproject\"). Render it IN PLACE of the empty content, inside the same card or\npanel, so the surrounding layout does not jump.\n\nDo not use it for errors (a failed request is `al-alert` or `al-banner`),\nfor loading (`al-skeleton` or `al-spinner`), or for a transient\nconfirmation (`al-toast`).\n\nAccessibility:\n- `heading` renders as a styled paragraph, not a heading element, so it does\n  not add an entry to the document outline. When the empty state is the\n  main content of a page, put a real `al-heading` above it.\n- It is not a live region. Showing it after a search announces nothing; if\n  the user must hear \"No results\", place it inside your own\n  `role=\"status\"` container.\n- The icon slot is decorative: give an `al-icon` no `iconTitle` and an\n  `img` an empty `alt`.\n- The `hidden` attribute hides it, even though the host is\n  `display: contents`.",
   "type": "object",
   "altitude": {
     "tagName": "al-empty-state",
@@ -16,19 +16,19 @@
     },
     "slots": [
       {
-        "description": "Optional icon or illustration, rendered above the heading.",
+        "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically.",
         "name": "icon"
       },
       {
-        "description": "Optional action row (buttons/links), rendered below the description.",
+        "description": "Optional actions (`al-button`, `al-link`), rendered below the description in a centred row that wraps.",
         "name": "actions"
       }
     ],
     "events": [],
     "cssParts": [
       {
-        "name": "container",
-        "description": ""
+        "description": "The centred column (at most 32rem wide) that holds the icon, heading, description and actions.",
+        "name": "container"
       }
     ],
     "cssProperties": []
@@ -42,11 +42,11 @@
       "additionalProperties": false,
       "properties": {
         "heading": {
-          "description": "The empty-state heading.",
+          "description": "Short title of the empty state, such as \"No results found\".\nRenders as a semibold paragraph, not a heading element. Omit it and\nnothing renders in its place.",
           "type": "string"
         },
         "description": {
-          "description": "Supporting description text.",
+          "description": "One sentence below the heading that says what to do next.\nFor example \"Try a different search term\". Omit it and nothing renders in\nits place.",
           "type": "string"
         }
       }

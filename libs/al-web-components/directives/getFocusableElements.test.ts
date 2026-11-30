@@ -75,4 +75,24 @@ describe('getFocusableElements', () => {
     expect(found.map((el) => el.tagName.toLowerCase())).toEqual(['button']);
     expect(found[0].getRootNode()).not.toBe(document);
   });
+
+  it('lists each control once, in render order, through nested shadow roots and slots', async () => {
+    // The walk used to visit a shadow root through querySelectorAll('*') AND
+    // recurse into each element it found, so whatever sat below a slot was
+    // collected again for every ancestor in that shadow root: a drawer holding
+    // one al-layout of eight fields returned 119 entries for 13 controls.
+    await import('../components/button/button');
+    await import('../components/layout/layout');
+    const root = await fixture<HTMLElement>(html`
+      <div>
+        <al-layout>
+          <al-button id="a">A</al-button>
+          <al-layout direction="row"><al-button id="b">B</al-button><al-button id="c">C</al-button></al-layout>
+        </al-layout>
+      </div>
+    `);
+    await Promise.all([...root.querySelectorAll('al-layout, al-button')].map((el) => (el as any).updateComplete));
+    const hosts = getFocusableElements(root).map((el) => ((el.getRootNode() as ShadowRoot).host as HTMLElement).id);
+    expect(hosts).toEqual(['a', 'b', 'c']);
+  });
 });

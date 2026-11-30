@@ -1,11 +1,15 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import '../button/button';
-import '../icon/icons/document';
-import '../icon/icons/menu';
+import { registerIcons } from '../icon/registry';
+import fileText from '../icon/phosphor/file-text';
+import package_ from '../icon/phosphor/package';
+import chartBar from '../icon/phosphor/chart-bar';
+import '../icon/icon';
 import '../menu-item/menu-item';
-import '../toggle-button/toggle-button';
 import './menu';
+
+// Explicit registration, the production pattern for <al-icon name="…">.
+registerIcons({ 'file-text': fileText, package: package_, 'chart-bar': chartBar });
 
 export default {
   title: 'Molecules/Navigation/Menu',
@@ -31,7 +35,7 @@ export default {
   argTypes: {
     variant: {
       type: 'radio',
-      options: ['default', 'simple']
+      options: ['simple']
     },
     width: {
       control: 'number'
@@ -48,70 +52,68 @@ export default {
   },
 };
 
+/* An inventory navigation menu: a header, four destinations, one unavailable. */
 const Template = (args) => html`
-  <al-menu ${spread(args)} data-testid="menu">
-    <al-menu-item ?isHeader=${true} data-testid="menu-item-01">
-      <al-icon-document slot="before"></al-icon-document>
-      Header
+  <al-menu label="Inventory" ${spread(args)}>
+    <al-menu-item ?isHeader=${true}>
+      <al-icon name="package" slot="before"></al-icon>
+      Inventory
     </al-menu-item>
-    <al-menu-item data-testid="menu-item-02">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-03">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-04">Menu Item</al-menu-item>
-    <al-menu-item ?isDisabled=${true} data-testid="menu-item-05">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-06">Menu Item</al-menu-item>
+    <al-menu-item value="all-products">All products</al-menu-item>
+    <al-menu-item value="low-stock">Low stock</al-menu-item>
+    <al-menu-item value="purchase-orders">Purchase orders</al-menu-item>
+    <al-menu-item value="transfers" ?isDisabled=${true}>Transfers</al-menu-item>
+    <al-menu-item value="suppliers">Suppliers</al-menu-item>
   </al-menu>
 `;
 
+/*
+ * Collapsible groups: a header with a `groupId` owns the items after it, up to the next header.
+ * `isExpanded` opens the group; the header renders the expand/collapse control.
+ */
 const TemplateWithGroups = (args) => html`
-  <al-menu ${spread(args)} data-testid="menu">
-    <al-menu-item ?isHeader=${true} data-testid="menu-item-01">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
+  <al-menu label="Workspace" ${spread(args)}>
+    <al-menu-item ?isHeader=${true}>
+      <al-icon name="file-text" slot="before"></al-icon>
+      Overview
     </al-menu-item>
-    <al-menu-item ?isHeader=${true} ?isExpanded=${true} ?isExpandableHeader=${true} data-testid="menu-item-02">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
+    <al-menu-item ?isHeader=${true} ?isExpanded=${true} groupId="inventory">
+      <al-icon name="package" slot="before"></al-icon>
+      Inventory
     </al-menu-item>
-    <al-menu-item data-testid="menu-item-03">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-04">Menu Item</al-menu-item>
-    <al-menu-item ?isHeader=${true} ?isExpanded=${true} ?isExpandableHeader=${true} data-testid="menu-item-05">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
+    <al-menu-item value="all-products">All products</al-menu-item>
+    <al-menu-item value="low-stock">Low stock</al-menu-item>
+    <al-menu-item ?isHeader=${true} ?isExpanded=${true} groupId="reports">
+      <al-icon name="chart-bar" slot="before"></al-icon>
+      Reports
     </al-menu-item>
-    <al-menu-item data-testid="menu-item-06">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-07">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-08">Menu Item</al-menu-item>
+    <al-menu-item value="sales">Sales</al-menu-item>
+    <al-menu-item value="stock-value">Stock value</al-menu-item>
+    <al-menu-item value="turnover">Turnover</al-menu-item>
   </al-menu>
 `;
 
 const TemplateWithGroupIndentation = (args) => html`
-  <al-menu ${spread(args)} ?indentGroupItems=${true} data-testid="menu">
-    <al-menu-item ?isHeader=${true} ?isExpanded=${true} ?isExpandableHeader=${true} data-testid="menu-item-01">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
+  <al-menu label="Inventory" ${spread(args)} ?indentGroupItems=${true}>
+    <al-menu-item ?isHeader=${true} ?isExpanded=${true} groupId="inventory">
+      <al-icon name="package" slot="before"></al-icon>
+      Inventory
     </al-menu-item>
-    <al-menu-item data-testid="menu-item-02">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-03">Menu Item</al-menu-item>
-    <al-menu-item data-testid="menu-item-04">Menu Item</al-menu-item>
+    <al-menu-item value="all-products">All products</al-menu-item>
+    <al-menu-item value="low-stock">Low stock</al-menu-item>
+    <al-menu-item value="purchase-orders">Purchase orders</al-menu-item>
   </al-menu>
 `;
 
 const TemplateWithHrefs = (args) => html`
-  <al-menu ${spread(args)} data-testid="menu">
-    <al-menu-item href="#" target="_blank" ?isHeader=${true} data-testid="menu-item-01">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
+  <al-menu label="Help" ${spread(args)}>
+    <al-menu-item href="#docs" ?isHeader=${true}>
+      <al-icon name="file-text" slot="before"></al-icon>
+      Documentation
     </al-menu-item>
-    <al-menu-item href="#" target="_blank" ?isHeader=${true} ?isExpandableHeader=${true} data-testid="menu-item-02">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
-    </al-menu-item>
-    <al-menu-item href="#" target="_blank" data-testid="menu-item-03">Menu Item</al-menu-item>
-    <al-menu-item href="#" target="_blank" ?isHeader=${true} ?isExpanded=${true} ?isExpandableHeader=${true} data-testid="menu-item-02">
-      <al-icon-document slot="before"></al-icon-document>
-      Menu Item
-    </al-menu-item>
-    <al-menu-item href="#" target="_blank" data-testid="menu-item-03">Menu Item</al-menu-item>
+    <al-menu-item href="#getting-started">Getting started</al-menu-item>
+    <al-menu-item href="#importing-stock">Importing stock</al-menu-item>
+    <al-menu-item href="#api" target="_blank" linkTitle="Opens in a new tab">API reference</al-menu-item>
   </al-menu>
 `;
 
@@ -152,21 +154,4 @@ SimpleWithGroups.args = {
 };
 SimpleWithGroups.parameters= {
   layout: 'fullscreen'
-};
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-
-/**
- * The element inside an `<al-menu-item>` that actually takes focus.
- *
- * Most items render an `<al-link>` and the focusable control lives in *its*
- * shadow root. A header with no `href` renders a plain
- * `<div class="al-c-menu-item__link" tabindex="-1">` and has no nested shadow
- * root — reaching blindly for `.shadowRoot.querySelector('*')` threw on those.
- */
-const focusTarget = (item: any): HTMLElement => {
-  const link = item.shadowRoot.querySelector('.al-c-menu-item__link');
-  return (link.shadowRoot ? link.shadowRoot.querySelector('*') : link) as HTMLElement;
 };

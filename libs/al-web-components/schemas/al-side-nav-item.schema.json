@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-side-nav-item.schema.json",
+  "title": "ALSideNavItem (al-side-nav-item)",
+  "description": "One destination in an `<al-side-nav>`: a link when it has `href`, otherwise a button, with a\nleading icon (`before` slot), a label (default slot) and optional trailing content such as a\ncount (`after` slot).\n\nUse it only as a direct child of `<al-side-nav>`: in the default slot for the primary\ndestinations, or with `slot=\"footer\"` for secondary ones pinned to the bottom (Settings, Help).\nMark the page the user is on with `isCurrent`. Give it a `value` when a client-side router\nhandles `onSideNavItemSelect`.\n\nIn the icon rail (`<al-side-nav isCollapsed>`, at the lg breakpoint and up) the item shows only\nits icon. The label stays its accessible name (visually hidden, not removed), and a label chip\nappears beside the item on pointer hover and on keyboard focus; Escape dismisses it. Give every\nitem a `before` icon: in the rail an item without one is an empty square.\n\nDo not use it outside `<al-side-nav>`: for a list of links in page content use `al-list-item`\nin `al-list`, for an action menu `al-menu-item` in `al-menu`, and for in-page views `al-tab`.\n\nAccessibility: it renders an `<li>` holding a native `<a href>` or `<button type=\"button\">`,\nand the current item's control carries `aria-current=\"page\"`. The slotted text is the\naccessible name, so there is no `label` property. Every item is its own tab stop, the native\nmodel for links in a navigation landmark (no roving tabindex). The rail's label chip is\n`aria-hidden`: it repeats the name visually and is rendered in the top layer (the Popover API)\nso a scrolling rail cannot clip it.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-side-nav-item",
+    "className": "ALSideNavItem",
+    "module": "components/side-nav-item/side-nav-item.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The item's label, which is also its accessible name. Keep it to one or two words.",
+        "name": ""
+      },
+      {
+        "description": "The leading icon, an `<al-icon>` (decorative, so leave its `iconTitle` unset). The rail shows only this.",
+        "name": "before"
+      },
+      {
+        "description": "Optional trailing content, such as an `<al-badge>` with a count. In the rail it is visually hidden but still part of the item's name.",
+        "name": "after"
+      }
+    ],
+    "events": [
+      {
+        "name": "onSideNavItemSelect",
+        "description": "Fired when the item is activated (a click, or Enter or Space on a button item). A link item still navigates; call `e.detail.originalEvent.preventDefault()` to route client-side instead. Bubbles and is composed, so bind it once on the `<al-side-nav>`. `e.detail.value` is the item's `value`, `e.detail.href` its `href`, `e.detail.item` the element. An open off-canvas panel closes after it."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": []
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-side-nav-item"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "description": "The URL the item links to. With `href` the item renders a link (`<a>`); without it, a\n`<button>`, for a destination a client-side router handles through `onSideNavItemSelect`.",
+          "type": "string"
+        },
+        "target": {
+          "description": "Where a link item opens its URL, as the native `target` (`_blank` opens a new tab; say so in\nthe label). Only applies with `href`.",
+          "type": "string",
+          "enum": [
+            "_blank",
+            "_self",
+            "_parent",
+            "_top"
+          ]
+        },
+        "value": {
+          "description": "The identifier reported as `e.detail.value` of `onSideNavItemSelect`, such as `inventory`, so\na handler can tell items apart without matching on the label.",
+          "type": "string"
+        },
+        "isCurrent": {
+          "description": "Marks the item as the page the user is on: the current-item fill, and `aria-current=\"page\"`\non its link or button. Set it on exactly one item. It does not move by itself when another\nitem is clicked: the page (or the router, on `onSideNavItemSelect`) sets it.",
+          "type": "boolean"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

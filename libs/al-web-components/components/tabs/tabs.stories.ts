@@ -1,10 +1,14 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../badge/badge';
-import '../icon/icons/success';
+import '../icon/icon';
+import { chartLine, gear, listChecks } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import '../tab-panel/tab-panel';
 import '../tab/tab';
 import './tabs';
+
+registerIcons({ 'chart-line': chartLine, gear, 'list-checks': listChecks });
 
 export default {
   title: 'Molecules/Navigation/Tabs',
@@ -14,15 +18,13 @@ export default {
     status: { type: 'beta' },
     actions: {
       handles: ['onTabsChange']
-    },
-    controls: {
-      exclude: ['activeTab', 'isScrollable', 'tabsList', 'tabPanels', 'tabItems', 'isLTR', 'handleOnScroll', 'handleOnResize']
     }
   },
   argTypes: {
+    // `variant` has one value; leaving it unset is the default layout.
     variant: {
-      control: { type: 'radio' },
-      options: ['default', 'stretch']
+      control: { type: 'select' },
+      options: [undefined, 'stretch']
     },
     activeIndex: {
       control: 'number'
@@ -30,28 +32,18 @@ export default {
   }
 };
 
+/*
+ * A portfolio's three peer views. Tabs and panels pair up by ORDER: the first
+ * <al-tab> shows the first <al-tab-panel slot="panel">.
+ */
 const Template = (args) => html`
-  <al-tabs ${spread(args)} data-testid="tabs">
-    <al-tab data-testid="tab-item-01"><al-icon-success></al-icon-success><span class="al-u-is-vishidden">Overview</span></al-tab>
-    <al-tab data-testid="tab-item-02"><al-icon-success></al-icon-success><span class="al-u-is-vishidden">Usage</span></al-tab>
-    <al-tab data-testid="tab-item-03">Accessibility<al-badge variant="danger">4</al-badge></al-tab>
-    <al-tab data-testid="tab-item-04">Tokens</al-tab>
-    <al-tab data-testid="tab-item-05">Patterns</al-tab>
-    <al-tab data-testid="tab-item-06">Anatomy</al-tab>
-    <al-tab data-testid="tab-item-07">Behavior</al-tab>
-    <al-tab data-testid="tab-item-08">Theming</al-tab>
-    <al-tab data-testid="tab-item-09">Migration</al-tab>
-    <al-tab data-testid="tab-item-10" ?isDisabled=${true}>Changelog</al-tab>
-    <al-tab-panel slot="panel">Tab panel 1</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 2</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 3</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 4</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 5</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 6</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 7</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 8</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 9</al-tab-panel>
-    <al-tab-panel slot="panel">Tab panel 10</al-tab-panel>
+  <al-tabs ${spread(args)}>
+    <al-tab>Positions</al-tab>
+    <al-tab>Open orders<al-badge variant="info">3</al-badge></al-tab>
+    <al-tab>History</al-tab>
+    <al-tab-panel slot="panel">Four open positions worth $48,210.55 in total.</al-tab-panel>
+    <al-tab-panel slot="panel">Three limit orders are waiting to fill.</al-tab-panel>
+    <al-tab-panel slot="panel">No trades in the last 30 days.</al-tab-panel>
   </al-tabs>
 `;
 
@@ -68,44 +60,37 @@ WithActiveIndex.args = {
   activeIndex: '2'
 };
 
+const TemplateWithIcons = (args) => html`
+  <al-tabs ${spread(args)}>
+    <al-tab><al-icon name="chart-line"></al-icon>Performance</al-tab>
+    <al-tab><al-icon name="list-checks"></al-icon>Tasks</al-tab>
+    <al-tab><al-icon name="gear"></al-icon><span class="al-u-is-vishidden">Settings</span></al-tab>
+    <al-tab ?isDisabled=${true}>Billing</al-tab>
+    <al-tab-panel slot="panel">Performance over the selected period.</al-tab-panel>
+    <al-tab-panel slot="panel">Tasks assigned to you.</al-tab-panel>
+    <al-tab-panel slot="panel">Workspace settings.</al-tab-panel>
+    <al-tab-panel slot="panel">Billing is available to account owners only.</al-tab-panel>
+  </al-tabs>
+`;
+
+/** Icons sit before the label; an icon-only tab keeps a visually hidden label. A disabled tab is skipped by the arrow keys. */
+export const WithIconsAndDisabledTab = TemplateWithIcons.bind({});
+WithIconsAndDisabledTab.args = {};
+
 const TemplateWithScroll = (args) => html`
   <div style="max-width: 530px;">
-    <al-tabs ${spread(args)} data-testid="tabs">
-      <al-tab data-testid="tab-item-01"><al-icon-success></al-icon-success><span class="al-u-is-vishidden">Overview</span></al-tab>
-      <al-tab data-testid="tab-item-02"><al-icon-success></al-icon-success><span class="al-u-is-vishidden">Usage</span></al-tab>
-      <al-tab data-testid="tab-item-03">Accessibility<al-badge variant="danger">4</al-badge></al-tab>
-      <al-tab data-testid="tab-item-04">Tokens</al-tab>
-      <al-tab data-testid="tab-item-05">Patterns</al-tab>
-      <al-tab data-testid="tab-item-06">Anatomy</al-tab>
-      <al-tab data-testid="tab-item-07">Behavior</al-tab>
-      <al-tab data-testid="tab-item-08">Theming</al-tab>
-      <al-tab data-testid="tab-item-09">Migration</al-tab>
-      <al-tab data-testid="tab-item-10" ?isDisabled=${true}>Changelog</al-tab>
-      <al-tab-panel slot="panel">Tab panel 1</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 2</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 3</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 4</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 5</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 6</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 7</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 8</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 9</al-tab-panel>
-      <al-tab-panel slot="panel">Tab panel 10</al-tab-panel>
+    <al-tabs ${spread(args)}>
+      ${['Overview', 'Usage', 'Accessibility', 'Tokens', 'Patterns', 'Anatomy', 'Behavior', 'Theming', 'Migration'].map(
+        (label) => html`<al-tab>${label}</al-tab>`
+      )}
+      <al-tab ?isDisabled=${true}>Changelog</al-tab>
+      ${['Overview', 'Usage', 'Accessibility', 'Tokens', 'Patterns', 'Anatomy', 'Behavior', 'Theming', 'Migration', 'Changelog'].map(
+        (label) => html`<al-tab-panel slot="panel">${label} content.</al-tab-panel>`
+      )}
     </al-tabs>
   </div>
 `;
+
+/** More tabs than fit: Previous / Next scroll buttons appear at the ends of the row. */
 export const WithScroll = TemplateWithScroll.bind({});
 WithScroll.args = {};
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-
-// Helper function to wait for the buttons to load
-async function waitForButtons(tabs: any) {
-  // Create a promise that resolves after 1 ms
-  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  await delay(1); // Wait for 1 ms
-  return tabs.shadowRoot?.querySelectorAll('.al-c-tabs__arrow');
-}
-

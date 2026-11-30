@@ -16,25 +16,6 @@
     width: 100%;
   }
 
-  /**
-   * Pagination has before or after
-   * Add modifier classes to parent nav element if before and after slots are defined
-   */
-  .al-c-pagination--has-before,
-  .al-c-pagination--has-after {
-    justify-content: space-between;
-    gap: var(--al-theme-space);
-  }
-
-  /**
-   * Slot for content to be inserted after pagination
-   */
-  .al-c-pagination__after ::slotted(*) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
   .al-pagination-footer,
   .al-pagination-inpage {
     display: flex;

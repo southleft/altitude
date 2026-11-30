@@ -53,16 +53,44 @@ if (customElements.get(ALTheme.el) === undefined) {
  * the two cannot drift: change the default and the sweep follows, rather than
  * this file quietly continuing to measure the old one.
  */
-const { brand: BRAND, mode: MODE } = getPreset(DEFAULT_PRESET_ID);
+const { brand: BRAND, mode: PRESET_MODE } = getPreset(DEFAULT_PRESET_ID);
 
-/* Every story module, eagerly — this page exists to render all of them. */
-const modules = import.meta.glob('../../components/*/*.stories.ts', { eager: true }) as Record<
-  string,
-  Record<string, unknown>
->;
+const params = new URLSearchParams(window.location.search);
 
-/** `../../components/button/button.stories.ts` -> `button` */
-const slugOf = (path: string) => path.match(/components\/([a-z0-9-]+)\//)?.[1] ?? path;
+/*
+ * `?mode=light|dark` renders the story in that mode instead of the preset's (dark, which is what
+ * the accessibility sweep measures and still gets with no parameter). The mode is also written
+ * to `<html data-al-mode>`, exactly as a real page does (AGENTS.md "Page shell"): the project
+ * stylesheet's `:root` is dark and `<al-theme>` paints no box, so the mode on `<html>` is what
+ * paints the page. For the default dark run that block equals `:root` token for token, so the
+ * sweep renders exactly what it did before.
+ */
+const requestedMode = params.get('mode');
+const MODE = requestedMode === 'light' || requestedMode === 'dark' ? requestedMode : PRESET_MODE;
+document.documentElement.setAttribute('data-al-mode', MODE);
+
+/*
+ * Every story module, eagerly — this page exists to render all of them: each component's
+ * `components/<slug>/<slug>.stories.ts`, and the whole-page compositions in
+ * `patterns/<name>.stories.ts` (title `Patterns/…`, rendered by the docs site's Patterns pages).
+ */
+const modules = {
+  ...import.meta.glob('../../components/*/*.stories.ts', { eager: true }),
+  ...import.meta.glob('../../patterns/*.stories.ts', { eager: true })
+} as Record<string, Record<string, unknown>>;
+
+/**
+ * `../../components/button/button.stories.ts` -> `button`;
+ * `../../patterns/inventory-dashboard.stories.ts` -> `patterns-inventory-dashboard`.
+ * The `patterns-` prefix keeps a pattern id from ever colliding with a component slug, and
+ * matches `emitStoryIndex()` in `vite.config.mjs`.
+ */
+const slugOf = (path: string) => {
+  const component = path.match(/components\/([a-z0-9-]+)\//)?.[1];
+  if (component) return component;
+  const pattern = path.match(/patterns\/([a-z0-9-]+)\.stories\.ts$/)?.[1];
+  return pattern ? `patterns-${pattern}` : path;
+};
 
 type Story = { render: (args: unknown, context: unknown) => unknown; args: Record<string, unknown> };
 
@@ -139,7 +167,6 @@ function syncSurface(): void {
   }
 }
 
-const params = new URLSearchParams(window.location.search);
 const requested = params.get('id') ?? '';
 const [wantedSlug, wantedStory] = requested.split('--');
 

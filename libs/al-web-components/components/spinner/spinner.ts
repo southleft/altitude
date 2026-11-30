@@ -4,9 +4,27 @@ import { ALElement } from '../ALElement';
 import styles from './spinner.scss';
 
 /**
- * Component: el-spinner
+ * An indeterminate loading indicator: eight wedges that pulse in turn. Use it
+ * while data is being fetched or a slow computation runs and you cannot say
+ * how long it will take — a table or chart waiting for its first response, a
+ * panel refreshing after a filter change.
  *
- * Spinner is used when retrieving data or performing slow computations, to notify users that their action is being processed.
+ * Layout: the spinner is an overlay. It is absolutely centred on its nearest
+ * POSITIONED ancestor (`position: absolute` at 50% / 50%) and its host takes
+ * no space in the flow (a zero-height block). Put it inside the region that is
+ * loading and give that region `position: relative` (and a height), or it
+ * centres on whatever positioned ancestor is further up — possibly the page.
+ *
+ * Accessibility: it renders a `role="status"` polite live region whose text is
+ * `label` (visually hidden), so screen readers can find "Loading". Also set
+ * `aria-busy="true"` on the region that is loading, and remove the spinner (and
+ * the `aria-busy`) once the content has arrived.
+ *
+ * Do not use it for: progress you can measure (use `<al-progress>`); a
+ * placeholder that previews the layout of content still loading (use
+ * `<al-skeleton>`); an empty result (use `<al-empty-state>`).
+ *
+ * @summary Indeterminate "loading" indicator with a screen-reader status.
  */
 export class ALSpinner extends ALElement {
   static el = 'al-spinner';
@@ -16,17 +34,25 @@ export class ALSpinner extends ALElement {
   }
 
   /**
-   * Inverted variant
-   * 1) Used for dark backgrounds
+   * Light-on-dark colouring (wedges in the light background colour) for a
+   * spinner placed on a dark or primary-coloured surface.
    */
   @property({ type: Boolean })
   accessor inverted: boolean;
 
   /**
-   * Small loader
+   * Renders the small spinner (16px, the `--al-theme-icon` size) instead of
+   * the default 24px one (`--al-theme-icon-lg`).
    */
   @property({ type: Boolean })
   accessor small = false;
+
+  /**
+   * Text announced by screen readers for the spinner (visually hidden).
+   * Defaults to `'Loading'`; say what is loading, e.g. `label="Loading orders"`.
+   */
+  @property()
+  accessor label: string = 'Loading';
 
   render() {
     const componentClassNames = this.componentClassNames('al-c-spinner', {
@@ -35,8 +61,8 @@ export class ALSpinner extends ALElement {
     });
 
     return html`
-      <div class="${componentClassNames}" role="status" aria-label="Loading" aria-atomic="true" aria-live="polite" aria-busy="true">
-        <?xml version="1.0" encoding="UTF-8"?><svg id="a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <div class="${componentClassNames}" role="status" aria-atomic="true" aria-live="polite">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path
             class="al-c-spinner__path--8"
             d="M11.392,5.4988V0c-2.8598,.1429-5.4556,1.2851-7.4465,3.0851l3.8864,3.8869c.9845-.8171,2.2134-1.3484,3.5601-1.4733Z"
@@ -70,6 +96,7 @@ export class ALSpinner extends ALElement {
             d="M16.1682,6.9722l3.8863-3.8869C18.0642,1.2853,15.4678,.1426,12.608,.0002V5.499c1.3472,.1244,2.5756,.6562,3.5602,1.4733h0Z"
           />
         </svg>
+        <span class="al-u-is-vishidden">${this.label || 'Loading'}</span>
       </div>
     `;
   }

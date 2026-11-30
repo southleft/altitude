@@ -50,21 +50,50 @@ const BRANDS: BrandEntry[] = [
 ];
 
 /**
- * Component: al-theme-switcher
+ * A "Settings" menu (a gear icon button that opens a popover menu) that
+ * switches the colour MODE of the page or of the enclosing `<al-theme>`. It
+ * offers three fixed entries: "Theme: Dark", "Theme: Light" and
+ * "Brand: Southleft".
  *
- * @event onThemeSwitcherChange - Fired when the theme changes. Detail: `{ currentTheme, currentLogo, scoped }` — `scoped` is `true` when an ancestor `<al-theme>` was found and updated, `false` when the deprecated global swap was used.
+ * What a choice does:
+ *
+ * - Inside an `<al-theme>` (the scoped path): it sets `mode` on the nearest
+ *   ancestor whose tag is exactly `al-theme`, and nothing else on the page.
+ *   It also writes a `brand` attribute there, which nothing reads any more
+ *   (the brand axis was removed in 2.x), so "Brand: Southleft" only switches
+ *   the subtree to dark. It cannot change the design system: that is the
+ *   `project/<id>.css` stylesheet the page loads.
+ * - With no `<al-theme>` ancestor (DEPRECATED, removal target 3.0.0): it
+ *   replaces a document-level `<style id="al-tokens-sheet">` with a
+ *   precompiled token sheet for the chosen entry, unless `scopedOnly` is set.
+ *
+ * The ancestor lookup matches the plain `al-theme` tag only. Under versioned
+ * registration (`al-theme-2-0-0`, which the React wrappers use), it finds no
+ * host and takes the deprecated global path.
+ *
+ * Use it for a quick light/dark toggle in a demo, prototype or internal tool.
+ * Do not use it as a product theme picker: the entries, their English labels
+ * and the trigger's accessible name ("Settings") are fixed. Build that from
+ * `<al-popover>` + `<al-menu>` and set `mode` on your own `<al-theme>`.
+ *
+ * @summary Settings menu that switches the enclosing `<al-theme>` between light and dark mode.
+ *
+ * @fires {CustomEvent<{ currentTheme: 'dark' | 'light' | 'southleft'; currentLogo: string | undefined; scoped: boolean }>} onThemeSwitcherChange - Fired after an entry is applied. `currentTheme` is the entry key, `currentLogo` is `'southleft'` for the Southleft entry and otherwise undefined, and `scoped` is `true` when an ancestor `<al-theme>` was updated, `false` when the deprecated global swap was used (or suppressed by `scopedOnly`).
  */
 export class ALThemeSwitcher extends ALElement {
   static el = 'al-theme-switcher';
 
   /**
-   * When true, do not perform the legacy global `<style>` swap.
+   * When true, a choice made with no `<al-theme>` ancestor does nothing to the
+   * page instead of swapping the deprecated global token sheet (the event
+   * still fires, with `scoped: false`). A plain JavaScript property: there is
+   * no attribute, so set it from script (`el.scopedOnly = true`).
    *
    * @deprecated The swap it disables is itself deprecated (removal target
    * 3.0.0). Wrapping content in `<al-theme>` makes both this flag and the swap
-   * irrelevant — the scoped path is taken automatically, and since
-   * `2026-07-28-scoped-token-emission-brand-wiring` it moves `brand` as well as
-   * `mode`. See MIGRATION.md § "Legacy fallback".
+   * irrelevant: the scoped path is taken automatically, and it moves `mode`
+   * (the `brand` attribute it also writes is no longer read by anything).
+   * See MIGRATION.md § "Legacy fallback".
    */
   scopedOnly = false;
 
@@ -89,22 +118,25 @@ export class ALThemeSwitcher extends ALElement {
     return unsafeCSS(styles.toString());
   }
 
+  // `key` spells out the union (it is `ThemeKey`) so the manifest shows the
+  // legal keys rather than an opaque alias name.
   /**
-   * Set theme by key. The data-driven implementation:
+   * Apply one of the menu's entries, exactly as clicking it does.
    *
-   *   1. Walk up the DOM until we find an `<al-theme>` ancestor (the scoped
-   *      target). When present, set `brand` and `mode` attributes on it —
-   *      no global mutation.
+   *   1. If an ancestor `<al-theme>` exists (exact tag), set its `mode`
+   *      attribute (`dark` for `dark` and `southleft`, `light` for `light`)
+   *      and its inert `brand` attribute. No global mutation.
+   *   2. Otherwise, unless `scopedOnly` is set, perform the deprecated
+   *      `<style id="al-tokens-sheet">` swap (removal target 3.0.0; kept
+   *      because `apps/web-components/index.html` uses the switcher with no
+   *      wrapper). See MIGRATION.md § "Legacy fallback".
+   *   3. Dispatch `onThemeSwitcherChange`.
    *
-   *   2. If no `<al-theme>` ancestor exists AND `scopedOnly` is false,
-   *      perform the legacy `<style id="al-tokens-sheet">` swap. DEPRECATED,
-   *      removal target 3.0.0 — kept because `apps/web-components/index.html`
-   *      uses the switcher with no wrapper. See MIGRATION.md § "Legacy
-   *      fallback".
+   * An unknown key does nothing and fires no event.
    *
-   *   3. Dispatch `onThemeSwitcherChange` with the resolved attrs.
+   * @param key - The entry to apply: `'dark'`, `'light'` or `'southleft'`.
    */
-  setTheme(key: ThemeKey) {
+  setTheme(key: 'dark' | 'light' | 'southleft') {
     const entry = BRANDS.find((b) => b.key === key);
     if (!entry) return;
 
@@ -139,8 +171,13 @@ export class ALThemeSwitcher extends ALElement {
     });
   }
 
-  /** Backward-compatible alias. Delete once T6.1 codemods consumers. */
-  setStyles(key: ThemeKey) { this.setTheme(key); }
+  /**
+   * Alias of `setTheme`.
+   *
+   * @deprecated Use `setTheme(key)`.
+   * @param key - The entry to apply: `'dark'`, `'light'` or `'southleft'`.
+   */
+  setStyles(key: 'dark' | 'light' | 'southleft') { this.setTheme(key); }
 
   render() {
     const componentClassNames = this.componentClassNames('al-c-theme-switcher', { });

@@ -4,9 +4,32 @@ import { ALElement } from '../ALElement';
 import styles from './progress.scss';
 
 /**
- * Component: al-progress
+ * A determinate progress indicator for a task with a known amount of work: a
+ * bar by default, or a small ring with `isCircle`. It shows how far
+ * `currentProgress` has got toward `endProgress`, optionally with a visible
+ * percentage or "done / total" label.
  *
- * @event onProgressChange - Fired when the progress label updates. Detail: `{ label }` — the rendered label text, not the numeric value.
+ * Use it for uploads, imports, multi-step jobs, or a countdown: set
+ * `endProgress` below the starting `currentProgress` and it counts down, and
+ * `duration` animates the value to `endProgress` over that many seconds.
+ * Update it by setting `currentProgress`, or call `change(delta)`.
+ *
+ * Do not use it when the amount of work is unknown (use `al-spinner`), as a
+ * placeholder while content loads (use `al-skeleton`), or to show a
+ * measurement that is not task progress, such as a stock level or a capacity:
+ * it always announces itself as a progress bar and always uses the primary
+ * fill, so it cannot signal low or high states.
+ *
+ * Accessibility: renders `role="progressbar"` with `aria-valuenow`,
+ * `aria-valuemin` (0), `aria-valuemax` (the value the bar fills against) and
+ * `aria-valuetext` (the label text), named by `labelAria`. The label stays in
+ * the accessibility tree when `showLabel` is off.
+ *
+ * @summary A linear or circular progress indicator for a task of known length.
+ *
+ * @fires {CustomEvent<{ label: string }>} onProgressChange - Fired by `change()` after it adjusts `currentProgress`. `e.detail.label` is the rendered label text ("45%" or "45 / 100"), not the number. Not fired when `currentProgress` is set directly or animated by `duration`.
+ *
+ * @cssproperty --al-progress-track-height - Height of the linear bar's track and fill. Defaults to `6px`.
  */
 export class ALProgress extends ALElement {
   static el = 'al-progress';
@@ -16,16 +39,13 @@ export class ALProgress extends ALElement {
   }
 
   /**
-   * Is circle?
-   * - **true** Displays a circular progress indicator
-   * - **false** Displays a linear progress indicator
+   * Whether to draw a circular indicator instead of the linear bar. Its size comes from `circleSize`.
    */
   @property({ type: Boolean })
   accessor isCircle: boolean = false;
 
   /**
-   * Circle size property
-   * - Sets the width of the circular progress indicator
+   * The diameter of the circular indicator; it applies only with `isCircle`.
    * - **sm** 16px, and what an omitted `circleSize` renders — named so the axis
    *   is expressible in code rather than living as the absence of a value
    * - **md** 24px
@@ -36,45 +56,44 @@ export class ALProgress extends ALElement {
   accessor circleSize: 'sm' | 'md' | 'lg' | 'xl';
 
   /**
-   * Show label?
-   * **true** Displays the progress label
-   * **false** Does not display a progress label
+   * Whether the label (a percentage, or a ratio with `labelType="ratio"`) is visible next to the
+   * indicator, set in body-sm whatever the surrounding text. Hidden, it is still read by assistive
+   * technology.
    */
   @property({ type: Boolean })
   accessor showLabel: boolean = false;
 
   /**
-   * Label type
-   * **default** Sets the progress label as a percentage
-   * **ratio** Sets the progress label as a ratio
+   * Set to `ratio` to label the progress as "current / end" (for example "3 / 10"). Omit it for a
+   * percentage label ("30%").
    */
   @property({ type: String })
   accessor labelType: 'ratio';
 
   /**
-   * Duration of the progress in seconds
-   * - Default is 0
+   * How many seconds to animate `currentProgress` from its starting value to `endProgress` after
+   * the first render. Defaults to 0, which does not animate.
    */
   @property({ type: Number })
   accessor duration: number = 0;
 
   /**
-   * The current completed value of the progress
-   * - Default is 0
+   * The amount of work done, in the same units as `endProgress`. Defaults to 0. The fill and the
+   * label follow it on every update.
    */
   @property({ type: Number })
   accessor currentProgress: number = 0;
 
   /**
-   * The value at which the progress will end
-   * - Default is 100
+   * The value at which the task is complete. Defaults to 100. When it is below the starting
+   * `currentProgress`, the indicator counts down toward it instead.
    */
   @property({ type: Number })
   accessor endProgress: number = 100;
 
   /**
-   * Aria label for A11y
-   * - Default is "progress"
+   * The accessible name of the progress bar. Defaults to "progress", which says nothing about the
+   * task: always set it to what is progressing, such as "Import progress".
    */
   @property()
   accessor labelAria: string = 'progress';
@@ -104,6 +123,7 @@ export class ALProgress extends ALElement {
   /**
    * Calculates the circumference of a circular progress indicator
    * @returns {number} The circumference value
+   * @internal
    */
   get _circumference() {
     if (this.isCircle) {
@@ -132,6 +152,7 @@ export class ALProgress extends ALElement {
   /**
    * Used to scale the circular progress fill to the correct size
    * @returns {number} The scale value for the circle size
+   * @internal
    */
   get _circleScale() {
     if (this.isCircle) {
@@ -187,6 +208,7 @@ export class ALProgress extends ALElement {
   /**
    * The progress label, displayed as a percentage or ratio of units
    * @returns {string} The progress label
+   * @internal
    */
   get _label() {
     let label: string;
@@ -228,6 +250,7 @@ export class ALProgress extends ALElement {
    * - **reversed** it is not less that the progress end value of 0
    * 4. Continue the animation until progress reaches its end value
    *    (the fill and label are derived from currentProgress at render time)
+   * @internal
    */
   animateFillDuration() {
     /* 1 */
@@ -273,9 +296,9 @@ export class ALProgress extends ALElement {
   }
 
   /**
-   * Change
+   * Add `changeValue` (default 1; negative to count down) to `currentProgress` unless the progress
+   * has already reached `endProgress`, then fire `onProgressChange` with the new label.
    * @param {number} changeValue The positive or negative number by which to change the progress
-   * - Dynamically updates the progress indicator
    * 1. Check whether or not the progress has reached its end
    * 2. If not, update the current progress value
    * 3. Dispatch the custom event (the fill, label and percentage derive from currentProgress)
@@ -308,8 +331,23 @@ export class ALProgress extends ALElement {
       'al-has-label': this.showLabel === true
     });
 
+    /*
+     * The range the fill is drawn against, so assistive technology computes the same percentage
+     * the bar shows. Only `aria-valuenow` used to be rendered, which AT reads against an implied
+     * 0–100: a 3-of-10 bar was announced as 3%. A countdown fills against its starting value.
+     */
+    const valueMax = this.isReversed ? this.initialProgress : this.endProgress;
+
     return html`
-      <div class="${componentClassNames}" role="progressbar" aria-label=${this.labelAria} aria-valuenow=${this.currentProgress}>
+      <div
+        class="${componentClassNames}"
+        role="progressbar"
+        aria-label=${this.labelAria}
+        aria-valuenow=${this.currentProgress}
+        aria-valuemin="0"
+        aria-valuemax=${valueMax}
+        aria-valuetext=${this._label}
+      >
         ${this.isCircle
           ? html`
               <div class="al-c-progress__track--circle"></div>

@@ -34,8 +34,12 @@
   .al-c-list-item__link {
     @include al-theme-typography-body-sm;
     width: var(--al-list-item-link-width, calc(100% - #{var(--al-theme-space-xxs)}));
-    margin-inline-start: var(--al-list-item-link-marign-inline-start, var(--al-theme-space-xxxs));
-    margin-inline-end: var(--al-list-item-link-marign-inline-start, var(--al-theme-space-xxxs));
+    /*
+     * The hook was published misspelled (`marign`) and drove BOTH margins. The correctly spelled,
+     * per-side names come first; the misspelling stays as the fallback so existing overrides keep working.
+     */
+    margin-inline-start: var(--al-list-item-link-margin-inline-start, var(--al-list-item-link-marign-inline-start, var(--al-theme-space-xxxs)));
+    margin-inline-end: var(--al-list-item-link-margin-inline-end, var(--al-list-item-link-marign-inline-start, var(--al-theme-space-xxxs)));
     display: flex;
     justify-content: space-between;
     text-decoration: none;
@@ -52,12 +56,13 @@
     white-space: nowrap;
 
     /**
-     * Hover & focus state of the list item link
+     * Hover & focus state of the list item link. An error row sets
+     * `--_al-list-item-fill` (below), so the same rule paints its tint.
      */
     &:hover,
     &:focus,
     .al-c-list-item[aria-selected='true'] & {
-      background-color: var(--al-list-item-link-hover-background, var(--al-theme-color-background-neutral-strong));
+      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-theme-color-background-neutral-strong)));
     }
 
     /**
@@ -69,9 +74,25 @@
 
     /**
      * Error styling for list item link
+     * 1) The danger CONTENT role, the colour made for text. This used to read
+     *    the danger BACKGROUND role (a fill colour), which measured 4.44:1 at
+     *    rest on the Southleft light surface and 3.45-4.07:1 on the hover fill.
+     * 2) An error row's interactive fill (hover, focus, highlighted, expanded) is
+     *    the danger-weak tint instead of neutral-strong: danger text measured
+     *    4.07:1 (Altitude dark) and 4.01:1 (Southleft light) on neutral-strong,
+     *    and >= 4.64:1 on danger-weak in both modes of both design systems.
+     *    It is the pairing the danger alert ships (check-palette-contrast.mjs).
+     *    The tint travels as the private `--_al-list-item-fill`, read by the
+     *    hover/focus and active rules themselves, so no selector has to outrank
+     *    them (the 0,3,0 budget).
+     * 3) A current row keeps its own treatment (primary fill, on-primary text),
+     *    which outranks error: the current rule comes after the hover rule.
+     *    Expanded is excluded from that: the active rule comes last, so an
+     *    expanded current row shows the error tint behind the error text.
      */
     .al-is-error & {
-      color: var(--al-theme-color-background-danger-default);
+      --_al-list-item-fill: var(--al-theme-color-background-danger-weak); /* 2, 3 */
+      color: var(--al-theme-color-content-danger-default); /* 1 */
     }
 
     /**
@@ -99,10 +120,10 @@
     }
 
     /**
-     * Active styling of the list item link
+     * Active styling of the list item link (an error row: the danger tint)
      */
     .al-is-active & {
-      background-color: var(--al-list-item-link-hover-background, var(--al-theme-color-background-neutral-strong));
+      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-theme-color-background-neutral-strong)));
     }
   }
 
@@ -125,6 +146,7 @@
   .al-c-list-item__body {
     display: flex;
     max-width: 100%;
+    min-inline-size: 0;
     gap: var(--al-theme-space-xs);
     align-items: center;
     flex: 1;
@@ -132,9 +154,17 @@
 
   /**
    * List item text inside the link
+   * - The row never wraps (`white-space: nowrap` above), so a label longer
+   *   than the row ends in an ellipsis instead of pushing the `after` slot
+   *   out of the row (measured at 350px: a status badge ended 40px past its
+   *   card edge, clipped). The full text stays in the DOM, so the row's
+   *   accessible name is unchanged.
    */
   .al-c-list-item__text {
     max-width: 100%;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /**

@@ -1,0 +1,78 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #SEGMENTED-BAR
+\*------------------------------------*/
+
+/**
+ * Segmented bar marks. The figure, caption, legend, readout and table view
+ * come from the shared chart styles (chart/chart-element.scss).
+ *
+ * The bar's thickness is the chart's bar size and the plot box around it is
+ * the target the pointer has to hit:
+ * - thin: an 8px bar centred in a 24px target, rounded ends, no text;
+ * - tall: a 28px bar of separate blocks with 4px corners, each share printed
+ *   at the block's leading edge.
+ * Both are read by the script at layout time, so the SVG is drawn from the
+ * same tokens as the CSS. Segments are kept apart by the 2px surface gap,
+ * never by a stroke.
+ */
+@layer al.component {
+  .al-c-segmented-bar {
+    /* 24px is the smallest pointer target (WCAG 2.5.8); the icon scale carries it exactly and does not move with density. */
+    --al-chart-plot-height: var(--al-theme-icon-lg);
+    --al-chart-bar-size: var(--al-theme-space-xs);
+  }
+
+  .al-c-segmented-bar--tall {
+    --al-chart-plot-height: var(--al-theme-space-xl);
+    --al-chart-bar-size: var(--al-theme-space-xl);
+  }
+
+  .al-c-segmented-bar__segment {
+    fill: var(--al-chart-series-color);
+  }
+
+  /*
+   * A share printed inside its block, at a large-text size (20px bold), so
+   * it needs 3:1 against the block rather than 4.5:1 and every categorical
+   * slot can carry one in both modes. The script picks the ink, light or
+   * dark, that measures the higher contrast against that block in the
+   * current theme, and prints nothing below the threshold for the size the
+   * label actually computes to.
+   */
+  .al-c-segmented-bar__share {
+    @include al-theme-typography-body-lg-bold;
+    @include al-tabular-nums;
+  }
+
+  .al-c-segmented-bar__share--neutral {
+    fill: var(--al-theme-color-content-neutral-default);
+  }
+
+  .al-c-segmented-bar__share--inverse {
+    fill: var(--al-theme-color-content-inverse-default);
+  }
+
+  /*
+   * The readout sits above the bar, over the caption: below it, it would hide
+   * the legend it repeats and could be cut off by a card's bottom edge.
+   */
+  .al-c-segmented-bar .al-c-chart__readout {
+    top: auto;
+    bottom: calc(100% + var(--al-chart-gap));
+  }
+
+  /* The part under the pointer or the keys: outlined in text ink. */
+  .al-c-segmented-bar__outline {
+    fill: none;
+    stroke: var(--al-theme-color-content-neutral-default);
+    stroke-width: var(--al-theme-border-width-md);
+  }
+
+  /* Forced colours keep SVG paint as authored; the outline follows the system text colour. */
+  @media (forced-colors: active) {
+    .al-c-segmented-bar__outline {
+      stroke: currentColor;
+    }
+  }
+}

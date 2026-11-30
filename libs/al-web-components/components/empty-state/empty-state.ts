@@ -4,13 +4,38 @@ import { ALElement } from '../ALElement';
 import styles from './empty-state.scss';
 
 /**
- * Component: al-empty-state
+ * A centred placeholder for a region that has nothing to show yet: an icon or
+ * illustration, a short heading, one supporting sentence and an optional row
+ * of actions.
  *
- * A centered "nothing here yet" placeholder — empty search results, empty
- * tables/lists, zero-data dashboard states.
+ * Use it for zero-data states: a search or filter that matched nothing, an
+ * empty table or list, a dashboard panel before its first data arrives, or a
+ * first-run screen that should point at the first action ("Create your first
+ * project"). Render it IN PLACE of the empty content, inside the same card or
+ * panel, so the surrounding layout does not jump.
  *
- * @slot icon - Optional icon or illustration, rendered above the heading.
- * @slot actions - Optional action row (buttons/links), rendered below the description.
+ * Do not use it for errors (a failed request is `al-alert` or `al-banner`),
+ * for loading (`al-skeleton` or `al-spinner`), or for a transient
+ * confirmation (`al-toast`).
+ *
+ * Accessibility:
+ * - `heading` renders as a styled paragraph, not a heading element, so it does
+ *   not add an entry to the document outline. When the empty state is the
+ *   main content of a page, put a real `al-heading` above it.
+ * - It is not a live region. Showing it after a search announces nothing; if
+ *   the user must hear "No results", place it inside your own
+ *   `role="status"` container.
+ * - The icon slot is decorative: give an `al-icon` no `iconTitle` and an
+ *   `img` an empty `alt`.
+ * - The `hidden` attribute hides it, even though the host is
+ *   `display: contents`.
+ *
+ * @summary Centred "nothing here yet" placeholder with heading, description, icon and actions for zero-data states.
+ *
+ * @slot icon - Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically.
+ * @slot actions - Optional actions (`al-button`, `al-link`), rendered below the description in a centred row that wraps.
+ *
+ * @csspart container - The centred column (at most 32rem wide) that holds the icon, heading, description and actions.
  */
 export class ALEmptyState extends ALElement {
   static el = 'al-empty-state';
@@ -20,13 +45,17 @@ export class ALEmptyState extends ALElement {
   }
 
   /**
-   * The empty-state heading.
+   * Short title of the empty state, such as "No results found".
+   * Renders as a semibold paragraph, not a heading element. Omit it and
+   * nothing renders in its place.
    */
   @property()
   accessor heading: string;
 
   /**
-   * Supporting description text.
+   * One sentence below the heading that says what to do next.
+   * For example "Try a different search term". Omit it and nothing renders in
+   * its place.
    */
   @property()
   accessor description: string;

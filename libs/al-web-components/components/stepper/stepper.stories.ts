@@ -1,8 +1,12 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import './stepper';
+import '../icon/icon';
+import { creditCard, receipt, shoppingCart, truck } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import '../stepper-item/stepper-item';
-import '../icon/icons/emoji';
+import './stepper';
+
+registerIcons({ 'credit-card': creditCard, receipt, 'shopping-cart': shoppingCart, truck });
 
 export default {
   title: 'Molecules/Navigation/Stepper',
@@ -11,36 +15,39 @@ export default {
   parameters: {
     status: {
       type: 'beta'
-    },
-    controls: {
-      exclude: ['StepperItems']
     }
   },
   argTypes: {
+    // `variant` has one value; leaving it unset is the row layout.
     variant: {
-      type: 'radio',
-      options: ['default', 'vertical']
+      control: { type: 'select' },
+      options: [undefined, 'vertical']
     }
   }
 };
 
+/*
+ * A checkout in progress: step 1 done, step 2 current, steps 3-4 to come. The
+ * stepper numbers the items itself; the page sets isComplete / isActive as the
+ * user advances (the stepper is display-only and fires no events).
+ */
 const Template = (args) => html`
   <al-stepper ${spread(args)}>
     <al-stepper-item ?isComplete=${true}>
-      <al-icon-emoji slot="icon"></al-icon-emoji>Label
-      <div slot="description">Supporting text</div>
+      <al-icon slot="icon" name="shopping-cart"></al-icon>Cart
+      <span slot="description">3 items</span>
     </al-stepper-item>
     <al-stepper-item ?isActive=${true}>
-      <al-icon-emoji slot="icon"></al-icon-emoji>Label
-      <div slot="description">Supporting text</div>
+      <al-icon slot="icon" name="truck"></al-icon>Shipping
+      <span slot="description">Address and delivery</span>
     </al-stepper-item>
     <al-stepper-item>
-      <al-icon-emoji slot="icon"></al-icon-emoji>Label
-      <div slot="description">Supporting text</div>
+      <al-icon slot="icon" name="credit-card"></al-icon>Payment
+      <span slot="description">Card or invoice</span>
     </al-stepper-item>
     <al-stepper-item>
-      <al-icon-emoji slot="icon"></al-icon-emoji>Label
-      <div slot="description">Supporting text</div>
+      <al-icon slot="icon" name="receipt"></al-icon>Review
+      <span slot="description">Confirm the order</span>
     </al-stepper-item>
   </al-stepper>
 `;

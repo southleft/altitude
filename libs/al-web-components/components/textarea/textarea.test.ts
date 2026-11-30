@@ -118,6 +118,37 @@ describe('al-textarea', () => {
     expect(inner(el).getAttribute('aria-describedby'), 'the control points at it').toContain(errorNote.id);
   });
 
+  it('references a field note that arrives after the element is connected', async () => {
+    // The ids were generated in connectedCallback only. The React wrapper sets
+    // properties from a layout effect, AFTER connect, so the note rendered
+    // with no id and aria-describedby named nothing.
+    const el = document.createElement('al-textarea') as ALTextarea;
+    el.label = 'Bio';
+    document.body.append(el);
+    try {
+      el.fieldNote = 'Keep it short.';
+      el.errorNote = 'Required.';
+      el.isError = true;
+      await el.updateComplete;
+
+      const ids = (inner(el).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+      expect(ids, 'both rendered notes are referenced').toHaveLength(2);
+      for (const id of ids) {
+        expect(el.shadowRoot!.querySelector(`[id="${id}"]`), `#${id} exists`).not.toBeNull();
+      }
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('reads isDisabled="false" and hideLabel="false" as off', async () => {
+    // Lit's Boolean converter reads any value, "false" included, as true.
+    const el = await fixture<ALTextarea>(html`<al-textarea label="Bio" isDisabled="false" hideLabel="false"></al-textarea>`);
+    await el.updateComplete;
+    expect(inner(el).disabled).toBe(false);
+    expect(box(el).className).not.toContain('al-has-hidden-label');
+  });
+
   it('drops the error note from aria-describedby when isError is not set', async () => {
     // The note is conditional on `isError`, so referencing it unconditionally
     // would point at an element that is not in the DOM — which makes the whole
@@ -172,24 +203,54 @@ describe('al-textarea', () => {
     expect(el.shadowRoot!.querySelector('.al-c-textarea__asterisk--hidden-label')).not.toBeNull();
   });
 
-  it('contributes nothing to the owning form', async () => {
-    // FINDING, documented not endorsed. Unlike al-input (input.ts:262 ->
-    // controllers/form-associated.ts), al-textarea declares no
-    // `formAssociated`/ElementInternals and never calls setValue, so the typed
-    // value cannot reach FormData — its <textarea> is inside the shadow root.
+  it('submits its value with the owning form, like a native textarea', async () => {
+    // Was a pinned FINDING: no formAssociated/ElementInternals, so the typed
+    // value never reached FormData (its <textarea> is inside the shadow root).
+    // Now form-associated, the same pattern al-input / al-checkbox / al-select use.
     const form = await fixture<HTMLFormElement>(html`
-      <form><al-textarea name="bio" label="Bio"></al-textarea></form>
+      <form><al-textarea name="bio" label="Bio" value="Preset"></al-textarea></form>
     `);
     const el = form.querySelector('al-textarea') as ALTextarea;
     await el.updateComplete;
+    expect((el.constructor as any).formAssociated).toBe(true);
+    expect(new FormData(form).get('bio'), 'the initial value is submitted').toBe('Preset');
 
     await userEvent.fill(inner(el), 'hello');
     await el.updateComplete;
-
     expect(el.value).toBe('hello');
-    expect((el.constructor as any).formAssociated).toBeFalsy();
-    expect(new FormData(form).get('bio'), 'current behavior — textarea is not form-associated').toBeNull();
+    expect(new FormData(form).get('bio'), 'and so is what the user typed').toBe('hello');
+
+    el.isDisabled = true;
+    await el.updateComplete;
+    expect(new FormData(form).has('bio'), 'a disabled field submits nothing').toBe(false);
   });
+
+  it('restores the value attribute on form.reset()', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><al-textarea name="bio" label="Bio" value="Preset" maxLength="20"></al-textarea></form>
+    `);
+    const el = form.querySelector('al-textarea') as ALTextarea;
+    await el.updateComplete;
+    await userEvent.fill(inner(el), 'changed text');
+    await el.updateComplete;
+
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).toBe('Preset');
+    expect(inner(el).value).toBe('Preset');
+    expect(new FormData(form).get('bio')).toBe('Preset');
+  });
+
+  it('reflects name, so a name set as a property (React) still submits', async () => {
+    const form = await fixture<HTMLFormElement>(html`<form><al-textarea label="Bio"></al-textarea></form>`);
+    const el = form.querySelector('al-textarea') as ALTextarea;
+    el.name = 'notes';
+    el.value = 'From a property';
+    await el.updateComplete;
+    expect(el.getAttribute('name')).toBe('notes');
+    expect(new FormData(form).get('notes')).toBe('From a property');
+  });
+
   it('gives multi-line text room: vertical padding, body line height and the input inset', async () => {
     // The shared al-input mixin sizes single-line fields (40px, line-height 1,
     // no block padding). Applied to a textarea that put the first line against

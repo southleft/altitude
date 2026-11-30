@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-badge.schema.json",
   "title": "ALBadge (al-badge)",
-  "description": "Component: al-badge",
+  "description": "A short, non-interactive label for a status, category or count, such as \"Active\", \"Low stock\",\n\"v2.0\" or \"12\". Tone comes from `variant` (neutral by default, or info, success, warning, danger);\n`isDot` shrinks it to a dot, and `position` pins it to a corner of its parent, like a notification\nmarker on an icon button.\n\nWhen not to use it:\n- Something the user can click, remove or toggle: use `al-chip`, `al-button` or `al-toggle-button`.\n- A message that needs a sentence and possibly an action: use `al-alert`.\n- A figure with a label and a trend: use `al-stat`.\n\nAccessibility: a badge is plain text to assistive technology, with no role of its own. A dot hides\nits text visually but keeps it readable by screen readers, so always put the status text in the slot;\ncolour alone is not announced.",
   "type": "object",
   "altitude": {
     "tagName": "al-badge",
@@ -16,13 +16,26 @@
     },
     "slots": [
       {
-        "description": "The badge content",
+        "description": "The badge text. Keep it to a word or two, or a number. Still required with `isDot`, where it is visually hidden but read by screen readers.",
         "name": ""
       }
     ],
     "events": [],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Offset of a badge positioned `bottom-right`. Defaults to `translate(50%, 50%)`, centring it on the corner; `al-avatar` sets `none` to tuck its status dot inside the circle.",
+        "name": "--al-badge-transform"
+      },
+      {
+        "description": "Width of the ring drawn around a dot badge. Defaults to `0` (no ring).",
+        "name": "--al-badge-border-width"
+      },
+      {
+        "description": "Colour of the ring drawn around a dot badge. Defaults to the neutral background, so the ring reads as a cut-out against the surface behind it.",
+        "name": "--al-badge-outline-color"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -33,11 +46,11 @@
       "additionalProperties": false,
       "properties": {
         "isDot": {
-          "description": "isDot boolean\n- Makes the badge a small dot only",
+          "description": "Renders the badge as a small dot instead of a text pill.\n\nThe slotted text stays in the accessibility tree, visually hidden, so keep a label in the slot.",
           "type": "boolean"
         },
         "variant": {
-          "description": "State variant\n- **neutral** renders the non-status badge, and is what an omitted\n  `variant` renders — named so the axis is expressible in code the way the\n  Figma set names it, rather than living as the absence of a value\n- **info** renders a badge with info state treatment\n- **success** renders a badge with success state treatment\n- **warning** renders a badge with warning state treatment\n- **danger** renders a badge with danger state treatment",
+          "description": "Tone of the badge: neutral (the default), info, success, warning or danger.\n\n- **neutral** renders the non-status badge, and is what an omitted\n  `variant` renders — named so the axis is expressible in code the way the\n  Figma set names it, rather than living as the absence of a value\n- **info** renders a badge with info state treatment\n- **success** renders a badge with success state treatment\n- **warning** renders a badge with warning state treatment\n- **danger** renders a badge with danger state treatment",
           "type": "string",
           "enum": [
             "neutral",
@@ -48,7 +61,7 @@
           ]
         },
         "position": {
-          "description": "Positions the badge absolutely to its parent container.\n- **top-left** places the badge to the top left\n- **top-right** places the badge to the top right\n- **bottom-left** places the badge to the bottom left\n- **bottom-right** places the badge to the bottom right",
+          "description": "Pins the badge to a corner of its parent element, centred on that corner.\n\nSide effect: the badge sets `position: relative` inline on its parent element so the corner\noffsets resolve against it. Leave it unset for a badge that sits in the text flow.\n- **top-left** places the badge to the top left\n- **top-right** places the badge to the top right\n- **bottom-left** places the badge to the bottom left\n- **bottom-right** places the badge to the bottom right",
           "type": "string",
           "enum": [
             "top-left",

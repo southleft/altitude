@@ -45,6 +45,7 @@ import { rewriteScssImports } from '../vite-plugins/rewrite-scss-imports.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LIBRARY = resolve(HERE, '..');
 const COMPONENTS = resolve(LIBRARY, 'components');
+const PATTERNS = resolve(LIBRARY, 'patterns');
 
 /**
  * Enumerate `components/<slug>/<slug>.stories.ts`.
@@ -73,10 +74,24 @@ function storyFiles() {
  * free of a second module evaluator and works even for the stories whose
  * rendering depends on JS state.
  */
-function storyNames(slug) {
-  const source = readFileSync(resolve(COMPONENTS, slug, `${slug}.stories.ts`), 'utf8');
+function storyNames(file) {
+  const source = readFileSync(file, 'utf8');
   const names = [...source.matchAll(/^export const ([A-Z][A-Za-z0-9_]*)/gm)].map((m) => m[1]);
   return [...new Set(names)];
+}
+
+/**
+ * Enumerate `patterns/<name>.stories.ts`: whole-page compositions (title `Patterns/…`) that the
+ * docs site renders on its Patterns pages. Listed here so they are axe-measured and screenshot
+ * like any story. Their id slug is `patterns-<name>` (`src/main.ts` derives the same), and their
+ * `importPath` sits outside `components/`, so `build-a11y-report.mjs` records them as
+ * unattributed rather than charging them to a component.
+ */
+function patternFiles() {
+  if (!existsSync(PATTERNS)) return [];
+  return readdirSync(PATTERNS)
+    .filter((name) => /^[a-z0-9-]+\.stories\.ts$/.test(name))
+    .sort();
 }
 
 /**
@@ -103,7 +118,7 @@ function emitStoryIndex() {
     generateBundle() {
       const entries = {};
       for (const slug of storyFiles()) {
-        for (const name of storyNames(slug)) {
+        for (const name of storyNames(resolve(COMPONENTS, slug, `${slug}.stories.ts`))) {
           const id = `${slug}--${name}`;
           entries[id] = {
             type: 'story',
@@ -111,6 +126,20 @@ function emitStoryIndex() {
             name,
             title: slug,
             importPath: `./components/${slug}/${slug}.stories.ts`,
+            tags: [],
+          };
+        }
+      }
+      for (const file of patternFiles()) {
+        const slug = `patterns-${file.replace(/\.stories\.ts$/, '')}`;
+        for (const name of storyNames(resolve(PATTERNS, file))) {
+          const id = `${slug}--${name}`;
+          entries[id] = {
+            type: 'story',
+            id,
+            name,
+            title: slug,
+            importPath: `./patterns/${file}`,
             tags: [],
           };
         }

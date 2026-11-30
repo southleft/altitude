@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-footer.schema.json",
   "title": "ALFooter (al-footer)",
-  "description": "Component: al-footer\n\nThe site footer landmark and its vertical rhythm. Footer owns the `<footer>`\nelement, its block padding and the gap between stacked rows. Arrangement is\n`<al-layout>`'s job — link columns, legal rows and social clusters are the\npage's composition.\n\n```html\n<al-footer>\n  <al-layout direction=\"row\" justify=\"between\" wrap gap=\"xl\">\n    <al-logo></al-logo>\n    <al-layout direction=\"row\" wrap gap=\"xl\">...link columns...</al-layout>\n  </al-layout>\n  <al-divider></al-divider>\n  <al-layout direction=\"row\" justify=\"between\" align=\"center\" wrap>\n    <small>&copy; 2026 Acme</small>\n    <al-layout direction=\"row\" gap=\"sm\">...social...</al-layout>\n  </al-layout>\n</al-footer>\n```\n\nSee \"Arrangement vs. semantics\" in AGENTS.md.",
+  "description": "The page footer landmark: renders a `<footer>` (the `contentinfo` landmark\nwhen it is not nested inside an `article`, `aside`, `main`, `nav` or\n`section`) and owns only its chrome: block padding, the gap between stacked\nrows, the content colour and the opt-in surface and top rule.\n\nUse one per page, after the main content, for link columns, legal copy and\nsocial links. Arrangement is not the footer's job: lay each row out with an\n`al-layout` (for example a `direction=\"row\" justify=\"between\" wrap` row for\nthe logo and link columns, an `al-divider`, then a legal row). Slotted\nchildren stack in a single column with `--al-footer-gap` between them.\n\nThe footer has NO inline padding, because the page measure belongs to the\npage: put it inside your `al-layout variant=\"constrained\"` page shell, or\ngive it a constrained layout of its own, so its content lines up with the\nrest of the page. Do not use it for the footer of a card, dialog or drawer;\nthose components have their own `footer` slots.\n\nRows wrap, so a footer composed with `wrap` on its rows reflows from 1440px\ndown to 350px without breakpoints. See \"Arrangement vs. semantics\" in\nAGENTS.md.",
   "type": "object",
   "altitude": {
     "tagName": "al-footer",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The footer content. Wrap each row in an `<al-layout>` to arrange it.",
+        "description": "The footer rows. Each top-level child is one stacked row; wrap a row's contents in an `al-layout` to arrange them.",
         "name": ""
       }
     ],

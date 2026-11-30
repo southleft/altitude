@@ -1,8 +1,9 @@
-import { TemplateResult, unsafeCSS } from 'lit';
+import { PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { nanoid } from 'nanoid';
+import { FormAssociatedController } from '../../controllers/form-associated';
 import register from '../../directives/register';
 import PackageJson from '../../package.json';
 import { ALElement } from '../ALElement';
@@ -10,15 +11,39 @@ import { ALFieldNote } from '../field-note/field-note';
 import styles from './checkbox.scss';
 
 /**
- * Component: al-checkbox
- * @slot - The component content that appears next to the checkbox
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * A single checkbox with its label, for a yes/no choice the user confirms later (with a form's
+ * submit or an "Apply" button): accepting terms, opting into email, picking several options from
+ * a list. It also has a tri-state `isIndeterminate` form for a "select all" checkbox whose
+ * children are only partly checked.
  *
- * @event onCheckboxChange - Fired when the checked state changes. Detail: `{ checked, indeterminate, value }`.
+ * Inside a `<form>` it is form-associated like a native checkbox: when checked, `name` is
+ * submitted with `value` (or `"on"` when no value is set); when unchecked or disabled, nothing is
+ * submitted; and `form.reset()` restores the state the `isChecked` attribute gives.
+ *
+ * Do not use it for a setting that takes effect the moment it is flipped: that is `al-toggle`.
+ * For one choice out of several use `al-radio-group`. Two or more related checkboxes belong in an
+ * `al-checkbox-group`, which supplies the shared label (legend), field note and error.
+ *
+ * @summary Checkbox with label, tri-state support and native form participation.
+ *
+ * @slot - The label text. It stays the checkbox's accessible name even when `hideLabel` hides it visually.
+ * @slot field-note - Rich content to show instead of the `fieldNote` text.
+ * @slot error - Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.
+ *
+ * @fires {CustomEvent<{ checked: boolean; indeterminate: boolean; value: string }>} onCheckboxChange - Fired when the user toggles the checkbox (pointer, Space or Enter). `checked` is the new state; `indeterminate` is always `false` after a user toggle; `value` is the checkbox's `value`. Not fired when `isChecked` is set from code.
  */
 export class ALCheckbox extends ALElement {
   static el = 'al-checkbox';
+
+  /**
+   * Form-associated: `name`/`value` reach the owning form's FormData, as they do for a native
+   * checkbox. The real `<input>` lives in the shadow root, where no form can see it, so before this
+   * `name`, `value` and the form submission were inert.
+   */
+  static formAssociated = true;
+
+  /** @internal */
+  protected formInternals = new FormAssociatedController(this);
 
   private elementMap = register({
     elements: [[ALFieldNote.el, ALFieldNote]],
@@ -32,99 +57,88 @@ export class ALCheckbox extends ALElement {
   }
 
   /**
-   * Checked attribute
-   * - Changes the component's treatment to represent an checked state
+   * Whether the checkbox is checked. User interaction toggles it and fires `onCheckboxChange`;
+   * setting it from code updates the box silently.
    */
   @property({ type: Boolean })
   accessor isChecked: boolean;
 
   /**
-   * Indeterminate state
-   * - Changes the component's treatment to represent an indeterminate state
-   *
-   * Rendered as BOTH `.indeterminate` and `aria-checked="mixed"`. It used to be
-   * neither — only an `al-is-indeterminate` class — so a tri-state "select all"
-   * looked mixed and announced as plain unchecked. `.indeterminate` has no
-   * content attribute at all (there is no `?indeterminate` that could work) and
-   * is what paints the native glyph; `aria-checked` is what a screen reader
-   * reads. Left undefined when not indeterminate, so the input's own checked
-   * state is announced rather than shadowed by a stale value.
+   * Shows the mixed ("partly checked") state, for a "select all" checkbox whose children are only
+   * partly checked. It is rendered on the native input (`indeterminate`) and announced as
+   * `aria-checked="mixed"`. The first user toggle clears it; it never comes back on its own.
    */
   @property({ type: Boolean })
   accessor isIndeterminate: boolean;
 
   /**
-   * Error state
-   * - Changes the component's treatment to represent an error state
+   * Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+   * checkbox. Without `isError` the error note is not rendered at all. The danger edge shows
+   * whether the box is unchecked, checked or indeterminate.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
 
   /**
-   * Disabled attribute
-   * - Changes the component's treatment to represent a disabled state
+   * Disables the checkbox: it cannot be toggled or focused, renders dimmed, and is left out of
+   * form submission.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Required attribute
-   * - Sets the checkbox to be required for validation
+   * Marks the checkbox as required. The native input inside carries `required`, so assistive
+   * technology announces it. It does not block form submission or show a message by itself:
+   * validate in your submit handler and set `isError` with an `errorNote`.
    */
   @property({ type: Boolean })
   accessor isRequired: boolean;
 
   /**
-   * Hide label?
-   * - If true, hides the label from displaying
+   * Hides the label text visually while keeping it as the checkbox's accessible name. Use it only
+   * where the purpose is clear from the context, such as a row-selection checkbox in a table.
    */
   @property({ type: Boolean })
   accessor hideLabel: boolean;
 
   /**
-   * Name attribute
+   * The name the value is submitted under when the checkbox sits in a `<form>`. Reflected to the
+   * host attribute, which is what form association reads.
    */
-  @property()
+  @property({ reflect: true })
   accessor name: string;
 
   /**
-   * Value attribute
+   * The value submitted with `name` while the checkbox is checked (`"on"` when unset), and the
+   * `value` reported in `onCheckboxChange` and by `al-checkbox-group`.
    */
   @property()
   accessor value: string;
 
-  /**
-   *  Error message
-   * - An error field note that displays below the checkbox input
-   */
+  /** Error message shown below the checkbox while `isError` is set. */
   @property()
   accessor errorNote: string;
 
-  /**
-   * Field note
-   * - The helper text that displays below the checkbox input
-   */
+  /** Helper text shown below the checkbox. The input is described by it (`aria-describedby`). */
   @property()
   accessor fieldNote: string;
 
   /**
-   * Id attribute
-   * - The ID used for A11y and to associate the label with the input
+   * The id of the native input inside the component, which its label points at. Generated when
+   * omitted; you rarely need to set it, because ids inside the component cannot be referenced
+   * from the page.
    */
   @property()
   accessor fieldId: string;
 
   /**
-   * aria-describedby attribute
-   * - Applied to the field note or error note for A11y
+   * The id given to the rendered field note, which the input's `aria-describedby` points at.
+   * Generated when omitted. It is not a reference to an element of yours: to describe the
+   * checkbox, use `fieldNote` or the `field-note` slot.
    */
   @property()
   accessor ariaDescribedBy: string;
 
-  /**
-   * Connected callback
-   * - Dynamically sets the fieldId and ariaDescribedBy for A11y
-   */
   /**
    * Generated id for the ERROR note.
    *
@@ -136,7 +150,6 @@ export class ALCheckbox extends ALElement {
 
   connectedCallback() {
     super.connectedCallback();
-    /* 1 */
     this.fieldId = this.fieldId || nanoid();
     /*
      * An errorNote counts too. This used to generate an id only when a
@@ -151,6 +164,27 @@ export class ALCheckbox extends ALElement {
     if (this.errorNote) {
       this.errorNoteId = this.errorNoteId || nanoid();
     }
+  }
+
+  /**
+   * Keep the form value in step with the checkbox, exactly like a native one: the value is
+   * submitted while checked and enabled, and nothing at all is submitted otherwise.
+   */
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('isChecked') || changedProperties.has('value') || changedProperties.has('isDisabled')) {
+      this.formInternals.setValue(this.isChecked === true && this.isDisabled !== true ? (this.value ?? 'on') : null);
+    }
+  }
+
+  /**
+   * `form.reset()` restores the default checked state, which, as with a native checkbox's
+   * `checked` attribute, is the presence of the `isChecked` attribute.
+   * @internal
+   */
+  formResetCallback() {
+    this.isChecked = this.hasAttribute('ischecked');
+    this.isIndeterminate = this.hasAttribute('isindeterminate');
   }
 
   /**
@@ -169,19 +203,14 @@ export class ALCheckbox extends ALElement {
   }
 
   /**
-   * Handle on change events
-   * 1. Toggle the checked state
-   * 2. If isIndeterminate is true, then on change set it to false
-   * 3. Dispatch the custom event
+   * Toggles `isChecked`, clears `isIndeterminate` and fires `onCheckboxChange`.
+   * @internal
    */
   handleOnChange() {
-    /* 1 */
     this.isChecked = !this.isChecked;
-    /* 2 */
     if (this.isIndeterminate === true) {
       this.isIndeterminate = false;
     }
-    /* 3 */
     this.dispatch({
       eventName: 'onCheckboxChange',
       detailObj: {
@@ -193,8 +222,8 @@ export class ALCheckbox extends ALElement {
   }
 
   /**
-   * Handle on keydown events
-   * 1. If the Enter key is pressed, then check the checkbox and dispatch the custom event
+   * Enter toggles the checkbox too (a native checkbox only responds to Space).
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
     if (e.code === 'Enter') {
@@ -210,6 +239,16 @@ export class ALCheckbox extends ALElement {
       'al-has-hidden-label': this.hideLabel
     });
 
+    /*
+     * `.indeterminate` and `aria-checked="mixed"` are BOTH rendered for
+     * `isIndeterminate`. It used to be neither — only an `al-is-indeterminate`
+     * class — so a tri-state "select all" looked mixed and announced as plain
+     * unchecked. `.indeterminate` has no content attribute (there is no
+     * `?indeterminate` that could work) and is what paints the native glyph;
+     * `aria-checked` is what a screen reader reads. It is left undefined when not
+     * indeterminate, so the input's own checked state is announced rather than
+     * shadowed by a stale value.
+     */
     return html`
       <div class="${componentClassNames}">
         <div class="al-c-checkbox__container">

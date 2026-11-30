@@ -125,6 +125,57 @@ describe('al-toast', () => {
     ]);
   });
 
+  it('starts the auto-close countdown when it is opened, not when it first renders', async () => {
+    // The countdown used to start in firstUpdated whatever the visibility: a
+    // toast mounted hidden and opened later never auto-closed, and its hidden
+    // countdown fired onToastClose before it had ever been shown.
+    await parkPointer();
+    const el = await fixture<ALToast>(html`<al-toast autoClose .autoCloseDelay=${0.1}>Saved</al-toast>`);
+    await el.updateComplete;
+    let closes = 0;
+    el.addEventListener('onToastClose', () => closes++);
+
+    await tick(200);
+    expect(closes, 'a hidden toast has nothing to auto-close').toBe(0);
+
+    el.open();
+    await el.updateComplete;
+    expect(el.isActive).toBe(true);
+    await tick(200);
+    await el.updateComplete;
+    expect(el.isActive, 'opened later, it still auto-closes').toBe(false);
+    expect(closes).toBe(1);
+  });
+
+  it('stops the countdown when it is removed from the document', async () => {
+    await parkPointer();
+    const el = await fixture<ALToast>(html`<al-toast isActive autoClose .autoCloseDelay=${0.1}>Saved</al-toast>`);
+    await el.updateComplete;
+    let closes = 0;
+    el.addEventListener('onToastClose', () => closes++);
+    el.remove();
+    await tick(200);
+    expect(closes).toBe(0);
+  });
+
+  it('reads isActive="false" as hidden', async () => {
+    // Lit's Boolean converter reads any value, "false" included, as true.
+    const el = await fixture<ALToast>(html`<al-toast isActive="false">Saved</al-toast>`);
+    await el.updateComplete;
+    expect(el.isActive).toBe(false);
+    expect(box(el).className).not.toContain('al-is-active');
+  });
+
+  it('renders the countdown bar only while an auto-closing toast is shown', async () => {
+    const el = await fixture<ALToast>(html`<al-toast autoClose showProgress>Saved</al-toast>`);
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('al-progress')).toBeNull();
+    el.isActive = true;
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('al-progress')).not.toBeNull();
+    el.isActive = false;
+  });
+
   it('announces itself as an alert to assistive technology', async () => {
     const el = await fixture<ALToast>(html`<al-toast isActive>Saved</al-toast>`);
     await el.updateComplete;

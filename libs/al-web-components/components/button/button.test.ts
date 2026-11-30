@@ -1,4 +1,5 @@
 import { fixture, html } from '@open-wc/testing-helpers';
+import { userEvent } from '@vitest/browser/context';
 import { describe, expect, it } from 'vitest';
 import './button';
 import '../icon/icons/success';
@@ -206,5 +207,123 @@ describe('al-button', () => {
     await el.updateComplete;
     await new Promise((r) => setTimeout(r, 40));
     expect(el.shadowRoot!.querySelectorAll('.al-c-button__icon')).toHaveLength(0);
+  });
+
+  describe('isPressed (toggle state)', () => {
+    // A bare `isPressed` used to render aria-pressed="" — an invalid token AT
+    // ignores, so the toggle announced as an ordinary button (measured in the
+    // dashboards probe). The attribute now parses like the ARIA states it maps to.
+    const pressedOf = (el: ALButton) => q(el, 'button')!.getAttribute('aria-pressed');
+
+    it('treats a bare attribute and "true" as pressed', async () => {
+      const bare = await fixture<ALButton>(html`<al-button isPressed>Bold</al-button>`);
+      expect(bare.isPressed).toBe(true);
+      expect(pressedOf(bare)).toBe('true');
+
+      const explicit = await fixture<ALButton>(html`<al-button isPressed="true">Bold</al-button>`);
+      expect(pressedOf(explicit)).toBe('true');
+    });
+
+    it('treats "false" as a toggle that is not pressed, and "mixed" as mixed', async () => {
+      const off = await fixture<ALButton>(html`<al-button isPressed="false">Bold</al-button>`);
+      expect(off.isPressed).toBe(false);
+      expect(pressedOf(off)).toBe('false');
+
+      const mixed = await fixture<ALButton>(html`<al-button isPressed="mixed">Bold</al-button>`);
+      expect(mixed.isPressed).toBe('mixed');
+      expect(pressedOf(mixed)).toBe('mixed');
+    });
+
+    it('renders no aria-pressed when unset, or once the attribute is removed', async () => {
+      const plain = await fixture<ALButton>(html`<al-button>Save</al-button>`);
+      expect(q(plain, 'button')!.hasAttribute('aria-pressed')).toBe(false);
+
+      const toggled = await fixture<ALButton>(html`<al-button isPressed>Bold</al-button>`);
+      toggled.removeAttribute('isPressed');
+      await toggled.updateComplete;
+      expect(q(toggled, 'button')!.hasAttribute('aria-pressed')).toBe(false);
+    });
+
+    it('honours the string values a JS caller may assign to the property', async () => {
+      const el = await fixture<ALButton>(html`<al-button>1W</al-button>`);
+      (el as unknown as { isPressed: string }).isPressed = 'false';
+      await el.updateComplete;
+      expect(pressedOf(el)).toBe('false');
+      (el as unknown as { isPressed: string }).isPressed = 'true';
+      await el.updateComplete;
+      expect(pressedOf(el)).toBe('true');
+    });
+
+    it('paints the pressed button differently from its unpressed sibling of the same variant', async () => {
+      const wrap = await fixture<HTMLElement>(html`
+        <div>
+          <al-button variant="tertiary" isPressed="true">1D</al-button>
+          <al-button variant="tertiary" isPressed="false">1W</al-button>
+        </div>
+      `);
+      const [on, off] = [...wrap.querySelectorAll('al-button')] as ALButton[];
+      await on.updateComplete;
+      await off.updateComplete;
+      expect(q(on, '.al-c-button')!.className).toContain('al-is-pressed');
+      expect(q(off, '.al-c-button')!.className).not.toContain('al-is-pressed');
+      const bg = (el: ALButton) => getComputedStyle(q(el, '.al-c-button')!).backgroundColor;
+      expect(bg(on)).not.toBe(bg(off));
+    });
+
+    it('keeps the primary edge on a pressed tertiary button while it is hovered', async () => {
+      // The pressed-tertiary rule ties with the tertiary hover rule (0,3,0) and wins by
+      // order, so hovering a pressed outlined button must not fall back to the neutral edge.
+      const wrap = await fixture<HTMLElement>(html`
+        <div>
+          <al-button variant="tertiary" isPressed="true">1D</al-button>
+          <al-button variant="tertiary">1W</al-button>
+          <span style="border-color: var(--al-theme-color-border-primary-default); border-style: solid">probe</span>
+        </div>
+      `);
+      const [on, off] = [...wrap.querySelectorAll('al-button')] as ALButton[];
+      await on.updateComplete;
+      await off.updateComplete;
+      const primary = getComputedStyle(wrap.querySelector('span')!).borderTopColor;
+      const edge = (el: ALButton) => getComputedStyle(q(el, '.al-c-button')!).borderTopColor;
+      expect(edge(on)).toBe(primary);
+      await userEvent.hover(q(on, '.al-c-button')!);
+      expect(edge(on)).toBe(primary);
+      await userEvent.hover(q(off, '.al-c-button')!);
+      expect(edge(off)).not.toBe(primary);
+    });
+  });
+
+  describe('derived label', () => {
+    const settle = () => new Promise((r) => setTimeout(r, 40));
+
+    it('follows the slotted text when it changes after connect', async () => {
+      // The derived aria-label used to be copied once, 10ms after connect, so
+      // "Follow" -> "Following" kept announcing "Follow".
+      const el = await fixture<ALButton>(html`<al-button>Follow</al-button>`);
+      await settle();
+      expect(el.label).toBe('Follow');
+
+      const text = [...el.childNodes].find((n) => n.nodeType === 3)!;
+      text.textContent = 'Following';
+      await settle();
+      await el.updateComplete;
+      expect(el.label).toBe('Following');
+      expect(q(el, 'button')!.getAttribute('aria-label')).toBe('Following');
+    });
+
+    it('never overwrites a label the consumer set, even when the text changes', async () => {
+      const el = await fixture<ALButton>(html`<al-button label="Open actions menu">Menu</al-button>`);
+      await settle();
+      el.textContent = 'Changed';
+      await settle();
+      expect(el.label).toBe('Open actions menu');
+    });
+  });
+
+  it('exposes the "button" part on the link branch as well as on the <button>', async () => {
+    const link = await fixture<ALButton>(html`<al-button href="/docs">Docs</al-button>`);
+    expect(q(link, 'a')!.getAttribute('part')).toBe('button');
+    const plain = await fixture<ALButton>(html`<al-button>Save</al-button>`);
+    expect(q(plain, 'button')!.getAttribute('part')).toBe('button');
   });
 });

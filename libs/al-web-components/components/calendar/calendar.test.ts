@@ -153,6 +153,43 @@ describe('al-calendar', () => {
     expect(days(el).filter((d) => d.tabIndex === 0)).toHaveLength(1);
   });
 
+  it('highlights a preselected day the consumer set, not only a day it picked itself', async () => {
+    // setActive() compared `day.value === this.selectedDate` by IDENTITY, so a
+    // selectedDate handed in from outside never matched a grid Date object.
+    const el = await calendarOn(2026, 3, 15);
+    expect(dayFor(el, '2026-03-15')!.getAttribute('aria-pressed')).toBe('true');
+    expect(dayFor(el, '2026-03-15')!.className).toContain('al-is-active');
+  });
+
+  it('reads a yyyy-mm-dd selectedDate as a local day', async () => {
+    // `new Date('2026-03-20')` is UTC midnight: the 19th west of Greenwich.
+    const el = await fixture<ALCalendar>(
+      html`<al-calendar .currentDate=${local(2026, 3, 1)} selectedDate="2026-03-20"></al-calendar>`
+    );
+    await el.updateComplete;
+    await tick();
+    expect(dayFor(el, '2026-03-20')!.getAttribute('aria-pressed')).toBe('true');
+    expect(dayFor(el, '2026-03-19')!.hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('disables every day and the navigation when disabled is set', async () => {
+    // `disabled` was declared and documented but never read.
+    const el = await fixture<ALCalendar>(html`<al-calendar disabled .currentDate=${local(2026, 3, 15)}></al-calendar>`);
+    await el.updateComplete;
+    await tick();
+    expect(days(el).length).toBeGreaterThan(27);
+    expect(days(el).every((d) => d.disabled)).toBe(true);
+    const monthButton = el.shadowRoot!.querySelector<HTMLButtonElement>('.al-c-calendar__month-selector-button')!;
+    expect(monthButton.disabled).toBe(true);
+    const navButtons = [...el.shadowRoot!.querySelectorAll('.al-c-calendar__nav-btn')] as any[];
+    expect(navButtons.every((b) => b.isDisabled === true)).toBe(true);
+
+    const seen: unknown[] = [];
+    el.addEventListener('onCalendarChange', (e) => seen.push((e as CustomEvent).detail));
+    el.handleOnClickDay({ value: local(2026, 3, 20), available: true });
+    expect(seen).toHaveLength(0);
+  });
+
   it('names the month/year picker so it is not announced as a bare dialog', async () => {
     // The popup is role="dialog" and its content is a grid of year headings and
     // month buttons — no heading it could be named from, so a screen reader

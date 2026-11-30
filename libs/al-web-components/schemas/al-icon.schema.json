@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-icon.schema.json",
   "title": "ALIcon (al-icon)",
-  "description": "Component: al-icon",
+  "description": "Draws one icon from the Phosphor set (1,512 glyphs, regular weight) by\nname: `<al-icon name=\"magnifying-glass\">`. This is the only icon element to\nuse in new code; the per-glyph `al-icon-*` elements (`al-icon-close`,\n`al-icon-add`, ...) are deprecated aliases kept for backwards\ncompatibility.\n\nA glyph must be REGISTERED before it can draw. An unregistered name renders\nan empty, correctly sized box, plus a console error in development. Either:\n- register what you use (recommended: tree-shakeable, synchronous and\n  SSR-safe). Glyph exports are camelCase (`caret-down` is `caretDown`;\n  the reserved words `export`, `function` and `package` get an `Icon`\n  suffix):\n  `import { caretDown } from '@southleft/al-web-components/components/icon/glyphs';`\n  `import { registerIcons } from '@southleft/al-web-components/components/icon/registry';`\n  `registerIcons({ 'caret-down': caretDown });`\n- or load every glyph on demand (about 13 KB gzipped plus one request per\n  icon; does not render under SSR):\n  `import '@southleft/al-web-components/components/icon/lazy';`\n\nNames are Phosphor's kebab-case names (`x`, `plus`, `caret-down`,\n`magnifying-glass`, `dots-three`). The legacy Altitude names (`close`,\n`add`, `chevron-down`, `search`, ...) still resolve to their Phosphor\nequivalents, but only when no Phosphor glyph has that name: `list` is the\nPhosphor hamburger, not the legacy bulleted list.\n\nSize it with `size` (16px by default) or with `--al-icon-width` /\n`--al-icon-height` from a parent; colour follows `currentColor` unless\n`--al-icon-fill` is set. Many components size and colour slotted icons for\nyou (buttons, links, inputs, the empty state).\n\nAccessibility: without `iconTitle` the icon is decorative and hidden from\nassistive technology, which is right next to visible text. An icon that is\nthe only content of a control (an icon-only button) needs an accessible\nname: put it on the control (for example `al-button` `label`), or set\n`iconTitle`, which exposes the icon as `role=\"img\"` with that name.\n\nDo not use it for a logo (use `al-logo`) or for an illustration (use an\n`img`).",
   "type": "object",
   "altitude": {
     "tagName": "al-icon",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "an inline `<svg>`. Rendered only when `name` is not set, which preserves the original slot-based behaviour byte for byte.",
+        "description": "Legacy fallback: an inline `svg` to draw when `name` is NOT set. Ignored whenever `name` is set.",
         "name": ""
       }
     ],
@@ -24,14 +24,27 @@
     "cssParts": [
       {
         "name": "svg",
-        "description": "",
+        "description": "The rendered `svg` element (absent when the default slot is used instead of `name`).",
         "inheritedFrom": {
           "name": "ALIconBase",
           "module": "components/icon/icon-base.ts"
         }
       }
     ],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Icon width. Defaults to `--al-theme-icon` (16px); `size` overrides it.",
+        "name": "--al-icon-width"
+      },
+      {
+        "description": "Icon height. Defaults to `--al-theme-icon` (16px); `size` overrides it.",
+        "name": "--al-icon-height"
+      },
+      {
+        "description": "Glyph colour. Defaults to `currentColor`, so the icon follows the surrounding text colour.",
+        "name": "--al-icon-fill"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -50,11 +63,11 @@
           "type": "string"
         },
         "iconTitle": {
-          "description": "Accessible name. When set, the icon is exposed as `role=\"img\"` with this\nlabel; when omitted the icon is hidden from assistive technology, which is\ncorrect for decorative icons sitting next to visible text.",
+          "description": "The icon's accessible name.\nWhen set, the icon is exposed as `role=\"img\"` with this name; when omitted\nthe icon is hidden from assistive technology, which is correct for a\ndecorative icon next to visible text. Set it only when the icon alone\ncarries meaning (a status glyph with no text); for an icon-only button,\nname the button instead.",
           "type": "string"
         },
         "size": {
-          "description": "Icon size\n- Default size is 16px\n- **xs** renders a 8px icon\n- **sm** renders a 12px icon\n- **md** renders a 20px icon\n- **lg** renders a 24px icon\n- **xl** renders a 32px icon\n- **xxl** renders a 36px icon\n- **xxxl** renders a 40px icon",
+          "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
           "type": "string",
           "enum": [
             "xs",

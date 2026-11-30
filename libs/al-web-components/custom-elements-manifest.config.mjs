@@ -30,8 +30,20 @@ export default {
     'components/icon/registry.ts',
     'components/icon/types.ts',
     'components/icon/preload-node.ts',
+    // Chart plumbing: pure scale and format helpers shared by the chart family. They declare
+    // no custom elements, and listing two dozen internal functions in the manifest would teach
+    // them as public API. `chart/chart-element.ts` is deliberately NOT excluded: the charts
+    // inherit their documented attributes, slots and parts from ALChartFrame and
+    // ALChartElement, the two base classes it declares.
+    'components/chart/chart-format.ts',
+    'components/chart/chart-scale.ts',
   ],
   outdir: '.',
+  // package.json's `customElements` is static ("custom-elements.json"). The
+  // analyzer's default (packagejson: true) rewrites it to whatever --outdir a run
+  // uses, so a scratch CEM build once pointed the PUBLISHED field at a temp path,
+  // which breaks every tool that discovers the manifest through package.json.
+  packagejson: false,
   litelement: true,
   dev: false,
   // Altitude conventions: surfaces `static el` as tagName and parses the

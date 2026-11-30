@@ -37,6 +37,24 @@
   }
 
   /**
+   * Trigger
+   * - Wraps the optional `trigger` slot, the same shape as al-dialog's trigger.
+   *   It takes a tab stop (and so needs the focus ring) only when the slotted
+   *   trigger has no focusable control of its own.
+   */
+  .al-c-command-palette__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--al-theme-space-xs);
+    cursor: pointer;
+    width: max-content;
+
+    &:focus-visible {
+      @include al-focus;
+    }
+  }
+
+  /**
    * Palette container
    * - Fixed near the top of the viewport, the canonical cmd/ctrl+k position
    */

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-menu.schema.json",
   "title": "ALMenu (al-menu)",
-  "description": "Component: al-menu",
+  "description": "A vertical list of `<al-menu-item>` destinations or actions with a single tab\nstop and arrow-key navigation, optionally grouped under collapsible headers.\n\nUse it for a kebab or account menu (inside `al-popover` with\n`variant=\"menu\"`, which closes on selection), a navigation section, or any\nshort list of item-level actions. It is the list only: it does not position\nitself or open and close; put it in `al-popover` for that.\n\nDo not use it for a value the user picks and a form submits (use\n`al-select`), for data rows (use `al-list` or `al-table`), or for a single\naction (use `al-button`).\n\nKeyboard: the menu is one tab stop (roving tabindex). ArrowDown and\nArrowRight move to the next item, ArrowUp and ArrowLeft to the previous one,\nboth wrapping; Home and End jump to the first and last item. Items in a\ncollapsed group are skipped.\n\nAccessibility: renders a labelled `<ul role=\"list\">` (named by `label`), not\n`role=\"menu\"`, because every item renders a real link or button. Inside\n`al-popover`, the popover reports the open state on its trigger\n(`isExpanded`, so `aria-expanded`); an `aria-controls` id reference cannot\nreach into the trigger's shadow root, so it is not the mechanism.\n\nExample:\n\n    <al-menu label=\"Row actions\"",
   "type": "object",
   "altitude": {
     "tagName": "al-menu",
@@ -16,18 +16,31 @@
     },
     "slots": [
       {
-        "description": "The menu items in the menu (children must be `<al-menu-item>`).",
+        "description": "The `<al-menu-item>` elements. A header item (`isHeader`) with a `groupId` starts a collapsible group of the items that follow it, up to the next header.",
         "name": ""
       }
     ],
     "events": [
       {
         "name": "onMenuItemSelect",
-        "description": "Bubbled from `<al-menu-item>` (bubbles + composed). Bind the listener HERE on `<al-menu>`, not on each item. `e.detail.value` carries the selected item's `value` attribute. Example: <al-menu @onMenuItemSelect=${(e) => handleSelect(e.detail.value)}> <al-menu-item value=\"edit\">Edit</al-menu-item> </al-menu>"
+        "description": "Bubbled from `<al-menu-item>` (bubbles and is composed) when an item is selected. Bind the listener here on `<al-menu>`, not on each item: `e.detail.value` is the selected item's `value`, `e.detail.item` the item element."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Border of the menu surface (shorthand). Defaults to `none`.",
+        "name": "--al-menu-border"
+      },
+      {
+        "description": "Width of the item list. Written inline from the `width` prop; defaults to `100%`.",
+        "name": "--al-menu-width"
+      },
+      {
+        "description": "Height of the item list. Written inline from the `height` prop (which also turns on scrolling); defaults to `auto`.",
+        "name": "--al-menu-height"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -42,23 +55,23 @@
           "type": "string"
         },
         "width": {
-          "description": "Width property\n- If set, the menu will be constrained to this width in px",
+          "description": "The width of the item list in pixels. Omit it to fill the container.",
           "type": "number"
         },
         "height": {
-          "description": "Height property\n- If set, the menu will be constrained to this height in px and enable vertical scrolling",
+          "description": "The height of the item list in pixels; the list scrolls vertically when its items are taller.\nOmit it to fit the items.",
           "type": "number"
         },
         "id": {
-          "description": "Id attribute\n- Unique id used for A11y\n- Associate the menu with the trigger that controls its open/close state",
+          "description": "The menu element's id. When omitted, a unique one is generated. Reflected to the `id`\nattribute, so an id set as a property (as React does) lands in the DOM; it used to stay a\nproperty only, so neither a generated nor a React-set id could be found in the document.",
           "type": "string"
         },
         "label": {
-          "description": "Label attribute\n- Sets ariaLabel for A11y",
+          "description": "The accessible name of the menu's list (its `aria-label`), which tells it apart from other\nlists on the page. Defaults to \"Menu\"; set it to what the menu is for, such as \"Row actions\".",
           "type": "string"
         },
         "indentGroupItems": {
-          "description": "Indent group items attribute\n**true** - Applies padding to left align the text on group Menu Items with the text of the group Header\n**false** - Does not apply extra padding",
+          "description": "Whether items in a group are indented so their text lines up with the group header's text\n(past the header's `before` content). Omit it for no extra indentation.",
           "type": "boolean"
         }
       }

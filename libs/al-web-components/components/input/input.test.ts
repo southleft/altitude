@@ -6,6 +6,12 @@ import type { ALInput } from './input';
 
 const inner = (el: ALInput) => el.shadowRoot!.querySelector('input.al-c-input__input') as HTMLInputElement;
 
+/** The resolved colour of a token, read off a probe in the same document. */
+async function tokenColor(token: string): Promise<string> {
+  const probe = await fixture<HTMLSpanElement>(html`<span style="border: 1px solid var(${token})">x</span>`);
+  return getComputedStyle(probe).borderTopColor;
+}
+
 describe('al-input', () => {
   it('associates the label with the input through a generated id', async () => {
     // input.ts:206-212 — fieldId falls back to nanoid() so the for/id pair is
@@ -184,5 +190,110 @@ describe('al-input', () => {
     const after = label.getBoundingClientRect();
     expect(after.top).toBeCloseTo(before.top, 1);
     expect(after.left).toBeCloseTo(before.left, 1);
+  });
+
+  // ---- AI-readiness sweep: behaviour the docs used to over-promise --------
+
+  it('carries an INITIAL value into the owning form before any typing', async () => {
+    // setValue used to run only from the input handler, so a prefilled field
+    // submitted nothing until the user edited it.
+    const form = await fixture<HTMLFormElement>(html`
+      <form><al-input name="city" label="City" value="Lisbon"></al-input></form>
+    `);
+    const el = form.querySelector('al-input') as ALInput;
+    await el.updateComplete;
+    expect(new FormData(form).get('city')).toBe('Lisbon');
+
+    el.value = 'Porto';
+    await el.updateComplete;
+    expect(new FormData(form).get('city')).toBe('Porto');
+  });
+
+  it('leaves a disabled field out of the form data, like a native disabled input', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><al-input name="city" label="City" value="Lisbon" isDisabled></al-input></form>
+    `);
+    const el = form.querySelector('al-input') as ALInput;
+    await el.updateComplete;
+    expect(new FormData(form).has('city')).toBe(false);
+
+    el.isDisabled = false;
+    await el.updateComplete;
+    expect(new FormData(form).get('city')).toBe('Lisbon');
+  });
+
+  it('submits under a name set as a property (the React path)', async () => {
+    const form = await fixture<HTMLFormElement>(html`<form><al-input label="City" value="Faro"></al-input></form>`);
+    const el = form.querySelector('al-input') as ALInput;
+    el.name = 'city';
+    await el.updateComplete;
+    expect(el.getAttribute('name')).toBe('city');
+    expect(new FormData(form).get('city')).toBe('Faro');
+  });
+
+  it('sets aria-invalid only while isError is on', async () => {
+    const el = await fixture<ALInput>(html`<al-input label="Email" isError errorNote="Enter an email."></al-input>`);
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+    el.isError = false;
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('lists an errorNote assigned after connecting in aria-describedby', async () => {
+    const el = await fixture<ALInput>(html`<al-input label="Email" isError></al-input>`);
+    el.errorNote = 'Enter an email.';
+    await el.updateComplete;
+    const id = inner(el).getAttribute('aria-describedby');
+    expect(id).toBeTruthy();
+    expect(el.shadowRoot!.querySelector(`[id="${id}"]`)!.textContent!.trim()).toBe('Enter an email.');
+  });
+
+  it('passes autofill tokens through, and only password tokens on password fields', async () => {
+    const email = await fixture<ALInput>(html`<al-input type="email" autoComplete="email"></al-input>`);
+    expect(inner(email).getAttribute('autocomplete')).toBe('email');
+
+    const unset = await fixture<ALInput>(html`<al-input></al-input>`);
+    expect(inner(unset).hasAttribute('autocomplete')).toBe(false);
+
+    const pw = await fixture<ALInput>(html`<al-input type="password" autoComplete="current-password"></al-input>`);
+    expect(inner(pw).getAttribute('autocomplete')).toBe('current-password');
+  });
+
+  // ---- triage 2026-11-29 (forms lane) -------------------------------------
+
+  it('draws the disabled edge with the resting border token, dimmed by the disabled opacity', async () => {
+    // Decision 2026-11-29 #14. The al-input mixin (general.scss) painted the
+    // disabled edge with content-neutral-default, the TEXT colour, so a
+    // disabled outline came out as dark as an enabled one (light) or brighter
+    // (dark). A control edge takes a border token. The mixin backs every
+    // text-entry field, so this pins the whole family.
+    const el = await fixture<ALInput>(html`<al-input label="Email" value="ada@example.com" isDisabled></al-input>`);
+    const cs = getComputedStyle(inner(el));
+    const opacityDisabled = getComputedStyle(document.documentElement).getPropertyValue('--al-theme-opacity-disabled').trim();
+
+    expect(cs.borderTopColor).toBe(await tokenColor('--al-theme-color-border-neutral-strong'));
+    expect(cs.borderTopColor).not.toBe(await tokenColor('--al-theme-color-content-neutral-default'));
+    expect(cs.opacity, 'the edge is dimmed by the field opacity, not by a different token').toBe(opacityDisabled);
+  });
+
+  it('starts the inset label where the value starts, in both writing directions', async () => {
+    // Triage 2026-11-29: the inset label's inline offset fell back to
+    // --al-theme-space (16px) while the value starts after the 1px border and
+    // the space-sm (12px) padding, so the label sat 3px inboard of its value.
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const el = await fixture<ALInput>(
+        html`<al-input label="Company" labelPosition="inset" value="Acme" dir=${dir}></al-input>`
+      );
+      const label = el.shadowRoot!.querySelector('.al-c-input__label')!.getBoundingClientRect();
+      const field = inner(el).getBoundingClientRect();
+      const cs = getComputedStyle(inner(el));
+      const valueStart =
+        dir === 'ltr'
+          ? field.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)
+          : field.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+      const labelStart = dir === 'ltr' ? label.left : label.right;
+
+      expect(labelStart, `${dir}: label start vs value start`).toBeCloseTo(valueStart, 0);
+    }
   });
 });

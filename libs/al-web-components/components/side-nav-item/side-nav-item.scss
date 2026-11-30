@@ -1,0 +1,201 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #SIDE-NAV-ITEM
+\*------------------------------------*/
+
+/**
+ * Side nav item — one row of al-side-nav: a link or button with an icon, a
+ * label and an optional trailing slot.
+ *
+ * This file styles the item's OWN shadow structure (its `<li>`, its control
+ * and the parts inside the control). It does not arrange anything the
+ * consumer slots beyond giving the leading icon its size.
+ */
+@layer al.component {
+  :host {
+    display: contents;
+  }
+
+  /**
+   * The row
+   * 1. The 2px block margin is the rhythm between rows. Margins between
+   *    sibling items collapse, so rows sit 2px apart.
+   */
+  .al-c-side-nav-item {
+    list-style: none;
+    margin-block: var(--al-theme-space-xxxs); /* 1 */
+    margin-inline: 0;
+    padding: 0;
+  }
+
+  /**
+   * The link or button
+   * 1. 40px tall at every density: a comfortable pointer and touch target
+   *    (WCAG 2.5.8 asks for 24px).
+   * 2. `position: relative` anchors the visually hidden label in the rail.
+   */
+  .al-c-side-nav-item__control {
+    @include al-reset-button;
+    @include al-theme-typography-body-sm-medium;
+    @include al-motion-transition(background-color color, hover);
+    position: relative; /* 2 */
+    display: flex;
+    align-items: center;
+    gap: var(--al-theme-space-sm);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--al-theme-size-control); /* 1 */
+    padding-block: var(--al-theme-space-xxs);
+    padding-inline: var(--al-theme-space-sm);
+    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
+    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-theme-color-background-transparent-default);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--al-theme-color-background-neutral-strong);
+    }
+
+    &:focus-visible {
+      @include al-focus;
+    }
+  }
+
+  /**
+   * The current page
+   * 1. The primary fill with its on-primary content colour: the pairing
+   *    al-button primary and the current al-list-item row use.
+   * 2. A weight change, so the current item is not told apart by colour alone
+   *    (WCAG 1.4.1).
+   */
+  .al-is-current .al-c-side-nav-item__control {
+    @include al-theme-typography-body-sm-semibold; /* 2 */
+    color: var(--al-theme-color-content-primary-weak); /* 1 */
+    background-color: var(--al-theme-color-background-primary-default); /* 1 */
+
+    &:hover {
+      background-color: var(--al-theme-color-background-primary-strong);
+    }
+  }
+
+  /**
+   * Leading icon — 20px, the size the rail is built around. The glyph takes
+   * the control's colour (al-icon fills with currentColor).
+   */
+  .al-c-side-nav-item__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    --al-icon-width: #{var(--al-theme-icon-md)};
+    --al-icon-height: #{var(--al-theme-icon-md)};
+  }
+
+  /**
+   * Label — one line, truncated rather than wrapped, so every row keeps the
+   * same height.
+   */
+  .al-c-side-nav-item__label {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .al-c-side-nav-item__after {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /*------------------------------------*\
+    #RAIL (icon only)
+  \*------------------------------------*/
+
+  /**
+   * In the collapsed rail the control is a square around its icon.
+   * 1. The label and the trailing content leave the layout but stay in the
+   *    accessibility tree: they are the item's name.
+   */
+  .al-is-icon-only {
+    .al-c-side-nav-item__control {
+      justify-content: center;
+      gap: 0;
+      padding-inline: 0;
+    }
+
+    .al-c-side-nav-item__label,
+    .al-c-side-nav-item__after {
+      @include al-visually-hidden; /* 1 */
+      white-space: nowrap;
+    }
+  }
+
+  /**
+   * The rail's label chip
+   * 1. A manual popover: the top layer is where it renders, so it is never
+   *    clipped by the rail's scroll box. The UA's popover styles (inset: 0,
+   *    margin: auto, a border, Canvas colours) are reset; side-nav-item.ts
+   *    writes `top` and `left` (or `right` in RTL) from the item's box.
+   * 2. `position: fixed` and `display` also carry the chip in a browser
+   *    without the Popover API, where the class alone shows it.
+   * 3. A transparent bridge from the item to the chip, as wide as the rail's
+   *    inline padding plus a small gap, so the pointer can travel onto the
+   *    chip without leaving both (WCAG 1.4.13 hoverable). The visible chip is
+   *    the inner element.
+   */
+  .al-c-side-nav-item__tooltip {
+    position: fixed; /* 1, 2 */
+    inset: auto; /* 1 */
+    z-index: var(--al-z-index-top); /* 2 */
+    display: none; /* 2 */
+    box-sizing: border-box;
+    inline-size: max-content;
+    margin: 0; /* 1 */
+    padding-block: 0;
+    padding-inline: calc(var(--al-theme-space-sm) + var(--al-theme-space-xs)) 0; /* 3 */
+    border: 0; /* 1 */
+    overflow: visible;
+    color: inherit;
+    background-color: var(--al-theme-color-background-transparent-default); /* 1 */
+    translate: 0 -50%;
+
+    &.al-is-visible {
+      display: block; /* 2 */
+    }
+  }
+
+  /**
+   * The visible chip — the same surface as al-tooltip.
+   */
+  .al-c-side-nav-item__tooltip-chip {
+    @include al-theme-typography-body-xs;
+    display: block;
+    padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
+    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
+    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-theme-color-background-neutral-strong);
+    box-shadow: var(--al-theme-box-shadow-lg);
+    white-space: nowrap;
+  }
+
+  /**
+   * Forced colours (Windows High Contrast) drop every background, which is
+   * how the current item and the chip are told apart. Draw a bar and a border
+   * in the forced text colour instead (no colour is named, so it follows the
+   * system palette). A border rather than an outline, so the focus outline
+   * still shows on the current item.
+   */
+  @media (forced-colors: active) {
+    .al-is-current .al-c-side-nav-item__control {
+      border-inline-start: var(--al-theme-border-width-lg) solid;
+    }
+
+    .al-c-side-nav-item__tooltip-chip {
+      border: var(--al-theme-border-width) solid;
+    }
+  }
+}

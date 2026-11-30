@@ -11,8 +11,12 @@ import '../chip/chip';
 import '../popover/popover';
 import '../menu/menu';
 import '../menu-item/menu-item';
-import '../icon/icons/dots-horizontal';
-import '../../fixtures/f-po/f-po';
+import '../input/input';
+import '../icon/icon';
+import { dotsThree } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
+
+registerIcons({ 'dots-three': dotsThree });
 
 /**
  * Layout is the single arrangement primitive. Rather than a story per
@@ -28,15 +32,15 @@ export default {
   argTypes: {
     variant: {
       control: 'radio',
-      options: ['default', 'constrained', 'grid', 'bento'],
-      description: 'default = flow (stack/row). constrained = page measure with breakout. grid = N columns. bento = 12-col auto-row.'
+      options: ['constrained', 'grid', 'bento'],
+      description: 'Unset = flow (stack/row). constrained = page measure with breakout. grid = N columns. bento = 12-col auto-row.'
     },
     direction: { control: 'radio', options: ['column', 'row'] },
-    gap: { control: 'radio', options: ['default', 'none', 'xs', 'sm', 'md', 'lg', 'xl'] },
-    align: { control: 'radio', options: ['default', 'start', 'center', 'end', 'stretch'] },
-    justify: { control: 'radio', options: ['default', 'start', 'center', 'end', 'between'] },
-    size: { control: 'radio', options: ['default', 'sm', 'md', 'lg', 'xl', 'xxl', 'full'], description: 'constrained only — the content column measure' },
-    gutter: { control: 'radio', options: ['default', 'none', 'sm', 'md', 'lg'], description: 'constrained only — the gutter track width' },
+    gap: { control: 'radio', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'], description: 'Unset = 16px' },
+    align: { control: 'radio', options: ['start', 'center', 'end', 'stretch'], description: 'Unset = stretch (column) / center (row)' },
+    justify: { control: 'radio', options: ['start', 'center', 'end', 'between'], description: 'Unset = start' },
+    size: { control: 'radio', options: ['sm', 'md', 'lg', 'xl', 'xxl', 'full'], description: 'constrained only — the content column measure' },
+    gutter: { control: 'radio', options: ['none', 'sm', 'md', 'lg'], description: 'constrained only — the gutter track width' },
     columns: { control: { type: 'number', min: 1, max: 12 }, description: 'grid only — column count' },
     noCollapse: { control: 'boolean', description: 'grid only — keep columns at every width' },
     wrap: { control: 'boolean' },
@@ -70,13 +74,30 @@ Flow.args = {};
  */
 export const Constrained = (args) => html`
   <al-layout ${spread(args)}>
-    <f-po>Inside the measure</f-po>
-    <f-po bleed>bleed — breaks out edge to edge</f-po>
-    <f-po>Back inside the measure</f-po>
+    <al-heading tagName="h2" variant="md">Inside the measure</al-heading>
+    <al-card bleed>
+      <al-text-block>This card carries the bleed attribute, so it breaks out of the measure and runs edge to edge.</al-text-block>
+    </al-card>
+    <al-text-block>Back inside the measure: the content column is capped at the theme's container width, with fluid gutters either side.</al-text-block>
   </al-layout>
 `;
 Constrained.args = { variant: 'constrained' };
 Constrained.parameters = { layout: 'fullscreen' };
+
+/**
+ * **Constrained, `size="full"`** — no cap on the content column, but the
+ * gutters stay: the column fills exactly the space between them. This is the
+ * shell for a full-width dashboard.
+ */
+export const ConstrainedFull = (args) => html`
+  <al-layout ${spread(args)}>
+    <al-card>
+      <al-text-block>The column fills the viewport between the two gutter tracks.</al-text-block>
+    </al-card>
+  </al-layout>
+`;
+ConstrainedFull.args = { variant: 'constrained', size: 'full' };
+ConstrainedFull.parameters = { layout: 'fullscreen' };
 
 /**
  * **Grid** — an N-column grid. Children span with the SAME
@@ -89,13 +110,27 @@ Constrained.parameters = { layout: 'fullscreen' };
  */
 export const Grid = (args) => html`
   <al-layout ${spread(args)}>
-    <f-po class="al-u-grid__item col:6">col:6</f-po>
-    <f-po class="al-u-grid__item col:6">col:6</f-po>
-    <f-po class="al-u-grid__item col:4">col:4</f-po>
-    <f-po class="al-u-grid__item col:8">col:8</f-po>
+    <al-card class="al-u-grid__item col:6"><al-heading tagName="h3" variant="sm">col:6</al-heading></al-card>
+    <al-card class="al-u-grid__item col:6"><al-heading tagName="h3" variant="sm">col:6</al-heading></al-card>
+    <al-card class="al-u-grid__item col:4"><al-heading tagName="h3" variant="sm">col:4</al-heading></al-card>
+    <al-card class="al-u-grid__item col:8"><al-heading tagName="h3" variant="sm">col:8</al-heading></al-card>
   </al-layout>
 `;
 Grid.args = { variant: 'grid', columns: 12 };
+
+/**
+ * **A row of form fields is a grid, not a wrapping row.** `direction="row"
+ * wrap` puts every field on its own full-width line as soon as one wraps; a
+ * grid shares the width and still collapses to one column on phones.
+ */
+export const FieldRow = (args) => html`
+  <al-layout ${spread(args)}>
+    <al-input class="al-u-grid__item col:4" label="Search" placeholder="SKU or product name"></al-input>
+    <al-input class="al-u-grid__item col:4" label="Warehouse" placeholder="All warehouses"></al-input>
+    <al-input class="al-u-grid__item col:4" label="Supplier" placeholder="All suppliers"></al-input>
+  </al-layout>
+`;
+FieldRow.args = { variant: 'grid', columns: 12, gap: 'md' };
 
 /**
  * **Bento** — the asymmetric feature grid.
@@ -159,7 +194,7 @@ export const Default = (args) => html`
             </al-layout>
             <al-popover variant="menu">
               <al-button slot="trigger" variant="bare" size="sm" ?hideText=${true} label="Card actions">
-                <al-icon-dots-horizontal slot="before"></al-icon-dots-horizontal>
+                <al-icon slot="before" name="dots-three"></al-icon>
               </al-button>
               <al-menu id=${`composition-menu-${i}`}>
                 <al-menu-item>Duplicate</al-menu-item>
@@ -193,4 +228,4 @@ export const Default = (args) => html`
     )}
   </al-layout>
 `;
-Default.args = { variant: 'grid', columns: 12, gutter: 'md' };
+Default.args = { variant: 'grid', columns: 12 };

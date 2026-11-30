@@ -115,23 +115,64 @@ describe('al-toggle', () => {
     expect(inner(el).checked, 'and so does the native input, post-click').toBe(false);
   });
 
-  it('contributes nothing to the owning form', async () => {
-    // FINDING, documented not endorsed. al-toggle renders a `name` attribute
-    // (toggle.ts:107) but declares no `formAssociated`/ElementInternals, and
-    // its <input> is inside the shadow root — so the switch is invisible to
-    // FormData, form.reset() and constraint validation. Only al-input
-    // (input.ts:262 -> controllers/form-associated.ts) actually participates.
+  it('is announced as a switch, with its state carried by the native checkbox', async () => {
+    // A bare <input type="checkbox"> announced the toggle as a checkbox.
+    // role="switch" on the checkbox keeps the native checked state, which
+    // browsers expose as the switch's on/off state (no aria-checked needed).
+    const el = await fixture<ALToggle>(html`<al-toggle label="Notifications" isChecked></al-toggle>`);
+    await el.updateComplete;
+    expect(inner(el).getAttribute('role')).toBe('switch');
+    expect(inner(el).type).toBe('checkbox');
+    expect(inner(el).checked).toBe(true);
+    expect(inner(el).hasAttribute('aria-checked'), 'the native state is not duplicated').toBe(false);
+  });
+
+  it('reads isChecked="false" and isDisabled="false" as off', async () => {
+    // Lit's Boolean converter reads any value, "false" included, as true.
+    const el = await fixture<ALToggle>(html`<al-toggle label="Wi-Fi" isChecked="false" isDisabled="false"></al-toggle>`);
+    await el.updateComplete;
+    expect(el.isChecked).toBe(false);
+    expect(el.isDisabled).toBe(false);
+    expect(inner(el).checked).toBe(false);
+    expect(inner(el).disabled).toBe(false);
+  });
+
+  it('submits name=on with the owning form while on, like a native checkbox', async () => {
+    // Was a pinned FINDING: no formAssociated/ElementInternals, so the switch
+    // was invisible to FormData. Now form-associated, the same pattern
+    // al-checkbox uses.
     const form = await fixture<HTMLFormElement>(html`
       <form><al-toggle name="notify" label="Notifications"></al-toggle></form>
     `);
     const el = form.querySelector('al-toggle') as ALToggle;
     await el.updateComplete;
+    expect((el.constructor as any).formAssociated).toBe(true);
+    expect(new FormData(form).has('notify'), 'off submits nothing').toBe(false);
 
     await userEvent.click(switchTarget(el));
     await el.updateComplete;
-
     expect(el.isChecked).toBe(true);
-    expect((el.constructor as any).formAssociated).toBeFalsy();
-    expect(new FormData(form).get('notify'), 'current behavior — not form-associated').toBeNull();
+    expect(new FormData(form).get('notify')).toBe('on');
+
+    el.isDisabled = true;
+    await el.updateComplete;
+    expect(new FormData(form).has('notify'), 'a disabled switch submits nothing').toBe(false);
+  });
+
+  it('restores the isChecked attribute state on form.reset()', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><al-toggle name="notify" label="Notifications" isChecked></al-toggle></form>
+    `);
+    const el = form.querySelector('al-toggle') as ALToggle;
+    await el.updateComplete;
+    await userEvent.click(switchTarget(el));
+    await el.updateComplete;
+    expect(el.isChecked).toBe(false);
+
+    form.reset();
+    await el.updateComplete;
+    expect(el.isChecked).toBe(true);
+    expect(inner(el).checked).toBe(true);
+    expect(new FormData(form).get('notify')).toBe('on');
   });
 });

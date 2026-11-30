@@ -1,0 +1,72 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #DELTA
+\*------------------------------------*/
+
+/**
+ * Delta
+ *
+ * An inline atom: the host is transparent and the inner span flows with the
+ * text around it. The flex box below only places the caret against the value
+ * inside this component's own shadow root; it arranges nothing slotted.
+ */
+@layer al.component {
+  :host {
+    display: contents;
+  }
+
+  /**
+   * Baseline alignment keeps the change on the same baseline as the text it
+   * sits beside, in running text and in a table cell alike.
+   */
+  .al-c-delta {
+    @include al-theme-typography-body-sm;
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--al-theme-space-xxs);
+    white-space: nowrap;
+    color: var(--al-theme-color-content-neutral-weak);
+  }
+
+  .al-c-delta--sm {
+    @include al-theme-typography-body-xs;
+  }
+
+  .al-c-delta--lg {
+    @include al-theme-typography-body-md;
+  }
+
+  /**
+   * Polarity — favourable is success ink, unfavourable is danger ink. The
+   * caret's fill is currentColor, so it follows without a rule of its own.
+   */
+  .al-c-delta--positive {
+    color: var(--al-theme-color-content-success-default);
+  }
+
+  .al-c-delta--negative {
+    color: var(--al-theme-color-content-danger-default);
+  }
+
+  .al-c-delta__icon {
+    flex: none;
+    align-self: center;
+  }
+
+  /**
+   * Tabular figures on the element that holds the digits: the root's type
+   * mixins set the `font` shorthand, which resets font-variant-numeric, and
+   * this element sets no type of its own, so the setting survives here.
+   */
+  .al-c-delta__value {
+    @include al-tabular-nums;
+  }
+
+  /**
+   * The direction word for assistive technology. Read, never shown.
+   */
+  .al-c-delta__trend {
+    @include al-visually-hidden;
+  }
+}

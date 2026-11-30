@@ -24,7 +24,7 @@ export default {
       control: 'boolean'
     },
     labelType: {
-      options: ['default', 'ratio'],
+      options: ['ratio'],
       control: { type: 'radio' }
     },
     duration: {
@@ -39,15 +39,26 @@ export default {
     labelAria: {
       control: 'text'
     }
+  },
+  args: {
+    labelAria: 'Import progress'
   }
 };
 
 const Template = (args) => html`
-  <al-progress ${spread(args)} data-testid="progress"></al-progress>
+  <al-progress ${spread(args)}></al-progress>
 `;
 
-export const Default = Template.bind({});
-Default.args = {};
+/* An import job 45% done, with its percentage shown. Always name the bar with `labelAria`. */
+export const Default = (args) => html`
+  <al-progress ${spread(args)} ?showLabel=${true}></al-progress>
+`;
+Default.args = {
+  currentProgress: '45'
+};
+
+export const Empty = Template.bind({});
+Empty.args = {};
 
 export const DefaultReversed = Template.bind({});
 DefaultReversed.args = {
@@ -246,23 +257,3 @@ CircleXlShowLabelRatio.args = {
   ...CircleShowLabelRatio.args,
   circleSize: 'xl'
 };
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-
-const updateProgress = (canvasElement, changeValue = 1, intervalMs = 10) => {
-  const canvas = within(canvasElement);
-  const progress = canvas.queryByTestId('progress') as any;
-
-  const intervalId = setInterval(() => {
-    if (progress.currentProgress === progress.endProgress) {
-      clearInterval(intervalId);
-    }
-
-    progress.change(changeValue);
-  }, intervalMs);
-};
-
-const incrementUnits = 10;
-const decrementUnits = -10;

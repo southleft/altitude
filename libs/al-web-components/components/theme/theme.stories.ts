@@ -72,6 +72,48 @@ export const TwoThemesOneDocument = () => html`
 `;
 
 /**
+ * A nested host inherits the axes it does not set — including `mode`. The
+ * inner host below only asks for `density="compact"`, so its subtree stays
+ * dark. (Before mode became inheritable, the inner host re-lit its subtree.)
+ */
+export const NestedInheritsMode = () => html`
+  <al-theme mode="dark">
+    <al-layout direction="column" gap="md">
+      ${Panel()}
+      <al-theme density="compact">${Panel()}</al-theme>
+    </al-layout>
+  </al-theme>
+`;
+
+/** `density` — compact and cozy shrink the sm/md/lg space steps. */
+export const Density = () => html`
+  <al-layout variant="grid" .columns=${3} gutter="md">
+    <al-theme mode="light" density="compact">${Panel()}</al-theme>
+    <al-theme mode="light" density="cozy">${Panel()}</al-theme>
+    <al-theme mode="light" density="comfortable">${Panel()}</al-theme>
+  </al-layout>
+`;
+
+/** `shape` — repoints the radius role tokens. */
+export const Shape = () => html`
+  <al-layout variant="grid" .columns=${2} gutter="md">
+    <al-theme mode="light" shape="sharp">${Panel()}</al-theme>
+    <al-theme mode="light" shape="pill">${Panel()}</al-theme>
+  </al-layout>
+`;
+
+/**
+ * `contrast="more"` — neutral borders drawn in `currentColor` and disabled
+ * content at full opacity (so it clears AA text contrast).
+ */
+export const ContrastMore = () => html`
+  <al-layout variant="grid" .columns=${2} gutter="md">
+    <al-theme mode="light">${Panel()}</al-theme>
+    <al-theme mode="light" contrast="more">${Panel()}</al-theme>
+  </al-layout>
+`;
+
+/**
  * A second design system is a second STYLESHEET, not a second attribute value.
  * Its bundle is `:root, [data-al-project='<id>']`, so loading two of them in
  * one document means scoping each subtree with `data-al-project` — the page

@@ -43,6 +43,11 @@
 
   /**
    * Dialog container
+   * 1. The surface paints its own foreground. It sets the surface background,
+   *    so it must set the content colour paired with it; otherwise the heading
+   *    and slotted body copy inherit the colour of the region the dialog opens
+   *    from, which inside an inverse or dark section is light text on this
+   *    light surface (WCAG 1.4.3). Card and tooltip pair theirs the same way.
    */
   .al-c-dialog__container {
     transition: opacity var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), visibility var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
@@ -64,6 +69,7 @@
     box-shadow: var(--al-theme-box-shadow-xl);
     z-index: var(--al-z-index-top);
     background-color: var(--al-theme-color-background-neutral-default);
+    color: var(--al-theme-color-content-neutral-default); /* 1 */
     word-break: break-word;
 
     /**

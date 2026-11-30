@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-popover.schema.json",
   "title": "ALPopover (al-popover)",
-  "description": "A floating panel anchored to a trigger for contextual information or actions.\nSupply its content through the body, header and footer slots; use position to select its placement.",
+  "description": "A floating panel anchored to a trigger, for contextual information or\nactions: a kebab or account menu (with `variant=\"menu\"` and an `al-menu`\ninside), a small settings panel, or extra detail that needs interactive\ncontent. Supply the trigger in the `trigger` slot and the content in the\nbody, `header` and `footer` slots; `position` picks the side it opens on.\n\nDo not use it for a short, non-interactive hint on hover or focus (use\n`al-tooltip`), for a task that must be completed or dismissed before the\npage can be used (use `al-dialog`, or `al-drawer` for a side panel), or for\nchoosing a form value (use `al-select` or `al-combobox`).\n\nBehaviour: activating the trigger toggles the panel; Escape, a mousedown\noutside it, the close button (`isDismissible`) and, with `variant=\"menu\"`,\nselecting an `al-menu-item` close it. While open, focus is trapped in the\npanel; on close it returns to the trigger. On viewports up to the small\nbreakpoint the panel is centred full-screen instead of anchored.\n\nThe open panel renders in the top layer (the Popover API, anchored to the\ntrigger with CSS anchor positioning, or measured where that is missing), so\nit is safe inside `al-card` (`overflow: hidden`), in an `al-table` cell or in\nany scrolling region: no ancestor clips it, it paints above every stacking\ncontext, and it moves with the trigger when the page or a container scrolls.\nA closed panel takes no space. In a browser without the Popover API it falls\nback to absolute positioning inside the popover, which such an ancestor clips.\n\nAccessibility: the panel is `role=\"dialog\"`, named by its heading or\n`header` slot when there is one, otherwise by the trigger's `label` or text\n(so give an icon-only trigger a `label`); the trigger's `isExpanded` (and so its\n`aria-expanded`) follows the open state. A trigger that is not focusable on\nits own (plain text) is given a tab stop and opens with Enter or Space.",
   "type": "object",
   "altitude": {
     "tagName": "al-popover",
@@ -16,38 +16,75 @@
     },
     "slots": [
       {
-        "description": "The main body of the popover",
+        "description": "The body of the panel.",
         "name": ""
       },
       {
-        "description": "The header of the popover that appears above the main slot",
+        "description": "Header content shown beside the heading, above the body.",
         "name": "header"
       },
       {
-        "description": "The footer of the popover that appears below the main slot",
+        "description": "Footer content below the body, such as actions (put several in an `<al-layout direction=\"row\" justify=\"end\" grow>`).",
         "name": "footer"
       },
       {
-        "description": "The trigger that opens/closes the popover",
+        "description": "The control that opens and closes the panel, usually an `<al-button>` (an icon-only one needs `hideText` and `label`).",
         "name": "trigger"
       }
     ],
     "events": [
       {
         "name": "onPopoverOpen",
-        "description": "Fired when the popover opens. Detail: `{ active }` — the new open state."
+        "description": "Fired when the popover opens through the trigger, `open()` or `toggleActive()`. `e.detail.active` is `true`. Not fired when `isActive` is set directly."
       },
       {
         "name": "onPopoverClose",
-        "description": "Fired when the popover closes by any means. Detail: `{ active }`."
+        "description": "Fired when the popover closes by any path (trigger, Escape, outside mousedown, close button, menu selection, `close()`). `e.detail.active` is `false`. Not fired when `isActive` is set directly."
       },
       {
         "name": "onPopoverCloseButton",
-        "description": "Fired only when the popover's close button is activated. Detail: `{ active }`. Use `onPopoverClose` to catch every close path."
+        "description": "Fired only when the close button (`isDismissible`) is activated, after `onPopoverClose`. `e.detail.active` is `false`. Use `onPopoverClose` to catch every close path."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Width of the popover's own box (the trigger row). Defaults to `max-content`.",
+        "name": "--al-popover-width"
+      },
+      {
+        "description": "Width of the trigger wrapper. Defaults to `max-content`.",
+        "name": "--al-popover-trigger-width"
+      },
+      {
+        "description": "Stacking order of the trigger wrapper. Defaults to `0`.",
+        "name": "--al-popover-trigger-z-index"
+      },
+      {
+        "description": "Width of the floating panel. Defaults to `max-content` (capped at 432px). Give a length, not a percentage: the open panel renders in the top layer, where a percentage is of the viewport.",
+        "name": "--al-popover-container-width"
+      },
+      {
+        "description": "Height of the floating panel. Defaults to `auto` (capped at the viewport height).",
+        "name": "--al-popover-container-height"
+      },
+      {
+        "description": "Padding of the floating panel. Defaults to `var(--al-theme-space)`; `variant=\"menu\"` uses 0.",
+        "name": "--al-popover-container-padding"
+      },
+      {
+        "description": "Gap between children of the body slot. Defaults to `var(--al-theme-space)`.",
+        "name": "--al-popover-body-gap"
+      },
+      {
+        "description": "Distance between the trigger and the panel. Defaults to `var(--al-theme-space-xs)`, or 0 with `variant=\"menu\"`.",
+        "name": "--al-popover-offset"
+      },
+      {
+        "description": "Offset of the panel along the trigger edge it aligns to (for example, how far a `bottom-left` panel extends past the trigger's end). Defaults to 0.",
+        "name": "--al-popover-shift"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -58,15 +95,19 @@
       "additionalProperties": false,
       "properties": {
         "variant": {
-          "description": "typescript: 'menu'",
-          "type": "string"
+          "description": "The panel style.\n- **default** (or omitted) is a padded content panel\n- **menu** removes the padding and the trigger offset, so an `al-menu` sits flush, and\n  selecting an `al-menu-item` inside closes the popover",
+          "type": "string",
+          "enum": [
+            "default",
+            "menu"
+          ]
         },
         "heading": {
-          "description": "Heading text that appears in the header region",
+          "description": "The panel's title, rendered as an `h2` at the top of the panel; it also names the panel\n(`aria-labelledby`). Omit it for a panel without a title.",
           "type": "string"
         },
         "position": {
-          "description": "Positions the dropdown popover absolutely to the trigger.\n- **default** places the popover to the bottom left\n- **bottom-center** places the popover to the bottom center\n- **bottom-right** places the popover to the bottom right\n- **bottom-left** places the popover to the bottom left\n- **top-center** places the popover to the top center\n- **top-right** places the popover to the top right\n- **top-left** places the popover to the top left\n- **left** places the popover to the left\n- **left-top** places the popover to the left top\n- **right** places the popover to the right\n- **right-top** places the popover to the right top",
+          "description": "Where the panel opens: the first word is the side of the trigger, the second the direction the\npanel extends from it (measured; left-to-right layout). Defaults to `bottom-left`. A trigger at\nthe right edge of its container (a kebab in a card's top-right corner) wants `bottom-left`,\nwhich opens inward; a trigger at the left edge wants `bottom-right`.\n- **bottom-left** (default) below; right edges aligned, extends to the left\n- **bottom-right** below; left edges aligned, extends to the right\n- **bottom-center** below, centred on the trigger\n- **top-left** / **top-right** / **top-center** the same, above the trigger\n- **left** / **right** beside the trigger on that side; top edges aligned, extends down\n- **left-top** / **right-top** beside the trigger on that side; bottom edges aligned, extends up",
           "type": "string",
           "enum": [
             "bottom-center",
@@ -82,19 +123,15 @@
           ]
         },
         "isActive": {
-          "description": "Is active?\n- **true** Shows the popover container\n- **false** Hides the popover container",
+          "description": "Whether the panel is open. Setting it directly shows or hides the panel without firing\n`onPopoverOpen`/`onPopoverClose` or returning focus to the trigger; call `open()`, `close()`\nor `toggleActive()` for that.",
           "type": "boolean"
         },
         "isDismissible": {
-          "description": "Is dismissible?\n- **true** Shows the popover close button\n- **false** Hides the popover close button",
+          "description": "Whether the panel shows a close button in its header. Escape and an outside mousedown close it\neither way.",
           "type": "boolean"
         },
-        "ariaLabelledBy": {
-          "description": "Aria Labelled By attribute\n- Dynamically set for A11y",
-          "type": "string"
-        },
         "transitionDelay": {
-          "description": "Number of ms of the dialog's open/close css transition delay\n- Used to delay focus trap activation",
+          "description": "How many milliseconds after opening the focus trap activates and moves focus into the panel,\nso focus does not land before the fade-in transition has made the panel visible. Defaults to 400.",
           "type": "number"
         }
       }

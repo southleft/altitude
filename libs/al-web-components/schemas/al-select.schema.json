@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-select.schema.json",
   "title": "ALSelect (al-select)",
-  "description": "Component: al-select",
+  "description": "A single-choice dropdown field: a labelled, read-only field that opens a\npanel of options and shows the chosen option's text. Use it to pick ONE\nvalue from a known list of roughly 5–30 options in a form or a filter bar\n(category, warehouse, period, sort order).\n\nOptions are `<al-list-item value=\"…\">Text</al-list-item>` elements, usually\ninside one `<al-list>`, in the default slot. `value` holds the chosen\noption's `value` attribute (its text when it has none), `selectedLabel` its\ntext, and `onSelectChange` fires when the user picks an option. The select\nis form-associated: inside a `<form>`, `value` is submitted under `name`.\nSet `hasSearch` to add a filter box above long lists.\n\nKeyboard: Enter, Space or ArrowDown on the field opens the panel and moves\nfocus to the selected (or first) option; ArrowUp / ArrowDown / Home / End\nmove between options; Enter or Space picks one; Escape closes the panel and\nreturns focus to the field; Tab past the last option closes it.\n\nDo not use it for: 2–5 options that should all stay visible (use\n`<al-radio-group>`); several choices at once (use `<al-checkbox-group>`);\nfree text with suggestions (use `<al-combobox>` or `<al-search>`); a menu of\nACTIONS rather than a value (use `<al-menu>` in an `<al-popover>`).\n\nThe open panel renders in the top layer (the Popover API, anchored to the\nfield), so a select is safe inside `<al-card>` (`overflow: hidden`), an\n`<al-table>` cell or a scrolling region: no ancestor clips the panel, and it\nfollows the field when the page scrolls. In a browser without the Popover\nAPI it falls back to absolute positioning, which such a container clips.",
   "type": "object",
   "altitude": {
     "tagName": "al-select",
@@ -16,30 +16,34 @@
     },
     "slots": [
       {
-        "description": "Optional leading content within the select control.",
-        "name": "before"
-      },
-      {
-        "description": "The select content",
+        "description": "The options: `<al-list-item value=\"…\">` elements, optionally wrapped in one `<al-list>`.",
         "name": ""
       },
       {
-        "description": "If content is slotted, it will display in place of the fieldNote property",
+        "description": "Optional leading content inside the field, e.g. an `<al-icon>`.",
+        "name": "before"
+      },
+      {
+        "description": "Replaces the `fieldNote` text with custom content (an `<al-field-note>`).",
         "name": "field-note"
       },
       {
-        "description": "If content is slotted, it will display in place of the errorNote property",
+        "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set.",
         "name": "error"
       }
     ],
     "events": [
       {
+        "name": "onSelectChange",
+        "description": "Fired when the user picks an option that differs from the current one. `value` is the option's value (its text when it has no `value`) and `label` its visible text. Not fired when `value` is set programmatically."
+      },
+      {
         "name": "onSelectOpen",
-        "description": "Fired when the option list opens. Detail: `{ active }` — always `true`."
+        "description": "Fired when the option panel opens. `active` is always `true`."
       },
       {
         "name": "onSelectClose",
-        "description": "Fired when the option list closes. Detail: `{ active }` — always `false`."
+        "description": "Fired when the option panel closes. `active` is always `false`."
       }
     ],
     "cssParts": [],
@@ -54,79 +58,79 @@
       "additionalProperties": false,
       "properties": {
         "isActive": {
-          "description": "is Active",
+          "description": "Set to `true` once the user has picked an option.",
           "type": "boolean"
         },
         "isActiveDropdown": {
-          "description": "is Active select\n1. Select is open when set to true. Close when set to false",
+          "description": "Whether the option panel is open. The select toggles it itself (click,\nEnter / Space / ArrowDown, Escape, outside click, picking an option); set\nit to open or close the panel from code. Setting it directly does not fire\n`onSelectOpen` / `onSelectClose` — call `toggleActive()` for that.",
           "type": "boolean"
         },
         "fieldId": {
-          "description": "The unique id of the select",
-          "type": "string"
-        },
-        "title": {
-          "description": "The select's title",
+          "description": "Id of the inner field element. Generated when unset; set it only when\nsomething outside must reference the field by id.",
           "type": "string"
         },
         "label": {
-          "description": "The select's label",
+          "description": "The field's visible label, which is also its accessible name. Always set\nit — the default `'Label'` is a placeholder, not content. To hide it\nvisually but keep it for screen readers, add `hideLabel`.",
           "type": "string"
         },
         "name": {
-          "description": "The select's name attribute",
+          "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated).",
           "type": "string"
         },
         "value": {
-          "description": "The select's value attribute",
+          "description": "The selected option's value — the `value` attribute of the chosen\n`<al-list-item>`, or its trimmed text when it has no `value`. Set it to\npreselect an option (`value=\"30d\"`); empty means nothing is selected.\nThe field shows the option's TEXT (see `selectedLabel`), not this value.\n\nCompatibility: a `value` that matches no option's value but does match an\noption's text still selects that option and is then replaced by that\noption's value (with a dev warning). Matching by text is deprecated.",
           "type": "string"
         },
         "placeholder": {
-          "description": "Placeholder attribute\n- Specifies a short hint that describes the expected value of an input element",
+          "description": "Hint shown in the empty field, e.g. `placeholder=\"Choose a category\"`.",
           "type": "string"
         },
         "fieldNote": {
-          "description": "The select field note",
+          "description": "Helper text shown under the field.",
           "type": "string"
         },
         "errorNote": {
-          "description": "The select error note",
+          "description": "Error message shown under the field while `isError` is set.",
           "type": "string"
         },
         "ariaDescribedBy": {
-          "description": "Aria describedby\n1. Used to connect the field note in select to the select menu for accessibility",
+          "description": "Id to give the rendered field note, which the field references through\n`aria-describedby`. Optional: an id is generated when unset.",
           "type": "string"
         },
         "isRequired": {
-          "description": "The select's required attribute",
+          "description": "Marks the field as required: an asterisk is shown with the label. It is a\nvisual marker only — it does not block form submission, so check `value`\nyourself and set `isError` / `errorNote` when it is empty.",
           "type": "boolean"
         },
         "isOptional": {
-          "description": "Optional state\n- Specifies that a field is optional and adds the text 'optional' to the label",
+          "description": "Marks the field as optional: \"(Optional)\" is shown after the label.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "The select's disabled attribute",
+          "description": "Disables the field: it cannot be opened or changed and is shown dimmed.",
           "type": "boolean"
         },
         "isError": {
-          "description": "Error state",
+          "description": "Shows the error styling, and `errorNote` (or the `error` slot) under the field.",
           "type": "boolean"
         },
         "isReadonly": {
-          "description": "Readonly attribute\n- Specifies that an input field is read-only",
+          "description": "Keeps the field read-only (default `true`): the user chooses from the\npanel and cannot type. Setting `false` lets the user type into the field,\nbut typed text is NOT a filter — it clears the current value and opens the\npanel. Use `hasSearch` for a filter box, or `<al-combobox>` for free text.",
           "type": "boolean"
         },
         "hideLabel": {
-          "description": "Hide the label?",
+          "description": "Hides the label visually while keeping it as the field's accessible name.",
           "type": "boolean"
         },
         "hasSearch": {
-          "description": "Add a search input to the dropdown panel",
+          "description": "Adds a filter box at the top of the open panel: typing hides the options\nwhose text does not contain the query (case-insensitive), ArrowDown moves\ninto the remaining options and Enter picks the first one. Use it for long\nlists (roughly 10+).",
           "type": "boolean"
         },
+        "searchLabel": {
+          "description": "Accessible label and placeholder of the `hasSearch` filter box\n(default `'Filter options'`).",
+          "type": "string"
+        },
         "align": {
-          "description": "**Select alignment**\n- **bottom** Dropdown panel appears on the bottom\n- **top** Dropdown panel appears on the top",
+          "description": "Which side of the field the panel opens on (default `bottom`). With\n`bottom`, the panel flips above the field for that opening when there is\nnot enough room below; `align` itself is left unchanged.\n- **bottom** the panel opens below the field\n- **top** the panel always opens above the field",
           "type": "string",
           "enum": [
             "bottom",

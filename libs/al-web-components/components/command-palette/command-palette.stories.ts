@@ -3,15 +3,15 @@ import '../button/button';
 import './command-palette';
 
 const actions = [
-  { id: 'new-file', label: 'New file', group: 'File', keywords: ['create', 'add'] },
-  { id: 'open-file', label: 'Open file…', group: 'File', keywords: ['load'] },
-  { id: 'save-file', label: 'Save file', group: 'File', keywords: ['persist'] },
-  { id: 'theme-light', label: 'Switch to light theme', group: 'Theme', keywords: ['appearance', 'mode'] },
-  { id: 'theme-dark', label: 'Switch to dark theme', group: 'Theme', keywords: ['appearance', 'mode'] },
-  { id: 'brand-default', label: 'Switch brand: Default', group: 'Theme', keywords: ['brand'] },
-  { id: 'go-dashboard', label: 'Go to Dashboard', group: 'Navigate', keywords: ['home'] },
-  { id: 'go-settings', label: 'Go to Settings', group: 'Navigate', keywords: ['preferences'] },
-  { id: 'invite-user', label: 'Invite a teammate', group: 'Team', keywords: ['add person'] }
+  { id: 'go-dashboard', label: 'Go to Dashboard', group: 'Navigate', keywords: ['home', 'overview'] },
+  { id: 'go-products', label: 'Go to Products', group: 'Navigate', keywords: ['catalog', 'inventory'] },
+  { id: 'go-orders', label: 'Go to Orders', group: 'Navigate', keywords: ['sales', 'purchases'] },
+  { id: 'go-warehouses', label: 'Go to Warehouses', group: 'Navigate', keywords: ['locations', 'stock'] },
+  { id: 'add-product', label: 'Add a product…', group: 'Inventory', keywords: ['create', 'new', 'sku'] },
+  { id: 'import-products', label: 'Import products from CSV…', group: 'Inventory', keywords: ['upload', 'bulk'] },
+  { id: 'export-inventory', label: 'Export inventory', group: 'Inventory', keywords: ['download', 'csv', 'report'] },
+  { id: 'theme-dark', label: 'Switch to dark theme', group: 'Preferences', keywords: ['appearance', 'mode'] },
+  { id: 'invite-user', label: 'Invite a teammate…', group: 'Team', keywords: ['add person', 'share'] }
 ];
 
 const meta = {
@@ -21,26 +21,24 @@ const meta = {
   parameters: {
     status: { type: 'beta' },
     actions: { handles: ['onCommandPaletteOpen', 'onCommandPaletteClose', 'onCommandPaletteAction'] }
-  },
+  }
 };
 
 export default meta;
 
+/**
+ * A control in the `trigger` slot opens the palette; no script is needed. Handle
+ * `onCommandPaletteAction` to run the chosen action.
+ */
 export const Default = {
-  render: () => {
-    const openPalette = (e: Event) => {
-      const root = (e.currentTarget as HTMLElement).closest('.al-command-palette-story');
-      (root?.querySelector('al-command-palette') as any)?.open();
-    };
-    return html`
-      <div class="al-command-palette-story">
-        <al-button variant="secondary" @click=${openPalette}>Open command palette</al-button>
-        <al-command-palette actions=${JSON.stringify(actions)}></al-command-palette>
-      </div>
-    `;
-  }
+  render: () => html`
+    <al-command-palette actions=${JSON.stringify(actions)} dialogLabel="Inventory commands">
+      <al-button slot="trigger" variant="secondary">Search commands…</al-button>
+    </al-command-palette>
+  `
 };
 
+/** `enableShortcut` adds a document-level Cmd/Ctrl+K that toggles the palette. */
 export const KeyboardShortcut = {
   render: () => html`
     <p>Press <kbd>Cmd/Ctrl</kbd> + <kbd>K</kbd> to open.</p>

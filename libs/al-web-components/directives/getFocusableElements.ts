@@ -45,6 +45,31 @@ const isVisible = (node: HTMLElement): boolean => {
   );
 };
 
+/**
+ * The elements a node renders, in render order: a slot's flattened assigned
+ * elements (its fallback content when nothing is assigned), a shadow host's
+ * shadow-root children, otherwise its own children. A host's light-DOM
+ * children are reached through the slots they are assigned to, so they are
+ * never walked twice.
+ */
+const renderedChildren = (node: Node): Element[] => {
+  if (node instanceof HTMLSlotElement) return node.assignedElements({ flatten: true });
+  if (node instanceof Element && node.shadowRoot) return [...node.shadowRoot.children];
+  if (node instanceof Element || node instanceof DocumentFragment) return [...node.children];
+  return [];
+};
+
+/**
+ * Walk the COMPOSED tree once, depth first, so each control appears once and
+ * in the order it renders (which is the sequential focus order).
+ *
+ * The previous walk visited every element of a shadow root through
+ * `querySelectorAll('*')` AND recursed into each of them, so anything below a
+ * slot was collected again for every ancestor in that shadow root (measured: a
+ * drawer holding one `al-layout` of eight fields returned 119 entries for 13
+ * controls, interleaved). The trap's edges and its index lookups were computed
+ * over that list.
+ */
 export default function getFocusableElements(root: HTMLElement | HTMLSlotElement | Node): Array<HTMLElement> {
   const focusableElements: Array<HTMLElement> = [];
 
@@ -60,15 +85,7 @@ export default function getFocusableElements(root: HTMLElement | HTMLSlotElement
       focusableElements.push(node);
     }
 
-    if (node instanceof HTMLSlotElement) {
-      const assignedElements = node.assignedElements();
-      assignedElements.forEach((assignedElement) => traverse(assignedElement));
-    } else if (node instanceof HTMLElement && node.shadowRoot) {
-      const rootChildren = node.shadowRoot.querySelectorAll('*');
-      rootChildren.forEach((childNode: Node) => traverse(childNode));
-    } else if (node instanceof HTMLElement && node.children) {
-      [...node.children].forEach((child) => traverse(child));
-    }
+    renderedChildren(node).forEach((child) => traverse(child));
   }
 
   traverse(root);

@@ -1,7 +1,11 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import '../icon/icons/chevron-right';
+import '../icon/icon';
+import { caretRight, arrowSquareOut } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import './link';
+
+registerIcons({ 'caret-right': caretRight, 'arrow-square-out': arrowSquareOut });
 
 export default {
   title: 'Atoms/Text/Link',
@@ -17,7 +21,8 @@ export default {
   argTypes: {
     variant: {
       control: { type: 'radio' },
-      options: ['default', 'xs', 'sm', 'lg']
+      options: ['xs', 'sm', 'lg'],
+      description: 'Text size. Unset renders body-md.'
     },
     target: {
       control: { type: 'radio' },
@@ -32,20 +37,26 @@ export default {
     linkTitle: {
       control: 'text'
     },
+    isDisabled: {
+      control: 'boolean'
+    },
     styleModifier: {
       control: 'text'
     }
   },
   args: {
-    href: '#',
-    linkTitle: 'Link title',
+    href: '/orders',
   },
 };
 
-const Template = (args) => html`<al-link ${spread(args)} data-testid="link">Text link<al-icon-chevron-right></al-icon-chevron-right></al-link>`;
+const Template = (args) => html`<al-link ${spread(args)}>View all orders<al-icon slot="after" name="caret-right"></al-icon></al-link>`;
 
+/** Navigation with a trailing chevron in the `after` slot. */
 export const Default = Template.bind({});
 Default.args = {};
+
+export const TextOnly = (args) => html`<al-link ${spread(args)}>View all orders</al-link>`;
+TextOnly.args = {};
 
 export const XSmall = Template.bind({});
 XSmall.args = {
@@ -62,13 +73,24 @@ Large.args = {
   variant: 'lg',
 };
 
-export const WithTargetBlank = Template.bind({});
+/** A new tab gets `rel="noopener"` automatically; say so in `linkTitle` or the text. */
+export const WithTargetBlank = (args) => html`
+  <al-link ${spread(args)}>Read the changelog<al-icon slot="after" name="arrow-square-out"></al-icon></al-link>
+`;
 WithTargetBlank.args = {
   target: '_blank',
-  href: 'https://google.com'
+  href: 'https://example.com/changelog',
+  linkTitle: 'Opens in a new tab'
 };
 
-export const WithoutHref = Template.bind({});
+/** Without `href` the link renders a `button type="button"` for an in-page action. */
+export const WithoutHref = (args) => html`<al-link ${spread(args)}>Show details</al-link>`;
 WithoutHref.args = {
   href: null
+};
+
+/** Disabled: no `href` is rendered, the link is not focusable, and clicks are swallowed. */
+export const Disabled = Template.bind({});
+Disabled.args = {
+  isDisabled: true
 };

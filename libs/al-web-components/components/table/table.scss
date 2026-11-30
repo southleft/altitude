@@ -20,10 +20,27 @@
   /**
    * Scroll container
    * 1. The overflow lives INSIDE the component — a wide table scrolls itself,
-   *    the page never scrolls.
+   *    the page never scrolls. `overflow-x: auto` already makes the box a
+   *    scroll container on both axes (a visible `overflow-y` computes to
+   *    `auto` beside it), so the box scrolls vertically as soon as its height
+   *    is capped.
+   * 2. `--al-table-max-block-size` caps that height. The header cells are
+   *    `position: sticky` against THIS box, not the page, so this is the only
+   *    way to keep them in view: capped, the rows scroll under a pinned header
+   *    row. Unset (`none`), the table is as tall as its rows and the page
+   *    scrolls, taking the header with it.
+   * 3. The box is also the containing block for anything absolutely
+   *    positioned inside the cells. Visually hidden text is `position:
+   *    absolute` (`al-visually-hidden`), and an absolute element whose
+   *    containing block sits OUTSIDE a scroll box is neither clipped nor
+   *    scrolled by it. Measured at 390px: the hidden label row of the meter
+   *    cells in a stock table widened the PAGE to 457px while the table itself
+   *    scrolled correctly. No offsets, no z-index: nothing visible moves.
    */
   .al-c-table__scroll {
+    position: relative; /* 3 */
     width: 100%;
+    max-block-size: var(--al-table-max-block-size, none); /* 2 */
     overflow-x: auto; /* 1 */
     border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
     border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
@@ -55,6 +72,10 @@
 
   /**
    * Shared cell styles (header + body)
+   * - Row headers (`<th scope="row">`, the `rowLabelKey` column) carry this
+   *   class too and nothing else, so they look exactly like body cells: the
+   *   `font` shorthand below resets the UA's bold `th`, and `text-align`
+   *   resets its centring.
    */
   .al-c-table__cell {
     @include al-theme-typography-body-sm;
@@ -98,6 +119,18 @@
   }
 
   /**
+   * Column alignment (`align`, or `end` for a numeric column), on the header
+   * and on every body cell of the column.
+   */
+  .al-c-table__cell--align-center {
+    text-align: center;
+  }
+
+  .al-c-table__cell--align-end {
+    text-align: end;
+  }
+
+  /**
    * Sort button
    * - Fills the header cell so the entire cell is the click target
    */
@@ -120,6 +153,23 @@
     &:focus-visible {
       @include al-focus;
     }
+  }
+
+  /**
+   * The button fills its cell, so `text-align` on the cell cannot move its
+   * content: alignment has to be the flex row's.
+   * 1. An end-aligned (numeric) header puts the caret BEFORE the label, so the
+   *    label's end edge lines up with the digits beneath it. In `row-reverse`
+   *    the main start is the inline END, so `flex-start` packs there, in
+   *    either writing direction.
+   */
+  .al-c-table__cell--align-center .al-c-table__sort-button {
+    justify-content: center;
+  }
+
+  .al-c-table__cell--align-end .al-c-table__sort-button {
+    flex-direction: row-reverse; /* 1 */
+    justify-content: flex-start; /* 1 */
   }
 
   .al-c-table__sort-icon {
@@ -160,5 +210,15 @@
 
   .al-c-table__row:last-child .al-c-table__cell {
     border-block-end: none;
+  }
+
+  /**
+   * Numeric columns: tabular figures, so digits line up down the column.
+   * Declared LAST, after every rule that includes a typography mixin: those
+   * emit the `font` shorthand, which resets `font-variant-numeric`, and at
+   * equal specificity the later rule wins.
+   */
+  .al-c-table__cell--numeric {
+    @include al-tabular-nums;
   }
 }

@@ -37,12 +37,16 @@ const column = (heading: string, links: string[]) => html`
  * stacked rows. Everything else is composition.
  *
  * The rule between the rows is an `<al-divider>` the page places, so it can be
- * moved, restyled or left out.
+ * moved, restyled or left out. Every row is a wrapping `<al-layout>`, so the
+ * same markup reflows from 1440px down to 350px with no breakpoints.
+ *
+ * The brand mark is the base library's default `<al-logo>` (the Altitude
+ * wordmark); a product puts its own mark here.
  */
 export const Default = () => html`
   <al-footer>
     <al-layout direction="row" justify="between" wrap gap="xl">
-      <al-logo variant="southleft"></al-logo>
+      <al-logo></al-logo>
       <al-layout direction="row" align="start" wrap gap="xl">
         ${column('Product', ['Features', 'Pricing', 'Changelog'])}
         ${column('Company', ['About', 'Careers', 'Contact'])}
@@ -72,7 +76,7 @@ export const Default = () => html`
 export const CentredStack = () => html`
   <al-footer>
     <al-layout direction="column" align="center" gap="md">
-      <al-logo variant="southleft"></al-logo>
+      <al-logo></al-logo>
       <al-layout direction="row" justify="center" wrap gap="md">
         <al-link href="#">Features</al-link>
         <al-link href="#">Pricing</al-link>

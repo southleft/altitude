@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-segmented-bar.schema.json",
+  "title": "ALSegmentedBar (al-segmented-bar)",
+  "description": "A segmented bar: one whole split into its parts, laid end to end in a single bar, each part\nas wide as its share. Use it to show at a glance how a whole divides: a portfolio's\nallocation by sector, stock value by warehouse, orders by channel.\n\nGive it `data`, the parts in the order to draw them, as a JSON attribute or a JS array of\n`{ label, value }`. Each part's share is its value over the sum of all the values, so the bar\nis always the whole; values may be amounts (written with `valueFormat`) or shares already\n(`valueFormat='{\"style\":\"percent\"}'` with values that add up to 1). Parts take the\ncategorical colour slots in order; `isMuted` draws the \"Other\" that the smallest parts are\nfolded into, and `colorSlot` pins a part to its colour.\n\nTwo forms. The default is thin: an 8px bar with rounded ends and no text, whose legend gives\neach part's name and share. `isTall` is a 28px bar of separate blocks with each share printed\ninside its block, where it fits and contrasts; the legend then gives the names, and the share\nof any block too narrow to print it. Every part's value and share are in the readout and the\n\"View as table\" toggle's `al-table`.\n\nWhen not to use it:\n- Comparing the parts with each other, ranking them, or more than six parts: use a horizontal\n  `al-bar-chart`, one bar per part, largest first.\n- How the split changes over time, or several wholes side by side: use `al-bar-chart` with\n  `isStacked`.\n- One amount against a limit or a capacity: use `al-meter`.\n\nAccessibility: the bar is a `<figure>` named by `heading` and described by `description`,\nboth shown in its caption. The plot is a focusable `role=\"slider\"` over the parts: the arrow\nkeys, Home and End move between them, and its `aria-valuetext` reads the part's name, value\nand share (\"Electronics: $942,000, 38%\") as it moves. Colour is never the only cue: the\nlegend names every part in bar order, with its share for assistive technology even where the\nblock prints it. A share is printed inside a block, in large type, only in an ink that reaches\nthe WCAG AA contrast for its size against that block in the current theme, measured, not\nassumed; otherwise the legend shows it. The column headers of the table view are\n`partLabel`, `valueLabel` and the English word \"Share\".",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-segmented-bar",
+    "className": "ALSegmentedBar",
+    "module": "components/segmented-bar/segmented-bar.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "Controls for the chart, at the end of its header row: a range picker built from `al-button`s with `isPressed`, say. The \"View as table\" toggle always follows them.",
+        "name": "actions",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "Shown in place of the plot when there is nothing to draw. Defaults to \"No data\".",
+        "name": "empty",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ],
+    "events": [
+      {
+        "name": "onSegmentedBarPartChange",
+        "description": "Fired when the highlight moves to another part, by pointer or keyboard, and when it hides. Detail: `{ index, row }`, the part's position in `data`'s order (counting only the parts that could be read) and its entry of `data`, or `-1` and `null` once it hides."
+      }
+    ],
+    "cssParts": [
+      {
+        "description": "The `<figcaption>` holding the heading and description.",
+        "name": "caption",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The legend list.",
+        "name": "legend",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The plot box: the focusable slider that holds the SVG and the readout, or the empty state.",
+        "name": "plot",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The crosshair readout.",
+        "name": "readout",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ],
+    "cssProperties": [
+      {
+        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+        "name": "--al-chart-surface",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-segmented-bar"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "description": "typescript: Array<ALSegmentedBarPart>",
+          "type": "string"
+        },
+        "isTall": {
+          "description": "Draws the tall form: a 28px bar of separate blocks with each part's share printed inside\nits block, where it fits. Without it the bar is thin (8px, rounded ends, no text) and the\nlegend carries the shares.",
+          "type": "boolean"
+        },
+        "partLabel": {
+          "description": "What the parts are, such as \"Sector\" or \"Warehouse\". It heads the first column of the table\nview. Defaults to \"Part\".",
+          "type": "string"
+        },
+        "valueLabel": {
+          "description": "What the values measure, such as \"Weight\" or \"Stock value\". It heads the value column of\nthe table view. Defaults to \"Value\".",
+          "type": "string"
+        },
+        "valueFormat": {
+          "description": "typescript: Intl.NumberFormatOptions",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The BCP 47 locale numbers and dates are written in, such as \"en-US\" or \"de-DE\".\n\nDefaults to the nearest `lang` attribute above the chart (across shadow roots), then to the\nbrowser's locale, so a page that sets `lang` needs nothing here.",
+          "type": "string"
+        },
+        "heading": {
+          "description": "The chart's title, shown first in its caption and used as its accessible name. Say what is\nmeasured: \"Stock movement\", \"Unrealized P/L by position\".\n\nIt renders as a styled paragraph unless `headingTagName` is set.",
+          "type": "string"
+        },
+        "headingTagName": {
+          "description": "Renders `heading` as a heading element of this level, so the chart is listed in the page\noutline and reachable by heading navigation. Pick the level the page's outline calls for.\nUnset, the heading is a styled paragraph inside the caption.",
+          "type": "string",
+          "enum": [
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "description": {
+          "description": "One line under the heading giving the unit, the period and the scope: \"Units per week,\nall warehouses\". Part of the figure's caption, so it is read with the chart.",
+          "type": "string"
+        },
+        "isTableVisible": {
+          "description": "Shows every value in a table in place of the plot. The \"View as table\" toggle sets it;\nset it yourself to open a chart in its table view.",
+          "type": "boolean"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

@@ -39,11 +39,50 @@ import { ALIconChevronRight } from '../icon/icons/chevron-right';
 import styles from './calendar.scss';
 
 /**
- * Component: al-calendar
- * @slot before - If content is slotted, it will override the default "previous button" icon
- * @slot after - If content is slotted, it will override the default "next button" icon
+ * A `Date`, or a `yyyy-mm-dd` / `yyyy/mm/dd` string read as a LOCAL calendar day.
  *
- * @event onCalendarChange - Fired when a date is selected. Detail: `{ value, rawDate }` — the date formatted per `dateFormat`, and the underlying `Date` object.
+ * `new Date('2026-03-20')` is UTC midnight, which is still the 19th anywhere
+ * west of Greenwich, so a selected day given as an ISO string highlighted the
+ * day before. Any other string falls back to `Date` parsing.
+ */
+function toLocalDay(value: unknown): Date | null {
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+  if (typeof value === 'string') {
+    const ymd = value.trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+  if (typeof value === 'number') return new Date(value);
+  return null;
+}
+
+/**
+ * An inline month grid for picking one day, with previous/next month buttons and a month/year picker.
+ * It is always visible: use it embedded in a page or panel, such as a booking sidebar or a dashboard
+ * filter. For a form field that opens a calendar on demand, use `al-date-picker` (date) or
+ * `al-date-time-picker` (date and time), which embed this grid.
+ *
+ * The grid is one tab stop with the WAI-ARIA grid keys: arrows move by day and week, Home/End to the
+ * week's ends, PageUp/PageDown by month. `disabledMinDate` / `disabledMaxDate` bound the selectable
+ * range; otherwise navigation spans `multiYear` years either side of `currentDate`. A pick fires
+ * `onCalendarChange` with the formatted value and the `Date`.
+ *
+ * When not to use it:
+ * - A date in a form: use `al-date-picker`.
+ * - A date and a time: use `al-date-time-picker`.
+ * - A range of dates: there is no range calendar yet; offer presets with `al-select`.
+ *
+ * @summary Inline single-day month grid with keyboard navigation; embedded by al-date-picker.
+ *
+ * @slot before - Replaces the default icon of the previous-month button.
+ * @slot after - Replaces the default icon of the next-month button.
+ *
+ * @fires {CustomEvent<{ value: string; rawDate: Date }>} onCalendarChange - Fired when the user picks an available day. `value` is the day formatted with `dateFormat`; `rawDate` is the `Date` at local midnight.
+ *
+ * @cssproperty --al-calendar-background-color - Background of the calendar. Defaults to the neutral background.
+ * @cssproperty --al-calendar-border-radius - Corner radius of the calendar. Defaults to the surface radius.
+ * @cssproperty --al-calendar-box-shadow - Elevation of the calendar. Defaults to `none` (flat, delimited by its surface).
  */
 export class ALCalendar extends ALElement {
   static el = 'al-calendar';
@@ -68,127 +107,159 @@ export class ALCalendar extends ALElement {
   }
 
   /**
-   * Current Month/Year
+   * The date treated as today: it is highlighted and its month opens first (property only).
+   *
+   * Defaults to the current date when the element is created. It also anchors the `multiYear`
+   * navigation range when no min/max date is set.
    */
   @property({ attribute: false })
   accessor currentDate: Date = new Date();
 
   /**
-   * Current Month/Year display in header
+   * First day of the month currently on screen.
+   * @internal
    */
   @property({ attribute: false })
   accessor navDate: Date;
 
   /**
-   * Minimum date for disabled dates (format: yyyy/mm/dd)
+   * Earliest selectable day, as a `yyyy/mm/dd` string (or a `Date`); earlier days are disabled.
+   *
+   * Month navigation also stops at its month.
    */
   @property()
-  accessor disabledMinDate: any;
+  accessor disabledMinDate: string | Date;
 
   /**
-   * Maximum date for disabled dates (format: yyyy/mm/dd)
+   * Latest selectable day, as a `yyyy/mm/dd` string (or a `Date`); later days are disabled.
+   *
+   * Month navigation also stops at its month.
    */
   @property()
-  accessor disabledMaxDate: any;
+  accessor disabledMaxDate: string | Date;
 
   /**
-   * Amount of years to go before and after the current date
+   * Years before and after `currentDate` offered by the month picker and reachable by navigation.
+   *
+   * Without `disabledMinDate` / `disabledMaxDate`, it also bounds which days can be selected.
    */
   @property({ type: Number })
   accessor multiYear = 3;
 
+  /**
+   * Accessible name of the previous-month button (its text is visually hidden).
+   */
   @property()
   accessor previousButtonText: string = 'Previous Month';
 
+  /**
+   * Accessible name of the next-month button (its text is visually hidden).
+   */
   @property()
   accessor nextButtonText: string = 'Next Month';
 
   /**
-   * Container for current days in month
+   * Weeks of the displayed month, rebuilt on navigation.
+   * @internal
    */
   @property({ type: Array })
   accessor days: Array<any> = [];
 
   /**
-   * Container for years toggle
+   * Years and months listed by the month picker.
+   * @internal
    */
   @property({ type: Array })
   accessor years: Array<any> = [];
 
   /**
-   * Value to track month picker display
+   * Whether the month/year picker is open; toggled by the month button.
+   * @internal
    */
   @property({ type: Boolean })
   accessor showMonthPopup: boolean;
 
   /**
-   * Make active calendar date inactive
+   * While true, the selected day is not highlighted (the selection itself is kept).
+   *
+   * `al-date-time-picker` sets it when an edit is cancelled. It is a Boolean attribute: any value,
+   * `"false"` included, turns it on, so set the property to turn it off.
    */
   @property({ type: Boolean })
   accessor resetDates: boolean = false;
 
   /**
-   * Selected date
+   * The selected day as a `Date`; set it to preselect a day, read it after `onCalendarChange`.
+   *
+   * The day is highlighted and gets the grid's tab stop. Picking a day replaces it.
    */
   @property()
   accessor selectedDate: any;
 
   /**
-   * Set a specific date to be active
+   * A day to open the calendar on and highlight, as a `yyyy-mm-dd` string; read when it connects.
+   *
+   * `al-date-picker` and `al-date-time-picker` pass theirs through. When `selectedDate` is set it
+   * takes precedence for the highlight; for a selection you manage, set `selectedDate` instead.
    */
   @property()
   accessor setActiveDate: any;
 
   /**
-   * Internal ID only for labeling date picker popup
+   * Id given to the month/year button so a date picker can label its popup.
+   * @internal
    */
   @property()
   accessor datePickerId: any;
 
   /**
-   * Specify date format for UI display
+   * Format of `detail.value` in `onCalendarChange` (date-fns tokens); the grid itself is unaffected.
    */
   @property()
   accessor dateFormat: 'MMM dd, yyyy' | 'MM/dd/yyyy' | 'dd/MM/yyyy' | 'yyyy/MM/dd' | 'MMM dd yyyy' | 'dd MMM yyyy' = 'MMM dd, yyyy';
 
   /**
-   * Specify "full" date format for aria role
+   * date-fns format of each day button's accessible name, e.g. "15, Sunday March 2026".
    */
   @property()
   accessor fullDateFormat = 'd, EEEE MMMM yyyy';
 
   /**
-   * Disabled attribute
+   * Disables the whole calendar: no day can be picked and the navigation buttons are disabled.
    */
   @property({ type: Boolean })
   accessor disabled: boolean;
 
   /**
-   * Field note icon name
+   * Has no effect: al-calendar renders no field note or icon.
+   *
+   * @deprecated Never implemented and never read; it will be removed. Remove it from your markup.
    */
   @property()
   accessor iconName: string;
 
   /**
-   * Show the day of the week as a short hand, e.g. "M" for Monday
+   * Shows one-letter weekday headers (S, M, T…) instead of three-letter ones (Sun, Mon…).
    */
   @property({ type: Boolean })
   accessor isDayShortHand: boolean = false;
 
   /**
-   * Start the day of the week on Monday
+   * Starts each week on Monday instead of Sunday.
    */
   @property({ type: Boolean })
   accessor startOnMonday: boolean = false;
 
   /**
    * Query the calendar month popup
+   * @internal
    */
   @query('.al-c-calendar__month-selector-popup')
   accessor calendarMonthPopup: HTMLElement;
 
   /**
    * Query the month selector button
+   * @internal
    */
   @query('.al-c-calendar__month-selector-button')
   accessor calendarMonthButton: HTMLElement;
@@ -253,6 +324,7 @@ export class ALCalendar extends ALElement {
    * Update the calendar grid to the month and year selected
    * 1. Focus back on the month header button after month grid has been updated
    * @param date date timestamp
+   * @internal
    */
   updateGrid(date: Date) {
     if (date !== undefined) {
@@ -278,6 +350,7 @@ export class ALCalendar extends ALElement {
    * 2. Set the pattern for the day of the week
    * 3. Add the day to the array
    * 4. Return the array
+   * @internal
    */
   setWeekdaysHeader() {
     const weekdays = [];
@@ -293,6 +366,7 @@ export class ALCalendar extends ALElement {
    * Navigate previous in sequential month order
    * 1. Go back a month if able to
    * 2. Reset the calendar grid
+   * @internal
    */
   setPrevMonth() {
     if (this.canChangeSubNavMonth()) {
@@ -306,6 +380,7 @@ export class ALCalendar extends ALElement {
    * Navigate next in sequential month order
    * 1. Go forward a month if able to
    * 2. Reset the calendar grid
+   * @internal
    */
   setNextMonth() {
     if (this.canChangeAddNavMonth()) {
@@ -318,6 +393,7 @@ export class ALCalendar extends ALElement {
   /**
    * Validate if month can proceed previous.
    * 1. If the current end of the month date is before the minimum date, return false
+   * @internal
    */
   canChangeSubNavMonth() {
     let disabledMinDate = startOfYear(subYears(this.currentDate, this.multiYear));
@@ -334,6 +410,7 @@ export class ALCalendar extends ALElement {
   /**
    * Validate if month can proceed next.
    * 1. If the day is after the maximum date, return false
+   * @internal
    */
   canChangeAddNavMonth() {
     let disabledMaxDate = endOfYear(addYears(this.currentDate, this.multiYear));
@@ -355,6 +432,7 @@ export class ALCalendar extends ALElement {
    * 4. Get the months in each year
    * 5. Increment the year
    * 6. Position scroll on year of clicked month
+   * @internal
    */
   toggleMonthPopup() {
     this.showMonthPopup = !this.showMonthPopup;
@@ -389,6 +467,7 @@ export class ALCalendar extends ALElement {
    * 1. Add empty days to align the first day of the month with the correct day of the week
    * 2. Add the days of the selected month
    * 3. Add empty days to align the end of the month with the end of the week
+   * @internal
    */
   setGrid() {
     setTimeout(() => {
@@ -434,6 +513,7 @@ export class ALCalendar extends ALElement {
    * 1. I'm adding a day because of some date fns bug that sets the date from string a day back
    * 2. If a specific date is set, highlight it
    * @param day selected day
+   * @internal
    */
   setActive(day: any) {
     const activeDateString = new Date(this.setActiveDate);
@@ -441,7 +521,11 @@ export class ALCalendar extends ALElement {
     const currentDateInLoop = startOfDay(day.value);
     /* 2 */
     if (day.available && this.selectedDate && this.resetDates === false) {
-      return day.value === this.selectedDate;
+      // Same DAY, not the same object: a selectedDate the consumer set (or
+      // gave as a string) is never the grid's own Date instance, so the
+      // identity check used to leave a preselected day unhighlighted.
+      const selected = toLocalDay(this.selectedDate);
+      return !!selected && isSameDay(day.value, selected);
     } else if (activeDate && isEqual(currentDateInLoop, activeDate)) {
       return true;
     }
@@ -450,6 +534,7 @@ export class ALCalendar extends ALElement {
   /**
    * Check if day can be selected
    * @param day selected day
+   * @internal
    */
   setAvailableDay(day: any): boolean {
     let disabledMinDate = startOfYear(subYears(this.currentDate, this.multiYear));
@@ -474,6 +559,7 @@ export class ALCalendar extends ALElement {
   /**
    * Check if month can be selected
    * @param month selected month
+   * @internal
    */
   setAvailableMonth(month: any): boolean {
     let disabledMinDate = startOfYear(subYears(this.currentDate, this.multiYear));
@@ -493,6 +579,7 @@ export class ALCalendar extends ALElement {
   /**
    * Check if day in calendar is today and highlight it
    * @param day
+   * @internal
    */
   setToday(day: any): boolean {
     if (isSameDay(this.currentDate, day.value)) {
@@ -506,8 +593,12 @@ export class ALCalendar extends ALElement {
    * 1. Clear date reset
    * 2. Bind to form control
    * @param day selected day
+   * @internal
    */
   handleOnClickDay(day: any) {
+    if (this.disabled) {
+      return;
+    }
     /* 1 */
     this.resetDates = false;
     /* 2 */
@@ -519,6 +610,7 @@ export class ALCalendar extends ALElement {
 
   /**
    * Change output binding
+   * @internal
    */
   handleOnChange() {
     this.dispatch({
@@ -541,6 +633,7 @@ export class ALCalendar extends ALElement {
    * month. It is now one tab stop with the WAI-ARIA grid keyboard model
    * (arrows, Home/End, PageUp/PageDown), which is what
    * `<al-date-picker>` and `<al-date-time-picker>` embed.
+   * @internal
    */
   @state()
   accessor focusedDate: Date | null = null;
@@ -550,11 +643,12 @@ export class ALCalendar extends ALElement {
    * Falls back — in order — to the explicitly focused day, the selected day,
    * today, then the first day of the displayed month, so the grid always has
    * exactly one tab stop.
+   * @internal
    */
   isRovingDay(day: Date): boolean {
     if (!day) return false;
 
-    const selected = this.selectedDate ? new Date(this.selectedDate) : null;
+    const selected = this.selectedDate ? toLocalDay(this.selectedDate) : null;
     const anchor =
       (this.focusedDate && isSameMonth(this.focusedDate, this.navDate) ? this.focusedDate : null) ||
       (selected && isSameMonth(selected, this.navDate) ? selected : null) ||
@@ -592,6 +686,7 @@ export class ALCalendar extends ALElement {
    * 1. Left/Right move a day, Up/Down move a week
    * 2. Home/End move to the start/end of the week
    * 3. PageUp/PageDown move a month
+   * @internal
    */
   handleOnGridKeydown(e: KeyboardEvent) {
     const target = e.target as HTMLElement;
@@ -644,6 +739,7 @@ export class ALCalendar extends ALElement {
    * Handle keydown
    * 1. Close the month calendar popup when escape is hit when the user is focused within the popup
    * 2. Return focus back to the month selector button
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
     if (e.code === 'Escape') {
@@ -677,7 +773,7 @@ export class ALCalendar extends ALElement {
             class="al-c-calendar__nav-btn"
             @click=${() => this.setPrevMonth()}
             ?hideText=${true}
-            ?isDisabled="${!this.canChangeSubNavMonth()}"
+            ?isDisabled="${this.disabled || !this.canChangeSubNavMonth()}"
           >
           ${this.previousButtonText}
           <slot name="before" slot="before">
@@ -685,7 +781,7 @@ export class ALCalendar extends ALElement {
           </slot>
           </${this.buttonEl}>
           <button class="al-c-calendar__month-selector-button" data-year="${format(this.navDate, 'y')}" id="${this.datePickerId}"
-          aria-live="polite" @click=${() => this.toggleMonthPopup()}>
+          aria-live="polite" ?disabled=${this.disabled} @click=${() => this.toggleMonthPopup()}>
             ${format(this.navDate, 'MMMM yyyy')}
             <${this.iconChevronDownEl} class="al-c-calendar__month-selector-button-icon"></${this.iconChevronDownEl}>
           </button>
@@ -695,7 +791,7 @@ export class ALCalendar extends ALElement {
             class="al-c-calendar__nav-btn"
             @click=${() => this.setNextMonth()}
             ?hideText=${true}
-            ?isDisabled="${!this.canChangeAddNavMonth()}"
+            ?isDisabled="${this.disabled || !this.canChangeAddNavMonth()}"
           >
             ${this.nextButtonText}
             <slot name="after" slot="after">
@@ -730,7 +826,7 @@ export class ALCalendar extends ALElement {
                                   ${this.setToday(day) ? 'al-is-today' : ''}"
                                   aria-pressed=${ifDefined(this.setActive(day) ? true : undefined)}
                                   @click=${() => this.handleOnClickDay(day)}
-                                  ?disabled=${!this.setAvailableDay(day.value)}
+                                  ?disabled=${this.disabled || !this.setAvailableDay(day.value)}
                                   tabindex=${this.isRovingDay(day.value) ? '0' : '-1'}
                                   data-date=${format(day.value, 'yyyy-MM-dd')}
                                   aria-label="${format(day.value, this.fullDateFormat)}"

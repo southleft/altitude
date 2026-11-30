@@ -1,0 +1,41 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #LINE-CHART
+\*------------------------------------*/
+
+/**
+ * Line chart marks. The figure, caption, legend, axes, crosshair, readout and
+ * table view come from the shared chart styles (chart/chart-element.scss).
+ *
+ * Lines are 2px with round joins; an area is a wash of the series colour, so
+ * a filled block never outweighs the line that carries the data. End labels
+ * are text, so they wear text ink, never the series colour.
+ */
+@layer al.component {
+  .al-c-line-chart__line {
+    fill: none;
+    stroke: var(--al-chart-series-color);
+    stroke-width: var(--al-theme-border-width-md);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The dataviz wash: the series colour at the area opacity token (0.1). */
+  .al-c-line-chart__area {
+    fill: var(--al-chart-series-color);
+    fill-opacity: var(--al-theme-opacity-dataviz-area);
+    stroke: none;
+  }
+
+  .al-c-line-chart__label {
+    @include al-theme-typography-body-xs;
+    fill: var(--al-theme-color-content-neutral-default);
+  }
+
+  /* Forced colours keep SVG paint as authored; end labels are text, so they follow the system text colour. */
+  @media (forced-colors: active) {
+    .al-c-line-chart__label {
+      fill: currentColor;
+    }
+  }
+}

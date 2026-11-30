@@ -30,11 +30,15 @@
 
   /**
    * Date picker popup
+   * 1. Shown in the top layer (`popover="manual"`, see `controllers/top-layer.ts`), so an
+   *    `overflow: hidden` ancestor such as al-card does not clip it.
+   * 2. Without the Popover API: absolutely positioned below the field.
    */
   .al-c-date-picker__popup {
-    position: absolute;
+    position: absolute; /* 2 */
     z-index: 1;
     inset-block-start: calc(100% + var(--al-date-picker-popup-offset-bottom));
+    @include al-top-layer-popup; /* 1 */
 
     /**
      * Small screens position the popup to be fullscreen
@@ -75,6 +79,27 @@
     @media all and (min-width: $al-breakpoint-sm) {
       inset-inline-start: auto;
       inset-inline-end: 0;
+    }
+  }
+
+  /**
+   * Date picker popup in the top layer (`[popover]`), above the small breakpoint
+   * - The same placements as above, against the field (the anchor) through the `--al-anchor-*`
+   *   properties of `styles/core/mixins/top-layer.scss`. Up to the small breakpoint the
+   *   full-screen overlay above applies unchanged.
+   */
+  @media (width > $al-breakpoint-sm) {
+    .al-c-date-picker__popup[popover] {
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-date-picker-popup-offset-bottom)) auto;
+      inset-inline: var(--al-anchor-is-s) auto;
+    }
+
+    .al-c-date-picker__popup--top[popover] {
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-date-picker-popup-offset-top));
+    }
+
+    .al-c-date-picker__popup--left[popover] {
+      inset-inline: auto var(--al-anchor-ie-e);
     }
   }
 

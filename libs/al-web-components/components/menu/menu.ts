@@ -6,17 +6,45 @@ import { ALMenuItem } from '../menu-item/menu-item';
 import styles from './menu.scss';
 
 /**
- * Component: al-menu
+ * A vertical list of `<al-menu-item>` destinations or actions with a single tab
+ * stop and arrow-key navigation, optionally grouped under collapsible headers.
  *
- * @slot - The menu items in the menu (children must be `<al-menu-item>`).
+ * Use it for a kebab or account menu (inside `al-popover` with
+ * `variant="menu"`, which closes on selection), a navigation section, or any
+ * short list of item-level actions. It is the list only: it does not position
+ * itself or open and close; put it in `al-popover` for that.
  *
- * @fires onMenuItemSelect - Bubbled from `<al-menu-item>` (bubbles + composed). Bind the listener HERE on `<al-menu>`, not on each item. `e.detail.value` carries the selected item's `value` attribute.
+ * Do not use it for a value the user picks and a form submits (use
+ * `al-select`), for data rows (use `al-list` or `al-table`), or for a single
+ * action (use `al-button`).
+ *
+ * Keyboard: the menu is one tab stop (roving tabindex). ArrowDown and
+ * ArrowRight move to the next item, ArrowUp and ArrowLeft to the previous one,
+ * both wrapping; Home and End jump to the first and last item. Items in a
+ * collapsed group are skipped.
+ *
+ * Accessibility: renders a labelled `<ul role="list">` (named by `label`), not
+ * `role="menu"`, because every item renders a real link or button. Inside
+ * `al-popover`, the popover reports the open state on its trigger
+ * (`isExpanded`, so `aria-expanded`); an `aria-controls` id reference cannot
+ * reach into the trigger's shadow root, so it is not the mechanism.
  *
  * Example:
  *
- *     <al-menu @onMenuItemSelect=${(e) => handleSelect(e.detail.value)}>
+ *     <al-menu label="Row actions" @onMenuItemSelect=${(e) => handleSelect(e.detail.value)}>
  *       <al-menu-item value="edit">Edit</al-menu-item>
+ *       <al-menu-item value="archive">Archive</al-menu-item>
  *     </al-menu>
+ *
+ * @summary A single-tab-stop list of menu items with arrow-key navigation and collapsible groups.
+ *
+ * @slot - The `<al-menu-item>` elements. A header item (`isHeader`) with a `groupId` starts a collapsible group of the items that follow it, up to the next header.
+ *
+ * @fires {CustomEvent<{ value: string; selected: boolean; item: HTMLElement }>} onMenuItemSelect - Bubbled from `<al-menu-item>` (bubbles and is composed) when an item is selected. Bind the listener here on `<al-menu>`, not on each item: `e.detail.value` is the selected item's `value`, `e.detail.item` the item element.
+ *
+ * @cssproperty --al-menu-border - Border of the menu surface (shorthand). Defaults to `none`.
+ * @cssproperty --al-menu-width - Width of the item list. Written inline from the `width` prop; defaults to `100%`.
+ * @cssproperty --al-menu-height - Height of the item list. Written inline from the `height` prop (which also turns on scrolling); defaults to `auto`.
  */
 export class ALMenu extends ALElement {
   static el = 'al-menu';
@@ -26,65 +54,64 @@ export class ALMenu extends ALElement {
   }
 
   /**
-   * Variant
-   * - **default** Display the menu items with a background and padding
-   * - **simple** Display the menu items without a background and padding
+   * Set to `simple` to drop the menu's own surface (no background, padding or corner radius), for
+   * a menu placed on an existing surface such as a side panel. Omit it for the default surface.
    */
   @property()
   accessor variant: 'simple';
 
   /**
-   * Width property
-   * - If set, the menu will be constrained to this width in px
+   * The width of the item list in pixels. Omit it to fill the container.
    */
   @property({ type: Number })
   accessor width: number;
 
   /**
-   * Height property
-   * - If set, the menu will be constrained to this height in px and enable vertical scrolling
+   * The height of the item list in pixels; the list scrolls vertically when its items are taller.
+   * Omit it to fit the items.
    */
   @property({ type: Number })
   accessor height: number;
 
   /**
-   * Id attribute
-   * - Unique id used for A11y
-   * - Associate the menu with the trigger that controls its open/close state
+   * The menu element's id. When omitted, a unique one is generated. Reflected to the `id`
+   * attribute, so an id set as a property (as React does) lands in the DOM; it used to stay a
+   * property only, so neither a generated nor a React-set id could be found in the document.
    */
-  @property()
+  @property({ reflect: true })
   accessor id: string;
 
   /**
-   * Label attribute
-   * - Sets ariaLabel for A11y
+   * The accessible name of the menu's list (its `aria-label`), which tells it apart from other
+   * lists on the page. Defaults to "Menu"; set it to what the menu is for, such as "Row actions".
    */
   @property()
   accessor label: string = 'Menu';
 
   /**
-   * Indent group items attribute
-   * **true** - Applies padding to left align the text on group Menu Items with the text of the group Header
-   * **false** - Does not apply extra padding
+   * Whether items in a group are indented so their text lines up with the group header's text
+   * (past the header's `before` content). Omit it for no extra indentation.
    */
   @property({ type: Boolean })
   accessor indentGroupItems: boolean;
 
   /**
-   * Is set to true when the total height of items in the menu is greater than the menu's height attribute
-   * - **true** Displays a scrollbar to handle vertical overflow
+   * Whether the list scrolls vertically (set when `height` is set).
+   * @internal
    */
   @state()
   accessor hasOverflow: boolean = false;
 
   /**
    * The currently focused item in the menu list
+   * @internal
    */
   @state()
   accessor focusedItem: ALMenuItem;
 
   /**
    * The currently selected item in the menu list
+   * @internal
    */
   @state()
   accessor selectedItem: ALMenuItem;
@@ -92,24 +119,28 @@ export class ALMenu extends ALElement {
   /**
    * Keeps track of the number of valid (expanded/visible, not disabled) items in the list
    * - Used to control keyboard focus
+   * @internal
    */
   @state()
   accessor validItemCount: number = 0;
 
   /**
    * Query the menu item components within the menu
+   * @internal
    */
   @queryAssignedElements({ flatten: true })
   accessor menuItems: Array<ALMenuItem>;
 
   /**
    * Query the UL element within the menu
+   * @internal
    */
   @query('.al-c-menu__list')
   accessor menuList: HTMLElement;
 
   /**
    * The last index of menu items, used to control keyboard focus
+   * @internal
    */
   get _maxIndex(): number {
     return this.validItemCount ? this.validItemCount - 1 : this.menuItems.length - 1;
@@ -135,7 +166,7 @@ export class ALMenu extends ALElement {
 
   /**
    * Connected callback lifecycle
-   * 1. Dynamically set the id for A11y. This id should be set as the 'ariaControls' attribute on the trigger button
+   * 1. Generate an id when none was given (reflected to the attribute on the next update)
    */
   connectedCallback() {
     super.connectedCallback();
@@ -155,8 +186,17 @@ export class ALMenu extends ALElement {
     requestAnimationFrame(() => this.syncRovingTabindex());
   }
 
-  updated() {
-    this.syncRovingTabindex();
+  /**
+   * Updated lifecycle
+   * 1. Re-apply `width`/`height` when they change after the first render (they used to be read
+   *    once, in firstUpdated, so a later change did nothing)
+   * 2. Keep the roving tab stop in step
+   */
+  updated(changedProperties: Map<PropertyKey, unknown>) {
+    if (changedProperties.has('width') || changedProperties.has('height')) {
+      this.setWidthHeight(changedProperties); /* 1 */
+    }
+    this.syncRovingTabindex(); /* 2 */
   }
 
   /**
@@ -208,10 +248,13 @@ export class ALMenu extends ALElement {
    * 3. Initialize the items index to null
    * 4. If the item is a Header: set its index, and increment the valid item count
    * 5. If the item has an index greater than 0, set the margin block start to 12px
-   * 6. If the item is an Expandable Group Header:
+   * 6. If the item is a Group Header — a header with a consumer-set `groupId`, or one flagged with
+   *    the deprecated `isExpandableHeader` — and the next item is not a header:
    * - Store it as the Group Header in the loop
-   * - Assign it a group id, if not previously set
-   * - Assign it a unique id, if not previously set
+   * - Assign it a group id, if not previously set (and a unique id with it)
+   * - Remember that id for the items that follow, including on a re-sync (it used to be kept only
+   *   on the first pass, and a consumer-set `groupId` was never picked up at all, so the
+   *   documented replacement for `isExpandableHeader` produced no group)
    * 7. If the item is not a Header, a Group Header **has** been stored, and the item has does not already have a group id:
    * - Assign the item the current group id
    * - Apply the item a unique id
@@ -220,6 +263,7 @@ export class ALMenu extends ALElement {
    * 9. If the item's Group Header is expanded: assign its index and increment the valid item count
    * 10. When the next item is not a header, remove the stored Group Header
    * 11. If the item is not a Header or part of a group, assign its index and increment the valid item count
+   * @internal
    */
   syncHeadersWithItems() {
     let groupHeader: ALMenuItem;
@@ -238,14 +282,15 @@ export class ALMenu extends ALElement {
         }
         item.idx = this.validItemCount;
         this.validItemCount++;
+        groupHeader = null;
         /* 6 */
-        if (item.isExpandableHeader && nextItem && !nextItem.isHeader) {
+        if ((item.groupId || item.isExpandableHeader) && nextItem && !nextItem.isHeader) {
           groupHeader = item as ALMenuItem;
           if (!item.groupId) {
-            groupId = nanoid();
-            item.groupId = groupId as string;
-            item.id = `group-${groupId}-header`;
+            item.groupId = nanoid();
+            item.id = `group-${item.groupId}-header`;
           }
+          groupId = item.groupId;
         }
       } else if (groupHeader) {
         /* 7 */
@@ -283,8 +328,9 @@ export class ALMenu extends ALElement {
    * 1. Reset the padding to 0
    * 2. If the Group Header has prefix content, add padding to account for prefix content width
    * 3. If there is no prefix content, set the padding to the default width
+   * @internal
    */
-   async setIndentation(currentHeader: ALMenuItem, item: ALMenuItem) {
+  async setIndentation(currentHeader: ALMenuItem, item: ALMenuItem) {
     item.indentation = 0; /* 1 */
     if (currentHeader.slotNotEmpty('before')) { 
       item.indentation = 48; /* 2 */
@@ -297,14 +343,22 @@ export class ALMenu extends ALElement {
    * Set the width and height
    * 1. Add a custom property to adjust the width of the menu list
    * 2. Add a custom property to adjust the height of the menu list and enable scroll
+   * @internal
    */
-  setWidthHeight() {
+  setWidthHeight(changedProperties?: Map<PropertyKey, unknown>) {
+    /* A value that was set and is now cleared removes the inline property it wrote. */
+    const wasCleared = (name: 'width' | 'height') => !!changedProperties?.get(name) && !this[name];
     if (this.width) {
       this.style.setProperty('--al-menu-width', this.width.toString() + 'px');
+    } else if (wasCleared('width')) {
+      this.style.removeProperty('--al-menu-width');
     }
     if (this.height) {
       this.style.setProperty('--al-menu-height', this.height.toString() + 'px');
       this.hasOverflow = true;
+    } else if (wasCleared('height')) {
+      this.style.removeProperty('--al-menu-height');
+      this.hasOverflow = false;
     }
   }
 
@@ -316,6 +370,7 @@ export class ALMenu extends ALElement {
    * 2. Handle boundary conditions by looping to the other end if necessary
    * 3. Find the new item to focus based on the new index
    * 4. Return the new item
+   * @internal
    */
   getNewValidItem(currentIndex: number, isPrevious: boolean): ALMenuItem {
     /* 1 */
@@ -336,6 +391,7 @@ export class ALMenu extends ALElement {
    * 1. Set the previously selected item's isFocused state to false
    * 2. Store the newly focused item on the menu's state
    * 3. Apply focus to the new item
+   * @internal
    */
   setFocusedItem(item: ALMenuItem) {
     if (this.focusedItem) {
@@ -352,6 +408,7 @@ export class ALMenu extends ALElement {
    * @param isPrevious - A flag indicating whether to focus the previous item (true) or the next item (false)
    * 1. Get the next or previous valid item that will receive focus
    * 2. Set focus to the new item's inner element
+   * @internal
    */
   setFocusAdjacentItem(currentItem: ALMenuItem, isPrevious: boolean) {
     const newFocusItem = this.getNewValidItem(currentItem.idx, isPrevious); /* 1 */
@@ -366,6 +423,7 @@ export class ALMenu extends ALElement {
    * 2. On Up Arrow or Left Arrow key, move focus to the previous item. Or, if focus is on the first valid item, move focus to the last valid item in the list.
    * 3. On Home key, move focus to the first valid item in the list.
    * 4. On End key, move focus to the last valid item in the list.
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
     const { target } = e as any;
@@ -400,6 +458,7 @@ export class ALMenu extends ALElement {
    * When a new item is selected:
    * 1. Set the previously selected item's isSelected state to false
    * 2. Store the newly selected item on the menu's state
+   * @internal
    */
   handleOnMenuItemSelect(item: ALMenuItem) {
     if (this.selectedItem) {
@@ -411,6 +470,7 @@ export class ALMenu extends ALElement {
   /**
    * When a menu Group Header is Expanded:
    * 1. Show/hide items that belong to the given Group Header, and reassign valid indexes for keyboard navigation
+   * @internal
    */
   handleOnMenuItemExpand(): void {
     this.syncHeadersWithItems();

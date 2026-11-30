@@ -1,6 +1,7 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import './toggle';
+import '../layout/layout';
 
 export default {
   title: 'Atoms/Form/Toggle',
@@ -31,8 +32,8 @@ export default {
     }
   },
   args: {
-    label: 'Toggle label',
-    name: 'Toggle name'
+    label: 'Email notifications',
+    name: 'notifications'
   },
 };
 
@@ -57,6 +58,15 @@ DisabledChecked.args = {
   isChecked: true
 };
 
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
+/**
+ * The label is always visually hidden, so the visible text sits beside the
+ * switch. It repeats `label` and is `aria-hidden`, so a screen reader hears
+ * the name once, from the switch itself.
+ */
+export const WithVisibleText = (args) => html`
+  <al-layout direction="row" align="center" gap="sm">
+    <al-toggle ${spread(args)}></al-toggle>
+    <span aria-hidden="true">Email notifications</span>
+  </al-layout>
+`;
+WithVisibleText.args = {};

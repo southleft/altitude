@@ -3,14 +3,17 @@
  * React wrappers exist 1:1 for shipped web components — never scaffold a
  * wrapper for a layout/group component that no longer exists in
  * @southleft/al-web-components (ALButtonGroup, ALLayoutContainer, ALLayoutSection,
- * ALBentoGrid, ALSplitContent, ALChipGroup, ALToastGroup were all removed).
+ * ALBentoGrid, ALSplitContent, ALChipGroup, ALToastGroup and
+ * ALToggleButtonGroup were all removed).
  * See "Arrangement vs. semantics" in AGENTS.md.
  */
 const LAYOUT_SUSPECT = /(Group|Container|Wrapper|Section|Grid|Stack|Row|Column|Cluster|Split|Bento)$/;
 
 // These groups survive in @southleft/al-web-components (they own semantics) and may
-// legitimately get a React wrapper.
-const EXISTING_SEMANTIC_GROUPS = ['CheckboxGroup', 'RadioGroup', 'ToggleButtonGroup'];
+// legitimately get a React wrapper. Keep this list to elements that EXIST:
+// al-toggle-button-group was removed on 2026-08-27, and listing it here waived
+// the layout gate for a wrapper of an element that is not there.
+const EXISTING_SEMANTIC_GROUPS = ['CheckboxGroup', 'RadioGroup'];
 
 module.exports = (plop) => {
   plop.setHelper('upperCase', (txt) => txt.toUpperCase());
@@ -22,13 +25,6 @@ module.exports = (plop) => {
         type: 'input',
         name: 'name',
         message: 'What is the component name? Note: Name must be in pascal case. (e.g. ComponentName)'
-      },
-      {
-        type: 'list',
-        name: 'tier',
-        message: 'Storybook taxonomy tier (Atoms = standalone primitive, Molecules = composes 2+ atoms, Organisms = page-level region):',
-        choices: ['Atoms', 'Molecules', 'Organisms', 'Templates'],
-        default: 'Atoms'
       },
       {
         type: 'confirm',
@@ -74,6 +70,10 @@ export * from './{{pascalCase name}}.js';`
           templateFile: 'templates/component/Component.tsx.hbs'
         },
         {
+          // The package entry is the list of what ships: tsc compiles only what
+          // src/index.ts reaches (tsconfig.json `include`), and the runtime
+          // wrapper suite (src/components/wrapper-events.test.tsx) covers
+          // exactly these exports. A wrapper not appended here does not ship.
           type: 'append',
           path: './../src/index.ts',
           template: "export * from './components/{{pascalCase name}}/index.js';"
@@ -81,11 +81,18 @@ export * from './{{pascalCase name}}.js';`
         () => {
           const pascal = String(data.name).trim();
           // PascalCase -> al-dash-case, same algorithm the WC side's contract note uses in
-          // reverse (dash -> Pascal) — see libs/al-web-components/plop/plop-config.js.
+          // reverse (dash -> Pascal) — see libs/al-web-components/plop/plop-config.cjs.
           const dash = pascal.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
           const tag = `al-${dash}`;
           return [
             `Scaffolded AL${pascal} wrapping <${tag}>.`,
+            '',
+            'Events: map EVERY event the element dispatches in `events` (its CEM entry lists them).',
+            'The React prop takes the DOM event name, on<Component><Action>:',
+            `  on${pascal}Change: 'on${pascal}Change' as EventName<CustomEvent<{ value: string }>>`,
+            '`node scripts/check-react-wrapper-contract.js` fails an empty `events` map on an element',
+            'that dispatches, and src/components/wrapper-events.test.tsx proves each mapping fires.',
+            'Neither notices a map that lists only SOME of the events: check the CEM yourself.',
             '',
             'Contract (T15/T16, spec 2026-08-25-contract-backed-figma-parity-and-generation) — this',
             'wrapper does NOT mint a second contract. Contracts are keyed by the underlying WEB',
@@ -108,10 +115,8 @@ export * from './{{pascalCase name}}.js';`
    * that directory gone they could only scaffold files into nothing. The
    * `component` generator's `.stories.tsx` action went for the same reason: the
    * React stories were deleted because nothing outside the React Storybook ever
-   * read them.
-   *
-   * Their templates are still on disk under `plop/templates/{recipe,page}/` and
-   * in git history — restoring a generator is a paste, not a rewrite, if a React
-   * documentation surface ever comes back.
+   * read them. Their templates (and `Component.stories.tsx.hbs`) were deleted on
+   * 2026-11-29 so they stop reading as supported generators; restoring one is a
+   * `git show` away if a React documentation surface ever comes back.
    */
 };

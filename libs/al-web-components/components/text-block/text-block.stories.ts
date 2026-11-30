@@ -2,7 +2,6 @@ import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../link/link';
 import './text-block';
-import { loremParagraph, loremSentences, loremWords } from '../../fixtures';
 
 export default {
   title: 'Atoms/Text/Text Block',
@@ -12,53 +11,40 @@ export default {
   argTypes: {
     maxWidth: {
       control: 'radio',
-      options: ['default', 'sm'],
+      // `sm` is the only value; leave the attribute off for full width.
+      options: ['sm'],
     },
   },
 };
 
+/**
+ * Release notes — the shape of copy a CMS hands to this component. Every
+ * element is a DIRECT child, because `::slotted()` styles direct children
+ * only; the link inside the last paragraph is an `<al-link>` for that reason.
+ */
 const Template = (args) => html`
   <al-text-block ${spread(args)}>
-    <h1>Heading 1</h1>
+    <h2>Inventory sync, version 2.4</h2>
     <p>
-      A text passage contains arbitrary text that might come from a CMS. It should live within a container that caps the line length of the text to
-      avoid a straining reading experience.
+      Stock levels now sync from every warehouse every five minutes instead of once an hour. A product that falls below its
+      reorder point is flagged on the dashboard as soon as the next sync lands.
     </p>
-    <h2>Heading 2</h2>
-    <p>
-      ${loremParagraph('text-block-1')}
-    </p>
+    <h3>What changed</h3>
     <ul>
-      <li>Here is a unordered list item</li>
-      <li>Here is a unordered list item</li>
-      <li>Here is a unordered list item</li>
-      <li>Here is a unordered list item</li>
+      <li>Low-stock alerts fire per warehouse, not per region.</li>
+      <li>Reorder points can be set for each SKU.</li>
+      <li>CSV exports include the time of the last sync.</li>
     </ul>
-    <h3>Heading 3</h3>
+    <h3>Before you upgrade</h3>
     <ol>
-      <li>Here is a unordered list item</li>
-      <li>Here is a unordered list item</li>
-      <li>Here is a unordered list item</li>
-      <li>Here is a unordered list item</li>
+      <li>Export your current reorder rules.</li>
+      <li>Confirm that each warehouse has an API key.</li>
+      <li>Schedule the upgrade outside peak hours.</li>
     </ol>
-    <p>
-      <al-link href="#">${loremWords(5, 'text-block-link')}</al-link>, ${loremSentences(2, 'text-block-2', false)}
-    </p>
     <blockquote>
-      <p>This is a quotation from something.</p>
-      <cite>Cite source</cite>
+      <p>Sync runs in the background, so nobody has to keep the page open.</p>
     </blockquote>
-    <h4>Heading 4</h4>
-    <p>
-      ${loremParagraph('text-block-3')}
-    </p>
-    <p>${loremSentences(1, 'text-block-4', false)}</p>
-    <h5>Heading 5</h5>
-    <p>
-      ${loremParagraph('text-block-5')}
-    </p>
-    <p>That is all.</p>
-    <a href="#">Download now</a>
+    <p>Questions about the upgrade? <al-link href="/docs/inventory-sync">Read the migration guide</al-link>.</p>
   </al-text-block>
 `;
 
@@ -69,3 +55,13 @@ export const MaxWidthSm = Template.bind({});
 MaxWidthSm.args = {
   maxWidth: 'sm',
 };
+
+/**
+ * Lead copy through the `--al-text-block-font` hook: pass a typography token,
+ * never a hand-rolled font shorthand.
+ */
+export const LeadParagraph = () => html`
+  <al-text-block style="--al-text-block-font: var(--al-theme-typography-body-lg)">
+    <p>Every warehouse, every SKU, one view of what is in stock and what needs reordering today.</p>
+  </al-text-block>
+`;

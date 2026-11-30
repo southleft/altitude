@@ -22,7 +22,8 @@ export default {
     },
     size: {
       control: 'radio',
-      options: ['default', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'xxxl'],
+      options: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'xxxl'],
+      description: 'Unset renders 16px (or --al-icon-width / --al-icon-height from a parent).',
     },
     iconTitle: {
       control: 'text',
@@ -32,6 +33,10 @@ export default {
 
 const Template = (args) => html` <al-icon ${spread(args)}></al-icon> `;
 
+/**
+ * A registered Phosphor glyph by name. Decorative by default: with no
+ * `iconTitle` it is hidden from assistive technology.
+ */
 export const Default = Template.bind({});
 Default.args = { name: 'plus' };
 
@@ -60,7 +65,10 @@ SizeXxxl.args = { name: 'plus', size: 'xxxl' };
 export const WithAccessibleName = Template.bind({});
 WithAccessibleName.args = { name: 'magnifying-glass', size: 'lg', iconTitle: 'Search' };
 
-/** The deprecated per-glyph elements still work, and now render Phosphor artwork. */
+/**
+ * The deprecated per-glyph elements still work, and now render Phosphor
+ * artwork. Do not use them in new code: `<al-icon-add>` is `<al-icon name="plus">`.
+ */
 export const DeprecatedElement = () => html`
   <al-icon-add size="lg"></al-icon-add>
   <p><small>Prefer <code>&lt;al-icon name="plus"&gt;</code>.</small></p>

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-dropdown-panel.schema.json",
   "title": "ALDropdownPanel (al-dropdown-panel)",
-  "description": "Component: al-dropdown-panel",
+  "description": "The raised surface Altitude's own popups draw their options on: a neutral panel with a shadow\nand rounded corners, an optional header row and footer row, and an optional scroll limit\n(`hasScroll`). al-select, al-combobox, al-search and al-list-item render their listboxes and\nflyouts in it.\n\nIt is a presentational building block only. It has no trigger, no open or closed state, no\npositioning and no focus or keyboard handling, so placed on a page it renders a static panel in\nnormal flow. Use it when you are building a custom popup and need the same surface as the\nlibrary's own. Floating it is the popup's job: al-select, al-combobox and al-search show it in\nthe top layer (the Popover API), so no ancestor clips it. A custom popup must do the same (give\nthe panel, or a wrapper around it, `popover=\"manual\"` and call `showPopover()`), or an\n`overflow: hidden` ancestor such as `al-card` cuts it off.\n\nDo not use it as a dropdown menu or popover: for a button that opens a list of actions use\n`al-popover` with an `al-menu` inside, for picking a value use `al-select` or `al-combobox`,\nand for a cmd/ctrl+K action search use `al-command-palette`.",
   "type": "object",
   "altitude": {
     "tagName": "al-dropdown-panel",
@@ -16,21 +16,46 @@
     },
     "slots": [
       {
-        "description": "Content above the dropdown body.",
+        "description": "The panel body, typically an `al-list` of options.",
+        "name": ""
+      },
+      {
+        "description": "A row above the body, such as a search field. It gets a bordered top section.",
         "name": "header"
       },
       {
-        "description": "Content below the dropdown body.",
+        "description": "A row below the body, such as an \"Apply\" action.",
         "name": "footer"
-      },
-      {
-        "description": "The dropdown panel content",
-        "name": ""
       }
     ],
     "events": [],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "The panel's shadow. Defaults to `--al-theme-box-shadow-lg`.",
+        "name": "--al-panel-box-shadow"
+      },
+      {
+        "description": "Border colour of the header row. Defaults to `--al-theme-color-border-neutral-default`.",
+        "name": "--al-dropdown-panel-border-color"
+      },
+      {
+        "description": "Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-theme-border-radius-role-surface`.",
+        "name": "--al-dropdown-panel-border-block-start-left-radius"
+      },
+      {
+        "description": "Radius of the block-start/inline-end corner (top-right in a left-to-right page). Defaults to the surface radius.",
+        "name": "--al-dropdown-panel-border-block-start-right-radius"
+      },
+      {
+        "description": "Radius of the block-end/inline-end corner (bottom-right in a left-to-right page). Defaults to the surface radius.",
+        "name": "--al-dropdown-panel-border-block-end-right-radius"
+      },
+      {
+        "description": "Radius of the block-end/inline-start corner (bottom-left in a left-to-right page). Defaults to the surface radius.",
+        "name": "--al-dropdown-panel-border-block-end-left-radius"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -41,15 +66,15 @@
       "additionalProperties": false,
       "properties": {
         "hasScroll": {
-          "description": "Adds a max height and scrolling of the panel",
+          "description": "Caps the body at 160px tall and scrolls whatever overflows. Set it for option lists that can\ngrow past a handful of rows.",
           "type": "boolean"
         },
         "hasHeader": {
-          "description": "Changes styling on panel for variant with header",
+          "description": "Forces the \"has a header row\" treatment (square top corners on the body). You do not need to\nset it: the panel applies the treatment whenever content is slotted into `header`.",
           "type": "boolean"
         },
         "hasFooter": {
-          "description": "Changes styling on panel for variant with footer",
+          "description": "Forces the \"has a footer row\" treatment (square bottom corners on the body). You do not need\nto set it: the panel applies the treatment whenever content is slotted into `footer`.",
           "type": "boolean"
         }
       }

@@ -8,6 +8,15 @@
     display: contents;
   }
 
+  /**
+   * `hidden` must still hide the element. The UA rule `[hidden] { display: none }`
+   * sits in the user-agent origin, so the author-origin `:host` rule above beats
+   * it and a hidden empty state kept rendering (measured: 152px tall).
+   */
+  :host([hidden]) {
+    display: none;
+  }
+
   .al-c-empty-state {
     display: flex;
     flex-direction: column;

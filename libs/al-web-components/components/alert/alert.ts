@@ -7,7 +7,7 @@
  * get no pause at all. The disable is file-level because an inline one cannot
  * live inside a Lit template literal.
  */
-import { TemplateResult, unsafeCSS } from 'lit';
+import { PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import register from '../../directives/register';
@@ -22,14 +22,46 @@ import { ALButton } from '../button/button';
 import styles from './alert.scss';
 
 /**
- * Component: al-alert
- * @slot action - Optional action control displayed with the alert content.
- * @slot - The alert's main content or title
- * @slot icon - Slot in an icon to override the default one
+ * Attribute parser for `isActive`.
  *
+ * The plain Boolean converter treats ANY attribute value as true, so
+ * `isActive="false"` showed the alert. Here `"false"` hides it, a bare
+ * attribute or any other value shows it, and removing the attribute hides it
+ * (so a Lit `?isActive=${open}` binding that flips to false still closes it).
+ */
+const activeConverter = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value.trim().toLowerCase() !== 'false';
+  }
+};
+
+/**
+ * An inline, in-flow message about the state of the page or a section, such as "3 items are low on
+ * stock" or "Your changes could not be saved", with an optional heading, action and close button.
  *
- * @event open - Fired when the alert becomes visible. Detail: `{ active }` — the new visibility state. Note this event name is unprefixed, unlike the rest of the library.
- * @event close - Fired when the alert is dismissed. Detail: `{ active }` — the new visibility state. Note this event name is unprefixed, unlike the rest of the library.
+ * It renders as soon as it is on the page: an unset `isActive` counts as shown, and only `false` (the
+ * property, or `isActive="false"`) hides it. Tone comes from `variant`: info (the default), success,
+ * warning or danger, each with its own icon and tinted surface.
+ *
+ * When not to use it:
+ * - A page-wide announcement bar above the layout: use `al-banner`.
+ * - Brief feedback after an action that should disappear on its own: use `al-toast`.
+ * - Anything that must stop the user until they respond: use `al-dialog`.
+ * - A short status label on a row or a card: use `al-badge`.
+ *
+ * Accessibility: the surface is `role="alert"`, an assertive live region, so a screen reader announces
+ * it when it appears or its text changes. Keep it for messages that deserve the interruption. The
+ * close button is a real button named by `closeLabel`. With `autoClose`, hovering or focusing the
+ * alert pauses the countdown.
+ *
+ * @summary Inline status message (info, success, warning, danger) with optional heading, action and close button.
+ *
+ * @slot - The message text, shown under the `heading`.
+ * @slot action - An optional action, typically an `<al-button size="sm">`, shown at the end of the alert.
+ * @slot icon - Replaces the variant's default icon.
+ *
+ * @fires {CustomEvent<{ active: boolean }>} open - Fired when `open()` shows the alert. `detail.active` is `true`. Unprefixed, unlike the rest of the library; the name is kept for compatibility.
+ * @fires {CustomEvent<{ active: boolean }>} close - Fired when the alert closes through the close button, `autoClose` or `close()`. `detail.active` is `false`. Unprefixed, unlike the rest of the library.
  */
 export class ALAlert extends ALElement {
   static el = 'al-alert';
@@ -58,67 +90,105 @@ export class ALAlert extends ALElement {
   }
 
   /**
-   * Variants
-   * - **default** renders a alert that represents an informative state
-   * - **success** renders a alert that represents a success state
-   * - **warning** renders a alert that represents a warning state
-   * - **danger** renders a alert that represents an danger state
+   * Tone of the alert: info (the default), success, warning or danger.
+   *
+   * - **info** renders the informative treatment (info icon on the neutral surface), and is what an
+   *   omitted `variant` renders — named so the default is expressible
+   * - **success** renders a success state: success icon on a success-tinted surface
+   * - **warning** renders a warning state: warning icon on a warning-tinted surface
+   * - **danger** renders an error state: danger icon on a danger-tinted surface
    */
   @property()
-  accessor variant: 'success' | 'warning' | 'danger';
+  accessor variant: 'info' | 'success' | 'warning' | 'danger';
 
   /**
-   * Optional title of the alert
+   * Bold heading line shown above the message.
+   */
+  @property()
+  accessor heading: string;
+
+  /**
+   * Bold heading line shown above the message.
+   *
+   * @deprecated Use `heading`. As an attribute, `title` is also the native HTML tooltip, so the
+   * heading text pops up when the pointer rests anywhere on the alert. Still rendered when
+   * `heading` is not set.
    */
   @property()
   accessor title: string;
 
   /**
-   * isActive boolean
-   * - If true, the alert displays on the page
-   * - If false, the alert is hidden from the page
+   * Whether the alert is shown; unset (the default) shows it and `false` hides it.
+   *
+   * Set it to `false` (property, or the attribute `isActive="false"`) to keep an alert hidden until
+   * `open()` shows it. Removing a previously set attribute also hides it. Setting the property does
+   * not fire `open`/`close`; `open()` and `close()` do.
    */
-  @property({ type: Boolean })
+  @property({ converter: activeConverter })
   accessor isActive: boolean;
 
   /**
-   * Auto close?
-   * - Set whether you want the alert to auto close. Adjust the autoCloseDelay if you want longer than 3 seconds
+   * Closes the alert by itself `autoCloseDelay` seconds after it is shown.
+   *
+   * The countdown starts whenever the alert becomes visible (on first render or through `open()`) and
+   * pauses while the pointer is over the alert or focus is inside it.
    */
   @property({ type: Boolean })
   accessor autoClose: boolean = false;
 
   /**
-   * Auto close delay
-   * 1. Number of seconds to close the alert when autoClose is enabled
-   * 2. Default amount is 3
+   * Seconds an auto-closing alert stays visible; used only with `autoClose`.
    */
   @property({ type: Number })
-  accessor autoCloseDelay: number = 3; /* 2 */
+  accessor autoCloseDelay: number = 3;
 
   /**
-   * Dismissible?
-   * - If true, displays a close button with close functionality on the alert
+   * Shows a close button that hides the alert and fires `close`.
    */
   @property({ type: Boolean })
   accessor isDismissible: boolean;
+
+  /**
+   * Accessible name of the close button shown by `isDismissible`.
+   */
+  @property()
+  accessor closeLabel: string = 'Close';
 
   /**
    * Internal property store setTimeout() method so that we can clear timer later
    */
   private _timer: ReturnType<typeof setTimeout>;
 
+  /** Shown unless `isActive` is explicitly false. */
+  private get isShown(): boolean {
+    return this.isActive !== false;
+  }
+
   /**
-   * When the component is first updated
-   * 1. Initializes auto close if there is no panel
+   * Arm, re-arm or cancel the auto-close countdown whenever visibility or the
+   * auto-close settings change. The timer used to start only in
+   * `firstUpdated`, so an alert opened later never closed by itself, and an
+   * initially hidden auto-close alert fired `close` while still hidden.
    */
-  firstUpdated() {
-    this.handleAutoClose(); /* 1 */
+  updated(changed: PropertyValues<this>) {
+    if (changed.has('isActive') || changed.has('autoClose') || changed.has('autoCloseDelay')) {
+      if (this.isShown) {
+        this.handleAutoClose();
+      } else {
+        clearTimeout(this._timer);
+      }
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._timer);
   }
 
   /**
    * Mouseover event
    * 1. On mouseover of the alert, clear the timer to pause auto close
+   * @internal
    */
   handleMouseOver() {
     if (this.autoClose) {
@@ -129,6 +199,7 @@ export class ALAlert extends ALElement {
   /**
    * Mouseleave event
    * 1. Resume auto close with a new timeout
+   * @internal
    */
   handleMouseLeave() {
     this.handleAutoClose(); /* 1 */
@@ -136,27 +207,27 @@ export class ALAlert extends ALElement {
 
   /**
    * Auto close
-   * 1. Automatically close the alert after delay time
+   * 1. Automatically close the alert after delay time, only while it is shown
+   *    (a focusout from the close button used to re-arm the timer on a hidden
+   *    alert and fire a second `close`)
+   * @internal
    */
   handleAutoClose() {
-    if (this.autoClose) {
+    clearTimeout(this._timer);
+    if (this.autoClose && this.isShown) {
       this._timer = setTimeout(() => {
         this.close();
-        clearTimeout(this._timer);
       }, this.autoCloseDelay * 1000);
     }
   }
 
   /**
-   * Close alert
-   * 1. Set isActive to false to hide the alert
-   * 2. Dispatch a custom event on close
+   * Hides the alert and fires `close` with `{ active: false }`.
    */
   public close() {
-    /* 1 */
+    clearTimeout(this._timer);
     this.isActive = false;
 
-    /* 2 */
     this.dispatch({
       eventName: 'close',
       detailObj: {
@@ -166,15 +237,13 @@ export class ALAlert extends ALElement {
   }
 
   /**
-   * Open alert
-   * 1. Set isActive to true to show the alert
-   * 2. Dispatch a custom event on open
+   * Shows the alert, restarts any `autoClose` countdown and fires `open` with `{ active: true }`.
    */
   public open() {
-    /* 1 */
     this.isActive = true;
+    // Restart the countdown even when the alert was already showing.
+    this.handleAutoClose();
 
-    /* 2 */
     this.dispatch({
       eventName: 'open',
       detailObj: {
@@ -184,12 +253,13 @@ export class ALAlert extends ALElement {
   }
 
   render() {
+    const heading = this.heading || this.title;
     const componentClassNames = this.componentClassNames('al-c-alert', {
       'al-c-alert--success': this.variant === 'success',
       'al-c-alert--warning': this.variant === 'warning',
       'al-c-alert--danger': this.variant === 'danger',
-      'al-is-active': this.isActive,
-      'al-has-title': !!this.title
+      'al-is-active': this.isShown,
+      'al-has-title': !!heading
     });
 
     let alertIcon = html`<${this.iconInfoEl}></${this.iconInfoEl}>`;
@@ -216,8 +286,8 @@ export class ALAlert extends ALElement {
         </div>
         <div class="al-c-alert__body">
           <div class="al-c-alert__content">
-            ${this.title ?
-              html`<div class="al-c-alert__title">${this.title}</div>` : ''}
+            ${heading ?
+              html`<div class="al-c-alert__title">${heading}</div>` : ''}
             <slot></slot>
           </div>
           <div class="al-c-alert__actions">
@@ -226,7 +296,7 @@ export class ALAlert extends ALElement {
                 <slot name="action"></slot>
               </div>` : ''}
             ${this.isDismissible ?
-              html`<${this.buttonEl} class="al-c-alert__close" variant="bare" hideText="true" label="Close" @click=${this.close}><${this.iconCloseEl} class="al-c-alert__icon-close" slot="before"></${this.iconCloseEl}></${this.buttonEl}>` : ''}
+              html`<${this.buttonEl} class="al-c-alert__close" variant="bare" hideText="true" label=${this.closeLabel || 'Close'} @click=${this.close}><${this.iconCloseEl} class="al-c-alert__icon-close" slot="before"></${this.iconCloseEl}></${this.buttonEl}>` : ''}
             </div>
         </div>
       </div>

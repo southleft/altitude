@@ -4,8 +4,25 @@ import { ALElement } from '../ALElement';
 import styles from './text-block.scss';
 
 /**
- * Component: al-text-block
- * @slot - The text passage content
+ * A container for long-form body copy: CMS output, article text, legal copy,
+ * release notes. Slot ordinary HTML (`<p>`, `<h1>`-`<h6>`, `<ul>`, `<ol>`, `<a>`,
+ * `<blockquote>`) and the component sets the type, the heading scale and the
+ * vertical rhythm, so rich text renders on-system without any classes.
+ *
+ * It styles its DIRECT children only (`::slotted()` cannot reach deeper): a
+ * heading wrapped in a `<div>` keeps the page's default styling. Children stack
+ * in one column with a `--al-theme-space` gap, and each child is only as wide
+ * as its content (up to the block's width). Body text is body-md; use
+ * `--al-text-block-font` for lead copy.
+ *
+ * Do not use it for a single heading (use `<al-heading>`), for a short label or
+ * one-line caption (plain text or a typography utility class), or to lay out
+ * components (use `<al-layout>`). It owns no arrangement beyond the text
+ * column.
+ *
+ * @summary Body-copy container that styles slotted headings, paragraphs, lists, links and quotes.
+ *
+ * @slot - The text content: paragraphs, headings, lists, links and blockquotes as direct children.
  *
  * @cssproperty --al-text-block-font - The block's base typography, as a `font` shorthand. Defaults to body-md. Needed because that default compiles to a `font` shorthand, which resets `font-size`/`line-height` and so cannot be overridden by inheritance from the host — pass a typography token (e.g. `var(--al-theme-typography-body-lg)`) to set lead copy.
  */
@@ -17,8 +34,9 @@ export class ALTextBlock extends ALElement {
   }
 
   /**
-   * Prevents the text passage from expanding full width
-   * - **sm** Add a max width of --al-theme-layout-max-width-sm
+   * Caps the line length of the text. `sm` limits the block to
+   * `--al-theme-layout-max-width-sm` (600px); leave it unset for the full
+   * width of the container.
    */
   @property()
   accessor maxWidth: 'sm';

@@ -24,87 +24,136 @@ import { nanoid } from 'nanoid';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { ALElement } from '../ALElement';
 import getFocusableElements from '../../directives/getFocusableElements';
-import { TooltipController } from '../../controllers/tooltip';
+import { TopLayerController } from '../../controllers/top-layer';
 import styles from './tooltip.scss';
 
 /**
- * Component: al-tooltip
- * @slot - The content that appears inside the tooltip
- * @slot prefix - The content that appears before the main content
- * @slot trigger - The trigger that opens the tooltip
+ * Boolean attribute parser: a bare attribute or any other value means true,
+ * `"false"` means false, and removing the attribute means false. Lit's own
+ * Boolean converter reads ANY value, `"false"` included, as true, so markup
+ * such as `isActive="false"` (which the usage validator accepts) did the
+ * opposite of what it says.
+ */
+const booleanAttribute = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value.trim().toLowerCase() !== 'false';
+  }
+};
+
+/**
+ * A small floating label attached to a trigger, shown on hover and on keyboard
+ * focus: the name of an icon-only control, the definition of a term, a
+ * keyboard shortcut. You slot the element it describes into `trigger` and the
+ * text into the default slot; the panel is `role="tooltip"` and hidden from
+ * assistive technology until shown.
  *
- * @event onTooltipOpen - Fired when the tooltip becomes visible. Detail: `{ active }`.
- * @event onTooltipClose - Fired when the tooltip hides. Detail: `{ active }`.
+ * It opens on pointer hover and on focus of the trigger, closes when the
+ * pointer leaves, on Escape or Tab, when focus leaves the trigger, and on a
+ * click outside; clicking the trigger (or Enter/Space) toggles it. With
+ * `isInteractive` it ignores hover and focus and opens only on click, so the
+ * pointer can move into it.
+ *
+ * Prefer a non-focusable trigger (a `<span>` or an icon): the tooltip then
+ * gives the trigger its tab stop and wires `aria-describedby` to it. A focusable
+ * slotted control (an `<al-button>`) keeps its own tab stop and opens the
+ * tooltip on focus, but the description cannot reach it across the shadow
+ * boundary, so give that control its own accessible name.
+ *
+ * Do not use it for information the user needs to complete a task (put helper
+ * text under the field, e.g. `fieldNote` on `<al-input>`), for content longer
+ * than a phrase or with its own controls (use `<al-popover>`), or to report the
+ * result of an action (use `<al-toast>`).
+ *
+ * The shown panel renders in the top layer (the Popover API, anchored to the
+ * trigger), so a tooltip is safe inside `<al-card>`, an `<al-table>` cell or a
+ * scrolling region: an ancestor that clips overflow does not cut it off. In a
+ * browser without the Popover API it falls back to absolute positioning beside
+ * the trigger, which such an ancestor clips.
+ *
+ * @summary Hover and focus label for a trigger: names icon-only controls, defines terms, shows shortcuts.
+ *
+ * @slot - The tooltip text. Keep it to a short phrase.
+ * @slot prefix - Optional content before the text inside the panel, e.g. a keyboard shortcut such as `⌘ C`.
+ * @slot trigger - The element the tooltip describes and opens from, e.g. `<span slot="trigger">Reorder point</span>` or an `<al-button slot="trigger">`.
+ *
+ * @fires {CustomEvent<{ active: true }>} onTooltipOpen - Fired each time the tooltip is shown (hover, focus, click, Enter/Space, or `open()`).
+ * @fires {CustomEvent<{ active: false }>} onTooltipClose - Fired each time the tooltip is hidden (pointer leave, Escape, Tab, focus leaving the trigger, outside click, or `close()`).
+ *
+ * @cssproperty --al-tooltip-container-width - Maximum width of the panel before its text wraps. Defaults to 256px.
  */
 export class ALTooltip extends ALElement {
   static el = 'al-tooltip';
-
-  /**
-   * T5.1 — headless TooltipController owns the show/hide debounce + the
-   * mouseenter/mouseleave/focusin/focusout listeners.
-   */
-  protected tooltipCtrl = new TooltipController(this);
 
   static get styles() {
     return unsafeCSS(styles.toString());
   }
 
   /**
-   * Displays the arrow on the tooltip container
+   * Shows the panel in the top layer while `isActive`, anchored to the trigger.
+   * @internal
    */
-  @property({ type: Boolean })
+  protected readonly topLayer = new TopLayerController(this, {
+    anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-tooltip'),
+    popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-tooltip__container'),
+    isOpen: () => this.isActive === true
+  });
+
+  /**
+   * Draws the small arrow on the panel, pointing at the trigger. On by
+   * default; turn it off with `hasArrow="false"` or the property.
+   */
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor hasArrow: boolean = true;
 
   /**
-   * Positions the dropdown tooltip absolutely to the trigger.
-   * - **default** places the tooltip to the top
-   * - **top** places the tooltip to the top
-   * - **bottom** places the tooltip to the bottom
-   * - **left** places the tooltip to the left
-   * - **right** places the tooltip to the right
+   * The side of the trigger the panel opens on: `top` (the default), `bottom`,
+   * `left` or `right`. With `isDynamic` the component may change it to keep the
+   * panel on screen.
    */
   @property()
   accessor position: 'top' | 'bottom' | 'left' | 'right' = 'top';
 
   /**
-   * Is active?
-   * - **true** Shows the tooltip container
-   * - **false** Hides the tooltip container
+   * Whether the panel is shown. Set and cleared by hover, focus and click; set
+   * it yourself to show the tooltip from code (prefer `open()` / `close()`,
+   * which also fire the events).
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor isActive: boolean;
 
   /**
-   * Is dynamic?
-   * - **true** Dynamically position the tooltip container based on it's position in the viewport
-   * - **false** Positions the tooltip container based on the position property
+   * Each time it opens, checks whether the panel would overflow the viewport
+   * and, if so, rewrites `position` to the opposite side.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor isDynamic: boolean;
 
   /**
-   * Is interactive?
-   * - **true** Tooltip container is visible on click and not hover/focus
-   * - **false** Tooltip container is visible on hover/focus
+   * Opens and closes only on click (or Enter/Space on the trigger), ignoring
+   * hover and focus, so the pointer can move into the panel. An outside click,
+   * Escape or Tab still closes it.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor isInteractive: boolean;
 
   /**
-   * Aria Described By attribute
-   * - Dynamically set for A11y
+   * The `id` the component gives its own panel, which the trigger wrapper's
+   * `aria-describedby` points at. Despite the name it is not a reference to
+   * your own element. Generated; set it only when you need a stable id.
    */
   @property()
   accessor ariaDescribedBy: string;
 
   /**
    * Query the tooltip container
+   * @internal
    */
   @query('.al-c-tooltip__container')
   accessor tooltipContainer: HTMLElement;
 
   /**
    * Query the tooltip trigger
+   * @internal
    */
   @query('.al-c-tooltip__trigger')
   accessor tooltipTrigger: HTMLElement;
@@ -112,14 +161,16 @@ export class ALTooltip extends ALElement {
   /**
    * A11y — true when the slotted trigger contains its own focusable control,
    * in which case the trigger wrapper must not add a second tab stop.
+   * @internal
    */
   @state()
   accessor triggerHasOwnFocusable: boolean = false;
 
   /**
    * Get the document dir
+   * @internal
    */
-  get isRTL() {
+  get isRTL(): boolean {
     return document.dir === 'rtl';
   }
 
@@ -194,6 +245,7 @@ export class ALTooltip extends ALElement {
 
   /**
    * Handle all dynamic placement
+   * @internal
    */
   async setDynamicPosition() {
     await this.updateComplete;
@@ -237,6 +289,7 @@ export class ALTooltip extends ALElement {
    * 2. Determine if the click occurred inside the active tooltip
    * 3. Check if the click occurred outside the active tooltip
    * 4. Close the tooltip if the click occurred outside it
+   * @internal
    */
   handleOnClickOutside(e: MouseEvent) {
     /* 1 */
@@ -254,6 +307,7 @@ export class ALTooltip extends ALElement {
    * Handle on keydown events
    * 1. If the tooltip is open and escape or tab is keyed, close the tooltip and return focus to the trigger
    * 2. If the enter or spacebar is keyed, toggle the tooltip open or close
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
     if (this.isActive) {
@@ -269,6 +323,7 @@ export class ALTooltip extends ALElement {
   /**
    * Handle on mouse over events
    * 1. If the toolip is interactive, ignore the mouse handler active state
+   * @internal
    */
   handleOnMouseOver() {
     if (!this.isInteractive) {
@@ -279,6 +334,7 @@ export class ALTooltip extends ALElement {
   /**
    * Handle on mouse out events
    * 1. If the toolip is interactive, ignore the mouse handler active state
+   * @internal
    */
   handleOnMouseOut() {
     if (!this.isInteractive) {
@@ -289,6 +345,12 @@ export class ALTooltip extends ALElement {
   /**
    * Handle on focus events
    * 1. If the toolip is interactive, ignore the focus handler active state
+   *
+   * Bound to `focusin` on the trigger wrapper, not `focus`. `focus` does not
+   * bubble, so it only ever fired for the wrapper's OWN tab stop: a slotted
+   * focusable trigger (`<al-button slot="trigger">`) took focus without the
+   * tooltip opening, leaving keyboard users nothing (WCAG 1.4.13 / 2.1.1).
+   * @internal
    */
   handleOnFocus() {
     if (!this.isInteractive) {
@@ -297,9 +359,19 @@ export class ALTooltip extends ALElement {
   }
 
   /**
-   * Set tooltip active state
-   * 1. Toggle the active state between true and false
-   * 2. Open/close the tooltip container based on isActive
+   * Close a hover/focus tooltip when focus leaves its trigger for somewhere
+   * outside this element.
+   * @internal
+   */
+  handleOnBlur(e: FocusEvent) {
+    if (this.isInteractive || !this.isActive) return;
+    const next = e.relatedTarget as Node | null;
+    if (next && (this.contains(next) || this.shadowRoot?.contains(next))) return;
+    this.close();
+  }
+
+  /**
+   * Show the tooltip if it is hidden, hide it if it is shown, firing the matching event.
    */
   toggleActive() {
     this.isActive = !this.isActive; /* 1 */
@@ -313,10 +385,7 @@ export class ALTooltip extends ALElement {
   }
 
   /**
-   * Open tooltip
-   * 1. Set isActive to true to show the tooltip
-   * 2. Set the dynamic positioning
-   * 3. Dispatch a custom event on open
+   * Show the tooltip (repositioning it first when `isDynamic`) and fire `onTooltipOpen`.
    */
   open() {
     this.isActive = true; /* 1 */
@@ -331,9 +400,7 @@ export class ALTooltip extends ALElement {
   }
 
   /**
-   * Close tooltip
-   * 1. Set isActive to false to hide the tooltip
-   * 2. Dispatch a custom event on close
+   * Hide the tooltip and fire `onTooltipClose`.
    */
   close() {
     this.isActive = false; /* 1 */
@@ -368,7 +435,8 @@ export class ALTooltip extends ALElement {
             tabindex=${ifDefined(this.triggerHasOwnFocusable ? undefined : '0')}
             aria-describedby=${this.ariaDescribedBy}
             @click=${this.toggleActive}
-            @focus=${this.handleOnFocus}
+            @focusin=${this.handleOnFocus}
+            @focusout=${this.handleOnBlur}
           >
             <slot name="trigger"></slot>
           </div>

@@ -1,7 +1,6 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import './accordion-panel';
-import '../../fixtures/f-po/f-po';
 
 export default {
   title: 'Atoms/Accordion Panel',
@@ -14,20 +13,30 @@ export default {
     },
   },
   argTypes: {
+    isActive: { control: 'boolean' },
     isDisabled: { control: 'boolean' },
     isLast: { control: 'boolean' },
   },
 };
 
+/*
+ * A standalone panel: one show/hide disclosure. In an <al-accordion> the
+ * accordion sets isLast on its last panel itself.
+ */
 const Template = (args) => html`
   <al-accordion-panel ${spread(args)}>
-    <div slot="header">Label</div>
-    <f-po>Accordion Panel</f-po>
+    <span slot="header">Shipping and returns</span>
+    <p>Orders ship within two business days. Unused items can be returned within 30 days for a full refund.</p>
   </al-accordion-panel>
 `;
 
 export const Default = Template.bind({});
 Default.args = {}
+
+export const Open = Template.bind({});
+Open.args = {
+  isActive: true,
+}
 
 export const Disabled = Template.bind({});
 Disabled.args = {

@@ -207,6 +207,77 @@ describe('al-radio-group', () => {
     expect(items(el)[1].isChecked).toBe(true);
     expect(new FormData(form).get('size'), 'current behavior — not form-associated').toBeNull();
   });
+  it('is a single tab stop: the checked radio, else the first enabled one', async () => {
+    // The contract promised one tab stop, but every radio input carried
+    // tabindex="0" in its own shadow root, so Tab visited every option.
+    const el = await fixture<ALRadioGroup>(html`
+      <al-radio-group label="Size">
+        <al-radio name="s" value="a" isDisabled>A</al-radio>
+        <al-radio name="s" value="b">B</al-radio>
+        <al-radio name="s" value="c">C</al-radio>
+      </al-radio-group>
+    `);
+    await el.updateComplete;
+    await tick();
+    const all = items(el);
+    await Promise.all(all.map((i) => i.updateComplete));
+    expect(all.map((i) => inputOf(i).getAttribute('tabindex'))).toEqual(['-1', null, '-1']);
+
+    await userEvent.click(inputOf(all[2]));
+    await el.updateComplete;
+    await Promise.all(all.map((i) => i.updateComplete));
+    expect(all.map((i) => inputOf(i).getAttribute('tabindex'))).toEqual(['-1', '-1', null]);
+  });
+
+  it('fires onRadioGroupChange for a click, not only for the arrow keys', async () => {
+    const el = await group();
+    await el.updateComplete;
+    await tick();
+    const seen: unknown[] = [];
+    el.addEventListener('onRadioGroupChange', (e) => seen.push((e as CustomEvent).detail.value));
+
+    await userEvent.click(inputOf(items(el)[2]));
+    await el.updateComplete;
+    expect(seen).toEqual(['md']);
+  });
+
+  it('checks the focused radio on Enter and keeps it checked', async () => {
+    // The radio checked itself on Enter, then the group's own Enter branch ran
+    // `checkedItem.isChecked = false` on that same radio, leaving nothing checked.
+    const el = await group();
+    await el.updateComplete;
+    await tick();
+    const all = items(el);
+
+    inputOf(all[1]).focus();
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    await Promise.all(all.map((i) => i.updateComplete));
+    expect(all.map((i) => !!i.isChecked)).toEqual([false, true, false, false]);
+    expect(el.checkedItem).toBe(all[1]);
+  });
+
+  it('still manages radios nested in a wrapper', async () => {
+    // The slot docs used to say "for a row, nest them in <al-layout direction=row wrap>",
+    // which left the group's own list of radios empty.
+    const el = await fixture<ALRadioGroup>(html`
+      <al-radio-group label="Size">
+        <div>
+          <al-radio name="s" value="a">A</al-radio>
+          <al-radio name="s" value="b">B</al-radio>
+        </div>
+      </al-radio-group>
+    `);
+    await el.updateComplete;
+    await tick();
+    const all = items(el);
+    expect(el.radios).toEqual(all);
+    await userEvent.click(inputOf(all[0]));
+    await userEvent.keyboard('{ArrowDown}');
+    await el.updateComplete;
+    expect(el.checkedItem).toBe(all[1]);
+  });
+
   it('does not hang when every item in the group is disabled', async () => {
     // radio-group.ts:199 walked `while (this.radioItems[newIndex].isDisabled)`
     // looking for an enabled item, and the wrap immediately below it kept the

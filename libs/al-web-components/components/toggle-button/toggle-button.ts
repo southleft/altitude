@@ -9,11 +9,85 @@ import { ALPopover } from '../popover/popover';
 import styles from './toggle-button.scss';
 
 /**
- * Component: al-toggle-button
- * @slot - The content to display in the toggle button
+ * True when `el` sits in an `<al-popover>`'s `trigger` slot (directly, or
+ * inside the element that carries `slot="trigger"`). Matches the popover by
+ * class and by tag, so a versioned registration (`al-popover-2-0-0`) counts.
+ */
+const isPopoverTrigger = (el: Element): boolean => {
+  for (let child = el, parent = el.parentElement; parent; child = parent, parent = parent.parentElement) {
+    if (parent instanceof ALPopover || /^al-popover(?:-\d|$)/.test(parent.localName)) {
+      return child.getAttribute('slot') === 'trigger';
+    }
+  }
+  return false;
+};
+
+/**
+ * Boolean attribute parser: a bare attribute or any other value means true,
+ * `"false"` means false, and removing the attribute means false. Lit's own
+ * Boolean converter reads ANY value, `"false"` included, as true, so markup
+ * such as `isActive="false"` (which the usage validator accepts) did the
+ * opposite of what it says.
+ */
+const booleanAttribute = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value.trim().toLowerCase() !== 'false';
+  }
+};
+
+/**
+ * A button with a selected (pressed) state: one segment of a view switch or
+ * range picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the
+ * trigger of an `<al-popover>` it contains. It renders `role="button"` with
+ * `aria-pressed`, takes focus, and responds to click, Enter and Space.
  *
- * @event onToggleButtonSelect - Fired when the button becomes selected. Detail: `{ item, selected }`.
- * @event onToggleButtonDeselect - Fired when the button becomes deselected. Detail: `{ item, selected }`.
+ * Selection model:
+ *
+ * - Activating it SELECTS it; activating a selected button keeps it selected.
+ *   With `hasToggle` it toggles instead (activating a selected button
+ *   deselects it). `hasToggle` is switched on automatically when the first
+ *   child is an `<al-popover>` or `<al-menu>`.
+ * - A button that controls a popup (it contains an `<al-popover>` or
+ *   `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects
+ *   on a click outside it and on Escape, as its popup closes.
+ * - Any other button keeps its selection until it is activated again (with
+ *   `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:
+ *   whatever owns the selection deselects the others.
+ *
+ * Segmented control (single select), with the selection owned by the page:
+ *
+ * ```html
+ * <div role="group" aria-label="Chart range" id="range">
+ *   <al-layout direction="row" gap="none">
+ *     <al-toggle-button variant="background" isSelected>1D</al-toggle-button>
+ *     <al-toggle-button variant="background">1W</al-toggle-button>
+ *     <al-toggle-button variant="background">1M</al-toggle-button>
+ *   </al-layout>
+ * </div>
+ * <script>
+ *   const range = document.getElementById('range');
+ *   range.addEventListener('onToggleButtonSelect', (e) => {
+ *     for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;
+ *   });
+ * </script>
+ * ```
+ *
+ * Do not use it for a one-off command (use `<al-button>`), for an on/off
+ * setting that applies immediately (use `<al-toggle>`), or for choosing one
+ * option inside a form (use `<al-radio-group>`). Do not slot another
+ * interactive control into it, other than the `<al-popover>` / `<al-menu>`
+ * it is built to host: the whole button is one `role="button"`.
+ *
+ * @summary Selectable button for segmented view switches, persistent filters and popover triggers.
+ *
+ * @slot - The button content: text, an icon (set `label` when it is icon-only), an `<al-avatar>`, or an `<al-popover>` / `<al-menu>` it opens.
+ *
+ * @fires {CustomEvent<{ item: ALToggleButton; selected: true }>} onToggleButtonSelect - Fired each time the button is activated into (or stays in) the selected state, and by `selectToggleButton()`. `item` is the button element.
+ * @fires {CustomEvent<{ item: ALToggleButton; selected: false }>} onToggleButtonDeselect - Fired when the button is deselected by activation (`hasToggle`), Escape or an outside click (popup-controlling buttons only), its popover's close button, or `deselectToggleButton()`. Setting `isSelected` directly fires nothing.
+ *
+ * @cssproperty --al-toggle-button-height - Minimum height (and minimum width) of the button. Defaults to `--al-theme-size-control-sm` (32px).
+ * @cssproperty --al-toggle-button-content-width - Width of the content box, e.g. to make every segment of a group equal. Defaults to `auto`.
+ * @cssproperty --al-toggle-button-justify-content - Alignment of the content inside the button. Defaults to `center`.
  */
 export class ALToggleButton extends ALElement {
   static el = 'al-toggle-button';
@@ -31,62 +105,69 @@ export class ALToggleButton extends ALElement {
   }
 
   /**
-   * Variant
-   * - **default** renders the toggle button without background styles
-   * - **background** renders the toggle button with background styles
+   * `background` gives the button a filled surface with a hairline border, the
+   * usual look for segments in a row. Unset, the button is transparent until
+   * hovered or selected.
    */
   @property()
   accessor variant: 'background';
 
   /**
-   * Accessible name for an icon-only toggle button. Visible slotted text supplies
-   * the name when this property is omitted.
+   * Accessible name for an icon-only toggle button, e.g. "Grid view". When set
+   * it replaces the visible text as the button's name; omit it when the slotted
+   * text already says what the button does.
    */
   @property()
   accessor label: string;
 
   /**
-   * Indicates the selected state of the toggle button.
+   * Whether the button is selected (pressed), mirrored to `aria-pressed`. Set
+   * it to choose the initial selection, or to deselect a sibling in a group;
+   * setting it fires no event.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor isSelected: boolean = false;
 
   /**
-   * If true, a fixed width will be set on the button.
-   * - Dynamically set based on the slotted component
+   * Removes the content padding. Set automatically after the first layout when
+   * the content is 48px wide or less (an icon-only button), and never unset
+   * again by the component.
    */
   @property({ type: Boolean })
   accessor isSmall: boolean;
 
   /**
-   * Has toggle?
-   * - Dynamically enabled when the first slotted element is an ALPopover or ALMenu.
-   * - **true** toggles the isSelected state on activation.
-   * - **false** selects on activation; Escape or an outside click can deselect.
+   * Makes activation toggle the selection (a selected button deselects when
+   * activated again) instead of always selecting. Switched on automatically
+   * when the first child is an `<al-popover>` or `<al-menu>`.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor hasToggle: boolean;
 
   /**
    * Query the toggle button
+   * @internal
    */
   @query('.al-c-toggle-button')
   accessor toggleButton: HTMLElement;
 
   /**
    * Query the toggle button content
+   * @internal
    */
   @query('.al-c-toggle-button__content')
   accessor toggleButtonContent: HTMLElement;
 
   /**
    * Query the slotted elements
+   * @internal
    */
   @queryAssignedElements()
   accessor slottedEls: Array<any>;
 
   /**
    * Check if toggle button has a popover and set property
+   * @internal
    */
   get hasPopover(): boolean {
     if (this.slottedEls[0] && this.slottedEls[0].nodeName === this.elementMap.get(ALPopover.el).toUpperCase()) {
@@ -94,6 +175,24 @@ export class ALToggleButton extends ALElement {
     } else {
       return false;
     }
+  }
+
+  /**
+   * True when this button drives a popup: it hosts an `<al-popover>` or an
+   * `<al-menu>`, or it is the `trigger` of an `<al-popover>` (the header
+   * pattern `<al-popover><al-toggle-button slot="trigger">`). Only such a
+   * button clears its selection on an outside click or Escape, because the
+   * popup it stands for closes then too.
+   *
+   * Every button used to deselect on ANY outside mousedown, so a row of toggle
+   * buttons could not hold a selection: clicking anywhere else on the page
+   * cleared a segmented range picker.
+   * @internal
+   */
+  get controlsPopup(): boolean {
+    const first = this.slottedEls?.[0];
+    if (this.hasPopover || (first && first.nodeName === this.elementMap.get(ALMenu.el).toUpperCase())) return true;
+    return isPopoverTrigger(this);
   }
 
   /**
@@ -152,6 +251,7 @@ export class ALToggleButton extends ALElement {
   /**
    * Set is small
    * 1. If the toggle button content width is less than 48, then set isSmall to true to remove the padding.
+   * @internal
    */
   setIsSmall() {
     if (this.toggleButtonContent.clientWidth <= 48) {
@@ -163,6 +263,7 @@ export class ALToggleButton extends ALElement {
    * Toggle toggle button selected state
    * 1. Toggle the selected state between true and false
    * 2. Select/deselect the toggle button based on isSelected
+   * @internal
    */
   toggleSelected() {
     if (this.hasToggle) {
@@ -180,10 +281,8 @@ export class ALToggleButton extends ALElement {
   }
 
   /**
-   * Select the toggle button
-   * 1. Set isSelected to true
-   * 2. If has a slotted popover, set is active to true
-   * 3. Dispatch the custom event
+   * Select the button, open its slotted `<al-popover>` (if any) and fire
+   * `onToggleButtonSelect`.
    */
   public selectToggleButton() {
     this.isSelected = true; /* 1 */
@@ -202,11 +301,9 @@ export class ALToggleButton extends ALElement {
   }
 
   /**
-   * Deselect the toggle button
-   * 1. Set isSelected to false
-   * 2. Return focus to the toggle button
-   * 3. If has a slotted popover, set is active to false
-   * 4. Dispatch the custom event
+   * Deselect the button, move focus to it, close its slotted `<al-popover>`
+   * (if any) and fire `onToggleButtonDeselect`. To clear the other buttons of
+   * a group without moving focus, set their `isSelected = false` instead.
    */
   public deselectToggleButton() {
     this.isSelected = false; /* 1 */
@@ -231,6 +328,7 @@ export class ALToggleButton extends ALElement {
   /**
    * Handle on click
    * 1. If the toggle button is clicked, toggle the selected state
+   * @internal
    */
   handleOnClick(e: MouseEvent) {
     if ((this.hasPopover && e.target === this.toggleButtonContent) || !this.hasPopover) {
@@ -240,7 +338,9 @@ export class ALToggleButton extends ALElement {
 
   /**
    * Handle on keydown
-   * Enter and Space use the same selection behavior as a click; Escape deselects.
+   * Enter and Space use the same selection behavior as a click; Escape
+   * deselects a button that controls a popup.
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
     // Do not consume keyboard input from an interactive slotted descendant.
@@ -251,21 +351,22 @@ export class ALToggleButton extends ALElement {
     }
 
     /* 2 */
-    if (this.isSelected === true && e.code === 'Escape') {
+    if (this.isSelected === true && e.code === 'Escape' && this.controlsPopup) {
       this.deselectToggleButton();
     }
   }
 
   /**
    * Handles the click event outside the component:
-   * 1. Check if the toggle button is selected
+   * 1. Check if the toggle button is selected and controls a popup
    * 2. Determine if the click occurred inside the selected toggle button
    * 3. Check if the click occurred outside the selected toggle button
    * 4. Close the toggle button if the click occurred outside it
+   * @internal
    */
   handleOnClickOutside(e: MouseEvent) {
     /* 1 */
-    if (this.isSelected) {
+    if (this.isSelected && this.controlsPopup) {
       const didClickInside = e.composedPath().includes(this.shadowRoot.host); /* 2 */
       /* 3 */
       if (!didClickInside) {

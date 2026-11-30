@@ -1,8 +1,14 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import '../icon/icons/add';
-import '../icon/icons/chevron-down';
+import { registerIcons } from '../icon/registry';
+import pencilSimple from '../icon/phosphor/pencil-simple';
+import package_ from '../icon/phosphor/package';
+import '../icon/icon';
+import '../menu/menu';
 import './menu-item';
+
+// Explicit registration, the production pattern for <al-icon name="…">.
+registerIcons({ 'pencil-simple': pencilSimple, package: package_ });
 
 export default {
   title: 'Atoms/Navigation/Menu Item',
@@ -32,9 +38,6 @@ export default {
     isHeader: {
       control: 'boolean'
     },
-    isExpandableHeader: {
-      control: 'boolean'
-    },
     isExpanded: {
       control: 'boolean'
     },
@@ -42,9 +45,6 @@ export default {
       control: 'boolean'
     },
     isDisabled: {
-      control: 'boolean'
-    },
-    isHidden: {
       control: 'boolean'
     },
     label: {
@@ -56,13 +56,47 @@ export default {
   },
 };
 
-const Template = (args) => html`<al-menu-item ${spread(args)} data-testid="menu-item">Menu Item</al-menu-item>`;
+/*
+ * Items live in an <al-menu>, which owns keyboard navigation, the tab stop and selection. The
+ * story's args apply to the first item.
+ */
+const Template = (args) => html`
+  <al-menu label="Order actions" width="240">
+    <al-menu-item value="edit" ${spread(args)}>Edit order</al-menu-item>
+    <al-menu-item value="duplicate">Duplicate</al-menu-item>
+    <al-menu-item value="cancel">Cancel order</al-menu-item>
+  </al-menu>
+`;
 
 const TemplateWithIcon = (args) => html`
-  <al-menu-item ${spread(args)} data-testid="menu-item">
-    <al-icon-add slot="before"></al-icon-add>
-    Menu Item
-  </al-menu-item>
+  <al-menu label="Order actions" width="240">
+    <al-menu-item value="edit" ${spread(args)}>
+      <al-icon name="pencil-simple" slot="before"></al-icon>
+      Edit order
+    </al-menu-item>
+    <al-menu-item value="duplicate">Duplicate</al-menu-item>
+    <al-menu-item value="cancel">Cancel order</al-menu-item>
+  </al-menu>
+`;
+
+/* A header with a `groupId` collapses the items after it; without one it is only a heading. */
+const TemplateHeader = (args) => html`
+  <al-menu label="Inventory" width="240">
+    <al-menu-item ${spread(args)}>Inventory</al-menu-item>
+    <al-menu-item value="all-products">All products</al-menu-item>
+    <al-menu-item value="low-stock">Low stock</al-menu-item>
+  </al-menu>
+`;
+
+const TemplateHeaderWithIcon = (args) => html`
+  <al-menu label="Inventory" width="240">
+    <al-menu-item ${spread(args)}>
+      <al-icon name="package" slot="before"></al-icon>
+      Inventory
+    </al-menu-item>
+    <al-menu-item value="all-products">All products</al-menu-item>
+    <al-menu-item value="low-stock">Low stock</al-menu-item>
+  </al-menu>
 `;
 
 export const Default = Template.bind({});
@@ -91,76 +125,78 @@ DefaultWithIconDisabled.args = {
   isDisabled: true
 };
 
-export const Header = Template.bind({});
+export const Header = TemplateHeader.bind({});
 Header.args = {
   isHeader: true
 };
 
-export const HeaderSelected = Template.bind({});
+export const HeaderSelected = TemplateHeader.bind({});
 HeaderSelected.args = {
   ...Header.args,
   isSelected: true
 };
 
-export const HeaderDisabled = Template.bind({});
+export const HeaderDisabled = TemplateHeader.bind({});
 HeaderDisabled.args = {
   ...Header.args,
   isDisabled: true
 };
 
-export const HeaderWithIcon = TemplateWithIcon.bind({});
+export const HeaderWithIcon = TemplateHeaderWithIcon.bind({});
 HeaderWithIcon.args = {
   ...Header.args
 };
 
-export const HeaderWithIconSelected = TemplateWithIcon.bind({});
+export const HeaderWithIconSelected = TemplateHeaderWithIcon.bind({});
 HeaderWithIconSelected.args = {
   ...Header.args,
   isSelected: true
 };
 
-export const HeaderWithIconDisabled = TemplateWithIcon.bind({});
+export const HeaderWithIconDisabled = TemplateHeaderWithIcon.bind({});
 HeaderWithIconDisabled.args = {
   ...Header.args,
   isDisabled: true
 };
 
-export const HeaderGroup = Template.bind({});
+/* A collapsed group: only the header shows, with its expand control. */
+export const HeaderGroup = TemplateHeader.bind({});
 HeaderGroup.args = {
   ...Header.args,
-  groupId: '123'
+  groupId: 'inventory'
 };
 
-export const HeaderGroupSelected = Template.bind({});
+export const HeaderGroupExpanded = TemplateHeader.bind({});
+HeaderGroupExpanded.args = {
+  ...HeaderGroup.args,
+  isExpanded: true
+};
+
+export const HeaderGroupSelected = TemplateHeader.bind({});
 HeaderGroupSelected.args = {
   ...HeaderGroup.args,
   isSelected: true
 };
 
-export const HeaderGroupDisabled = Template.bind({});
+export const HeaderGroupDisabled = TemplateHeader.bind({});
 HeaderGroupDisabled.args = {
   ...HeaderGroup.args,
   isDisabled: true
 };
 
-export const HeaderGroupWithIcon = TemplateWithIcon.bind({});
+export const HeaderGroupWithIcon = TemplateHeaderWithIcon.bind({});
 HeaderGroupWithIcon.args = {
   ...HeaderGroup.args
 };
 
-export const HeaderGroupWithIconSelected = TemplateWithIcon.bind({});
+export const HeaderGroupWithIconSelected = TemplateHeaderWithIcon.bind({});
 HeaderGroupWithIconSelected.args = {
   ...HeaderGroup.args,
   isSelected: true
 };
 
-export const HeaderGroupWithIconDisabled = TemplateWithIcon.bind({});
+export const HeaderGroupWithIconDisabled = TemplateHeaderWithIcon.bind({});
 HeaderGroupWithIconDisabled.args = {
   ...HeaderGroup.args,
   isDisabled: true
 };
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-

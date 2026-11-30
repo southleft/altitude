@@ -2,19 +2,21 @@ import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../checkbox/checkbox';
 import '../field-note/field-note';
-import '../icon/icons/help';
-import '../icon/icons/warning-circle';
+import '../icon/icon';
+import { question, warningCircle } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import './checkbox-group';
-import '../layout/layout';
+
+registerIcons({ question, 'warning-circle': warningCircle });
 
 export default {
   title: 'Molecules/Form/Checkbox Group',
   component: 'al-checkbox-group',
-  tags: [ 'autodocs' ],
+  tags: ['autodocs'],
   parameters: {
     status: { type: 'beta' },
     actions: {
-      handles: ['onCheckboxChange']
+      handles: ['onCheckboxGroupChange']
     }
   },
   argTypes: {
@@ -30,6 +32,10 @@ export default {
     hideLegend: {
       control: 'boolean'
     },
+    direction: {
+      control: 'radio',
+      options: ['column', 'row']
+    },
     label: {
       control: 'text'
     },
@@ -41,23 +47,20 @@ export default {
     },
     fieldId: {
       control: 'text'
-    },
-    ariaDescribedBy: {
-      control: 'text'
-    },
+    }
   },
   args: {
-    label: 'Checkbox group legend label',
-    fieldNote: 'This is a field note.'
+    label: 'Warehouses',
+    fieldNote: 'Stock levels are summed across the warehouses you select.'
   }
 };
 
 const Template = (args) =>
-  html` <al-checkbox-group ${spread(args)} data-testid="checkbox-group">
-    <al-checkbox name="checkbox-name" value="checkbox-value-1">Checkbox 1</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-2">Checkbox 2</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-3">Checkbox 3</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-4" ?isDisabled=${true}>Checkbox 4</al-checkbox>
+  html` <al-checkbox-group ${spread(args)}>
+    <al-checkbox name="warehouse" value="austin">Austin, TX</al-checkbox>
+    <al-checkbox name="warehouse" value="chicago">Chicago, IL</al-checkbox>
+    <al-checkbox name="warehouse" value="portland">Portland, OR</al-checkbox>
+    <al-checkbox name="warehouse" value="toronto" ?isDisabled=${true}>Toronto, ON (offline)</al-checkbox>
   </al-checkbox-group>`;
 
 export const Default = Template.bind({});
@@ -68,7 +71,7 @@ Error.args = {
   isError: true,
   isRequired: true,
   fieldNote: false,
-  errorNote: 'This is an error note.'
+  errorNote: 'Select at least one warehouse.'
 };
 
 export const Disabled = Template.bind({});
@@ -81,42 +84,31 @@ HiddenLegend.args = {
   hideLegend: true
 };
 
-/**
- * Arrangement belongs to `<al-layout>`. Nest the items in an
- * `<al-layout direction="row" wrap>`; the group owns only the fieldset
- * semantics, the field note, and the required/disabled cascade.
- */
-const TemplateHorizontal = (args) =>
-  html` <al-checkbox-group ${spread(args)}>
-    <al-layout direction="row" wrap gap="md">
-      <al-checkbox name="checkbox-name" value="checkbox-value-1">Checkbox 1</al-checkbox>
-      <al-checkbox name="checkbox-name" value="checkbox-value-2">Checkbox 2</al-checkbox>
-      <al-checkbox name="checkbox-name" value="checkbox-value-3">Checkbox 3</al-checkbox>
-    </al-layout>
-  </al-checkbox-group>`;
-
-export const Horizontal = TemplateHorizontal.bind({});
-Horizontal.args = {};
+/** `direction="row"` lays the checkboxes out inline, wrapping when they run out of room. */
+export const Horizontal = Template.bind({});
+Horizontal.args = {
+  direction: 'row'
+};
 
 const TemplateSlottedFieldNote = (args) =>
   html` <al-checkbox-group ${spread(args)}>
-    <al-checkbox name="checkbox-name" value="checkbox-value-1">Checkbox 1</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-2">Checkbox 2</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-3">Checkbox 3</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-4" ?isDisabled=${true}>Checkbox 4</al-checkbox>
-    <al-field-note slot="field-note"><al-icon-help></al-icon-help>This is a field note.</al-field-note>
+    <al-checkbox name="warehouse" value="austin">Austin, TX</al-checkbox>
+    <al-checkbox name="warehouse" value="chicago">Chicago, IL</al-checkbox>
+    <al-checkbox name="warehouse" value="portland">Portland, OR</al-checkbox>
+    <al-field-note slot="field-note"><al-icon name="question"></al-icon>Stock levels are summed across the warehouses you select.</al-field-note>
   </al-checkbox-group>`;
 
 export const SlottedFieldNote = TemplateSlottedFieldNote.bind({});
-SlottedFieldNote.args = {};
+SlottedFieldNote.args = {
+  fieldNote: false
+};
 
 const TemplateSlottedErrorNote = (args) =>
   html` <al-checkbox-group ${spread(args)}>
-    <al-checkbox name="checkbox-name" value="checkbox-value-1">Checkbox 1</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-2">Checkbox 2</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-3">Checkbox 3</al-checkbox>
-    <al-checkbox name="checkbox-name" value="checkbox-value-4" ?isDisabled=${true}>Checkbox 4</al-checkbox>
-    <al-field-note slot="error"><al-icon-warning-circle></al-icon-warning-circle>This is an error note.</al-field-note>
+    <al-checkbox name="warehouse" value="austin">Austin, TX</al-checkbox>
+    <al-checkbox name="warehouse" value="chicago">Chicago, IL</al-checkbox>
+    <al-checkbox name="warehouse" value="portland">Portland, OR</al-checkbox>
+    <al-field-note slot="error"><al-icon name="warning-circle"></al-icon>Select at least one warehouse.</al-field-note>
   </al-checkbox-group>`;
 
 export const SlottedErrorNote = TemplateSlottedErrorNote.bind({});

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-toast.schema.json",
   "title": "ALToast (al-toast)",
-  "description": "Component: al-toast",
+  "description": "A brief, non-blocking notification that confirms or reports the result of\nsomething the user just did: \"Changes saved\", \"Export failed\", \"3 items\nmoved\". A one-line title (the default slot), an optional `description`, an\noptional status icon (`variant`), optional actions such as Undo, and\noptionally a close button and auto-dismissal.\n\nA toast is HIDDEN until it is shown: set `isActive` or call `open()`.\n`close()`, the close button, Escape and auto-close hide it again. It renders\nin normal flow at the full width of its container; it is not fixed to the\nviewport and does not stack itself. For a corner stack, put toasts in an\n`<al-layout direction=\"column\" gap=\"sm\">` inside a fixed-position region you\nown.\n\nDo not use it for a message that must stay until the user acts on it (use\n`<al-banner>` for page-level news, `<al-alert>` for a message tied to a\nsection or form), or for a decision the user must make before continuing\n(use `<al-dialog>`). Do not rely on auto-close for anything the user must\nread: hovering or focusing the toast pauses it, but a user who looks away\nmisses it.\n\nAccessibility: the container is `role=\"alert\"`, an assertive live region,\nfor every variant, so screen readers interrupt to announce it when it is\nshown. Escape closes a dismissible toast only while focus is inside it.",
   "type": "object",
   "altitude": {
     "tagName": "al-toast",
@@ -16,26 +16,26 @@
     },
     "slots": [
       {
-        "description": "The toast title or primary text",
+        "description": "The toast's title: one short line, e.g. \"Changes saved\".",
         "name": ""
       },
       {
-        "description": "Actions to optionally display in the toast",
+        "description": "Optional actions, typically one or two small `<al-button>`s such as \"Undo\" or \"View\".",
         "name": "actions"
       },
       {
-        "description": "Slot in an icon to override the default one",
+        "description": "An icon that replaces the `variant` icon. Rendered in the icon position even when `variant` is unset.",
         "name": "icon"
       }
     ],
     "events": [
       {
-        "name": "onToastClose",
-        "description": "Fired when the toast is dismissed. Detail: `{ active }`."
+        "name": "onToastOpen",
+        "description": "Fired by `open()`. Setting `isActive` directly does not fire it."
       },
       {
-        "name": "onToastOpen",
-        "description": "Fired when the toast becomes visible. Detail: `{ active }`."
+        "name": "onToastClose",
+        "description": "Fired whenever the toast closes through `close()`: the close button, Escape, auto-close, or your own call. Setting `isActive` directly does not fire it."
       }
     ],
     "cssParts": [],
@@ -50,7 +50,7 @@
       "additionalProperties": false,
       "properties": {
         "variant": {
-          "description": "Variants\n- **default** renders a toast that represents an informative state\n- **success** renders a toast that represents a success state\n- **warning** renders a toast that represents a warning state\n- **danger** renders a toast that represents an danger state",
+          "description": "The status the toast reports, shown as a leading icon in that status's\ncolour: `info` (info circle), `success` (check circle), `warning`\n(triangle) or `danger` (warning circle). The toast's surface does not\nchange. Unset, there is no icon.",
           "type": "string",
           "enum": [
             "info",
@@ -60,26 +60,27 @@
           ]
         },
         "description": {
-          "description": "The toast description text",
+          "description": "Secondary text below the title, e.g. \"Spring catalog is live on the storefront.\"",
           "type": "string"
         },
         "isActive": {
-          "description": "Is active?\n- **true** Displays the toast on the screen\n- **false** Hides the toast on the screen",
+          "description": "Shows the toast while true; hidden (`display: none`) otherwise, which is\nthe initial state. `open()` and `close()` set it and also fire the\nopen/close events; setting it directly fires nothing.",
           "type": "boolean"
         },
         "isDismissible": {
-          "description": "Is dismissible?\n- **false** If false, the toast will auto close after a delay\n- **true**  If true, this disables auto close and adds the ability for the user close the toast",
+          "description": "Adds a close button (accessible name \"Close\") and lets Escape close the\ntoast while focus is inside it. It does not affect auto-close: that is\n`autoClose` alone.",
           "type": "boolean"
         },
         "autoClose": {
-          "description": "Auto close?\n- Set whether you want the toast to auto close. Adjust the autoCloseDelay if you want longer than 3 seconds",
+          "description": "Closes the toast `autoCloseDelay` seconds after it is shown. The countdown\npauses while the pointer is over the toast or focus is inside it, and\nrestarts from the full delay when they leave.",
           "type": "boolean"
         },
         "autoCloseDelay": {
-          "description": "Delay property\n1. Number of seconds to close the toast when autoClose is enabled\n2. Default amount is 3",
+          "description": "Seconds before an `autoClose` toast closes. Defaults to 3.",
           "type": "number"
         },
         "showProgress": {
+          "description": "Shows a progress bar along the bottom that counts down the auto-close\ndelay. Only renders while `autoClose` is set and the toast is shown.",
           "type": "boolean"
         }
       }

@@ -1,12 +1,14 @@
 // SCSS import-rewrite plugin — SHARED build glue.
 //
-// Extracted from `vite.config.mjs` (where it was a private function) so the
-// @southleft/al-react Storybook can use the identical plugin instead of copying it. Two
-// consumers today:
-//   * `libs/al-web-components/vite.config.mjs`         — the library build
-//   * `libs/al-react/.storybook/main.ts`               — so that Storybook can
-//     compile the shared `Foundations/*` documentation elements, which live in
-//     @southleft/al-web-components source and use the bare-`.scss` import form
+// Extracted from `vite.config.mjs` (where it was a private function) so every
+// build that compiles @southleft/al-web-components SOURCE uses the identical
+// plugin instead of a copy. Consumers today:
+//   * `libs/al-web-components/vite.config.mjs`              — the library build
+//   * `libs/al-web-components/story-fixture/vite.config.mjs` — the story fixture
+//   * `libs/sl-web-components/vite.config.mjs`              — the brand layer
+//   * `vitest.config.mts` (the `wc` project)                — the unit tests
+// (It was first extracted for the @southleft/al-react Storybook, retired
+// 2026-08-25.)
 //
 // WHAT IT DOES
 // The component code uses `import styles from './x.scss'` and then

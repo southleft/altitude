@@ -7,8 +7,11 @@ import '../../components/button/button';
 import '../../components/layout/layout';
 import '../../components/logo/logo';
 import '../../components/link/link';
-import '../../components/avatar/avatar';
-import '../../components/icon/icons/menu';
+import '../icon/icon';
+import { list } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
+
+registerIcons({ list });
 
 export default {
   title: 'Organisms/Header',
@@ -26,17 +29,28 @@ export default {
  * height, and the opt-in `sticky` / `elevated` behaviour. It takes NO position on
  * what sits where: nest an `<al-layout>` and arrange there.
  *
- * These stories are one composition each, not a set of supported configurations.
- * Any arrangement `<al-layout>` can express, the header can hold.
+ * This composition holds from 1440px down to 350px with no breakpoints. The
+ * brand mark and the primary `<nav>` share one wrapping cluster, and the
+ * account avatar sits beside it: on a wide bar everything is one row; on a
+ * phone the nav drops onto a second line under the logo while the avatar
+ * stays at the top right. The bar grows because its height is a minimum.
+ *
+ * The brand mark is the base library's default `<al-logo>` (the Altitude
+ * wordmark); a product puts its own mark here. The `<nav>` carries the
+ * landmark and its accessible name; the header does not add either.
  */
 export const Default = ({ sticky, elevated, ...args }) => html`
-  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated} data-testid="header">
-    <al-layout direction="row" align="center" justify="between">
-      <al-logo></al-logo>
-      <al-layout direction="row" gap="md" align="center">
-        <al-link href="#">Components</al-link>
-        <al-link href="#">Tokens</al-link>
-        <al-link href="#">Patterns</al-link>
+  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated}>
+    <al-layout direction="row" align="center" justify="between" gap="md">
+      <al-layout direction="row" align="center" gap="xl" wrap>
+        <al-logo></al-logo>
+        <nav aria-label="Primary">
+          <al-layout direction="row" align="center" gap="md" wrap>
+            <al-link href="#">Components</al-link>
+            <al-link href="#">Tokens</al-link>
+            <al-link href="#">Patterns</al-link>
+          </al-layout>
+        </nav>
       </al-layout>
       <al-avatar variant="sm">MK</al-avatar>
     </al-layout>
@@ -45,20 +59,24 @@ export const Default = ({ sticky, elevated, ...args }) => html`
 Default.args = { elevated: true };
 
 /**
- * A wordmark, a nav, and an action cluster on one row. The nav takes the free
- * space via `grow`; the other two size to their content.
+ * A wordmark, a longer nav, and an action cluster. The same wrapping cluster as
+ * the default keeps it usable when the bar narrows.
  */
 export const BrandNavActions = ({ sticky, elevated, ...args }) => html`
-  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated} data-testid="header">
-    <al-layout direction="row" align="center" gap="lg">
-      <al-logo variant="southleft"></al-logo>
-      <al-layout direction="row" align="center" gap="md" grow>
-        <al-link href="#">Product</al-link>
-        <al-link href="#">Solutions</al-link>
-        <al-link href="#">Developers</al-link>
-        <al-link href="#">Pricing</al-link>
-        <al-link href="#">Docs</al-link>
-        <al-link href="#">Company</al-link>
+  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated}>
+    <al-layout direction="row" align="center" justify="between" gap="lg">
+      <al-layout direction="row" align="center" gap="xl" wrap>
+        <al-logo></al-logo>
+        <nav aria-label="Primary">
+          <al-layout direction="row" align="center" gap="md" wrap>
+            <al-link href="#">Product</al-link>
+            <al-link href="#">Solutions</al-link>
+            <al-link href="#">Developers</al-link>
+            <al-link href="#">Pricing</al-link>
+            <al-link href="#">Docs</al-link>
+            <al-link href="#">Company</al-link>
+          </al-layout>
+        </nav>
       </al-layout>
       <al-layout direction="row" align="center" gap="sm">
         <al-button variant="tertiary">Sign in</al-button>
@@ -74,18 +92,20 @@ BrandNavActions.args = { sticky: true, elevated: true };
  * stacked `<al-layout>`s — the bar grows because its height is a MINIMUM, not a
  * fixed value.
  */
-export const TwoRow = (args) => html`
-  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated} data-testid="header">
+export const TwoRow = ({ sticky, elevated, ...args }) => html`
+  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated}>
     <al-layout direction="column" gap="sm">
       <al-layout direction="row" align="center" justify="between">
-        <al-logo variant="southleft"></al-logo>
-        <al-avatar></al-avatar>
+        <al-logo></al-logo>
+        <al-avatar variant="sm">MK</al-avatar>
       </al-layout>
-      <al-layout direction="row" align="center" gap="md">
-        <al-link href="#">Overview</al-link>
-        <al-link href="#">Activity</al-link>
-        <al-link href="#">Settings</al-link>
-      </al-layout>
+      <nav aria-label="Account">
+        <al-layout direction="row" align="center" gap="md" wrap>
+          <al-link href="#">Overview</al-link>
+          <al-link href="#">Activity</al-link>
+          <al-link href="#">Settings</al-link>
+        </al-layout>
+      </nav>
     </al-layout>
   </al-header>
 `;
@@ -94,12 +114,12 @@ TwoRow.args = { elevated: true };
 /**
  * A brand mark is sized by the page, not the header — nothing here constrains it.
  */
-export const WithImageLogo = (args) => html`
-  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated} data-testid="header">
+export const WithImageLogo = ({ sticky, elevated, ...args }) => html`
+  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated}>
     <al-layout direction="row" align="center" justify="between">
       <img src=${placeholderImages.logo} alt="Acme" width="160" height="40" />
       <al-button variant="tertiary">
-        <al-icon-menu slot="before"></al-icon-menu>
+        <al-icon slot="before" name="list"></al-icon>
         Menu
       </al-button>
     </al-layout>
@@ -111,10 +131,10 @@ WithImageLogo.args = {};
  * Plain by default. Without `sticky` and `elevated` the header is an in-flow
  * landmark, suitable for an embedded or in-page header.
  */
-export const Plain = (args) => html`
-  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated} data-testid="header">
+export const Plain = ({ sticky, elevated, ...args }) => html`
+  <al-header ${spread(args)} ?sticky=${sticky} ?elevated=${elevated}>
     <al-layout direction="row" align="center" justify="between">
-      <al-logo variant="southleft"></al-logo>
+      <al-logo></al-logo>
       <al-button variant="tertiary">Sign in</al-button>
     </al-layout>
   </al-header>

@@ -1,9 +1,15 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
+import { registerIcons } from '../icon/registry';
+import question from '../icon/phosphor/question';
+import warningCircle from '../icon/phosphor/warning-circle';
 import '../field-note/field-note';
-import '../icon/icons/help';
-import '../icon/icons/warning-circle';
+import '../icon/icon';
+import '../radio-group/radio-group';
 import './radio';
+
+// Explicit registration, the production pattern for <al-icon name="…">.
+registerIcons({ question, 'warning-circle': warningCircle });
 
 export default {
   title: 'Atoms/Form/Radio',
@@ -51,16 +57,21 @@ export default {
     },
   },
   args: {
-    name: 'radio-name',
-    value: 'radio-value',
-    fieldNote: 'This is a field note.',
+    name: 'shipping',
+    value: 'standard',
+    fieldNote: 'Arrives in 3 to 5 business days.',
   },
 };
 
+/*
+ * A radio is one option of a question, so it is shown in its al-radio-group (which supplies the
+ * legend, one tab stop and arrow keys). The story's args apply to the first radio.
+ */
 const Template = (args) => html`
-  <al-radio ${spread(args)} data-testid="radio">
-    Radio
-  </al-radio>`;
+  <al-radio-group label="Shipping speed">
+    <al-radio ${spread(args)}>Standard</al-radio>
+    <al-radio name="shipping" value="express" fieldNote="Arrives in 1 to 2 business days.">Express</al-radio>
+  </al-radio-group>`;
 
 export const Default = Template.bind({});
 Default.args = {};
@@ -75,7 +86,19 @@ Error.args = {
   isError: true,
   isRequired: true,
   fieldNote: false,
-  errorNote: 'This is an error note.',
+  errorNote: 'Choose a shipping speed.',
+};
+
+/**
+ * Chosen but rejected: the radio stays checked and keeps the danger edge until the user picks
+ * another option.
+ */
+export const CheckedError = Template.bind({});
+CheckedError.args = {
+  isChecked: true,
+  isError: true,
+  fieldNote: false,
+  errorNote: 'Standard shipping is not available to this address.',
 };
 
 export const Disabled = Template.bind({});
@@ -95,7 +118,7 @@ DisabledError.args = {
   isDisabled: true,
   isRequired: true,
   fieldNote: false,
-  errorNote: 'This is an error note.',
+  errorNote: 'Choose a shipping speed.',
 };
 
 export const HiddenLabel = Template.bind({});
@@ -105,20 +128,23 @@ HiddenLabel.args = {
 };
 
 const TemplateSlottedFieldNote = (args) => html`
-  <al-radio ${spread(args)}>
-    Radio
-    <al-field-note slot="field-note"><al-icon-help></al-icon-help>This is a field note.</al-field-note>
-  </al-radio>`;
+  <al-radio-group label="Shipping speed">
+    <al-radio ${spread(args)}>
+      Standard
+      <al-field-note slot="field-note"><al-icon name="question"></al-icon>Arrives in 3 to 5 business days.</al-field-note>
+    </al-radio>
+  </al-radio-group>`;
 
 export const SlottedFieldNote = TemplateSlottedFieldNote.bind({});
-SlottedFieldNote.args = {
-};
+SlottedFieldNote.args = {};
 
 const TemplateSlottedErrorNote = (args) => html`
-  <al-radio ${spread(args)}>
-    Radio
-    <al-field-note slot="error"><al-icon-warning-circle></al-icon-warning-circle>This is an error note.</al-field-note>
-  </al-radio>`;
+  <al-radio-group label="Shipping speed">
+    <al-radio ${spread(args)}>
+      Standard
+      <al-field-note slot="error"><al-icon name="warning-circle"></al-icon>Choose a shipping speed.</al-field-note>
+    </al-radio>
+  </al-radio-group>`;
 
 export const SlottedErrorNote = TemplateSlottedErrorNote.bind({});
 SlottedErrorNote.args = {
@@ -126,7 +152,3 @@ SlottedErrorNote.args = {
   isRequired: true,
   fieldNote: false,
 };
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/

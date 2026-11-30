@@ -1,4 +1,4 @@
-import { TemplateResult, unsafeCSS } from 'lit';
+import { PropertyValues, TemplateResult, nothing, unsafeCSS } from 'lit';
 import { state, property, query, queryAsync, queryAssignedElements } from 'lit/decorators.js';
 import getFocusableElements from '../../directives/getFocusableElements';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -15,16 +15,37 @@ import { DialogController } from '../../controllers/dialog';
 import styles from './dialog.scss';
 
 /**
- * A modal panel for a focused task or decision, with optional header and footer content.
- * Use the trigger slot to open it and provide a clear heading and dismissal action.
- * @slot - The main body of the dialog
- * @slot trigger - The trigger that opens/closes the dialog
- * @slot header - The header of the dialog that appears above the main slot
- * @slot footer - The footer of the dialog that appears below the main slot
+ * A modal panel centred over the page for a focused task or decision that must be finished or
+ * dismissed before the user goes on: confirming a destructive action, editing a record, a short
+ * form. While it is open the rest of the page is inert, focus is trapped inside, and page scroll
+ * is locked; on close, focus returns to the control that opened it (or to whatever had focus).
  *
- * @event onDialogOpen - Fired when the dialog opens. Detail: `{ active, item }` — the new open state and the dialog element itself.
- * @event onDialogClose - Fired when the dialog closes by any means, including backdrop click and Escape. Detail: `{ active, item }`.
- * @event onDialogCloseButton - Fired only when the dialog's close button is activated. Detail: `{ active, item }`. Use `onDialogClose` to catch every close path.
+ * Open it with a control in the `trigger` slot, with `open()`, or by setting `isActive` (the
+ * same side effects and events follow every path). It closes on its close (×) button, Escape, a
+ * click outside the panel (unless `disableClickOutside`), `close()`, or clearing `isActive`. Give
+ * it a `heading` (or `header` content): that is its accessible name. Put the actions in the
+ * `footer`, typically an `<al-layout direction="row" justify="end">` of buttons.
+ *
+ * Do not use it for supporting content the user works alongside (`al-drawer`), for a hint or a
+ * few actions anchored to a control (`al-tooltip`, `al-popover`), for a message on the page
+ * (`al-alert`, `al-banner`), for feedback that dismisses itself (`al-toast`), or for an action
+ * search (`al-command-palette`).
+ *
+ * @summary Modal dialog with focus trap, inert page, Escape/outside-click dismissal and focus restore.
+ *
+ * @slot - The dialog body.
+ * @slot trigger - Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space.
+ * @slot header - Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name.
+ * @slot footer - The dialog's actions, below the body.
+ *
+ * @fires {CustomEvent<{ active: boolean; item: HTMLElement }>} onDialogOpen - Fired when the dialog opens, by any means (trigger, `open()` or setting `isActive`). `active` is `true`; `item` is the dialog element.
+ * @fires {CustomEvent<{ active: boolean; item: HTMLElement }>} onDialogClose - Fired when the dialog closes, by any means (close button, Escape, outside click, `close()` or clearing `isActive`). `active` is `false`; `item` is the dialog element.
+ * @fires {CustomEvent<{ active: boolean; item: HTMLElement; originalEvent: MouseEvent }>} onDialogCloseButton - Fired, after `onDialogClose`, only when the close (×) button was used. Listen to `onDialogClose` to catch every close path.
+ *
+ * @cssproperty --al-dialog-container-width - Width of the dialog panel. Defaults to the content width, at least `--al-theme-layout-max-width-sm` and at most `--al-theme-layout-max-width-md`. The `width` property sets it for you.
+ * @cssproperty --al-dialog-width - Width of the component's own box in the page flow, which holds the trigger. Defaults to `max-content`.
+ * @cssproperty --al-dialog-trigger-width - Width of the trigger wrapper. Defaults to `max-content`.
+ * @cssproperty --al-dialog-trigger-z-index - Stacking order of the trigger wrapper. Defaults to `0`.
  */
 export class ALDialog extends ALElement {
   static el = 'al-dialog';
@@ -33,6 +54,7 @@ export class ALDialog extends ALElement {
    * T5.1 — headless DialogController consumed for ESC + click-outside.
    * The host still owns open()/close() so the public event detail
    * (`item: this`) is preserved.
+   * @internal
    */
   protected dialogCtrl = new DialogController(this, {
     closeOnEscape: true,
@@ -60,77 +82,85 @@ export class ALDialog extends ALElement {
   }
 
   /**
-   * Heading text that appears in the header region
+   * The dialog's title, shown in the header (as an `<h1>`) and used as its accessible name. Set it,
+   * or slot `header` content: without either the dialog has no accessible name.
    */
   @property()
   accessor heading: string;
 
   /**
-   * Is active?
-   * - **true** Shows the dialog container
-   * - **false** Hides the dialog container
+   * Whether the dialog is open. Setting it opens or closes the dialog exactly as `open()` /
+   * `close()` do: the inert page, focus trap and restore, scroll lock and the open/close events
+   * all follow.
    */
   @property({ type: Boolean })
   accessor isActive: boolean;
 
   /**
-   * Aria Labelled By attribute
-   * - Dynamically set for A11y
+   * The id given to the dialog's title row, which the panel's `aria-labelledby` points at.
+   * Generated automatically.
+   * @internal
    */
   @property()
   accessor ariaLabelledBy: string;
 
   /**
-   * Disable click outside
-   * - **true** Disables closing the dialog on click outside of the dialog container
-   * - **false** Enables closing the dialog on click outside of the dialog container
+   * Keeps the dialog open when the user clicks outside it. Set it when closing by accident would
+   * lose work, such as a form; Escape and the close button still close it.
    */
   @property({ type: Boolean })
   accessor disableClickOutside: boolean;
 
   /**
-   * The width of the dialog container
-   * - If no value is entered, it defaults to 432px
+   * Width of the dialog panel in pixels, applied through `--al-dialog-container-width`. Omit it
+   * to size the panel to its content (between the small and medium layout widths).
    */
   @property({ type: Number })
   accessor width: number;
 
   /**
-   * Number of ms of the dialog's open/close css transition delay
-   * - Used to delay focus trap activation
+   * Milliseconds to wait after opening before the focus trap moves focus into the dialog, matching
+   * the open transition. Lower it if you shorten the transition.
    */
-  @property()
+  @property({ type: Number })
   accessor transitionDelay: number = 400;
 
   /**
-   * Query the dialog container
+   * Accessible name of the close (×) button in the header. Translate it with the rest of the page.
+   */
+  @property()
+  accessor closeButtonText: string = 'Close';
+
+  /**
+   * @internal
    */
   @query('.al-c-dialog__container')
   accessor dialogContainer: HTMLElement;
 
   /**
-   * Query the dialog heading
+   * @internal
    */
   @queryAsync('.al-c-dialog__title > al-heading')
   accessor dialogHeading: any;
 
   /**
-   * Query the dialog close button
+   * @internal
    */
   @queryAsync('.al-c-dialog__close-button')
   accessor closeButton: any;
 
   /**
-   * Query the dialog trigger
+   * @internal
    */
   @queryAssignedElements({ slot: 'trigger' })
   accessor slottedTrigger: any[];
 
   /**
-   * The modal trigger if it not slotted in the 'trigger' slot
-   * - Must be set by the trigger's click callback when it calls the modal's open method
+   * The control that opened the dialog when it is not in the `trigger` slot. `open(event)` sets it
+   * from the event's target; focus returns to it on close and its `isExpanded` follows the open
+   * state. Set it as a property (it has no attribute).
    */
-  @property()
+  @property({ attribute: false })
   accessor dialogTrigger: any;
 
   /**
@@ -140,7 +170,19 @@ export class ALDialog extends ALElement {
   private previouslyFocused: HTMLElement | null = null;
 
   /**
-   * Query the dialog trigger inner element
+   * Whether the open side effects (inert page, captured focus, open event) are currently applied.
+   * They are applied and undone exactly once per open, whether `open()`/`close()` or a direct
+   * `isActive` change triggered them; setting `isActive` used to skip them all, and a dialog
+   * opened with `open()` and closed by setting `isActive = false` left the page inert.
+   */
+  private isOpenApplied = false;
+
+  /** Whether `--al-dialog-container-width` was set by `width` (so only ours is removed). */
+  private appliedWidth = false;
+
+  /**
+   * The focusable element inside a trigger component (for example an al-button's inner button).
+   * @internal
    */
   get dialogTriggerButton(): any {
     if (this.dialogTrigger && this.dialogTrigger.shadowRoot) {
@@ -148,42 +190,32 @@ export class ALDialog extends ALElement {
     }
   }
 
-  /**
-   * Initialize functions
-   */
   constructor() {
     super();
     this.handleOnClickOutside = this.handleOnClickOutside.bind(this);
   }
 
-  /**
-   * Connected callback lifecycle
-   * 1. Add mousedown event listener
-   */
   connectedCallback() {
     super.connectedCallback();
-    globalThis.addEventListener('mousedown', this.handleOnClickOutside, false); /* 1 */
+    this.ariaLabelledBy = this.ariaLabelledBy || nanoid();
+    globalThis.addEventListener('mousedown', this.handleOnClickOutside, false);
   }
 
-  /**
-   * Disconnected callback lifecycle
-   * 1. Remove mousedown event listener
-   */
   disconnectedCallback() {
     super.disconnectedCallback();
-    globalThis.removeEventListener('mousedown', this.handleOnClickOutside, false); /* 1 */
-    this.setOutsideInert(false); /* 2 — never leave the page inert */
+    globalThis.removeEventListener('mousedown', this.handleOnClickOutside, false);
+    /* Never leave the page inert or scroll-locked behind a removed dialog. */
+    this.setOutsideInert(false);
+    if (this.isOpenApplied) {
+      this.isOpenApplied = false;
+      document.querySelector('body')?.style.removeProperty('overflow');
+    }
   }
 
-  /**
-   * First updated lifecycle
-   * 1. Wait for slotted components to be loaded
-   * 2. Set aria-expanded on the trigger for A11y
-   * 3. Set the width of the dialog container
-   */
   /**
    * A11y — true when the slotted trigger contains its own focusable control, in
    * which case the trigger wrapper must not add a second tab stop.
+   * @internal
    */
   @state()
   accessor triggerHasOwnFocusable: boolean = false;
@@ -216,99 +248,102 @@ export class ALDialog extends ALElement {
   async firstUpdated() {
     await this.updateComplete;
     this.syncTriggerFocusability();
-    await this.updateComplete; /* 1 */
-    this.setAria(); /* 2 */
-    this.setWidth(); /* 3 */
+    await this.updateComplete;
+    this.setAria();
   }
 
   /**
-   * Updated lifecycle
-   * 1. Update aria-expanded on the trigger based on if isActive
-   * 2. Set the body overflow based on if the dialog is active
+   * Runs the open/close side effects for a direct `isActive` change, applies `width`, keeps the
+   * trigger's expanded state in step and locks page scroll while open.
    */
-  updated() {
-    this.setAria(); /* 1 */
-    this.setBodyOverflow(); /* 2 */
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('isActive')) {
+      if (this.isActive && !this.isOpenApplied) {
+        /* Opened by setting the property: there is no event to read a trigger from. */
+        this.dialogTrigger = this.slottedTrigger?.[0] || null;
+        this.applyOpen();
+      } else if (!this.isActive && this.isOpenApplied) {
+        this.applyClose();
+      }
+    }
+    if (changedProperties.has('width')) {
+      this.setWidth();
+    }
+    this.setAria();
+    this.setBodyOverflow();
   }
 
   /**
-   * Set aria-expanded to the trigger button
-   * 1. Dynamically sets the aria-labelledby for A11y
-   * 2. Set isExpanded to this.isActive if it's truthy, otherwise, set it to false
+   * Mirrors the open state onto the trigger's `isExpanded`.
+   * @internal
    */
   setAria() {
-    /* 1 */
-    this.ariaLabelledBy = this.ariaLabelledBy || nanoid();
-
-    /* 2 */
-    if (this.dialogTrigger) {
+    if (this.dialogTrigger && typeof this.dialogTrigger === 'object') {
       this.dialogTrigger.isExpanded = this.isActive || false;
     }
   }
 
   /**
-   * Set the width
-   * 1. Add a custom property to adjust the width of the dialog container
+   * Applies `width` through `--al-dialog-container-width`, and removes it again when `width` is
+   * cleared (only if this component set it).
+   * @internal
    */
   setWidth() {
     if (this.width) {
       this.style.setProperty('--al-dialog-container-width', this.width.toString() + 'px');
+      this.appliedWidth = true;
+    } else if (this.appliedWidth) {
+      this.style.removeProperty('--al-dialog-container-width');
+      this.appliedWidth = false;
     }
   }
 
   /**
-   * Set body overflow
-   * 1. If the dialog is active, prevent scrolling on the body
-   * 2. If the dialog is inactive, allow scrolling on the body
+   * Locks page scroll while the dialog is open.
+   * @internal
    */
   setBodyOverflow() {
     const body = document.querySelector('body');
     if (this.isActive) {
-      body.style.overflow = 'hidden'; /* 1 */
+      body.style.overflow = 'hidden';
     } else {
-      body.style.removeProperty('overflow'); /* 2 */
+      body.style.removeProperty('overflow');
     }
   }
 
   /**
-   * Handles the click event outside the component:
-   * 1. Check if the dialog is active and disableClickOutside is not true
-   * 2. Determine if the click occurred inside the active dialog container
-   * 3. Check if the click occurred outside the active dialog
-   * 4. Close the dialog if the click occurred outside it
+   * Closes the dialog on a press outside the panel, unless `disableClickOutside` is set.
+   * @internal
    */
   handleOnClickOutside(e: MouseEvent) {
-    /* 1 */
     if (this.isActive && !this.disableClickOutside) {
-      const didClickInside = e.composedPath().includes(this.dialogContainer); /* 2 */
-      /* 3 */
+      const didClickInside = e.composedPath().includes(this.dialogContainer);
       if (!didClickInside) {
-        /* 4 */
         this.close(e);
       }
     }
   }
 
   /**
-   * Handle on keydown events
-   * 1. If the dialog is open and escape is keyed, close the dialog and return focus to the trigger button
+   * Escape inside the dialog closes it. (The DialogController also listens for Escape at the
+   * document level; whichever runs first closes the dialog and the other finds it closed.)
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
-    /* 1 */
     if (this.isActive === true && e.code === 'Escape') {
       this.close(e);
     }
   }
 
   /**
-   * Handle on click of close button
-   * 1. Close the dialog
-   * 2. Dispatch a custom event on click of close button
+   * Closes the dialog, then fires `onDialogCloseButton`.
+   * @internal
    */
   handleOnCloseButton(e: MouseEvent) {
-    this.close(e); /* 2 */
-    /* 3 */
+    this.close(e);
     this.dispatch({
+      e,
       eventName: 'onDialogCloseButton',
       detailObj: {
         active: this.isActive,
@@ -317,48 +352,53 @@ export class ALDialog extends ALElement {
     });
   }
 
- /**
-  * Open dialog
-  * 1. Set isActive to true to show the dialog
-  * 2. Store the dialog trigger on the component state, so that it can be focused later when the dialog is closed
-  * 3. Dispatch a custom event on open
-  */
- public open(e?: MouseEvent) {
-  /* 2a — capture what had focus *before* the dialog steals it, so close() can
-     always put it back even when the dialog was opened programmatically with
-     no event and no slotted trigger. */
-  this.previouslyFocused = this.getActiveElement();
-  this.isActive = true; /* 1 */
-  /* 2 */
-  this.dialogTrigger = e?.target || this.slottedTrigger?.[0] || null;
-  /* 2b — the rest of the page is inert for as long as the dialog is open. */
-  this.setOutsideInert(true);
-  /* 3 */
-  this.dispatch({
-    eventName: 'onDialogOpen',
-    detailObj: {
-      active: this.isActive,
-      item: this
-    }
-  });
-}
+  /**
+   * Opens the dialog and fires `onDialogOpen`. Pass the click event when opening it from your own
+   * button (`open(event)`), so focus returns to that button on close; otherwise focus returns to
+   * the slotted trigger or to whatever had focus.
+   */
+  public open(e?: MouseEvent) {
+    this.dialogTrigger = e?.target || this.slottedTrigger?.[0] || null;
+    this.isActive = true;
+    this.applyOpen();
+  }
 
   /**
-   * Close dialog
-   * 1. Set isActive to false to hide the dialog
-   * 2. If the close event was a keyboard event, send focus to the trigger button
-   * 3. Dispatch a custom event on close
+   * Closes the dialog, returns focus to its trigger (or to whatever had focus when it opened) and
+   * fires `onDialogClose`. The optional event argument is accepted for symmetry with `open()`.
    */
   public close(_e?: MouseEvent | KeyboardEvent) {
-    this.isActive = false; /* 1 */
-    this.setOutsideInert(false);
+    this.isActive = false;
+    this.applyClose();
+  }
 
-    /* 2 — WCAG 2.4.3: focus must return to the invoking control on *every*
-       close path. This used to be gated on `e?.detail === 0` (a "was this a
-       keyboard event?" heuristic), so closing by click, by backdrop, or by
-       calling close() programmatically dropped focus to <body>. */
+  /** Open side effects, applied once per open whichever path opened the dialog. */
+  private applyOpen() {
+    if (this.isOpenApplied) return;
+    this.isOpenApplied = true;
+    /* Capture what had focus *before* the dialog takes it, so close() can always put it back
+       even when the dialog was opened programmatically with no event and no slotted trigger. */
+    this.previouslyFocused = this.getActiveElement();
+    /* The rest of the page is inert for as long as the dialog is open. */
+    this.setOutsideInert(true);
+    this.dispatch({
+      eventName: 'onDialogOpen',
+      detailObj: {
+        active: this.isActive,
+        item: this
+      }
+    });
+  }
+
+  /** Close side effects, undone once per close whichever path closed the dialog. */
+  private applyClose() {
+    if (!this.isOpenApplied) return;
+    this.isOpenApplied = false;
+    this.setOutsideInert(false);
+    /* WCAG 2.4.3: focus must return to the invoking control on *every* close path. This used to
+       be gated on `e?.detail === 0` (a "was this a keyboard event?" heuristic), so closing by
+       click, by backdrop, or by calling close() programmatically dropped focus to <body>. */
     this.sendFocusToTrigger();
-    /* 3 */
     this.dispatch({
       eventName: 'onDialogClose',
       detailObj: {
@@ -369,24 +409,22 @@ export class ALDialog extends ALElement {
   }
 
   /**
-   * Send focus to the trigger button that opened the modal
-   * 1. Get the trigger that is either an external or slotted element
-   * 2. Allow a short timeout for the modal to close
-   * 3. Focus the focusable element inside the trigger
+   * Returns focus to the focusable element inside the trigger, the trigger itself, or whatever had
+   * focus when the dialog opened, in that order.
+   * @internal
    */
   sendFocusToTrigger() {
-    /* 1 — prefer the focusable element inside the trigger component, then the
-       trigger element itself (a plain <button> has no shadow root, so the old
-       `dialogTriggerButton` getter returned undefined and focus was dropped),
-       then whatever had focus before the dialog opened. */
+    /* Prefer the focusable element inside the trigger component, then the trigger element itself
+       (a plain <button> has no shadow root, so the old `dialogTriggerButton` getter returned
+       undefined and focus was dropped), then whatever had focus before the dialog opened. */
     const target: HTMLElement =
       this.dialogTriggerButton ||
       (this.dialogTrigger as HTMLElement) ||
       this.previouslyFocused;
 
     if (target && typeof target.focus === 'function') {
-      setTimeout(() => { /* 2 */
-        target.focus(); /* 3 */
+      setTimeout(() => {
+        target.focus();
       }, 1);
     }
   }
@@ -407,6 +445,9 @@ export class ALDialog extends ALElement {
       'al-is-active': this.isActive === true
     });
 
+    /* Point aria-labelledby only at a title row that exists: a dangling IDREF names nothing. */
+    const hasTitle = this.slotNotEmpty('header') === true || Boolean(this.heading);
+
     return html`
       <div class="${componentClassNames}" @keydown=${this.handleOnKeydown}>
         ${
@@ -415,6 +456,7 @@ export class ALDialog extends ALElement {
             <div
             class="al-c-dialog__trigger"
             tabindex=${ifDefined(this.triggerHasOwnFocusable ? undefined : '0')}
+            role=${ifDefined(this.triggerHasOwnFocusable ? undefined : 'button')}
             @click=${this.open}
             @keydown=${this.handleTriggerKeydown}
           >
@@ -426,25 +468,26 @@ export class ALDialog extends ALElement {
           <div
             class="al-c-dialog__container"
             role="dialog"
-            aria-labelledby=${this.ariaLabelledBy}
+            aria-labelledby=${ifDefined(hasTitle ? this.ariaLabelledBy : undefined)}
             aria-modal=${this.isActive ? 'true' : 'false'}
             ?inert=${!this.isActive}
           >
             <div class="al-c-dialog__header">
               ${
-                (this.slotNotEmpty('header') || this.heading) &&
-                html`
-                  <div class="al-c-dialog__title" id=${this.ariaLabelledBy}>
-                    ${this.heading &&
-                    html`
-                    <${this.headingEl} tagName="h1">${this.heading}</${this.headingEl}>
-                  `}
-                    <slot name="header"></slot>
-                  </div>
-                `
+                hasTitle
+                  ? html`
+                      <div class="al-c-dialog__title" id=${this.ariaLabelledBy}>
+                        ${this.heading &&
+                        html`
+                        <${this.headingEl} tagName="h1">${this.heading}</${this.headingEl}>
+                      `}
+                        <slot name="header"></slot>
+                      </div>
+                    `
+                  : nothing
               }
               <${this.buttonEl} class="al-c-dialog__close-button" variant="bare" ?hideText=${true} @click=${this.handleOnCloseButton}>
-                Close
+                ${this.closeButtonText}
                 <${this.iconCloseEl} class="al-c-dialog__icon-close" slot="after"></${this.iconCloseEl}>
               </${this.buttonEl}>
             </div>

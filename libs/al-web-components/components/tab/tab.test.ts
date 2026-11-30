@@ -5,7 +5,7 @@ import './tab';
 import type { ALTab } from './tab';
 
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
-// tab.ts:82-84 recomputes the role in a requestAnimationFrame, because
+// tab.ts firstUpdated() recomputes the role in a requestAnimationFrame, because
 // <al-tabs> may not have rendered its tablist yet when the tab first updates.
 const frames = (n = 3) =>
   new Promise<void>((resolve) => {
@@ -23,7 +23,7 @@ describe('al-tab', () => {
     // `expect(tab.isActive).toBe(true)` after the click was already true before
     // it and would have passed against a tab that handled no clicks at all.
     //
-    // The real contract (tab.ts:95-102): a tab OWNS NO SELECTION STATE. It
+    // The real contract (tab.ts handleOnClick): a tab OWNS NO SELECTION STATE. It
     // dispatches onTabSelect and <al-tabs> decides. Starting from inactive is
     // what makes that visible.
     const el = await fixture<ALTab>(html`<al-tab>One</al-tab>`);
@@ -62,7 +62,7 @@ describe('al-tab', () => {
   });
 
   it('does not claim role="tab" or aria-selected when it has no tablist owner', async () => {
-    // tab.ts:61-79 — `tab` requires a `tablist` ancestor. Standalone (which is
+    // tab.ts _tabRole / syncTabRole — `tab` requires a `tablist` ancestor. Standalone (which is
     // exactly what the Atoms/Navigation/Tab stories render) a hardcoded
     // role="tab" makes axe report aria-required-parent, so the role falls back
     // to the <button>'s implicit one and aria-selected is dropped with it.

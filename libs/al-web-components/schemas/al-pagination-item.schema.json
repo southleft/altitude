@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-pagination-item.schema.json",
   "title": "ALPaginationItem (al-pagination-item)",
-  "description": "Component: al-pagination-item",
+  "description": "One control of an `<al-pagination>`: a page number, the previous or next\narrow, or (with `isExpandable`) the slot that holds an ellipsis menu.\n\nIt is rendered by `al-pagination` and is not meant for direct composition:\nuse `<al-pagination totalRecords=\"…\">`, which builds these items, keeps the\ncurrent page, and fires `onPaginationChange`. Compose it yourself only to\nbuild a custom pager, inside an `<ol>` or `<ul>`.\n\nBehaviour: with `href` the item is a link; without it, it is a button-like\ncontrol (`role=\"button\"`) that activates on click, Enter and Space by firing\na `click` on the item. A disabled item is out of the tab order, its link does\nnot navigate and the keyboard does not activate it.\n\nAccessibility: `isSelected` renders `aria-current=\"page\"`; `ariaLabel` names\nthe control when its content is only an icon.",
   "type": "object",
   "altitude": {
     "tagName": "al-pagination-item",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The pagination item's content",
+        "description": "The item's content: the page number, an arrow icon, or (with `isExpandable`) the ellipsis popover.",
         "name": ""
       }
     ],
@@ -33,23 +33,23 @@
       "additionalProperties": false,
       "properties": {
         "href": {
-          "description": "Href for link",
+          "description": "The URL of the page this item links to. Without it, the item is a button-like control and the\nowning pagination handles the click.",
           "type": "string"
         },
         "isDisabled": {
-          "description": "Disabled state",
+          "description": "Whether the item is disabled (such as \"previous\" on the first page): dimmed, out of the tab\norder, not followed or activated by the keyboard, and marked `aria-disabled`.",
           "type": "boolean"
         },
         "isSelected": {
-          "description": "Selected state",
+          "description": "Whether this item is the current page: highlighted, and marked `aria-current=\"page\"`.",
           "type": "boolean"
         },
         "isExpandable": {
-          "description": "Expandable\n- **true** the item contains a popover with a list of page links\n- **false** the item contains a single page link",
+          "description": "Whether the item holds an ellipsis menu of the hidden pages rather than a single page link:\nthe default slot is rendered as-is, without the item's own link or button.",
           "type": "boolean"
         },
         "ariaLabel": {
-          "description": "Aria label for the link for accessibility",
+          "description": "The accessible name of the item's link or button, such as \"Previous\" for an icon-only arrow.\nOmit it when the content is visible text (a page number).",
           "type": "string"
         }
       }

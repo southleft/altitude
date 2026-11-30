@@ -57,7 +57,10 @@
     min-width: 32px;
     max-width: 32px;
     height: 32px;
-    border-radius: 50%;
+    // The indicator radius role (same as al-avatar), falling back to round, so
+    // the shape axis can restyle the counter and the measured contract carries
+    // a radius fact (a literal 50% left the generated Figma counter square).
+    border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
     background-color: var(--al-theme-color-background-transparent-default);
     border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
     color: var(--al-theme-color-content-neutral-default);

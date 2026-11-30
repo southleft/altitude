@@ -1,9 +1,10 @@
 import { format } from 'date-fns';
-import { TemplateResult, unsafeCSS } from 'lit';
+import { PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { nanoid } from 'nanoid';
+import { FormAssociatedController } from '../../controllers/form-associated';
 import register from '../../directives/register';
 import PackageJson from '../../package.json';
 import { ALElement } from '../ALElement';
@@ -18,17 +19,49 @@ import { ALTimeSelectorList } from '../time-selector-list/time-selector-list';
 import styles from './date-time-picker.scss';
 
 /**
- * Component: al-date-time-picker
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * A read-only field that opens a popup with a calendar and a list of times: the user picks a day
+ * and a time slot, then confirms with Apply (or discards with Cancel). The field shows the result
+ * as `dateFormat` plus the time, for example `Nov 29, 2026 4:30 PM`. Use it for one moment in time
+ * on a slot grid: a delivery window, a pickup time, an appointment.
  *
- * @event onDateTimePickerOpen - Fired when the calendar overlay opens. Detail: `{ activeCalendar }` — the new open state.
- * @event onDateTimePickerClose - Fired when the calendar overlay closes. Detail: `{ activeCalendar }` — the new open state.
- * @event onDateTimePickerDateChange - Fired when the date portion changes. Detail: `{ value }` — the formatted date-time string. Fires independently of the time portion.
- * @event onDateTimePickerTimeChange - Fired when the time portion changes. Detail: `{ value }` — the formatted date-time string. Fires independently of the date portion.
+ * The field opens and closes the popup on click, Enter or Space. Picking a day moves focus to the
+ * time list; once a day and a time are picked, Apply is enabled and focused. The field text
+ * updates as the user picks. Apply confirms; Cancel or Escape closes the popup and reverts the
+ * field to the last applied date and time (when there is one); a click outside just closes it.
+ * Times are listed every `timeIncrements` minutes, for the whole day or between `timeStart` and
+ * `timeEnd`, in 12- or 24-hour form (`is24HourFormat`). Inside a `<form>` it is form-associated:
+ * `name` is submitted with the displayed `value`.
+ *
+ * Do not use it for a date alone (`al-date-picker`), for a time alone (`al-time-selector-list`), or
+ * for a range or period (there is no range picker: offer presets in an `al-select`).
+ *
+ * @summary Read-only field with a calendar plus time-slot popup and Apply/Cancel confirmation.
+ *
+ * @slot field-note - Rich content to show instead of the `fieldNote` text.
+ * @slot error - Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.
+ *
+ * @fires {CustomEvent<{ activeCalendar: boolean }>} onDateTimePickerOpen - Fired when the popup opens. `activeCalendar` is always `true`.
+ * @fires {CustomEvent<{ activeCalendar: boolean }>} onDateTimePickerClose - Fired when the popup closes (Apply, Cancel, Escape, the field toggled, or a click outside). `activeCalendar` is always `false`. There is no separate "applied" event: read `value` here.
+ * @fires {CustomEvent<{ value: string }>} onDateTimePickerDateChange - Fired when the user picks a day. `value` is the field's new text: the date, plus the time when one is already picked.
+ * @fires {CustomEvent<{ value: string }>} onDateTimePickerTimeChange - Fired when the user picks a time. `value` is the field's new text: the date plus the time, or the time alone when no day is picked yet.
+ *
+ * @cssproperty --al-date-time-picker-popup-offset-bottom - Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-time-picker element.
+ * @cssproperty --al-date-time-picker-popup-offset-top - Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-time-picker element.
  */
 export class ALDateTimePicker extends ALElement {
   static el = 'al-date-time-picker';
+
+  /**
+   * Form-associated: `name` and `value` reach the owning form's FormData. The inner al-input lives
+   * in the shadow root, where no form can see it, so `name` used to submit nothing.
+   */
+  static formAssociated = true;
+
+  /** @internal */
+  protected formInternals = new FormAssociatedController(this);
+
+  /** Id of the popup, referenced by the field's `aria-controls`. */
+  private popupId = nanoid();
 
   private elementMap = register({
     elements: [
@@ -57,276 +90,251 @@ export class ALDateTimePicker extends ALElement {
     return unsafeCSS(styles.toString());
   }
 
-  /**
-   * The unique id of the field
-   */
+  /** The id given to the field. Generated when omitted. */
   @property()
   accessor fieldId: string;
 
   /**
-   * The field's label
+   * The visible label of the field, also the accessible name of the popup. Always set it to what
+   * the moment is for ("Delivery window"); the default is a placeholder.
    */
   @property()
   accessor label: string = 'Date and Time';
 
   /**
-   * Hide label?
+   * Hides the label visually while keeping it as the field's accessible name. Use it only where a
+   * visible heading already says what the field is for.
    */
   @property({ type: Boolean })
   accessor hideLabel: boolean;
 
   /**
-   * The field's name attribute
+   * The name `value` is submitted under when the picker sits in a `<form>`. Reflected to the host
+   * attribute, which is what form association reads.
    */
-  @property()
+  @property({ reflect: true })
   accessor name: string;
 
   /**
-   * The field's value attribute
+   * The text shown in the field: the picked date (in `dateFormat`) and time, such as
+   * `Nov 29, 2026 4:30 PM`. Picking sets it. Setting it fills the field's text only: use
+   * `setActiveDate` / `setActiveTime` to also highlight that day and time in the popup.
    */
   @property()
   accessor value: string;
 
-  /**
-   * Placeholder attribute
-   * - Specifies a short hint that describes the expected value of an input element
-   */
+  /** Hint text shown in the empty field. It is not a label. */
   @property()
   accessor placeholder: string;
 
-  /**
-   * The field note displayed beneath the field
-   */
+  /** Helper text shown below the field. */
   @property()
   accessor fieldNote: string;
 
-  /**
-   * Error note displayed beneath the field when in an error state
-   */
+  /** Error message shown below the field while `isError` is set. */
   @property()
   accessor errorNote: string;
 
   /**
-   * Aria describedby
-   * - Used to connect the field note in the field to the input for accessibility
+   * The id given to the rendered field note, referenced by the field's `aria-describedby`.
+   * Generated when omitted. It is not a reference to an element of yours.
    */
   @property()
   accessor ariaDescribedBy: string;
 
-  /**
-   * The field's required attribute
-   */
+  /** Marks the field required: an asterisk is added to the label and the input is `required`. */
   @property({ type: Boolean })
   accessor isRequired: boolean;
 
-  /**
-   * Optional state
-   * - Specifies that a field is optional and adds the text 'optional' to the label
-   */
+  /** Adds "(Optional)" after the label. */
   @property({ type: Boolean })
   accessor isOptional: boolean;
 
   /**
-   * The field's disabled attribute
+   * Disables the field: it cannot open the popup, renders dimmed, and is left out of form
+   * submission.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Error state indicating an issue with the field
+   * Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+   * field.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
 
   /**
-   * Indicates whether a date has been selected
+   * Set to `true` once the user picks a date or a time (it does NOT mean the popup is open).
+   * Nothing in the library styles it any more; it remains, with its `al-is-active` class, only for
+   * consumer CSS that keyed on it.
+   *
+   * @deprecated Read `value` to know whether a moment is set. `isActive` means "open" everywhere
+   * else in the library (al-dialog, al-drawer, al-command-palette).
    */
   @property({ type: Boolean })
   accessor isActive: boolean;
 
   /**
-   * Tracks the display state of the date time picker
+   * Whether the popup is open.
+   * @internal
    */
   @state()
   accessor isActiveCalendar: boolean;
 
-  /**
-   * Holds the selected date value
-   */
+  /** The last day the user picked, formatted with `dateFormat`. */
   @property()
-  accessor selectedDate: any;
+  accessor selectedDate: string;
 
   /**
-   * Selected time
+   * The last time the user picked, as shown in the time list.
+   * @internal
    */
   @state()
   accessor selectedTime: any;
 
   /**
-   * Set a specific date to be active
+   * A day to highlight as selected in the calendar, such as `2026/11/29` (or a `Date`).
    */
   @property()
-  accessor setActiveDate: any;
+  accessor setActiveDate: string | Date;
 
   /**
-   * Set a specific time to be active (24 hour format, e.g., setActiveTime="16:00" for 4PM)
+   * A time to highlight as selected in the time list, in 24-hour `HH:mm` form: `16:00` for 4 PM.
    */
   @property()
-  accessor setActiveTime: any;
+  accessor setActiveTime: string;
 
-  /**
-   * The field's raw date value
-   */
+  /** @internal */
   @state()
   accessor rawDateValue: any;
 
-  /**
-   * Saved input date value in date format
-   */
+  /** @internal */
   @state()
   accessor originalRawValue: any;
 
-  /**
-   * Saved input datetime value
-   */
+  /** @internal */
   @state()
   accessor originalValue: any;
 
-  /**
-   * Saved time selection
-   */
+  /** @internal */
   @state()
   accessor originalTime: any;
 
   /**
-   * ISO Format for date
+   * The date-fns format used internally to re-highlight the previously applied day when the user
+   * cancels. Leave it at the default; it does not change what the field shows (that is
+   * `dateFormat`).
    */
   @property()
   accessor isoFormat: string = 'yyyy-MM-dd';
 
   /**
-   * Specify date format for UI display
+   * How the picked date is written in the field and in `value` (date-fns tokens): `MMM dd, yyyy`
+   * (the default, `Nov 29, 2026`), `MM/dd/yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd`, `MMM dd yyyy` or
+   * `dd MMM yyyy`.
    */
   @property()
   accessor dateFormat: 'MMM dd, yyyy' | 'MM/dd/yyyy' | 'dd/MM/yyyy' | 'yyyy/MM/dd' | 'MMM dd yyyy' | 'dd MMM yyyy' = 'MMM dd, yyyy';
 
   /**
-   * Minimum date for disabled dates (format: yyyy/mm/dd)
+   * The earliest day that can be picked, such as `2026/01/01` (or a `Date`); earlier days are
+   * disabled. Without it the limit is the start of the year `multiYear` years ago.
    */
   @property()
-  accessor disabledMinDate: any;
+  accessor disabledMinDate: string | Date;
 
   /**
-   * Maximum date for disabled dates (format: yyyy/mm/dd)
+   * The latest day that can be picked, such as `2026/12/31` (or a `Date`); later days are
+   * disabled. Without it the limit is the end of the year `multiYear` years ahead.
    */
   @property()
-  accessor disabledMaxDate: any;
+  accessor disabledMaxDate: string | Date;
 
   /**
-   * Amount of years to go before and after the current date
+   * How many years before and after the current year the calendar offers when no
+   * `disabledMinDate` / `disabledMaxDate` is set.
    */
   @property({ type: Number })
   accessor multiYear: number = 3;
 
-  /**
-   * Previous month button text
-   */
+  /** Accessible name of the calendar's previous-month button. Translate it with the page. */
   @property()
   accessor previousButtonText: string = 'Previous Month';
 
-  /**
-   * Next month button text
-   */
+  /** Accessible name of the calendar's next-month button. Translate it with the page. */
   @property()
   accessor nextButtonText: string = 'Next Month';
 
-  /**
-   * Show the day of the week as a short hand, e.g. "M" for Monday
-   */
+  /** Shows the weekday headings as one letter ("M") instead of the short name ("Mon"). */
   @property({ type: Boolean })
   accessor isDayShortHand: boolean;
 
-  /**
-   * Start the day of the week on Monday
-   */
+  /** Starts each calendar week on Monday instead of Sunday. */
   @property({ type: Boolean })
   accessor startOnMonday: boolean;
 
   /**
-   * If the window is a small screen
+   * True below a 480px-wide window, where the time list is laid out in a row.
+   * @internal
    */
   @state()
   accessor isSmallScreen: boolean;
 
-  /**
-   * Check to see if the date selections have been cancelled
-   */
+  /** @internal */
   @state()
   accessor isCancelled: boolean;
 
-  /**
-   * Use 24 hour time format
-   */
+  /** Lists and shows times in 24-hour form (`16:30`) instead of 12-hour form (`4:30 PM`). */
   @property({ type: Boolean })
   accessor is24HourFormat: boolean;
 
-  /**
-   * Increments of time
-   */
+  /** Minutes between the listed times: `30` (the default) lists 9:00, 9:30, 10:00… */
   @property({ type: Number })
   accessor timeIncrements: number = 30;
 
   /**
-   * Minimum time for between times display (24 hour format, e.g., timeStart=${16} for 4PM)
+   * The first hour listed, 0-23: `9` starts the list at 9:00 AM. Applies only together with
+   * `timeEnd`; with either missing, the whole day is listed.
    */
   @property({ type: Number })
   accessor timeStart: number;
 
   /**
-   * Maximum time for between times display (24 hour format, e.g., timeEnd=${16} for 4PM)
+   * The last hour listed, 0-23: `17` ends the list at 5:00 PM. Applies only together with
+   * `timeStart`.
    */
   @property({ type: Number })
   accessor timeEnd: number;
 
-  /**
-   * Time selector heading label
-   */
+  /** Heading shown above the time list. */
   @property()
   accessor timeSelectorLabel: string = 'Time';
 
-  /**
-   * Cancel button label
-   */
+  /** Text of the popup's Cancel button. Translate it with the page. */
   @property()
   accessor cancelLabel: string = 'Cancel';
 
-  /**
-   * Submit button label
-   */
+  /** Text of the popup's Apply button, which confirms the picked date and time. */
   @property()
   accessor submitLabel: string = 'Apply';
 
   /**
-   * The submit button's attribute
+   * Whether Apply is disabled (until both a day and a time are picked).
+   * @internal
    */
   @state()
   accessor disabledSubmit: boolean = true;
 
-  /**
-   * Query the popup
-   */
+  /** @internal */
   @query('.al-c-date-time-picker__popup')
   accessor popup: HTMLElement;
 
-  /**
-   * Query the time selector
-   */
+  /** @internal */
   @query('.al-c-date-time-picker__time-selector-list')
   accessor timeSelectorList: ALTimeSelectorList;
 
-  /**
-   * Query the input
-   */
+  /** @internal */
   @query('.al-c-date-time-picker__input')
   accessor input: ALInput;
 
@@ -337,6 +345,9 @@ export class ALDateTimePicker extends ALElement {
   constructor() {
     super();
     this.handleOnClickOutside = this.handleOnClickOutside.bind(this); /* 1 */
+    /* Bound too: it is a window listener, and unbound `this` was the window, so a resize never
+       reached the component (only the first measurement in firstUpdated did). */
+    this.handleOnResize = this.handleOnResize.bind(this);
   }
 
   /**
@@ -367,31 +378,35 @@ export class ALDateTimePicker extends ALElement {
     window.removeEventListener('resize', this.handleOnResize);
   }
 
-  /**
-   * Disconnected callback
-   * 1. Removes event listeners for handling clicks outside and window resize
-   */
+  /** Measures the window once on first render (afterwards the resize listener keeps it current). */
   firstUpdated() {
     this.handleOnResize();
   }
 
   /**
-   * Toggle active calendar
-   * 1. Checks if the component is disabled; if not, toggles the calendar's display
-   * 2. Toggles the calendar display
-   * 3. Sets dynamic position for the calendar
-   * 4. Clears the cancelled state
-   * 5. Dispatches custom events 'open' or 'close' based on the calendar state
+   * Keep the form value in step with the field: the displayed `value` is submitted under `name`,
+   * and nothing is submitted while the field is empty or disabled.
+   */
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('value') || changedProperties.has('isDisabled')) {
+      this.formInternals.setValue(this.value && this.isDisabled !== true ? this.value : null);
+    }
+  }
+
+  /**
+   * Opens the popup when it is closed and closes it when it is open, firing
+   * `onDateTimePickerOpen` / `onDateTimePickerClose`. Does nothing while `isDisabled` is set.
    */
   toggleActiveCalendar() {
-    /* 1 */
-    if (!this.isDisabled) {
-      this.isActiveCalendar = !this.isActiveCalendar; /* 2 */
-      this.setDynamicPosition(); /* 3 */
-      this.isCancelled = false; /* 4 */
+    /* A disabled field neither toggles nor reports a change it did not make. */
+    if (this.isDisabled) {
+      return;
     }
+    this.isActiveCalendar = !this.isActiveCalendar;
+    this.setDynamicPosition();
+    this.isCancelled = false;
 
-    /* 5 */
     if (this.isActiveCalendar) {
       this.dispatch({
         eventName: 'onDateTimePickerOpen',
@@ -410,22 +425,30 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Handle on input keydown
-   * 1. Toggles the calendar open/close if 'Enter' or 'Spacebar' is pressed
+   * Enter or Space on the field opens or closes the popup.
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
-    /* 1 */
     if (e.code === 'Enter' || e.code === 'Space') {
       this.toggleActiveCalendar();
     }
   }
 
   /**
-   * Handles the click event outside the component:
-   * 1. Check if the calendar is active
-   * 2. Determine if the click occurred inside the active field
-   * 3. Check if the click occurred outside the active field
-   * 4. Close the calendar if the click occurred outside it
+   * Escape anywhere in the picker acts as Cancel: it closes an open popup, restores the last
+   * applied value and returns focus to the field. (There was no keyboard way to dismiss the popup
+   * from inside it.)
+   */
+  private handleOnEscape(e: KeyboardEvent) {
+    if (e.code === 'Escape' && this.isActiveCalendar) {
+      e.preventDefault();
+      this.handleOnClickCancel();
+    }
+  }
+
+  /**
+   * Closes the popup on a press outside the picker.
+   * @internal
    */
   handleOnClickOutside(e: MouseEvent) {
     /* 1 */
@@ -440,10 +463,8 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Handle dynamic placement for calendar popup
-   * 1. Sets timeout for dynamic positioning of the calendar
-   * 2. Adjusts the calendar position based on window and body dimensions
-   * 3. Opens the calendar at the top if it's too close to the bottom
+   * Opens the popup above the field when there is no room below it.
+   * @internal
    */
   setDynamicPosition() {
     /* 1 */
@@ -464,14 +485,8 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Handle on change of the date
-   * 1. Updates 'selectedDate' and 'rawDateValue' based on the event detail
-   * 2. Updates 'value' based on the selected date and time (if available)
-   * 3. Sets 'disabledSubmit' to false if a time is selected
-   * 4. Sets 'value' to the selected date if no time is selected
-   * 5. Sets 'isActive' to true
-   * 6. Focuses on the first time selector button
-   * 7. Dispatches a 'dateChanged' event with the updated value
+   * Takes the calendar's pick, moves focus to the time list and fires `onDateTimePickerDateChange`.
+   * @internal
    */
   handleOnChangeDate(e: CustomEvent) {
     this.selectedDate = e.detail.value; /* 1 */
@@ -495,13 +510,8 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Handle on change of the time
-   * 1. Updates 'selectedTime' based on the event detail
-   * 2. Updates 'value' based on the selected date and time (if available)
-   * 3. Focuses on the submit button after a slight delay
-   * 4. Sets 'value' to the selected time if no date is selected
-   * 5. Sets 'isActive' to true
-   * 6. Dispatches a 'timeChanged' event with the updated value
+   * Takes the time list's pick, moves focus to Apply and fires `onDateTimePickerTimeChange`.
+   * @internal
    */
   handleOnChangeTime(e: CustomEvent) {
     this.selectedTime = e.detail.value; /* 1 */
@@ -527,12 +537,8 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Close date time picker when cancel button is clicked
-   * 1. Toggles the active calendar state
-   * 2. Focuses back on the input field
-   * 3. Resets values if original values exist
-   * 4. Converts a 12-hour time string to a 24-hour format
-   * 5. Clears the cancelled state
+   * Cancel: closes the popup, returns focus to the field and restores the last applied value.
+   * @internal
    */
   handleOnClickCancel() {
     this.toggleActiveCalendar(); /* 1 */
@@ -569,12 +575,8 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Apply the values and close date time picker
-   * 1. If not disabled, toggles the active calendar state
-   * 2. Focuses back on the input field
-   * 3. Clears the cancelled state
-   * 4. Saves the current values as original if a value exists and the picker wasn't cancelled
-   * 5. If the picker is cancelled and a value is present, reverts to the original value
+   * Apply: closes the popup, returns focus to the field and keeps the picked value.
+   * @internal
    */
   handleOnClickSubmit() {
     /* 1 */
@@ -597,9 +599,8 @@ export class ALDateTimePicker extends ALElement {
   }
 
   /**
-   * Handle on resize of the screen
-   * 1. Sets 'isSmallScreen' based on window width (< 480)
-   * 2. If the window width is not small (greater than or equal to 480 pixels), reset 'isSmallScreen' to false.
+   * Tracks whether the window is narrower than 480px.
+   * @internal
    */
   handleOnResize() {
     /* 1 */
@@ -622,7 +623,7 @@ export class ALDateTimePicker extends ALElement {
     });
 
     return html`
-      <div class="${componentClassNames}">
+      <div class="${componentClassNames}" @keydown=${this.handleOnEscape}>
         <div class="al-c-date-time-picker__body">
           <${this.inputEl}
             class="al-c-date-time-picker__input"
@@ -637,6 +638,10 @@ export class ALDateTimePicker extends ALElement {
             ?isDisabled="${this.isDisabled}"
             ?isError="${this.isError}"
             aria-describedby="${ifDefined(this.ariaDescribedBy)}"
+            role="combobox"
+            aria-haspopup="dialog"
+            aria-expanded=${this.isActiveCalendar === true}
+            aria-controls=${ifDefined(this.isActiveCalendar ? this.popupId : undefined)}
             placeholder="${ifDefined(this.placeholder)}"
             @click=${this.toggleActiveCalendar}
             @keydown=${this.handleOnKeydown}
@@ -646,7 +651,7 @@ export class ALDateTimePicker extends ALElement {
             <${this.iconCalendarEl} slot="before"></${this.iconCalendarEl}>
             <${this.iconChevronDownEl} size="lg" slot="after" class="al-c-date-time-picker__icon-arrow"></${this.iconChevronDownEl}>
           </${this.inputEl}>
-          <div class="al-c-date-time-picker__popup" ?hidden="${!this.isActiveCalendar}" role="dialog" aria-label=${this.label}>
+          <div class="al-c-date-time-picker__popup" id=${this.popupId} ?hidden="${!this.isActiveCalendar}" role="dialog" aria-label=${this.label || 'Choose date and time'}>
             <div class="al-c-date-time-picker__popup-body">
               <div class="al-c-date-time-picker__calendar-container">
                 <${this.calendarEl}
@@ -666,7 +671,7 @@ export class ALDateTimePicker extends ALElement {
                 <${this.timeSelectorListEl}
                   class="al-c-date-time-picker__time-selector-list"
                   @onTimeSelectorListChange=${this.handleOnChangeTime}
-                  direction=${this.isSmallScreen ? 'row' : false}
+                  direction=${ifDefined(this.isSmallScreen ? 'row' : undefined)}
                   resetTime="${this.isCancelled}"
                   .setActiveTime=${this.setActiveTime}
                   .is24HourFormat=${this.is24HourFormat}

@@ -1,0 +1,48 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #BAR-CHART
+\*------------------------------------*/
+
+/**
+ * Bar chart marks. The figure, caption, legend, axes, readout and table view
+ * come from the shared chart styles (chart/chart-element.scss).
+ *
+ * Bars take their series colour; touching bars and stacked segments are kept
+ * apart by a gap in the surface colour, never by a stroke. Value labels are
+ * text, so they wear text ink, never the series colour.
+ */
+@layer al.component {
+  .al-c-bar-chart__bar {
+    fill: var(--al-chart-series-color);
+    stroke: none;
+  }
+
+  /* The row under the pointer or the keys: one step off the surface, behind its bars. */
+  .al-c-bar-chart__band {
+    fill: var(--al-theme-color-background-neutral-strong);
+  }
+
+  .al-c-bar-chart__label {
+    @include al-theme-typography-body-xs;
+    @include al-tabular-nums;
+    fill: var(--al-theme-color-content-neutral-default);
+  }
+
+  /*
+   * Forced colours keep SVG paint as authored, so the bars keep their series
+   * colours and the legend keys still map to them. Labels are text and follow
+   * the system text colour; the highlighted row is drawn as an outline in it,
+   * because a filled band would sit in the author's colour behind the bars.
+   */
+  @media (forced-colors: active) {
+    .al-c-bar-chart__label {
+      fill: currentColor;
+    }
+
+    .al-c-bar-chart__band {
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: var(--al-theme-border-width);
+    }
+  }
+}

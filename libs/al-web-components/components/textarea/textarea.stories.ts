@@ -1,12 +1,12 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../field-note/field-note';
-import '../icon/icons/attachment';
-import '../icon/icons/emoji';
-import '../icon/icons/help';
-import { loremSentences } from '../../fixtures';
-import '../icon/icons/warning-circle';
+import '../icon/icon';
+import { paperclip, question, smiley, warningCircle } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import './textarea';
+
+registerIcons({ paperclip, question, smiley, 'warning-circle': warningCircle });
 
 export default {
   title: 'Atoms/Form/Textarea',
@@ -25,9 +25,6 @@ export default {
     },
     cols: {
       control: 'number',
-    },
-    isActive: {
-      control: 'boolean',
     },
     isReadonly: {
       control: 'boolean',
@@ -68,10 +65,7 @@ export default {
     fieldNote: {
       control: 'text',
     },
-    feildId: {
-      control: 'text',
-    },
-    ariaDescribedBy: {
+    fieldId: {
       control: 'text',
     },
     minLength: {
@@ -80,15 +74,13 @@ export default {
     maxLength: {
       control: 'number',
     },
-    maxLengthValue: {
-      control: 'number',
-    },
   },
   args: {
-    label: 'Label',
-    placeholder: 'Placeholder',
-    name: 'Textarea',
-    fieldnote: 'This is a field note.',
+    label: 'Product description',
+    placeholder: 'What should a shopper know before buying?',
+    name: 'description',
+    fieldNote: 'Shown on the product page.',
+    rows: '4',
   },
 };
 
@@ -99,13 +91,13 @@ Default.args = {};
 
 export const Filled = Template.bind({});
 Filled.args = {
-  value: 'Inputted text'
+  value: 'Insulated stainless-steel bottle that keeps drinks cold for 24 hours and hot for 12.'
 };
 
 export const Error = Template.bind({});
 Error.args = {
   isError: true,
-  errorNote: 'This is an error note.',
+  errorNote: 'Add a description before publishing.',
 };
 
 export const Disabled = Template.bind({});
@@ -136,7 +128,7 @@ HiddenLabel.args = {
 
 const TemplateSlottedFieldNote = (args) => html`
   <al-textarea ${spread(args)}>
-    <al-field-note slot="field-note"><al-icon-help></al-icon-help>This is a field note.</al-field-note>
+    <al-field-note slot="field-note"><al-icon name="question"></al-icon>Shown on the product page.</al-field-note>
   </al-textarea>`;
 
 export const SlottedFieldNote = TemplateSlottedFieldNote.bind({});
@@ -145,7 +137,7 @@ SlottedFieldNote.args = {
 
 const TemplateSlottedErrorNote = (args) => html`
   <al-textarea ${spread(args)}>
-    <al-field-note slot="error"><al-icon-warning-circle></al-icon-warning-circle>This is an error note.</al-field-note>
+    <al-field-note slot="error"><al-icon name="warning-circle"></al-icon>Add a description before publishing.</al-field-note>
   </al-textarea>`;
 
 export const SlottedErrorNote = TemplateSlottedErrorNote.bind({});
@@ -156,7 +148,7 @@ SlottedErrorNote.args = {
 
 const TemplateIconBefore = (args) => html`
   <al-textarea ${spread(args)}>
-    <al-icon-emoji slot="before"></al-icon-emoji>
+    <al-icon name="smiley" slot="before"></al-icon>
   </al-textarea>
 `;
 export const WithIconBefore = TemplateIconBefore.bind({});
@@ -164,7 +156,7 @@ WithIconBefore.args = {};
 
 const TemplateIconAfter= (args) => html`
   <al-textarea ${spread(args)}>
-    <al-icon-attachment slot="after"></al-icon-attachment>
+    <al-icon name="paperclip" slot="after"></al-icon>
   </al-textarea>
 `;
 export const WithIconAfter = TemplateIconAfter.bind({});
@@ -172,9 +164,9 @@ WithIconAfter.args = {};
 
 const TemplateIconBeforeAfter= (args) => html`
   <al-textarea ${spread(args)}>
-    <al-icon-emoji slot="before"></al-icon-emoji>
-    <span slot="after">gb</span>
-    <al-icon-attachment slot="after"></al-icon-attachment>
+    <al-icon name="smiley" slot="before"></al-icon>
+    <span slot="after">EN</span>
+    <al-icon name="paperclip" slot="after"></al-icon>
   </al-textarea>
 `;
 export const WithIconBeforeAfter = TemplateIconBeforeAfter.bind({});
@@ -182,10 +174,9 @@ WithIconBeforeAfter.args = {};
 
 export const WithMaxLength = Template.bind({});
 WithMaxLength.args = {
-  value: loremSentences(2, 'textarea'),
+  value: 'Insulated stainless-steel bottle that keeps drinks cold for 24 hours and hot for 12.',
   minLength: '15',
   maxLength: '250',
-  rows: '4',
   cols: '30',
 };
 
@@ -193,8 +184,3 @@ export const WithAutoFocus = Template.bind({});
 WithAutoFocus.args = {
   isFocused: true,
 };
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-

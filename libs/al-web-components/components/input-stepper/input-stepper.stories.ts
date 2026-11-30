@@ -1,8 +1,12 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import '../icon/icons/help';
-import '../icon/icons/warning-circle';
+import '../field-note/field-note';
+import '../icon/icon';
+import { question, warningCircle } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import './input-stepper';
+
+registerIcons({ question, 'warning-circle': warningCircle });
 
 export default {
   title: 'Molecules/Form/Input Stepper',
@@ -16,29 +20,58 @@ export default {
     }
   },
   args: {
-    count: '1',
-    min: '0',
-    max: '5',
-    label: 'Label',
-    fieldNote: 'This is a field note.',
-    name: 'Input Stepper',
+    value: '1',
+    min: '1',
+    max: '10',
+    label: 'Quantity',
+    fieldNote: 'Up to 10 per order.',
+    name: 'quantity',
   }
 };
 
-const Template = (args) => html`<al-input-stepper ${spread(args)} data-testid="input-stepper"></al-input-stepper>`;
+const Template = (args) => html`<al-input-stepper ${spread(args)}></al-input-stepper>`;
 
+/**
+ * A quantity field: `value` is what shows and what `onInputStepperChange`
+ * reports, and presses are clamped to `min` / `max`. At a bound, that button
+ * renders disabled.
+ */
 export const Default = Template.bind({});
 Default.args = {};
+
+/** At `min`, the decrease button is disabled; at `max`, the increase button. */
+export const AtMinimum = Template.bind({});
+AtMinimum.args = {
+  value: '1',
+};
+
+/** `step` moves the value by more than one, and also drives the Up/Down arrow keys. */
+export const WithStep = Template.bind({});
+WithStep.args = {
+  label: 'Shares',
+  value: '100',
+  min: '0',
+  max: '1000',
+  step: '25',
+  fieldNote: 'Sold in lots of 25.',
+  name: 'shares',
+};
 
 export const Error = Template.bind({});
 Error.args = {
   isError: true,
-  errorNote: 'This is an error note.',
+  errorNote: 'Only 4 left in stock.',
 };
 
 export const Disabled = Template.bind({});
 Disabled.args = {
   isDisabled: true,
+};
+
+/** Read-only: the value shows, the field cannot be edited and both buttons are disabled. */
+export const Readonly = Template.bind({});
+Readonly.args = {
+  isReadonly: true,
 };
 
 export const HiddenLabel = Template.bind({});
@@ -59,20 +92,21 @@ Trailing.args = {
 
 const TemplateSlottedFieldNote = (args) => html`
   <al-input-stepper ${spread(args)}>
-    <al-field-note slot="field-note"><al-icon-help></al-icon-help>This is a field note.</al-field-note>
+    <al-field-note slot="field-note"><al-icon name="question"></al-icon>Up to 10 per order.</al-field-note>
   </al-input-stepper>`;
 
 export const SlottedFieldNote = TemplateSlottedFieldNote.bind({});
 SlottedFieldNote.args = {
+  fieldNote: undefined,
 };
 
 const TemplateSlottedErrorNote = (args) => html`
   <al-input-stepper ${spread(args)}>
-    <al-field-note slot="error"><al-icon-warning-circle></al-icon-warning-circle>This is an error note.</al-field-note>
+    <al-field-note slot="error"><al-icon name="warning-circle"></al-icon>Only 4 left in stock.</al-field-note>
   </al-input-stepper>`;
 
 export const SlottedErrorNote = TemplateSlottedErrorNote.bind({});
 SlottedErrorNote.args = {
   isError: true,
-  fieldNote: false,
+  fieldNote: undefined,
 };

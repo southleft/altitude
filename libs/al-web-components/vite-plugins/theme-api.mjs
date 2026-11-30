@@ -2,7 +2,7 @@
 //
 // In production the console POSTs to /api/theme, which is a Cloudflare Pages
 // Function (functions/api/theme.js) deployed alongside the built site. A
-// statically-built Astro site or Storybook has no server of its own, and the
+// statically-built Astro site has no server of its own, and the
 // dev server never sees the Pages runtime — so without this plugin the
 // endpoint 404s locally and the console silently falls back to its offline
 // seed engine. This mounts the SAME handler module on the Vite dev server, so
