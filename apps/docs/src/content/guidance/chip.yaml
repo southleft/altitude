@@ -1,0 +1,118 @@
+purpose: >-
+  A compact pill that labels a value the user applied or can remove: an active
+  filter ("Category: Electronics"), a selected tag, a recipient. Every chip
+  renders a native `<button>`, so it is a tab stop and fires the native
+  `click`; with `isDismissible` it shows an × that removes it, and Escape,
+  Delete or Backspace remove it while it has focus. Several chips sit in an
+  `<al-layout direction="row" gap="xs" wrap>`; there is no chip group.
+
+whenToUse:
+  - >-
+    The active filters above a table or a results list, each removable, next to
+    a "Clear filters" button.
+  - >-
+    Tags, recipients or other values the user has added and can take away
+    again.
+  - >-
+    A compact token that reopens what it stands for when clicked, such as a
+    filter chip that reopens that filter.
+
+whenNotToUse:
+  - text: >-
+      The label is read-only: a status, a category, a count. A chip is a tab
+      stop and is announced as a button, so a static label gets no benefit and
+      costs a stop in the keyboard order.
+    instead: badge
+  - text: >-
+      The control switches something on and off, or is one segment of a view
+      switch.
+    instead: toggle-button
+  - text: >-
+      The control performs an action, such as "Export" or "Add filter".
+    instead: button
+  - text: >-
+      The control takes the user to another page.
+    instead: link
+
+dos:
+  - >-
+    Lay several chips out in `<al-layout direction="row" gap="xs" wrap>`, and
+    put a visible "Clear filters" button beside a row of dismissible chips.
+  - >-
+    Remove the value from your own state in the `onChipClose` handler. The chip
+    only hides itself (`isDismissed`, `display: none`); it stays in the DOM
+    until you remove it, and setting `isDismissed` back to `false` shows it
+    again.
+  - >-
+    Check `isDismissed` in a click handler on a dismissible chip. Clicking the
+    × fires `onChipClose` and then the chip's own `click`, with `isDismissed`
+    already `true`, so a "reopen the filter" handler must ignore that click.
+  - >-
+    Move focus somewhere sensible after a removal, such as the next chip or the
+    filter control. The chip that had focus is hidden, and focus is lost with
+    it.
+
+donts:
+  - >-
+    Don't use `variant` for status colour. The chip's variants are the same
+    emphasis ladder as `al-button` (primary through bare); status colours
+    belong to `al-badge` and `al-alert`.
+  - >-
+    Don't make a chip look static with `--al-chip-cursor: default`. That only
+    changes the pointer: the chip is still a button and still a tab stop.
+  - >-
+    Don't put links or other controls inside a chip. The whole chip is one
+    `<button>`, and a control nested inside it cannot be reached or announced
+    on its own.
+  - >-
+    Don't read `type="squared"` as a button type. It is the chip's shape axis,
+    and `squared` is its only value.
+
+accessibility:
+  - >-
+    The chip is a native button named by its label. The × is decorative to
+    assistive technology and is not a separate tab stop; keyboard users remove
+    a dismissible chip with Escape, Delete or Backspace while it is focused.
+  - >-
+    Nothing announces that a chip can be removed or how. Say it in the
+    surrounding text or the filter bar, and offer a "Clear filters" button that
+    works without those keys.
+
+content:
+  - >-
+    For a filter, write "Field: value" ("Status: In stock", "Warehouse:
+    Austin") so the chip makes sense without the control that created it.
+  - >-
+    Keep the label short and free of verbs; the × already says "remove".
+
+sources:
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: 'so it is focusable and clickable'
+    note: >-
+      Every chip is a native button; the native `click` is its action event.
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: 'there is no chip-group component'
+    note: >-
+      A row of chips is an `al-layout`, not a group component.
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: 'The × is decorative to assistive technology'
+    note: >-
+      The × is aria-hidden and not focusable; Escape, Delete and Backspace
+      dismiss a focused chip.
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: '@click=${this.close}'
+    note: >-
+      The × closes the chip without stopping the click, which then reaches the
+      chip's own click listeners.
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: 'Set it back to `false` to show the chip again'
+    note: >-
+      A dismissed chip is hidden, not removed.
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: 'shape axis under a historical name'
+    note: >-
+      `type` is the chip's shape axis under a historical name.
+  - path: libs/al-web-components/components/chip/chip.ts
+    contains: 'set `default` for a chip that does nothing on click'
+    note: >-
+      `--al-chip-cursor` changes the pointer only.

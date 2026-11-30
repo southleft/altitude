@@ -1,0 +1,113 @@
+purpose: >-
+  An on/off switch for a setting that takes effect immediately: notifications
+  on, a product listed or unlisted, dark mode. It renders a native checkbox
+  with `role="switch"`, so assistive technology announces a switch that is on
+  or off, and draws it as a sliding pill. Its `label` is the accessible name
+  and is always visually hidden, so the visible text goes beside it. It is
+  form-associated like a native checkbox.
+
+whenToUse:
+  - >-
+    A setting that applies the moment it is flipped, saved from
+    `onToggleChange` with no Save button.
+  - >-
+    A list of independent preferences, each with its own switch, such as
+    notification channels.
+  - >-
+    An inline status the user flips in a table row or a card, such as
+    Listed / Unlisted for a product.
+
+whenNotToUse:
+  - text: >-
+      The option only takes effect when a form is submitted, or the user is
+      agreeing to terms.
+    instead: checkbox
+  - text: >-
+      The user chooses one of several options rather than turning one thing on
+      or off.
+    instead: radio-group
+  - text: >-
+      It is a pressed or unpressed button in a toolbar, or a segment of a view
+      switch.
+    instead: toggle-button
+
+dos:
+  - >-
+    Set `label` to the same words as the text beside the switch, for example
+    "Email notifications". The default, "Toggle", names nothing.
+  - >-
+    Put the visible text next to the switch in an `<al-layout direction="row"
+    align="center" gap="sm">`, and mark that copy `aria-hidden="true"` so the
+    name is not read twice. That is the reference pattern.
+  - >-
+    Save on `onToggleChange` (`{ checked }`). It fires on click, Space and
+    Enter, and never when you set `isChecked` from code.
+  - >-
+    Inside a form, give it a `name`. It submits `name=on` while on and
+    enabled, nothing otherwise, and `form.reset()` restores the state from the
+    `isChecked` attribute.
+
+donts:
+  - >-
+    Don't expect the text you put beside it to toggle it. That text is not a
+    `<label>` for the switch, so only the pill itself responds to a click.
+  - >-
+    Don't put the state in the label ("Notifications on"). The switch already
+    announces on or off, and the label would be wrong half the time.
+  - >-
+    Don't use a toggle for a choice that needs a Save or Apply step. A switch
+    promises an immediate effect.
+  - >-
+    Don't flip several settings with one toggle. Each switch is one setting
+    with one name.
+
+accessibility:
+  - >-
+    The control is a native `<input type="checkbox" role="switch">`, so it is
+    announced as a switch, on or off. The native `checked` state carries the
+    value, with no separate `aria-checked`.
+  - >-
+    Space (native) and Enter both flip it.
+  - >-
+    The `label` is always visually hidden; it is the only accessible name the
+    switch has.
+  - >-
+    `isDisabled` sets the native `disabled` attribute: the switch cannot be
+    focused or flipped, and it renders at the disabled opacity, which
+    `<al-theme contrast="more">` raises to full.
+
+content:
+  - >-
+    Name the setting, not the action: "Email notifications", not "Turn on
+    email notifications".
+  - >-
+    When the effect is not obvious from the name, add one line of text beside
+    or below it that says what changes ("Customers can find this product in
+    search").
+
+sources:
+  - path: libs/al-web-components/components/toggle/toggle.ts
+    contains: always visually hidden
+    note: >-
+      The label is the accessible name and is never displayed.
+  - path: libs/al-web-components/components/toggle/toggle.ts
+    contains: Space (native) and Enter both flip it
+    note: >-
+      The keyboard model and the form association.
+  - path: libs/al-web-components/components/toggle/toggle.ts
+    contains: submits `name=on` while on
+    note: >-
+      Native-checkbox form semantics: `name=on` while on and enabled.
+  - path: libs/al-web-components/components/toggle/toggle.ts
+    contains: Not fired when `isChecked` is set from code
+    note: >-
+      `onToggleChange` reports user changes only.
+  - path: libs/al-web-components/components/toggle/toggle.ts
+    contains: whose `checked` state IS the
+    note: >-
+      Why the native checkbox carries the switch state without `aria-checked`.
+  - path: libs/al-web-components/components/toggle/toggle.stories.ts
+    contains: WithVisibleText
+    note: >-
+      The reference pattern: visible text beside the switch in an al-layout
+      row, hidden from assistive technology because `label` repeats it.

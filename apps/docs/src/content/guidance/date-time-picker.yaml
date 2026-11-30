@@ -1,0 +1,138 @@
+purpose: >-
+  A read-only field that opens a popup with a calendar and a list of time
+  slots: the user picks a day and a time, then confirms with Apply or discards
+  with Cancel. The field shows the result as `dateFormat` plus the time, for
+  example `Nov 29, 2026 4:30 PM`. Use it for one moment on a slot grid; inside
+  a `<form>` it is form-associated and submits the displayed `value` under
+  `name`.
+
+whenToUse:
+  - >-
+    Booking a slot on a fixed grid: a delivery window, a pickup time, an
+    appointment, listed every `timeIncrements` minutes.
+  - >-
+    Business hours only: set `timeStart` and `timeEnd` (whole hours, 0-23) to
+    bound the list.
+  - >-
+    The choice deserves an explicit confirmation step, which the Apply and
+    Cancel buttons provide.
+
+whenNotToUse:
+  - text: >-
+      You need a date with no time.
+    instead: date-picker
+  - text: >-
+      You need a time with no date.
+    instead: time-selector-list
+  - text: >-
+      You need a range or a period. There is no range picker; offer presets in
+      a select.
+    instead: select
+  - text: >-
+      The time is free-form rather than a slot on a grid, such as 4:17 PM. The
+      list only offers times at `timeIncrements` steps.
+    instead: input
+
+dos:
+  - >-
+    Set `label` to what the moment is for ("Delivery window"); it also names
+    the popup.
+  - >-
+    Set both `timeStart` and `timeEnd`, or neither. Either one on its own is
+    ignored and the whole day is listed.
+  - >-
+    Translate `cancelLabel`, `submitLabel` and `timeSelectorLabel`, and choose
+    `is24HourFormat` for audiences that read 16:30 rather than 4:30 PM.
+  - >-
+    Show an initial moment by setting `value` to the text the field should
+    show (`Nov 29, 2026 4:30 PM`). The popup highlights what the user picks
+    from then on.
+
+donts:
+  - >-
+    Don't treat `value`, or the value the form submits, as confirmed. It
+    changes as soon as the user picks a day or a time, before Apply, and
+    `onDateTimePickerClose` fires the same way for Apply, Cancel, Escape and a
+    click outside. Validate the value when the form is submitted.
+  - >-
+    Don't rely on `setActiveDate` or `setActiveTime` to highlight an initial
+    choice. The calendar adds a day to `setActiveDate`, so `2026/12/04`
+    highlights 5 December; and `setActiveTime` never reaches the time list,
+    which reads a property named `activeTime`, so no slot is highlighted. Cancel
+    restores both highlights through the same two paths.
+  - >-
+    Don't put it inside an `al-card` or any other `overflow: hidden`
+    container. The popup is absolutely positioned inside the component, so the
+    container cuts it off.
+  - >-
+    Don't read `isActive` as "the popup is open". It is deprecated and means a
+    date or time has been picked.
+
+accessibility:
+  - >-
+    The field announces itself as a combobox that opens a dialog
+    (`role="combobox"`, `aria-haspopup="dialog"`, `aria-expanded`,
+    `aria-controls`), set on the inner field element rather than on the native
+    input that takes focus; verify the announcement in your target screen
+    reader. The popup is a dialog named by `label`.
+  - >-
+    Focus moves through the task for the user: picking a day moves it to the
+    time list, picking a time moves it to Apply, and Escape acts as Cancel and
+    returns focus to the field.
+  - >-
+    The error note is not referenced by the field's `aria-describedby`, so a
+    screen reader does not read it when focus lands on the field. Repeat the
+    problem somewhere the user will meet it, such as a form-level summary.
+
+content:
+  - >-
+    Name the moment, not the control: "Delivery window", "Pickup time". Keep
+    `timeSelectorLabel` to one word ("Time").
+  - >-
+    Label the confirm button with the outcome when the context allows ("Book
+    slot"); "Apply" is the neutral default.
+
+sources:
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
+    contains: 'updates as the user picks'
+    note: >-
+      The field text changes as the user picks; Apply confirms, Cancel and
+      Escape revert to the last applied value when there is one.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
+    contains: 'There is no separate'
+    note: >-
+      No "applied" event: the close event fires for every close path.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
+    contains: 'Applies only together with'
+    note: >-
+      `timeStart` and `timeEnd` take effect only as a pair.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
+    contains: '.setActiveTime=${this.setActiveTime}'
+    note: >-
+      The picker binds `setActiveTime` onto the time list under that name.
+      Measured: the list's `activeTime` stays unset and no slot is highlighted.
+      Anchored to the binding itself, so a fix fails this check and prompts the
+      update.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: 'accessor activeTime: string;'
+    note: >-
+      The time list reads `activeTime`, not `setActiveTime`.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
+    contains: 'this.setActiveDate = format(this.rawDateValue, this.isoFormat);'
+    note: >-
+      Cancel restores the day highlight through `setActiveDate`, from a
+      `yyyy-MM-dd` string.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'because of some date fns bug that sets the date from string a day back'
+    note: >-
+      The calendar adds a day to `setActiveDate` for its highlight; anchored to
+      the code that causes it.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.scss
+    contains: 'position: absolute;'
+    note: >-
+      The popup is absolutely positioned inside the component, so a clipping
+      ancestor cuts it off.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
+    contains: 'Picking a day moves focus to the'
+    note: >-
+      The focus path through day, time and Apply, and Escape as Cancel.

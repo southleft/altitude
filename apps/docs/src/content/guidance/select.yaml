@@ -1,122 +1,193 @@
 purpose: >-
-  A choice from a known list, rendered as a field the user opens rather than
-  types into. It composes `al-input` for the field itself and `al-dropdown-panel`
-  for the options, so it inherits the whole form-field treatment — label,
-  required marker, field note, error note — and adds the open/closed state and
-  keyboard traversal on top.
+  A choice of ONE value from a known list, rendered as a read-only field the
+  user opens rather than types into. Options are `<al-list-item value="…">`
+  elements you slot; `value` is the chosen option's value, `selectedLabel` its
+  text, `onSelectChange` reports a pick, and the element is form-associated, so
+  `value` is submitted under `name`. It composes `al-input` for the field and
+  `al-dropdown-panel` for the options, so it inherits the whole form-field
+  treatment: label, required marker, field note and error note.
 
 whenToUse:
   - >-
-    The value comes from a set the product knows in advance: a country, a
-    status, an assignee, a plan.
+    The value comes from a set the product knows in advance: a warehouse, a
+    category, a reporting period, a sort order, in a form or a filter bar.
   - >-
-    The list is long enough that showing every option at once would dominate the
-    form, but short enough that the user recognises the option rather than
-    recalling it.
+    The list is long enough that showing every option would dominate the form,
+    but short enough that the user recognises the option rather than recalling
+    it: roughly 5 to 30 options.
   - >-
-    The list is long enough to need filtering — set `hasSearch` and a search
-    field is rendered in the panel header.
+    The list is long enough to need filtering. Set `hasSearch` and a filter box
+    at the top of the open panel hides the options whose text does not contain
+    the query.
 
 whenNotToUse:
   - text: >-
-      The user may need to enter a value that is not in the list. The field is
-      `isReadonly` by default, so typing an unlisted value is not possible.
+      The user may need a value that is not in the list. The field is
+      read-only by default, and `isReadonly="false"` does not turn it into a
+      type-ahead.
     instead: combobox
   - text: >-
-      There are only two or three options and the form has room. Showing them
-      all costs one click less and makes the choice visible while filling the
-      rest of the form.
+      There are only two to five options and the form has room. Showing them
+      all costs one click less and keeps the choice visible.
     instead: radio-group
   - text: >-
-      The choice is a binary on/off for a single setting.
+      The user can pick several values at once. The select holds exactly one
+      `value`.
+    instead: checkbox-group
+  - text: >-
+      The choice is a binary on/off for a single setting that applies
+      immediately.
     instead: toggle
   - text: >-
-      What is being opened is a list of actions or destinations rather than a
-      value the form will submit.
+      What opens is a list of actions or destinations rather than a value the
+      form will submit.
     instead: menu
+  - text: >-
+      The answer is a date. A dedicated picker brings the calendar and the
+      date semantics with it.
+    instead: date-picker
 
 dos:
   - >-
-    Give the panel a search field with `hasSearch` once the list passes roughly
-    ten options — scanning a long unfiltered list is where this control gets
-    slow.
+    Give every option a `value` and preselect by value (`value="30d"`). The
+    field shows the option's text, which you can read back as `selectedLabel`.
   - >-
-    Use `align="top"` when the field sits near the bottom of the viewport, so
-    the panel opens into space rather than off-screen.
+    Listen for `onSelectChange` (`{ value, label }`). It fires only when the
+    user picks a different option, never when you set `value` from code.
   - >-
-    Set `isError` alongside `errorNote`, exactly as with `al-input` — the field
-    treatment is inherited, and so is that requirement.
+    Add `hasSearch` once the list passes roughly ten options, and set
+    `searchLabel` to name the filter box (default "Filter options").
   - >-
-    Keep `isReadonly` at its default `true` unless you have deliberately built a
-    type-ahead. It is what stops the user typing a value the list cannot honour.
+    Set `isError` alongside `errorNote`: the note renders only while `isError`
+    is on. `isRequired` adds the asterisk but does not block submission, so
+    check `value` yourself and set the error.
+  - >-
+    Keep the default `align="bottom"`. It already flips the panel above the
+    field for one opening when there is no room below; set `align="top"` only
+    when the panel must always open upward.
 
 donts:
   - >-
-    Don't expect the options to exist in the DOM while the select is closed. The
-    dropdown panel is only rendered when the panel is open, so anything that
-    walks the light DOM for options — a test, a form serializer, an autofill
-    heuristic — will find nothing until it is opened.
+    Don't set `value` to an option's text. A text match still selects the
+    option, but that is deprecated: the component rewrites `value` to the
+    option's value and logs a dev warning.
   - >-
-    Don't stamp `role="option"` onto the slotted items. They are `al-list-item`s
-    that render their own `<button>`, and an interactive role wrapping an
-    interactive control is exactly the pattern the component avoided on purpose.
+    Don't read the selection from the options themselves or from their
+    bubbling `select` events. Read `value`, `selectedLabel` or
+    `selectedOption`, and listen for `onSelectChange`. `dataSource` is
+    deprecated and never rendered options.
   - >-
-    Don't use this for multi-select without checking what the composed panel
-    actually renders — the component registers `al-checkbox` for that case, but
-    the behaviour is not a documented public prop.
+    Don't stamp `role="option"` onto the slotted items. They are
+    `al-list-item`s that render their own `<button>`, and an interactive role
+    wrapping an interactive control is exactly the pattern the component
+    avoided on purpose.
   - >-
-    Don't reach for a select when the answer is a date. There is a dedicated
-    picker with the calendar semantics that come with it.
+    Don't wrap a select in your own positioning or `z-index` workaround to
+    keep the panel visible inside a card or a table cell. The open panel
+    already renders in the top layer, anchored to the field; only a browser
+    without the Popover API falls back to absolute positioning, which an
+    `overflow: hidden` ancestor clips.
+  - >-
+    Don't write a boolean attribute as `isDisabled="false"` or
+    `hasSearch="false"`. This component's booleans use the plain Lit converter,
+    which reads any value, "false" included, as true. Omit the attribute
+    instead.
 
 accessibility:
   - >-
-    The combobox semantics — `role="combobox"`, `aria-expanded`,
-    `aria-haspopup="listbox"` and `aria-controls` — were added deliberately
-    after a review found the control announced only as "edit text", with nothing
-    saying a list would open.
+    The combobox semantics (`role="combobox"`, `aria-expanded`,
+    `aria-haspopup="listbox"` and `aria-controls`) were added deliberately
+    after a review found the control announced only as "edit text", with
+    nothing saying a list would open.
   - >-
-    Those attributes are set on the `<al-input>` host element rather than on the
-    `<input>` inside its shadow root that actually takes focus. Verify the
-    announcement in your target screen reader before relying on it.
+    Those attributes, and the `aria-describedby` that names the field note,
+    are set on the `<al-input>` host rather than on the `<input>` inside its
+    shadow root that actually takes focus, and al-input does not forward them.
+    Verify the announcement in your target screen reader before relying on it.
   - >-
-    `aria-controls` is emitted only while the panel is open, which is correct —
-    the panel it names does not exist when closed.
+    Keyboard: Enter, Space or ArrowDown on the field opens the panel and moves
+    focus to the selected option, or the first enabled one. ArrowUp, ArrowDown,
+    Home and End move between enabled options and wrap. Enter or Space picks
+    one. Escape closes the panel, and Tab past the last option closes it too.
   - >-
-    The options stay un-roled on purpose. `aria-haspopup="listbox"` states the
-    intent without claiming a tree structure the DOM does not have.
+    Picking an option or pressing Escape returns focus to the field. With
+    `hasSearch`, opening focuses the filter box, ArrowDown moves into the
+    options and Enter picks the first option still shown.
+  - >-
+    `aria-controls` is emitted only while the panel is open, which is correct:
+    the panel it names does not exist when closed. The options stay un-roled on
+    purpose, and `aria-haspopup="listbox"` states the intent without claiming a
+    tree structure the DOM does not have.
 
 content:
   - >-
-    Label the field with the thing being chosen ("Assignee", "Billing country"),
-    not the act of choosing ("Select an assignee").
+    Label the field with the thing being chosen ("Assignee", "Billing
+    country"), not the act of choosing ("Select an assignee").
   - >-
     Use `placeholder` for the unselected state and make it a real instruction
-    the user can act on — it is the only text in the field before a choice is
-    made.
+    the user can act on ("Choose a warehouse"). It is the only text in the
+    field before a choice is made.
   - >-
     Order options by what the user is most likely to want, not alphabetically,
     unless the list is long enough that alphabetical order is how they will
     search it.
   - >-
-    Keep option labels parallel in grammar and length so the list can be scanned
-    rather than read.
+    Keep option labels short and parallel in grammar. The chosen label is what
+    the field displays, so it has to fit the field's width.
 
 sources:
   - path: libs/al-web-components/components/select/select.ts
     contains: aria-haspopup
     note: >-
-      The combobox semantics and the recorded reason they were added — the
+      The combobox semantics and the recorded reason they were added: the
       control previously announced as plain edit text.
   - path: libs/al-web-components/components/select/select.ts
     contains: 'isReadonly: boolean = true'
     note: >-
-      The field is read-only by default; that default is what makes this a
-      picker rather than a text field.
+      Read-only by default, and the note that `isReadonly=false` typing clears
+      the value rather than filtering.
   - path: libs/al-web-components/components/select/select.ts
     contains: hasSearch
     note: >-
-      The optional search field rendered into the dropdown panel header.
+      The filter box rendered into the panel header, which hides non-matching
+      options while the panel is open.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: onSelectChange
+    note: >-
+      The change event, fired only for a user pick that changes `value`, with
+      `{ value, label }`.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: Matching by text is deprecated
+    note: >-
+      `value` is the option's value; a text match is rewritten to it with a dev
+      warning.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: static formAssociated = true
+    note: >-
+      Form association: `value` is submitted with the owning form under `name`.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: it does not block form submission
+    note: >-
+      `isRequired` adds the marker only; validation and the error state are the
+      consumer's.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: the al-input host does not delegate focus
+    note: >-
+      Why the select focuses the inner input itself, and the basis for the note
+      that the host-level ARIA never reaches the focused element.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: in the top layer
+    note: >-
+      The open panel is shown in the top layer, so clipping ancestors do not
+      cut it off; the absolute-positioning fallback applies only without the
+      Popover API.
   - path: libs/al-web-components/components/select/select.ts
     contains: isActiveDropdown
     note: >-
-      The panel — and therefore every option — is rendered only while open.
+      The open state. The panel is rendered only while open; the options are
+      light-DOM children and exist either way.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: '@property({ type: Boolean })'
+    note: >-
+      The booleans use Lit's plain Boolean converter, so any attribute value
+      turns them on.

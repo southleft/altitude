@@ -1,0 +1,162 @@
+purpose: >-
+  The primary navigation of an app or dashboard: a `nav` landmark that is a
+  sticky, viewport-tall column at the lg breakpoint (1024px) and up, collapses
+  to an icon rail on request, and becomes an off-canvas modal panel behind a
+  menu button on smaller screens. It owns all three behaviours, so a page needs
+  no media query, no page CSS and no hand-built drawer for its navigation.
+
+whenToUse:
+  - >-
+    An app or dashboard has roughly three to ten top-level destinations the
+    user moves between all session long: an inventory app's Overview, Products,
+    Warehouses and Reports, or a trading app's Dashboard, Portfolio and Orders.
+  - >-
+    The navigation must stay reachable on a phone. Below lg the nav shrinks to
+    a menu button that opens the same destinations in a modal panel, so small
+    screens never lose the navigation.
+  - >-
+    Users want the content area back on a laptop. With `isCollapsed` (toggled
+    by the built-in button when `hasCollapseButton` is set) the nav becomes a
+    64px rail of icons, and its grid column shrinks with it.
+
+whenNotToUse:
+  - text: >-
+      The page is a marketing or documentation site whose navigation runs
+      across the top. A horizontal bar with the brand and a few links is the
+      header landmark.
+    instead: header
+  - text: >-
+      You are switching between views of one record or one page, such as
+      Details, Activity and Settings of a single product. Those are tabs, not
+      destinations.
+    instead: tabs
+  - text: >-
+      You need a panel of filters, row details or settings that opens beside
+      the content. That is a drawer: it is not a navigation landmark and it
+      does not stay docked.
+    instead: drawer
+  - text: >-
+      You need a short list of actions on an item, such as Edit and Archive.
+      Put a menu inside a popover; navigation items carry current-page state
+      that actions do not.
+    instead: menu
+  - text: >-
+      You need to show where the page sits in a hierarchy. That is a
+      breadcrumbs trail, which complements the side nav rather than replacing
+      it.
+    instead: breadcrumbs
+
+dos:
+  - >-
+    Make the nav the first child of an app grid whose first track is sized by
+    the nav: `<al-layout variant="grid" gap="none" style="--al-layout-template:
+    auto minmax(0, 1fr)">` holding the nav and then the main content. The
+    `auto` track follows the nav to 256px or the 64px rail; `minmax(0, 1fr)`
+    keeps a wide table scrolling inside the main column.
+  - >-
+    Put every destination in an `al-side-nav-item` with a `before` icon, mark
+    exactly one with `isCurrent`, and put Settings and Help in the `footer`
+    slot.
+  - >-
+    Bind `onSideNavItemSelect` once on the nav for client-side routing: read
+    `e.detail.value`, move `isCurrent`, and call
+    `e.detail.originalEvent.preventDefault()` when a link item should not
+    navigate.
+  - >-
+    Persist the rail from `onSideNavCollapse` and `onSideNavExpand` if users
+    should find it the way they left it; the component does not store it.
+  - >-
+    Set `--al-side-nav-inset-block-start` when a fixed bar sits above the
+    nav, so the nav pins below the bar and shortens to match.
+
+donts:
+  - >-
+    Do not span the nav with `col:N` classes in a 12-column grid. Its cell
+    would stay a fixed fraction of the page, so the rail could not give any
+    width back, and at wide viewports the nav would sit in a column wider than
+    itself.
+  - >-
+    Do not put anything but `al-side-nav-item` elements in the default and
+    footer slots. They are projected into a list, and only items know how to
+    become the rail.
+  - >-
+    Do not wrap the nav in a `nav` element or add a role to it: it renders its
+    own landmark, named by `label`.
+  - >-
+    Do not leave out the icons. The rail shows nothing but each item's
+    `before` icon, so an item without one is an empty square there.
+  - >-
+    Do not expect `isActive` or `open()` to do anything at lg and up. The nav
+    is always shown there, so the flag is reset to false.
+
+accessibility:
+  - >-
+    The landmark is a `nav` named by `label` (default "Primary"); give a
+    second navigation landmark on the same page a different name.
+  - >-
+    Below lg the open panel is a modal dialog: `role="dialog"` with
+    `aria-modal="true"`, the rest of the page made inert, page scroll locked,
+    and Tab trapped by `al-focus-trap`. Focus moves to the current item when it
+    opens and back to the menu button when it closes.
+  - >-
+    The panel closes on Escape, the close button, a press outside it, choosing
+    an item, and the viewport growing to lg, so a keyboard user and a pointer
+    user each have a way out that does not depend on the other.
+  - >-
+    The menu button carries `aria-expanded`. A slotted `al-button` receives
+    `isExpanded`; a slotted element with no control of its own (an icon or a
+    span) gets the wrapper as its tab stop, as a button named by
+    `openButtonText`, so the panel can always be opened from the keyboard.
+  - >-
+    In the rail the labels are visually hidden, never removed, so every item
+    keeps its accessible name; a label chip repeats it on hover and keyboard
+    focus and can be dismissed with Escape.
+  - >-
+    The JavaScript mode switch and the stylesheet's media queries read one
+    compiled breakpoint, so the panel is never a dialog while it looks docked,
+    or the other way round.
+
+content:
+  - >-
+    Name destinations with one or two nouns (Products, Purchase orders), not
+    verbs or sentences. The label truncates rather than wraps, and in the rail
+    it only appears as a short chip.
+  - >-
+    Keep `label` to the landmark's purpose (Primary, Workspace, Admin);
+    screen readers add "navigation" after it, so do not include the word.
+  - >-
+    Translate `openButtonText`, `closeButtonText`, `collapseButtonText` and
+    `expandButtonText` with the rest of the page; they name the built-in
+    controls for screen readers and the collapse button shows its text.
+
+sources:
+  - path: libs/al-web-components/components/side-nav/side-nav.ts
+    contains: '--_al-side-nav-breakpoint'
+    note: >-
+      The matchMedia query is built from the breakpoint the stylesheet was
+      compiled with, which is what keeps the JS mode and the CSS media queries
+      in agreement.
+  - path: libs/al-web-components/components/side-nav/side-nav.ts
+    contains: 'this.setOutsideInert(true)'
+    note: >-
+      Opening the off-canvas panel makes the rest of the page inert and locks
+      scroll; closing undoes both and restores focus to the menu button.
+  - path: libs/al-web-components/components/side-nav/side-nav.ts
+    contains: initialFocusTarget
+    note: >-
+      The focus trap is pointed at the current item, so opening the panel
+      lands the user where they are.
+  - path: libs/al-web-components/components/side-nav/side-nav.ts
+    contains: Docked, the nav is always shown
+    note: >-
+      isActive is reset at lg and up, which is why open() does nothing there.
+  - path: libs/al-web-components/components/side-nav/side-nav.scss
+    contains: 'align-self: start'
+    note: >-
+      The docked nav is sticky and viewport-tall, and does not stretch to its
+      row, so it stays put while the page scrolls in a grid or flex parent.
+  - path: libs/al-web-components/components/side-nav-item/side-nav-item.scss
+    contains: al-visually-hidden
+    note: >-
+      In the rail the item labels are visually hidden, not removed, so they
+      stay the accessible names.

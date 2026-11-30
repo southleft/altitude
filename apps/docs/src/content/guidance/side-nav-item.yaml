@@ -1,0 +1,111 @@
+purpose: >-
+  One destination in an `al-side-nav`: a link (or, without `href`, a button)
+  with a leading icon, a one-line label and optional trailing content such as a
+  count. It carries the current-page state and draws itself as an icon-only
+  square when the nav collapses to its rail.
+
+whenToUse:
+  - >-
+    Every top-level destination of an app's side navigation, as a direct child
+    of `al-side-nav`; secondary ones such as Settings and Help go in the nav's
+    `footer` slot.
+  - >-
+    A destination that a client-side router handles: leave out `href`, give
+    the item a `value`, and route on the nav's `onSideNavItemSelect`.
+  - >-
+    A destination that needs a count of waiting work, such as open purchase
+    orders, shown as an `al-badge` in the `after` slot.
+
+whenNotToUse:
+  - text: >-
+      The links sit in page content or in a dropdown rather than in the app's
+      side navigation. A list row is the general-purpose link row.
+    instead: list-item
+  - text: >-
+      The entry runs an action on something, such as Edit or Archive, rather
+      than taking the user somewhere.
+    instead: menu-item
+  - text: >-
+      The entry switches between views inside one page, such as the Details
+      and Activity of one record.
+    instead: tab
+  - text: >-
+      You need a lone link in running text or a footer column, outside any
+      navigation list.
+    instead: link
+
+dos:
+  - >-
+    Give every item an `al-icon` in the `before` slot. The rail shows nothing
+    else, and the icon also helps scanning in the full nav.
+  - >-
+    Set `isCurrent` on exactly the item for the page the user is on, and move
+    it yourself on navigation: clicking another item does not move it.
+  - >-
+    Give each item a `value` when a router listens for `onSideNavItemSelect`,
+    so the handler never has to match on the visible label.
+  - >-
+    Say in the label when a link opens a new tab (`target="_blank"`); the item
+    adds `rel="noopener"` but announces nothing extra.
+
+donts:
+  - >-
+    Do not use it outside `al-side-nav`. On its own it has no list around it
+    and no rail to collapse into.
+  - >-
+    Do not give the icon an `iconTitle`. The label already names the item, and
+    a titled icon would make the name say it twice.
+  - >-
+    Do not put a second control (a button or a link) inside an item. The item
+    is already a link or a button, and nested controls are announced as one.
+  - >-
+    Do not leave the label out to get an icon-only item. Collapse the whole
+    nav with `isCollapsed` on `al-side-nav` instead: each label then stays the
+    item's accessible name and becomes its hover and focus chip.
+
+accessibility:
+  - >-
+    The item renders a native `a href` or `button type="button"` inside an
+    `li`, so it is one ordinary tab stop and works with Enter (and Space for a
+    button) without extra scripting.
+  - >-
+    The current item's control carries `aria-current="page"`, and its label
+    turns semibold as well as filled, so the state is not conveyed by colour
+    alone. In forced-colours mode a bar marks it.
+  - >-
+    In the rail the label and the trailing content are visually hidden but
+    stay in the accessible name. A label chip appears beside the item on
+    pointer hover and on keyboard focus (not on a mouse click), stays while
+    the pointer moves onto it, and closes on Escape, Tab, or the pointer
+    leaving both.
+  - >-
+    The chip is `aria-hidden` (it repeats the name) and is rendered in the top
+    layer with the Popover API, so a scrolling rail or an overflow-hidden
+    parent cannot clip it.
+
+content:
+  - >-
+    Use one or two nouns that name the place: Products, Purchase orders,
+    Settings. Labels do not wrap; a long label is cut off with an ellipsis.
+  - >-
+    Keep a count in the `after` slot to a number; the item's name reads as the
+    label followed by it, such as Purchase orders 4.
+
+sources:
+  - path: libs/al-web-components/components/side-nav-item/side-nav-item.ts
+    contains: 'aria-current=${ifDefined(current)}'
+    note: >-
+      The current item's link or button carries aria-current set to page.
+  - path: libs/al-web-components/components/side-nav-item/side-nav-item.ts
+    contains: showPopover
+    note: >-
+      The rail label chip is a manual popover in the top layer, positioned
+      beside the item from its bounding box.
+  - path: libs/al-web-components/components/side-nav-item/side-nav-item.ts
+    contains: WCAG 1.4.13
+    note: >-
+      The chip stays while the pointer moves onto it and Escape dismisses it.
+  - path: libs/al-web-components/components/side-nav-item/side-nav-item.scss
+    contains: al-theme-typography-body-sm-semibold
+    note: >-
+      The current item is semibold as well as filled, a cue beyond colour.

@@ -1,0 +1,136 @@
+purpose: >-
+  A text field with a filtered list of options: the user types to narrow the
+  list and picks one option with the pointer or the keyboard. Options come from
+  `items`, an array of `{ label, value?, disabled? }` given as a JSON attribute
+  or a property. `filterMode="auto"` (the default) filters by a
+  case-insensitive substring of `label`; `filterMode="manual"` shows `items` as
+  given so you can fetch them on `onComboboxFilter`. The value is a single
+  option, and the field is not form-associated.
+
+whenToUse:
+  - >-
+    The options are many (roughly 15 or more), so typing is faster than
+    scrolling: a product, a customer, a SKU, a city.
+  - >-
+    The options come from a server as the user types. Use
+    `filterMode="manual"` and reassign `items` in your `onComboboxFilter`
+    handler.
+  - >-
+    Some options must stay visible but unavailable: give them
+    `disabled: true`, and the keyboard steps over them.
+
+whenNotToUse:
+  - text: >-
+      The list is short and fixed (5 to 15 options), so typing adds nothing.
+    instead: select
+  - text: >-
+      The pick must be submitted with a `<form>`. The combobox submits nothing;
+      the select is form-associated and has `hasSearch` for longer lists.
+    instead: select
+  - text: >-
+      The user is typing a free-text query to submit, not picking an option.
+    instead: search
+  - text: >-
+      Every option should stay visible while the user decides.
+    instead: radio-group
+  - text: >-
+      The user may choose several values. There is no multi-select mode.
+    instead: checkbox-group
+
+dos:
+  - >-
+    Always set `label`. The default, "Label", is a placeholder, and the label
+    also names the listbox.
+  - >-
+    Read the pick from `onComboboxChange` (`value`, `label`, `item`) or from
+    `selectedValue`. `value` is the text in the field: the query while the user
+    types, the option's label once they pick. `selectedValue` is cleared as
+    soon as the user edits the text again.
+  - >-
+    Show an initial selection by setting both `value` (the option's label) and
+    `selectedValue` (its value).
+  - >-
+    Translate `noResultsText` and `clearButtonText`, and use `position="top"`
+    when the field sits near the bottom of the page. A `bottom` popup also
+    flips above the field on its own while there is no room below.
+
+donts:
+  - >-
+    Don't put a combobox in a `<form>` and expect its value in the submitted
+    data. Copy `selectedValue` into a hidden input, or submit from your own
+    handler.
+  - >-
+    Don't use the deprecated `align`; it is an alias for `position`, and
+    `position` wins when both are set.
+  - >-
+    Don't rely on `errorNote` being announced. The error note is not linked to
+    the field (only the field note is), so a screen reader does not read it on
+    focus; while `isError` is set, put the problem in `fieldNote` as well, or
+    in a form-level summary.
+  - >-
+    Don't hand it hundreds of items in `filterMode="auto"`. Every option is
+    rendered when the list opens; filter on the server with
+    `filterMode="manual"` instead.
+
+accessibility:
+  - >-
+    The combobox ARIA (`role="combobox"`, `aria-expanded`, `aria-controls`,
+    `aria-activedescendant`) is rendered on the inner field element, not on the
+    native input that actually takes focus, so a screen-reader user may hear a
+    plain text field and not the highlighted option. Test with your target
+    screen reader before relying on it in a flow that must work without sight;
+    `al-select` renders its field the same way.
+  - >-
+    Keyboard: typing filters and opens the list; ArrowDown and ArrowUp open it
+    and move the highlight, skipping disabled options; Home and End jump to the
+    ends; Enter picks; Escape and Tab close it, as does a click outside.
+  - >-
+    The open listbox renders in the top layer where the browser supports the
+    Popover API, so a card or a scrolling container around the field does not
+    clip it.
+
+content:
+  - >-
+    Label the field with the thing being chosen ("Product", "Customer") and use
+    `placeholder` for a hint of what can be typed ("Name or SKU"), never as the
+    label.
+  - >-
+    Make option labels unique and recognisable at a glance; add a
+    disambiguator when two would read the same ("USB-C dock (black)").
+  - >-
+    Write `noResultsText` as a next step ("No products match. Check the SKU.")
+    rather than a dead end.
+
+sources:
+  - path: libs/al-web-components/components/combobox/combobox.ts
+    contains: 'there is no multi-select mode'
+    note: >-
+      Single value; select, search and radio-group are the documented
+      alternatives.
+  - path: libs/al-web-components/components/combobox/combobox.ts
+    contains: 'set as a JSON attribute'
+    note: >-
+      `items` is attribute-backed JSON as well as a property.
+  - path: libs/al-web-components/components/combobox/combobox.ts
+    contains: 'Cleared to `undefined`'
+    note: >-
+      `selectedValue` holds a value only while it matches the field text.
+  - path: libs/al-web-components/components/combobox/combobox.test.ts
+    contains: 'not on the focusable input'
+    note: >-
+      The ARIA sits on the al-input wrapper, not on the input that takes focus,
+      pinned as a documented finding.
+  - path: libs/al-web-components/components/combobox/combobox.ts
+    contains: 'no ancestor clips the popup'
+    note: >-
+      The listbox renders in the top layer, with an absolutely positioned
+      fallback where the Popover API is missing.
+  - path: libs/al-web-components/components/combobox/combobox.ts
+    contains: 'Deprecated alias for `position`'
+    note: >-
+      `align` is a deprecated alias.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: 'is form-associated'
+    note: >-
+      The select is form-associated, which the combobox is not (it declares no
+      `formAssociated`; verified with FormData).

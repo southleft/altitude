@@ -1,119 +1,141 @@
 purpose: >-
-  The control that changes the active brand and mode. It is a popover holding a
-  menu of brand+mode entries, and its real job is to find the nearest
-  `<al-theme>` ancestor and set `brand` and `mode` attributes on it — a scoped
-  change, not a global one, so several themes can coexist in one document.
+  A fixed "Settings" menu: a gear icon button that opens a popover with three
+  entries, "Theme: Dark", "Theme: Light" and "Brand: Southleft". A choice sets
+  the colour MODE of the nearest enclosing `<al-theme>`; the `brand` attribute
+  it also writes there is read by nothing. It is a demo and prototyping
+  control. It cannot change the design system (that
+  is the stylesheet the page loads), its brand entry only switches to dark, and
+  with no theme host above it, it falls back to a deprecated document-level
+  stylesheet swap.
 
 whenToUse:
   - >-
-    A product lets the user choose between light and dark, or between brands,
-    and the choice should apply to a region of the page rather than to the
-    document.
+    A quick light/dark toggle in a demo, a prototype, a story or an internal
+    tool.
   - >-
-    You are demoing or documenting the system and want a visible way to switch
-    brands without reloading.
+    Documenting the system: showing the same components in both modes
+    without a reload.
   - >-
-    You need to react to the change — `onThemeSwitcherChange` reports the
-    resolved theme, the logo, and whether the change was applied scoped or
-    through the deprecated global path.
+    Reacting to that switch in such a tool: `onThemeSwitcherChange` reports
+    the entry key, a logo hint and whether the scoped path ran.
 
 whenNotToUse:
   - text: >-
-      You want the theme applied and never changed by the user. Wrap the region
-      in the theme host and set its attributes directly — the switcher is the UI
-      for changing it, not the mechanism for applying it.
-    instead: theme
-  - text: >-
-      You need a general-purpose menu of options anchored to a button. The
-      switcher is a specific control with a fixed, data-driven brand list.
+      You are building a product's theme picker. The entries, their English
+      labels and the trigger's accessible name ("Settings") are fixed; build
+      the picker from a popover and a menu and set `mode` on your own
+      `<al-theme>`.
     instead: popover
   - text: >-
+      The mode is applied once and the user never changes it. Set `mode` on the
+      theme host directly; the switcher is UI for changing it, not the
+      mechanism that applies it.
+    instead: theme
+  - text: >-
+      You want to switch design systems or brands. "Brand: Southleft" only
+      switches the subtree to dark; a design system is the stylesheet the page
+      loads.
+  - text: >-
       The choice is any other binary setting. Nothing here generalises beyond
-      brand and mode.
+      the mode.
     instead: toggle
 
 dos:
   - >-
-    Put an `<al-theme>` ancestor above the switcher. That is the supported path:
-    the switcher walks up to the nearest one and sets its attributes, which
-    scopes the change instead of mutating the document.
+    Put the switcher inside an `<al-theme>`. That is the supported path: it
+    walks up to the nearest host and sets its `mode`, without touching the
+    rest of the document.
   - >-
-    Set `scopedOnly` when you want the deprecated global stylesheet swap to
-    never run, even if the theme host is missing. It turns a silent fallback
-    into a no-op you can notice.
+    Set `scopedOnly` from script (`el.scopedOnly = true`) to make a missing
+    theme host a no-op instead of the deprecated global swap. It is a plain
+    JavaScript property with no attribute.
   - >-
-    Read `scoped` from the `onThemeSwitcherChange` detail if you need to know
-    which path ran. It is `true` when a theme ancestor was found and updated,
-    `false` when the legacy swap was used.
+    Read `scoped` from the `onThemeSwitcherChange` detail when you need to
+    know which path ran: `true` when an ancestor host was updated, `false`
+    otherwise.
   - >-
-    Add a brand by adding an entry to the component's brand table rather than by
-    branching in consumer code — the list is data, and the component does not
-    change when it grows.
+    Apply an entry from code with `setTheme('dark')`, `setTheme('light')` or
+    `setTheme('southleft')`. An unknown key does nothing and fires no event.
 
 donts:
   - >-
+    Don't present "Brand: Southleft" as a brand switch. It sets `mode="dark"`
+    plus a `brand` attribute that nothing reads any more.
+  - >-
+    Don't use it under versioned registration, such as the React wrappers or a
+    micro-frontend. The host lookup matches the plain `al-theme` tag only, so
+    it misses `al-theme-<version>` and takes the deprecated global swap.
+  - >-
     Don't depend on the global swap. It removes and re-appends a
-    `<style id="al-tokens-sheet">` element in the document head, is marked
-    deprecated with a removal target of 3.0.0, and exists only because one
-    in-repo fixture still uses the switcher with no theme wrapper.
+    `<style id="al-tokens-sheet">` element in the document head, is deprecated
+    with a removal target of 3.0.0, and survives only for one in-repo fixture.
   - >-
-    Don't put two switchers over the same theme host expecting them to stay in
-    step. Each one sets attributes on the host; neither reads the other's state.
-  - >-
-    Don't assume changing the theme re-renders the whole page cheaply when the
-    page is server-rendered. Each themed host serialises its brand and mode
-    blocks into its own declarative shadow DOM template, which is a real cost
-    when many themed islands are rendered on the server.
-  - >-
-    Don't expose a brand switch to end users when the brand is a property of the
-    product rather than a preference. Mode is a preference; brand usually is
-    not.
+    Don't put two switchers over the same theme host and expect them to stay
+    in step. Each one sets attributes on the host; neither reads the other's
+    state.
 
 accessibility:
   - >-
-    The switcher composes a button, a popover and a menu, so it inherits their
-    keyboard behaviour rather than defining its own — the trigger is a real
-    button and the entries are real menu items.
+    The trigger is a real `<al-button>` whose only accessible name is its
+    visually hidden text, "Settings". In a toolbar with other settings that
+    name is ambiguous, and it cannot be changed.
+  - >-
+    The entries come from `<al-menu>`, which renders a list of real buttons
+    (`role="list"`, not `role="menu"`) with a single Tab stop: ArrowUp and
+    ArrowDown move between the entries, Home and End jump to the ends.
   - >-
     A theme change is a visual change with no announcement. If the switch also
-    changes meaning — a high-contrast mode, say — say so in text near the
-    control, because nothing here tells a screen-reader user what changed.
+    changes meaning, say so in text near the control.
   - >-
-    Both light and dark entries have to clear contrast on their own. A switcher
-    is not a substitute for either mode being accessible.
+    Both modes have to clear contrast on their own. A switcher is not a
+    substitute for either mode being accessible.
 
 content:
   - >-
-    Label the entries with what the user gets, not with the token layer behind
-    it: "Dark", "Light", the brand's name.
-  - >-
-    Keep the trigger's accessible name about the setting, not about the widget —
-    "Change theme" rather than "Settings", which is what the gear icon alone
-    implies.
+    The entry labels and the trigger name are fixed English strings. If
+    "Theme: Dark" or "Settings" do not fit your product, that is the signal to
+    build your own picker rather than to work around this one.
 
 sources:
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
     contains: const themeHost = this.closest
     note: >-
-      The scoped path: the nearest theme ancestor is found and its brand and
-      mode attributes are set, with no global mutation.
+      The scoped path: the nearest exact-tag theme host gets its `mode` set,
+      with no global mutation.
+  - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
+    contains: which nothing reads any more
+    note: >-
+      The `brand` attribute the switcher still writes is inert, so the brand
+      entry only switches to dark.
+  - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
+    contains: matches the plain `al-theme` tag only
+    note: >-
+      Versioned hosts are missed, so React and micro-frontend consumers take
+      the deprecated global path.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
     contains: DEPRECATED global-swap
     note: >-
       The legacy document-level stylesheet swap, why it is still present, and
       its removal target.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
+    contains: A plain JavaScript property
+    note: >-
+      `scopedOnly` has no attribute and must be set from script.
+  - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
     contains: onThemeSwitcherChange
     note: >-
-      The change event, including the `scoped` flag that reports which of the
-      two paths ran.
+      The change event, including the `scoped` flag that reports which path
+      ran.
+  - path: libs/al-web-components/components/menu/menu.ts
+    contains: because every item renders a real link or button
+    note: >-
+      Why the entries are a list of buttons rather than a `role="menu"`.
+  - path: libs/al-web-components/components/menu/menu.ts
+    contains: the menu is one tab stop (roving tabindex)
+    note: >-
+      The menu's keyboard model, which the switcher's entries inherit.
   - path: MIGRATION.md
     contains: Legacy fallback
     note: >-
       The migration note covering the deprecated global swap and what replaces
       it.
-  - path: .altitude/SSR.md
-    contains: Measured cost
-    note: >-
-      The measured server-rendering cost of a themed host — every brand and mode
-      block is serialised into each host's declarative shadow DOM template.

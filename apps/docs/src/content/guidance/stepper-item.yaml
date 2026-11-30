@@ -1,0 +1,110 @@
+purpose: >-
+  One step of an `<al-stepper>`: a numbered circle, a connector line to the
+  next step, a label in the default slot, and optional `description` and
+  `icon` slots. It belongs only as a direct child of `<al-stepper>`, which sets
+  its number, its last-step flag and its orientation. You set its progress:
+  `isComplete` swaps the number for a check mark, and `isActive` highlights the
+  current step and marks it `aria-current="step"`.
+
+whenToUse:
+  - >-
+    Each step of an `<al-stepper>`, in task order: one item per stage of the
+    checkout or onboarding flow.
+  - >-
+    A step needs a supporting line ("Address and delivery speed") in the
+    `description` slot, or a leading `<al-icon>` in the `icon` slot.
+  - >-
+    A documentation preview of a single step's states, rendered outside a
+    stepper, where you set `stepNumber` and `isLast` yourself.
+
+whenNotToUse:
+  - text: >-
+      The user must be able to jump between the parts freely, in any order.
+      Those are peer views, not steps, and a step is neither a link nor a
+      button.
+    instead: tabs
+  - text: >-
+      You are building an activity feed or a timeline of events. A step item
+      always shows a step number or a check mark, which a feed entry does not
+      have.
+    instead: list-item
+
+dos:
+  - >-
+    Keep the label to one or two words in the default slot, and put the
+    supporting text in `slot="description"`.
+  - >-
+    Set `isActive` on exactly one step, `isComplete` on each finished one, and
+    leave both unset on the steps still to come.
+  - >-
+    When completion must be heard, say it in text, for example a description
+    of "Completed". The check mark is decorative.
+  - >-
+    When steps come from data, bind the booleans as properties or omit the
+    attribute. `isComplete="false"` renders a completed step, because the
+    plain Lit converter reads any value, "false" included, as true.
+
+donts:
+  - >-
+    Don't set `stepNumber`, `isLast` or `variant` on an item inside a stepper.
+    The parent overwrites all three whenever it updates or its steps change.
+  - >-
+    Don't wrap the item in another element inside the stepper. Only direct
+    children are numbered, so a wrapped item is left at step 1.
+  - >-
+    Don't put links or buttons in the label to make a step navigable. The
+    step itself stays a non-interactive list item, so the control has no
+    relationship to the step it sits in.
+  - >-
+    Don't set `isActive` and `isComplete` on the same step. A step is either
+    the current one or a finished one.
+
+accessibility:
+  - >-
+    The item renders an `<li>` whose role is `listitem` when it sits inside
+    the stepper's list, found by walking the flattened tree, and `none` when
+    rendered standalone, so neither case fails axe.
+  - >-
+    `isActive` renders `aria-current="step"` on that `<li>`.
+  - >-
+    Completion is visual only. The check mark replaces the number and is
+    hidden from assistive technology, so a completed step is read as its label
+    with no number and no state.
+  - >-
+    It is not focusable and handles no keys.
+
+content:
+  - >-
+    Name the stage, not the action: "Shipping", not "Enter your shipping
+    details". Keep every label in the same grammatical form.
+  - >-
+    Keep the description to one short line. It sits under a short label, and
+    a paragraph there pushes the steps apart.
+
+sources:
+  - path: libs/al-web-components/components/stepper-item/stepper-item.ts
+    contains: do not set `stepNumber`, `isLast` or `variant` yourself
+    note: >-
+      The parent-managed props, and the statement that they are overwritten
+      inside a stepper.
+  - path: libs/al-web-components/components/stepper-item/stepper-item.ts
+    contains: Completion is shown visually only
+    note: >-
+      No announcement for completion; say it in the label or description.
+  - path: libs/al-web-components/components/stepper-item/stepper-item.ts
+    contains: aria-current=
+    note: >-
+      `aria-current="step"` rendered from `isActive`.
+  - path: libs/al-web-components/components/stepper-item/stepper-item.ts
+    contains: is the honest answer for an orphan
+    note: >-
+      The `listitem` / `none` role decision, made from the flattened tree.
+  - path: libs/al-web-components/components/stepper-item/stepper-item.ts
+    contains: '@property({ type: Boolean })'
+    note: >-
+      `isActive`, `isComplete` and `isLast` use Lit's plain Boolean converter,
+      so `"false"` reads as true.
+  - path: libs/al-web-components/components/stepper/stepper.ts
+    contains: Only the stepper items among the slotted elements
+    note: >-
+      The parent only numbers its direct stepper-item children.

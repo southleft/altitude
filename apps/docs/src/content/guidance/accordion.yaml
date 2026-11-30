@@ -1,0 +1,134 @@
+purpose: >-
+  A bordered, vertically stacked set of collapsible sections. The accordion is
+  only the container: each section is an `<al-accordion-panel>` that owns its
+  header button, its body region and its events. The accordion numbers its
+  panels, marks the last one (which drops its divider), can keep at most one
+  open with `expandOneOnly`, and opens them all with `expandAll`.
+
+whenToUse:
+  - >-
+    Long, scannable content where people need only a few sections at a time:
+    FAQs, settings groups, the specification sections under a product summary.
+  - >-
+    Only one section should be open at once, such as a step-by-step help list.
+    Set `expandOneOnly` and opening a panel closes the others, each firing its
+    own close event.
+  - >-
+    You want one listener for every section. Panel events
+    (`onAccordionPanelOpen`, `onAccordionPanelClose`, detail
+    `{ index, expanded }`) bubble, so a handler on the accordion sees each panel
+    open and close.
+
+whenNotToUse:
+  - text: >-
+      The sections are peer views of the same subject that the user switches
+      between, such as Overview, Activity and Settings. Showing one at a time
+      while the others stay one click away is a tab set.
+    instead: tabs
+  - text: >-
+      The content is a list of actions or destinations. An accordion hides
+      content; it does not offer commands.
+    instead: menu
+  - text: >-
+      There is a single collapsible section and nothing to stack it with. A lone
+      panel works as a show/hide disclosure on its own, without the bordered
+      container.
+    instead: accordion-panel
+  - text: >-
+      The message is something everyone must read, such as a warning or a
+      condition of sale. Hidden behind a toggle, some people never open it.
+    instead: alert
+
+dos:
+  - >-
+    Put only `<al-accordion-panel>` elements in the default slot. The accordion
+    re-numbers and re-borders its panels on every slot change, so panels added
+    later are numbered and only the new last panel drops its divider.
+  - >-
+    Listen once, on the accordion. Every panel event bubbles to it, and
+    `event.target` is the panel that changed. When accordions are nested, the
+    inner panels' events bubble through the outer accordion too, so check that
+    the target is one of this accordion's own panels.
+  - >-
+    Use `expandAll` for an "expand everything" control or a print view. Setting
+    it back to `false` closes every enabled panel again.
+  - >-
+    Put a real heading above the accordion. The panel headers are buttons, not
+    headings, so the section titles do not appear in the page outline.
+
+donts:
+  - >-
+    Don't track `expandAll` through panel events. It sets each panel's
+    `isActive` directly, so it fires no `onAccordionPanelOpen` or
+    `onAccordionPanelClose`; read the panels' `isActive` instead.
+  - >-
+    Don't expect `expandOneOnly` to close panels that are already open when you
+    turn it on. They stay open until another panel opens.
+  - >-
+    Don't draw your own border around the accordion or between its panels. The
+    accordion owns the outer border and radius and each panel owns its divider,
+    so a second border doubles the rule.
+  - >-
+    Don't put links, buttons or switches in a panel header. The `header` slot
+    renders inside the toggle button, so anything interactive there is nested
+    inside a button.
+
+accessibility:
+  - >-
+    Each panel header is a native `<button>` carrying `aria-expanded` and
+    `aria-controls`, and each body is a `role="region"` labelled by that button.
+    A collapsed body is `visibility: hidden`, so its content leaves both the tab
+    order and the accessibility tree.
+  - >-
+    Keyboard support is the native button's: Tab moves between headers and
+    Enter or Space toggles one. There are no arrow-key shortcuts between
+    headers.
+  - >-
+    The headers are not wrapped in heading elements, so a screen-reader user
+    cannot jump between sections by heading. Keep each header short enough to
+    work as a button name, and give the accordion a heading of its own.
+
+content:
+  - >-
+    Write each header as the question or topic its body answers ("How do
+    refunds work?", "Shipping and returns"), short enough to scan as a list.
+  - >-
+    Keep every body self-contained. A reader may open one panel and no other,
+    so never write "as described above" across panels.
+
+sources:
+  - path: libs/al-web-components/components/accordion/accordion.ts
+    contains: 'observes every panel'
+    note: >-
+      Panel events bubble with `{ index, expanded }`, so one listener on the
+      accordion sees every panel.
+  - path: libs/al-web-components/components/accordion/accordion.ts
+    contains: 'so it fires no panel events'
+    note: >-
+      `expandAll` assigns `isActive` directly and fires nothing, and setting it
+      back to false closes the panels.
+  - path: libs/al-web-components/components/accordion/accordion.ts
+    contains: 'Panels that are already open when it is'
+    note: >-
+      `expandOneOnly` leaves already-open panels open until another one opens,
+      and closes the others through `close()`, which fires their events.
+  - path: libs/al-web-components/components/accordion/accordion.ts
+    contains: 'a nested accordion'
+    note: >-
+      The accordion filters bubbling events to its own panels; a nested
+      accordion's events still pass through it.
+  - path: libs/al-web-components/components/accordion/accordion.ts
+    contains: 'which drops its divider'
+    note: >-
+      The accordion numbers its panels and marks the last one, on first render
+      and on every slot change.
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'The header is not wrapped in a heading'
+    note: >-
+      The header button, the labelled region, the hidden collapsed body and the
+      missing heading wrapper.
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'would be nested inside a button'
+    note: >-
+      The `header` slot renders inside the toggle button, so it takes text or
+      inline content only.

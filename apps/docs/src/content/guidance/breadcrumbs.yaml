@@ -1,0 +1,113 @@
+purpose: >-
+  The trail of links from the top of a site's hierarchy to the current page,
+  such as "Inventory / Warehouses / Austin", so people can see where they are
+  and jump back up. Fill it with `<al-breadcrumbs-item>` elements in order. The
+  breadcrumbs mark the last item as the current page and add separators after
+  the others; `isTruncated` folds the middle items into a "…" menu for deep
+  hierarchies.
+
+whenToUse:
+  - >-
+    A page sits two or more levels deep in a hierarchy: a warehouse inside a
+    region inside Inventory, a product inside a category.
+  - >-
+    At the top of a detail page, above its heading, where it answers "where am
+    I?" before the content starts.
+  - >-
+    A deep path would wrap or crowd the header: set `isTruncated`, and keep the
+    ends visible with `itemsBeforeCollapse` and `itemsAfterCollapse`.
+
+whenNotToUse:
+  - text: >-
+      You are showing the steps of a task, such as a checkout or an import
+      wizard. Steps are an ordered sequence of states, not a place in a
+      hierarchy.
+    instead: stepper
+  - text: >-
+      You are moving between pages of the same list of results.
+    instead: pagination
+  - text: >-
+      You need the app's primary navigation between its sections. Breadcrumbs
+      only lead back up from where the user already is.
+    instead: side-nav
+  - text: >-
+      The hierarchy is one level deep. A trail of "Home / Page" repeats what the
+      header already says.
+
+dos:
+  - >-
+    Give every item except the last an `href`. The last item is the current
+    page: it renders as text (or as a link out of the tab order, if you give it
+    one).
+  - >-
+    Keep the default `label` ("Breadcrumb") or translate it; it names the
+    navigation landmark, and a page with several `<nav>` regions needs each one
+    named.
+  - >-
+    Use `isTruncated` only for genuinely deep trails, and keep at least the
+    first item before the fold. At least one item always stays after it, so the
+    current page is never folded away.
+  - >-
+    Translate `overflowLabel` (default "More Items"), the accessible name of
+    the "…" button that opens the folded items.
+
+donts:
+  - >-
+    Don't set `isCurrent` or `hasSeparator` on the items yourself. The
+    breadcrumbs set both on every slot change and overwrite whatever you wrote.
+  - >-
+    Don't attach event listeners to items in truncated mode. The items are
+    re-rendered from their markup, so listeners are not carried over and later
+    changes to the items do not show until the breadcrumbs re-render; rely on
+    `href` instead.
+  - >-
+    Don't put anything but `<al-breadcrumbs-item>` elements in the slot. The
+    trail finds its items by that tag to mark the current page and the
+    separators; anything else sits unmarked inside the list.
+
+accessibility:
+  - >-
+    The breadcrumbs render a `<nav>` landmark named by `label`, containing an
+    ordered list. The current item carries `aria-current="page"`, and the "/"
+    separators are hidden from assistive technology.
+  - >-
+    In truncated mode the "…" control is a button named by `overflowLabel` that
+    opens the folded items as a menu in a popover; it is the only way to reach
+    them, so keep its name meaningful.
+
+content:
+  - >-
+    Use each page's short title as its crumb, worded exactly as that page's
+    heading, so the trail and the destination match.
+  - >-
+    Start at the top level people recognise (Home, or the section name), and do
+    not repeat the product name as a first crumb when the logo already links
+    home.
+
+sources:
+  - path: libs/al-web-components/components/breadcrumbs/breadcrumbs.ts
+    contains: 'and add separators after the others, so do not set'
+    note: >-
+      The parent marks the last item current and adds the separators; it
+      re-runs on every slot change.
+  - path: libs/al-web-components/components/breadcrumbs/breadcrumbs.ts
+    contains: 'event listeners attached to the original items are not carried over'
+    note: >-
+      Truncated mode re-renders the items from their markup.
+  - path: libs/al-web-components/components/breadcrumbs/breadcrumbs.ts
+    contains: 'At least 1 is always kept, so the current page stays visible.'
+    note: >-
+      The fold always keeps one trailing item, so the current page cannot be
+      folded into the menu.
+  - path: libs/al-web-components/components/breadcrumbs/breadcrumbs.ts
+    contains: 'landmark named by'
+    note: >-
+      The `nav` landmark named by `label` around an ordered list.
+  - path: libs/al-web-components/components/breadcrumbs/breadcrumbs.ts
+    contains: 'this.querySelectorAll'
+    note: >-
+      The trail finds its items by the breadcrumbs-item tag name.
+  - path: libs/al-web-components/components/breadcrumbs-item/breadcrumbs-item.ts
+    contains: 'link removed from the tab order when it has one'
+    note: >-
+      What the current item renders with and without an `href`.

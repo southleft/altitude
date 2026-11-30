@@ -1,0 +1,129 @@
+purpose: >-
+  A container for long-form body copy: CMS output, article text, legal copy,
+  release notes. Slot ordinary HTML (`<p>`, `<h1>`-`<h6>`, `<ul>`, `<ol>`,
+  `<a>`, `<blockquote>`) and the component sets the type, the heading scale and
+  the vertical rhythm, so rich text renders on-system without any classes. It
+  styles its DIRECT children only, and it owns no arrangement beyond the single
+  text column.
+
+whenToUse:
+  - >-
+    Rendering rich text from a CMS or a markdown renderer, where you control
+    the tags but not the classes.
+  - >-
+    An article, a policy page or release notes: paragraphs, headings, lists
+    and quotes in one readable column. `maxWidth="sm"` caps the line length at
+    600px.
+  - >-
+    Lead copy, such as a section intro set larger than body text: point
+    `--al-text-block-font` at a typography token.
+
+whenNotToUse:
+  - text: >-
+      You need a single heading on its own, or a heading whose visual size
+      differs from its outline level.
+    instead: heading
+  - text: >-
+      You are arranging components (cards, stats, buttons) rather than
+      setting text.
+    instead: layout
+  - text: >-
+      The quotation is a testimonial that needs a named speaker, a job title
+      and a company.
+    instead: testimonial
+
+dos:
+  - >-
+    Keep headings, paragraphs and lists as direct children. `::slotted()`
+    cannot reach deeper, so a heading inside a wrapper `<div>` keeps the
+    page's default styling; flatten CMS wrappers before slotting.
+  - >-
+    Choose heading levels from the document outline. The block maps each
+    level to a fixed size (`<h1>` display-lg down to `<h6>` heading-sm), and
+    the first child loses its top spacing.
+  - >-
+    Set lead copy with `--al-text-block-font` and a typography token, for
+    example `var(--al-theme-typography-body-lg)`. Setting `font-size` on the
+    host does nothing, because the block's `font` shorthand wins.
+  - >-
+    Use `maxWidth="sm"` for reading text that would otherwise run the full
+    width of a wide container.
+
+donts:
+  - >-
+    Don't pick a heading level for its size. If an `<h3>` should look larger
+    or smaller than display-sm, use `<al-heading>`, which separates the level
+    from the size.
+  - >-
+    Don't expect a slotted image, table or layout to stretch. Each child is
+    only as wide as its content, up to the block's width.
+  - >-
+    Don't count on links inside paragraphs getting the system link style.
+    Only a direct `<a>` child gets it; a link inside a `<p>` keeps whatever
+    link styling your page provides.
+  - >-
+    Don't rely on the block for text colour. It sets type, not colour, so its
+    paragraphs inherit the colour around them; under `<al-theme mode="light">`
+    with no `data-al-mode` on `<html>`, that is the default dark mode's light
+    text.
+  - >-
+    Don't use it for a short label or a one-line caption. Plain text or a
+    typography utility class costs less and carries no column rhythm.
+
+accessibility:
+  - >-
+    It adds no role and no landmark. The semantics are exactly what you
+    slot, so real headings, real lists and real links matter, and heading
+    levels must follow the page's outline.
+  - >-
+    A direct `<a>` child is underlined and takes the system link colour, with
+    a focus ring. Check that links nested deeper are also distinguishable from
+    the text by more than colour.
+  - >-
+    `<blockquote>` gets a start border and an inset. Keep the citation in the
+    surrounding text, because the block adds no attribution of its own.
+
+content:
+  - >-
+    Write short paragraphs and put the point first. The block's gap separates
+    paragraphs, so a blank line or a `<br>` is never needed for spacing.
+  - >-
+    Use real `<ul>` and `<ol>` lists for steps and sets of items, not
+    paragraphs that start with dashes or numbers.
+
+sources:
+  - path: libs/al-web-components/components/text-block/text-block.ts
+    contains: It styles its DIRECT children only
+    note: >-
+      The direct-children rule and the single-column rhythm.
+  - path: libs/al-web-components/components/text-block/text-block.ts
+    contains: Do not use it for a single heading
+    note: >-
+      The class's own when-not-to-use: a single heading, a short label, or a
+      layout of components.
+  - path: libs/al-web-components/components/text-block/text-block.scss
+    contains: 'font: var(--al-text-block-font'
+    note: >-
+      The `font` shorthand and the custom property that is the only way to set
+      lead copy.
+  - path: libs/al-web-components/components/text-block/text-block.scss
+    contains: 'align-items: flex-start'
+    note: >-
+      Children shrink to their content width instead of stretching.
+  - path: libs/al-web-components/components/text-block/text-block.scss
+    contains: '::slotted(a)'
+    note: >-
+      Only a direct `<a>` child gets the link treatment.
+  - path: libs/al-web-components/components/text-block/text-block.scss
+    contains: '::slotted(h2)'
+    note: >-
+      Each heading level maps to one fixed type size.
+  - path: libs/al-web-components/components/text-block/text-block.stories.ts
+    contains: LeadParagraph
+    note: >-
+      The reference for lead copy set with `--al-text-block-font`.
+  - path: libs/al-web-components/components/theme/theme.ts
+    contains: is not repainted by this element
+    note: >-
+      A theme host does not repaint the page, which is why text that sets no
+      colour of its own keeps the default mode's colour.

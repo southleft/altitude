@@ -1,0 +1,131 @@
+purpose: >-
+  The placeholder that stands where content is missing: an optional decorative
+  icon or illustration, a short heading, one sentence on what to do next, and
+  an optional row of actions, centred in a column at most 32rem wide. It owns
+  no state and fetches nothing. Render it in place of the empty table, list or
+  panel, inside the same card, so the surrounding layout does not jump when
+  data arrives.
+
+whenToUse:
+  - >-
+    A search or a set of filters matched nothing, and the user needs to know
+    what to change: "No products match these filters", with a "Clear filters"
+    action.
+  - >-
+    A table, list or dashboard panel has no records yet, such as a new
+    account's order history or an alert feed with nothing to report.
+  - >-
+    A first-run screen should point at the first action, such as "Create your
+    first project".
+
+whenNotToUse:
+  - text: >-
+      A request failed or the data could not be loaded. An empty state says
+      "there is nothing here", which is the wrong message when something is
+      broken and the user needs to retry or report it.
+    instead: alert
+  - text: >-
+      The content is still loading. Showing "No results" before the data has
+      arrived tells the user something false; hold the space with a
+      placeholder of the content's shape instead.
+    instead: skeleton
+  - text: >-
+      You are confirming that something just happened, such as a deleted row
+      or a saved view. That is a transient notification, not a resting state.
+    instead: toast
+  - text: >-
+      A page-wide condition, such as an expired trial or an outage, is why
+      nothing shows. That message belongs at the top of the page, not inside
+      one panel.
+    instead: banner
+
+dos:
+  - >-
+    Render it inside the container that would have held the content (the card
+    body, the table's place), so the empty state sits where the data will
+    appear.
+  - >-
+    Offer one or two actions in the `actions` slot, the first being the one
+    that resolves the emptiness: "Clear filters", "Import data", "Create
+    product". The slot centres them in a row that wraps.
+  - >-
+    Use a decorative glyph in the `icon` slot: an `al-icon` with no
+    `iconTitle`, or an `img` with an empty `alt`. An `al-icon` there is sized
+    to the xxl icon size and tinted with the weak content colour for you.
+  - >-
+    Put the `icon` and `actions` content in the markup the element renders
+    with. The component checks those slots when it renders and has no
+    slotchange listener, so content appended later stays hidden until a
+    property change re-renders it.
+
+donts:
+  - >-
+    Don't rely on `heading` for the page outline. It renders a semibold
+    paragraph, not a heading element; when the empty state is the main content
+    of a page, put an `al-heading` above it.
+  - >-
+    Don't expect the change to be announced. The component is not a live
+    region, so a search that empties a list says nothing to a screen-reader
+    user unless the empty state sits inside your own `role="status"` element.
+  - >-
+    Don't wrap it in a `div` to centre or pad it. It centres itself, caps its
+    width at 32rem and brings its own block padding.
+  - >-
+    Don't put an interactive control in the `icon` slot or a paragraph in
+    `description`. The icon is decoration, and the description is one sentence
+    of next steps set in small body type.
+
+accessibility:
+  - >-
+    `heading` and `description` render as paragraphs inside the `container`
+    part, so the empty state adds nothing to the heading outline and no
+    landmark.
+  - >-
+    Showing it after a search announces nothing. If the outcome must be heard,
+    place it inside a `role="status"` container of your own, or announce the
+    result count elsewhere.
+  - >-
+    The icon slot is decorative by design: a glyph that carried meaning would
+    repeat the heading, so leave `iconTitle` off and give an `img` an empty
+    `alt`.
+
+content:
+  - >-
+    Write the heading as what happened, specific to the context: "No products
+    match these filters", not "No data".
+  - >-
+    Write the description as the next step, in one sentence: "Clear a filter or
+    search for a different SKU."
+  - >-
+    Label the action with the verb that fixes the state, matching the
+    description: "Clear filters", "Import data".
+  - >-
+    State the situation plainly. Skip "Oops!" and anything that blames the
+    user; the heading is information, not an apology.
+
+sources:
+  - path: libs/al-web-components/components/empty-state/empty-state.ts
+    contains: renders as a styled paragraph
+    note: >-
+      The heading is a paragraph, not a heading element, and the advice to put
+      a real al-heading above a page-level empty state.
+  - path: libs/al-web-components/components/empty-state/empty-state.ts
+    contains: It is not a live region
+    note: >-
+      Showing the empty state announces nothing; the documented recipe is the
+      consumer's own role=status container.
+  - path: libs/al-web-components/components/empty-state/empty-state.ts
+    contains: Do not use it for errors
+    note: >-
+      The class description's when-not-to-use: errors, loading and transient
+      confirmations each have their own component.
+  - path: libs/al-web-components/components/empty-state/empty-state.ts
+    contains: slotNotEmpty
+    note: >-
+      The icon and actions wrappers are rendered only when those slots hold
+      content at render time; there is no slotchange handler.
+  - path: libs/al-web-components/components/empty-state/empty-state.scss
+    contains: 'max-inline-size: 32rem'
+    note: >-
+      The self-centring 32rem column with its own block padding, and the
+      xxl-sized, weak-tinted icon slot.

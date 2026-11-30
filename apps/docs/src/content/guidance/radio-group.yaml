@@ -1,24 +1,27 @@
 purpose: >-
   A set of radios that are one question with exactly one answer. Like the
-  checkbox group it renders a real `<fieldset>` and `<legend>` with one shared
-  field note and error note — and on top of that it owns the selection: arrow
-  keys move the checked item, the previous item is unchecked for you, and the
-  selection wraps at both ends.
+  checkbox group it renders a real `fieldset` and `legend` with one shared
+  field note and error note, and on top of that it owns the selection:
+  checking a radio unchecks the previous one, the arrow keys move the checked
+  item and wrap at both ends, and the whole group is a single tab stop. The
+  answer is reported by `onRadioGroupChange`; the group is not
+  form-associated.
 
 whenToUse:
   - >-
-    The choices are mutually exclusive and the user must land on exactly one of
-    them.
+    The choices are mutually exclusive and the user must land on exactly one
+    of them: a shipping speed, a plan, an order side such as buy or sell.
   - >-
     There are few enough options to show at once — roughly two to seven — and
-    seeing them all is worth the vertical space.
+    seeing them all is worth the space.
   - >-
-    Comparison matters. Radios put every option in front of the user at the same
-    time, which a control that opens cannot do.
+    Comparison matters. Radios put every option in front of the user at the
+    same time, which a control that opens cannot do.
 
 whenNotToUse:
   - text: >-
-      The user may choose more than one, or none. Radios cannot express either.
+      The user may choose more than one, or none. Radios cannot express
+      either.
     instead: checkbox-group
   - text: >-
       The list is long. Past a handful of options the form becomes a wall and
@@ -28,66 +31,79 @@ whenNotToUse:
       The choice is between two states of one setting that takes effect
       immediately.
     instead: toggle
+  - text: >-
+      A compact view switch or chart range above content, such as Grid or
+      List, or 1D, 1W and 1M, rather than a question in a form.
+    instead: toggle-button
 
 dos:
   - >-
-    Give the group a `label`; it becomes the `<legend>` that names the question
+    Give the group a `label`. It becomes the `legend` that names the question
     for everyone who reaches an option by keyboard or screen reader.
   - >-
     Preselect a sensible default when one exists. A radio group with nothing
     checked forces a choice the user may not have an opinion about.
   - >-
-    Listen for `onRadioGroupChange` on the group. Its detail carries the newly
-    checked radio's `checked`, `name` and `value`.
+    Listen for `onRadioGroupChange` on the group. It fires for a click, Space
+    or Enter on a radio and for the arrow keys, and its detail carries the
+    newly checked radio's `checked`, `name` and `value`.
+  - >-
+    Lay the options out in a wrapping row with the group's own
+    `direction="row"`; they stack in a column by default.
   - >-
     Use `hideLegend` rather than dropping `label` when the question is already
     asked by the surrounding UI.
 
 donts:
   - >-
-    Don't add an arrangement prop or wrap the group in your own flex container.
-    Items stack in a column by default; for a row, nest them in `<al-layout
-    direction="row" wrap>`.
+    Don't wrap the radios in an `al-layout` or a flex container of your own
+    to arrange them. The group renders its own nested layout, and
+    `direction="row"` is the supported way to change it.
   - >-
-    Don't manage the unchecking yourself. Arrow navigation moves the checked
-    item, sets the new one, focuses its input and dispatches the change event in
-    one step — a competing handler will double-fire it.
+    Don't toggle the group's `isDisabled` or `isRequired` after it has
+    rendered and expect the radios to follow. Both are passed to every radio
+    once, when the group first renders; change them on the radios themselves
+    afterwards.
+  - >-
+    Don't set an `errorNote` and rely on `isError` to show or hide it. The
+    group renders its error note whenever `errorNote` is set; clear the note
+    to remove the message.
+  - >-
+    Don't expect the answer in the form's data. Neither the group nor its
+    radios are form-associated; read the value from `onRadioGroupChange`.
   - >-
     Don't offer a radio group with a single option. One radio cannot be
     unchecked once checked, which makes it a control the user can enter and
     never leave.
-  - >-
-    Don't use a radio group for an action. Selecting an option should change a
-    value, not trigger navigation or a save.
 
 accessibility:
   - >-
-    Arrow Left and Arrow Up move to the previous option, Arrow Right and Arrow
-    Down to the next, and both wrap around the ends — the standard radio group
-    keyboard model, implemented on the group rather than left to the browser
-    across shadow boundaries.
+    The group is one tab stop: the checked radio, or the first enabled one
+    when nothing is checked. Arrow Left and Arrow Up move to the previous
+    option, Arrow Right and Arrow Down to the next, both wrapping and skipping
+    disabled radios, and the page does not scroll.
   - >-
-    Moving the selection also moves focus: the newly checked radio's inner input
-    is focused directly, and disabled inputs are skipped by the selector that
-    finds it.
+    Moving the selection also moves focus: the newly checked radio's input is
+    focused directly. Enter checks the focused radio, as Space does.
   - >-
-    Enter re-commits the currently targeted radio, so a keyboard user who
-    arrived by Tab can confirm without hunting for Space.
+    The field note is referenced from the `legend` with `aria-describedby`,
+    not from the fieldset or the radio inputs, so screen readers may not read
+    it while an option is focused. Keep what the user must know in the legend
+    or the option labels.
   - >-
-    The legend carries `aria-describedby` to the field note, so the helper text
-    belongs to the question rather than to whichever option happens to be
-    focused.
+    The error note has no id and is not referenced by anything; it is a
+    visual message only.
 
 content:
   - >-
-    Write the legend as the question and the options as its answers, so the two
-    read as one sentence together.
+    Write the legend as the question and the options as its answers, so the
+    two read as one sentence together.
   - >-
-    Keep options parallel in structure and comparable in length. Uneven options
-    read as if one of them is the recommended answer.
+    Keep options parallel in structure and comparable in length. Uneven
+    options read as if one of them is the recommended answer.
   - >-
-    Order options by a real property — sequence, size, price, frequency — rather
-    than alphabetically, so position carries meaning.
+    Order options by a real property — sequence, size, price, frequency —
+    rather than alphabetically, so position carries meaning.
   - >-
     Explain a consequence in the field note rather than inside one option's
     label; a long label breaks the parallel scan of the set.
@@ -96,18 +112,30 @@ sources:
   - path: libs/al-web-components/components/radio-group/radio-group.ts
     contains: ArrowRight
     note: >-
-      Arrow-key selection in both axes, the wrap at each end, the focus move to
-      the newly checked input, and the change event dispatched with it.
+      Arrow-key selection in both axes, the wrap at each end, the focus move
+      to the newly checked input, and the page scroll the arrows no longer
+      cause.
   - path: libs/al-web-components/components/radio-group/radio-group.ts
-    contains: fieldset
+    contains: Make the group a single tab stop
     note: >-
-      The native fieldset and legend, with `aria-describedby` from the legend to
-      the field note.
+      The single tab stop: the checked radio, else the first enabled one.
   - path: libs/al-web-components/components/radio-group/radio-group.ts
-    contains: al-layout
+    contains: so a click changed the answer without the documented group event
     note: >-
-      The slot documentation sending row arrangement to `al-layout` rather than
-      to a prop here.
+      onRadioGroupChange fires for clicks as well as arrow keys, only when the
+      selection changed.
+  - path: libs/al-web-components/components/radio-group/radio-group.ts
+    contains: Passed to every radio when the group first renders
+    note: >-
+      isDisabled and isRequired cascade once, at first render.
+  - path: libs/al-web-components/components/radio-group/radio-group.ts
+    contains: the legend references it with
+    note: >-
+      The field note is described from the legend; the error note gets no id.
+  - path: libs/al-web-components/components/radio-group/radio-group.ts
+    contains: the group is not form-associated
+    note: >-
+      Read the answer from onRadioGroupChange or the checked radio's value.
   - path: AGENTS.md
     contains: Arrangement vs. semantics
     note: >-

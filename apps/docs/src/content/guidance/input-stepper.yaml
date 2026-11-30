@@ -1,0 +1,118 @@
+purpose: >-
+  A numeric field flanked by decrease and increase buttons, for a small number
+  the user nudges rather than types: a quantity, a seat count, a number of
+  shares. `value` is the number shown, reported and submitted. Each button
+  press moves it by `step`, a typed entry is accepted on blur or Enter, both
+  are clamped to `min` and `max`, and the button at a bound renders disabled.
+  It is form-associated, like `al-input`.
+
+whenToUse:
+  - >-
+    A quantity in a cart, an order ticket or a stock adjustment, where plus one
+    and minus one are the common edits.
+  - >-
+    A small bounded count, such as seats, guests or copies, where reaching a
+    bound should be visible in the control.
+  - >-
+    A dense table row: `variant="trailing"` gives the number the full width and
+    stacks both buttons at the trailing edge.
+
+whenNotToUse:
+  - text: >-
+      Free numeric entry where the user types the exact number, such as a
+      price, a weight or a measurement.
+    instead: input
+  - text: >-
+      Picking a point on a continuous scale, where the position matters more
+      than the exact number.
+    instead: range
+  - text: >-
+      Choosing one of a few named options rather than a number.
+    instead: select
+
+dos:
+  - >-
+    Set `min` and `max` whenever the value has real bounds. Presses and typed
+    entries are clamped to them and the button at the bound disables; with no
+    `min` the value can go negative.
+  - >-
+    Set `value`, not the deprecated `count` alias, and read the new number
+    from `onInputStepperChange`: `e.detail.value` is already clamped, and the
+    event fires only when the value actually changed.
+  - >-
+    Give it a real `label` ("Quantity"). It is the field's accessible name, and
+    the default is the placeholder text "Label"; hide it visually with
+    `hideLabel` inside a table cell.
+  - >-
+    Set `step` for a coarser increment, such as 5 or 0.5. It is also applied
+    to the native input, so the Up and Down arrow keys step by the same
+    amount.
+
+donts:
+  - >-
+    Don't set a starting `value` outside `min` to `max` expecting it to be
+    corrected. A value you set is shown as given; only presses and typed
+    entries are clamped.
+  - >-
+    Don't rely on `isRequired` to block a submit. It sets `required` on the
+    internal input only, and the owning form's validation does not see it.
+  - >-
+    Don't show four-digit values in the default number segment. It is 56px
+    wide; widen it with `--al-input-stepper-value-width`.
+  - >-
+    Don't set `placeholder` expecting it to show. It appears only while the
+    field is empty, which happens only when `value` is not a finite number
+    (`NaN`); the default value is 0.
+
+accessibility:
+  - >-
+    The field is a native number input, announced as a spin button, and its
+    label is always rendered (visually hidden with `hideLabel`).
+  - >-
+    The buttons are separate tab stops named "Decrease" and "Increase", in
+    fixed English. A button at a bound is disabled, as are both buttons while
+    `isReadonly` or `isDisabled` is set.
+  - >-
+    The field note and, while `isError`, the error note are referenced by the
+    field's `aria-describedby`, and `isError` sets `aria-invalid`.
+  - >-
+    With a `name`, the value is submitted with the owning form as a string; a
+    disabled stepper submits nothing.
+
+content:
+  - >-
+    Label the quantity, not the action: "Quantity", "Seats", "Shares".
+  - >-
+    When the bounds are not obvious, state them in the field note ("Up to 10
+    per order"), so a disabled button has an explanation on screen.
+
+sources:
+  - path: libs/al-web-components/components/input-stepper/input-stepper.ts
+    contains: is the number shown and the number reported
+    note: >-
+      value is what renders, emits and submits; presses and committed entries
+      are clamped and the event fires only on a real change.
+  - path: libs/al-web-components/components/input-stepper/input-stepper.ts
+    contains: a value you set yourself is shown as given
+    note: >-
+      Only user edits are clamped; NaN shows an empty field and the
+      placeholder.
+  - path: libs/al-web-components/components/input-stepper/input-stepper.ts
+    contains: '@deprecated Use'
+    note: >-
+      count is a deprecated alias of value; both the attribute and the property
+      still work.
+  - path: libs/al-web-components/components/input-stepper/input-stepper.ts
+    contains: so validate on submit yourself
+    note: >-
+      Form-associated for the value, but the owning form's validation does not
+      see isRequired.
+  - path: libs/al-web-components/components/input-stepper/input-stepper.ts
+    contains: (fixed English) and are reachable with Tab
+    note: >-
+      The native number input, the hidden-but-present label, and the Decrease
+      and Increase button names.
+  - path: libs/al-web-components/components/input-stepper/input-stepper.ts
+    contains: '--al-input-stepper-value-width'
+    note: >-
+      The 56px number segment and the hook that widens it.

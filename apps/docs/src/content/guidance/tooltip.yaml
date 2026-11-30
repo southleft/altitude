@@ -1,18 +1,23 @@
 purpose: >-
-  A small floating label attached to a trigger, shown on hover and on focus. It
-  owns the show/hide debounce and the positioning; you give it the control to
-  attach to via the `trigger` slot and the text via the default slot.
+  A small floating label attached to a trigger, shown on hover and on keyboard
+  focus: the name of an icon-only control, the definition of a term, a
+  keyboard shortcut. You give it the element to attach to through the
+  `trigger` slot and the text through the default slot. It shows and hides
+  immediately, with no delay. The shown panel renders in the top layer,
+  anchored to the trigger, so clipping ancestors do not cut it off: `position`
+  picks the side and `isDynamic` flips it near a viewport edge.
 
 whenToUse:
   - >-
-    A control's meaning is not fully carried by its visible label — most often
+    A control's meaning is not fully carried by its visible label, most often
     an icon-only button in a dense toolbar.
   - >-
-    You are naming something the user can already see, briefly. A tooltip
+    You are naming or defining something the user can already see, briefly,
+    such as an abbreviation in a table header ("Reorder point"). A tooltip
     supplements; it does not explain.
   - >-
-    The trigger is not itself focusable — a plain `<span slot="trigger">` — which
-    is the usage the component's own focus handling is written for.
+    You want to show a keyboard shortcut next to the name, through the
+    `prefix` slot.
 
 whenNotToUse:
   - text: >-
@@ -20,8 +25,8 @@ whenNotToUse:
       under the input is read by everyone, including people who never hover.
     instead: input
   - text: >-
-      The content is more than a phrase, or contains its own controls. A tooltip
-      that has to be read is the wrong container for it.
+      The content is more than a phrase, or contains its own controls. A
+      tooltip that has to be read, or clicked into, is the wrong container.
     instead: popover
   - text: >-
       You are reporting the result of an action.
@@ -32,75 +37,83 @@ whenNotToUse:
 
 dos:
   - >-
-    Slot a non-focusable trigger — a `<span>` or an icon — and let the component
+    Slot a non-focusable trigger, a `<span>` or an icon, and let the component
     supply the tab stop. That is the documented usage, and the case where the
     description is wired to the element that actually receives focus.
   - >-
     Give the trigger control its own accessible name when it IS focusable. Do
     not let the tooltip be the only place the name exists.
   - >-
-    Use `isDynamic` when the tooltip sits near a viewport edge; it repositions
-    based on where the trigger is rather than always honouring `position`.
+    Use `isDynamic` when the tooltip sits near a viewport edge. Each time it
+    opens it checks for overflow and rewrites `position` to the opposite side,
+    and the rewritten value stays.
   - >-
-    Set `isInteractive` only when the tooltip's content genuinely has to be
-    reached with the pointer, and accept that a tooltip you can move into is
-    harder to dismiss.
+    Set `isInteractive` only when the pointer genuinely has to move into the
+    panel. It then ignores hover and focus and opens on click, Enter or Space
+    only; an outside click, Escape or Tab still closes it.
+  - >-
+    Turn the arrow off with `hasArrow="false"` or the property. It is on by
+    default.
 
 donts:
   - >-
     Don't put information in a tooltip that exists nowhere else. It is
-    unavailable to touch users, to anyone who does not hover, and — when the
-    trigger is a focusable control — to screen-reader users too.
+    unavailable to touch users, to anyone who does not hover, and, when the
+    trigger is a focusable control, to screen-reader users too.
   - >-
-    Don't assume `aria-describedby` reaches your slotted control. The attribute
-    is rendered on the tooltip's own internal trigger wrapper, not on what you
-    slot into it, and the description cannot be projected across the shadow
-    boundary onto a focusable slotted element.
+    Don't assume `aria-describedby` reaches your slotted control. The
+    attribute is rendered on the tooltip's own internal trigger wrapper, and
+    the description cannot be projected across the shadow boundary onto a
+    focusable slotted element.
   - >-
-    Don't slot an `<al-button>` and expect both a tab stop on the wrapper and
-    the tooltip association. When the slotted trigger has its own focusable
-    element the wrapper deliberately drops its `tabindex` — it used to produce
-    two tab stops for one control — so the focused control is the button, which
+    Don't slot an `<al-button>` and expect the tooltip to describe it. Focus on
+    the button does open the tooltip, but when the slotted trigger has its own
+    focusable element the wrapper drops its `tabindex`, so the focused control
     carries no reference to the tooltip.
   - >-
-    Don't use a tooltip on a touch-primary surface as the only affordance. There
-    is no hover there to trigger it.
+    Don't add a `z-index` or overflow workaround for a tooltip inside
+    `<al-card>`, an `<al-table>` cell or a scrolling region. The shown panel
+    is in the top layer; only a browser without the Popover API falls back to
+    absolute positioning, which such an ancestor clips.
+  - >-
+    Don't use a tooltip on a touch-primary surface as the only affordance.
+    There is no hover there to trigger it.
 
 accessibility:
   - >-
-    The tooltip container renders `role="tooltip"` with a generated id and
-    toggles `aria-hidden` with its visible state, so it is not announced while
-    hidden.
+    The panel renders `role="tooltip"` with a generated id, and toggles
+    `aria-hidden` and `display: none` with its visible state, so it is not
+    announced while hidden.
   - >-
     `aria-describedby` is placed on the internal trigger wrapper. That wrapper
     is only tabbable when the slotted trigger contains nothing focusable of its
     own, so the association holds for the plain-`<span>` case and is lost for
     the slotted-button case.
   - >-
-    An empty tooltip is hidden outright — the component measures its container
-    on first update and sets it to `display: none` below a height threshold — so
-    an empty tooltip fails silently rather than opening blank.
+    It opens on focus of the trigger, whether that is the wrapper's own tab
+    stop or a focusable control slotted into it, and closes when focus leaves
+    the trigger. Escape and Tab close it, and Enter or Space toggle it.
   - >-
-    Because the tooltip opens on focus as well as hover, a keyboard user reaches
-    it, but only through the tab stop the wrapper provides.
+    There is no show or hide delay: the panel appears as soon as the pointer
+    enters and disappears as soon as it leaves.
 
 content:
   - >-
-    Write a phrase, not a sentence, and do not punctuate it as one. A tooltip is
-    a label.
+    Write a phrase, not a sentence, and do not punctuate it as one. A tooltip
+    is a label.
   - >-
-    Name the action or the thing — "Duplicate row" — rather than describing the
+    Name the action or the thing ("Duplicate row") rather than describing the
     icon or restating what is already visible.
   - >-
-    Never put the only copy of an instruction, a keyboard shortcut, or an error
-    in a tooltip. Repeat it somewhere permanent.
+    Never put the only copy of an instruction, a keyboard shortcut, or an
+    error in a tooltip. Repeat it somewhere permanent.
 
 sources:
   - path: libs/al-web-components/components/tooltip/tooltip.ts
     contains: aria-describedby
     note: >-
-      The single render site — on the tooltip's own trigger wrapper, not on the
-      slotted control.
+      The single render site, on the tooltip's own trigger wrapper rather than
+      on the slotted control.
   - path: libs/al-web-components/components/tooltip/tooltip.ts
     contains: syncTriggerFocusability
     note: >-
@@ -112,7 +125,20 @@ sources:
       The tooltip role, the generated id it is addressed by, and the
       `aria-hidden` toggle tied to the visible state.
   - path: libs/al-web-components/components/tooltip/tooltip.ts
-    contains: clientHeight
+    contains: Bound to `focusin` on the trigger wrapper
     note: >-
-      The empty-tooltip guard — the container is hidden when it measures below
-      the height threshold on first update.
+      Focus on a slotted focusable trigger now opens the tooltip; `focus` does
+      not bubble, so it used to open only for the wrapper's own tab stop.
+  - path: libs/al-web-components/components/tooltip/tooltip.ts
+    contains: Opens and closes only on click
+    note: >-
+      `isInteractive` makes the tooltip click-only.
+  - path: libs/al-web-components/components/tooltip/tooltip.ts
+    contains: rewrites `position` to the opposite side
+    note: >-
+      `isDynamic` repositions on each opening by rewriting `position`.
+  - path: libs/al-web-components/components/tooltip/tooltip.ts
+    contains: in the top layer
+    note: >-
+      The shown panel is in the top layer, anchored to the trigger; absolute
+      positioning is only the fallback without the Popover API.

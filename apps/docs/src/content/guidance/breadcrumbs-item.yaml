@@ -1,0 +1,78 @@
+purpose: >-
+  One step of an `<al-breadcrumbs>` trail: a link to an ancestor page, or the
+  current page as plain text. The parent decides which item is current and
+  which ones get a separator; the item decides what element to render from its
+  `href` and that `isCurrent` state.
+
+whenToUse:
+  - >-
+    Every step of an `<al-breadcrumbs>` trail, top level first and the current
+    page last.
+  - >-
+    An ancestor page with an `href`, which renders a real link, optionally with
+    a leading `<al-icon>` (a house for Home).
+  - >-
+    An ancestor that has no URL in a client-side router: without `href` a
+    non-current item renders a `<button>`, and you handle its `click`.
+
+whenNotToUse:
+  - text: >-
+      You need a link on its own, outside a breadcrumbs trail. An item outside
+      a trail has no separator logic and no list around it.
+    instead: link
+  - text: >-
+      You are marking one step of a task in progress.
+    instead: stepper-item
+
+dos:
+  - >-
+    Give every ancestor an `href`, even in a client-side router: a real link
+    keeps middle-click, copy link and "open in new tab" working, which a button
+    cannot.
+  - >-
+    Use the destination page's own title as the label. A leading icon is
+    decoration; the text is what is read.
+  - >-
+    Leave `target` unset for crumbs. They lead back up the same site, and the
+    current tab is where people expect that to happen.
+
+donts:
+  - >-
+    Don't set `isCurrent` or `hasSeparator` on an item inside a trail. The
+    parent sets them on its last item and clears them on the others.
+  - >-
+    Don't leave a non-current item without an `href` unless you handle its
+    click. It renders a button that does nothing by itself.
+
+accessibility:
+  - >-
+    The current item renders `<span aria-current="page">` when it has no
+    `href`, so it is not a tab stop. With an `href` it is a link with
+    `aria-current="page"` taken out of the tab order.
+  - >-
+    The "/" separator after each item is hidden from assistive technology, so
+    the trail is read as a list of page names.
+
+content:
+  - >-
+    Keep labels to a few words, the short title of the page they lead to, in
+    the same case as that page's heading.
+
+sources:
+  - path: libs/al-web-components/components/breadcrumbs-item/breadcrumbs-item.ts
+    contains: 'that does nothing by itself'
+    note: >-
+      A non-current item without `href` renders an unhandled button.
+  - path: libs/al-web-components/components/breadcrumbs-item/breadcrumbs-item.ts
+    contains: 'link removed from the tab order when it has one'
+    note: >-
+      The current item renders text with `aria-current="page"`, or a link taken
+      out of the tab order.
+  - path: libs/al-web-components/components/breadcrumbs-item/breadcrumbs-item.ts
+    contains: 'sets it on its last item and clears it on the others'
+    note: >-
+      `isCurrent` and `hasSeparator` are set by the parent trail.
+  - path: libs/al-web-components/components/breadcrumbs-item/breadcrumbs-item.ts
+    contains: 'al-c-breadcrumbs__separator'
+    note: >-
+      The separator is rendered with `aria-hidden="true"`.

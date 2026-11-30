@@ -1,9 +1,11 @@
 purpose: >-
-  A modal that interrupts the page: it traps focus, closes on Escape, and
-  returns focus to whatever opened it. It brings its own trigger — slot the
-  control that opens it into the `trigger` slot and the component wires
-  `aria-expanded` on it — so the open state lives in one place rather than being
-  synchronised by the page.
+  A modal that interrupts the page: while it is open the rest of the page is
+  inert, focus is trapped inside and page scroll is locked; it closes on
+  Escape, and returns focus to whatever opened it. It brings its own trigger —
+  slot the control that opens it into the `trigger` slot — so the open state
+  lives in one place rather than being synchronised by the page. Opening and
+  closing run the same side effects and events whether they come from the
+  trigger, `open()`/`close()` or the `isActive` property.
 
 whenToUse:
   - >-
@@ -33,63 +35,81 @@ whenNotToUse:
     instead: tooltip
   - text: >-
       You are showing a persistent, page-level message about state — an outage,
-      a trial expiring, a validation summary.
+      a trial expiring.
     instead: banner
+  - text: >-
+      You are summarising what is wrong with a form or one section of the page.
+      An inline message beside that content stays in view while the user fixes
+      it; a modal would hide the very thing they need to fix.
+    instead: alert
 
 dos:
   - >-
     Slot the trigger into the `trigger` slot instead of calling `open()` from
-    the page. The component sets `aria-expanded` on the slotted control and
-    stores it as the focus-restore target, and neither happens if you open the
-    dialog from outside.
+    the page. The component stores it as the focus-restore target, and keeps
+    an `al-button` trigger's `isExpanded` (its `aria-expanded`) in step with the
+    open state. If you open the dialog from your own button, pass the click
+    event, `open(event)`, so focus returns to that button.
+  - >-
+    In a framework, drive the dialog with `isActive`. Setting it runs exactly
+    what `open()` and `close()` do: the inert page, the focus trap and restore,
+    the scroll lock and the open and close events.
   - >-
     Listen for `onDialogClose` when you need to react to the dialog closing at
     all. `onDialogCloseButton` fires only for the close button — the backdrop
     click and the Escape key do not reach it.
   - >-
-    Keep `transitionDelay` in step with your close animation. It is what delays
-    focus-trap activation, so a value shorter than the transition traps focus
-    before the dialog is visible.
+    Keep `transitionDelay` in step with your open transition. It is how long the
+    dialog waits before the focus trap moves focus in, so a value shorter than
+    the transition traps focus before the dialog is visible.
   - >-
     Set `disableClickOutside` for a dialog the user must answer, so a stray
-    click on the backdrop cannot discard a half-finished decision.
+    click on the backdrop cannot discard a half-finished decision; Escape and
+    the close button still close it.
 
 donts:
   - >-
-    Don't open a dialog from another dialog. Focus restoration targets a single
-    remembered element, and stacking modals produces a focus path the component
-    does not model.
+    Don't open a second dialog while one is open. The open dialog makes
+    everything outside itself inert, so a dialog placed elsewhere on the page
+    opens inside that inert region and cannot take focus.
   - >-
     Don't rely on the page to restore focus after `close()`. The component
     already does it — trigger first, then whatever had focus before the dialog
     opened — and a second focus call from the page will fight it.
   - >-
+    Don't expect a plain `<button>` in the `trigger` slot to get
+    `aria-expanded`. Only a trigger with an `isExpanded` property (an
+    `al-button`) has its expanded state kept in step.
+  - >-
     Don't use a dialog to present a form long enough to scroll. The user loses
     the context they were working in and cannot get it back without abandoning
     the task.
   - >-
-    Don't leave `heading` empty. It is what `aria-labelledby` points at, so an
-    empty heading means the dialog opens with no accessible name.
+    Don't leave both `heading` and the `header` slot empty. The title row is
+    what `aria-labelledby` points at, so without one the dialog opens with no
+    accessible name.
 
 accessibility:
   - >-
     The container renders `role="dialog"` with `aria-modal` and an
-    `aria-labelledby` generated from the heading, so the dialog announces itself
-    and what it is for on open.
+    `aria-labelledby` pointing at the title row — `heading` and the `header`
+    slot — so the dialog announces itself and what it is for on open. The
+    `heading` always renders as an `<h1>`.
   - >-
     Focus returns to the invoking control on EVERY close path — close button,
-    backdrop, Escape, and a programmatic `close()`. That last case is called out
-    in the source as a WCAG 2.4.3 fix: calling `close()` from code used to drop
-    focus to `<body>`.
+    backdrop, Escape, a programmatic `close()` and clearing `isActive`. The
+    programmatic case is called out in the source as a WCAG 2.4.3 fix: calling
+    `close()` from code used to drop focus to `<body>`.
   - >-
     The restore target is resolved in order — the focusable element inside the
     slotted trigger, then the trigger itself, then whatever had focus before the
     dialog opened — so focus is not lost when a trigger component does not
     expose a button.
   - >-
-    Escape is handled by a shared DialogController rather than a local key
-    listener, so the behaviour is the same one every other overlay in the system
-    uses.
+    Escape is handled twice, by the dialog's own key listener and by the shared
+    DialogController at the document level; whichever runs first closes the
+    dialog and the other finds it already closed. A trigger that is not
+    focusable on its own is given a tab stop and opens on Enter or Space.
 
 content:
   - >-
@@ -127,3 +147,23 @@ sources:
     note: >-
       The delay before focus-trap activation, and why it has to match the
       transition.
+  - path: libs/al-web-components/components/dialog/dialog.ts
+    contains: 'Setting it opens or closes the dialog exactly as'
+    note: >-
+      `isActive` runs the full open/close contract, so frameworks can drive the
+      dialog declaratively.
+  - path: libs/al-web-components/components/dialog/dialog.ts
+    contains: 'whichever runs first closes the dialog'
+    note: >-
+      Escape is handled by both the local key listener and the shared
+      DialogController.
+  - path: libs/al-web-components/components/dialog/dialog.ts
+    contains: 'this.dialogTrigger.isExpanded = this.isActive'
+    note: >-
+      The expanded state is mirrored onto the trigger's `isExpanded`, which a
+      native button does not have.
+  - path: libs/al-web-components/components/ALElement.ts
+    contains: 'Only walk same-root siblings'
+    note: >-
+      Opening marks every sibling of the dialog and of its ancestors inert,
+      which is why a second dialog elsewhere on the page cannot take focus.

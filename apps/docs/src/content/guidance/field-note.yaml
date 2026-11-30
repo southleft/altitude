@@ -1,0 +1,110 @@
+purpose: >-
+  The small helper or error line under a form control: the rule the user needs
+  before typing, or what went wrong after. Every form component in the system
+  already renders one from its `fieldNote` and `errorNote` strings, and
+  `al-input`, `al-textarea`, `al-input-stepper`, `al-checkbox` and
+  `al-file-upload` also list both in the control's `aria-describedby`, so this
+  element is mostly a part of those components. Place one yourself only in a
+  form component's `field-note` or `error` slot, or under a custom control you
+  built.
+
+whenToUse:
+  - >-
+    A form component's `field-note` or `error` slot needs markup the string
+    properties cannot carry, such as a warning glyph before the text.
+  - >-
+    A custom control you built has no note of its own: put an `al-field-note`
+    under it, give the note an `id`, and set the control's `aria-describedby`
+    to that id in the same document or shadow root.
+
+whenNotToUse:
+  - text: >-
+      The control is an `al-input`, `al-textarea`, `al-select`,
+      `al-input-stepper`, `al-checkbox` or another form component. Set its
+      `fieldNote` or `errorNote` instead: it renders this element for you, in
+      the right place, with the right state.
+  - text: >-
+      The message is about the whole form or the page, such as a failed save or
+      a summary of what needs fixing.
+    instead: alert
+  - text: >-
+      The text is body copy rather than a note attached to one control.
+    instead: text-block
+
+dos:
+  - >-
+    Prefer the owning component's `fieldNote` and `errorNote` properties to a
+    slotted note. Only the property path can be listed in the control's
+    `aria-describedby`; slotted content cannot be referenced across the shadow
+    boundary.
+  - >-
+    Under your own control, give the note an `id` and set `aria-describedby` on
+    the control yourself, in the same DOM scope. Nothing connects the two
+    automatically.
+  - >-
+    Start the note with a decorative `al-icon` only when it reinforces the
+    text, such as a warning glyph on an error. The note lays its children out
+    in a row with a small gap.
+  - >-
+    Keep `isError` and `isDisabled` in step with the control's own state, so
+    the note's colour and opacity agree with the field it describes.
+
+donts:
+  - >-
+    Don't expect `isError` to tell assistive technology anything. It changes
+    the colour only: no role, no live region, no `aria-invalid`. Mark the
+    control itself invalid.
+  - >-
+    Don't use a note for a message that must be heard the moment it appears.
+    It is read as the control's description when the control is focused, so
+    an error revealed after the user has left the field is silent until they
+    return to it.
+  - >-
+    Don't let colour carry the error on its own. The danger colour is the only
+    visual difference between an error note and a helper note, so write error
+    text that reads as an error.
+
+accessibility:
+  - >-
+    The note has no role and is not a live region. Screen readers read it as a
+    control's description, on focus, and only when that control's
+    `aria-describedby` names the note's id.
+  - >-
+    `isError` and `isDisabled` are visual only: the danger text colour and the
+    disabled opacity.
+  - >-
+    An id reference cannot cross a shadow boundary, so a note inside one
+    component's shadow root cannot describe a control in another.
+
+content:
+  - >-
+    Write a helper note as the rule, before the user types: "Use 8 or more
+    characters", not "Password too short".
+  - >-
+    Write an error note as what to do next: "Enter an email address like
+    name@example.com".
+  - >-
+    Keep it to one short sentence. It is set in small body type under the
+    control, where a paragraph is hard to read and easy to miss.
+
+sources:
+  - path: libs/al-web-components/components/field-note/field-note.ts
+    contains: You rarely place one yourself
+    note: >-
+      The form components render the note from fieldNote and errorNote and
+      wire aria-describedby; direct use is for slots and custom controls.
+  - path: libs/al-web-components/components/field-note/field-note.ts
+    contains: nothing connects them automatically
+    note: >-
+      Under a custom control the consumer owns the id and the aria-describedby
+      reference, in the same DOM scope.
+  - path: libs/al-web-components/components/field-note/field-note.ts
+    contains: is not a live region
+    note: >-
+      isError and isDisabled are visual only; the note is announced on focus of
+      its control, not when it appears or changes.
+  - path: libs/al-web-components/components/input/input.ts
+    contains: Slotted content cannot be referenced by the input
+    note: >-
+      The field-note slot documentation on the reference form control: slotted
+      notes are not listed in aria-describedby, the property path is.

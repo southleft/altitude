@@ -1,0 +1,136 @@
+purpose: >-
+  An inline, in-flow message about the state of the page or one section of it,
+  such as "3 items are low on stock" or "Your changes could not be saved", with
+  an optional heading, one action and a close button. Tone comes from
+  `variant`: info (the default), success, warning or danger, each with its own
+  icon and tinted surface. It renders as soon as it is on the page: an unset
+  `isActive` counts as shown, and only `false` hides it.
+
+whenToUse:
+  - >-
+    A condition the user should know about while working in one area: a
+    validation summary above a form, low stock above an inventory table, a
+    failed sync at the top of a dashboard panel.
+  - >-
+    The message needs a sentence, perhaps a bold `heading` and one action
+    ("Retry", "Review items"), which is more than a badge can hold.
+  - >-
+    The message should stay until the condition changes or the user dismisses
+    it (`isDismissible`), rather than disappearing on its own.
+
+whenNotToUse:
+  - text: >-
+      The news concerns the whole page or product, such as a planned outage or
+      an expiring trial. That is a full-width bar at the top of the page.
+    instead: banner
+  - text: >-
+      You are confirming something the user just did, and the message should
+      go away by itself. That is transient feedback.
+    instead: toast
+  - text: >-
+      The user must answer before going on, such as confirming a destructive
+      action. An inline message cannot block anything.
+    instead: dialog
+  - text: >-
+      You only need a short status label on a table row or a card ("Overdue",
+      "Low stock").
+    instead: badge
+
+dos:
+  - >-
+    Use `heading` for the bold title line. `title` still works but is
+    deprecated: as an attribute it is also the native tooltip, so the heading
+    pops up wherever the pointer rests on the alert.
+  - >-
+    To keep an alert hidden until something happens, render it with
+    `isActive="false"` (or the property set to `false`) and call `open()`
+    later. `open()` and `close()` fire the `open` and `close` events; assigning
+    `isActive` does not.
+  - >-
+    Put at most one action in the `action` slot, typically an
+    `<al-button size="sm">`, and name it for what it does ("Retry sync").
+  - >-
+    Give each dismissible alert a specific `closeLabel` when several can be on
+    screen at once, so the close buttons are not all just "Close".
+
+donts:
+  - >-
+    Don't expect an alert to start hidden the way `al-toast` does. In a Lit
+    template, `?isActive=${false}` on the first render adds no attribute, which
+    reads as never set, so the alert shows; bind the property
+    (`.isActive=${false}`) or write `isActive="false"`.
+  - >-
+    Don't listen for an `onAlertClose` event: there is none. The alert fires
+    unprefixed `open` and `close` events (the React wrapper maps them to
+    `onOpen` and `onClose`).
+  - >-
+    Don't put `autoClose` on an alert the user must read or act on. The
+    countdown pauses while the pointer or focus is inside, but anyone who looks
+    away loses the message; transient feedback belongs in a toast.
+  - >-
+    Don't stack several alerts for one problem. Each is an assertive live
+    region, so screen readers interrupt the user once per alert; summarise them
+    in one.
+
+accessibility:
+  - >-
+    The surface is `role="alert"`, an assertive live region: a screen reader
+    interrupts the user to announce it when it appears or its text changes.
+    Reserve it for messages worth that interruption; a passive page-wide notice
+    is `al-banner`, which is polite (`role="status"`).
+  - >-
+    State the tone in the words as well as the colour and icon, for example
+    "Could not save" rather than a red surface alone, so the meaning survives
+    for people who cannot see the tint.
+  - >-
+    The close button is a real button named by `closeLabel` (default "Close").
+    With `autoClose`, hovering or focusing the alert pauses the countdown.
+
+content:
+  - >-
+    Lead with what happened, then what to do about it: "Two items could not be
+    saved. Review them below." Keep the body to one or two sentences.
+  - >-
+    Keep the `heading` to a few words that state the condition ("Sync failed",
+    "Low stock"); it is not a place for the explanation.
+  - >-
+    Match the variant to the meaning: danger for errors that block progress,
+    warning for risks the user can still avoid, success for a completed state,
+    info for everything else.
+
+sources:
+  - path: libs/al-web-components/components/alert/alert.ts
+    contains: 'an unset `isActive` counts as shown'
+    note: >-
+      Shown unless `isActive` is explicitly false; the converter reads
+      `isActive="false"` as hidden.
+  - path: libs/al-web-components/components/alert/alert.ts
+    contains: 'Setting the property does'
+    note: >-
+      Assigning `isActive` fires nothing; `open()` and `close()` fire the
+      events.
+  - path: libs/al-web-components/components/alert/alert.ts
+    contains: '@deprecated Use `heading`'
+    note: >-
+      `title` is deprecated because the attribute doubles as the native
+      tooltip.
+  - path: libs/al-web-components/components/alert/alert.ts
+    contains: 'Unprefixed, unlike the rest of the library'
+    note: >-
+      The events are named `open` and `close`, not `onAlert*`.
+  - path: libs/al-web-components/components/alert/alert.ts
+    contains: 'an assertive live region'
+    note: >-
+      `role="alert"`, the close button named by `closeLabel`, and the
+      auto-close pause on hover and focus.
+  - path: libs/al-web-components/components/alert/alert.ts
+    contains: 'value !== null'
+    note: >-
+      The attribute converter only runs for an attribute that exists, so a
+      boolean binding that never adds one leaves `isActive` unset, which is
+      shown.
+  - path: libs/al-react/src/components/Alert/Alert.tsx
+    contains: 'onClose'
+    note: >-
+      The React wrapper maps the unprefixed DOM events to `onOpen` and
+      `onClose`.

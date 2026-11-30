@@ -1,0 +1,141 @@
+purpose: >-
+  A tab set: a row of `<al-tab>` labels that switches which `<al-tab-panel>`
+  below it is visible. Use it to divide ONE context into peer views the user
+  moves between without leaving the page. `<al-tabs>` owns all of the state:
+  it pairs tabs with panels by order, selects from `activeIndex`, keeps one Tab
+  stop on the selected tab, handles the arrow keys and shows Previous / Next
+  buttons when the row overflows.
+
+whenToUse:
+  - >-
+    One record or context has several views of equal weight: Positions, Open
+    orders and History under a portfolio, or Details, Stock and Suppliers for a
+    product.
+  - >-
+    The views are mutually exclusive and the user looks at one at a time.
+  - >-
+    You want to restore the view the user last chose: set `activeIndex` from
+    your saved state and save it again on `onTabsChange`.
+
+whenNotToUse:
+  - text: >-
+      Each choice is a separate page or route with its own URL. Tabs have no
+      `href`, and a page change dressed as a tab switch breaks the back button
+      and deep links.
+    instead: link
+  - text: >-
+      The parts form an ordered task that the user completes in sequence.
+    instead: stepper
+  - text: >-
+      The user may want several sections open at once, or the sections are
+      short enough to stack.
+    instead: accordion
+  - text: >-
+      You are changing a parameter of one view, such as a chart's range or a
+      grid-versus-list layout, rather than switching to different content.
+    instead: toggle-button
+  - text: >-
+      It is a choice of value inside a form, submitted with the form.
+    instead: radio-group
+
+dos:
+  - >-
+    Put the `<al-tab>` elements directly in the default slot and the
+    `<al-tab-panel slot="panel">` elements in the same order, one panel per
+    tab. They pair up by position.
+  - >-
+    Set `activeIndex` (zero-based) to choose the initial tab or to switch from
+    code, and listen for `onTabsChange` (`{ value, activeTabIdx }`) for the
+    user's selections.
+  - >-
+    Use `variant="stretch"` when the tabs should share the full width of a
+    narrow container equally.
+  - >-
+    Put a visible heading before the tab set that names what it switches. The
+    tab list has no label of its own and no prop to give it one.
+
+donts:
+  - >-
+    Don't expect `onTabsChange` when you set `activeIndex` from code. It fires
+    only for user selections, and fires again when the user clicks the tab that
+    is already selected.
+  - >-
+    Don't set `isActive` on tabs or panels. `<al-tabs>` sets it from
+    `activeIndex` and overwrites anything you set.
+  - >-
+    Don't wrap tabs or panels in other elements. Pairing, selection and the
+    keyboard all work on the direct slotted children, so a wrapped tab never
+    selects.
+  - >-
+    Don't put links, close buttons or other controls inside a tab label. The
+    label renders inside the tab's own `<button>`, and slotted content there
+    receives no pointer events.
+
+accessibility:
+  - >-
+    The row is a `tablist`, each tab a `tab` with `aria-selected`, and each
+    panel a `tabpanel`. Only the selected tab is in the Tab order (roving
+    `tabindex`).
+  - >-
+    ArrowLeft and ArrowRight move to the previous or next enabled tab and show
+    its panel straight away, wrapping at both ends. Home and End jump to the
+    first and last enabled tab. Disabled tabs are skipped, and keys pressed
+    inside a panel are never intercepted.
+  - >-
+    Each panel is named with an `aria-label` copied from its tab's text,
+    because an `aria-labelledby` IDREF cannot cross into the tab's shadow root.
+    Tabs carry no `aria-controls` for the same reason.
+  - >-
+    Hidden panels are `display: none`, so their content is out of the
+    accessibility tree and the Tab order. The visible panel is itself a Tab
+    stop.
+  - >-
+    The overflow buttons are named "Previous" and "Next" in English, and each
+    one selects the neighbouring tab rather than only scrolling the row.
+
+content:
+  - >-
+    Label tabs with one or two words naming the view ("Positions", "Open
+    orders", "History"), parallel in form. Drop verbs such as "View" or
+    "Show".
+  - >-
+    The tab's text is also its panel's accessible name, so a count badge in
+    the label is read as part of both ("Open orders 3"). Keep the badge a
+    bare number.
+  - >-
+    Labels do not wrap. Long labels push the row into scrolling, so shorten
+    them rather than relying on the Previous and Next buttons.
+
+sources:
+  - path: libs/al-web-components/components/tabs/tabs.ts
+    contains: They pair up by ORDER
+    note: >-
+      Tabs and panels pair by position; al-tabs owns selection from
+      `activeIndex`.
+  - path: libs/al-web-components/components/tabs/tabs.ts
+    contains: NOT fired when `activeIndex` is set programmatically
+    note: >-
+      `onTabsChange` is a user-selection event, including a repeat click on the
+      selected tab.
+  - path: libs/al-web-components/components/tabs/tabs.ts
+    contains: Keys pressed inside a panel are never intercepted
+    note: >-
+      The keyboard model: automatic activation on the arrows, Home and End,
+      disabled tabs skipped, panel keys untouched.
+  - path: libs/al-web-components/components/tabs/tabs.ts
+    contains: an `aria-labelledby` IDREF cannot reach the tab
+    note: >-
+      Why panels are named from the tab text with `aria-label`.
+  - path: libs/al-web-components/components/tabs/tabs.ts
+    contains: Previous / Next buttons appear
+    note: >-
+      The overflow buttons, which select the adjacent tab.
+  - path: libs/al-web-components/components/tab/tab.scss
+    contains: 'pointer-events: none'
+    note: >-
+      Slotted label content receives no pointer events, so controls inside a
+      tab label cannot be clicked.
+  - path: libs/al-web-components/components/tab/tab.scss
+    contains: 'white-space: nowrap'
+    note: >-
+      Tab labels never wrap.

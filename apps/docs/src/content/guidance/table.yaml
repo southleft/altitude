@@ -1,0 +1,153 @@
+purpose: >-
+  A data table for records people scan, compare and sort: an inventory,
+  positions, orders, a roster. Give it `columns` and `data` as JSON (attributes
+  or properties) and it renders a semantic table in the system's styles, with
+  sortable headers, row selection, numeric columns in tabular figures, and rich
+  cells (links, status badges, signed changes, meters and sparklines) declared
+  per column, so a whole dashboard table can be written as static markup.
+
+whenToUse:
+  - >-
+    Records with several attributes each, where people compare values down a
+    column or sort to find the extremes, such as stock levels, positions or
+    open orders.
+  - >-
+    Columns of numbers. Set `isNumeric` (or `cellType: 'numeric'`) so the
+    header and cells are end-aligned with tabular figures and the digits line
+    up down the column.
+  - >-
+    Rows that carry a status, a change, a level or a short history. Declare
+    `cellType` `badge`, `delta`, `meter` or `sparkline` on the column and keep
+    each row a flat record.
+  - >-
+    Bulk actions on some of the rows: `isSelectable` with `rowKey` for
+    identity and `rowLabelKey` for the checkbox names, then act on
+    `selectedRowKeys` or the selection events.
+
+whenNotToUse:
+  - text: >-
+      Arranging cards, form fields or other content in columns. That is layout,
+      not data, and belongs to the grid variant of the layout primitive.
+    instead: layout
+  - text: >-
+      One headline number with its change and an optional sparkline. A KPI
+      tile says it at a glance; a one-row table does not.
+    instead: stat
+  - text: >-
+      A series people need to read as a shape over time. Draw it; the chart's
+      own "View as table" toggle already shows its numbers in a table.
+    instead: line-chart
+  - text: >-
+      A short list of single-line items with an action each, such as files or
+      notifications, where there are no columns to compare.
+    instead: list
+
+dos:
+  - >-
+    Always set `caption`, and add `isCaptionHidden` when a visible heading
+    above the table already says it. The caption is the table's accessible
+    name and also names its scroll box.
+  - >-
+    Keep rows as the flat records your API returns and point the columns at
+    them: `hrefKey` for a link's URL, `statusKey` for a badge, `trendKey` for
+    a delta or sparkline, and `maxKey`, `lowKey`, `highKey` and `optimumKey`
+    for a meter's range.
+  - >-
+    Pass numbers as the text people should read ("1,184", "$512.00"). The
+    table never formats numbers, so the locale, units and signs stay yours.
+  - >-
+    Set `rowLabelKey` to the property that names the row (product, symbol,
+    person) whenever rows are selectable or carry meters or sparklines.
+  - >-
+    Re-sort `data` in an `onTableSort` handler, and set `sortKey` and
+    `sortDirection` yourself when the rows arrive already sorted.
+  - >-
+    Cap a long table with `--al-table-max-block-size` (for example `24rem`) so
+    the rows scroll under a pinned header row.
+
+donts:
+  - >-
+    Don't write `numeric`, `sortable`, `type` or `align: 'right'` in a column.
+    The fields are `isNumeric`, `isSortable`, `cellType` and `align: 'end'`;
+    unknown fields are reported in the console and ignored.
+  - >-
+    Don't read a delta's or sparkline's direction from the sign of its text.
+    Store `up`, `down` or `none` in the row and point `trendKey` at it.
+  - >-
+    Don't fall back to slotted table markup for rich cells. Rows in the light
+    DOM get none of the component's styles; every cell type renders from
+    `columns` and `data` alone.
+  - >-
+    Don't wrap the table in an element with its own `overflow` or fixed
+    height. It already scrolls sideways inside itself, and
+    `--al-table-max-block-size` is its height cap.
+  - >-
+    Don't show stock levels or capacity with `al-progress` nodes. A `meter`
+    cell is coloured by its thresholds, so a low row and a healthy row look
+    different.
+
+accessibility:
+  - >-
+    Renders a real table: a caption (visually hidden with `isCaptionHidden`,
+    still the table's name), column headers with `scope="col"`, and
+    `aria-sort` on sortable headers whose sort control is a native button.
+  - >-
+    Cells of the `rowLabelKey` column render as row headers
+    (`th scope="row"`), so a screen reader names the row as it moves across
+    it. They look exactly like the other body cells.
+  - >-
+    Selection checkboxes are named "Select" plus the row label ("Select USB-C
+    dock"). Without `rowLabelKey` they fall back to "Select row 1", "Select
+    row 2", and the table warns once in the console.
+  - >-
+    Meter and sparkline cells are named from the row label and the column
+    label ("USB-C dock, Stock level"); a meter cell reads `valueTextKey` as its
+    value text. Delta cells announce their direction as a word before the
+    value, so it never depends on colour.
+  - >-
+    The scroll box is focusable and named by the caption, so keyboard users
+    can scroll a wide or height-capped table. Visually hidden cell content
+    stays inside it and cannot widen the page.
+
+content:
+  - >-
+    Write the caption as a noun phrase naming the data and its scope ("Stock
+    levels, Austin warehouse"), never "Table" or "Data".
+  - >-
+    Keep column labels to short nouns, with the unit when the cells do not
+    carry it ("On hand", "Stock value", "Day P/L"). Headers render in
+    capitals, so type them in sentence case.
+  - >-
+    Badge text names the state in one or two words ("Low stock", "Out of
+    stock"); the colour comes from `statusKey`, not from the wording.
+
+sources:
+  - path: libs/al-web-components/components/table/table.ts
+    contains: function resolveColumn
+    note: >-
+      Column defaults (end alignment for numeric and delta cells) and the
+      console reports for unknown, misspelled or misapplied column fields.
+  - path: libs/al-web-components/components/table/table.ts
+    contains: private renderCellContent
+    note: >-
+      How each cell type renders from the row and the column's companion keys:
+      link, badge, delta, meter and sparkline.
+  - path: libs/al-web-components/components/table/table.ts
+    contains: private rowLabelFor
+    note: >-
+      The row label behind the checkbox names, the row headers and the meter
+      and sparkline names.
+  - path: libs/al-web-components/components/table/table.scss
+    contains: --al-table-max-block-size
+    note: >-
+      The height cap that makes the rows scroll under the sticky header row.
+  - path: libs/al-web-components/components/table/table.scss
+    contains: The box is also the containing block
+    note: >-
+      Why visually hidden content in a cell cannot escape the scroll box and
+      widen the page.
+  - path: libs/al-web-components/components/table/table.test.ts
+    contains: from JSON attributes alone
+    note: >-
+      The inventory table rendered from static JSON attributes, with every
+      cell type and the meter thresholds checked.

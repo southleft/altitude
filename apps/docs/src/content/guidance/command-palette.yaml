@@ -1,0 +1,128 @@
+purpose: >-
+  A modal search over the app's actions, in the cmd/ctrl+K style: the user
+  types, the matching actions are fuzzy-ranked, and Enter or a click chooses
+  one ("Go to Orders", "Export inventory"). The palette only reports the
+  choice, through `onCommandPaletteAction` with the chosen action; your handler
+  performs it. Open it with a control in the `trigger` slot, with Cmd/Ctrl+K
+  when `enableShortcut` is set, with `open()`, or by setting `isActive`.
+
+whenToUse:
+  - >-
+    An app with many destinations and commands, such as a dashboard, where
+    keyboard-first users want to jump anywhere without hunting through
+    navigation.
+  - >-
+    A global "Search…" entry point in the header that opens it, slotted as the
+    `trigger`.
+  - >-
+    The actions fall into groups (`group`) and have synonyms people may type
+    instead of the label (`keywords`, matched but not shown).
+
+whenNotToUse:
+  - text: >-
+      You are filtering the data on the page, such as rows of a table. That is
+      a search field that stays on the page with its results.
+    instead: search
+  - text: >-
+      The user is picking a value in a form.
+    instead: combobox
+  - text: >-
+      There are a few actions attached to one control, such as a row's kebab
+      menu. A menu in a popover keeps them next to what they act on.
+    instead: popover
+  - text: >-
+      The task is a form or a confirmation.
+    instead: dialog
+
+dos:
+  - >-
+    Give each action a stable `id` and perform it in your
+    `onCommandPaletteAction` handler (`detail.action`). The palette closes
+    itself after a choice.
+  - >-
+    Slot a visible trigger, such as an `<al-button>` reading "Search…", so
+    pointer and touch users can open it. The shortcut is opt-in and invisible.
+  - >-
+    Add `keywords` for the words people use instead of your labels ("download"
+    and "csv" on "Export inventory").
+  - >-
+    Register every glyph an action's `icon` names. The palette renders
+    `<al-icon name>` but does not register glyphs for you.
+  - >-
+    Name and translate the palette's strings: `dialogLabel` (default "Command
+    palette"), `searchLabel`, `placeholder` and `emptyText`.
+
+donts:
+  - >-
+    Don't set `enableShortcut` on two palettes, or on a page that already owns
+    Cmd/Ctrl+K. It is a document-level listener, and both would toggle.
+  - >-
+    Don't put `aria-label` on the host to name the dialog. Use `dialogLabel`:
+    the deprecated `ariaLabel` property is spelled `arialabel` as an attribute,
+    and a host `aria-label` labels nothing.
+  - >-
+    Don't make the palette the only way to reach a function. It is invisible
+    until opened, so every action in it needs a home in the normal UI too.
+  - >-
+    Don't expect the footer hints ("to navigate", "to select", "to close") or
+    the results list's accessible name ("Commands") to follow your language.
+    They are fixed English for now.
+  - >-
+    Don't shorten the open transition without lowering `transitionDelay`
+    (200 ms by default). It is how long the palette waits before moving focus
+    into the search field.
+
+accessibility:
+  - >-
+    The panel is `role="dialog"` with `aria-modal`, named by `dialogLabel`.
+    While it is open, focus is trapped inside, the rest of the page is inert and
+    page scroll is locked; on close, focus returns to whatever had it when the
+    palette opened.
+  - >-
+    The search field is a real `role="combobox"` with `aria-activedescendant`
+    over a `listbox`, so the highlighted action is announced while focus stays
+    in the field. ArrowUp/ArrowDown and Home/End move the highlight, Enter
+    chooses, Escape closes, and a no-results message is a `role="status"`.
+
+content:
+  - >-
+    Start each action label with a verb and its object: "Go to Orders",
+    "Export inventory as CSV", "Switch to dark theme". Keep group headings to
+    nouns ("Navigation", "Data").
+  - >-
+    Write `placeholder` as a hint of what can be searched ("Search actions and
+    pages…") and `emptyText` as a next step ("No matching commands. Try another
+    word.").
+
+sources:
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'The component only reports the choice'
+    note: >-
+      The palette reports `onCommandPaletteAction`; the consumer performs the
+      action.
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'Opt in to a document-level Cmd/Ctrl+K shortcut'
+    note: >-
+      `enableShortcut` is off by default so two palettes do not collide.
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'the palette does not register glyphs for you'
+    note: >-
+      An action's `icon` must be a registered glyph name.
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'Its HTML attribute is `arialabel`'
+    note: >-
+      `dialogLabel` replaces the deprecated `ariaLabel`, which shadowed the
+      native ARIA reflection.
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'to navigate'
+    note: >-
+      The footer hints and the listbox name are hard-coded in the template.
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'aria-activedescendant'
+    note: >-
+      The combobox input with `aria-activedescendant` over the listbox, and the
+      status message when nothing matches.
+  - path: libs/al-web-components/components/command-palette/command-palette.ts
+    contains: 'Milliseconds to wait after opening before focus moves into the search field'
+    note: >-
+      `transitionDelay` delays the focus move into the field.

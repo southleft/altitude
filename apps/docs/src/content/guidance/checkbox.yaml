@@ -1,0 +1,124 @@
+purpose: >-
+  A single checkbox with its label, for a yes/no choice the user confirms later
+  with a form's submit or an "Apply" button: accepting terms, opting into
+  email, picking several options from a list. It has a tri-state
+  `isIndeterminate` form for a "select all" whose children are only partly
+  checked, and it is form-associated like a native checkbox: when checked,
+  `name` is submitted with `value` (or "on").
+
+whenToUse:
+  - >-
+    A choice that takes effect when the user submits or applies: "Email me
+    when items are back in stock", "I accept the terms of service".
+  - >-
+    One of several independent options that answer one question, grouped in an
+    `al-checkbox-group` that carries the shared legend and notes.
+  - >-
+    A "select all" control over a set of checkboxes: show `isIndeterminate`
+    while only some of the children are checked.
+
+whenNotToUse:
+  - text: >-
+      The setting takes effect the moment it is flipped, such as "Show archived
+      items". That is a switch, which says so to assistive technology.
+    instead: toggle
+  - text: >-
+      Exactly one option out of several may be chosen.
+    instead: radio-group
+  - text: >-
+      Two or more related checkboxes answer one question. Group them, so they
+      share a legend, a field note and an error.
+    instead: checkbox-group
+  - text: >-
+      You are selecting rows of a data table. The table renders its own
+      checkbox column and select-all when `isSelectable` is set, keyed to your
+      rows.
+    instead: table
+  - text: >-
+      The control is a filter that stays on in a toolbar, shown as a pill
+      rather than a box.
+    instead: toggle-button
+
+dos:
+  - >-
+    Put the label text in the default slot. With `hideLabel` it is hidden
+    visually and stays the checkbox's accessible name, which is the right
+    shape for a row-selection checkbox whose purpose the context makes clear.
+  - >-
+    Give the checkbox its `errorNote` when you first render it, and toggle
+    `isError` to show it. The error note's id is generated when the checkbox
+    connects, so a note first assigned later is shown on screen but not linked
+    to the input for screen readers.
+  - >-
+    Validate in your own submit handler. `isRequired` marks the native input as
+    required, so it is announced, but it does not block submission or show a
+    message; set `isError` with an `errorNote` yourself.
+  - >-
+    Listen for `onCheckboxChange` (`checked`, `indeterminate`, `value`) for user
+    toggles. Setting `isChecked` from code updates the box silently, and
+    `form.reset()` restores the state the `isChecked` attribute gives.
+
+donts:
+  - >-
+    Don't expect `isIndeterminate` to come back by itself. The first user
+    toggle clears it; recompute it from the children after every change.
+  - >-
+    Don't disable a checked checkbox to show a value that must still be
+    submitted. Like a native checkbox, a disabled one submits nothing.
+  - >-
+    Don't rely on the error styling to tell anyone the field is invalid. There
+    is no `aria-invalid`; the error note's text, linked through
+    `aria-describedby`, is what assistive technology gets.
+  - >-
+    Don't phrase the label negatively ("Don't send me emails"). Checking a box
+    should always mean yes to what the label says.
+
+accessibility:
+  - >-
+    The control is a native `<input type="checkbox">` labelled by its own
+    `<label>`, inside the shadow root. While `isIndeterminate` is set it carries
+    `aria-checked="mixed"` and the native indeterminate state, so it is
+    announced as partly checked.
+  - >-
+    Space toggles it, and Enter toggles it too, unlike a native checkbox. The
+    input is described by the field note and, while `isError` is set, by the
+    error note, through `aria-describedby`.
+
+content:
+  - >-
+    Write the label as the thing that happens when it is checked: "Email me
+    when items are back in stock", not "Email notifications".
+  - >-
+    Name the document in an agreement: "I accept the Terms of Service". Link to
+    the document from the `field-note` slot or nearby text, so the label stays
+    a plain statement.
+
+sources:
+  - path: libs/al-web-components/components/checkbox/checkbox.ts
+    contains: 'it is form-associated like a native checkbox'
+    note: >-
+      Checked submits `name` with `value` (or "on"); unchecked or disabled
+      submits nothing; `form.reset()` restores the attribute state.
+  - path: libs/al-web-components/components/checkbox/checkbox.ts
+    contains: 'It does not block form submission or show a message by itself'
+    note: >-
+      `isRequired` is announced but not enforced.
+  - path: libs/al-web-components/components/checkbox/checkbox.ts
+    contains: 'The first user toggle clears it'
+    note: >-
+      `isIndeterminate` renders the native indeterminate state and
+      `aria-checked="mixed"`, and clears on the first toggle.
+  - path: libs/al-web-components/components/checkbox/checkbox.ts
+    contains: 'this.errorNoteId = this.errorNoteId || nanoid();'
+    note: >-
+      The error note's id is generated in `connectedCallback`, only when an
+      `errorNote` is already set; a note set later renders without one.
+  - path: libs/al-web-components/components/checkbox/checkbox.ts
+    contains: 'Enter toggles the checkbox too'
+    note: >-
+      Enter toggles as well as Space.
+  - path: libs/al-web-components/components/table/table.ts
+    contains: 'Adds a checkbox column for row selection'
+    note: >-
+      Row selection in a data table belongs to `al-table`'s own checkbox
+      column.

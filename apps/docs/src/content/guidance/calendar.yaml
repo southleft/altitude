@@ -1,0 +1,137 @@
+purpose: >-
+  An inline month grid for picking one day, always visible, with
+  previous/next month buttons and a month/year picker. Use it embedded in a
+  page or a panel; `al-date-picker` and `al-date-time-picker` embed the same
+  grid in their popups. A pick fires `onCalendarChange` with the day formatted
+  by `dateFormat` (`value`) and as a `Date` at local midnight (`rawDate`).
+
+whenToUse:
+  - >-
+    The calendar is the interface itself: choosing a delivery day in a booking
+    sidebar, or an availability view where the month should stay on screen.
+  - >-
+    A panel or a dashboard filter where a field that opens a popup would add a
+    step for no benefit.
+  - >-
+    Picking within a window: `disabledMinDate` and `disabledMaxDate` disable
+    the days outside it, and month navigation stops at their months.
+
+whenNotToUse:
+  - text: >-
+      You need a date field in a form. A field that opens the calendar on
+      demand keeps the form compact and submits its value.
+    instead: date-picker
+  - text: >-
+      You need a day and a time together, such as a delivery slot.
+    instead: date-time-picker
+  - text: >-
+      You need a range or a period such as "last 30 days". There is no range
+      calendar yet; offer presets in a select.
+    instead: select
+
+dos:
+  - >-
+    Preselect a day with `selectedDate`: a `Date`, or a `yyyy-mm-dd` string read
+    as a local calendar day. The calendar compares it by day, so the right cell
+    is highlighted in every time zone. It does not change the month on screen,
+    so for a day outside the current month also set `setActiveDate` to the same
+    day in `yyyy/mm/dd` form: that opens the calendar on its month, and
+    `selectedDate` still decides the highlight.
+  - >-
+    Read the pick from `onCalendarChange`. Use `detail.rawDate` (a `Date`) for
+    logic and `detail.value` (formatted by `dateFormat`) for display.
+  - >-
+    Bound the selectable days with `disabledMinDate` / `disabledMaxDate` in the
+    `yyyy/mm/dd` form their docs name. Without them, navigation and selection
+    span `multiYear` years (3 by default) either side of today.
+  - >-
+    Translate the strings the grid speaks: `previousButtonText`,
+    `nextButtonText`, `monthSelectorLabel` and `fullDateFormat` (the pattern of
+    each day's accessible name). Set `startOnMonday` where weeks start on
+    Monday.
+
+donts:
+  - >-
+    Don't preselect with `setActiveDate` alone. Without `selectedDate` its
+    highlight adds a day to what you give it, so `2026/12/04` lights up 5
+    December in every time zone, and a `yyyy-mm-dd` string is right only west
+    of Greenwich. Pair it with `selectedDate`, which takes precedence.
+  - >-
+    Don't expect `dateFormat` to change the grid. It only formats
+    `detail.value`; the grid always shows a month of day numbers.
+  - >-
+    Don't set `iconName`. It was never implemented, has no effect, and is
+    deprecated.
+  - >-
+    Don't write `resetDates="false"` to turn the reset off. It is a boolean
+    attribute, so any value, `"false"` included, turns it on; set the property
+    instead.
+
+accessibility:
+  - >-
+    The day grid is a single tab stop. Arrow keys move by day and week,
+    Home/End to the ends of the week, PageUp/PageDown by month, and Enter or
+    Space picks the focused day. Each day button is named by `fullDateFormat`
+    (for example "15, Sunday March 2026"), the selected day carries
+    `aria-pressed="true"`, and unavailable days are disabled buttons.
+  - >-
+    The month/year button is a polite live region, so moving to another month
+    announces it. The month picker it opens is `role="dialog"` named by
+    `monthSelectorLabel`; Escape closes it and returns focus to the month
+    button.
+  - >-
+    The calendar has no label of its own. Put a visible heading or label next
+    to it that says what the day is for ("Delivery day").
+
+content:
+  - >-
+    Label what is being picked, not the control: "Delivery day", not "Choose a
+    date".
+  - >-
+    Prefer an unambiguous `dateFormat` such as `MMM dd, yyyy` (the default)
+    for an international audience; `MM/dd/yyyy` and `dd/MM/yyyy` read
+    differently on either side of the Atlantic.
+
+sources:
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'read as a LOCAL calendar day'
+    note: >-
+      `selectedDate` strings are parsed as local days and compared by day.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'because of some date fns bug that sets the date from string a day back'
+    note: >-
+      The `setActiveDate` highlight adds one day to the parsed value. Measured:
+      `2026/12/04` highlights 5 December, and `2026-12-04` highlights the 4th
+      only in time zones behind UTC. The citation is anchored to the code
+      that causes it, so a fix fails this check and prompts the update.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'When `selectedDate` is set it'
+    note: >-
+      `selectedDate` takes precedence for the highlight; `setActiveDate` is
+      read on connect and moves the grid to its month.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'The grid is one tab stop'
+    note: >-
+      The single-tab-stop grid and its arrow, Home/End and PageUp/PageDown
+      keys.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'the grid itself is unaffected'
+    note: >-
+      `dateFormat` formats the event value only.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'there is no range calendar yet'
+    note: >-
+      Single day only; ranges are presets in a select.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'Never implemented and never read'
+    note: >-
+      `iconName` is deprecated and has no effect.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'turns it on, so set the property to turn it off'
+    note: >-
+      `resetDates` uses the plain Boolean converter.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'aria-live'
+    note: >-
+      The month button announces month changes; the month picker is a named
+      dialog that closes on Escape.

@@ -1,0 +1,148 @@
+purpose: >-
+  A free-text query field: a labelled input with a search icon, a clear (×)
+  button while it holds text, an optional Search button and an optional panel
+  of suggestions. It does not filter anything itself. You listen to
+  `onSearchChange`, render the matching results as `<al-list-item>`s inside one
+  `<al-list>` in its default slot, and the component handles highlighting,
+  choosing (`onSearchSelect`) and submitting (`onSearchSubmit`).
+
+whenToUse:
+  - >-
+    The user types a query that your code resolves: a product catalogue, a
+    table filtered by name or SKU, a help-centre lookup.
+  - >-
+    You want type-ahead suggestions under the field that the user can arrow
+    through and choose. Choosing one puts it in the field, closes the panel and
+    fires `onSearchSelect`.
+  - >-
+    The query should also be submittable as typed: Enter with nothing
+    highlighted, or the Search button that `buttonText` renders, fires
+    `onSearchSubmit` with the text.
+
+whenNotToUse:
+  - text: >-
+      The user is choosing one value from a fixed list, not searching. The
+      select has a `hasSearch` filter box for long lists and submits a real
+      value.
+    instead: select
+  - text: >-
+      What the user types must end up as one item of a known set, so the field
+      holds a selection rather than a query.
+    instead: combobox
+  - text: >-
+      You need an app-wide command or navigation search that opens with a
+      keyboard shortcut and ranks actions.
+    instead: command-palette
+  - text: >-
+      It is ordinary single-line text entry with no query behind it: a name, a
+      reference number, a note.
+    instead: input
+
+dos:
+  - >-
+    Say what is searched in `label`, for example "Search inventory". The
+    default is "Search", and the label stays the field's accessible name even
+    when `hideLabel` hides it.
+  - >-
+    Filter and render the results yourself on `onSearchChange`: one
+    `<al-list>` of `<al-list-item variant="static" value="…">` elements in the
+    default slot. That is the shape the keyboard handling and the listbox roles
+    are written for.
+  - >-
+    When nothing matches, set `isEmpty` and put a message in the `emptyMessage`
+    slot. With `isEmpty` set and that slot empty, the open panel shows nothing
+    at all.
+  - >-
+    Handle `onSearchChange` with `value: null`. That is the clear (×) button,
+    and it is where a filtered table should return to its unfiltered state.
+
+donts:
+  - >-
+    Don't expect it to filter the slotted results. While the field has text it
+    shows whatever you slotted, so a stale list reads as a wrong answer.
+  - >-
+    Don't rely on a surrounding `<form>`. The element is not form-associated:
+    its text is not in FormData, and Enter is consumed and reported as
+    `onSearchSubmit` instead of submitting the form.
+  - >-
+    Don't add your own positioning or `z-index` workaround to keep the
+    suggestions visible inside a card or a scrolling region. The open panel
+    renders in the top layer, anchored to the field; only a browser without
+    the Popover API falls back to absolute positioning, which an
+    `overflow: hidden` ancestor clips.
+  - >-
+    Don't write a boolean attribute as `isDisabled="false"` to mean off. This
+    component's booleans use the plain Lit converter, which reads any value,
+    "false" included, as true. Omit the attribute or set the property.
+
+accessibility:
+  - >-
+    The field carries `role="combobox"`, `aria-expanded`, `aria-controls` and
+    `aria-activedescendant`, but they are set on the `<al-input>` host, and
+    al-input does not forward them to the inner `<input>` that takes focus. As
+    a result the highlighted result is not announced while arrowing. Enter
+    still chooses it.
+  - >-
+    The component gives your `<al-list>` `role="listbox"` and each result
+    `role="option"` plus an id, and re-applies them whenever the results
+    change. Do not set those roles yourself.
+  - >-
+    Keyboard: ArrowDown and ArrowUp move the highlight through enabled results
+    and wrap. Enter chooses the highlighted result, or submits when nothing is
+    highlighted. Escape and Tab close the panel, and Ctrl+Alt+Space opens it
+    without typing. Focus stays in the field throughout.
+  - >-
+    `fieldNote` and `errorNote` render under the field but are not referenced
+    from its `aria-describedby`, so a screen reader does not read them with
+    the field. `isError` does reach the inner input as `aria-invalid`.
+
+content:
+  - >-
+    Name the scope in the label ("Search orders"). Use the placeholder for an
+    example of what can be typed ("Order number or customer"). There is no
+    default placeholder.
+  - >-
+    Choosing a result puts its `value`, not its label, into the field. Use a
+    value that reads well as a query, such as a SKU or the name itself, rather
+    than an opaque database id.
+  - >-
+    Write the `emptyMessage` as the outcome plus a next step: "No products
+    match usb-d. Check the SKU or clear the search."
+
+sources:
+  - path: libs/al-web-components/components/search/search.ts
+    contains: the component does not filter
+    note: >-
+      The query-to-results contract: the consumer filters, the component
+      highlights, chooses and submits.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: Accessibility limitation
+    note: >-
+      The recorded limitation that `aria-activedescendant` cannot reach light-DOM
+      results across the shadow boundary.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: in the top layer
+    note: >-
+      The open results panel is shown in the top layer; absolute positioning,
+      which a clipping ancestor cuts off, is only the fallback without the
+      Popover API.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: Give the slotted results their listbox semantics
+    note: >-
+      `setLists`, which stamps `listbox` on the list and `option` plus an id on
+      each result, and re-runs when the results change.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: Adopt a result as the query and report it
+    note: >-
+      Choosing a result writes its value (not its text) into the field, closes
+      the panel, refocuses the field and fires `onSearchSelect`.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: Enter chooses the highlighted result, or submits the query when none is highlighted
+    note: >-
+      The keyboard map, including Enter being consumed and reported as
+      `onSearchSubmit`. The class declares no form association.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: '@property({ type: Boolean })'
+    note: >-
+      The booleans use Lit's plain Boolean converter (no "false"-aware
+      converter), so any attribute value turns them on.

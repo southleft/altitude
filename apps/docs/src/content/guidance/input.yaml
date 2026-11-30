@@ -1,96 +1,112 @@
 purpose: >-
-  The single-line text field, and the system's reference implementation of a
-  form control. It owns the whole field — label, asterisk, optional marker,
-  field note, error note and character counter — so the surrounding page never
-  has to assemble those parts itself, and it is form-associated, so its value
-  reaches the owning `<form>`'s FormData across the shadow boundary.
+  The single-line text field, and the system's reference form control. It owns
+  the whole field (label, required asterisk or "(Optional)" marker, leading
+  and trailing content, field note, error note and character counter) so the
+  page never assembles those parts itself. It is form-associated: with a
+  `name`, its value reaches the owning form's FormData across the shadow
+  boundary, the initial value and programmatic changes included, and nothing
+  is submitted while it is disabled.
 
 whenToUse:
   - >-
-    You need one line of typed input: text, email, number, password, url or tel.
-    `type` selects the native input type, which is what gives mobile keyboards
-    and browser autofill something to work with.
+    You need one line of typed input: text, email, number, password, url or
+    tel. `type` selects the native input type, which is what gives mobile
+    keyboards and browser autofill something to work with.
   - >-
-    The field belongs to a form whose data you read with `FormData`. Set `name`
-    and the value is carried through form-associated custom element internals.
+    The field belongs to a form whose data you read with `FormData`. Set
+    `name` and the value is carried through form-associated custom element
+    internals.
   - >-
     The field needs helper text, an error, a required marker or a character
-    counter — all four are built in and positioned for you.
+    counter; all four are built in and positioned for you.
 
 whenNotToUse:
   - text: >-
-      The user needs to write more than a line or two. A single-line field with
-      a long value hides most of what has been typed.
+      The user needs to write more than a line or two. A single-line field
+      with a long value hides most of what has been typed.
     instead: textarea
   - text: >-
       The value comes from a fixed set of options rather than free typing. A
       text field with a validation message is a worse version of a picker.
     instead: select
   - text: >-
-      The user is filtering or querying a list rather than filling in a field —
-      that pattern wants its own affordance and clear control.
+      The user types to filter a long list of known options and must end on
+      one of them.
+    instead: combobox
+  - text: >-
+      The user is searching or filtering a list rather than filling in a
+      field; that pattern wants its own query affordance and results.
     instead: search
   - text: >-
-      You want a number the user nudges up and down rather than types, such as a
-      quantity.
+      You want a small number the user nudges up and down rather than types,
+      such as a quantity.
     instead: input-stepper
 
 dos:
   - >-
-    Set `isError` whenever you set `errorNote`. The error block only renders
-    when `isError` is true, so an error string on its own displays nothing at
-    all.
+    Set `isError` whenever you set `errorNote`. The error note renders only
+    while `isError` is true, and `isError` also sets `aria-invalid="true"` on
+    the input.
   - >-
-    Prefer `hideLabel` over omitting `label` when the layout has no room for it.
-    The `<label for>` is still rendered and still associated — it is only
-    visually hidden, and the required asterisk is relocated so it stays visible.
+    Prefer `hideLabel` over omitting `label` when the layout has no room for
+    it. The label is still rendered and associated with the input, only
+    visually hidden, and the required asterisk moves into the field so it
+    stays visible.
   - >-
-    Use `fieldNote` for the rule the user needs BEFORE typing ("At least 8
-    characters"), and `errorNote` for what went wrong after.
+    Use `fieldNote` for the rule the user needs before typing ("At least 8
+    characters") and `errorNote` for what went wrong after. Both are listed in
+    the input's `aria-describedby` (the error note while it shows), even when
+    you set them after the element has rendered.
   - >-
-    Set `maxLength` when there is a real limit; it renders both the native
-    `maxlength` and a live `n/max` counter that the component updates as the
-    user types.
+    Set an autofill token in `autoComplete` on fields that collect the user's
+    own data (`email`, `name`, `tel`, `postal-code`; WCAG 1.3.5). On a
+    password field use `current-password` or `new-password`.
+  - >-
+    Set `maxLength` when there is a real limit. It renders the native
+    `maxlength` and a live `n/max` counter that updates as the user types.
 
 donts:
   - >-
-    Don't assign `errorNote` late or rely on slotted `error` content being
-    announced. The error note gets its own id, and the input's
-    `aria-describedby` lists it whenever `isError` renders it — but that id is
-    generated only if `errorNote` is set when the element connects, so an
-    `errorNote` assigned afterwards, or content in the `error` slot, is not
-    referenced.
+    Don't count on `isRequired`, `minLength` or `maxLength` to stop a submit.
+    They constrain the internal input only; nothing reports validity to the
+    owning form, so `checkValidity()` and `requestSubmit()` do not see them.
+    Validate on submit and show the result with `isError` and `errorNote`.
   - >-
-    Don't expect `isError` to set `aria-invalid`. The component renders no
-    `aria-invalid` at all, so the invalid state is conveyed visually and through
-    the note, not through the accessibility tree.
+    Don't use the `field-note` or `error` slots when the text alone is enough.
+    Slotted content cannot be referenced by the input's `aria-describedby`
+    across the shadow boundary, so it is not read as the field's description.
   - >-
-    Don't use `placeholder` as the label. It disappears on the first keystroke,
-    is not associated with the field, and leaves the user with no way back to
-    the question.
+    Don't use `placeholder` as the label. It disappears on the first
+    keystroke, is not the field's name, and leaves the user with no way back
+    to the question.
   - >-
-    Don't set `autoComplete` on a password field expecting it to apply — the
-    component forces `autocomplete="off"` whenever `type="password"`.
+    Don't treat `isFocused` as a focus state. It is autofocus: it moves focus
+    into the field once, when the field first renders, and does nothing when
+    set later. Use it at most once per page.
   - >-
-    Don't stack `isRequired` and `isOptional` on the same field. They render two
-    contradictory markers, an asterisk and an "(Optional)" note.
+    Don't expect other `autoComplete` values on a password field. Anything
+    other than `current-password` or `new-password`, `on` included, is
+    rendered as `off`.
+  - >-
+    Don't stack `isRequired` and `isOptional` on the same field. They render
+    two contradictory markers, an asterisk and an "(Optional)" note.
 
 accessibility:
   - >-
-    `fieldId` is generated when you do not supply one and wires the `<label
-    for>` to the `<input id>`, so the field always has a programmatic label even
-    with `hideLabel` set.
+    `fieldId` is generated when you do not supply one and ties the label to
+    the input, so the field always has a programmatic label, `hideLabel`
+    included.
   - >-
-    `isRequired` renders the native `required` attribute as well as the visual
-    asterisk, so browser constraint validation and assistive technology both see
-    it.
+    `isRequired` sets the native `required` attribute on the internal input,
+    so assistive technology announces the field as required, and renders the
+    asterisk. The owning form's constraint validation still does not see it.
   - >-
-    `ariaDescribedBy` is generated when absent and is applied to the input and
-    to the field note. If you pass your own id, you own keeping it pointed at
-    something that exists.
+    `ariaDescribedBy` is the id given to the rendered field note, generated
+    when absent. It names the component's own note; it is not a way to point
+    the input at an element of yours.
   - >-
     `isDisabled` renders the native `disabled` attribute, so a disabled input
-    genuinely leaves the tab order.
+    leaves the tab order and is left out of the form's data.
 
 content:
   - >-
@@ -100,30 +116,46 @@ content:
     Write field notes as the rule, not the failure: "Use 8 or more characters"
     reads better before typing than "Password too short" does after.
   - >-
-    Write error notes so they say what to do next, and keep them specific
-    enough that the user does not have to guess which rule they broke.
+    Write error notes that say what to do next, specific enough that the user
+    does not have to guess which rule they broke.
   - >-
-    Mark the minority. If most fields in a form are required, mark the optional
-    ones with `isOptional`; if most are optional, mark the required ones.
+    Mark the minority. If most fields in a form are required, mark the
+    optional ones with `isOptional`; if most are optional, mark the required
+    ones.
 
 sources:
   - path: libs/al-web-components/components/input/input.ts
     contains: form-associated participation
     note: >-
-      `static formAssociated` and the FormAssociatedController — why a value set
+      static formAssociated and the FormAssociatedController: why a value set
       inside shadow DOM still reaches the owning form.
+  - path: libs/al-web-components/components/input/input.ts
+    contains: Validity is NOT reported to the owning form
+    note: >-
+      isRequired, minLength and maxLength constrain the internal input only;
+      checkValidity and requestSubmit do not see them.
   - path: libs/al-web-components/components/input/input.ts
     contains: al-c-input__asterisk
     note: >-
-      The required asterisk, including the relocated variant rendered when
-      `hideLabel` would otherwise hide it.
+      The required asterisk, including the copy moved into the field when
+      hideLabel would otherwise hide it.
   - path: libs/al-web-components/components/input/input.ts
-    contains: aria-describedby
+    contains: Generate the note ids lazily as well
     note: >-
-      The describedby list: the field-note id and, while the error renders,
-      the error-note id.
+      A fieldNote or errorNote assigned after the element connected is still
+      listed in aria-describedby; the error id is listed only while the note
+      renders.
   - path: libs/al-web-components/components/input/input.ts
-    contains: al-c-input__label
+    contains: renderedAutocomplete
     note: >-
-      The `<label for>` that survives `hideLabel`, and the asterisk / optional
-      markers rendered inside it.
+      Autofill tokens pass through; on a password field only current-password
+      and new-password survive and everything else becomes off.
+  - path: libs/al-web-components/components/input/input.ts
+    contains: 'Autofocus: moves focus into the field once'
+    note: >-
+      isFocused is autofocus on first render, not a focus state.
+  - path: libs/al-web-components/components/input/input.ts
+    contains: Slotted content cannot be referenced by the input
+    note: >-
+      The field-note and error slots are not part of aria-describedby; the
+      string properties are.

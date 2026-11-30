@@ -1,0 +1,116 @@
+purpose: >-
+  A slider for picking a number between `min` and `max` in `step`s or, with
+  `behavior="range"`, two thumbs for a lower and an upper bound, such as a
+  price band. It can show the value in a tooltip above the thumb
+  (`hasTooltip`) and a number field to type it (`hasOutput`), and it reports
+  the settled value through `onRangeDrag`, 300ms after the last movement. It
+  is not form-associated.
+
+whenToUse:
+  - >-
+    An approximate value along a continuum that is easier to drag to than to
+    type: a threshold, a volume, a discount percentage.
+  - >-
+    A filter band with a lower and an upper bound, such as a price or a
+    quantity range (`behavior="range"`).
+
+whenNotToUse:
+  - text: >-
+      The exact number matters, or the range is too large to drag through
+      precisely.
+    instead: input
+  - text: >-
+      A small count nudged up and down.
+    instead: input-stepper
+  - text: >-
+      A choice between a few named options.
+    instead: radio-group
+  - text: >-
+      Showing a level or progress the user does not set.
+    instead: meter
+
+dos:
+  - >-
+    Always set `label`. It names the single slider through a real label
+    element and prefixes the thumb names in dual mode ("Price minimum", "Price
+    maximum"); without it the slider is named "Range".
+  - >-
+    React to `onRangeDrag`, which fires once the value settles: single mode
+    sends `{ value }`, dual mode `{ minValue, maxValue }` with the starting
+    `minSelected` and `maxSelected`.
+  - >-
+    Set `minSelected` and `maxSelected` for dual mode's starting bounds. They
+    are read on the first render; the live values are `lowerRangeValue` and
+    `upperRangeValue`.
+  - >-
+    Add `hasOutput` when users may need the exact number. It renders a number
+    field beside the slider, two in dual mode.
+
+donts:
+  - >-
+    Don't let `handleLabelUnit` carry meaning. The unit appears only in the
+    visual tooltip, in single mode; the slider renders no `aria-valuetext`, so
+    a screen reader hears the bare number.
+  - >-
+    Don't expect the value in the form's data. The component is not
+    form-associated, and `name` reaches only the internal single slider.
+  - >-
+    Don't use dual mode where target size matters. Its two 4px-tall inputs
+    share one track, and once the selected span is narrower than the track,
+    axe's target-size check (WCAG 2.5.8) fails on them; prefer two single
+    sliders there.
+  - >-
+    Don't take the committed value from `onRangeOutputValueChange`. It fires
+    on every keystroke in the number field, before the value is clamped to
+    `min` and `max` or snapped to `step`.
+
+accessibility:
+  - >-
+    The native slider keys work: the arrows step by `step`, with Page Up, Page
+    Down, Home and End; in dual mode each thumb is its own slider.
+  - >-
+    The single slider references its field note with `aria-describedby`. In
+    dual mode neither thumb references it.
+  - >-
+    In single mode the error note shows only while `isError` is set; in dual
+    mode it shows whenever `errorNote` is set. Neither mode sets
+    `aria-invalid`, and the error note is not referenced by the slider.
+  - >-
+    A slotted `label` cannot be tied to the input across the shadow boundary,
+    so keep `label` set even when you slot a custom one, or the slider is
+    named "Range".
+
+content:
+  - >-
+    Name the quantity and its unit in the label, such as "Discount (%)" or
+    "Price (USD)", so the bare number a screen reader announces has a
+    meaning.
+  - >-
+    Keep the end labels to the bounds the user can reach. Replace them through
+    the `before` and `after` slots only when the ends have names, such as
+    "Low" and "High".
+
+sources:
+  - path: libs/al-web-components/components/range/range.ts
+    contains: Known limitation
+    note: >-
+      Dual mode's stacked 4px inputs fail axe target-size once the selected
+      span is narrower than the track.
+  - path: libs/al-web-components/components/range/range.ts
+    contains: debounced, 300ms after the last movement
+    note: >-
+      The onRangeDrag payload per mode, and the per-keystroke
+      onRangeOutputValueChange.
+  - path: libs/al-web-components/components/range/range.ts
+    contains: A slotted label cannot be tied to the input
+    note: >-
+      Keep label set for the accessible name; without it the slider is named
+      Range.
+  - path: libs/al-web-components/components/range/range.ts
+    contains: the single slider references it with
+    note: >-
+      Only the single slider lists the field note in aria-describedby.
+  - path: libs/al-web-components/components/range/range.ts
+    contains: A unit appended to the value in the thumb tooltip
+    note: >-
+      The unit is visual only; nothing renders aria-valuetext.

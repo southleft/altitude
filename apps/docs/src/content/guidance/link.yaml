@@ -1,0 +1,112 @@
+purpose: >-
+  An inline text link in the primary colour, underlined, with an optional
+  trailing icon. With `href` it renders a native `a`; without one it renders a
+  native `button type="button"` styled as a link, for the rare in-page action
+  that must read as part of the text, such as an inline "Show details"
+  toggle.
+
+whenToUse:
+  - >-
+    Navigation in running text, in a list of links, in a header nav or in a
+    footer column.
+  - >-
+    A "View all" link at the end of a card or a section, with a trailing caret
+    in the `after` slot.
+
+whenNotToUse:
+  - text: >-
+      A standalone action such as save, delete or open a dialog. A command
+      should look and be announced like a button.
+    instead: button
+  - text: >-
+      Navigation that must look like a button, such as a call to action.
+      `al-button` with `href` renders a link with button styling.
+    instead: button
+  - text: >-
+      The brand mark that links home.
+    instead: logo
+  - text: >-
+      A list of navigation rows with a current-page state, such as a section's
+      sub-navigation. Rows own the current treatment and `aria-current`.
+    instead: list-item
+
+dos:
+  - >-
+    Write link text that names the destination on its own ("View all
+    orders"), so it still makes sense out of context, as in a screen reader's
+    list of links.
+  - >-
+    Put a trailing glyph in the `after` slot: `al-icon name="caret-right"`,
+    or `name="arrow-square-out"` for an external link. The link sizes it and
+    gives it the link's colour.
+  - >-
+    With `target="_blank"`, say in the text or in `linkTitle` that it opens a
+    new tab. The component adds `rel="noopener"` for you.
+  - >-
+    Match the surrounding text size with `variant` (`xs`, `sm` or `lg`);
+    unset renders body-md (16px).
+
+donts:
+  - >-
+    Don't use `label` to rename the link. It renders `aria-label`, which
+    REPLACES the visible text for assistive technology. Use it only to add
+    context to vague text, and keep the visible words in it: "Read more about
+    pricing" for a visible "Read more".
+  - >-
+    Don't use the no-`href` form for a standalone action. Prefer `al-button`,
+    with `variant="bare"` for a quiet one; the link-styled button is for
+    inline toggles that must read as text.
+  - >-
+    Don't remove the underline (`--al-link-text-decoration: none`) in running
+    text. Do it only where the context already says "link", such as a nav bar
+    or a menu.
+  - >-
+    Don't point `ariaLabelledBy` at an id inside another component's shadow
+    root. An id reference cannot cross that boundary.
+
+accessibility:
+  - >-
+    With `href` it is a real link; without `href` it is a real button with
+    `type="button"`, announced and operated as one, Enter and Space included.
+  - >-
+    `isDisabled` on the link form drops the `href`, so it is no longer
+    focusable and does not navigate, and exposes it as a disabled link
+    (`role="link"` with `aria-disabled="true"`). On the button form it sets
+    `aria-disabled="true"` and the button stays focusable. Clicks are
+    swallowed in both forms.
+  - >-
+    `linkTitle` renders a `title` tooltip, which many users never see and
+    touch users cannot open. Never put essential information only there.
+
+content:
+  - >-
+    Name the destination or the result, not the gesture: "Download the
+    invoice (PDF)", not "Click here".
+  - >-
+    Keep link text unique on the page: two links with the same text should
+    lead to the same place.
+
+sources:
+  - path: libs/al-web-components/components/link/link.ts
+    contains: when `href` is set and a native
+    note: >-
+      The two rendered elements: an a with href, a link-styled button without
+      it, and when each is the right choice.
+  - path: libs/al-web-components/components/link/link.ts
+    contains: REPLACES the visible text
+    note: >-
+      label becomes aria-label and replaces the visible text, so it may only
+      add context (WCAG 2.5.3 Label in Name).
+  - path: libs/al-web-components/components/link/link.ts
+    contains: 'Disabled: drop `href`'
+    note: >-
+      isDisabled removes the href, restores the link role with aria-disabled,
+      and the click guard on both branches.
+  - path: libs/al-web-components/components/link/link.ts
+    contains: noopener
+    note: >-
+      target _blank adds rel noopener; the new-tab warning is the author's.
+  - path: libs/al-web-components/components/link/link.ts
+    contains: The id must be in the same DOM scope as the link
+    note: >-
+      ariaLabelledBy must name an id in the same DOM scope as the link.

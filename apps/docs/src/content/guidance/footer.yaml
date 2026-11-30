@@ -1,0 +1,106 @@
+purpose: >-
+  The page footer landmark. It renders a `footer` element, which is the page's
+  `contentinfo` landmark when it is not nested inside an `article`, `aside`,
+  `main`, `nav` or `section`, and owns only its chrome: block padding, the gap
+  between stacked rows, the content colour, and an opt-in surface and top
+  rule. What sits where inside each row is an `al-layout`'s job, and the page
+  measure is the page shell's.
+
+whenToUse:
+  - >-
+    Once per page, after the main content, for the brand mark, link columns,
+    legal copy and social links.
+  - >-
+    Rows that must reflow from desktop to phone without breakpoints: make each
+    row an `al-layout direction="row" wrap`, and the footer stacks the rows
+    with `--al-footer-gap` between them.
+
+whenNotToUse:
+  - text: >-
+      The footer of a card, dialog, drawer or popover. Those components have
+      their own `footer` slots, and a second footer landmark inside one
+      confuses region navigation.
+    instead: card
+  - text: >-
+      You want a rule between two parts of the page body rather than a page
+      footer.
+    instead: divider
+  - text: >-
+      You are arranging the footer's content. The footer stacks its children
+      in one column and stops there; arranging a row is a layout's job.
+    instead: layout
+
+dos:
+  - >-
+    Lay out each row with an `al-layout`: for example a
+    `direction="row" justify="between" wrap` row for the logo and link
+    columns, then an `al-divider`, then a row for the legal line.
+  - >-
+    Put the footer inside your `al-layout variant="constrained"` page shell, or
+    give it a constrained layout of its own. It has no inline padding, so its
+    content lines up with the page only through the shell's measure.
+  - >-
+    Mark each column of links up as a `nav` with an `aria-label` ("Product",
+    "Company") when it is navigation, so it shows up in landmark navigation.
+  - >-
+    Separate the footer from the content above with `--al-footer-background`
+    and `--al-footer-border-block-start`; both are off by default.
+
+donts:
+  - >-
+    Don't style the `al-footer` host with padding, margin or a background from
+    page CSS. The host is `display: contents`, so those are dropped; use the
+    `--al-footer-*` hooks.
+  - >-
+    Don't nest it inside `main` or a section and expect a page landmark: there,
+    a `footer` element is no longer the page's `contentinfo`.
+  - >-
+    Don't hand-roll flex or grid on wrappers inside it to arrange the columns.
+    Nest an `al-layout`, which is the same arrangement rule the footer itself
+    follows.
+
+accessibility:
+  - >-
+    The `footer` element is the page's `contentinfo` landmark only at the top
+    level of the page; the component adds no `role` of its own.
+  - >-
+    It adds no accessible name and no `nav`. Lists of links inside it are
+    plain lists to assistive technology unless you mark them up as
+    navigation.
+  - >-
+    Rows are read in source order, which is also their visual order: the
+    footer stacks its children in a single column.
+
+content:
+  - >-
+    Keep link labels to the destination's name ("Pricing", "Privacy policy"),
+    grouped under short column headings.
+  - >-
+    Put the legal line (copyright, company name) last, in a row of its own, so
+    it is the final thing seen and read.
+
+sources:
+  - path: libs/al-web-components/components/footer/footer.ts
+    contains: The page footer landmark
+    note: >-
+      The landmark it renders, when it counts as contentinfo, and the chrome it
+      owns.
+  - path: libs/al-web-components/components/footer/footer.ts
+    contains: The footer has NO inline padding
+    note: >-
+      The page measure belongs to the constrained page shell, and the card,
+      dialog and drawer footers are those components' own slots.
+  - path: libs/al-web-components/components/footer/footer.scss
+    contains: 'The single flex column is the one arrangement opinion'
+    note: >-
+      The footer only stacks its rows; everything within a row is the slotted
+      al-layout's call.
+  - path: libs/al-web-components/components/footer/footer.ts
+    contains: '--al-footer-border-block-start'
+    note: >-
+      The surface and top-rule hooks, both off by default.
+  - path: AGENTS.md
+    contains: Arrangement vs. semantics
+    note: >-
+      The rule the footer follows: arrangement is al-layout's, not a
+      semantic component's.

@@ -1,0 +1,91 @@
+purpose: >-
+  A one-pixel rule between two groups of content, horizontal by default or
+  vertical with `orientation="vertical"`. It renders a native `<hr>`, so
+  assistive technology announces it as a separator, and it has no margin of its
+  own: the space around it is the gap of the `<al-layout>` it sits in.
+
+whenToUse:
+  - >-
+    A visible line carries meaning between two unrelated groups in a panel, a
+    card body or a long form.
+  - >-
+    Between groups of controls in a toolbar row: a vertical divider in a row
+    `<al-layout>` stretches to the row's height.
+  - >-
+    Above a closing group, such as the totals under a list of line items.
+
+whenNotToUse:
+  - text: >-
+      You want space between things, not a line. Spacing between siblings is the
+      layout's `gap`.
+    instead: layout
+  - text: >-
+      You want to separate a card's header, body and footer. The card's regions
+      already draw their own hairline rules.
+    instead: card
+  - text: >-
+      You are marking the start of a new section. A heading does that, and a
+      screen-reader user can jump to it; a rule above every heading is noise.
+    instead: heading
+
+dos:
+  - >-
+    Use `orientation="vertical"` inside a row `<al-layout>` to split a toolbar
+    into groups; it stretches to the height of the row.
+  - >-
+    Set the space around a divider with the `gap` of the layout that holds it,
+    so the rule sits on the same spacing scale as everything else.
+  - >-
+    Prefer `orientation` to the deprecated `variant="vertical"`. Both still
+    draw a vertical rule, and `orientation` wins when both are set.
+
+donts:
+  - >-
+    Don't put a vertical divider outside a flex row without giving its parent a
+    height. It is `100%` of its host's height, and with nothing to stretch it
+    the rule collapses to nothing.
+  - >-
+    Don't add margins to a divider to space it out. Spacing belongs to the
+    layout around it, and a one-off margin drifts off the scale.
+  - >-
+    Don't scatter dividers through a short group as decoration. Each one is an
+    `<hr>` that a screen reader announces as a separator, so a reader hears
+    every one.
+
+accessibility:
+  - >-
+    The divider is a native `<hr>`: its implicit role is `separator`. A vertical
+    divider adds `aria-orientation="vertical"`, so it is not announced as a
+    horizontal rule. It takes no focus and needs no name.
+
+content:
+  - >-
+    A divider holds no text. When the groups it separates need names, give
+    them headings instead of, or as well as, the rule.
+
+sources:
+  - path: libs/al-web-components/components/divider/divider.ts
+    contains: 'so assistive technology announces it as a separator'
+    note: >-
+      A native `<hr>`, announced as a separator.
+  - path: libs/al-web-components/components/divider/divider.ts
+    contains: 'A vertical divider stretches to the height of the row it sits in'
+    note: >-
+      `orientation="vertical"` stretches across its flex row and sets
+      `aria-orientation`.
+  - path: libs/al-web-components/components/divider/divider.ts
+    contains: 'flex row it needs a parent with a height'
+    note: >-
+      Outside a flex row a vertical divider needs a parent with a height.
+  - path: libs/al-web-components/components/divider/divider.ts
+    contains: 'Do not use it to make space'
+    note: >-
+      Spacing is the layout's gap; a surface's own border is the surface's.
+  - path: libs/al-web-components/components/divider/divider.ts
+    contains: 'carried the orientation axis under a'
+    note: >-
+      `variant="vertical"` is deprecated in favour of `orientation`.
+  - path: libs/al-web-components/components/divider/divider.scss
+    contains: 'margin: 0;'
+    note: >-
+      The rule has no margin of its own.

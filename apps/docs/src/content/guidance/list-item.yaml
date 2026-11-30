@@ -1,0 +1,122 @@
+purpose: >-
+  One row of an `al-list`: a link with `href`, a button by default, or a
+  non-interactive row with `variant="static"`, with optional leading
+  (`before`) and trailing (`after`) content and an optional nested list. A
+  button row reports activation through the bubbling `select` event, whose
+  detail is the row's `value`; a link row navigates and reports nothing.
+
+whenToUse:
+  - >-
+    A navigation row in an `al-list`, with `href`, and `isCurrent` on the row
+    of the current page, which renders `aria-current="page"`.
+  - >-
+    A row that toggles a nested `al-list` in its `items` slot (`isActive` is
+    the open state, exposed as `aria-expanded`), or opens it as a flyout
+    submenu with `behavior="flyout"`.
+  - >-
+    An option row in a dropdown surface you build, where `value` carries the
+    option and `variant="static"` leaves keyboard selection to the widget that
+    owns the list.
+
+whenNotToUse:
+  - text: >-
+      An action in a menu opened from a trigger, such as a kebab menu.
+    instead: menu-item
+  - text: >-
+      A row of tabular data with columns.
+    instead: table
+  - text: >-
+      A row outside an `al-list`. On its own the item has no list semantics
+      (it renders `role="none"`).
+    instead: list
+  - text: >-
+      An option of a form field the user picks a value from.
+    instead: select
+
+dos:
+  - >-
+    Give each button row a `value` (a string, or an object with `label` and
+    `value` set as a property) and listen for `select` on the list.
+    `e.detail` is that value itself.
+  - >-
+    Use `href` for navigation. A link row keeps the browser's link behaviour,
+    such as opening in a new tab, and dispatches no `select`.
+  - >-
+    Put icons in `before` and counts or badges in `after`, so the labels line
+    up from row to row.
+  - >-
+    Slot your own control, such as a link or a checkbox, into the default
+    slot when a row needs one. The row then renders a plain wrapper and lets
+    that control own the interaction, instead of nesting it inside a button.
+
+donts:
+  - >-
+    Don't use the deprecated `onClick` property. Listen for `select`, or for a
+    native `click`; `onClick` is property-only and is called with the click
+    event just before `select`.
+  - >-
+    Don't confuse `select` with the native event of the same name. In React,
+    bind `onListItemSelect`, not `onSelect`.
+  - >-
+    Don't use `variant="static"` for a row the user must operate on its own. A
+    static row is not focusable and relies on an owning widget, such as a
+    combobox using `aria-activedescendant`, to drive it.
+  - >-
+    Don't set `flyoutPosition` expecting it to stick. The row re-picks its
+    side on hover to keep the flyout on screen, so your value is only the
+    starting side.
+
+accessibility:
+  - >-
+    A link row renders a real `a` (with `aria-current="page"` when
+    `isCurrent`); a button row renders a real `button`, with `aria-expanded`
+    only when the row has nested items.
+  - >-
+    A disabled row is taken out of the tab order, its link drops its `href`,
+    and it dispatches no `select`.
+  - >-
+    Each interactive row is its own tab stop. The arrow keys move focus to the
+    previous or next sibling row, wrapping at the ends and skipping disabled
+    rows.
+  - >-
+    A flyout opens on hover and when the row is activated, and closes when the
+    pointer leaves it, or on Escape while focus is inside it. Focus does not
+    move into the flyout when it opens.
+
+content:
+  - >-
+    Keep labels short and parallel, and put secondary facts, such as a count
+    or a status, in `after` rather than in the label.
+  - >-
+    Name a row that opens nested items after the group it opens ("Reports"),
+    since the chevron alone does not say what is inside.
+
+sources:
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: activating the row dispatches
+    note: >-
+      Button rows dispatch select with their value; disabled and link rows
+      dispatch nothing.
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: the React wrapper exposes it as
+    note: >-
+      select shares its name with the native event, and is onListItemSelect
+      in React.
+  - path: libs/al-react/src/components/ListItem/ListItem.tsx
+    contains: onListItemSelect
+    note: >-
+      The React wrapper maps the DOM select event to onListItemSelect, because
+      React reserves onSelect for the native event.
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: The row re-picks this on hover to keep the flyout on
+    note: >-
+      flyoutPosition is only the starting side of a flyout.
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: _slotHasOwnControl
+    note: >-
+      A slotted focusable control turns the row into a plain wrapper, avoiding
+      a control nested inside a button.
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: A disabled link keeps its look
+    note: >-
+      A disabled link row drops its href and says so with aria-disabled.

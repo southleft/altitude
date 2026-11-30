@@ -1,0 +1,108 @@
+purpose: >-
+  One option of a single-choice question: a radio button whose label is the
+  default slot, with an optional field note and error note. Put the options of
+  one question in an `al-radio-group`, which supplies the fieldset and legend,
+  the single tab stop, arrow-key selection and `onRadioGroupChange`. Radios
+  outside a group that share a `name`, in the same root and form, also behave
+  as one native-like group.
+
+whenToUse:
+  - >-
+    An option inside an `al-radio-group`, with its own `value` and the
+    question's shared `name`.
+  - >-
+    A few standalone radios that share a `name`, where a group container does
+    not fit the layout. They still uncheck each other, form one tab stop and
+    move with the arrow keys.
+
+whenNotToUse:
+  - text: >-
+      An option that can be switched on and off on its own, or one of several
+      independent choices.
+    instead: checkbox
+  - text: >-
+      An on/off setting that applies immediately.
+    instead: toggle
+  - text: >-
+      A long list of options.
+    instead: select
+  - text: >-
+      A question with a single option. One radio cannot be unchecked once it
+      is checked, so the user can enter the choice and never leave it.
+    instead: checkbox
+
+dos:
+  - >-
+    Put the radios of one question in an `al-radio-group` with a `label`; the
+    group's legend is what names the question.
+  - >-
+    Give every radio of a question the same `name` and its own `value`.
+    `onRadioChange` and `onRadioGroupChange` report that `value`.
+  - >-
+    Put the option text in the default slot. It is the visible label and the
+    accessible name; `hideLabel` hides it visually only.
+  - >-
+    Inside a group, put an error on the group (`isError` with `errorNote`), so
+    one message describes the question rather than one option.
+
+donts:
+  - >-
+    Don't expect the value in the form's data. The radio is not
+    form-associated; read the checked radio's `value` from the events.
+  - >-
+    Don't set an `errorNote` and expect `isError` to show or hide it. On a
+    radio the error note renders whenever `errorNote` is set; clear it to
+    remove the message.
+  - >-
+    Don't try to uncheck a radio to clear a choice. A radio is unchecked only
+    by choosing another; if "no answer" is valid, offer it as an option.
+  - >-
+    Don't rely on `isRequired` to block a submit. It sets `required` on the
+    internal input only, which no owning form sees.
+
+accessibility:
+  - >-
+    The label is a real `label` for the native radio input; `hideLabel` keeps
+    it as the accessible name.
+  - >-
+    A group of radios is one tab stop: the checked radio, else the first
+    enabled one. The arrow keys move and check the selection, wrapping and
+    skipping disabled radios, and both Space and Enter check the focused
+    radio.
+  - >-
+    A `fieldNote` set when the radio connects is referenced by its input's
+    `aria-describedby`. The error note is not referenced, so it is not read
+    when the radio is focused.
+
+content:
+  - >-
+    Write each option as a short answer to the legend's question, parallel in
+    form: "Standard, 3 to 5 days", "Express, 1 to 2 days".
+  - >-
+    Order the options by a real property, such as speed, size or price,
+    rather than alphabetically.
+
+sources:
+  - path: libs/al-web-components/components/radio/radio.ts
+    contains: behave like a native radio group
+    note: >-
+      Standalone radios sharing a name form one group: mutual exclusion, one
+      tab stop, arrow keys.
+  - path: libs/al-web-components/components/radio/radio.ts
+    contains: the radio is not form-associated
+    note: >-
+      The value does not reach FormData; read it from the events.
+  - path: libs/al-web-components/components/radio/radio.ts
+    contains: Activating a checked radio leaves it checked
+    note: >-
+      A radio is unchecked only by choosing another.
+  - path: libs/al-web-components/components/radio/radio.ts
+    contains: Enter checks an unchecked radio
+    note: >-
+      Enter checks the focused radio as well as Space; the arrow keys move the
+      selection between standalone radios.
+  - path: libs/al-web-components/components/radio/radio.ts
+    contains: this.errorNote || this.slotNotEmpty
+    note: >-
+      The error note renders whenever errorNote is set, with no id and no
+      aria-describedby reference.

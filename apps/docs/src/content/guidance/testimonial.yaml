@@ -1,0 +1,112 @@
+purpose: >-
+  A single quotation with its attribution: the quote, the person's name, their
+  job title and company, and an optional headshot. It renders a `<figure>`
+  holding a `<blockquote>` and a `<figcaption>`, so the quote and its source
+  stay associated for assistive technology. It owns no arrangement: several
+  testimonials are laid out by an `<al-layout>`.
+
+whenToUse:
+  - >-
+    Social proof on a marketing or case-study page: a row of customer quotes,
+    or an endorsement beside a call to action.
+  - >-
+    A pull-quote beside long-form copy, where the speaker has to be named and
+    identified.
+  - >-
+    A quote that needs a face: an `<al-avatar>` in the `avatar` slot sits
+    beside the name in the caption.
+
+whenNotToUse:
+  - text: >-
+      The quotation sits inside running prose. A plain `<blockquote>` slotted
+      into a text block is styled for that.
+    instead: text-block
+  - text: >-
+      You are showing a headline number with a caption, such as a customer
+      count or an uptime figure.
+    instead: stat
+  - text: >-
+      You are building a review or comment feed. There is no rating, no date
+      and no author link here, and a list of user content wants list rows.
+    instead: list
+
+dos:
+  - >-
+    Set the job title with the `attribution-role` attribute (the
+    `attributionRole` property). The camelCase attribute spelling
+    `attributionRole="…"` is accepted as an alias.
+  - >-
+    Lay several out with `<al-layout direction="row" wrap>` or a grid
+    `<al-layout>`. The component adds no spacing between testimonials.
+  - >-
+    For a headshot, slot `<al-avatar slot="avatar">` and give its image
+    `alt=""` when the person's name is already in `attribution`.
+  - >-
+    Keep the default slot to the quote itself: plain text or inline markup.
+    It renders inside a `<blockquote>` at the heading-sm type size.
+
+donts:
+  - >-
+    Don't put the job title in a `role` attribute. `role` is the ARIA role
+    attribute, and a job title there is an invalid role. The `role` property
+    alias is deprecated and shadows `Element.role`.
+  - >-
+    Don't set margin, padding or a width on `<al-testimonial>` itself. Its
+    host is `display: contents`, so box styles on it are dropped; arrange it
+    with `<al-layout>`.
+  - >-
+    Don't put headings, lists or buttons in the quote. They land inside the
+    `<blockquote>` and turn a quotation into a section.
+  - >-
+    Don't wrap the quote in quotation marks out of habit. The component adds
+    none, so choose one convention for the page and apply it to every quote.
+
+accessibility:
+  - >-
+    The `<figure>`, `<blockquote>` and `<figcaption>` structure ties the quote
+    to its source. The caption renders only when there is a name, a job title
+    or company, or an avatar.
+  - >-
+    The quote is set in heading type but is not a heading, so it does not
+    appear in the page's heading outline.
+  - >-
+    Give the avatar image an empty `alt` when the name is already in the
+    caption, so the name is not read twice.
+
+content:
+  - >-
+    Quote the customer's own words: one to three sentences about a concrete
+    outcome ("We shipped the redesign in a week"). Only quote real people who
+    agreed to it; never invent an endorsement.
+  - >-
+    Write the attribution as full name, then job title and company. The
+    component joins the job title and the company with a comma, so do not add
+    your own separator.
+
+sources:
+  - path: libs/al-web-components/components/testimonial/testimonial.ts
+    contains: so the quote and its source stay
+    note: >-
+      The figure, blockquote and figcaption structure that keeps the quote and
+      its attribution associated.
+  - path: libs/al-web-components/components/testimonial/testimonial.ts
+    contains: the component owns no arrangement of its own
+    note: >-
+      Several testimonials are arranged by al-layout, not by the component.
+  - path: libs/al-web-components/components/testimonial/testimonial.ts
+    contains: Never use `role`
+    note: >-
+      The job title belongs in `attribution-role`, never in the ARIA `role`
+      attribute.
+  - path: libs/al-web-components/components/testimonial/testimonial.ts
+    contains: ATTRIBUTION_ROLE_ALIAS
+    note: >-
+      The camelCase `attributionRole` attribute observed as an alias.
+  - path: libs/al-web-components/components/testimonial/testimonial.ts
+    contains: Give its image an empty `alt`
+    note: >-
+      The avatar image takes an empty alt when the name is in `attribution`.
+  - path: libs/al-web-components/components/testimonial/testimonial.scss
+    contains: 'display: contents'
+    note: >-
+      The host has no box, so margins and padding set on it are dropped.

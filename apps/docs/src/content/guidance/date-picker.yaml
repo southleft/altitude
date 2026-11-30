@@ -1,0 +1,134 @@
+purpose: >-
+  A read-only date field that opens a calendar popup: the user picks one day,
+  and the field shows it in `dateFormat` (for example `Nov 29, 2026`). Picking a
+  day fires `onDatePickerChange`, closes the popup and returns focus to the
+  field; Escape or a click outside closes it without a change. Inside a
+  `<form>` it is form-associated: `name` is submitted with the displayed
+  `value`.
+
+whenToUse:
+  - >-
+    A single date in a form: a ship date, a due date, the date an order was
+    received.
+  - >-
+    A single-date filter in a toolbar, such as "Orders placed on".
+  - >-
+    The date must fall in a window: `disabledMinDate` and `disabledMaxDate`
+    disable the days outside it.
+
+whenNotToUse:
+  - text: >-
+      You need a range or a period such as "last 30 days". There is no range
+      picker; offer the periods as presets in a select.
+    instead: select
+  - text: >-
+      You need a day and a time together, such as a delivery slot.
+    instead: date-time-picker
+  - text: >-
+      The calendar should stay visible on the page rather than open on demand.
+    instead: calendar
+  - text: >-
+      People know the date by heart and would rather type it, such as a date of
+      birth. This field is read-only, so typing is impossible; a text field with
+      the format in its field note is faster.
+    instead: input
+
+dos:
+  - >-
+    Set `label` to what the date is for ("Ship date"). The default, "Date", is
+    a placeholder, and the label also names the calendar popup.
+  - >-
+    Read the pick from `onDatePickerChange`. Its `detail.value` is the
+    formatted string, the same as `value`; when your code needs to parse it,
+    choose a `dateFormat` that parses unambiguously, such as `yyyy/MM/dd`.
+  - >-
+    Show an initial date by setting `value` to the date written in
+    `dateFormat`. That fills the field; the calendar highlights the user's own
+    pick correctly once they make one.
+  - >-
+    Bound the selectable days with `disabledMinDate` / `disabledMaxDate` in
+    `yyyy/mm/dd` form, and translate `previousButtonText` and
+    `nextButtonText`.
+  - >-
+    Place it in a filter bar inside an `al-card` or a scrolling panel if you
+    need to: the open calendar renders in the top layer where the browser
+    supports the Popover API, so the container does not clip it.
+
+donts:
+  - >-
+    Don't rely on `setActiveDate` to highlight an initial day. The calendar adds
+    a day to it, so `2026/12/04` highlights 5 December in every time zone, and
+    a `yyyy-mm-dd` string is right only west of Greenwich.
+  - >-
+    Don't read `isActive` as "the calendar is open". It is deprecated and means
+    a date has been picked; read `value` instead.
+  - >-
+    Don't set `isoFormat`. It has no effect on this component (it is deprecated
+    here); the field, `value` and the submitted value all use `dateFormat`.
+  - >-
+    Don't mix formats in one product. Pick one `dateFormat` and use it for
+    every date field, so `11/12/2026` never has to be guessed at.
+
+accessibility:
+  - >-
+    The field announces itself as a combobox that opens a dialog
+    (`role="combobox"`, `aria-haspopup="dialog"`, `aria-expanded`,
+    `aria-controls`). Those attributes sit on the inner field element rather
+    than on the native input that takes focus, so verify the announcement in
+    your target screen reader.
+  - >-
+    Enter or Space on the field opens the calendar; inside it, the grid is one
+    tab stop with arrow, Home/End and PageUp/PageDown keys; Escape closes it
+    and returns focus to the field. The popup is a dialog named by `label`.
+  - >-
+    The error note is not referenced by the field's `aria-describedby` (the
+    field note is), so a screen reader does not read the error when focus
+    lands on the field. Say what is wrong in a message the user will meet as
+    well, such as a form-level summary.
+
+content:
+  - >-
+    Label the field with the date's purpose ("Delivery date"), not the control
+    ("Select a date"), and use `placeholder` only for a format hint.
+  - >-
+    Prefer the default `MMM dd, yyyy` for mixed audiences: `MM/dd/yyyy` and
+    `dd/MM/yyyy` read differently on either side of the Atlantic.
+
+sources:
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'it is form-associated'
+    note: >-
+      `name` is submitted with the displayed `value`; a pick closes the popup
+      and returns focus to the field.
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'there is no range picker'
+    note: >-
+      Single date only; periods are presets in a select.
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'it does NOT mean the calendar is open'
+    note: >-
+      `isActive` is deprecated and means "has a value".
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'Has no effect on al-date-picker'
+    note: >-
+      `isoFormat` is deprecated here and unused.
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: '.setActiveDate=${this.setActiveDate}'
+    note: >-
+      The picker hands `setActiveDate` straight to its calendar.
+  - path: libs/al-web-components/components/calendar/calendar.ts
+    contains: 'because of some date fns bug that sets the date from string a day back'
+    note: >-
+      The calendar adds a day to `setActiveDate` for its highlight. Measured:
+      `2026/12/04` highlights 5 December. Anchored to the code that causes it,
+      so a fix fails this check and prompts the update.
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'no ancestor clips'
+    note: >-
+      The calendar renders in the top layer, with an absolutely positioned
+      fallback where the Popover API is missing.
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'aria-haspopup='
+    note: >-
+      The combobox ARIA is rendered on the inner `al-input` host, and the error
+      note is rendered without an id.

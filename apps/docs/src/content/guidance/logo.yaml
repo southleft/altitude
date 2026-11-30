@@ -1,0 +1,87 @@
+purpose: >-
+  The product wordmark, drawn as inline SVG and always wrapped in a link: to
+  `/` unless you set `href`. Omit `variant` for the Altitude wordmark or set
+  `variant="southleft"` for the Southleft one. Text in the default slot
+  renders as a small tagline under the mark, inside the same link.
+
+whenToUse:
+  - >-
+    The brand mark at the start of the page header, linking to the home page
+    or the app's home route.
+  - >-
+    The brand mark in the first row of the page footer, or in the `header`
+    slot of an `al-side-nav`.
+
+whenNotToUse:
+  - text: >-
+      A decorative illustration, or a partner's, customer's or other
+      third-party mark. Use an `img` with its own `alt` text.
+  - text: >-
+      A mark that must not link anywhere. The component always renders a link;
+      there is no unlinked form.
+  - text: >-
+      A small glyph that stands for an action or an object, not the brand.
+    instead: icon
+
+dos:
+  - >-
+    Set `href` when home is not the site root, such as an app's dashboard
+    route.
+  - >-
+    Leave `label` unset unless the brand name read out should differ. It
+    defaults to "Altitude" or "Southleft", names the SVG, and through it names
+    the link.
+  - >-
+    Size it with `--al-logo-max-height` (24px by default) or
+    `--al-logo-max-width`; the width follows the mark's aspect ratio.
+  - >-
+    Use it once per surface: one in the header and, at most, one in the
+    footer.
+
+donts:
+  - >-
+    Don't put a sentence in the tagline. It becomes part of the link's
+    accessible name, so a long tagline makes a long link name.
+  - >-
+    Don't wrap it in your own `a` element. It is already a link, and a link
+    nested in a link is invalid and unpredictable for assistive technology.
+  - >-
+    Don't recolour the mark from page CSS. Its fills are theme content tokens
+    in the shadow root, so it follows the mode and the system's palette by
+    itself.
+
+accessibility:
+  - >-
+    The SVG is `role="img"` named by `label` (default "Altitude", or
+    "Southleft" with `variant="southleft"`), and that name is what the link
+    announces.
+  - >-
+    A slotted tagline is part of the link text too, so the link reads as, for
+    example, "Altitude By Southleft".
+
+content:
+  - >-
+    Keep a tagline to two or three words, such as "By Southleft". It is set in
+    small semibold type under the mark.
+
+sources:
+  - path: libs/al-web-components/components/logo/logo.ts
+    contains: always wrapped in a link
+    note: >-
+      The wordmark is always an a href, defaulting to the site root, with the
+      tagline inside the link.
+  - path: libs/al-web-components/components/logo/logo.ts
+    contains: It is not an unlinked graphic
+    note: >-
+      Third-party marks and illustrations are img elements with their own alt
+      text, not this component.
+  - path: libs/al-web-components/components/logo/logo.ts
+    contains: A slotted tagline is part of the link
+    note: >-
+      The SVG's role and name, and the tagline joining the link's accessible
+      name.
+  - path: libs/al-web-components/components/logo/logo.scss
+    contains: '--al-logo-max-height, 24px'
+    note: >-
+      The 24px default height cap and the width that follows the aspect
+      ratio.

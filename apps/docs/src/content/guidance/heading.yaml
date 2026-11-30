@@ -1,0 +1,109 @@
+purpose: >-
+  A page or section title that renders a real `h1` to `h6` with the system's
+  heading typography. It splits the two decisions a heading carries: `tagName`
+  is the level in the document outline (default `h2`) and `variant` is the
+  visual size (default `sm`), so a dashboard card can title itself as an `h3`
+  at the `sm` size while a hero is an `h1` at `display-lg`.
+
+whenToUse:
+  - >-
+    Titling a page (`tagName="h1"`), a section (`h2`) or a card or panel inside
+    a section (`h3`), at whatever size the design calls for.
+  - >-
+    A heading that is also a link, such as a card title that navigates. A
+    slotted `a` takes the heading colour, loses its underline and dims on
+    hover, so it needs no extra styling.
+
+whenNotToUse:
+  - text: >-
+      Body copy, a caption or a label.
+    instead: text-block
+  - text: >-
+      A headline number on a dashboard. A KPI pairs a label, a value and a
+      change line, and needs the component that pairs them.
+    instead: stat
+  - text: >-
+      The title of a dialog, popover or empty state. Those render their own
+      title from a `heading` property; a heading nested inside them repeats
+      it.
+  - text: >-
+      Emphasis inside running text. A heading element lands in the outline and
+      in screen readers' list of headings, where a bold phrase does not
+      belong.
+
+dos:
+  - >-
+    Pick `tagName` from the outline (one `h1` per page, `h2` for sections,
+    `h3` inside them) and `variant` from the design. They are independent on
+    purpose.
+  - >-
+    Use `isBold` for the semibold weight; every size has a regular and a
+    semibold form.
+  - >-
+    Design small screens with the built-in step-down in mind: at viewports
+    768px wide and narrower every size renders one notch smaller (`md` at the
+    `sm` size, `display-lg` at `display-md`, and so on).
+  - >-
+    Read `localName` when you need the element's own tag name. The `tagName`
+    property shadows the native one, so reading it returns the level, such as
+    `h2`.
+
+donts:
+  - >-
+    Don't skip a level to get a smaller size: an `h4` straight under an `h2`
+    breaks the outline. Keep the level and change `variant`.
+  - >-
+    Don't pass a tag that is not a heading, such as `tagName="p"`. Any value
+    outside `h1` to `h6` renders an `h2`, so the text silently becomes a
+    heading in the outline.
+  - >-
+    Don't expect `variant="sm"` to differ from leaving `variant` unset; unset
+    already renders the `sm` size.
+  - >-
+    Don't try to restyle the heading from page CSS. The `h1` to `h6` element
+    lives in the shadow root, where page selectors do not reach; size comes
+    from `variant` and weight from `isBold`.
+
+accessibility:
+  - >-
+    It renders the real heading element, so the document outline and screen
+    readers' heading navigation follow `tagName`.
+  - >-
+    The heading text is the slotted content. A slotted link keeps its link
+    role inside the heading, so a linked title is reachable both by heading
+    and by link navigation.
+
+content:
+  - >-
+    Name what follows in a short noun phrase, with the distinguishing word
+    first: "Low-stock products", "Order history".
+  - >-
+    Keep a heading to one line at its size. A title that wraps inside its card
+    is a sentence, and belongs in the body.
+
+sources:
+  - path: libs/al-web-components/components/heading/heading.ts
+    contains: Choose the two properties independently
+    note: >-
+      Level from the outline, size from the design, with the card, page and
+      hero examples.
+  - path: libs/al-web-components/components/heading/heading.ts
+    contains: Sizes step down one notch
+    note: >-
+      The step-down at viewports 768px wide and narrower, and the regular
+      default weight.
+  - path: libs/al-web-components/components/heading/heading.ts
+    contains: Any other value also renders an
+    note: >-
+      An unsupported tagName falls back to an h2 rather than rendering
+      nothing.
+  - path: libs/al-web-components/components/heading/heading.ts
+    contains: shadows the native
+    note: >-
+      The tagName property shadows Element.tagName; localName is the way to
+      read the element's own tag.
+  - path: libs/al-web-components/components/heading/heading.scss
+    contains: 'Links slotted in the heading'
+    note: >-
+      A slotted link inherits the colour, drops its underline and dims on
+      hover.

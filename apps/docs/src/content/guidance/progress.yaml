@@ -1,0 +1,108 @@
+purpose: >-
+  A determinate progress indicator for a task with a known amount of work: a
+  bar by default, or a small ring with `isCircle`. It shows how far
+  `currentProgress` has got toward `endProgress` (100 by default), optionally
+  with a visible percentage or "done / total" label. It can count down, and it
+  can animate itself to the end over `duration` seconds.
+
+whenToUse:
+  - >-
+    An upload, an import or a multi-step job where you know how much is done
+    and how much is left.
+  - >-
+    A countdown: set `endProgress` below the starting `currentProgress` and it
+    counts down toward it.
+  - >-
+    A compact indicator in a table row or beside a label: `isCircle`, sized
+    with `circleSize` from `sm` (16px) to `xl` (40px).
+
+whenNotToUse:
+  - text: >-
+      The amount of work is unknown, or the wait is short.
+    instead: spinner
+  - text: >-
+      Content is loading and you can show its shape while it does.
+    instead: skeleton
+  - text: >-
+      A level against a capacity or a limit, such as stock on hand or storage
+      used. A progress bar always announces itself as task progress and always
+      uses the primary fill, so it cannot flag a low or a high level.
+    instead: meter
+  - text: >-
+      A value the user sets by dragging.
+    instead: range
+
+dos:
+  - >-
+    Set `labelAria` to what is progressing ("Import progress"). The default is
+    the literal word "progress", which tells nobody anything.
+  - >-
+    Update it by setting `currentProgress`; the fill and the label follow on
+    every update. Or call `change(delta)`, which also fires `onProgressChange`
+    with the new label.
+  - >-
+    Use `labelType="ratio"` when units mean more than a percentage ("3 / 10"),
+    and `showLabel` to show the label beside the indicator.
+  - >-
+    Keep `currentProgress` and `endProgress` in the same units, such as files,
+    bytes or steps.
+
+donts:
+  - >-
+    Don't use `duration` to stand in for real progress. It animates
+    `currentProgress` to `endProgress` over that many seconds whatever the
+    work is doing; keep it for a time-boxed countdown.
+  - >-
+    Don't listen for `onProgressChange` to track your own updates. It fires
+    only from `change()`, not when you set `currentProgress` or when
+    `duration` animates it.
+  - >-
+    Don't use it to signal status. The fill is always the primary colour; a
+    failed task needs a message, not a red bar.
+  - >-
+    Don't set `circleSize` without `isCircle`; it has no effect on the bar.
+
+accessibility:
+  - >-
+    It renders `role="progressbar"` named by `labelAria`, with
+    `aria-valuenow`, `aria-valuemin` (0), `aria-valuemax` (the end value, or
+    the starting value for a countdown) and `aria-valuetext` (the label text,
+    such as "45%").
+  - >-
+    The label stays in the accessibility tree when `showLabel` is off.
+  - >-
+    It is not focusable and not a live region, so updates are not announced as
+    they happen. Announce completion yourself, for example with a toast.
+
+content:
+  - >-
+    Name the task in `labelAria`, not the widget: "Upload progress for
+    invoice.pdf", not "Progress bar".
+  - >-
+    Pair a long-running bar with text outside it that says what happens next
+    or when the task is done.
+
+sources:
+  - path: libs/al-web-components/components/progress/progress.ts
+    contains: it always announces itself as a progress bar
+    note: >-
+      The when-not-to-use: unknown durations, loading placeholders, and levels
+      that are not task progress.
+  - path: libs/al-web-components/components/progress/progress.ts
+    contains: Not fired when `currentProgress` is set directly
+    note: >-
+      onProgressChange fires only from change(), with the rendered label.
+  - path: libs/al-web-components/components/progress/progress.ts
+    contains: which says nothing about the
+    note: >-
+      labelAria defaults to the literal word progress.
+  - path: libs/al-web-components/components/progress/progress.ts
+    contains: aria-valuetext
+    note: >-
+      The progressbar role with its min, max (the countdown start for a
+      countdown) and the label as the value text.
+  - path: libs/al-web-components/components/progress/progress.ts
+    contains: How many seconds to animate
+    note: >-
+      duration animates the value to the end on its own, whatever the work is
+      doing.

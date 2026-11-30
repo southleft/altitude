@@ -1,0 +1,119 @@
+purpose: >-
+  One entry of an `al-menu`: a link with `href`, a button without one, or a
+  group header (`isHeader`) that, with a `groupId`, expands and collapses the
+  items after it. It only works as a direct child of `al-menu`, which owns the
+  keyboard model, the single tab stop, grouping and single selection. Each
+  item renders an `al-link` and reports activation through the bubbling
+  `onMenuItemSelect`.
+
+whenToUse:
+  - >-
+    An action or a destination in a kebab, overflow or account menu: give it a
+    `value` and handle `onMenuItemSelect` on the `al-menu`.
+  - >-
+    A link in a menu of destinations: set `href`, and `target` if it opens
+    elsewhere.
+  - >-
+    A collapsible group: an `isHeader` item with a `groupId`, followed by the
+    items that belong to it, up to the next header.
+
+whenNotToUse:
+  - text: >-
+      A standalone button or link outside a menu.
+    instead: button
+  - text: >-
+      A row of a data list, or a navigation row with nested rows.
+    instead: list-item
+  - text: >-
+      An option the user picks as a form value.
+    instead: select
+  - text: >-
+      A destination in the application's primary sidebar navigation.
+    instead: side-nav-item
+
+dos:
+  - >-
+    Give every item a `value` so the menu's handler can tell items apart
+    without reading labels: `e.detail.value` is that value.
+  - >-
+    Let the default slot be the label. It is both the visible and the
+    accessible name; set `label` only on an icon-only item.
+  - >-
+    Put a leading icon in the `before` slot, such as
+    `al-icon name="pencil-simple"`.
+  - >-
+    Clear `isSelected` in the handler for actions that can run again
+    (`e.detail.item.isSelected = false`). An item that is already selected
+    does not fire `onMenuItemSelect` a second time.
+
+donts:
+  - >-
+    Don't set both `label` and visible text. `label` becomes the control's
+    `aria-label`, so the name is duplicated or replaced.
+  - >-
+    Don't use `isExpandableHeader` or `isFocused`; both are deprecated, and
+    `isFocused` has no effect. Make a collapsible header with `isHeader` plus
+    `groupId`, and let the menu move real focus.
+  - >-
+    Don't expect a disabled item to leave keyboard navigation. It stays
+    reachable with the arrow keys, so it can be discovered, but it cannot be
+    selected; say elsewhere why it is unavailable when that is not obvious.
+
+accessibility:
+  - >-
+    The item renders a list item holding an `al-link`, so its control is a
+    real link or button. There is no `menuitem` role, by design: the control
+    inside is already interactive.
+  - >-
+    A selected item's control carries `aria-current="true"`.
+  - >-
+    A group header's expand/collapse button is named "Expand" or "Collapse"
+    (fixed English) plus the group's text, so its name carries the state. It
+    renders `aria-expanded="true"` while the group is open but no
+    `aria-expanded` at all while it is collapsed, and it is a separate button
+    from the header's own control.
+  - >-
+    A header without `href` renders a focusable element that the arrow keys
+    reach, and Enter or Space on it selects it, as a click does.
+
+content:
+  - >-
+    Start actions with a verb ("Edit product", "Archive") and keep
+    destinations as nouns; do not mix the two in one menu.
+  - >-
+    Name a group header for what its items share, such as "Stock" or
+    "Product".
+
+sources:
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: Use it only as a direct child of
+    note: >-
+      The menu owns keyboard navigation, the roving tab stop, grouping and
+      single selection.
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: Fired when an enabled, unselected item is activated
+    note: >-
+      Selection does not fire again for an item that is already selected.
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: Has no effect and will be removed
+    note: >-
+      isFocused is deprecated and inert; groupId replaces the deprecated
+      isExpandableHeader.
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: groupName
+    note: >-
+      The expand/collapse button is named after the group's label or text.
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: '?isExpanded=${this.isExpanded}'
+    note: >-
+      A boolean attribute binding: while the group is collapsed the toggle's
+      isExpanded stays unset, so it renders no aria-expanded until it opens.
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: handleOnHeaderKeydown
+    note: >-
+      Enter and Space select a header that has no href.
+  - path: libs/al-web-components/components/menu-item/menu-item.ts
+    contains: It stays reachable with the arrow
+    note: >-
+      A disabled item is dimmed and not selectable, but the arrow keys still
+      reach it.

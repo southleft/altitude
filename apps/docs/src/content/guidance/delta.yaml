@@ -1,0 +1,132 @@
+purpose: >-
+  An inline signed change: a caret for the direction, the change itself in
+  success or danger ink, and tabular figures so a column of changes lines up on
+  its decimal places. It is the atom for every number that moved, such as a
+  price change in a quote header, a P/L cell in a positions table or an index
+  move in a ticker strip. You format and sign the value; the component never
+  parses it, and `trend` is never guessed from the text.
+
+whenToUse:
+  - >-
+    A table column of changes: daily P/L, price change, week-over-week deltas.
+    Pass an `al-delta` element as the cell value in `al-table` `data` and set
+    the column to `align: 'end'`, so the tabular digits line up.
+  - >-
+    A change beside a figure in a row of text, such as an index level followed
+    by its move, or the move beside a price in a quote header (`size="lg"`).
+  - >-
+    A metric where lower is better (latency, cost, churn, error rate), with
+    `isPolarityInverted`, so a rise reads as danger while the caret still
+    points up.
+
+whenNotToUse:
+  - text: >-
+      A headline figure with a label and a change line under it. `al-stat`
+      owns that whole tile, including its trend line.
+    instead: stat
+  - text: >-
+      A state that is not a change, such as Active, Overdue or Low stock. A
+      badge names a status; a delta reports a movement.
+    instead: badge
+  - text: >-
+      How full or how healthy a quantity is against a range or a limit, such
+      as stock on hand against capacity.
+    instead: meter
+  - text: >-
+      A value with no prior value to compare against. Show the plain figure
+      rather than a `trend="none"` delta with an invented "+0".
+
+dos:
+  - >-
+    Decide `trend` from the number in the same place you format it:
+    `trend: pl > 0 ? 'up' : pl < 0 ? 'down' : 'none'`. The component does not
+    read the sign out of `value`.
+  - >-
+    Write the sign into `value`, with a true minus sign (U+2212, −) for losses.
+    It is as wide as the plus sign in tabular figures, so a column of gains and
+    losses stays aligned, and screen readers read it as "minus".
+  - >-
+    Set `isPolarityInverted` on every metric where a lower number is better,
+    so the colour carries the right judgement.
+  - >-
+    Match `size` to the type beside the change: `sm` under a KPI or in a
+    footnote, `md` (the default) in tables and running text, `lg` beside a
+    large price.
+
+donts:
+  - >-
+    Don't use `isPolarityInverted` to flip the caret. It swaps only the
+    colours; if the number went down, `trend` is `down`.
+  - >-
+    Don't colour a P/L cell with an `al-badge` in a success or danger tone. A
+    badge is a status pill: it draws a filled shape and announces no direction.
+  - >-
+    Don't put a judgement word in `value` ("+4% good"). The value is the
+    change; the judgement is the colour plus the text around it.
+  - >-
+    Don't recolour a number with page CSS to fake a delta. The ink here
+    follows the brand, the mode and the polarity; page CSS follows none of
+    them.
+
+accessibility:
+  - >-
+    The caret is decorative and hidden from assistive technology. The direction
+    is a visually hidden word read before the value, so a screen reader hears
+    "Up +0.42%", and a table cell holding the delta is named the same way
+    (measured in Chromium's accessibility tree). It never depends on colour or
+    on the glyph.
+  - >-
+    `trendLabel` replaces that word. Set it for another language, or to the
+    metric's own words ("Gained", "Fell"), and keep it in step with `trend`.
+    With `trend="none"` nothing is read unless `trendLabel` is set.
+  - >-
+    Whether a change is good or bad is carried by colour alone and is not
+    announced. Where that matters, say it in the surrounding text; a column
+    header such as "Unrealized P/L" does it for a whole column.
+  - >-
+    The success, danger and neutral inks are content tokens, measured at 4.6:1
+    or better against both the card and the page surface, in both brands and
+    both modes. The unit tests run axe (WCAG 2.1 AA, contrast included) over
+    every trend and polarity.
+
+content:
+  - >-
+    Format the value completely: sign, currency or unit, and the precision of
+    its column ("+$4,586.40", "−0.18%", "+12 ms").
+  - >-
+    Keep `value` to the change itself. Put the period or the comparison
+    ("today", "vs last week") in the surrounding text or the column header.
+  - >-
+    Use one number of decimal places down a column, so the tabular figures
+    line up on the decimal point.
+
+sources:
+  - path: libs/al-web-components/components/delta/delta.ts
+    contains: It is never inferred from the text of
+    note: >-
+      `trend` is an explicit prop; the component never parses the formatted
+      value for a sign.
+  - path: libs/al-web-components/components/delta/delta.ts
+    contains: Polarity flips the colour mapping only
+    note: >-
+      The ink is favourable or unfavourable from trend plus isPolarityInverted;
+      the caret and the announced word come from trend alone.
+  - path: libs/al-web-components/components/delta/delta.ts
+    contains: DEFAULT_TREND_LABEL
+    note: >-
+      The visually hidden direction word ("Up" / "Down") and its trendLabel
+      override.
+  - path: libs/al-web-components/components/delta/delta.scss
+    contains: al-tabular-nums
+    note: >-
+      Tabular figures on the element that holds the digits, after the type
+      mixins that would otherwise reset them.
+  - path: libs/al-web-components/components/delta/delta.test.ts
+    contains: passes axe (WCAG 2.1 A/AA, contrast included)
+    note: >-
+      The axe run behind the contrast and naming claims above.
+  - path: AGENTS.md
+    contains: Display numerics
+    note: >-
+      The library rule that a displayed number is a consumer-formatted string,
+      which is why `value` is a string here.

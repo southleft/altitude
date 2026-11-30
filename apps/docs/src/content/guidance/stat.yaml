@@ -1,0 +1,116 @@
+purpose: >-
+  A KPI tile: one headline value with its label, a change line (a caret and
+  the delta text, coloured by whether the change is good), an optional
+  word-sized chart and a footnote. It is what a dashboard leads with: a band of
+  `md` tiles and, for the one number the page is about, a `size="lg"` hero
+  figure. You format the value and the delta; the tile never parses a number
+  and never guesses the trend.
+
+whenToUse:
+  - >-
+    The headline figures of a dashboard or report, in a KPI band built with
+    the grid variant of `al-layout` and span classes on each tile
+    (`al-u-grid__item col:12 col:6@md col:3@xl`).
+  - >-
+    The single figure the page is about, such as portfolio value or monthly
+    revenue, with `size="lg"`.
+  - >-
+    A figure whose recent shape matters: put an `al-sparkline` in
+    `slot="chart"`. A figure measured against a limit: put an `al-meter`
+    there.
+
+whenNotToUse:
+  - text: >-
+      A change inside a sentence, a quote header or a table cell. A tile is a
+      block; an inline change is its own atom.
+    instead: delta
+  - text: >-
+      A level against a capacity with no headline figure to go with it, such
+      as warehouse fill levels in a card.
+    instead: meter
+  - text: >-
+      Many values that people compare or sort. A grid of thirty tiles is a
+      table in disguise.
+    instead: table
+  - text: >-
+      A series people need to read values or dates from. A sparkline in the
+      tile shows only its shape.
+    instead: line-chart
+
+dos:
+  - >-
+    Format `value` and `delta` yourself, with units and signs ("$2.48M",
+    "+4.1% vs last month"); the tile shows them exactly as written.
+  - >-
+    Set `trend` from the number you formatted. It is never read from `delta`,
+    so `delta="+12%"` with no `trend` draws no caret.
+  - >-
+    Set `isPolarityInverted` on metrics where lower is better (cost, churn,
+    low-stock count), and set it on the slotted sparkline too so both agree.
+  - >-
+    Give a slotted sparkline or meter its own `label` saying what it shows and
+    over what period ("Inventory value, last 7 weeks").
+  - >-
+    Use `size="lg"` for exactly one tile per page, beside `md` tiles.
+
+donts:
+  - >-
+    Don't lay out KPI bands with page CSS, inline grid styles or wrapper divs.
+    Use the grid variant of `al-layout` with span classes on each `al-stat`.
+  - >-
+    Don't write `invertPolarity` in new markup. It is the deprecated spelling
+    of `isPolarityInverted`, kept only so existing pages keep working.
+  - >-
+    Don't put text, buttons or a full chart in `slot="chart"`. It is sized for
+    a word-sized sparkline or a meter.
+  - >-
+    Don't add tabular figures to the value. A lone hero figure reads better in
+    proportional digits; tabular figures are for columns.
+
+accessibility:
+  - >-
+    The trend caret is decorative. The direction is read as visually hidden
+    text before the delta ("Trending up, +12%"), so it never depends on colour
+    or on the glyph.
+  - >-
+    Whether a change is good is carried by colour alone (success or danger
+    ink), so let `delta` or `description` say it in words when it matters.
+  - >-
+    A slotted chart keeps its own accessible name: a sparkline is an image
+    named by its label and a summary of its values, a meter is
+    `role="meter"` named by its label.
+
+content:
+  - >-
+    Label the metric in a few words ("Inventory value", "Low-stock items"),
+    without the value or the period.
+  - >-
+    Write the reference point into `delta` ("+4.1% vs last month", "+6 since
+    Monday"), so the change says what it is compared with.
+  - >-
+    Use `description` for when or over what period the figure was read ("As
+    of 3:59 PM ET", "Trailing 90 days"), not to explain the metric.
+
+sources:
+  - path: libs/al-web-components/components/stat/stat.ts
+    contains: Trending down
+    note: >-
+      The visually hidden direction text read before the delta.
+  - path: libs/al-web-components/components/stat/stat.ts
+    contains: private get hasChart
+    note: >-
+      The chart box takes space only once something is slotted into it.
+  - path: libs/al-web-components/components/stat/stat.ts
+    contains: accessor isPolarityInverted
+    note: >-
+      The canonical polarity flag; the deprecated invertPolarity still works.
+  - path: libs/al-web-components/components/stat/stat.scss
+    contains: al-theme-typography-display-lg-semibold
+    note: >-
+      size lg sets the value in display-lg type and steps the label and change
+      line up a size.
+  - path: libs/al-web-components/components/stat/stat.test.ts
+    contains: deprecated invertPolarity alike
+    note: >-
+      The test that both polarity spellings swap the colours while the
+      announced direction follows trend.

@@ -1,0 +1,117 @@
+purpose: >-
+  A read-only progress indicator for an ordered, multi-step task such as a
+  checkout, an onboarding flow or a setup wizard. It shows every step with its
+  number, which steps are complete and which one is current. It numbers its
+  `<al-stepper-item>` children, hides the connector after the last one and
+  applies its orientation to all of them. It is display-only: it fires no
+  events, its steps are not clickable, and you drive progress and own the Back
+  and Next controls.
+
+whenToUse:
+  - >-
+    The task has a fixed order and seeing how far along you are helps: a
+    three-to-five step checkout, a supplier onboarding flow.
+  - >-
+    A vertical checklist of setup steps beside the content of the current
+    one (`variant="vertical"`).
+  - >-
+    A wizard in a dialog or a page section, where your own Back and Next
+    buttons move through the steps and the stepper reflects where the user is.
+
+whenNotToUse:
+  - text: >-
+      The parts are peers the user can visit in any order, such as views of
+      one record.
+    instead: tabs
+  - text: >-
+      You are showing the progress of a single operation, such as an upload,
+      rather than of the steps of a task.
+    instead: progress
+  - text: >-
+      You are showing where a page sits in a hierarchy of pages.
+    instead: breadcrumbs
+  - text: >-
+      You are paging through a long set of results.
+    instead: pagination
+
+dos:
+  - >-
+    Put one `<al-stepper-item>` per step directly in the default slot, in
+    order, and let the stepper number them. Steps added or removed later are
+    renumbered automatically.
+  - >-
+    As the user advances, set `isComplete` on the finished steps and
+    `isActive` on exactly one current step.
+  - >-
+    Put the Back and Next `<al-button>`s in your own `<al-layout>` next to
+    the stepper. It renders no controls of its own.
+  - >-
+    If completion matters to a screen-reader user, say it in the step's text,
+    for example a description of "Completed". The check mark is not announced.
+
+donts:
+  - >-
+    Don't wrap the items in links, `<div>`s or any other element. Only direct
+    `<al-stepper-item>` children are numbered and flagged as last, so a wrapped
+    step keeps the default number 1 and its connector.
+  - >-
+    Don't set `stepNumber`, `isLast` or `variant` on items inside a stepper.
+    The stepper overwrites all three on every update.
+  - >-
+    Don't make steps clickable to let users jump around. Nothing in the
+    stepper is a button or a link, and a task whose steps can be visited in
+    any order wants tabs.
+  - >-
+    Don't expect events. The stepper reports nothing; your own navigation
+    state is the source of truth.
+
+accessibility:
+  - >-
+    It renders a `<ul role="list">`, and each item's `<li>` takes the
+    `listitem` role once it finds that list across the shadow boundary, so the
+    steps are exposed as one list of steps.
+  - >-
+    The current step carries `aria-current="step"`, from `isActive`.
+  - >-
+    Completion is visual only. A complete step replaces its number with a
+    decorative check icon (`aria-hidden`), so a screen reader reads its label
+    alone, with no number and no "completed".
+  - >-
+    Nothing in it is focusable and there is nothing to operate with the
+    keyboard. Focus belongs on your Back and Next buttons and on the step's
+    content.
+
+content:
+  - >-
+    Label steps with one or two words naming the stage ("Shipping",
+    "Payment", "Review"), in the same grammatical form.
+  - >-
+    Use the `description` slot for one short line about what the step covers
+    ("Address and delivery speed"), not for instructions the user needs while
+    completing it.
+
+sources:
+  - path: libs/al-web-components/components/stepper/stepper.ts
+    contains: It is display-only
+    note: >-
+      No events, no clickable or focusable steps, Back and Next in your own
+      layout.
+  - path: libs/al-web-components/components/stepper/stepper.ts
+    contains: steps added or removed later are
+    note: >-
+      Numbering, the last-step flag and orientation are applied by the parent,
+      including after slot changes.
+  - path: libs/al-web-components/components/stepper/stepper.ts
+    contains: Only the stepper items among the slotted elements
+    note: >-
+      Only direct stepper-item children are numbered, which is why a wrapped
+      step is skipped.
+  - path: libs/al-web-components/components/stepper-item/stepper-item.ts
+    contains: Completion is shown visually only
+    note: >-
+      Completion has no announcement; the guidance to say it in text.
+  - path: libs/al-web-components/components/icon/icon-base.ts
+    contains: the icon is hidden from assistive technology
+    note: >-
+      An icon without `iconTitle` is hidden from assistive technology, which is
+      why the check mark is silent.

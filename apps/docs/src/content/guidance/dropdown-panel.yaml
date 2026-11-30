@@ -1,0 +1,97 @@
+purpose: >-
+  The raised surface Altitude's own popups draw their options on: a neutral
+  panel with a shadow and rounded corners, an optional header row and footer
+  row, and an optional 160px scroll limit (`hasScroll`). `al-select`,
+  `al-combobox`, `al-search` and `al-list-item` flyouts render inside it. It is
+  presentational only: no trigger, no open or closed state, no positioning and
+  no focus or keyboard handling, so placed on a page it renders a static panel
+  in the normal flow.
+
+whenToUse:
+  - >-
+    You are building a custom popup that the library does not offer, and it
+    should share the library's popup surface. Your own code owns the trigger,
+    the placement, the focus and the dismissal.
+  - >-
+    A static picture of a popup surface, such as an options panel shown open in
+    a documentation or review page.
+
+whenNotToUse:
+  - text: >-
+      A button that opens a list of actions. The popover owns the trigger, the
+      anchoring, the focus trap and the light dismiss; put an `al-menu` inside
+      it.
+    instead: popover
+  - text: >-
+      Picking a value from a list of options.
+    instead: select
+  - text: >-
+      Typing to filter a long list of options and picking one.
+    instead: combobox
+  - text: >-
+      A cmd/ctrl+K search over the app's actions.
+    instead: command-palette
+
+dos:
+  - >-
+    Wrap it in your own positioned, focus-managed container, or start from
+    `al-popover`, which already provides that behaviour around its own panel.
+  - >-
+    Put an `al-list` of options in the body, a search field or a short title in
+    `header`, and one action such as "Apply" in `footer`. The header and footer
+    treatments follow the slots.
+  - >-
+    Set `hasScroll` for option lists that can grow past a handful of rows; it
+    caps the body at 160px and scrolls the rest.
+  - >-
+    Restyle it through its documented hooks, such as `--al-panel-box-shadow`
+    and the four corner-radius properties, rather than by reaching into its
+    shadow root.
+
+donts:
+  - >-
+    Don't expect it to open, close, position itself, trap focus, or close on
+    Escape or an outside click. None of that exists here; it is the surface
+    only.
+  - >-
+    Don't set `hasHeader` or `hasFooter`. Both are deprecated: the treatments
+    are detected from the `header` and `footer` slots.
+  - >-
+    Don't give it a menu or listbox role and stop there. A role promises a
+    keyboard model, and every key, focus move and selection is yours to build.
+
+accessibility:
+  - >-
+    The panel has no role and no keyboard behaviour of its own; assistive
+    technology sees only what you slot into it. The roles, the keyboard model,
+    focus management and dismissal of any popup built on it are the
+    consumer's to provide.
+
+content:
+  - >-
+    Keep the header to one control or a short title and the footer to one
+    action, so the options stay the focus of the panel.
+
+sources:
+  - path: libs/al-web-components/components/dropdown-panel/dropdown-panel.ts
+    contains: 'It is a presentational building block only'
+    note: >-
+      No trigger, open state, positioning, focus or keyboard handling.
+  - path: libs/al-web-components/components/dropdown-panel/dropdown-panel.ts
+    contains: 'Caps the body at 160px tall'
+    note: >-
+      `hasScroll` caps the body at 160px.
+  - path: libs/al-web-components/components/dropdown-panel/dropdown-panel.ts
+    contains: 'The header row is detected from the'
+    note: >-
+      `hasHeader` and `hasFooter` are deprecated; the slots drive the
+      treatments.
+  - path: libs/al-web-components/components/dropdown-panel/dropdown-panel.ts
+    contains: 'Do not use it as a dropdown menu or popover'
+    note: >-
+      The alternatives for menus, values and action search.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: 'al-c-select__panel'
+    note: >-
+      `al-select` renders its option panel in this surface, alongside
+      `al-combobox`, `al-search` and `al-list-item`.

@@ -1,0 +1,130 @@
+purpose: >-
+  A full-height panel that slides in from the left or right edge of the
+  viewport for content the user works with next to the page: filters for a
+  data table, the details of a selected row, a longer form. It is NON-modal by
+  default (a `region`; the page stays usable and focus is not trapped) and
+  MODAL with `hasBackdrop` (a dimmed backdrop, a `dialog`, focus trapped, the
+  rest of the page inert). Either way, page scroll is locked while it is open,
+  and a click outside closes it unless `disableBackdropClick` is set.
+
+whenToUse:
+  - >-
+    Filters or view settings for a table that the user adjusts while watching
+    the results change. Keep it non-modal and set `disableBackdropClick`.
+  - >-
+    The details of a selected record, so the list stays in place behind them.
+  - >-
+    A form too long for a dialog that should still feel like a side task: set
+    `hasBackdrop` to make it modal.
+
+whenNotToUse:
+  - text: >-
+      The user must make a decision before going on, such as confirming a
+      deletion. That is a short, centred interruption.
+    instead: dialog
+  - text: >-
+      A few actions or a little detail attached to one control.
+    instead: popover
+  - text: >-
+      A short hint on hover or focus.
+    instead: tooltip
+  - text: >-
+      The app's primary navigation, including its off-canvas form on small
+      screens.
+    instead: side-nav
+  - text: >-
+      A keyboard-driven search over the app's actions.
+    instead: command-palette
+
+dos:
+  - >-
+    Always slot `header` content, such as a heading naming the panel. It is
+    what names the drawer (`aria-labelledby`), and the header row is the only
+    place the close (×) button renders.
+  - >-
+    Set `disableBackdropClick` on a non-modal drawer the user works alongside.
+    Without it, any click on the page, including on the table being filtered,
+    closes the drawer.
+  - >-
+    Put the drawer's actions in `footer` ("Apply filters", "Reset"), and listen
+    for `onDrawerClose` to react to every close path; `onDrawerCloseButton`
+    fires only for the × button.
+  - >-
+    Use `position="right"` for a details panel and `width` (in pixels) when 320px
+    is too narrow; small screens always get the full width.
+  - >-
+    In a framework, drive it with `isActive`. Setting it runs exactly what
+    `open()` and `close()` do, including the events, the inert page (with a
+    backdrop) and the focus restore.
+
+donts:
+  - >-
+    Don't build a header-less drawer without a close control of your own. With
+    no `header` content there is no × and no accessible name for the panel.
+  - >-
+    Don't expect the page behind to scroll while the drawer is open, even a
+    non-modal one. Page scroll is locked until it closes, so a long table
+    cannot be scrolled while its filters are open.
+  - >-
+    Don't use the deprecated `alignment="right"`; it is an alias for
+    `position="right"`, and `position` wins when both are set.
+  - >-
+    Don't open a drawer from inside an open dialog. The dialog makes everything
+    outside itself inert, so a drawer placed elsewhere on the page cannot take
+    focus.
+
+accessibility:
+  - >-
+    Non-modal, the panel is a `region` labelled by its header: focus is neither
+    moved into it nor trapped, and Tab from the trigger reaches it next. With
+    `hasBackdrop` it is a `dialog` with `aria-modal`, focus is trapped inside,
+    and the page behind is inert.
+  - >-
+    The trigger reports the open state: an `al-button` through `isExpanded`, a
+    native focusable control through `aria-expanded`, and a trigger that is not
+    focusable gets a wrapper with `role="button"`, a tab stop and
+    `aria-expanded`.
+  - >-
+    Escape closes the drawer while focus is inside it. On close, focus goes
+    back to the trigger only when it was inside the drawer, so closing a
+    non-modal drawer never pulls focus away from where the user is working.
+
+content:
+  - >-
+    Title the header with what the panel holds ("Filters", "Order 1042"), and
+    translate `closeButtonText` (default "Close"), the × button's name.
+  - >-
+    Label footer actions with their outcome ("Apply filters", "Show 24
+    results"), not "OK".
+
+sources:
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: 'By default it is NON-modal'
+    note: >-
+      Region by default; dialog, focus trap and inert page with `hasBackdrop`.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: 'or anywhere on the page'
+    note: >-
+      An outside click closes the drawer, with or without a backdrop, unless
+      `disableBackdropClick` is set.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: 'The close button is part of the header row'
+    note: >-
+      No `header` content, no close button.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: 'page scroll is locked while it is open'
+    note: >-
+      Scroll is locked for modal and non-modal drawers alike, and focus returns
+      to the trigger when it was inside.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: 'Reports the open state on the trigger'
+    note: >-
+      How each kind of trigger gets its expanded state.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: 'Return focus only when it was inside the drawer'
+    note: >-
+      Focus restore is conditional, so a non-modal drawer does not steal focus.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: '@deprecated Use `position`'
+    note: >-
+      `alignment` is a deprecated alias of `position`.

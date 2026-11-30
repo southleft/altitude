@@ -1,0 +1,131 @@
+purpose: >-
+  A labelled drop zone plus the list of files the user picked, with a status
+  per file. The whole zone is the native file input, so clicking it, or
+  pressing Enter or Space while it has focus, opens the file browser, and files
+  can be dropped onto it. It uploads nothing itself: your code reads each
+  `File` from `onFileUploadFileUpload`, sends it, and reports the real outcome
+  back through `uploadFiles`. Until you do, the progress bar and the success
+  tick are simulated.
+
+whenToUse:
+  - >-
+    Attaching documents or images to a record: invoices to an order, photos to
+    a product, a CSV to an import job.
+  - >-
+    The user may add files over several picks or drops and needs to see each
+    file's status, and remove one, before moving on.
+
+whenNotToUse:
+  - text: >-
+      A single image that needs a preview or a crop, such as an avatar. This
+      component lists files by name; build on a plain file input with your own
+      preview.
+  - text: >-
+      The user picks from files already stored in your system. That is a
+      selection from records, not an upload.
+    instead: table
+  - text: >-
+      A file field that should submit with its form. The component is not
+      form-associated, so nothing it holds reaches the form's data; use a
+      native file input for that.
+
+dos:
+  - >-
+    Read the files from `onFileUploadFileUpload`: each entry's `file` is the
+    `File`, and its `fieldId` is the key you report back with. `fileObject` is
+    a deprecated `[index, File]` tuple; do not read it in new code.
+  - >-
+    Report every real outcome through `uploadFiles`, assigning a new array each
+    time: `[{ fileId, file, status, statusText }]`, with `status` set to
+    `Uploading`, `Success` or `Failed`. Raise `uploadTime` past your real
+    upload time, or a file still marked uploading turns to success on its own
+    after `uploadTime` seconds (1 by default).
+  - >-
+    Set `accept` to what you really take, in the native attribute's form:
+    extensions (`.pdf, .png`), MIME types (`application/pdf`) or wildcards
+    (`image/*`). It filters the file browser and marks every non-matching pick
+    or drop as failed.
+  - >-
+    Put the limits in `fieldNote` ("PDF or PNG, up to 10 MB each"). It renders
+    inside the drop zone and is referenced by the input's `aria-describedby`.
+  - >-
+    Handle `onFileUploadFileRemove` to cancel an upload in flight; its detail
+    carries the `removedFile` and the `updatedFiles` still listed.
+
+donts:
+  - >-
+    Don't treat a success tick as proof of upload. Without `uploadFiles`, every
+    accepted file shows a simulated progress bar and turns to success whether
+    or not anything was sent.
+  - >-
+    Don't slot a button or a link into the drop zone. Its content sits under
+    the invisible file input, so a slotted control is a dead tab stop that does
+    nothing; slot a decorative icon and a short instruction only.
+  - >-
+    Don't rely on `name`, `isRequired` or an owning `form` to collect or check
+    the files. Nothing is submitted, `isRequired` shows no marker and blocks
+    nothing, and `value` has no effect on a file input.
+  - >-
+    Don't expect a field without `multiple` to hold one file. The browser then
+    allows one file per pick, but later picks and drops still add to the list
+    rather than replacing it.
+
+accessibility:
+  - >-
+    The label is a real `label` for the file input (hidden visually with
+    `hideLabel`), and the drop zone draws a focus ring for keyboard users.
+  - >-
+    The field note and, while `isError`, the error note are referenced by the
+    input's `aria-describedby`, and `isError` sets `aria-invalid="true"`.
+  - >-
+    Each listed file has a remove button named "Remove" plus the file name, in
+    fixed English.
+  - >-
+    A finished upload is shown by an icon only, and the file list is not a live
+    region, so success is not announced. A failure shows its message as text
+    under the file; announce outcomes yourself when users must hear them.
+
+content:
+  - >-
+    Write the drop-zone instruction as the action, briefly: "Drag files here
+    or click to browse".
+  - >-
+    State the limits in the user's terms, in the field note: file types and
+    size per file.
+  - >-
+    Replace the two built-in failure messages through `textConfig` (they are
+    fixed English) with what to do: "Use a PDF or PNG file", "Files must be
+    10 MB or smaller". On a `Failed` report, set `statusText` to the reason in
+    words the user can act on.
+
+sources:
+  - path: libs/al-web-components/components/file-upload/file-upload.ts
+    contains: It UPLOADS NOTHING
+    note: >-
+      The upload protocol: read files from the event, report statuses through
+      uploadFiles, and the simulated progress and success until you do.
+  - path: libs/al-web-components/components/file-upload/file-upload.ts
+    contains: It is NOT form-associated
+    note: >-
+      Nothing reaches an owning form; name and isRequired only reach the
+      internal input.
+  - path: libs/al-web-components/components/file-upload/file-upload.ts
+    contains: matchesAcceptToken
+    note: >-
+      accept is trimmed and matched like the native attribute: extensions, MIME
+      types and wildcards, case-insensitively.
+  - path: libs/al-web-components/components/file-upload/file-upload.ts
+    contains: interactive control into the drop zone
+    note: >-
+      The dead-tab-stop rule for controls slotted into the drop zone, and the
+      Remove button naming.
+  - path: libs/al-web-components/components/file-upload/file-upload.ts
+    contains: Assign a NEW array
+    note: >-
+      uploadFiles must be a new array each time; entries are matched to listed
+      files by fileId.
+  - path: libs/al-web-components/components/file-upload/file-upload.ts
+    contains: iconDoneEl
+    note: >-
+      Success renders a decorative icon with no text, which is why completion is
+      not announced.

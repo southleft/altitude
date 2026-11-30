@@ -1,0 +1,113 @@
+purpose: >-
+  The focus-containment primitive inside `al-dialog`, `al-drawer` (when it has
+  a backdrop), `al-popover`, `al-command-palette` and `al-side-nav`'s
+  off-canvas panel. While `isActive` is true, Tab from the last focusable
+  element wraps to the first and Shift+Tab from the first wraps to the last.
+  That is all it does: no focus restore, no Escape, no inert page, no role. It
+  is a building block for a modal surface you build yourself, not a modal.
+
+whenToUse:
+  - >-
+    You are building an overlay the library does not provide, and Tab must
+    stay inside it while it is open.
+  - >-
+    A surface you own must start on a particular element when it opens: set
+    `initialFocusEl`, as a property, to an element inside the trap.
+
+whenNotToUse:
+  - text: >-
+      You need a modal dialog. The dialog composes this trap and adds what a
+      trap alone does not do: Escape, focus return, the dialog role and
+      `aria-modal`.
+    instead: dialog
+  - text: >-
+      You need a side panel. The drawer composes the trap when it is modal and
+      owns its own close paths.
+    instead: drawer
+  - text: >-
+      You need a panel anchored to a control. The popover already traps focus
+      while open and returns it to an `al-button` trigger on close.
+    instead: popover
+  - text: >-
+      The content is part of the page, not an overlay. A trap around an in-page
+      region strands keyboard users, who then have no way past it.
+
+dos:
+  - >-
+    Pair it with everything it leaves to you: close on Escape, return focus to
+    the control that opened the surface, and make the page behind it inert, or
+    hide it from assistive technology, while the trap is active.
+  - >-
+    Set `transitionDelay` to the length of the opening transition. Initial
+    focus is placed after that many milliseconds, and an element that is still
+    `visibility: hidden` cannot take focus.
+  - >-
+    Set `initialFocusEl` as a JavaScript property (it has no attribute) when
+    the first focusable element is the wrong place to start, such as a form
+    that should open on its first field. An element outside the trap is
+    ignored.
+  - >-
+    Mark the current item of a trapped list with the `al-is-selected` class;
+    without `initialFocusEl`, focus goes to that item before the first
+    focusable element.
+
+donts:
+  - >-
+    Don't expect focus to come back when `isActive` turns false. Releasing the
+    trap moves focus nowhere; the surface that opened it must restore it.
+  - >-
+    Don't expect any semantics from it. It renders a plain wrapper with no
+    role, name or `aria-modal`; the surface you build must carry the dialog
+    role and its accessible name.
+  - >-
+    Don't activate it around content with nothing focusable unless you mean
+    to. The trap then focuses the first slotted element itself and swallows
+    Tab, so the user can leave only by a close path you provide.
+
+accessibility:
+  - >-
+    The focusable set is recomputed on every Tab, so content that appears,
+    disappears or becomes enabled after activation is respected, including
+    focusable elements inside nested shadow roots and slots. Inert, hidden and
+    disabled elements do not count.
+  - >-
+    On activation focus goes to, in order: `initialFocusEl` when it is inside
+    the trap; the first focusable element with the `al-is-selected` class; the
+    first focusable element; else the first slotted element, made focusable
+    with `tabindex="-1"`.
+  - >-
+    It adds no inert background and no `aria-modal`. Without those, a
+    screen-reader user can still reach the page behind the overlay with the
+    virtual cursor even though Tab is contained.
+
+content:
+  - >-
+    The trap holds no text of its own. The surface around it needs a visible
+    title that is also its accessible name, and a visible way out, such as a
+    close button, early in the tab order.
+
+sources:
+  - path: libs/al-web-components/components/focus-trap/focus-trap.ts
+    contains: What it does NOT do (the owning surface must)
+    note: >-
+      No restore, no Escape, no inert page and no role: the owning surface's
+      jobs.
+  - path: libs/al-web-components/components/focus-trap/focus-trap.ts
+    contains: Recomputes the focusable set on every Tab
+    note: >-
+      Live edges, nested shadow roots and the skipped inert, hidden and
+      disabled elements, and the order initial focus is chosen in.
+  - path: libs/al-web-components/components/focus-trap/focus-trap.ts
+    contains: Focus is deliberately NOT restored here
+    note: >-
+      Releasing the trap leaves focus where it is; the surface knows where it
+      should go.
+  - path: libs/al-web-components/components/focus-trap/focus-trap.ts
+    contains: cannot receive focus
+    note: >-
+      transitionDelay exists because an element that is still hidden by the
+      opening transition cannot take focus.
+  - path: libs/al-web-components/components/dialog/dialog.ts
+    contains: ALFocusTrap
+    note: >-
+      The dialog composes the trap and adds the parts a trap does not own.
