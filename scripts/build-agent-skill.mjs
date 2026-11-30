@@ -99,7 +99,17 @@ try {
   a11y = null;
 }
 
-const tags = Object.keys(cemDigest).sort();
+/**
+ * The digest also carries `status: "eval-fixture"` stubs (al-stat-card, al-tag):
+ * forward entries the AI-readiness eval harness needs, each noted "NOT A REAL
+ * COMPONENT". Listed in the roster below — under "One entry per custom element" —
+ * they read as components an agent may use or build on, and the skill whose job is
+ * "does al-X exist" answered yes. They stay in the digest for the harness and are
+ * named here once, as what they are.
+ */
+const allTags = Object.keys(cemDigest).sort();
+const evalFixtures = allTags.filter((tag) => cemDigest[tag]?.status === 'eval-fixture');
+const tags = allTags.filter((tag) => cemDigest[tag]?.status !== 'eval-fixture');
 const projectIds = Object.keys(dsProjects.projects);
 
 /** One roster line per tag: name lists only — the mechanical, do-not-invent surface. */
@@ -167,7 +177,15 @@ One entry per custom element, from ${cite(cemDigestPath)} (itself generated from
 \`libs/al-web-components/custom-elements.json\`). Names only — an attribute, slot,
 event or part missing here does not exist; a name here may still be typed/enum
 constrained, so confirm the shape with \`altitude_get_component\` before shipping
-code that depends on it.
+code that depends on it. The \`al-icon-*\` glyph elements are deprecated aliases:
+new code writes \`<al-icon name="…">\`.${
+  evalFixtures.length
+    ? `
+
+NOT components: ${evalFixtures.map((tag) => `\`${tag}\``).join(', ')}. The digest carries them as
+AI-readiness eval fixtures (\`status: "eval-fixture"\`) — never use, recommend or build them.`
+    : ''
+}
 
 ${tags.map(rosterLine).join('\n')}
 
@@ -238,6 +256,28 @@ ${projectIds.map((id) => `\`${id}\``).join(', ')} — see ${cite(dsProjectsPath)
 `;
 
 /* --------------------------------------------------------------- the write */
+
+// Components whose source is not tracked in git — named, not filtered (same rule and reason as
+// scripts/build-root-llms.mjs: a CEM build sweeps the owner's untracked components/announcement/
+// in, and hiding it would also hide new components that are about to be committed).
+{
+  const cemModules = readJson('libs/al-web-components/custom-elements.json').modules ?? [];
+  const trackedFiles = new Set(
+    execFileSync('git', ['ls-files', 'libs/al-web-components/components'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+      .split('\n')
+      .filter(Boolean),
+  );
+  const untracked = cemModules
+    .filter((m) => (m.declarations ?? []).some((d) => d.tagName && tags.includes(d.tagName)))
+    .filter((m) => !trackedFiles.has(`libs/al-web-components/${m.path}`))
+    .map((m) => `${m.declarations.find((d) => d.tagName).tagName} (${m.path})`);
+  if (untracked.length) {
+    console.warn(
+      `WARN — the roster lists ${untracked.length} component(s) whose source is NOT tracked in git:\n  ${untracked.join('\n  ')}\n` +
+        '  Commit them with this file, or restore the CEM + cem-digest.json if one is not meant to ship.',
+    );
+  }
+}
 
 const dead = verifyLinks();
 if (dead.length) {

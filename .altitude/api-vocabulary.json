@@ -104,7 +104,7 @@
       "expandOneOnly": "bare boolean; wants `isSingleExpand`."
     },
     "al-alert": {
-      "variant": "status axis spelled `variant`, and missing `info` from the set.",
+      "variant": "status axis spelled `variant`.",
       "autoClose": "`auto*` family; wants `isAutoClosing`."
     },
     "al-avatar": { "variant": "size axis spelled `variant`, single value 'sm'." },
@@ -117,8 +117,7 @@
     "al-calendar": {
       "disabled": "collides with the library-wide `isDisabled`; one of the two spellings has to go.",
       "resetDates": "bare boolean naming an action, not a state.",
-      "startOnMonday": "bare boolean; wants `isStartingOnMonday`.",
-      "showMonthPopup": "`show*` family; wants `isMonthPopupVisible`."
+      "startOnMonday": "bare boolean; wants `isStartingOnMonday`."
     },
     "al-card": {
       "variant": "emphasis axis spelled `variant` ('bare').",
@@ -196,10 +195,10 @@
       "small": "bare boolean encoding a SIZE. Wants `size='sm'`.",
       "inverted": "bare boolean; wants `isInverted`."
     },
-    "al-stat": { "invertPolarity": "bare boolean naming an action; wants `isPolarityInverted`." },
+    "al-stat": { "invertPolarity": "deprecated alias of `isPolarityInverted` (shipped 2026-11-29); kept as a working attribute so existing markup renders. Delete with the alias at the next major." },
     "al-stepper": { "variant": "orientation axis spelled `variant` ('vertical')." },
     "al-stepper-item": { "variant": "orientation axis spelled `variant` ('vertical')." },
-    "al-table": { "hideCaption": "`hide*` family; wants `isCaptionHidden`." },
+    "al-table": { "hideCaption": "deprecated alias of `isCaptionHidden` (shipped 2026-11-29); kept as a working attribute so existing markup renders. Delete with the alias at the next major." },
     "al-tabs": { "variant": "layout mode spelled `variant` ('stretch')." },
     "al-textarea": { "hideLabel": "`hide*` family; wants `isLabelHidden`." },
     "al-time-selector-list": { "resetTime": "bare boolean naming an action, not a state." },

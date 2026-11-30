@@ -138,9 +138,8 @@ export function requireFile(path, hint) {
 export const HINTS = Object.freeze({
   cem: 'pnpm --filter @southleft/al-web-components build:custom-elements.json',
   tokens: 'pnpm --filter @southleft/al-web-components build:tokens',
-  storybook: "pnpm --filter @southleft/al-web-components build:storybook --output-dir ../../dist/storybook/web-components",
   aiReadinessCemDigest: 'node scripts/ai-readiness/build-cem-digest.mjs',
   aiReadinessTokensDigest: 'node scripts/ai-readiness/build-tokens-digest.mjs',
-  a11yReport: 'pnpm run a11y:report',
+  a11yReport: 'pnpm run a11y:report:fixture',
   dsProjects: 'git checkout -- .altitude/ds-projects.json (it is a tracked file)',
 });

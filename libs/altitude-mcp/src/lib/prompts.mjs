@@ -36,18 +36,41 @@ function errorResult(description, payload) {
 
 // ── audit_component_parity ─────────────────────────────────────────────
 // Grounds "audit a component against Figma parity" in the REAL parity
-// engine (../lib/parity.mjs, the same one altitude_check_parity and the
-// Storybook sidebar badges use) plus the altitude-figma-sync skill, which
-// carries the traps (decoy file, node-id re-minting, Desktop Bridge setup)
-// that make a naive reconciliation attempt fail silently.
+// engine (../lib/parity.mjs, the same one altitude_check_parity and the docs
+// site's parity panels use) plus the Figma skill that fits the status. The
+// routing mirrors CLAUDE.md's "Figma work" table: ONE wrong fact in an
+// existing set is a repair (regenerating mints a new node id and orphans every
+// instance), a missing set is a generation, a token audit or library-wide hand
+// repair is the sync skill. Each carries the traps (decoy file, node-id
+// re-minting, Desktop Bridge setup) that make a naive attempt fail silently.
+/** The Figma skill for a parity status — CLAUDE.md's "Figma work" routing table, as a sentence. */
+function skillFor(component) {
+  switch (component.status) {
+    case 'missing-in-figma':
+      return component.figmaSetAbsent
+        ? '.claude/skills/altitude-figma-repair/SKILL.md if the set was only RENAMED (re-map it, never regenerate a set ' +
+            'that instances point at), else .claude/skills/altitude-figma-generate/SKILL.md to build it.'
+        : '.claude/skills/altitude-figma-generate/SKILL.md (a set generated from the code contract).';
+    case 'code-drift':
+    case 'figma-drift':
+    case 'conflict':
+      return '.claude/skills/altitude-figma-repair/SKILL.md for a fact that is wrong in an existing set (patch in place — ' +
+        'regenerating mints a new node id and orphans every instance); .claude/skills/altitude-figma-sync/SKILL.md ' +
+        'for a token audit or a library-wide hand repair.';
+    default:
+      return '.claude/skills/altitude-figma-sync/SKILL.md (token audits, library-wide hand repair).';
+  }
+}
+
 const auditComponentParity = {
   name: 'audit_component_parity',
   config: {
     title: 'Audit a component against Figma parity',
     description:
       'Check one Altitude component\'s Figma <-> code parity status and produce a reconciliation plan — ' +
-      'grounded in the live parity engine (same data as altitude_check_parity) and the ' +
-      'altitude-figma-sync skill.',
+      'grounded in the live parity engine (same data as altitude_check_parity) and the Figma skill that ' +
+      'fits the status: altitude-figma-repair for one wrong fact in an existing set, ' +
+      'altitude-figma-generate for a missing set, altitude-figma-sync for token audits.',
     argsSchema: {
       tag: z.string().min(1).describe('The custom element tag, e.g. "al-button".'),
       project: z
@@ -95,8 +118,10 @@ const auditComponentParity = {
             ? `Deliberately excluded from Figma parity: ${component.note ?? 'see .altitude/ds-projects.json excluded map.'}`
             : 'No aiPrompt on this entry — inspect it directly via altitude_check_parity({ tag, project }).',
       '',
-      'Before writing anything in Figma, read .claude/skills/altitude-figma-sync/SKILL.md in full ' +
-        '(the canonical-vs-decoy file trap, Desktop Bridge setup, node-id re-minting on rebuild). ' +
+      `Before writing anything in Figma, load the skill for this job and read it in full — ${skillFor(component)} ` +
+        'Every one of them carries the canonical-vs-decoy file trap and the rule that the open file must BE ' +
+        'the target (check figma.root.name + figma.fileKey from inside the sandbox against ' +
+        '.altitude/ds-projects.json — figma_get_status has reported the wrong file). ' +
         'After reconciling, re-run altitude_check_parity({ tag: "' + tag + '", project: "' + report.project + '" }) ' +
         'and confirm status is "in-sync" before considering this done.',
     ].filter(Boolean);
@@ -106,17 +131,17 @@ const auditComponentParity = {
 
 // ── generate_brand_theme ─────────────────────────────────────────────────
 // Grounds "generate a brand theme" in the REAL deterministic OKLCH solver
-// (../lib/theme.mjs / theme-engine/), the same engine altitude_generate_theme
-// wraps and Storybook's AI console uses. Mirrors that tool's own caps
-// (prompt <= 80 chars) so a caller cannot construct an argument the tool
-// would reject.
+// (../lib/theme.mjs / libs/al-web-components/theme-engine), the same engine
+// altitude_generate_theme wraps and apps/southleft's AI direction panel uses.
+// Mirrors that tool's own caps (prompt <= 80 chars) so a caller cannot
+// construct an argument the tool would reject.
 const generateBrandTheme = {
   name: 'generate_brand_theme',
   config: {
     title: 'Generate a brand theme (deterministic OKLCH solver)',
     description:
-      'Draft an art-direction prompt for altitude_generate_theme — the same deterministic, ' +
-      'WCAG-AA-enforcing OKLCH solver Storybook\'s token console uses. Never calls an LLM for color.',
+      'Draft an art-direction prompt for altitude_generate_theme — the deterministic, WCAG-AA-enforcing ' +
+      'OKLCH solver shipped as @southleft/al-web-components/theme-engine. Never calls an LLM for color.',
     argsSchema: {
       prompt: z.string().min(1).max(80).describe('Short text prompt, e.g. "ocean sunset" (max 80 chars, matches the tool\'s own cap).'),
       mode: z.enum(['light', 'dark']).optional(),
@@ -134,9 +159,11 @@ const generateBrandTheme = {
         'override layer — do not hand-edit styles/tokens-dtcg/tier-3 brand files with invented values; every ' +
         'value in the response was derived by the solver, not guessed.',
       '',
-      'This generates an override set, not a new registered brand. Adding a genuinely NEW brand (a new ' +
-        'id in .altitude/ds-projects.json, not just a themed override) is a separate ~8-site checklist — ' +
-        'see .altitude/BRANDS.md §9. altitude_generate_theme is not that scaffold.',
+      'This generates an override set, not a new design system. A design system is its own stylesheet ' +
+        '(@southleft/al-web-components/project/<id>.css, built from styles/tokens-dtcg/tier-2/brand/<id>/ by ' +
+        'styles/tokens-config.v5.mjs) plus an entry in .altitude/ds-projects.json — there is no `brand` ' +
+        'attribute to point at it. Adding one is a separate checklist (.altitude/BRANDS.md §9, "Adding a ' +
+        'new brand"); altitude_generate_theme is not that scaffold.',
     ];
     return textResult('Draft a brand theme via the OKLCH solver', lines.join('\n'));
   },
@@ -163,10 +190,12 @@ const checkSnippetConvention = {
       JSON.stringify({ markup }, null, 2),
       '',
       'Self-heal loop: for each violation in `data.violations`, apply its `fix` — full recipes keyed by ' +
-        '`code` (ERR_UNKNOWN_COMPONENT, ERR_UNKNOWN_ATTRIBUTE, ERR_INVALID_ENUM, ERR_TYPE_MISMATCH) live in ' +
-        'libs/al-web-components/cli/REPAIR.md — then re-run until the tool reports zero violations. If a ' +
-        'fix would require inventing an element, attribute, or value that does not exist in the CEM, STOP ' +
-        'and report the gap rather than fabricating one past the design system.',
+        '`code` live in libs/al-web-components/cli/REPAIR.md (and repair-map.json) — then re-run until ' +
+        '`data.errorCount` is 0. Then read the WARN_* entries that remain: they do not fail the run, but ' +
+        'most name a defect the browser will show (WARN_DEPRECATED, WARN_ROOT_MODE — a light page on a ' +
+        'dark body, WARN_MISSING_PROJECT_STYLESHEET), so fix them unless the page does that on purpose. ' +
+        'If a fix would require inventing an element, attribute, or value that does not exist in the CEM, ' +
+        'STOP and report the gap rather than fabricating one past the design system.',
     ];
     return textResult('Check a snippet against Altitude conventions', lines.join('\n'));
   },
@@ -175,7 +204,7 @@ const checkSnippetConvention = {
 // ── scaffold_component ────────────────────────────────────────────────────
 // Grounds "scaffold a new component" in the altitude-component-authoring
 // skill and the real plop gate (LAYOUT_SUSPECT — copied from
-// libs/al-web-components/plop/plop-config.js:9, not reinvented) so a caller
+// libs/al-web-components/plop/plop-config.cjs:9, not reinvented) so a caller
 // gets the same "is this actually layout?" pushback plop itself gives,
 // before spending a scaffold on something that will be rejected in review.
 const LAYOUT_SUSPECT =
@@ -191,7 +220,7 @@ const scaffoldComponent = {
       'layout-primitive gate — grounded in the altitude-component-authoring skill.',
     argsSchema: {
       name: z.string().min(1).describe('Proposed dash-case component name, WITHOUT the al- prefix, e.g. "stat-tile".'),
-      tier: z.enum(['atom', 'molecule', 'organism']).optional().describe('Storybook tier: atom = standalone primitive, molecule = composes 2+ atoms, organism = page-level region.'),
+      tier: z.enum(['atom', 'molecule', 'organism']).optional().describe('Story taxonomy tier (the first segment of the story title, which the docs sidebar groups by): atom = standalone primitive, molecule = composes 2+ atoms, organism = page-level region.'),
     },
   },
   callback({ name, tier }) {
@@ -205,12 +234,12 @@ const scaffoldComponent = {
     if (LAYOUT_SUSPECT.test(dash)) {
       return errorResult('This looks like a layout wrapper, not a component', {
         error:
-          `"${dash}" matches the plop LAYOUT_SUSPECT gate (libs/al-web-components/plop/plop-config.js:9). ` +
+          `"${dash}" matches the plop LAYOUT_SUSPECT gate (libs/al-web-components/plop/plop-config.cjs:9). ` +
           'Altitude is layout-first: <al-layout> is the single arrangement primitive. If this component ' +
           'owns no behavior, ARIA relationship, or state — only spacing/direction/alignment of slotted ' +
           'content — it should be <al-layout> with props, not a new component. al-button-group, ' +
-          'al-layout-container, al-layout-section, al-bento-grid, al-split-content, al-chip-group and ' +
-          'al-toast-group were all removed for exactly this reason.',
+          'al-layout-container, al-layout-section, al-bento-grid, al-split-content, al-chip-group, ' +
+          'al-toast-group and al-toggle-button-group were all removed for exactly this reason.',
         code: 'ERR_LAYOUT_SUSPECT',
         hint: 'If this genuinely owns semantics (fieldset/legend, roving keyboard selection, single-select ' +
           'state — like checkbox-group/radio-group), proceed and be ready to justify ' +

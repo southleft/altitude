@@ -116,6 +116,24 @@ const mapped = (over = {}) => ({ figma: { name: 'Button', nodeId: '1:1' }, ...ov
   ok(r.status === STATUS.IN_SYNC && r.figmaObserved === false, 'unobserved figma cannot produce figma-drift');
 }
 {
+  // The 'absent' SENTINEL: refresh-figma-digests.mjs looked for the mapped set
+  // and did not find it. It used to be read as a digest — truthy, so OBSERVED,
+  // and unequal to lastSync.figmaDigest, so FIGMA DRIFT — which told an agent
+  // the code was behind a set that does not exist.
+  const synced = mapped({ figmaCurrentDigest: 'absent', lastSync: { contractDigest: 'c-now', figmaDigest: 'f1' } });
+  const r = assessEntry(synced, CURRENT);
+  ok(r.status === STATUS.MISSING_IN_FIGMA, "figmaCurrentDigest 'absent' → missing-in-figma, not figma-drift");
+  ok(r.figmaObserved === false, "an absent set is not an observed set (figmaObserved false)");
+  ok(r.figmaSetAbsent === true, 'absent set is flagged figmaSetAbsent');
+  const moved = assessEntry(
+    mapped({ figmaCurrentDigest: 'absent', lastSync: { contractDigest: 'c-old', figmaDigest: 'f1' } }),
+    CURRENT,
+  );
+  ok(moved.status === STATUS.MISSING_IN_FIGMA, "'absent' with code drift is still missing-in-figma, not conflict");
+  const present = assessEntry(mapped({ figmaCurrentDigest: 'f1', lastSync: { contractDigest: 'c-now', figmaDigest: 'f1' } }), CURRENT);
+  ok(!('figmaSetAbsent' in present), 'a live set carries no figmaSetAbsent key (additive, absent when false)');
+}
+{
   // A contract mismatch against the OBSERVED set counts as figma drift on its
   // own, even with the digest unchanged.
   const r = assessEntry(
@@ -199,6 +217,28 @@ ok(
   report.components.every((e) => (e.lastSync?.contractHash ? 'contractHash' in e : !('contractHash' in e) && !('contractDrifted' in e))),
   'contractHash/contractDrifted appear iff lastSync stamped one (T11 guard)',
 );
+
+// Every REAL manifest entry whose set the last refresh could not find reads as
+// missing-in-figma, unobserved and flagged — on every project, since the
+// sentinel lives in the per-project manifests (southleft carries most of them).
+for (const id of ['altitude', 'southleft']) {
+  let full;
+  try {
+    full = computeParity(id);
+  } catch {
+    continue; // a project this checkout cannot resolve is covered by ds-project tests, not here
+  }
+  // A deliberately EXCLUDED component (al-layout on southleft) stays excluded, absent or not.
+  const absent = full.components.filter((e) => e.figmaCurrentDigest === 'absent' && e.status !== STATUS.EXCLUDED);
+  ok(
+    absent.every((e) => e.status === STATUS.MISSING_IN_FIGMA && e.figmaObserved === false && e.figmaSetAbsent === true),
+    `${id}: ${absent.length} absent set(s) all read missing-in-figma / unobserved / figmaSetAbsent`,
+  );
+  ok(
+    absent.every((e) => !Array.isArray(e.disagreements)),
+    `${id}: no canvas disagreements are attached to an absent set`,
+  );
+}
 
 if (failures) {
   console.error(`\n${failures} failure(s)`);

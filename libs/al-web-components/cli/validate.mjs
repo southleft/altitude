@@ -15,26 +15,35 @@
  * The contract source is the shipped `custom-elements.json` (CEM) — the same manifest the
  * analyzer generates from the components. This CLI is a READER of that manifest, never a second
  * source of truth, so it cannot drift from the real component API. Union attribute types in the
- * CEM (e.g. `'secondary' | 'tertiary' | 'bare' | 'danger'`) become the allowed enum values.
+ * CEM (e.g. `'primary' | 'neutral' | 'bare' | 'secondary' | 'tertiary'`) become the allowed enum
+ * values; an array- or object-typed attribute (`Array<ALTableColumn>`) must carry valid JSON;
+ * a CEM `deprecated` on an element or attribute becomes a warning that names the replacement.
  * The token contract comes from the shipped token set the same way: `dist/css/tokens.json` when
  * the package has been built, otherwise the tracked DTCG source under `styles/tokens-dtcg/`.
- * No token, slot or attribute name is ever hardcoded here.
+ * No token, slot or attribute name is ever hardcoded here; the one table of names this CLI
+ * reads, the removed-attribute hints, is documentation data in `repair-map.json`.
  *
  * It is intentionally framework-agnostic: it scans `<al-*>` tags out of any markup surface Altitude
  * is consumed from — plain HTML, Svelte, Astro, Angular/Vue templates, or Lit `html` templates —
  * plus `<AL*>` @southleft/al-react wrappers in JSX/TSX (resolved via each file's `@southleft/al-react` imports). It is
  * tolerant of binding syntax (`[x]=`, `:x=`, `?x=`, `.x=`, `bind:x`, `{expr}`, `${expr}`) and JSX
  * `{...spread}`, which it marks dynamic and skips for value checks (still counted as present).
+ * An expression is skipped WHOLE, at any nesting depth: the `>` of an arrow function, a nested
+ * object literal or a string inside `${…}` / `{…}` neither ends the tag nor reads as an attribute.
  *
  * Checks (each maps to a numbered rule in the repo-root `llms.txt`):
  *   unknown-component / unknown-attribute / invalid-enum / type-mismatch  — rule 3
  *   unknown-slot                                                          — rule 3
+ *   deprecated           (warning)                                        — rule 3
+ *   false-boolean        (warning)                                        — rule 3
  *   phantom-token                                                         — rule 2
  *   raw-value            (warning)                                        — rule 1
  *   handrolled-layout    (warning)                                        — rule 5
  *   missing-theme-host                                                    — rule 4
+ *   root-mode            (warning)                                        — rule 4
+ *   missing-project-stylesheet (warning)                                  — rule 4
  *   mixed-registration   (warning)                                        — rule 6
- *   a11y-name            (warning)                                        — component guidance
+ *   a11y-name                                                             — component guidance
  *
  * Each violation carries a STABLE machine code, a did-you-mean suggestion where useful, and a
  * concrete `fix` sourced from cli/repair-map.json. Prose guide: cli/REPAIR.md.
@@ -42,8 +51,6 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, join, dirname } from 'node:path';
-
-const HERE = fileURLToPath(new URL('.', import.meta.url));
 
 /**
  * Stable error codes — the machine contract. APPEND-ONLY: a code's meaning never changes, a code
@@ -61,6 +68,11 @@ const CODES = Object.freeze({
   'missing-theme-host': 'ERR_MISSING_THEME_HOST',
   'mixed-registration': 'WARN_MIXED_REGISTRATION',
   'a11y-name': 'ERR_A11Y_NAME',
+  // Added 2026-11-29.
+  'deprecated': 'WARN_DEPRECATED',
+  'root-mode': 'WARN_ROOT_MODE',
+  'missing-project-stylesheet': 'WARN_MISSING_PROJECT_STYLESHEET',
+  'false-boolean': 'WARN_FALSE_BOOLEAN',
 });
 
 /** A code beginning `WARN_` is advisory: it never fails the build unless `--strict` is passed. */
@@ -100,19 +112,58 @@ function resolveCemPath(override) {
   return null;
 }
 
+/**
+ * Split a TypeScript type on its TOP-LEVEL `|` only. `Array<'a' | 'b'>` is one part, not two: a
+ * naive split read the inner literals as enum values of the attribute itself.
+ */
+function splitUnion(text) {
+  const parts = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  const s = String(text);
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) { if (c === quote && s[i - 1] !== '\\') quote = null; continue; }
+    if (c === "'" || c === '"' || c === '`') quote = c;
+    else if ('<({['.includes(c)) depth++;
+    else if ('>)}]'.includes(c)) depth = Math.max(0, depth - 1);
+    else if (c === '|' && depth === 0) { parts.push(s.slice(start, i)); start = i + 1; }
+  }
+  parts.push(s.slice(start));
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+/** `Array<T>`, `ReadonlyArray<T>`, `T[]` — a Lit `type: Array` property, parsed with JSON.parse. */
+const ARRAY_TYPE = /^(?:readonly\s+)?(?:(?:Readonly)?Array<[\s\S]*>|[\s\S]*\[\])$/;
+/** `Record<K, V>`, `object`, an inline `{ … }` — a Lit `type: Object` property. A bare interface
+ * name (`FileUploadTextConfig`) is NOT matched: it may as well alias a string union. */
+const OBJECT_TYPE = /^(?:Record<[\s\S]*>|object|\{[\s\S]*\})$/;
+
 /** Parse a CEM `type.text` union into what values an attribute legally accepts. */
 function parseType(text) {
-  const t = { literals: [], booleanOk: false, numberOk: false, stringOk: false, freeform: false };
+  const t = { literals: [], booleanOk: false, numberOk: false, stringOk: false, freeform: false, jsonShape: null };
   if (!text) { t.freeform = true; return t; }
-  for (let part of String(text).split('|')) {
-    part = part.trim();
+  const shapes = new Set();
+  let other = false;
+  for (const part of splitUnion(text)) {
     const lit = /^'(.*)'$/.exec(part) || /^"(.*)"$/.exec(part);
     if (lit) t.literals.push(lit[1]);
     else if (part === 'boolean') t.booleanOk = true;
     else if (part === 'number') t.numberOk = true;
     else if (part === 'string') t.stringOk = true;
     else if (part === 'null' || part === 'undefined') continue;
-    else t.freeform = true; // object/array/complex — don't enum-check
+    else {
+      t.freeform = true; // object/array/complex — don't enum-check
+      if (ARRAY_TYPE.test(part)) shapes.add('array');
+      else if (OBJECT_TYPE.test(part)) shapes.add('object');
+      else other = true;
+    }
+  }
+  // Only a type that is NOTHING BUT arrays (or nothing but objects) is known to arrive through
+  // JSON.parse. A union with a string, a number, a literal or an opaque name accepts more.
+  if (shapes.size === 1 && !other && !t.literals.length && !t.booleanOk && !t.numberOk && !t.stringOk) {
+    t.jsonShape = [...shapes][0];
   }
   return t;
 }
@@ -142,6 +193,43 @@ function readSlotEvidence(modulePath, pkgRoot) {
   try { src = readFileSync(js, 'utf8'); } catch { return null; }
   if (/<slot\b[^>]*\bname\s*=\s*[^"'\s>]/.test(src)) return null; // dynamic slot name — unknowable
   return new Set([...src.matchAll(/<slot\b[^>]*\bname\s*=\s*["']([^"']+)["']/g)].map((x) => x[1]));
+}
+
+/**
+ * WHICH BOOLEAN PROPERTIES READ `"false"` AS FALSE. Lit's default Boolean converter turns an
+ * attribute ON whenever it is present (`value !== null`), so `isDisabled="false"` DISABLES the
+ * element — on every component that does not install its own converter. Some do (al-toggle,
+ * al-textarea, al-tooltip, al-alert's `isActive` …), most do not, and the CEM records neither.
+ *
+ * So the evidence is read from the component's own module, the same way slot names are: the
+ * TypeScript source next to the manifest when it is there (this repo), else the compiled module
+ * in `dist/` (an installed package). Each `property({ … })` decorator is matched to the property
+ * it decorates; the result maps property name → `{ boolean, converter }`. A property this cannot
+ * find is simply absent — unknown, never guessed — and is not checked.
+ */
+function readBooleanEvidence(modulePath, pkgRoot) {
+  if (!modulePath || !pkgRoot) return null;
+  const source = join(pkgRoot, modulePath);
+  const compiled = join(pkgRoot, 'dist', String(modulePath).replace(/\.ts$/, '.js'));
+  const out = new Map();
+  const note = (options, name) => {
+    out.set(name, { boolean: /\btype\s*:\s*Boolean\b/.test(options), converter: /\bconverter\s*:/.test(options) });
+  };
+  try {
+    if (existsSync(source) && /\.ts$/.test(source)) {
+      const src = readFileSync(source, 'utf8');
+      const re = /@property\(\s*\{([^()]*)\}\s*\)\s*(?:@\w+(?:\([^()]*\))?\s*)*(?:(?:public|protected|private|readonly|override|declare)\s+)*(?:accessor\s+|set\s+|get\s+)?([A-Za-z_$][\w$]*)/g;
+      for (const m of src.matchAll(re)) note(m[1], m[2]);
+      return out;
+    }
+    if (existsSync(compiled)) {
+      const js = readFileSync(compiled, 'utf8');
+      const re = /__decorateClass\(\[\s*property\(\s*\{([^()]*)\}\s*\)[^\]]*\],\s*[\w$]+\.prototype,\s*"([^"]+)"/g;
+      for (const m of js.matchAll(re)) note(m[1], m[2]);
+      return out;
+    }
+  } catch { /* unreadable module — no evidence */ }
+  return null;
 }
 
 /**
@@ -178,10 +266,21 @@ function loadOneCem(cemPath, components, byClassName) {
     for (const d of mod.declarations ?? []) {
       if (!d.customElement || !d.tagName) continue;
       const attrs = new Map();
+      const booleans = readBooleanEvidence(mod.path, pkgRoot);
       // HTML attribute names are case-INSENSITIVE, so the lookup index is lower-cased while the
       // entry keeps the canonical (authored) spelling for messages and did-you-mean output.
       for (const a of d.attributes ?? []) {
-        attrs.set(String(a.name).toLowerCase(), { name: a.name, type: parseType(a.type?.text), typeText: a.type?.text });
+        const evidence = booleans?.get(a.fieldName ?? a.name) ?? null;
+        attrs.set(String(a.name).toLowerCase(), {
+          name: a.name,
+          type: parseType(a.type?.text),
+          typeText: a.type?.text,
+          // `@deprecated` in the component's JSDoc: `true`, or the text naming the replacement.
+          deprecated: a.deprecated ?? null,
+          // true only when the module PROVES the attribute is a Lit Boolean with no converter of
+          // its own — so a present value, "false" included, reads as true.
+          falseReadsTrue: Boolean(evidence?.boolean && !evidence.converter),
+        });
       }
       // Declared slots. `""` is the default slot; only NAMED slots can appear in `slot="…"`.
       const documented = (d.slots ?? []).map((s) => s.name).filter((n) => typeof n === 'string' && n);
@@ -195,6 +294,7 @@ function loadOneCem(cemPath, components, byClassName) {
         namedSlots,
         // Only the rendered template is authoritative about what slots EXIST.
         slotsKnown: rendered !== null,
+        deprecated: d.deprecated ?? null,
       };
       components.set(d.tagName, spec);
       if (d.name) byClassName.set(d.name, spec);
@@ -403,19 +503,141 @@ function lineColAt(lineStarts, index) {
   return { line: lo + 1, column: index - lineStarts[lo] + 1 };
 }
 
+// ── expression-aware tag scanning ──────────────────────────────────────────────────────────
+//
+// A regex cannot balance braces, and the one this replaced allowed exactly one level of nesting
+// inside `{…}`. Anything deeper — an arrow function with a block body, an object literal inside
+// an array, `.columns=${[{ key: 'sku' }]}` — fell back to scanning character by character, so
+// the `>` of `=>` ended the tag early, and the attribute parser split an unquoted `${…}` at its
+// first space. Measured: `<al-menu @onMenuItemSelect=${(e) => h(e.detail.value)}>` reported
+// ERR_UNKNOWN_ATTRIBUTE `h(e.detail.value)}` with the fix "Remove the attribute" — telling a
+// self-healing agent to delete a valid event binding (AGENTS.md's own kebab-menu recipe).
+//
+// So expressions are skipped by a small scanner instead: braces are balanced, and JS strings and
+// template literals inside an expression are skipped whole. When the braces do not balance on the
+// text (prose that merely mentions a brace), the `{` is read as a plain character, which is
+// exactly what the old regex did — malformed input degrades the way it always did.
+
+/** `s[i]` is `'` or `"` inside a JS expression: the index past the closing quote, or -1. A JS
+ * string cannot span a raw newline, so an apostrophe in prose stops at the end of its line. */
+function skipJsString(s, i) {
+  const q = s[i];
+  for (let j = i + 1; j < s.length; j++) {
+    const c = s[j];
+    if (c === '\\') { j++; continue; }
+    if (c === q) return j + 1;
+    if (c === '\n') return -1;
+  }
+  return -1;
+}
+
+/** `s[i]` is a backtick inside a JS expression: the index past the closing backtick, or -1. */
+function skipTemplateLiteral(s, i) {
+  for (let j = i + 1; j < s.length; j++) {
+    const c = s[j];
+    if (c === '\\') { j++; continue; }
+    if (c === '`') return j + 1;
+    if (c === '$' && s[j + 1] === '{') {
+      const k = skipExpression(s, j + 1);
+      if (k === -1) return -1;
+      j = k - 1;
+    }
+  }
+  return -1;
+}
+
+/** `s[i]` is `{`: the index just past its matching `}`, or -1 when the braces do not balance. */
+function skipExpression(s, i) {
+  let depth = 0;
+  for (let j = i; j < s.length; j++) {
+    const c = s[j];
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) return j + 1; }
+    else if (c === '"' || c === "'") { const k = skipJsString(s, j); if (k === -1) return -1; j = k - 1; }
+    else if (c === '`') { const k = skipTemplateLiteral(s, j); if (k === -1) return -1; j = k - 1; }
+  }
+  return -1;
+}
+
+/** `s[i]` is a quote opening an HTML attribute value: the index past its closing quote, or -1.
+ * A Lit binding inside the value (`"${() => go("x")}"`) may itself contain that quote. */
+function skipQuotedValue(s, i) {
+  const q = s[i];
+  for (let j = i + 1; j < s.length; j++) {
+    if (s[j] === q) return j + 1;
+    if (s[j] === '$' && s[j + 1] === '{') {
+      const k = skipExpression(s, j + 1);
+      if (k !== -1) j = k - 1;
+    }
+  }
+  return -1;
+}
+
+/** From the first index after a tag name: the index of the tag's closing `>`, or -1. */
+function tagEnd(s, i) {
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '>') return i;
+    let next = -1;
+    if (c === '"' || c === "'") next = skipQuotedValue(s, i);
+    else if (c === '`') { const j = s.indexOf('`', i + 1); next = j === -1 ? -1 : j + 1; }
+    else if (c === '{') next = skipExpression(s, i);
+    i = next === -1 ? i + 1 : next;
+  }
+  return -1;
+}
+
+const TAG_NAME_RE = /[A-Za-z][A-Za-z0-9.-]*/y;
+
+/**
+ * Every tag in `text`, in order: `{ index, end, name, closing, attrs, selfClosing }`. `end` is the
+ * index just past the `>`; `attrs` is the raw attribute region (a trailing `/` excluded). Closing
+ * tags are yielded only when `closing` is set.
+ */
+function* scanTags(text, { closing = false } = {}) {
+  let from = 0;
+  for (;;) {
+    const lt = text.indexOf('<', from);
+    if (lt === -1) return;
+    let i = lt + 1;
+    const isClosing = text[i] === '/';
+    if (isClosing) {
+      if (!closing) { from = lt + 1; continue; }
+      i++;
+    }
+    TAG_NAME_RE.lastIndex = i;
+    const nm = TAG_NAME_RE.exec(text);
+    if (!nm) { from = lt + 1; continue; }
+    const attrStart = i + nm[0].length;
+    const gt = tagEnd(text, attrStart);
+    if (gt === -1) { from = lt + 1; continue; }
+    const selfClosing = text[gt - 1] === '/';
+    yield {
+      index: lt,
+      end: gt + 1,
+      name: nm[0],
+      closing: isClosing,
+      attrs: text.slice(attrStart, selfClosing ? gt - 1 : gt),
+      selfClosing,
+    };
+    from = gt + 1;
+  }
+}
+
 /** Parse the raw attribute region of a tag into { rawName, value, kind } tokens. */
 function parseAttrs(s) {
   const out = [];
   let i = 0;
   const n = s.length;
   const isWs = (c) => c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\f';
+  /** The index past a `{…}` that opens at `j`, or the end of the region if it never closes. */
+  const pastExpression = (j) => { const k = skipExpression(s, j); return k === -1 ? n : k; };
   while (i < n) {
     while (i < n && (isWs(s[i]) || s[i] === '/')) i++;
     if (i >= n) break;
     if (s[i] === '{' || (s[i] === '$' && s[i + 1] === '{')) { // JSX spread or Lit element directive
-      if (s[i] === '$') i++; // Lit ${spread(args)} is an expression, not an attribute name.
-      let depth = 0;
-      while (i < n) { const c = s[i++]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) break; } }
+      // Lit ${spread(args)} is an expression, not an attribute name.
+      i = pastExpression(s[i] === '$' ? i + 1 : i);
       out.push({ rawName: null, value: undefined, kind: 'spread' });
       continue;
     }
@@ -428,20 +650,34 @@ function parseAttrs(s) {
       while (i < n && isWs(s[i])) i++;
       const q = s[i];
       if (q === '"' || q === "'") {
-        i++; let v = '';
-        while (i < n && s[i] !== q) v += s[i++];
-        i++; // closing quote
-        // A quoted value that is purely a framework/template expression is dynamic, not a literal.
-        const dyn = /^\s*(\{\{[\s\S]*\}\}|\$?\{[\s\S]*\}|`[\s\S]*`)\s*$/.test(v);
+        const close = skipQuotedValue(s, i);
+        const end = close === -1 ? n : close - 1;
+        const v = s.slice(i + 1, end);
+        i = close === -1 ? n : close;
+        // A value carrying a template expression (`${…}` / `{{…}}`) cannot be known statically. A
+        // lone `{…}` is NOT treated that way: JSON in a plain-HTML attribute starts with one.
+        const dyn = /\$\{|\{\{/.test(v) || /^\s*(\{[\s\S]*\}|`[\s\S]*`)\s*$/.test(v) && !looksLikeJson(v);
         out.push({ rawName: name, value: dyn ? undefined : v, kind: dyn ? 'dynamic' : 'static' });
       } else if (q === '{') {
-        let depth = 0; let v = '';
-        while (i < n) { const c = s[i++]; v += c; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) break; } }
+        i = pastExpression(i);
         out.push({ rawName: name, value: undefined, kind: 'dynamic' });
       } else {
+        // Unquoted: runs to whitespace or `>`, except that a `${…}` / `{…}` inside it is skipped
+        // whole — `.columns=${[{ key: 'sku' }]}` is ONE value, not four attributes.
         let v = '';
-        while (i < n && !isWs(s[i]) && s[i] !== '>') v += s[i++];
-        const dyn = /[${}`]/.test(v);
+        let dyn = false;
+        while (i < n && !isWs(s[i]) && s[i] !== '>') {
+          const open = s[i] === '{' ? i : s[i] === '$' && s[i + 1] === '{' ? i + 1 : -1;
+          if (open !== -1) {
+            const close = pastExpression(open);
+            v += s.slice(i, close);
+            i = close;
+            dyn = true;
+            continue;
+          }
+          v += s[i++];
+        }
+        dyn = dyn || /[${}`]/.test(v);
         out.push({ rawName: name, value: dyn ? undefined : v, kind: dyn ? 'dynamic' : 'static' });
       }
     } else {
@@ -449,6 +685,21 @@ function parseAttrs(s) {
     }
   }
   return out;
+}
+
+/** Does a quoted attribute value read as a JSON object/array rather than a template expression? */
+function looksLikeJson(v) {
+  try { const parsed = JSON.parse(decodeEntities(v)); return parsed !== null && typeof parsed === 'object'; } catch { return false; }
+}
+
+/** The handful of character references an HTML attribute value can carry around JSON. */
+function decodeEntities(v) {
+  return String(v)
+    .replace(/&quot;|&#0*34;|&#x0*22;/gi, '"')
+    .replace(/&apos;|&#0*39;|&#x0*27;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
 }
 
 /**
@@ -481,6 +732,30 @@ function isGlobalAttr(name) {
 const BASE_ATTRS_LC = new Set([...ALTITUDE_BASE_ATTRS].map((a) => a.toLowerCase()));
 
 // ── validation ───────────────────────────────────────────────────────────────────────────────
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The CEM's `deprecated` value as a detail suffix: `true` says nothing more, a string names the
+ * replacement. Only its first sentence is kept; the full text is in the component's docs. */
+function deprecationText(deprecated) {
+  if (typeof deprecated !== 'string' || !deprecated.trim()) return '';
+  const flat = deprecated.replace(/\s+/g, ' ').trim();
+  const first = /^(.+?[.!?])(\s|$)/.exec(flat)?.[1] ?? flat;
+  return `: ${first.length > 240 ? `${first.slice(0, 237)}…` : first}`;
+}
+
+/**
+ * `repair-map.json#_removed` — attributes the library has REMOVED, keyed `<tag>.<attr>`, with the
+ * replacement to name. Documentation data, not contract: the CEM is still the only source of
+ * what exists. `{value}` in a hint is replaced by the value the snippet wrote.
+ */
+function removedHint(tag, attr, value) {
+  const hints = REPAIR._removed ?? {};
+  const key = Object.keys(hints).find((k) => k.toLowerCase() === `${tag}.${attr}`.toLowerCase());
+  if (!key) return null;
+  const v = value && /^[\w-]+$/.test(value) ? value : '<id>';
+  return String(hints[key]).replace(/\{value\}/g, v);
+}
+
 function buildFix(code, extra = {}) {
   const base = REPAIR[code]?.fix ?? '';
   const bits = [];
@@ -489,8 +764,44 @@ function buildFix(code, extra = {}) {
   return [base, ...bits].join(' ').trim();
 }
 
-function checkValue(value, type) {
-  // returns null if ok, else { rule, allowed? }
+/**
+ * A static value for an array- or object-typed attribute. Lit parses such an ATTRIBUTE with
+ * `JSON.parse` and hands the element `null` when that throws, so a value that is not JSON — or is
+ * JSON of the wrong outer shape — reaches the element as null or as a number. Measured: an
+ * `al-pagination pageSizeOptions` the element could not iterate threw
+ * `this.pageSizeOptions.map is not a function`, and passed this validator with zero findings.
+ *
+ * A React wrapper is different: it assigns every prop the element declares as a PROPERTY, so a
+ * JSX string literal arrives as that string whatever it contains.
+ */
+function checkJsonValue(value, type, mode) {
+  const shape = type.jsonShape;
+  if (mode === 'react') {
+    return { rule: 'type-mismatch', reason: `is a string, and React wrappers assign props as element PROPERTIES — the element receives the string, not ${shape === 'array' ? 'an array' : 'an object'}. Pass an expression: {${shape === 'array' ? '[…]' : '{…}'}}`, allowed: [] };
+  }
+  let parsed;
+  try { parsed = JSON.parse(decodeEntities(value)); } catch {
+    return { rule: 'type-mismatch', reason: `is not valid JSON — the attribute is parsed with JSON.parse, so the element receives null. Write a JSON ${shape} (double-quoted keys and strings), or set the property from script`, allowed: [] };
+  }
+  const isArray = Array.isArray(parsed);
+  const isObject = parsed !== null && typeof parsed === 'object' && !isArray;
+  if (shape === 'array' && !isArray) {
+    return { rule: 'type-mismatch', reason: `parses to ${parsed === null ? 'null' : isObject ? 'an object' : `a ${typeof parsed}`}, not an array — wrap it in [ ]`, allowed: [] };
+  }
+  if (shape === 'object' && !isObject) {
+    return { rule: 'type-mismatch', reason: `parses to ${parsed === null ? 'null' : isArray ? 'an array' : `a ${typeof parsed}`}, not an object`, allowed: [] };
+  }
+  return null;
+}
+
+function checkValue(value, type, mode = 'wc') {
+  // returns null if ok, else { rule, allowed?, reason? }
+  if (type.jsonShape) return checkJsonValue(value, type, mode);
+  // A JSX string literal on a boolean prop is assigned to the PROPERTY as that string, and "false"
+  // is a non-empty string: `isDisabled="false"` DISABLES the element.
+  if (mode === 'react' && type.booleanOk && !type.stringOk && !type.literals.length && String(value).toLowerCase() === 'false') {
+    return { rule: 'type-mismatch', reason: 'assigns the STRING "false" to the property, and a non-empty string is truthy — write {false}, or omit the prop', allowed: ['{true}', '{false}'] };
+  }
   if (type.freeform || type.stringOk) return null; // string/complex attr — any literal is fine
   const literals = type.literals;
   const lower = String(value).toLowerCase();
@@ -498,7 +809,7 @@ function checkValue(value, type) {
   if (type.booleanOk && (lower === 'true' || lower === 'false' || value === '')) return null;
   if (type.numberOk && /^-?\d+(?:\.\d+)?$/.test(value)) return null;
   if (literals.length) return { rule: 'invalid-enum', allowed: literals };
-  return { rule: 'type-mismatch', allowed: type.booleanOk ? ['true', 'false'] : type.numberOk ? ['<number>'] : [] };
+  return { rule: 'type-mismatch', allowed: type.booleanOk ? ['the bare attribute (on)', 'no attribute (off)'] : type.numberOk ? ['<number>'] : [] };
 }
 
 // ── shared helpers for the document-level rules ──────────────────────────────────────────────
@@ -608,18 +919,16 @@ function validateSource(filePath, text, ctx, sink) {
 
   let firstAltitudeUsage = null; // { tag, index } — for the theme-host check
 
-  // Opening tags only. The attribute region allows quoted strings and {…}/${…} expressions
-  // (incl. one level of nested braces) so a '>' inside them doesn't prematurely end the tag.
-  const re = /<([A-Za-z][A-Za-z0-9-]*)((?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|`[^`]*`|[^>])*?)\/?>/g;
-  let m;
-  while ((m = re.exec(text))) {
-    const r = resolve(m[1]);
+  // Opening tags only. Quoted strings and {…}/${…} expressions are skipped whole (scanTags), so a
+  // '>' inside them — an arrow function's `=>`, a comparison — does not end the tag.
+  for (const tag of scanTags(text)) {
+    const r = resolve(tag.name);
     if (!r) continue;
-    const attrsRaw = m[2] ?? '';
-    const { line, column } = at(m.index);
+    const attrsRaw = tag.attrs;
+    const { line, column } = at(tag.index);
     const noun = r.mode === 'react' ? 'prop' : 'attribute';
     sink.totalUsages++;
-    if (!firstAltitudeUsage) firstAltitudeUsage = { tag: r.display, index: m.index };
+    if (!firstAltitudeUsage) firstAltitudeUsage = { tag: r.display, index: tag.index };
     const before = sink.violations.length;
     const bc = (sink.byComponent[r.display] ??= { usages: 0, errors: 0 });
     bc.usages++;
@@ -644,6 +953,12 @@ function validateSource(filePath, text, ctx, sink) {
     }
 
     const spec = r.spec;
+
+    // ── WARN_DEPRECATED (rule 3) — an element the CEM marks `deprecated` ─────────────────────
+    if (spec.deprecated) {
+      push('deprecated', `<${r.display}> is deprecated${deprecationText(spec.deprecated)}`);
+    }
+
     const seen = new Map(); // lower-cased attr name -> { value, kind, dynamic }
     for (const { rawName, value, kind } of parseAttrs(attrsRaw)) {
       if (kind === 'spread') continue; // {...props} — suppresses nothing checkable here
@@ -657,15 +972,27 @@ function validateSource(filePath, text, ctx, sink) {
       // are the same attribute. Look up case-folded, but always SPEAK the canonical spelling.
       const attr = spec.attrs.get(lower);
       if (!attr) {
-        push('unknown-attribute', `<${r.display}> has no ${noun} "${name}" (allowed: ${spec.attrNames.join(', ') || 'none'})`,
+        // An attribute the library REMOVED gets its replacement named, not just "remove it":
+        // deleting `brand=` off <al-theme> silently renders the default design system instead.
+        const removed = removedHint(spec.tag, name, kind === 'static' ? value : undefined);
+        push('unknown-attribute', `<${r.display}> has no ${noun} "${name}" (allowed: ${spec.attrNames.join(', ') || 'none'})${removed ? ` — ${removed}` : ''}`,
           { allowed: spec.attrNames, suggestion: didYouMean(name, spec.attrNames) });
         continue;
       }
+      if (attr.deprecated) {
+        push('deprecated', `${noun} "${attr.name}" on <${r.display}> is deprecated${deprecationText(attr.deprecated)}`);
+      }
       if (kind !== 'static' || c.dynamic) continue; // dynamic/bound/boolean-presence → not value-checkable
-      const bad = checkValue(value, attr.type);
+      // ── WARN_FALSE_BOOLEAN (rule 3) — `="false"` on a Lit Boolean is ON ──────────────────────
+      if (r.mode === 'wc' && attr.falseReadsTrue && String(value).trim().toLowerCase() === 'false') {
+        push('false-boolean', `attribute "${attr.name}"="false" turns ${attr.name} ON: <${r.display}> reads a boolean attribute as true whenever it is present (Lit's Boolean converter), so "false" means true here`);
+        continue;
+      }
+      const bad = checkValue(value, attr.type, r.mode);
       if (bad) {
         const suggestion = bad.rule === 'invalid-enum' ? didYouMean(value, attr.type.literals) : undefined;
-        push(bad.rule, `${noun} "${attr.name}"="${value}" ${bad.rule === 'invalid-enum' ? 'is not one of the allowed values' : `must be ${attr.typeText}`}`,
+        const shown = String(value).length > 80 ? `${String(value).slice(0, 77)}…` : value;
+        push(bad.rule, `${noun} "${attr.name}"="${shown}" ${bad.rule === 'invalid-enum' ? 'is not one of the allowed values' : bad.reason ? `(${attr.typeText}) ${bad.reason}` : `must be ${attr.typeText}`}`,
           { allowed: bad.allowed, suggestion });
       }
     }
@@ -688,17 +1015,25 @@ function validateSource(filePath, text, ctx, sink) {
     // what the hidden span renders.
     if (spec.tag === 'al-button' && seen.has('hidetext')) {
       const hide = seen.get('hidetext');
-      const hidden = hide.kind === 'boolean' || hide.dynamic || hide.kind === 'dynamic' || String(hide.value).toLowerCase() !== 'false';
+      // `hideText="false"` still HIDES the text on a Lit Boolean with no converter of its own
+      // (see readBooleanEvidence) — only a false-aware converter makes "false" mean false.
+      const falseReadsTrue = spec.attrs.get('hidetext')?.falseReadsTrue === true;
+      const hidden = hide.kind === 'boolean' || hide.dynamic || hide.kind === 'dynamic' || String(hide.value).toLowerCase() !== 'false' || falseReadsTrue;
       const named = ['label', 'aria-label', 'aria-labelledby'].some((k) => seen.has(k));
       let slotText = '';
       if (hidden && !named) {
-        const rest = text.slice(re.lastIndex);
-        const close = rest.search(new RegExp(`</${m[1]}\s*>`, 'i'));
+        const rest = text.slice(tag.end);
+        const close = tag.selfClosing ? -1 : rest.search(new RegExp(`</${escapeRe(tag.name)}\\s*>`, 'i'));
         const innerRaw = close === -1 ? '' : rest.slice(0, close);
         slotText = innerRaw
-          // a slotted child names another region — drop it and everything inside it
-          .replace(/<([A-Za-z][\w.-]*)([^>]*slot\s*=[^>]*)>[\s\S]*?<\/\s*>/gi, '')
-          .replace(/<[A-Za-z][\w.-]*[^>]*slot\s*=[^>]*\/>/gi, '')
+          // EVERYTHING inside the button is in the flat tree its accessible name is computed from:
+          // the default slot's text (visually hidden by hideText, still read), a slotted child's
+          // text, and an icon's own name (`iconTitle` renders role="img" + aria-label). So any of
+          // them names it; only markup with none of the three names nothing. (Two patterns here
+          // used to try to DROP slotted children, but they carried a literal backspace and \x01
+          // where `\b` and `\1` were meant and never matched — this is the behaviour the rule
+          // has actually had, now written down instead of reached by accident.)
+          .replace(/<[^>]*\b(?:iconTitle|aria-label)\s*=\s*(?:"[^"]+"|'[^']+'|\{[^}]+\}|\$\{[^}]+\})[^>]*>/gi, ' x ')
           .replace(/<[^>]*>/g, ' ')
           // an interpolated expression is a name we cannot read but must not call absent
           .replace(/\$\{[^}]*\}/g, 'x')
@@ -733,20 +1068,20 @@ function validateSource(filePath, text, ctx, sink) {
   // not markup (measured: dialog.ts and drawer.ts both explain the pattern that way).
   const walkText = maskRegions(maskRegions(maskRegions(text, COMMENT_RE), BLOCK_COMMENT_RE), STYLE_BLOCK_RE);
   const flexClasses = flexGridClasses(codeMasked);
-  const TAG_RE = /<(\/?)([A-Za-z][A-Za-z0-9.-]*)((?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|`[^`]*`|[^>])*?)\/?>/g;
   const stack = [];
-  let t;
-  while ((t = TAG_RE.exec(walkText))) {
-    const closing = t[1] === '/';
-    const name = t[2];
-    if (closing) {
+  for (const t of scanTags(walkText, { closing: true })) {
+    const name = t.name;
+    if (t.closing) {
       for (let i = stack.length - 1; i >= 0; i--) {
         if (stack[i].name === name) { const dropped = stack.splice(i); finishLayout(dropped[0]); break; }
       }
       continue;
     }
-    const selfClosing = /\/\s*$/.test(t[3] ?? '') || VOID_TAGS.has(name.toLowerCase());
-    const attrs = parseAttrs(t[3] ?? '');
+    // `<x />` closes itself. The regex this replaced excluded the `/` from the attribute region
+    // and then looked for it there, so only void HTML elements ever counted as self-closing — a
+    // JSX `<ALIcon />` stayed open and swallowed its following siblings as children.
+    const selfClosing = t.selfClosing || VOID_TAGS.has(name.toLowerCase());
+    const attrs = parseAttrs(t.attrs);
     const attrMap = new Map();
     for (const a of attrs) if (a.rawName) attrMap.set(a.rawName.toLowerCase(), a);
     const spec = resolve(name);
@@ -884,7 +1219,80 @@ function validateSource(filePath, text, ctx, sink) {
     const themed = /\bal-theme\b/i.test(text) || /\bALTheme\b/.test(text);
     if (rootLike && !themed) {
       pushFree('missing-theme-host', firstAltitudeUsage.tag, firstAltitudeUsage.index,
-        `this document renders <${firstAltitudeUsage.tag}> with no <al-theme> ancestor — tokens are set on that host, not on :root, so nothing is themed`);
+        `this document renders <${firstAltitudeUsage.tag}> with no <al-theme> ancestor — the theme host sets its subtree's mode and the density, contrast, motion and shape axes; without one the page renders the stylesheet's default (dark) palette and no axis can be set`);
+    }
+
+    // MARKUP, not prose: comments, `<style>` bodies and quoted code samples are masked here, so a
+    // JSDoc line reading "`<al-theme data-al-project mode>` wraps the shell" is not the theme host
+    // (measured: that line in apps/docs/src/layouts/Shell.astro).
+    const structureTags = [...scanTags(structureMasked)];
+    const openTags = (name) => structureTags.filter((t) => t.name.toLowerCase() === name);
+    const attrOf = (tag, attr) => parseAttrs(tag.attrs).find((a) => a.rawName && classifyAttr(a.rawName).name?.toLowerCase() === attr);
+    const hasAttr = (tag, attr) => Boolean(attrOf(tag, attr));
+    const hostTag = structureTags.find((t) => resolve(t.name)?.spec?.tag === 'al-theme');
+    const firstThemeHost = hostTag
+      ? (() => {
+          const a = attrOf(hostTag, 'mode');
+          return { index: hostTag.index, mode: a ? { kind: a.kind, value: a.value, dynamic: classifyAttr(a.rawName).dynamic } : null };
+        })()
+      : null;
+
+    // ── WARN_ROOT_MODE (rule 4) ─────────────────────────────────────────────────────────────
+    // A project stylesheet declares its DEFAULT mode on `:root` — dark, for every system today
+    // (styles/tokens-config.v5.mjs, DEFAULT_MODE) — and `<al-theme mode="light">` repaints only
+    // its own subtree. The page body reads `--al-theme-color-body-background` from the root, so a
+    // light page with no `data-al-mode` on <html> renders on a near-black body (measured: body
+    // rgb(19,19,17) under <al-theme mode="light">, rgb(241,240,234) once <html data-al-mode="light">).
+    // An outermost host with no `mode` renders light too (theme.ts), so it is the same miss. Only a
+    // real <html> is checked, and only when the host's mode is knowable (a bound mode is skipped).
+    if (firstThemeHost && paired('html')) {
+      const root = [...openTags('html'), ...openTags('body')];
+      const modeOnRoot = root.some((t) => hasAttr(t, 'data-al-mode'));
+      const mode = firstThemeHost.mode;
+      const knowable = !mode || mode.kind === 'boolean' || (mode.kind === 'static' && !mode.dynamic);
+      const light = knowable && (!mode || mode.kind === 'boolean' || !mode.value || String(mode.value).toLowerCase() === 'light');
+      if (!modeOnRoot && light && root.length) {
+        pushFree('root-mode', 'al-theme', root[0].index,
+          `<html> carries no data-al-mode, so the page body is painted from :root — the stylesheet's DEFAULT mode, which is dark — while the outermost <al-theme${mode?.value ? ` mode="${mode.value}"` : ''}> renders its subtree light: a light page on a dark body`);
+      }
+    }
+
+    // ── WARN_MISSING_PROJECT_STYLESHEET (rule 4) ───────────────────────────────────────────────
+    // The palette a page renders — and the [data-al-mode] blocks <al-theme mode> selects — live
+    // only in the design system's stylesheet, `project/<id>.css`. A page that loads none renders
+    // the base bundle's built-in :root values, or nothing at all, and no attribute can fix that
+    // afterwards (`brand` was removed). Checked only on a SELF-CONTAINED page — no false positive
+    // is cheaper than a missed one here, so the rule stands down whenever the stylesheet could be
+    // arriving from somewhere this scan cannot see:
+    //   - a bundle entry (`<script src>`) or a `<head>` delegated to a framework component
+    //     (`<BaseHead />`), either of which may import it;
+    //   - any stylesheet other than the base `css/main.css` (a local file may @import it), or one
+    //     whose href is built at runtime.
+    // What is left is the case it exists for: a page that loads nothing, or only main.css.
+    if (rootLike && (paired('html') || paired('head'))) {
+      const visible = maskRegions(maskRegions(text, COMMENT_RE), BLOCK_COMMENT_RE);
+      const tags = [...scanTags(visible)];
+      const referencesProject = /\bproject\/[^\s'"`<>()]*\.css\b/.test(visible);
+      const externalEntry = tags.some((t) => t.name.toLowerCase() === 'script' && hasAttr(t, 'src'));
+      const headStart = visible.search(/<head[\s>]/i);
+      const headEnd = visible.search(/<\/head>/i);
+      const delegatedHead = headStart !== -1 && headEnd > headStart
+        && tags.some((t) => t.index > headStart && t.index < headEnd && /^[A-Z]/.test(t.name));
+      const hrefOf = (attrs) => attrs.find((a) => a.rawName && /^(:|\[)?href\]?$/i.test(a.rawName));
+      const cssRefs = [
+        ...tags
+          .filter((t) => t.name.toLowerCase() === 'link')
+          .map((t) => parseAttrs(t.attrs))
+          .filter((attrs) => attrs.some((a) => a.rawName?.toLowerCase() === 'rel' && /stylesheet/i.test(a.value ?? '')))
+          .map((attrs) => { const h = hrefOf(attrs); return h?.kind === 'static' ? h.value : null; }),
+        ...[...visible.matchAll(/\bimport\s+['"]([^'"]+\.css)['"]/g)].map((m) => m[1]),
+        ...[...visible.matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)/g)].map((m) => m[1]),
+      ];
+      const onlyBase = cssRefs.every((href) => typeof href === 'string' && /(^|\/)css\/main\.css$/.test(href));
+      if (!referencesProject && !externalEntry && !delegatedHead && onlyBase) {
+        pushFree('missing-project-stylesheet', firstAltitudeUsage.tag, firstAltitudeUsage.index,
+          `this page renders <${firstAltitudeUsage.tag}> but loads no design-system stylesheet (project/<id>.css) — the palette and the [data-al-mode] blocks <al-theme mode> selects live only there, so the page renders the base bundle's built-in :root values, or nothing if none is loaded`);
+      }
     }
   }
 

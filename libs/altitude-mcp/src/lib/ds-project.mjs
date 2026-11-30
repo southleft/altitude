@@ -2,18 +2,19 @@
 //
 // This repo drives more than one Figma-backed design system off ONE component
 // library (`@southleft/al-web-components`). Altitude and Southleft share every component;
-// what differs is the brand recipe, the Storybook identity, and — the part this
-// module exists for — WHICH FIGMA FILE the parity engine is checking against.
+// what differs is the design system's stylesheet (project/<id>.css), its docs
+// site, and — the part this module exists for — WHICH FIGMA FILE the parity
+// engine is checking against.
 //
 // Before this module, the Figma file key, file name, manifest path, prompt
-// pipeline and Storybook URLs were module-level string constants in
+// pipeline and docs URLs were module-level string constants in
 // `parity.mjs` / `paths.mjs` / `stories.mjs`. They are now fields on a project
 // record loaded from `.altitude/ds-projects.json`.
 //
 // Resolution order (first hit wins):
 //   1. an explicit id passed in code           — `resolveProject('southleft')`
 //   2. `--project <id>` in process.argv        — CLI scripts
-//   3. `DS_PROJECT` env var                    — Storybook/dev-server processes
+//   3. `DS_PROJECT` env var                    — dev-server processes
 //   4. the registry's `default` field          — 'altitude'
 //
 // Everything here is READ-ONLY and dependency-free (node builtins only), to

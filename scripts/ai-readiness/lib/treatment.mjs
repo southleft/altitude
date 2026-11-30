@@ -12,9 +12,9 @@
 //                 before answering.
 //
 // IMPORTANT — why --strict-mcp-config is on EVERY arm, including mcp-off:
-// this repo's own .mcp.json (at REPO ROOT) registers the "altitude" MCP
-// server (plus monday-morning/playwright/figma-console) for THIS Claude
-// Code session. A child `claude --print` invocation run with cwd=REPO ROOT
+// a developer's .mcp.json at REPO ROOT (gitignored; copied from the tracked
+// .mcp.example.json) registers the "altitude" MCP server (often alongside
+// other local servers) for their interactive Claude Code session. A child `claude --print` invocation run with cwd=REPO ROOT
 // inherits and auto-loads .mcp.json UNLESS --strict-mcp-config is passed —
 // so without it, "mcp-off" would silently still have the altitude MCP
 // server available, and the treatment axis would not actually vary MCP
@@ -22,8 +22,8 @@
 // no --mcp-config flag = ZERO MCP servers, not "whatever the ambient repo
 // config happens to have".
 //
-// MCP config format verified against the repo's own .mcp.json (same
-// mcpServers / command / args shape --mcp-config expects).
+// MCP config format: the same mcpServers / command / args shape as the
+// tracked .mcp.example.json, which is what --mcp-config expects.
 
 import { existsSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -1,0 +1,83 @@
+{
+  "$comment": "POLICY for scripts/ai-readiness/build-parity-scoreboard.mjs: which metrics exist, their targets, how much each group weighs in the overall readiness number, and every item that is ACCEPTED (counted, named, never silently dropped). The script is the engine; this file is the only place a target or an acceptance lives. Every accepted entry needs a reason and a source; an entry the measurement no longer contains is reported as stale. Waivers turn an unmet target into WAIVED (still listed); there are none until the owner writes one.",
+  "schemaVersion": 1,
+  "project": "altitude",
+  "groups": [
+    { "id": "a", "label": "Parity engine (computeParity)", "weight": 12 },
+    { "id": "b", "label": "Contract diff, code vs canvas", "weight": 12 },
+    { "id": "c", "label": "Library parity (figma_check_library_parity)", "weight": 10 },
+    { "id": "d", "label": "Design-system health (figma_audit_design_system_report)", "weight": 10 },
+    { "id": "e", "label": "Set accessibility and lint", "weight": 10 },
+    { "id": "f", "label": "Code Connect", "weight": 10 },
+    { "id": "g", "label": "Variables vs tokens", "weight": 8 },
+    { "id": "h", "label": "Set metadata (description, docs, annotations, dev resources)", "weight": 8 },
+    { "id": "i", "label": "Code library (CEM, guidance, React, gates)", "weight": 12 },
+    { "id": "j", "label": "Compositions (dashboards, both sides)", "weight": 8 }
+  ],
+  "targets": {
+    "parity.in-sync": { "op": ">=", "value": 1, "why": "SYNC-PLAN Parity row: computeParity all in-sync" },
+    "parity.drift": { "op": "<=", "value": 0, "why": "no code-drift / figma-drift / conflict" },
+    "parity.missing": { "op": "<=", "value": 0, "why": "every non-excluded code component has a set, and the reverse" },
+    "parity.observed": { "op": ">=", "value": 1, "why": "a status is only trustworthy for observed sets (computeParity honesty block)" },
+    "contracts.canvas-coverage": { "op": ">=", "value": 1, "why": "every set-bearing contract has a canvas contract to diff against" },
+    "contracts.clean-pairs": { "op": ">=", "value": 1, "why": "SYNC-PLAN: 0 contract disagreements except named accepted ones" },
+    "contracts.disagreements": { "op": "<=", "value": 0, "why": "SYNC-PLAN: 0 contract disagreements except named accepted ones" },
+    "library.paired": { "op": ">=", "value": 1, "why": "every code component paired with a Figma component and vice versa" },
+    "library.code-only": { "op": "<=", "value": 0, "why": "codeOnly minus deliberate exclusions" },
+    "library.figma-only": { "op": "<=", "value": 0, "why": "figmaOnly minus accepted documentation scaffolding" },
+    "library.property-drift": { "op": "<=", "value": 0, "why": "SYNC-PLAN Parity row: library parity 0 drift; unchecked pairs count as drift" },
+    "ds-report.overall": { "op": ">=", "value": 97, "why": "SYNC-PLAN Health row: >= 97 overall" },
+    "ds-report.category": { "op": ">=", "value": 90, "why": "SYNC-PLAN Health row: every category >= 90 or a written reason (waiver)" },
+    "a11y.coverage": { "op": ">=", "value": 1, "why": "SYNC-PLAN Accessibility row: audit every set" },
+    "a11y.score": { "op": ">=", "value": 1, "setFloor": 90, "why": "every audited set scores >= setFloor (accepted heuristic categories count as 100)" },
+    "a11y.focus-indicator": { "op": "<=", "value": 0, "why": "SYNC-PLAN Accessibility row: no focusIndicator=0 on an interactive set" },
+    "lint.critical": { "op": "<=", "value": 0, "why": "no unaccepted critical figma_lint_design finding on any set" },
+    "code-connect.parse": { "op": ">=", "value": 1, "why": "every Code Connect file parses under the CLI (dry run: 0 unreadable, exit 0)" },
+    "code-connect.mapped": { "op": ">=", "value": 1, "why": "SYNC-PLAN Code Connect row: every set connected (Web Components label)" },
+    "code-connect.audit-errors": { "op": "<=", "value": 0, "why": "SYNC-PLAN Code Connect row: figma_audit_code_connect 0 errors" },
+    "code-connect.published": { "op": ">=", "value": 1, "why": "owner decision 2: Web Components label published first" },
+    "variables.code-syntax": { "op": ">=", "value": 1, "why": "SYNC-PLAN Tokens row: codeSyntax.WEB on EVERY variable" },
+    "variables.code-syntax-correct": { "op": ">=", "value": 1, "why": "codeSyntax.WEB equals var(--al-...) of the token the variable mirrors (token-map.mjs)" },
+    "variables.descriptions": { "op": ">=", "value": 1, "why": "SYNC-PLAN Tokens row: durable descriptions" },
+    "tokens.drift": { "op": "<=", "value": 0, "why": "SYNC-PLAN Tokens row: 0 value drift (check-figma-drift.mjs on a figma_export_tokens capture)" },
+    "sets.description": { "op": ">=", "value": 1, "why": "SYNC-PLAN Metadata row: descriptions on 100% of sets" },
+    "sets.docs-link": { "op": ">=", "value": 1, "why": "SYNC-PLAN Metadata row: doc links on 100% of sets" },
+    "sets.annotations": { "op": ">=", "value": 1, "why": "SYNC-PLAN Metadata row: annotations on 100% of sets (requiredAnnotationCategories)" },
+    "sets.dev-resources": { "op": ">=", "value": 1, "why": "SYNC-PLAN Metadata row: figma_manage_dev_resources docs page + source link per set" },
+    "cem.descriptions": { "op": ">=", "value": 1, "why": "every shipped element has a real class description (not the `Component: al-x` stub)" },
+    "cem.member-docs": { "op": ">=", "value": 1, "why": "every attribute, event, slot, part, CSS property and public method documented, none a placeholder" },
+    "guidance.coverage": { "op": ">=", "value": 1, "why": "every shipped element has complete guidance (8 sections)" },
+    "react.wrappers": { "op": ">=", "value": 1, "why": "every shipped element has an exported @southleft/al-react wrapper" },
+    "react.events": { "op": ">=", "value": 1, "why": "every documented event is mapped by the wrapper, and no mapping is dead" },
+    "gates.pass": { "op": ">=", "value": 1, "why": "every selected blocking gate passed; a skip is not a pass" },
+    "adherence.figma": { "op": ">=", "value": 100, "why": "SYNC-PLAN Compositions row: figma_audit_adherence 100, 0 errors" },
+    "adherence.code": { "op": ">=", "value": 90, "why": "SYNC-PLAN Compositions row: figma_audit_code_adherence PASS (tool default minScore 90), 0 errors" }
+  },
+  "requiredAnnotationCategories": ["Accessibility", "Development"],
+  "docsUrlPattern": "^https://altitude\\.pages\\.dev/docs/",
+  "dashboards": [
+    { "id": "inventory", "label": "Inventory dashboard" },
+    { "id": "trader", "label": "Trader dashboard" }
+  ],
+  "accepted": {
+    "contractDisagreements": [],
+    "codeOnly": [],
+    "figmaOnly": [
+      { "name": "Documentation Header", "reason": "Documentation-page scaffolding, not a UI component; no code counterpart by design.", "source": "Code Connect audit 2026-11-29 (figmaWithoutCodeMapping, page Documentation)" },
+      { "name": "Swatch", "reason": "Colour foundations documentation helper, not a UI component.", "source": "Code Connect audit 2026-11-29 (figmaWithoutCodeMapping, page Colors)" },
+      { "name": "Swatch Row", "reason": "Colour foundations documentation helper, not a UI component.", "source": "Code Connect audit 2026-11-29 (figmaWithoutCodeMapping, page Colors)" },
+      { "name": "Header - Colors", "reason": "Colour foundations documentation helper, not a UI component.", "source": "Code Connect audit 2026-11-29 (figmaWithoutCodeMapping, page Colors)" },
+      { "name": "Row - Colors", "reason": "Colour foundations documentation helper, not a UI component.", "source": "Code Connect audit 2026-11-29 (figmaWithoutCodeMapping, page Colors)" }
+    ],
+    "codeConnectOutOfScope": [
+      { "name": "Documentation Header", "reason": "Documentation scaffolding; there is no code component to connect.", "source": "same as accepted.figmaOnly" },
+      { "name": "Swatch", "reason": "Documentation helper.", "source": "same as accepted.figmaOnly" },
+      { "name": "Swatch Row", "reason": "Documentation helper.", "source": "same as accepted.figmaOnly" },
+      { "name": "Header - Colors", "reason": "Documentation helper.", "source": "same as accepted.figmaOnly" },
+      { "name": "Row - Colors", "reason": "Documentation helper.", "source": "same as accepted.figmaOnly" }
+    ],
+    "lint": [],
+    "a11y": []
+  },
+  "waivers": {}
+}

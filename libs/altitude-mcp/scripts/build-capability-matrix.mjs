@@ -58,7 +58,8 @@ const METADATA = {
   altitude_list_components: {
     intent: 'Discover components, or decide between two, from each one\'s purpose / whenToUse / whenNotToUse',
     expectedFields:
-      'count, guidanceCoverage, components[].{tag, className, summary, migration, guidance}; `guidance` is ' +
+      'count, guidanceCoverage, components[].{tag, className, summary, migration, guidance}; `summary` is ' +
+      'one line (the CEM @summary, else the first paragraph of the description); `guidance` is ' +
       'null for a component nobody has written guidance for, and guidanceCoverage says how many have it',
     commonFailureMode:
       'none observed — an unmatched `filter` returns an empty components[], not an error. With no docs ' +
@@ -70,7 +71,8 @@ const METADATA = {
     expectedFields:
       'tag, className, examples[].{title, code, react, source}, examplesNote, guidance, guidanceNote, ' +
       'react.{component, importPath, eventProps}, a11y.{semantics, measured, obligations}, attributes, ' +
-      'slots, events, cssParts, cssProperties, migration, schema, story, contract?, referenceDoc?',
+      'slots, events, cssParts, cssProperties, migration, schema, story.{title, kindId, docsUrl, ' +
+      'storiesFile, storyId (deprecated), deprecated}, contract?, referenceDoc?',
     commonFailureMode:
       'unknown `tag` -> {error, code: ERR_UNKNOWN_COMPONENT} (tools.mjs). Every optional block degrades ' +
       'to an explicit note rather than an absent key: no docs build -> examplesNote/guidanceNote name ' +
@@ -79,17 +81,23 @@ const METADATA = {
   },
   altitude_validate: {
     intent: 'Check <al-*> / @southleft/al-react usage against the shipped component contracts before it ships',
-    expectedFields: 'apiVersion, type, data.violations[].{component, rule, code, fix}',
+    expectedFields:
+      'apiVersion, type, data.{errorCount, warningCount, passRate, violations[].{component, rule, code, ' +
+      'severity, detail, fix, suggestion?}}; repair ERR_* until errorCount is 0, then read the WARN_*',
     commonFailureMode:
-      'violations carry ERR_UNKNOWN_COMPONENT / ERR_UNKNOWN_ATTRIBUTE / ERR_INVALID_ENUM / ERR_TYPE_MISMATCH ' +
-      '(cli/validate.mjs, wrapped verbatim); the CLI itself missing -> ERR_MISSING_ARTIFACT (paths.mjs)',
+      'violations carry a stable code from cli/repair-map.json (wrapped verbatim) — per usage ERR_UNKNOWN_* / ' +
+      'ERR_INVALID_ENUM / ERR_TYPE_MISMATCH (incl. non-JSON array attributes) / WARN_DEPRECATED / ' +
+      'WARN_FALSE_BOOLEAN, per page ' +
+      'ERR_MISSING_THEME_HOST / WARN_ROOT_MODE / WARN_MISSING_PROJECT_STYLESHEET; the CLI itself missing -> ' +
+      'ERR_MISSING_ARTIFACT (paths.mjs)',
   },
   altitude_get_tokens: {
     intent: 'Find the right token, and the CSS properties it is legal in',
     expectedFields:
       'count, totalMatched, tokens[].{name, tier?, brand?, mode?, rawValue?, resolvedValue?, type, ' +
-      'cssType, cssProperties, dtcgType, description}; `cssType` is the AUTHORED surface (spacing, ' +
-      'borderRadius, …) and is not derivable from the coarse `dtcgType`',
+      'cssType, cssProperties, dtcgType, description}, descriptionBrand, descriptionsNote; `cssType` is the ' +
+      'AUTHORED surface (spacing, borderRadius, …) and is not derivable from the coarse `dtcgType`; with no ' +
+      'filter the values are the default build, which is DARK mode (:root)',
     commonFailureMode:
       '`brand` outside the shipped enum (altitude|southleft — a pruned brand) is rejected at the protocol ' +
       'level by the zod input schema, before the handler runs; a missing dist/css/tokens.json (and its ' +
@@ -114,7 +122,9 @@ const METADATA = {
   },
   altitude_search_icons: {
     intent: 'Find a Phosphor icon by name/tag/category and get its exact import + registerIcons() snippet',
-    expectedFields: 'count, icons[].{name, pascalName, categories, tags, exportName, snippet}',
+    expectedFields:
+      'count, icons[].{name, pascalName, categories, tags, exportName, snippet, markup}; `snippet` imports ' +
+      'the exported components/icon/{glyphs,registry} specifiers',
     commonFailureMode: 'none observed — an unmatched query/category returns an empty icons[], not an error',
   },
   altitude_generate_theme: {
@@ -127,7 +137,7 @@ const METADATA = {
   },
   altitude_check_parity: {
     intent: 'Figma <-> code parity for one component or the full report, for any registered design-system project',
-    expectedFields: 'project, manifestPresent, components[].{tag, status, driftBasis, aiPrompt, ...}, scope, observation',
+    expectedFields: 'project, manifestPresent, components[].{tag, status, driftBasis, figmaObserved, figmaSetAbsent?, kindId, aiPrompt, ...}, scope, observation',
     commonFailureMode:
       'unknown `project` -> {error, code: ERR_UNKNOWN_DS_PROJECT, knownProjects} (ds-project.mjs); a missing ' +
       'or malformed .altitude/ds-projects.json -> ERR_MISSING_DS_REGISTRY / ERR_INVALID_DS_REGISTRY; unknown ' +
@@ -135,7 +145,9 @@ const METADATA = {
   },
   altitude_list_ds_projects: {
     intent: 'Discover design-system project ids and their Figma file / brand / docs / parity-manifest coordinates',
-    expectedFields: 'default, projects[].{id, name, brand, isDefault, figma, storybook, docs, parityManifest}',
+    expectedFields:
+      'default, projects[].{id, name, brand, isDefault, figma, stylesheet, docs, parityManifest, ' +
+      'storybook (deprecated, always null), deprecated}',
     commonFailureMode: 'missing or malformed .altitude/ds-projects.json -> {error, code: ERR_MISSING_DS_REGISTRY | ERR_INVALID_DS_REGISTRY}',
   },
   // ── resources ────────────────────────────────────────────────────────
@@ -152,7 +164,7 @@ const METADATA = {
   'altitude://a11y-report': {
     intent: 'Pull the full axe-core accessibility sweep across every component',
     expectedFields: 'the raw .altitude/a11y/report.json contents',
-    commonFailureMode: 'missing report.json -> {error, code: ERR_MISSING_ARTIFACT, hint: "pnpm run a11y:report"}',
+    commonFailureMode: 'missing report.json -> {error, code: ERR_MISSING_ARTIFACT, hint: "pnpm run a11y:report:fixture"}',
   },
   'altitude://ai-readiness/cem-digest': {
     intent: 'Pull the fleet-probe-shaped CEM digest (attributes/slots/events + doNotFlag carve-outs)',
@@ -182,7 +194,7 @@ const METADATA = {
   // ── prompts ──────────────────────────────────────────────────────────
   audit_component_parity: {
     intent: 'Draft a Figma <-> code reconciliation plan for one component, grounded in the live parity engine',
-    expectedFields: 'one user message: current status, drift basis, the parity engine\'s ready-to-run aiPrompt (if drifted), a pointer to the altitude-figma-sync skill',
+    expectedFields: 'one user message: current status, drift basis, the parity engine\'s ready-to-run aiPrompt (if drifted), and the Figma skill for that status (altitude-figma-repair / -generate / -sync)',
     commonFailureMode: 'unknown `tag` -> message body {error, code: ERR_UNKNOWN_COMPONENT}; unknown `project` -> {error, code: ERR_UNKNOWN_DS_PROJECT, knownProjects}',
   },
   generate_brand_theme: {
@@ -192,7 +204,7 @@ const METADATA = {
   },
   check_snippet_convention: {
     intent: 'Draft an altitude_validate call for a proposed snippet, plus the code -> fix self-heal loop',
-    expectedFields: 'one user message naming the exact tool call and the REPAIR.md-keyed self-heal loop',
+    expectedFields: 'one user message naming the exact tool call and the REPAIR.md-keyed self-heal loop (errors to zero, then the warnings)',
     commonFailureMode: 'empty `markup` is rejected at the protocol level by the zod argsSchema (min length 1), before the callback runs',
   },
   scaffold_component: {

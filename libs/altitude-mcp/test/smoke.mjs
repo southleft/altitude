@@ -9,6 +9,8 @@ import { dirname, join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
+import { wrappedModuleOf } from '../src/lib/react-wrappers.mjs';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_PATH = join(HERE, '..', 'src', 'server.mjs');
 
@@ -96,6 +98,11 @@ async function main() {
     const data = parseToolJson(res);
     ok(Array.isArray(data.components) && data.components.length > 0, 'returned at least one component');
     ok(data.components.every((c) => c.tag && c.migration), 'each component has tag + migration state');
+    // `summary` is ONE line: never the `Component: al-x` stub, never a code fence or a line break.
+    ok(
+      data.components.every((c) => typeof c.summary === 'string' && !/^Component:/.test(c.summary) && !/```|\n/.test(c.summary)),
+      'every summary is one line of prose (no stub, no fence, no line break)'
+    );
     // Shape, not content — the guidance artifact is a docs-build output that
     // CI's mcp-smoke job does not produce. See the note in the
     // altitude_get_component case below.
@@ -117,6 +124,8 @@ async function main() {
     ok(!!data.schema, 'schema attached');
     ok(!!data.migration, 'migration state attached');
     ok(!!data.story?.docsUrl, 'docs URL derived');
+    ok(!/storybook/i.test(data.story?.docsUrl ?? ''), 'the docs URL points at the docs site, not a retired Storybook');
+    ok(typeof data.story?.deprecated?.storyId === 'string', 'story.storyId is kept but marked deprecated');
 
     /*
      * THE ASSERTIONS BELOW MUST HOLD ON A FRESH CLONE WITH NOTHING BUILT.
@@ -183,6 +192,43 @@ async function main() {
     // not a direct export of it. Reading only the direct shape reported
     // al-theme as having no wrapper — a wrong answer, not a missing one.
     ok(data.react?.component === 'ALTheme', 'a forwardRef wrapper is found, not reported as absent');
+  }
+
+  // ALTabs imports `type { ALTab }` from components/tab BEFORE its own element
+  // import. Keying a wrapper on its FIRST web-component import handed al-tab the
+  // ALTabs wrapper and left al-tabs with no React block at all.
+  console.log('\naltitude_get_component({ tag: "al-tabs" | "al-tab" }) — keyed on elementClass, not the first import');
+  {
+    const tabs = parseToolJson(
+      await client.callTool({ name: 'altitude_get_component', arguments: { tag: 'al-tabs' } })
+    );
+    const tab = parseToolJson(await client.callTool({ name: 'altitude_get_component', arguments: { tag: 'al-tab' } }));
+    ok(tabs.react?.component === 'ALTabs', 'al-tabs maps to ALTabs (a type-only sibling import does not key it)');
+    ok(tab.react?.component === 'ALTab', 'al-tab keeps its own ALTab wrapper');
+    ok(
+      tabs.react?.eventProps?.some((e) => e.prop === 'onTabsChange'),
+      'al-tabs carries the onTabsChange event mapping'
+    );
+  }
+  {
+    // The same rule on synthetic sources, so the shapes no wrapper uses today stay covered.
+    const typeFirst = [
+      "import type { ALTab as ALWebTab } from '@southleft/al-web-components/components/tab';",
+      "import { ALTabs as ALWebTabs } from '@southleft/al-web-components/components/tabs';",
+      'export const ALTabs = createComponent({ elementClass: ALWebTabs });',
+    ].join('\n');
+    ok(wrappedModuleOf(typeFirst) === 'tabs', 'wrappedModuleOf skips an import type line and follows elementClass');
+    const inlineType = [
+      "import { type ALTableColumn, ALTable as ALWebTable } from '@southleft/al-web-components/components/table';",
+      'export const ALTable = createComponent({ elementClass: ALWebTable });',
+    ].join('\n');
+    ok(wrappedModuleOf(inlineType) === 'table', 'wrappedModuleOf reads an inline `type` specifier as a type');
+    const ambiguous = [
+      "import { ALA } from '@southleft/al-web-components/components/a';",
+      "import { ALB } from '@southleft/al-web-components/components/b';",
+      'export const ALC = createComponent({ elementClass: ALC });',
+    ].join('\n');
+    ok(wrappedModuleOf(ambiguous) === null, 'two candidate imports and no elementClass match: null, never a guess');
   }
 
   console.log('\naltitude_validate({ markup: "<al-button>Click</al-button>" })');
@@ -262,6 +308,14 @@ async function main() {
     });
     const data = parseToolJson(res);
     ok(data.tokens?.[0]?.brand === 'southleft' && !!data.tokens?.[0]?.resolvedValue, 'brand-scoped token resolved');
+    // The derived sentence quotes ONE system's values; asked about another, the
+    // response must say so rather than set altitude's blue beside southleft's orange.
+    if (data.descriptionBrand && data.descriptionBrand !== 'southleft' && data.tokens?.[0]?.description) {
+      ok(
+        typeof data.descriptionsNote === 'string' && data.descriptionsNote.includes(data.descriptionBrand),
+        'descriptionsNote names the system the descriptions quote when another brand is asked for'
+      );
+    }
   }
 
   console.log('\naltitude_get_tokens({ brand: "meridian" }) — a pruned brand must be rejected');
@@ -358,6 +412,13 @@ async function main() {
     const data = parseToolJson(res);
     ok(Array.isArray(data.icons) && data.icons.length > 0, 'returned matching icons');
     ok(!!data.icons[0]?.snippet, 'import snippet included');
+    // The specifier must be a package EXPORT. `…/dist/components/icon/glyphs.js`
+    // is not exported and fails resolution with ERR_PACKAGE_PATH_NOT_EXPORTED.
+    ok(
+      data.icons.every((i) => !/\/dist\//.test(i.snippet) && i.snippet.includes("'@southleft/al-web-components/components/icon/glyphs'")),
+      'snippets import the exported components/icon/* specifiers, never a path into dist/'
+    );
+    ok(data.icons.every((i) => i.markup === `<al-icon name="${i.name}"></al-icon>`), 'each result carries the markup to write');
   }
 
   console.log('\naltitude_generate_theme({ prompt: "ocean sunset" })');
@@ -394,6 +455,14 @@ async function main() {
     ok(
       data.projects.every((p) => p.figma?.fileKey && p.parityManifest),
       'every project names a Figma file key and a parity manifest'
+    );
+    ok(
+      data.projects.every((p) => /\/project\/[\w-]+\.css$/.test(p.stylesheet ?? '')),
+      'every project names its design-system stylesheet (project/<id>.css)'
+    );
+    ok(
+      data.projects.every((p) => 'storybook' in p && typeof p.deprecated?.storybook === 'string'),
+      '`storybook` is kept (additive-only) and marked deprecated'
     );
     projectIds = data.projects.map((p) => p.id);
   }

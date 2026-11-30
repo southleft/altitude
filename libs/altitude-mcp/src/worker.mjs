@@ -60,7 +60,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
 
-import { parseCem } from './lib/cem-parse.mjs';
+import { parseCem, oneLineSummary } from './lib/cem-parse.mjs';
 import {
   customElementsManifest,
   dsProjects,
@@ -86,8 +86,12 @@ function projectSummary(id) {
     brand: p.brand,
     isDefault: id === dsProjects.default,
     figma: { fileKey: p.figma.fileKey, fileName: p.figma.fileName, url: urlBase },
+    stylesheet: `${p.library?.workspace ?? '@southleft/al-web-components'}/project/${p.brand}.css`,
+    // DEPRECATED and always null (both Storybooks are retired); kept so callers
+    // of the shape the loopback server shares do not break. Use `docs`.
     storybook: p.storybook ? { port: p.storybook.port, brandTitle: p.storybook.brandTitle } : null,
     docs: p.docs?.productionBase ?? null,
+    deprecated: { storybook: 'Storybook was retired on 2026-08-25; always null. Use `docs`.' },
   };
 }
 
@@ -121,7 +125,7 @@ export function buildHostedServer() {
         .map((c) => ({
           tag: c.tag,
           className: c.className,
-          summary: c.summary || c.description,
+          summary: oneLineSummary(c),
           migration: getMigrationState(c.tag),
         }));
       return json({ count: components.length, components });
@@ -134,8 +138,9 @@ export function buildHostedServer() {
       title: 'List design-system projects',
       description:
         'Every design system this repo drives, from .altitude/ds-projects.json: id, display name, ' +
-        'brand, Figma file key/name/URL, Storybook port and docs base. Hosted-endpoint subset — no ' +
-        '`parityManifest` path (a build-machine filesystem path, meaningless off it).',
+        'brand, its stylesheet (project/<brand>.css), Figma file key/name/URL and docs base. ' +
+        '`storybook` is deprecated and always null. Hosted-endpoint subset — no `parityManifest` path ' +
+        '(a build-machine filesystem path, meaningless off it).',
       inputSchema: {},
     },
     async () => ({

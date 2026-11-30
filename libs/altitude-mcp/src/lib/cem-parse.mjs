@@ -18,6 +18,36 @@
 // importing from the other. Neither can silently diverge on how a CEM turns
 // into the flat `{tag, className, ...}` shape every tool/resource returns.
 
+const SUMMARY_MAX = 280;
+
+/**
+ * One line that says what a component is FOR — the field a tool lists as `summary`.
+ *
+ * The CEM `summary` (`@summary` in the class JSDoc) when it exists. Otherwise the first
+ * paragraph of the description, after dropping what is not a summary: the legacy
+ * `Component: al-x` stub line every un-documented class opened with, fenced code blocks
+ * (a whole ```html example used to arrive as the "one-line summary"), and the line breaks
+ * JSDoc wraps prose at. Capped, on a word boundary, at SUMMARY_MAX characters. Pure.
+ */
+export function oneLineSummary(component) {
+  const summary = String(component?.summary ?? '').replace(/\s+/g, ' ').trim();
+  if (summary) return clipSentence(summary);
+  const description = String(component?.description ?? '')
+    .replace(/```[\s\S]*?```/g, '\n\n')
+    .replace(/^\s*Component:\s*\S+\s*$/gim, '')
+    .trim();
+  const firstParagraph = description.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).find(Boolean) ?? '';
+  return clipSentence(firstParagraph);
+}
+
+function clipSentence(text) {
+  if (text.length <= SUMMARY_MAX) return text;
+  const cut = text.slice(0, SUMMARY_MAX);
+  const sentence = cut.match(/^(.*[.!?])\s/);
+  if (sentence && sentence[1].length > SUMMARY_MAX / 2) return sentence[1];
+  return `${cut.replace(/\s+\S*$/, '')}…`;
+}
+
 /** Parse one CEM's `modules[].declarations[]` into the flat shape every reader returns. */
 export function parseCem(cem) {
   const out = [];
