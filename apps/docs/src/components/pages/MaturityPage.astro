@@ -25,6 +25,7 @@
  * omitting the panel.
  */
 import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   MANIFEST_PATH,
   MIGRATION_CAPABILITIES,
@@ -74,7 +75,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   active="maturity"
 >
   <div class="page">
-    <div class="micro">INDEX / 06</div>
+    <div class="micro">{indexEyebrow('maturity')}</div>
     <h1 class="t-page-title">Maturity</h1>
     <p class="t-body-md mat-lede">
       One view of where all {summary.total} components stand. Nothing on this page is maintained

@@ -22,8 +22,12 @@ import ParityPanel from '../ParityPanel.astro';
 import ChecksPanel from '../ChecksPanel.astro';
 import GuidancePanel from '../GuidancePanel.astro';
 import DocsSection from '../DocsSection.astro';
+import { getCollection } from 'astro:content';
 import { exampleFor } from '../../lib/examples.mjs';
 import { figmaLinkFor } from '../../lib/parity.mjs';
+import { guidanceFor } from '../../lib/guidance.mjs';
+import { REACT_PACKAGE } from '../../lib/registration.mjs';
+import { inlineHtml } from '../../lib/inline.mjs';
 
 interface Props {
   /** The design-system context this page belongs to (lib/context.mjs). */
@@ -52,7 +56,43 @@ const figmaLink = figmaLinkFor(component.tag, project);
 
 /** Two-column rows (name + description) reused for slots / parts / methods. */
 const pairTable = (rows, nameKey = 'name') =>
-  rows.map((row) => ({ name: row[nameKey], description: row.description }));
+  rows.map((row) => ({ name: row[nameKey], description: row.description, deprecated: row.deprecated ?? null }));
+
+/*
+ * THE LEDE. The CEM summary when the class has a description; otherwise the
+ * authored guidance `purpose` (the same sentence the guidance panel opens
+ * with); otherwise a stated absence. Most components still have only the
+ * `Component: al-x` stub, and their pages led with a stat line about the
+ * manifest instead of saying what the component is for.
+ */
+const guidance = guidanceFor(await getCollection('guidance'), component, project);
+const lede = component.summary || guidance?.purpose || '';
+
+/*
+ * INSTALL — the three registration paths, not one import line. A bare
+ * side-effect import defines nothing unless `window.alAutoRegistry` was set
+ * inline in <head> first (.altitude/REGISTRATION.md, Path 1). The page's Get
+ * started link carries the full model; this is the shortest complete version.
+ */
+const pkg = project.npmPackage;
+const fromLayer = Boolean(project.brandLayer && component.libraryWorkspace === project.brandLayer.workspace);
+const replacesBase = fromLayer && Object.keys(project.brandLayer.supersedes ?? {}).includes(component.tag);
+const installPaths = [
+  {
+    label: 'PLAIN HTML / ASTRO / SVELTE / ANGULAR — FLAG INLINE IN <HEAD>, BEFORE ANY MODULE',
+    code: `<script>window.alAutoRegistry = true;</script>\n<script type="module">import '${component.importPath}';</script>`,
+  },
+  ...(component.react && REACT_PACKAGE
+    ? [{ label: 'REACT — THE WRAPPER REGISTERS ITSELF; NO FLAG', code: `import { ${component.react} } from '${REACT_PACKAGE}';` }]
+    : []),
+  {
+    label: 'MICRO-FRONTEND — A SUFFIX AND THE ELEMENTS ARE REQUIRED',
+    code:
+      `import { registerAltitude } from '${pkg}/directives/register';\n` +
+      `import { ${component.className} } from '${component.importPath}';\n` +
+      `registerAltitude({ mode: 'versioned', suffix: '1-0-0' }, [[${component.className}.el, ${component.className}]]);`,
+  },
+];
 ---
 
 <Shell
@@ -98,12 +138,22 @@ const pairTable = (rows, nameKey = 'name') =>
       }
     </div>
 
-    <p class="t-body-md detail-lede">
-      {
-        component.summary ||
-          `Reference generated from the custom elements manifest — ${component.props.length} properties, ${component.slots.length} slots, ${component.events.length} events.`
-      }
-    </p>
+    {/* The CEM description is Markdown-ish prose (`code` spans); render the
+        code spans rather than printing the backticks. Escaped by inlineHtml. */}
+    <p
+      class="t-body-md detail-lede"
+      set:html={inlineHtml(
+        lede ||
+          `No description has been written for this component yet. Its API below is generated from the custom elements manifest — ${component.props.length} properties, ${component.slots.length} slots, ${component.events.length} events.`,
+      )}
+    />
+    {
+      component.deprecationNote && (
+        <p class="t-body-md detail-lede detail-deprecated" data-deprecated>
+          <strong>Deprecated.</strong> {component.deprecationNote}
+        </p>
+      )
+    }
 
     <!-- Playground first: the reader arrives wanting to see the component, so it
          sits directly under the title/lede, above the authored guidance. The
@@ -122,14 +172,29 @@ const pairTable = (rows, nameKey = 'name') =>
          the axe report. They qualify the component the reader just played with:
          whether the design file agrees with it, and what a machine found wrong
          with it. -->
-    <ParityPanel tag={component.tag} project={project} />
+    <ParityPanel tag={component.tag} project={project} component={component} />
     <ChecksPanel component={component} />
 
     <DocsSection id="install" label="INSTALL" meta={component.importPath} rawMeta>
-      <pre class="code code--inline detail-install">{`import '${component.importPath}';${
-        component.react ? `
-import { ${component.react} } from '@southleft/al-react';` : ''
-      }`}</pre>
+      <p class="t-body-sm detail-install-note">
+        Load <code class="mono">{pkg}/css/main.css</code> and then{' '}
+        <code class="mono">{pkg}/project/{project.id}.css</code> once per page, then register by ONE of
+        these paths — never two in one document. The full model is on{' '}
+        <a href={href('/get-started')}>Get started</a>.
+        {replacesBase && (
+          <>
+            {' '}This component REPLACES the base <code class="mono">&lt;{component.tag}&gt;</code> under the
+            same tag: import this module, never the base one as well, and evaluate it first —{' '}
+            <code class="mono">customElements.define</code> is first-come.
+          </>
+        )}
+      </p>
+      {installPaths.map((path) => (
+        <figure class="detail-install">
+          <figcaption class="micro">{path.label}</figcaption>
+          <pre class="code code--inline">{path.code}</pre>
+        </figure>
+      ))}
     </DocsSection>
 
     <DocsSection
@@ -139,6 +204,46 @@ import { ${component.react} } from '@southleft/al-react';` : ''
     >
       <PropsTable rows={component.props} />
     </DocsSection>
+
+    {/*
+      JS-ONLY PROPERTIES — public fields with no attribute (al-table's
+      `selectedRowKeys`, al-select's `dataSource`). The props table above is
+      built from attributes, so these were invisible on every surface of the
+      site. Element references the component keeps on its own render tree are
+      named, not tabled: public in the manifest, never API.
+    */}
+    {
+      (component.jsProps.length > 0 || component.elementReferences.length > 0) && (
+        <DocsSection
+          id="js-properties"
+          label="PROPERTIES (JS ONLY)"
+          meta={String(component.jsProps.length)}
+        >
+          {component.jsProps.length > 0 ? (
+            <>
+              <p class="t-body-sm detail-js-note">
+                Public fields with no attribute: set or read them from JavaScript, never in markup.
+              </p>
+              <PropsTable rows={component.jsProps.map((p) => ({ ...p, default: p.readonly ? 'read-only' : p.default }))} />
+            </>
+          ) : (
+            <p class="empty-note">EVERY PUBLIC PROPERTY OF THIS COMPONENT HAS AN ATTRIBUTE.</p>
+          )}
+          {component.elementReferences.length > 0 && (
+            <p class="t-body-sm detail-js-note" data-element-references={component.elementReferences.length}>
+              Also public in the manifest, and not API:{' '}
+              {component.elementReferences.map((name, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <code class="mono">{name}</code>
+                </>
+              ))}{' '}
+              — element references the component keeps on its own render tree. Do not set them.
+            </p>
+          )}
+        </DocsSection>
+      )
+    }
 
     <DocsSection id="slots" label="SLOTS" meta={String(component.slots.length)}>
       {
@@ -240,8 +345,13 @@ import { ${component.react} } from '@southleft/al-react';` : ''
             </div>
             {component.methods.map((method) => (
               <div class="spec-table__row">
-                <span class="spec-table__name">{method.name}()</span>
-                <span class="spec-table__type">{method.description || '—'}</span>
+                <span class="spec-table__name">
+                  {method.name}(){method.deprecated && <span class="status status--deprecated">deprecated</span>}
+                </span>
+                <span class="spec-table__type">
+                  {method.deprecated && <strong>Deprecated — {method.deprecated} </strong>}
+                  {method.description || '—'}
+                </span>
               </div>
             ))}
           </div>
@@ -281,7 +391,28 @@ import { ${component.react} } from '@southleft/al-react';` : ''
   }
 
   .detail-install {
-    margin-bottom: 44px;
+    margin: 0 0 16px;
+  }
+
+  .detail-install figcaption {
+    margin: 0 0 6px;
+  }
+
+  .detail-install pre {
+    margin: 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .detail-install-note,
+  .detail-js-note {
+    margin: 0 0 16px;
+    max-width: 680px;
+    color: var(--fg-weak);
+  }
+
+  .detail-deprecated {
+    margin-top: -24px;
   }
 
   .detail-source {

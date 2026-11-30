@@ -45,6 +45,15 @@
 
 /    /docs/    302
 
+# THE AGENT ENTRY POINTS AT THE SITE ROOT. llmstxt.org puts the map at
+# `/llms.txt`, and that is the first URL an agent tries — it 404'd, because
+# the docs (which generate it) live under /docs/. Same reasoning as `/` above:
+# the docs ARE what the root means, and 302 so the rule stays cheap to change.
+# Exact paths, no splat. If a root llms.txt is ever deployed as a file, note
+# that Cloudflare follows the redirect regardless of the asset.
+/llms.txt         /docs/llms.txt         302
+/llms-full.txt    /docs/llms-full.txt    302
+
 # OpenPencil canvas editor (apps/open-pencil), built into dist/open-pencil/ by
 # build:app-open-pencil. Everything UNDER /open-pencil/ is served through the password
 # gate in functions/open-pencil/_middleware.js, and Cloudflare does not apply this file

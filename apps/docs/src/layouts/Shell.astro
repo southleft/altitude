@@ -34,21 +34,15 @@ import ThemeRuntime from '../components/ThemeRuntime.astro';
 import LiveRuntime from '../components/LiveRuntime.astro';
 import BrandRuntime from '../components/BrandRuntime.astro';
 import { SITE, base } from '../lib/site.mjs';
+import { markdownTwinOf } from '../lib/nav.mjs';
 
 interface Props {
   /** The design-system context this page belongs to (lib/context.mjs). */
   context: any;
   title: string;
   description?: string;
-  active?:
-    | 'overview'
-    | 'foundations'
-    | 'motion'
-    | 'icons'
-    | 'utilities'
-    | 'components'
-    | 'maturity'
-    | 'migration';
+  /** Which INDEX entry is current — an id from `src/lib/nav.mjs`. */
+  active?: string;
   activeSlug?: string;
   /** Load the component runtime (only detail pages render live elements). */
   liveComponents?: boolean;
@@ -66,6 +60,8 @@ const {
 const { project, site } = context;
 const pageTitle = title === site.name ? site.title : `${title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).toString();
+/** Every page has a Markdown twin; the head and the sidebar both point at it. */
+const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
 ---
 
 <!doctype html>
@@ -99,6 +95,11 @@ const canonical = new URL(Astro.url.pathname, SITE.url).toString();
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    {/* The same page as Markdown, and this design system's llms.txt map —
+        discoverable from the HTML, not only to an agent that already knows
+        the URLs (llmstxt.org). */}
+    <link rel="alternate" type="text/markdown" href={markdownHref} />
+    <link rel="alternate" type="text/plain" title="llms.txt" href={context.href('/llms.txt')} />
 
     <!--
       Restore the saved theme before first paint. With nothing stored, the
@@ -220,10 +221,10 @@ const canonical = new URL(Astro.url.pathname, SITE.url).toString();
       data-brand-host
     >
       <div class="shell">
-        <Sidebar context={context} active={active} activeSlug={activeSlug} />
+        <Sidebar context={context} active={active} activeSlug={activeSlug} markdownHref={markdownHref} />
         {/*
           SEARCH INDEXING — `data-pagefind-body` marks what Pagefind indexes,
-          and scoping it to <main> keeps the sidebar's 68 component links out of
+          and scoping it to <main> keeps the sidebar's component links out of
           every single page's index (without it, every page matches every
           component name and the results are noise).
 

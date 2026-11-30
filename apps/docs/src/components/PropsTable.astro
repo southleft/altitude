@@ -14,6 +14,8 @@ interface Props {
     type: string;
     default: string;
     description: string;
+    /** The `@deprecated` message, when the manifest marks the member deprecated. */
+    deprecated?: string | null;
   }[];
 }
 
@@ -29,10 +31,15 @@ const { rows } = Astro.props;
         <span>DEFAULT</span>
       </div>
       {rows.map((row) => (
-        <div class="spec-table__row">
-          <span class="spec-table__name">{row.name}</span>
+        <div class="spec-table__row" data-deprecated={row.deprecated ? '' : undefined}>
+          <span class="spec-table__name">
+            {row.name}
+            {/* A deprecated name still works — it says so, and says what to use. */}
+            {row.deprecated && <span class="status status--deprecated">deprecated</span>}
+          </span>
           <span class="spec-table__type">
             {row.type}
+            {row.deprecated && <span class="spec-table__desc"><strong>Deprecated — {row.deprecated}</strong></span>}
             {row.description && <span class="spec-table__desc">{row.description}</span>}
           </span>
           <span class="spec-table__default">{row.default}</span>

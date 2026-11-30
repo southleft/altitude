@@ -49,6 +49,7 @@
  * was not already doing.
  */
 import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   ICONS,
   ICON_COUNT,
@@ -112,7 +113,7 @@ import '@southleft/al-web-components/components/icon/lazy';`;
   active="icons"
 >
   <div class="page">
-    <div class="micro">INDEX / 03</div>
+    <div class="micro">{indexEyebrow('icons')}</div>
     <h1 class="t-page-title">Icons</h1>
     <p class="t-body-md icons-lede">
       {ICON_COUNT} glyphs from <a href="https://phosphoricons.com" rel="noreferrer">Phosphor</a> at

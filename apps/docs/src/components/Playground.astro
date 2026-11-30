@@ -24,7 +24,12 @@
  */
 interface Props {
   /** The design-system project whose tokens the stage renders under. */
-  project: { brand: string; id: string };
+  project: {
+    brand: string;
+    id: string;
+    npmPackage: string;
+    brandLayer: { root: string; workspace: string; supersedes?: Record<string, string> } | null;
+  };
   /** Story-derived preview markup (lib/examples.mjs), or a reason there is none. */
   example?: { ok: boolean; html?: string; styles?: string; story?: string; reason?: string } | null;
   component: {
@@ -42,7 +47,7 @@ interface Props {
 import { base } from '../lib/site.mjs';
 import { iconSlotDefaults } from '../lib/contracts.mjs';
 import { ICONS } from '../lib/icons.mjs';
-import { COMPONENTS } from '../lib/registry.mjs';
+import { COMPONENTS, libraryRecords } from '../lib/registry.mjs';
 
 const { component, project, example = null } = Astro.props;
 
@@ -148,6 +153,35 @@ const mountHtml = hasExample
  */
 const showTextControl = hasDefaultSlot && !hasExample;
 
+/*
+ * THE IMPORTS THE HTML SNIPPET NEEDS — every element its markup uses, plus the
+ * theme host (and `al-icon` when an icon slot is on). A snippet that named
+ * only this component's module rendered its nested `<al-heading>`s and
+ * `<al-button>`s as inert unknown tags in a consumer's page. A brand-layer
+ * module comes FIRST: it may replace a base component under the same tag, and
+ * `customElements.define` is first-come. Deprecated glyph elements
+ * (`al-icon-*`) are registered by the icon module.
+ */
+const layerRecords = project.brandLayer ? libraryRecords(project.brandLayer).records : [];
+const importByTag = new Map<string, string>([
+  ...COMPONENTS.map((c) => [c.tag, c.importPath] as [string, string]),
+  ...layerRecords.map((c: any) => [c.tag, c.importPath] as [string, string]),
+]);
+const layerImports = new Set(layerRecords.map((c: any) => c.importPath));
+const usedTags = [
+  'al-theme',
+  ...(hasExample ? [...example!.html!.matchAll(/<(al-[a-z0-9-]+)/g)].map((m) => m[1]) : []),
+  component.tag,
+  ...(iconSlots.length ? ['al-icon'] : []),
+];
+const snippetImports = [
+  ...new Set(
+    usedTags
+      .map((tag) => importByTag.get(tag) ?? (/^al-icon-/.test(tag) ? importByTag.get('al-icon') : undefined))
+      .filter((path): path is string => Boolean(path)),
+  ),
+].sort((a, b) => Number(layerImports.has(b)) - Number(layerImports.has(a)));
+
 /** Counted from what is actually rendered, so the header cannot overstate it. */
 const controlCount = enums.length + flags.length + (showTextControl ? 1 : 0) + iconSlots.length;
 
@@ -164,6 +198,10 @@ const config = {
   brand: project.brand,
   /** Its bundle's id — what the copyable snippet tells a consumer to link. */
   projectId: project.id,
+  /** The package a consumer installs, for the snippet's stylesheet and import lines. */
+  pkg: project.npmPackage,
+  /** Every module the HTML snippet's markup needs, brand layer first. */
+  snippetImports,
   react: component.react,
   hasDefaultSlot: showTextControl,
   hasExample,
@@ -514,6 +552,8 @@ const config = {
       tag: string;
       brand: string;
       projectId: string;
+      pkg: string;
+      snippetImports: string[];
       react: string | null;
       hasDefaultSlot: boolean;
       hasExample: boolean;
@@ -775,19 +815,38 @@ ${children}${indent}</${name}>
       if (config.iconSlots.length > 0 && state.tab !== 'react') {
         element = withIconSlots(element, config.tag, state.icons);
       }
-      // The HTML path ships the STYLESHEET and the theme host too. Pasted on
-      // its own the element renders under whatever palette the destination page
-      // already has, which is the base bundle unless that page loaded a design
-      // system — and since `brand` was removed there is no attribute that can
-      // fix it afterwards. The link is the load-bearing half; the host carries
-      // mode and the other axes. The React path ships neither: an app using the
-      // wrappers imports its bundle and mounts its theme host once, at the root.
-      return state.tab === 'react'
-        ? element
-        : `<link rel="stylesheet" href="@southleft/al-web-components/project/${config.projectId}.css" />
-<al-theme>
-  ${element}
-</al-theme>`;
+      // The HTML path ships EVERYTHING the markup needs to render in a page of
+      // its own: both stylesheets (main.css, then this system's bundle — since
+      // `brand` was removed no attribute can fix a missing bundle afterwards),
+      // the registration flag (inline, before any module, or the imports define
+      // nothing), one import per element used, and the theme host. It used to
+      // ship one bare-specifier stylesheet link and no flag or imports, so a
+      // pasted snippet rendered as inert unknown tags. The React path ships
+      // none of this: an app using the wrappers imports its stylesheets and
+      // mounts its theme host once, at the root (see Get started).
+      //
+      // The tags are assembled from pieces because this code itself sits in a
+      // <script>: a literal closing script tag (or a comment opener) in it
+      // would end, or re-mode, the enclosing element as the HTML is parsed.
+      if (state.tab === 'react') return element;
+      const openScript = '<' + 'script';
+      const closeScript = '</' + 'script>';
+      const comment = (text: string) => `${'<' + '!--'} ${text} --${'>'}`;
+      return [
+        comment(
+          'Once per page, in <head>: the two stylesheets, the flag BEFORE any module script, then one import per element. Package specifiers resolve through a bundler (Vite, Astro).',
+        ),
+        `<link rel="stylesheet" href="${config.pkg}/css/main.css" />`,
+        `<link rel="stylesheet" href="${config.pkg}/project/${config.projectId}.css" />`,
+        `${openScript}>window.alAutoRegistry = true;${closeScript}`,
+        `${openScript} type="module">`,
+        ...config.snippetImports.map((path) => `  import '${path}';`),
+        closeScript,
+        '',
+        '<al-theme mode="light">',
+        `  ${element}`,
+        '</al-theme>',
+      ].join('\n');
     };
 
     const render = () => {

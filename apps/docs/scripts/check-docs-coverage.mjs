@@ -41,6 +41,11 @@ import { fileURLToPath } from 'node:url';
 import { COMPONENTS, registryReport, STATS } from '../src/lib/registry.mjs';
 import { exampleReport } from '../src/lib/examples.mjs';
 import { CONTEXTS } from '../src/lib/context.mjs';
+import { patternsFor } from '../src/lib/patterns.mjs';
+import { vocabularyFor, unknownTagsIn } from '../src/lib/markup.mjs';
+import { llmsTxt, llmsTokens, llmsComponents, llmsA11y, statusJson } from '../src/lib/artifacts.mjs';
+import { a11yFor } from '../src/lib/a11y.mjs';
+import { getStartedMarkdown, patternsIndexMarkdown, patternMarkdown } from '../src/lib/markdown.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ROUTE_FILE = path.join(APP_ROOT, 'src', 'pages', 'components', '[slug].astro');
@@ -160,38 +165,104 @@ for (const { project, registry, site } of CONTEXTS) {
   }
 }
 
-/* ------------------------------------ orphaned production surfaces (task 5) */
+/* ------------------------------------------------ the install line is real */
 
 /**
- * A design system may ADVERTISE a deployed Storybook that nothing in this repo
- * builds. `storybook.productionBase` is consumed by
- * `libs/altitude-mcp/src/lib/stories.mjs` to build absolute doc links, so an
- * orphan is not cosmetic: every generated link into it 404s. Reported, never
- * failed — the registry is not this app's to fix, and a docs deploy must not
- * block on it — but never silent either.
+ * `npmPackage` must be a workspace package's name. It is what every install
+ * line on the site prints, and it shipped as `@southleft/@southleft/…` on every
+ * site (a scope prefixed onto a name that already had one) with nothing to say
+ * so.
  */
-const rootPackage = JSON.parse(fs.readFileSync(path.join(APP_ROOT, '..', '..', 'package.json'), 'utf8'));
-const builtStorybookPaths = Object.entries(rootPackage.scripts ?? {})
-  .filter(([name]) => name.startsWith('build:storybook'))
-  .map(([, command]) => /--output-dir\s+\S*?dist\/(\S+)/.exec(command)?.[1])
-  .filter(Boolean);
-
-const orphans = CONTEXTS.map(({ project }) => project)
-  .filter((project) => project.storybookProductionBase)
-  .filter((project) => {
-    const suffix = project.storybookProductionBase.replace(/^https?:\/\/[^/]+\//, '');
-    return !builtStorybookPaths.some((built) => built === suffix);
-  });
-
-if (orphans.length) {
-  console.log('\nOrphaned production surfaces');
-  for (const project of orphans) {
-    console.log(
-      `  ${project.id.padEnd(12)}: storybook.productionBase advertises ${project.storybookProductionBase}, ` +
-        `which no build:storybook-* script in the workspace root emits ` +
-        `(built: ${builtStorybookPaths.join(', ') || 'none'}). This docs site does not link to it.`,
+const workspacePackages = new Set(
+  ['libs', 'apps']
+    .flatMap((dir) => {
+      const root = path.join(APP_ROOT, '..', '..', dir);
+      return fs.existsSync(root) ? fs.readdirSync(root).map((name) => path.join(root, name, 'package.json')) : [];
+    })
+    .filter((file) => fs.existsSync(file))
+    .map((file) => JSON.parse(fs.readFileSync(file, 'utf8')).name)
+    .filter(Boolean),
+);
+for (const { project } of CONTEXTS) {
+  if (!workspacePackages.has(project.npmPackage)) {
+    failures.push(
+      `${project.id}: the install line names "${project.npmPackage}", which is no workspace package's name ` +
+        '(library.workspace in .altitude/ds-projects.json must be the full package name).',
     );
   }
+}
+
+/* ------------------------------------------------------------- patterns */
+
+/**
+ * A pattern is the markup agents copy most, so it must use only elements and
+ * attributes the manifest declares. An error FAILS; a story that cannot be
+ * shown as static markup (a property binding) is reported — the page says so.
+ */
+console.log('\nPatterns (Patterns/… stories under each library\'s patterns/)');
+for (const context of CONTEXTS) {
+  const { patterns, skipped } = await patternsFor(context);
+  console.log(`  ${context.project.id.padEnd(12)}: ${patterns.length} pattern(s)`);
+  for (const pattern of patterns) {
+    const stories = pattern.stories.length;
+    const rendered = pattern.stories.filter((story) => story.ok).length;
+    console.log(`    ${pattern.slug.padEnd(24)} ${rendered}/${stories} stories rendered, ${pattern.errors.length} error(s), ${pattern.warnings.length} warning(s)`);
+    for (const error of pattern.errors) failures.push(`${context.project.id}/patterns/${pattern.slug}: ${error}`);
+    for (const miss of pattern.unrendered) console.log(`      not rendered — ${miss.story}: ${miss.reason}`);
+  }
+  for (const item of skipped) console.log(`    skipped ${item.file}: ${item.reason}`);
+}
+
+/* ------------------------------------------- the machine artifacts' facts */
+
+/**
+ * Two classes of false statement the machine artifacts used to ship, both now
+ * re-derived here without a build:
+ *
+ *   * an `<al-*>` element NAMED in an artifact that no manifest declares — the
+ *     rules said "if it is not there, it does not exist" while listing
+ *     `<al-tag>` and `<al-stat-card>` (eval fixtures) as correct usage;
+ *   * accessibility in status.json disagreeing with `a11yFor(component)` — a
+ *     bare-slug call published 65 of 67 components as NOT MEASURED.
+ *
+ * The verbatim repo documents (MIGRATION.md, REGISTRATION.md) are excluded from
+ * the tag scan: the migration guide names REMOVED components on purpose.
+ */
+console.log('\nMachine artifacts (rendered in Node, no build)');
+for (const context of CONTEXTS) {
+  const vocabulary = vocabularyFor(context);
+  const { patterns } = await patternsFor(context);
+  const texts = {
+    'llms.txt': await llmsTxt(context),
+    'llms-tokens.txt': llmsTokens(context),
+    'llms-components.txt': await llmsComponents(context),
+    'llms-a11y.txt': llmsA11y(context),
+    'get-started.md (quick start)': getStartedMarkdown(context).split('\n---\n')[0],
+    'patterns.md': await patternsIndexMarkdown(context),
+    ...Object.fromEntries(patterns.map((pattern) => [`patterns/${pattern.slug}.md`, patternMarkdown(pattern, context)])),
+  };
+  let named = 0;
+  for (const [name, text] of Object.entries(texts)) {
+    const unknown = unknownTagsIn(text, vocabulary);
+    named += unknown.length;
+    for (const tag of unknown) failures.push(`${context.project.id}/${name} names <${tag}>, which no manifest this system loads declares.`);
+  }
+  const status = statusJson(context);
+  let disagree = 0;
+  for (const row of status.components) {
+    const component = context.registry.components.find((c) => c.tag === row.tag);
+    const expected = a11yFor(component).measured;
+    if (row.accessibility.measured !== expected) {
+      disagree += 1;
+      failures.push(
+        `${context.project.id}/status.json: <${row.tag}> accessibility.measured is ${row.accessibility.measured}, a11yFor says ${expected}.`,
+      );
+    }
+  }
+  console.log(
+    `  ${context.project.id.padEnd(12)}: ${Object.keys(texts).length} artifacts, ${named} unknown element name(s); ` +
+      `status.json a11y ${status.components.length - disagree}/${status.components.length} agree with the panels`,
+  );
 }
 
 if (failures.length) {

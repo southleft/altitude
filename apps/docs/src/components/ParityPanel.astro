@@ -22,30 +22,39 @@
  */
 import {
   parityForProject,
-  PARITY_STATUS,
+  parityDisplay,
+  propertyComparison,
+  untrackedNoteFor,
   DRIFT_BASIS,
   PARITY_AVAILABLE,
   PARITY_FAILURES,
 } from '../lib/parity.mjs';
 import DocsSection from './DocsSection.astro';
+import { inlineHtml } from '../lib/inline.mjs';
 
 interface Props {
   tag: string;
   /** The design-system project whose site this panel is rendering on. */
   project: any;
+  /** The component record — which library it ships in decides the untracked note. */
+  component?: any;
 }
 
-const { tag, project } = Astro.props;
+const { tag, project, component } = Astro.props;
 const rows = parityForProject(tag, project);
 
 /** Projects whose Figma side has never been observed, so their status is partial. */
-const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName);
+const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName && !row.figmaSetAbsent);
+
+/* WHY NO ROW — shared with the `.md` twin (parity.mjs `untrackedNoteFor`). */
+const untracked = untrackedNoteFor(component, project);
+const outsideScope = untracked.kind === 'outside-scope';
 ---
 
 <DocsSection
   id="parity"
   label="FIGMA PARITY"
-  meta={PARITY_AVAILABLE ? (rows[0] ? rows[0].projectName.toUpperCase() : 'NOT TRACKED') : 'UNAVAILABLE'}
+  meta={PARITY_AVAILABLE ? (rows[0] ? rows[0].projectName.toUpperCase() : outsideScope ? 'OUTSIDE THIS SYSTEM’S PARITY SCOPE' : 'NOT SEEDED') : 'UNAVAILABLE'}
 >
 
 {
@@ -59,17 +68,7 @@ const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName);
 
 {
   PARITY_AVAILABLE && rows.length === 0 && (
-    <p class="empty-note">
-      {/* Two different situations reach this line and they must not be
-          conflated. A base-library component with no row is outside every
-          system's scope. A BRAND LAYER component always has a scope — the one
-          system it was built for — but only appears here once that system's
-          Figma file has a component set seeded for it in its parity manifest.
-          Saying "outside every scope" for the second case states something
-          false about a component that is very much in scope. */}
-      NO DESIGN-SYSTEM PROJECT TRACKS THIS COMPONENT AGAINST A FIGMA FILE — IT IS EITHER OUTSIDE EVERY
-      PROJECT’S DECLARED SCOPE, OR NOT YET SEEDED INTO ITS PROJECT’S PARITY MANIFEST.
-    </p>
+    <p class="empty-note" data-parity-untracked={untracked.kind} set:html={inlineHtml(untracked.text)} />
   )
 }
 
@@ -77,16 +76,28 @@ const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName);
   rows.length > 0 && (
     <div class="parity" data-parity-panel data-parity-tag={tag}>
       {rows.map((row) => {
-        const status = PARITY_STATUS[row.status];
+        const status = parityDisplay(row);
         const basis = DRIFT_BASIS[row.driftBasis];
+        const comparison = propertyComparison(row);
         return (
           <div class="parity__row" data-parity-project={row.project}>
             <div class="parity__head">
-              <span class={`status status--parity-${status.tone}`} data-parity-status={row.status}>
+              {/* `data-parity-status` is the ENGINE's id (the gate checks it);
+                  the label is the display state, which refuses to claim drift
+                  against a set that is absent or a sync that never happened. */}
+              <span
+                class={`status status--parity-${status.tone}`}
+                data-parity-status={row.status}
+                data-parity-display={status.id}
+              >
                 {status.label}
               </span>
               <span class="parity__project">{row.projectName}</span>
-              {row.figmaSetName && <span class="chip-tag chip-tag--weak">FIGMA SET · {row.figmaSetName}</span>}
+              {row.figmaSetName && (
+                <span class="chip-tag chip-tag--weak">
+                  FIGMA SET · {row.figmaSetName}{row.figmaSetAbsent ? ' (NOT FOUND)' : ''}
+                </span>
+              )}
               {/*
                 The headline the status alone hides. The seven status buckets are
                 decided by a DIGEST comparison; the property-level diff is a
@@ -94,18 +105,26 @@ const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName);
                 twenty disagreements against the live canvas. Surfacing the count
                 beside the badge is what stops "green" from being read as "1:1".
               */}
-              {row.disagreements && row.disagreements.length > 0 && (
+              {comparison.state === 'compared' && comparison.count > 0 && (
                 <span
                   class="chip-tag chip-tag--warn"
-                  data-parity-disagreement-count={row.disagreements.length}
+                  data-parity-disagreement-count={comparison.count}
                   title="Property-level differences between the code contract and the live Figma set. Separate from the status badge, which compares digests."
                 >
-                  {row.disagreements.length} PROPERTY DIFF{row.disagreements.length === 1 ? '' : 'S'}
+                  {comparison.count} PROPERTY DIFF{comparison.count === 1 ? '' : 'S'}
                 </span>
               )}
-              {row.disagreements && row.disagreements.length === 0 && (
+              {/* "1:1" only when properties were actually compared. A
+                  comparison over zero facts (an `anatomySource: unavailable`
+                  projection entry, or an absent set) proves nothing. */}
+              {comparison.state === 'compared' && comparison.count === 0 && !row.figmaSetAbsent && (
                 <span class="chip-tag chip-tag--weak" data-parity-disagreement-count="0">
                   1:1 ON EVERY PROPERTY
+                </span>
+              )}
+              {(comparison.state === 'not-compared' || (comparison.state === 'compared' && comparison.count === 0 && row.figmaSetAbsent)) && (
+                <span class="chip-tag chip-tag--weak" data-parity-disagreement-count="none">
+                  NO PROPERTIES COMPARED
                 </span>
               )}
               {/*
@@ -134,14 +153,16 @@ const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName);
               <div>
                 <dt class="micro">FIGMA SIDE</dt>
                 <dd
-                  data-parity-observed={String(row.figmaObserved)}
+                  data-parity-observed={String(row.figmaObserved && !row.figmaSetAbsent)}
                   data-parity-provenance={row.observationProvenance}
                 >
-                  {row.figmaObserved
-                    ? 'OBSERVED'
-                    : row.observationProvenance === 'stale-file'
-                      ? 'STALE — READ FROM A DIFFERENT FILE'
-                      : 'NEVER OBSERVED'}
+                  {row.figmaSetAbsent
+                    ? 'SET NOT FOUND IN THE FILE'
+                    : row.figmaObserved
+                      ? 'OBSERVED'
+                      : row.observationProvenance === 'stale-file'
+                        ? 'STALE — READ FROM A DIFFERENT FILE'
+                        : 'NEVER OBSERVED'}
                 </dd>
               </div>
               <div>
@@ -205,6 +226,12 @@ const unobserved = rows.filter((row) => !row.figmaObserved && row.figmaSetName);
             )}
 
             {row.note && <p class="parity__note">{row.note}</p>}
+            {!row.note && row.status === 'excluded' && (
+              <p class="parity__note">
+                Excluded by this system’s parity scope rules; the registry records no reason for this
+                component.
+              </p>
+            )}
           </div>
         );
       })}

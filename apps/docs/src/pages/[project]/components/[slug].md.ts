@@ -17,7 +17,7 @@ export function getStaticPaths() {
 export const GET: APIRoute = async ({ props }) => {
   const { project, component } = props as any;
   const guidance = await getCollection('guidance');
-  return new Response(componentMarkdown(component, contextFor(project), guidance), {
+  return new Response(await componentMarkdown(component, contextFor(project), guidance), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   });
 };

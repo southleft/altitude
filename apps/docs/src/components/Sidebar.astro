@@ -20,49 +20,26 @@
  */
 import { PROJECTS } from '../lib/projects.mjs';
 import { contextFor } from '../lib/context.mjs';
+import { INDEX } from '../lib/nav.mjs';
 import Logo from './Logo.astro';
 import SearchIcon from './SearchIcon.astro';
 
 interface Props {
   context: any;
-  /** Which INDEX entry is current. */
-  active?:
-    | 'overview'
-    | 'foundations'
-    | 'motion'
-    | 'icons'
-    | 'utilities'
-    | 'components'
-    | 'maturity'
-    | 'migration';
+  /** Which INDEX entry is current — an id from `src/lib/nav.mjs`. */
+  active?: string;
   /** Slug of the component detail page being viewed, if any. */
   activeSlug?: string;
+  /** This page's Markdown twin, for the agents link at the foot. */
+  markdownHref?: string;
 }
 
-const { context, active, activeSlug } = Astro.props;
+const { context, active, activeSlug, markdownHref } = Astro.props;
 const { project, registry, site, href } = context;
 
-// The INDEX order is the reading order, and it is the same order the page
-// eyebrows count in (INDEX / 00 … 07). Motion, Icons and Utilities sit beside
-// Foundations because they are the same kind of thing — shared layers every
-// component reads — not components of their own. Icons in particular: the
-// 1,512 glyphs are the PAYLOAD of `<al-icon>`, which is why they are one INDEX
-// entry here and not 1,512 rows in the atomic groups below.
-//
-// Maturity and Migration come AFTER Components, and the order is the reason
-// they were added last rather than a ranking: both are about the STATE of the
-// catalog — where each component has got to, and how to move a consumer onto
-// it — so neither means anything until you have met the catalog itself.
-const index = [
-  { id: 'overview', label: 'Overview', path: '/' },
-  { id: 'foundations', label: 'Foundations', path: '/foundations' },
-  { id: 'motion', label: 'Motion', path: '/motion' },
-  { id: 'icons', label: 'Icons', path: '/icons' },
-  { id: 'utilities', label: 'Utilities', path: '/utilities' },
-  { id: 'components', label: 'Components', path: '/components' },
-  { id: 'maturity', label: 'Maturity', path: '/maturity' },
-  { id: 'migration', label: 'Migration', path: '/migration' },
-] as const;
+// The INDEX — order and labels — is `src/lib/nav.mjs`, the same list every
+// page's "INDEX / 0N" eyebrow is numbered from, so the two cannot disagree.
+const index = INDEX;
 
 /** Every design system's site, so any of them is one click from any other. */
 const systems = PROJECTS.map((candidate) => ({
@@ -223,6 +200,19 @@ const systems = PROJECTS.map((candidate) => ({
       <span class="micro">THEME / <span data-theme-label>LIGHT</span></span>
       <button class="switch" type="button" data-theme-toggle aria-label="Toggle color theme"></button>
     </div>
+    {/*
+      FOR AGENTS. The machine surfaces were reachable only by knowing their
+      URLs: no page linked llms.txt, and nothing said a page has a Markdown
+      twin. Visible on every page, beside the `<link rel="alternate">` in the
+      head, so a human can hand the URL to an agent and an agent that reads
+      the HTML finds the text.
+    */}
+    <p class="sidebar__agents" data-agents-links>
+      <span class="micro">FOR AGENTS</span>
+      <a href={href('/llms.txt')}>llms.txt</a>
+      <a href={href('/llms-full.txt')}>llms-full.txt</a>
+      {markdownHref && <a href={markdownHref}>this page as Markdown</a>}
+    </p>
     <div class="sidebar__version">{site.footprint}</div>
   </div>
 </aside>

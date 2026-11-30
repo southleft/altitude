@@ -26,6 +26,7 @@ import path from 'node:path';
 import { choreography, keyframePresets } from '@southleft/al-web-components/motion';
 import { repoRoot } from './repo-root.mjs';
 import { TOKENS, brandOverrides, group, resolve } from './tokens.mjs';
+import { DEFAULT_PROJECT } from './projects.mjs';
 
 const REPO_ROOT = repoRoot();
 
@@ -172,10 +173,10 @@ export function themeMotionTokens() {
  *
  * Why this exists. The axis matrix above is parsed from `theme.scss`, which is
  * brand-agnostic; the live probe on the page resolves at an element inside the
- * branded `<al-theme>`. Those two agree only for as long as no brand redeclares
- * an animation token. Today none does — no `tokens-brand-*.scss` partial
- * contains the string `animation` — so the matrix is what every brand actually
- * resolves, in both modes.
+ * branded `<al-theme>`. Those two agree only for as long as no design system's
+ * stylesheet (`project/<id>.css`) gives an animation token a different value
+ * from the reference system's, in either mode — so the matrix is what every
+ * system actually resolves for exactly as long as this list is empty.
  *
  * But that is a fact about the current token sources, not a property of the
  * system, and `.altitude/BRANDS.md` §9.4 describes the shape of the failure it
@@ -183,14 +184,16 @@ export function themeMotionTokens() {
  * `:host` block for that mode, so an override could land asymmetrically across
  * light and dark. Rather than leave the page silently asserting a
  * brand-independence that a future token edit could falsify, it reads the
- * brand's own partial and reports what it finds. A brand that starts overriding
- * motion makes the page say so, instead of making the page wrong.
+ * system's own stylesheet and reports what it finds. A system that starts
+ * overriding motion makes the page say so, instead of making the page wrong.
  *
- * Reuses `brandOverrides()` — the same parser Foundations uses for its brand
- * delta table — rather than re-reading the partials here.
+ * Reuses `brandOverrides()` — the same comparison Foundations uses for its
+ * brand delta table — rather than re-reading the stylesheet here.
+ *
+ * @param {object} project a docs project record
  */
-export function brandMotionOverrides(brand) {
-  const all = brandOverrides(brand);
+export function brandMotionOverrides(project) {
+  const all = brandOverrides(project, DEFAULT_PROJECT);
   return {
     available: all.available,
     reason: all.reason,

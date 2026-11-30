@@ -25,12 +25,14 @@
  *      for the HTML/React framework switcher.
  *
  * WHAT COUNTS AS A COMPONENT — a structural rule, not a name list. The CEM
- * declares 105 custom elements, but 37 of those are the concrete icon glyphs
- * emitted from `components/icon/icons/*.ts` (al-icon-add, al-icon-bell, …),
- * which are payloads of the one `al-icon` component rather than components in
+ * declares more custom elements than there are components: the concrete icon
+ * glyphs emitted from `components/icon/icons/*.ts` (al-icon-add, al-icon-bell,
+ * …) are payloads of the one `al-icon` component rather than components in
  * their own right. The rule "the element declared by
  * `components/<dir>/<dir>.ts`" separates them exactly, and independently
- * reproduces the 68-component set that `.altitude/migration.json` tracks.
+ * reproduces the component set that `.altitude/migration.json` tracks. (The
+ * live counts are printed by `check-docs-coverage.mjs`; none is quoted here,
+ * because every one quoted here went stale.)
  *
  * WHAT A DESIGN SYSTEM DOCUMENTS — a second, independent question. The library
  * is shared; a design system built on it may document all of it or a declared
@@ -147,13 +149,48 @@ const reactWrappers = (() => {
 const pascal = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 const titleCase = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
-/** First sentence of a CEM description, minus the `Component: al-x` stub. */
-function summarize(description, tag) {
+/**
+ * First paragraph of a CEM description, minus the `Component: al-x` stub.
+ *
+ * The stub is matched by SHAPE (`Component:` + one tag-like token), not by
+ * this component's tag: `al-spinner`'s reads `Component: el-spinner`, a typo
+ * that defeated the tag-specific pattern and made the stub the page's lede.
+ */
+function summarize(description) {
   if (!description) return '';
-  const text = description.replace(new RegExp(`^Component:\\s*${tag}\\s*`), '').trim();
+  const text = description.replace(/^Component:\s*[a-z][a-z0-9]*(?:-[a-z0-9]+)+\s*/, '').trim();
   if (!text) return '';
   const [first] = text.split(/\n\s*\n/);
   return first.replace(/\s+/g, ' ').trim();
+}
+
+/** The `deprecated` flag of a CEM attribute or member, normalised to a message or null. */
+function deprecationOf(...sources) {
+  for (const source of sources) {
+    const value = source?.deprecated;
+    if (value === undefined || value === null || value === false) continue;
+    return typeof value === 'string' && value.trim() ? value.replace(/\s+/g, ' ').trim() : 'Deprecated.';
+  }
+  return null;
+}
+
+/**
+ * Types that make a public field an ELEMENT REFERENCE — a handle the component
+ * keeps on its own render tree (`@query`, `@queryAll`, a slotted-node list),
+ * never an input a consumer sets. DOM classes, plus any CUSTOM-ELEMENT class the
+ * manifests declare (`ALTab`, `Array<ALListItem>`); a data interface such as
+ * `ALComboboxItem` is not a class and is not matched.
+ */
+const DOM_TYPE =
+  /\b(?:HTML[A-Za-z]*Element|SVG[A-Za-z]*Element|Element|Node|NodeList(?:Of)?|HTMLCollection(?:Of)?|ShadowRoot|DocumentFragment)\b/;
+
+function isElementReference(member, classNames) {
+  const typeText = member.type?.text ?? '';
+  if (DOM_TYPE.test(typeText)) return true;
+  if ((typeText.match(/\b[A-Z][A-Za-z0-9]*\b/g) ?? []).some((word) => classNames.has(word))) return true;
+  // The library's own JSDoc names a query field as one ("Query the dialog
+  // heading", "Queries the default range"), including the ones typed `any`.
+  return /^quer(?:y|ies)\b/i.test((member.description ?? '').trim());
 }
 
 /** CEM attribute + its backing field → one props-table row. */
@@ -164,15 +201,52 @@ function propRow(attribute, members) {
     name: attribute.name,
     field: attribute.fieldName ?? attribute.name,
     type: attribute.type?.text ?? field?.type?.text ?? 'string',
-    // The CEM only records a default when the source assigns one. 494 of the
-    // library's 606 attributes genuinely have none; an em dash is the truth,
-    // not a placeholder.
+    // The CEM only records a default when the source assigns one, and most
+    // attributes genuinely have none; an em dash is the truth, not a
+    // placeholder. (What an UNSET prop renders is the description's job.)
     default: field?.default ?? attribute.default ?? '—',
     description,
+    /** The `@deprecated` message, or null. A deprecated name still works; it says so. */
+    deprecated: deprecationOf(attribute, field),
     /** Enum unions become playground controls; booleans become checkboxes. */
     options: enumOptions(attribute.type?.text ?? field?.type?.text ?? ''),
     isBoolean: /^boolean$/.test((attribute.type?.text ?? field?.type?.text ?? '').trim()),
   };
+}
+
+/**
+ * Public fields with NO attribute — settable (or readable) only from
+ * JavaScript. They are real API: `al-table`'s `selectedRowKeys`, the data
+ * arrays of `al-combobox` and `al-select`. Building rows from `attributes`
+ * alone made all of them invisible to every surface on this site, which is
+ * precisely the shape of API a model invents around.
+ *
+ * Element references are separated rather than listed — see
+ * `isElementReference` — and returned by name so the page can say they exist
+ * instead of hiding them. A `_`-prefixed name is private by convention.
+ */
+function jsOnlyMembers(declaration, classNames) {
+  const fields = (declaration.members ?? []).filter(
+    (m) =>
+      m.kind === 'field' &&
+      !m.static &&
+      !m.privacy &&
+      !m.attribute &&
+      !m.name.startsWith('_') &&
+      !m.name.startsWith('#'),
+  );
+  const references = fields.filter((m) => isElementReference(m, classNames));
+  const props = fields
+    .filter((m) => !references.includes(m))
+    .map((m) => ({
+      name: m.name,
+      type: m.type?.text ?? '—',
+      default: m.default ?? '—',
+      readonly: Boolean(m.readonly),
+      description: (m.description ?? '').replace(/\s+/g, ' ').trim(),
+      deprecated: deprecationOf(m),
+    }));
+  return { props, references: references.map((m) => m.name) };
 }
 
 /** `'a' | 'b' | 'c'` → ['a','b','c']; anything else → []. */
@@ -210,6 +284,12 @@ export function libraryRecords(library) {
   const componentsDir = path.join(libRoot, 'components');
   const cem = JSON.parse(fs.readFileSync(path.join(libRoot, 'custom-elements.json'), 'utf8'));
 
+  /** Every custom-element class this manifest (and the base one) declares — see isElementReference. */
+  const classNames = new Set([
+    ...BASE_CLASS_NAMES,
+    ...cem.modules.flatMap((m) => (m.declarations ?? []).filter((d) => d.tagName).map((d) => d.name)),
+  ]);
+
   const records = [];
 
   for (const module of cem.modules) {
@@ -222,6 +302,7 @@ export function libraryRecords(library) {
     const story = readStoryMeta(slug, componentsDir);
     const members = declaration.members ?? [];
     const reactName = library.react && reactWrappers.has(pascal(slug)) ? `AL${pascal(slug)}` : null;
+    const jsOnly = jsOnlyMembers(declaration, classNames);
 
     records.push({
       slug,
@@ -237,13 +318,21 @@ export function libraryRecords(library) {
       modulePath: module.path,
       /** Absolute path of the library this record came from — how examples.mjs finds its story. */
       libraryRoot: libRoot,
+      /** The same, repo-relative — what a page cites as the source file's location. */
+      libraryRootRelative: library.root,
       /** The package this component ships in, for panels that must say which library was measured. */
       libraryWorkspace: library.workspace,
       importPath: `${library.workspace}/components/${slug}`,
       description: declaration.description ?? '',
-      summary: summarize(declaration.description, declaration.tagName),
+      summary: summarize(declaration.description),
+      /** The class-level `@deprecated` message, or null. */
+      deprecationNote: deprecationOf(declaration),
       react: reactName,
       props: (declaration.attributes ?? []).map((a) => propRow(a, members)),
+      /** Public, attribute-less fields: JS-only API. See jsOnlyMembers(). */
+      jsProps: jsOnly.props,
+      /** Public fields that are element references, by name — listed, never hidden. */
+      elementReferences: jsOnly.references,
       slots: (declaration.slots ?? []).map((s) => ({
         name: s.name || '(default)',
         rawName: s.name || '',
@@ -264,10 +353,11 @@ export function libraryRecords(library) {
         description: (p.description ?? '').replace(/\s+/g, ' ').trim(),
       })),
       methods: members
-        .filter((m) => m.kind === 'method' && !m.privacy && !m.static)
+        .filter((m) => m.kind === 'method' && !m.privacy && !m.static && !m.name.startsWith('_'))
         .map((m) => ({
           name: m.name,
           description: (m.description ?? '').replace(/\s+/g, ' ').trim(),
+          deprecated: deprecationOf(m),
         })),
     });
   }
@@ -285,17 +375,32 @@ export function libraryRecords(library) {
     .sort();
 
   /** Every custom element the manifest declares — components and glyphs alike. */
-  const cemTags = cem.modules.reduce(
-    (n, m) => n + (m.declarations ?? []).filter((d) => d.tagName).length,
-    0,
-  );
+  const tagNames = cem.modules.flatMap((m) => (m.declarations ?? []).filter((d) => d.tagName).map((d) => d.tagName));
+  const cemTags = tagNames.length;
 
-  const result = { records, glyphs, cemTags };
+  const result = { records, glyphs, cemTags, tagNames };
   LIBRARY_CACHE.set(library.root, result);
   return result;
 }
 
 /* ------------------------------------------------------- the base library */
+
+/**
+ * The base manifest's custom-element class names, read once up front so a
+ * brand layer's records can recognise a base class (`ALButton`) in a field
+ * type too. Empty while the base library itself is being read — it then
+ * collects its own.
+ */
+const BASE_CLASS_NAMES = (() => {
+  try {
+    const cem = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, ...BASE_LIBRARY.root.split('/'), 'custom-elements.json'), 'utf8'),
+    );
+    return new Set(cem.modules.flatMap((m) => (m.declarations ?? []).filter((d) => d.tagName).map((d) => d.name)));
+  } catch {
+    return new Set();
+  }
+})();
 
 const BASE = libraryRecords(BASE_LIBRARY);
 
@@ -307,6 +412,9 @@ export const ICON_GLYPHS = BASE.glyphs;
 
 /** Every custom element the base manifest declares — components and glyphs alike. */
 const CEM_TAG_COUNT = BASE.cemTags;
+
+/** Every tag name the base manifest declares — what a markup check validates against. */
+export const BASE_TAG_NAMES = new Set(BASE.tagNames);
 
 /* ------------------------------------------------------------ scoped views */
 
@@ -406,7 +514,14 @@ export function buildRegistry(scope = null, layer = null) {
       documentedProps: components.reduce((n, c) => n + c.props.filter((p) => p.description).length, 0),
       totalProps: components.reduce((n, c) => n + c.props.length, 0),
       withReact: components.filter((c) => c.react).length,
-      cemTags: CEM_TAG_COUNT,
+      /**
+       * Distinct custom elements across every manifest this system loads — the
+       * base library's plus its brand layer's. A superseded tag (the layer's
+       * `al-header` replacing the base one) is one element, counted once.
+       */
+      cemTags: layer ? new Set([...BASE.tagNames, ...libraryRecords(layer).tagNames]).size : CEM_TAG_COUNT,
+      /** Of which, declared by the brand layer's own manifest. */
+      layerTags: layer ? libraryRecords(layer).tagNames.length : 0,
     },
     find: (slug) => components.find((c) => c.slug === slug),
     /** What the filter kept, dropped, and could not find. */

@@ -32,14 +32,42 @@
  *      otherwise a scoped site could ship blank panels and the gate at the root
  *      would still pass.
  *
+ *   5. THE MACHINE ARTIFACTS SAY WHAT THE PAGES SAY (2026-11-29). Each check
+ *      below would have caught a false fact the site actually shipped:
+ *        - status.json and llms-a11y.txt accessibility, re-derived with the full
+ *          component record (a bare-slug call published 65 of 67 components as
+ *          NOT MEASURED while the pages said measured);
+ *        - status.json parity rows against the engine, including the node id and
+ *          the property-disagreement count the page's chip shows;
+ *        - every `<al-*>` element NAMED in an llms*.txt exists in a manifest
+ *          (the rules listed two eval fixtures as correct usage);
+ *        - the panel never claims "1:1" over zero compared facts, nor an
+ *          observed Figma side or a deep link for a set the file does not have;
+ *        - every in-site href the site's own chrome writes resolves to a built
+ *          file (a dead Storybook link sat in the overview footer).
+ *
  *   node apps/docs/scripts/check-status-panels.mjs [--dist <dir>]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PARITY_PROJECTS, PARITY_AVAILABLE, PARITY_FAILURES, parityForProject } from '../src/lib/parity.mjs';
+import {
+  PARITY_PROJECTS,
+  PARITY_AVAILABLE,
+  PARITY_FAILURES,
+  parityForProject,
+  parityDisplay,
+  propertyComparison,
+  figmaLinkFor,
+} from '../src/lib/parity.mjs';
 import { A11Y_REPORT, a11yFor } from '../src/lib/a11y.mjs';
 import { CONTEXTS } from '../src/lib/context.mjs';
+import { exampleFor } from '../src/lib/examples.mjs';
+import { patternsFor } from '../src/lib/patterns.mjs';
+import { vocabularyFor, unknownTagsIn } from '../src/lib/markup.mjs';
+import { migrationMarkdown } from '../src/lib/markdown.mjs';
+import { registrationSource } from '../src/lib/registration.mjs';
+import { base } from '../src/lib/site.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const argOf = (flag) => {
@@ -83,9 +111,13 @@ const leakPatterns = [
     { what: `figma scripts dir for ${project.id}`, needle: project.prompts.atomsScriptsDir },
     { what: `parity scripts dir for ${project.id}`, needle: project.prompts.parityScriptsDir },
     { what: `skill path for ${project.id}`, needle: project.prompts.skillPath },
+    // A skill NAME is as internal as its path: "(altitude-figma-sync:
+    // NOT_COMPONENTS)" in an exclusion reason told a reader nothing.
+    { what: `skill name for ${project.id}`, needle: project.prompts.skillName },
   ]),
   { what: 'the AI reconciliation prompt field', needle: 'aiPrompt' },
-];
+  { what: 'the MCP package path', needle: 'libs/altitude-mcp/' },
+].filter((pattern, i, all) => pattern.needle && all.findIndex((other) => other.needle === pattern.needle) === i);
 
 /**
  * The leak scan covers the WHOLE published output, not only the component
@@ -152,8 +184,7 @@ for (const { project, registry: scoped } of CONTEXTS) {
 
     // The parity panel rendered EITHER data or a stated reason — never nothing.
     const hasParity = html.includes('data-parity-panel');
-    const hasParityReason =
-      html.includes('data-parity-unavailable') || html.includes('NO DESIGN-SYSTEM PROJECT');
+    const hasParityReason = html.includes('data-parity-unavailable') || html.includes('data-parity-untracked');
     if (!hasParity && !hasParityReason) {
       failures.push(
         `${project.id}/${component.tag}: neither a parity panel nor a stated reason for its absence.`,
@@ -179,6 +210,27 @@ for (const { project, registry: scoped } of CONTEXTS) {
         failures.push(
           `${project.id}/${component.tag}: the engine reports "${row.status}" for ${row.project}, and the page does not render it.`,
         );
+      }
+      // The BADGE may claim only what the evidence supports (parityDisplay).
+      const display = parityDisplay(row);
+      if (!html.includes(`data-parity-display="${display.id}"`)) {
+        failures.push(`${project.id}/${component.tag}: the panel should read "${display.label}" (${display.id}) and does not.`);
+      }
+      // "1:1" only over a comparison that compared something, on a set that exists.
+      const comparison = propertyComparison(row);
+      const mayClaimOneToOne = comparison.state === 'compared' && comparison.count === 0 && !row.figmaSetAbsent;
+      if (html.includes('1:1 ON EVERY PROPERTY') && !mayClaimOneToOne) {
+        failures.push(`${project.id}/${component.tag}: claims "1:1 ON EVERY PROPERTY" without a comparison that compared anything.`);
+      }
+      if (row.figmaSetAbsent) {
+        if (html.includes('data-parity-observed="true"')) {
+          failures.push(`${project.id}/${component.tag}: reports the Figma side OBSERVED for a set the file does not contain.`);
+        }
+        // The chip ELEMENT, not the class name: in some builds the stylesheet
+        // defining `.chip-tag--figma` is inlined into the page.
+        if (/class="[^"]*\bchip-tag--figma\b[^"]*"/.test(html)) {
+          failures.push(`${project.id}/${component.tag}: deep-links into Figma for a set the file does not contain.`);
+        }
       }
       statusesChecked += 1;
     }
@@ -243,6 +295,189 @@ for (const { project, registry: scoped } of CONTEXTS) {
       `${statusesChecked} status(es) verified, ${foreignRows} foreign row(s), bundle=project/${project.id}.css`,
   );
 }
+
+/* ------------------------------ 4. the machine artifacts agree with pages */
+
+const siteDir = (project) => path.join(DIST, ...project.routePrefix.split('/').filter(Boolean));
+const readBuilt = (project, name) => {
+  const file = path.join(siteDir(project), name);
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+};
+
+for (const context of CONTEXTS) {
+  const { project, registry: scoped } = context;
+
+  // status.json — accessibility and parity, row by row.
+  const statusText = readBuilt(project, 'status.json');
+  if (!statusText) {
+    failures.push(`${project.id}: no built status.json.`);
+  } else {
+    const status = JSON.parse(statusText);
+    let rows = 0;
+    for (const component of scoped.components) {
+      const built = status.components.find((c) => c.tag === component.tag);
+      if (!built) {
+        failures.push(`${project.id}/status.json: no row for <${component.tag}>.`);
+        continue;
+      }
+      rows += 1;
+      const checks = a11yFor(component);
+      if (built.accessibility?.measured !== checks.measured) {
+        failures.push(
+          `${project.id}/status.json: <${component.tag}> accessibility.measured=${built.accessibility?.measured}, the panel's a11yFor says ${checks.measured}.`,
+        );
+      }
+      for (const row of parityForProject(component.tag, project)) {
+        const out = (built.parity ?? []).find((p) => p.project === row.project);
+        if (!out) {
+          failures.push(`${project.id}/status.json: <${component.tag}> has no parity row for ${row.project}.`);
+          continue;
+        }
+        const display = parityDisplay(row);
+        const comparison = propertyComparison(row);
+        const link = figmaLinkFor(component.tag, project);
+        const expected = {
+          status: row.status,
+          displayStatus: display.id,
+          figmaNodeId: link ? row.figmaNodeId : null,
+          disagreements: comparison.state === 'none' ? null : comparison.count,
+        };
+        const actual = {
+          status: out.status,
+          displayStatus: out.displayStatus,
+          figmaNodeId: out.figmaNodeId ?? null,
+          disagreements: out.propertyDisagreements ? out.propertyDisagreements.count : null,
+        };
+        for (const key of Object.keys(expected)) {
+          if (expected[key] !== actual[key]) {
+            failures.push(
+              `${project.id}/status.json: <${component.tag}> parity.${key} is ${JSON.stringify(actual[key])}, the engine says ${JSON.stringify(expected[key])}.`,
+            );
+          }
+        }
+      }
+    }
+    notes.push(`  ${project.id.padEnd(12)}: status.json ${rows}/${scoped.count} rows re-derived (a11y + parity)`);
+  }
+
+  // llms-a11y.txt — "NOT MEASURED" exactly where a11yFor says so.
+  const a11yText = readBuilt(project, 'llms-a11y.txt');
+  if (!a11yText) {
+    failures.push(`${project.id}: no built llms-a11y.txt.`);
+  } else {
+    const sections = a11yText.split(/^### /m);
+    for (const component of scoped.components) {
+      const section = sections.find((chunk) => chunk.startsWith(`\`<${component.tag}>\``));
+      if (!section) {
+        failures.push(`${project.id}/llms-a11y.txt: no section for <${component.tag}>.`);
+        continue;
+      }
+      const saysUnmeasured = /^NOT MEASURED/m.test(section);
+      if (saysUnmeasured === a11yFor(component).measured) {
+        failures.push(
+          `${project.id}/llms-a11y.txt: <${component.tag}> reads ${saysUnmeasured ? 'NOT MEASURED' : 'measured'}; the panel says the opposite.`,
+        );
+      }
+    }
+  }
+
+  // Every <al-*> element NAMED in an llms*.txt exists. The repo's verbatim
+  // guides are excluded — the migration guide names REMOVED components on purpose.
+  const vocabulary = vocabularyFor(context);
+  const verbatim = [migrationMarkdown(context), registrationSource()];
+  for (const name of ['llms.txt', 'llms-tokens.txt', 'llms-components.txt', 'llms-a11y.txt', 'llms-full.txt']) {
+    let text = readBuilt(project, name);
+    if (text === null) {
+      failures.push(`${project.id}: no built ${name}.`);
+      continue;
+    }
+    for (const doc of verbatim) text = text.split(doc).join('');
+    for (const tag of unknownTagsIn(text, vocabulary)) {
+      failures.push(`${project.id}/${name} names <${tag}>, which no manifest this system loads declares.`);
+    }
+  }
+}
+
+/* ----------------------------- 5. every in-site href the chrome writes resolves */
+
+/**
+ * Hrefs a page's OWN chrome and panels write must land on a built file. Hrefs
+ * inside a preview are the story's (a header story links `/work`), so they are
+ * subtracted first — they are the library's example content, not this site's
+ * navigation, and are reported by the coverage gate instead.
+ */
+/**
+ * A root-relative href is checked against the PUBLISHED ROOT, not only the
+ * docs: `/docs/…` must be a file in this build, and any other root path must be
+ * either a file another app published beside it (`dist/<app>/…`) or a rule in
+ * `pages-root/_redirects`. The dead footer link was `/storybook/web-components`
+ * — outside the docs base, so a docs-only check would have waved it through.
+ */
+const PUBLISHED_ROOT = path.dirname(DIST);
+const REDIRECTS = (() => {
+  try {
+    return new Set(
+      fs
+        .readFileSync(path.join(APP_ROOT, '..', '..', 'pages-root', '_redirects'), 'utf8')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith('#'))
+        .map((line) => line.split(/\s+/)[0]),
+    );
+  } catch {
+    return new Set();
+  }
+})();
+const existsAsPage = (root, rel) => {
+  const target = path.join(root, ...rel.split('/').filter(Boolean));
+  return (
+    (rel.replace(/\/$/, '') === '' && fs.existsSync(path.join(root, 'index.html'))) ||
+    (fs.existsSync(target) && fs.statSync(target).isFile()) ||
+    fs.existsSync(path.join(target, 'index.html')) ||
+    fs.existsSync(`${target}.html`)
+  );
+};
+const resolvesInDist = (href) => {
+  const clean = decodeURI(href.split('#')[0].split('?')[0]);
+  if (!clean.startsWith('/') || clean.startsWith('//')) return true; // relative or protocol-relative
+  if (clean.startsWith(`${base}/`) || clean === base) return existsAsPage(DIST, clean.slice(base.length).replace(/^\//, ''));
+  return REDIRECTS.has(clean) || existsAsPage(PUBLISHED_ROOT, clean.replace(/^\//, ''));
+};
+const withBase = (markup) => String(markup ?? '').replace(/(src|href|srcset)="\/(?!\/)/g, (_m, attr) => `${attr}="${base}/`);
+const hrefsIn = (markup) => [...String(markup ?? '').matchAll(/\shref="([^"]*)"/g)].map((m) => m[1]);
+
+let hrefsChecked = 0;
+let hrefsDead = 0;
+for (const context of CONTEXTS) {
+  const { project, registry: scoped } = context;
+  const previewHrefs = new Map();
+  for (const component of scoped.components) {
+    const example = await exampleFor(component);
+    previewHrefs.set(`components/${component.slug}`, new Set(hrefsIn(withBase(example?.html))));
+  }
+  const { patterns } = await patternsFor(context);
+  for (const pattern of patterns) {
+    previewHrefs.set(`patterns/${pattern.slug}`, new Set(pattern.stories.flatMap((story) => hrefsIn(story.html))));
+  }
+  const root = siteDir(project);
+  const pages = walk(root).filter((file) => file.endsWith('.html'));
+  for (const file of pages) {
+    const rel = path.relative(root, file).split(path.sep).join('/');
+    // Another project's pages live under this root too (the default site holds /<id>/).
+    if (project.isDefault && CONTEXTS.some((c) => !c.project.isDefault && rel.startsWith(`${c.project.id}/`))) continue;
+    const key = rel.replace(/\/index\.html$/, '').replace(/\.html$/, '');
+    const owned = previewHrefs.get(key) ?? new Set();
+    for (const href of new Set(hrefsIn(fs.readFileSync(file, 'utf8')))) {
+      if (owned.has(href) || href.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
+      hrefsChecked += 1;
+      if (!resolvesInDist(href)) {
+        hrefsDead += 1;
+        failures.push(`${project.id}/${rel}: links to ${href}, which is not a built page or file.`);
+      }
+    }
+  }
+}
+notes.push(`  hrefs             : ${hrefsChecked} in-site link(s) from the chrome and panels checked, ${hrefsDead} dead`);
 
 /* -------------------------------------------- 3. the sources themselves */
 

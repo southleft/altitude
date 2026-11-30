@@ -7,7 +7,7 @@
  * Southleft documents only the subset southleft.com actually ships.
  *
  * The registry that says all of this ALREADY EXISTS and is already read by the
- * parity CLIs, the MCP tools and the second Storybook. This module does not
+ * parity CLIs and the MCP tools. This module does not
  * invent a parallel notion of "brand" for the docs site; it reads the same file
  * through the same resolver (`libs/altitude-mcp/src/lib/ds-project.mjs`,
  * `listProjectIds()` / `resolveProject()`), and turns each entry into the four
@@ -43,12 +43,16 @@ const REPO_ROOT = repoRoot();
  */
 const RESERVED_SEGMENTS = new Set([
   'components',
+  'get-started',
+  'patterns',
   'foundations',
   'motion',
   'icons',
   'utilities',
   'maturity',
   'migration',
+  'examples.json',
+  'guidance.json',
   'llms.txt',
   'llms-full.txt',
   'llms-tokens.txt',
@@ -132,6 +136,13 @@ export function docsProject(entry, { isDefault }) {
         root: entry.brandLibrary.root,
         tagPrefix: entry.brandLibrary.tagPrefix ?? '',
         supersedes: entry.brandLibrary.supersedes ?? {},
+        /**
+         * Whether the layer's package is installable outside this repo. Read
+         * from its own package.json (`"private": true` = workspace-only), so
+         * the install lines never tell a consumer to `pnpm add` a package the
+         * registry will refuse.
+         */
+        isPrivate: packageIsPrivate(entry.brandLibrary.root),
       }
     : null;
 
@@ -161,10 +172,28 @@ export function docsProject(entry, { isDefault }) {
     contrast: entry.docs?.theme?.contrast ?? null,
     /** tag → why this system deliberately has no Figma set for it. */
     excluded: entry.excluded ?? {},
-    storybookProductionBase: entry.storybook?.productionBase ?? null,
-    /** `@<vendor>/<library workspace>` — what a consumer installs. */
-    npmPackage: `@${VENDOR.toLowerCase()}/${entry.library?.workspace ?? ''}`,
+    /**
+     * What a consumer installs: the library workspace's package name, as the
+     * registry records it. `library.workspace` is ALREADY the full scoped name
+     * (`@<vendor>/al-web-components`); this used to prefix the vendor scope a
+     * second time and the overview's install line read
+     * `pnpm add @<vendor>/@<vendor>/al-web-components`, on every site.
+     * `check-docs-coverage.mjs` now asserts it equals a real workspace
+     * package.json name.
+     */
+    npmPackage: entry.library?.workspace ?? '',
   };
+}
+
+/** True when the package at `root` (repo-relative) declares `"private": true`. */
+function packageIsPrivate(root) {
+  if (!root) return false;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, ...root.split('/'), 'package.json'), 'utf8'));
+    return pkg.private === true;
+  } catch {
+    return false;
+  }
 }
 
 /* ------------------------------------------------------------- the loading */

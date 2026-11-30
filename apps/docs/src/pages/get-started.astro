@@ -1,0 +1,10 @@
+---
+/**
+ * ROUTE ONLY — Get started for the registry's DEFAULT project. The body is
+ * `src/components/pages/GetStartedPage.astro`, shared with `[project]/`.
+ */
+import GetStartedPage from '../components/pages/GetStartedPage.astro';
+import { DEFAULT_CONTEXT } from '../lib/context.mjs';
+---
+
+<GetStartedPage context={DEFAULT_CONTEXT} />

@@ -1,0 +1,23 @@
+---
+/**
+ * ROUTE ONLY — the pattern pages of every non-default design system: the cross
+ * product of `SCOPED_PROJECTS` and each one's own pattern list.
+ */
+import PatternDetailPage from '../../../components/pages/PatternDetailPage.astro';
+import { SCOPED_PROJECTS } from '../../../lib/projects.mjs';
+import { contextFor } from '../../../lib/context.mjs';
+import { patternsFor } from '../../../lib/patterns.mjs';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const project of SCOPED_PROJECTS) {
+    const { patterns } = await patternsFor(contextFor(project));
+    for (const pattern of patterns) paths.push({ params: { project: project.id, slug: pattern.slug }, props: { project, pattern } });
+  }
+  return paths;
+}
+
+const { project, pattern } = Astro.props;
+---
+
+<PatternDetailPage context={contextFor(project)} pattern={pattern} />

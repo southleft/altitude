@@ -95,13 +95,29 @@ module.registerHooks({
  */
 function stampTypeScript(resolution) {
   if (!resolution?.url?.endsWith('.ts')) return resolution;
-  if (!isFixturePath(fileURLToPath(resolution.url))) return resolution;
+  if (!isContentPath(fileURLToPath(resolution.url))) return resolution;
   return { ...resolution, format: 'module-typescript' };
 }
 
 /** Both separators: `path.resolve` yields backslashes on Windows. */
 function isFixturePath(candidate) {
   return /[\\/]fixtures([\\/]|$)/.test(candidate);
+}
+
+/**
+ * A pattern's own data module: `patterns/<name>.data.ts`, beside the
+ * `patterns/<name>.stories.ts` it feeds (extensionless, as a story imports it,
+ * or with `.ts`, as Node resolves it). Plain content like a fixture — records,
+ * series, options, no DOM — and the reason a pattern's markup can be written
+ * once over its data instead of inlined row by row.
+ */
+function isPatternDataPath(candidate) {
+  return /[\\/]patterns[\\/][a-z0-9-]+\.data(\.ts)?$/.test(candidate);
+}
+
+/** The two kinds of module a story may import and still evaluate here. */
+function isContentPath(candidate) {
+  return isFixturePath(candidate) || isPatternDataPath(candidate);
 }
 
 /* ------------------------------------------------------------- the stub */
@@ -134,6 +150,14 @@ const PRELUDE = `
 const __MARK = Symbol.for('altitude.docs.example');
 const __esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const __escAttr = (s) => __esc(s).replace(/"/g, '&quot;');
+// A value that carries double quotes (a JSON array for an Array-typed prop:
+// al-table's columns/data, al-combobox's items) is written single-quoted, so
+// the copyable markup reads columns='[{"key":"sku"}]' rather than a wall of
+// &quot; entities. Same parsed DOM either way; only the copy is readable.
+const __attr = (name, value) => {
+  const s = String(value);
+  return s.includes('"') && !s.includes("'") ? name + "='" + __esc(s) + "'" : name + '="' + __escAttr(s) + '"';
+};
 const __unrepresentable = [];
 const __SPREAD = Symbol.for('altitude.docs.spread');
 
@@ -155,7 +179,7 @@ function html(strings, ...values) {
     if (/<[a-zA-Z][^>]*\\s$/.test(chunk) && value && typeof value === 'object' && value[__SPREAD]) {
       out += chunk;
       for (const [k, v] of Object.entries(value.props)) {
-        if (typeof v === 'string' && v.length > 0) out += k + '=\"' + __escAttr(v) + '\" ';
+        if (typeof v === 'string' && v.length > 0) out += __attr(k, v) + ' ';
         else if (typeof v === 'boolean' && v) __unrepresentable.push('spread:' + k);
       }
       continue;
@@ -168,7 +192,7 @@ function html(strings, ...values) {
       if (prefix === '.') { __unrepresentable.push('.' + name); continue; }
       if (prefix === '?') { out += value ? name : ''; continue; }
       if (value === null || value === undefined || value === false) continue;
-      out += name + '="' + __escAttr(value && value[__MARK] ? value.html : value) + '"';
+      out += __attr(name, value && value[__MARK] ? value.html : value);
       continue;
     }
     out += chunk + __child(value);
@@ -200,6 +224,14 @@ const action = () => () => {};
 // reported as "no example" over a call that cannot affect the output.
 const registerIcons = () => {};
 const setIconResolver = () => {};
+
+// Lit's two "no value" helpers, modelled exactly: ifDefined(undefined) and
+// nothing both REMOVE an attribute and render nothing in child position,
+// which is what an undefined value already does in this serializer. Stripped
+// with the rest of the imports, they used to throw "ifDefined is not defined"
+// and cost the whole story its markup.
+const ifDefined = (value) => (value === undefined || value === null ? undefined : value);
+const nothing = undefined;
 
 export const __issues = __unrepresentable;
 `;
@@ -239,13 +271,15 @@ function isolate(source, storyDir) {
    * screen, and stubbing it would mean inventing the words a story chose. Five
    * components (card, text-block, tab-panel, textarea, and the table's copy)
    * rendered nothing purely because this import was being stripped with the
-   * rest.
+   * rest. A pattern's own data module (`patterns/<name>.data.ts`) is the same
+   * kind of content, scoped to one composition, and is kept the same way.
    *
    * The specifier has to be rewritten: the isolated module is evaluated from a
    * temp directory, so a relative path no longer points anywhere. It is
    * resolved against the STORY's directory and re-emitted as an absolute file
    * URL, which is also what stops this becoming a way to import arbitrary
-   * modules — only paths that land inside a `fixtures` directory survive.
+   * modules — only paths that land inside a `fixtures` directory, or on a
+   * `patterns/<name>.data.ts`, survive.
    */
   const named = /^\s*import\s+([\s\S]*?)\s*from\s*['"]([^'"]+)['"];?\s*$/gm;
   const rewritten = source.replace(named, (whole, clause, specifier) => {
@@ -260,13 +294,13 @@ function isolate(source, storyDir) {
 
 /**
  * A relative story import, resolved to a real file — but only when it is a
- * fixture. Anything else (a component module, a directive, an icon registry)
- * returns null and is dropped, because evaluating it would pull in DOM APIs and
- * `.scss` that do not exist here.
+ * fixture or a pattern's own `<name>.data.ts`. Anything else (a component
+ * module, a directive, an icon registry) returns null and is dropped, because
+ * evaluating it would pull in DOM APIs and `.scss` that do not exist here.
  */
 function resolveFixture(base) {
   // Both separators: `path.resolve` yields backslashes on Windows.
-  if (!isFixturePath(base)) return null;
+  if (!isContentPath(base)) return null;
   const candidates = [base, `${base}.ts`, `${base}.mts`, `${base}.js`,
     path.join(base, 'index.ts'), path.join(base, 'index.mts'), path.join(base, 'index.js')];
   return candidates.find((candidate) => {
@@ -281,12 +315,15 @@ function resolveFixture(base) {
 /* ------------------------------------------------------------ evaluation */
 
 /**
- * Which story to show. `Default` by name when it exists — every story file in
- * this repo leads with one, and it is by convention the component as the
- * product actually ships it. Otherwise the first exported story, so a file that
- * names its stories differently still gets a preview rather than nothing.
+ * Every exported story of an evaluated module, normalised to
+ * `[exportName, { render, args, parameters, displayName }]`.
+ *
+ * A component page shows ONE of them (`pickStory` below: `Default` by name
+ * when it exists — every story file in this repo leads with one, and it is by
+ * convention the component as the product actually ships it — otherwise the
+ * first). A PATTERN page shows all of them, in file order (`patterns.mjs`).
  */
-function pickStory(module) {
+function storiesOf(module) {
   /*
    * TWO STORY FORMATS, both live in this repo.
    *
@@ -326,20 +363,36 @@ function pickStory(module) {
           ([, v]) => typeof v === 'string' || typeof v === 'number',
         ),
       );
-      return { render: value, args: { ...inherited, ...(value.args ?? {}) } };
+      return {
+        render: value,
+        args: { ...inherited, ...(value.args ?? {}) },
+        parameters: value.parameters ?? {},
+        displayName: value.storyName ?? null,
+      };
     }
     if (value && typeof value === 'object') {
       const render = typeof value.render === 'function' ? value.render : meta.render;
-      if (typeof render === 'function') return { render, args: { ...(meta.args ?? {}), ...(value.args ?? {}) } };
+      if (typeof render === 'function') {
+        return {
+          render,
+          args: { ...(meta.args ?? {}), ...(value.args ?? {}) },
+          parameters: value.parameters ?? {},
+          displayName: value.name ?? value.storyName ?? null,
+        };
+      }
     }
     return null;
   };
 
-  const candidates = Object.entries(module)
+  return Object.entries(module)
     .filter(([name]) => name !== 'default' && !name.startsWith('__'))
     .map(([name, value]) => [name, normalize(value)])
     .filter(([, story]) => story !== null);
+}
 
+/** Which story to show for a component: `Default`, else the first one. */
+function pickStory(module) {
+  const candidates = storiesOf(module);
   if (!candidates.length) return null;
   return candidates.find(([name]) => name === 'Default') ?? candidates[0];
 }
@@ -471,24 +524,29 @@ function storyMtime(component) {
   return fs.statSync(storySource(component)).mtimeMs;
 }
 
-async function build(component) {
-  const source = storySource(component);
-
+/**
+ * Evaluate one stories file in isolation (see `isolate`). Returns the module,
+ * or `{ reason }` when it cannot be read or evaluated.
+ */
+async function evaluateStories(source, key) {
   let text;
   try {
     text = fs.readFileSync(source, 'utf8');
   } catch {
-    return { ok: false, reason: 'no stories file beside the component' };
+    return { module: null, reason: 'no stories file at that path' };
   }
 
-  const file = path.join(scratch(), `${component.slug}-${Date.now()}.mts`);
+  const file = path.join(scratch(), `${key}-${process.hrtime.bigint()}.mts`);
   fs.writeFileSync(file, isolate(text, path.dirname(source)), 'utf8');
 
-  let module;
   try {
-    module = await import(pathToFileURL(file).href);
+    const module = await import(pathToFileURL(file).href);
+    // Property bindings hit while the MODULE evaluated (a shared template built
+    // at module scope) belong to whichever story uses it, which cannot be
+    // told from here — so they count against every story, as they always did.
+    return { module, reason: null, initialIssues: [...(module.__issues ?? [])] };
   } catch (error) {
-    return { ok: false, reason: `story did not evaluate in isolation: ${error.message}` };
+    return { module: null, reason: `story did not evaluate in isolation: ${error.message}`, initialIssues: [] };
   } finally {
     try {
       fs.unlinkSync(file);
@@ -496,30 +554,97 @@ async function build(component) {
       /* best effort — the whole scratch dir is temporary anyway. */
     }
   }
+}
+
+/**
+ * Render ONE normalised story to static markup, or say why it cannot be.
+ *
+ * The property-binding refusal is per story: `__issues` is reset around each
+ * render, so one story's `.prop=${…}` does not cost its siblings their
+ * markup (it only matters for pattern files, which render every story).
+ */
+function renderStory(module, storyName, story, initialIssues = []) {
+  if (Array.isArray(module.__issues)) module.__issues.length = 0;
+  let rendered;
+  try {
+    rendered = story.render(story.args, {});
+  } catch (error) {
+    return { ok: false, story: storyName, reason: `story "${storyName}" threw while rendering: ${error.message}` };
+  }
+  const markup = rendered && typeof rendered === 'object' ? rendered.html : String(rendered ?? '');
+  if (!markup || !markup.trim()) return { ok: false, story: storyName, reason: `story "${storyName}" rendered empty` };
+
+  // A property binding means the story's real output depends on JS state this
+  // preview cannot carry. Better no example than one that looks right and is not.
+  const issues = [...initialIssues, ...(module.__issues ?? [])];
+  if (issues.length) {
+    return {
+      ok: false,
+      story: storyName,
+      reason: `story "${storyName}" uses property bindings (${[...new Set(issues)].join(', ')}) that static markup cannot carry`,
+    };
+  }
+
+  const { html, styles } = splitStyles(tidy(markup), SCOPE);
+  return { ok: true, story: storyName, html, styles };
+}
+
+async function build(component) {
+  const source = storySource(component);
+  const { module, reason, initialIssues } = await evaluateStories(source, component.slug);
+  if (!module) {
+    return { ok: false, reason: reason === 'no stories file at that path' ? 'no stories file beside the component' : reason };
+  }
 
   const picked = pickStory(module);
   if (!picked) return { ok: false, reason: 'no exported story with a render function' };
   const [storyName, story] = picked;
 
-  const rendered = story.render(story.args, {});
-  const markup = rendered && typeof rendered === 'object' ? rendered.html : String(rendered ?? '');
-  if (!markup || !markup.trim()) return { ok: false, reason: `story "${storyName}" rendered empty` };
-
-  // A property binding means the story's real output depends on JS state this
-  // preview cannot carry. Better no example than one that looks right and is not.
-  if (module.__issues?.length) {
-    return {
-      ok: false,
-      reason: `story "${storyName}" uses property bindings (${[...new Set(module.__issues)].join(', ')}) that static markup cannot carry`,
-    };
-  }
-
-  const { html, styles } = splitStyles(tidy(markup), SCOPE);
-  if (!html.includes(`<${component.tag}`)) {
+  const result = renderStory(module, storyName, story, initialIssues);
+  if (!result.ok) return { ok: false, reason: result.reason };
+  if (!result.html.includes(`<${component.tag}`)) {
     return { ok: false, reason: `story "${storyName}" does not render <${component.tag}>` };
   }
 
-  return { ok: true, html, styles, story: storyName, source };
+  return { ok: true, html: result.html, styles: result.styles, story: storyName, source };
+}
+
+/**
+ * EVERY story of one stories file, rendered — the reader behind the Patterns
+ * section (`patterns.mjs`). Same isolation, same serializer, same refusal of
+ * property bindings as a component's preview: a pattern is copied by readers
+ * and agents more than any other markup on the site, so it has to be exactly
+ * what renders. A story that cannot be represented is returned with its reason,
+ * never dropped.
+ *
+ * @param {string} source absolute path of a `*.stories.ts` file
+ * @returns {Promise<{ ok: boolean, reason: string | null, meta: object,
+ *   stories: { ok: boolean, story: string, name: string, description: string,
+ *     html?: string, styles?: string, reason?: string }[] }>}
+ */
+export async function storiesFromFile(source) {
+  const key = path.basename(source).replace(/\.stories\.ts$/, '');
+  const { module, reason, initialIssues } = await evaluateStories(source, `pattern-${key}`);
+  if (!module) return { ok: false, reason, meta: {}, stories: [] };
+  const meta = module.default ?? {};
+  const docs = meta.parameters?.docs?.description;
+  const stories = storiesOf(module).map(([exportName, story]) => {
+    const rendered = renderStory(module, exportName, story, initialIssues);
+    return {
+      ...rendered,
+      name: story.displayName ?? exportName.replace(/([a-z0-9])([A-Z])/g, '$1 $2'),
+      description: String(story.parameters?.docs?.description?.story ?? '').trim(),
+    };
+  });
+  return {
+    ok: stories.some((story) => story.ok),
+    reason: stories.length ? null : 'no exported story with a render function',
+    meta: {
+      title: typeof meta.title === 'string' ? meta.title : null,
+      description: String(docs?.component ?? meta.description ?? '').trim(),
+    },
+    stories,
+  };
 }
 
 /**

@@ -5,7 +5,7 @@ import type { APIRoute } from 'astro';
 import { llmsTxt } from '../lib/artifacts.mjs';
 import { DEFAULT_CONTEXT } from '../lib/context.mjs';
 
-export const GET: APIRoute = () =>
-  new Response(llmsTxt(DEFAULT_CONTEXT), {
+export const GET: APIRoute = async () =>
+  new Response(await llmsTxt(DEFAULT_CONTEXT), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });

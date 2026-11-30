@@ -1,0 +1,17 @@
+---
+/**
+ * ROUTE ONLY — the pattern index of one non-default project (`projectPaths()`).
+ * A brand layer's own `patterns/` directory is read here too.
+ */
+import PatternsIndexPage from '../../../components/pages/PatternsIndexPage.astro';
+import { projectPaths } from '../../../lib/projects.mjs';
+import { contextFor } from '../../../lib/context.mjs';
+
+export function getStaticPaths() {
+  return projectPaths();
+}
+
+const { project } = Astro.props;
+---
+
+<PatternsIndexPage context={contextFor(project)} />
