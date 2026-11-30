@@ -12,47 +12,70 @@ $grid-cols: 12 !default;
 /**
  * Grid column generator mixin
  */
+// Every comment INSIDE this mixin is a silent `//` comment, on purpose. The
+// loop runs 12 times per breakpoint pass and there are 7 passes, so a loud
+// `/* */` comment in here is emitted 84 times. These used to be loud, which
+// made 90 KB of the 138 KB shared utility sheet comments. That sheet is
+// inlined into ALElement.js and shipped to every consumer.
 @mixin column-generator($suffix) {
   @for $i from 1 through $grid-cols {
-    /**
-     * Grid implicit column
-     */
-    .al-u-grid.cols\:#{$i}\@#{$suffix} {
-      grid-template-columns: repeat(math.div($grid-cols, $i), 1fr);
+    // `cols:N` means "every child spans N of the $grid-cols tracks", which is a
+    // whole number of columns only when N divides $grid-cols (1, 2, 3, 4, 6, 12).
+    // Every other N used to emit `repeat(2.4, 1fr)` and the like: invalid CSS
+    // the browser drops, so those classes never did anything. Emitting only the
+    // valid ones changes no rendered page and stops the stylesheet advertising
+    // classes that cannot work.
+    @if $grid-cols % $i == 0 {
+      // Grid implicit column
+      .al-u-grid.cols\:#{$i}\@#{$suffix} {
+        grid-template-columns: repeat(math.div($grid-cols, $i), minmax(0, 1fr));
+      }
+
+      // The bare spelling. With a null suffix the rule above is `cols:6@` (a
+      // trailing `@`), so the `cols:6` that the docs and every agent write
+      // matched nothing. Emitted only in the null-suffix pass, which runs
+      // before every breakpoint block, so `cols:6@md` still overrides it.
+      // `cols:6@` keeps working.
+      @if $suffix == null {
+        .al-u-grid.cols\:#{$i} {
+          grid-template-columns: repeat(math.div($grid-cols, $i), minmax(0, 1fr));
+        }
+      }
     }
 
-    /**
-     * Grid explicit column
-     * - Deliberately NOT scoped under `.al-u-grid`: the grid container may be
-     *   an `<al-layout variant="grid">` shadow root, in which case no
-     *   `.al-u-grid` ancestor exists in the light DOM for these items to match
-     *   against. Dropping the ancestor makes the same span classes work in both
-     *   a light-DOM `.al-u-grid` and slotted into a Layout grid.
-     * - The breakpoint selector is DOUBLED (`.col\:6\@lg.col\:6\@lg`) to keep
-     *   the specificity the dropped `.al-u-grid` ancestor used to provide. The
-     *   un-suffixed `.col:N` rule is re-emitted inside every breakpoint block,
-     *   so at equal specificity a later `i` in the loop (say `col:12`) would
-     *   beat an earlier breakpoint override (`col:6@lg`) on source order alone.
-     *   The doubled class restores the old cascade without an ancestor.
-     */
+    // Grid explicit column
+    // - Deliberately NOT scoped under `.al-u-grid`: the grid container may be
+    //   an `<al-layout variant="grid">` shadow root, in which case no
+    //   `.al-u-grid` ancestor exists in the light DOM for these items to match
+    //   against. Dropping the ancestor makes the same span classes work in both
+    //   a light-DOM `.al-u-grid` and slotted into a Layout grid.
+    // - The breakpoint selector is DOUBLED (`.col\:6\@lg.col\:6\@lg`) to keep
+    //   the specificity the dropped `.al-u-grid` ancestor used to provide. The
+    //   un-suffixed `.col:N` rule is re-emitted inside every breakpoint block,
+    //   so at equal specificity a later `i` in the loop (say `col:12`) would
+    //   beat an earlier breakpoint override (`col:6@lg`) on source order alone.
+    //   The doubled class restores the old cascade without an ancestor.
     .al-u-grid__item.col\:#{$i},
     .al-u-grid__item.col\:#{$i}\@#{$suffix}.col\:#{$i}\@#{$suffix} {
       grid-column: span $i / span $i;
     }
 
-    /**
-     * Grid explicit row
-     */
+    // Grid explicit row
     .al-u-grid__item.row\:#{$i},
     .al-u-grid__item.row\:#{$i}\@#{$suffix}.row\:#{$i}\@#{$suffix} {
       grid-row: span $i / span $i;
     }
 
-    /**
-     * Grid offset
-     */
+    // Grid offset
     .offset\:#{$i}\@#{$suffix} {
       grid-column-start: $i !important;
+    }
+
+    // Bare `offset:N`, for the same reason as bare `cols:N` above.
+    @if $suffix == null {
+      .offset\:#{$i} {
+        grid-column-start: $i !important;
+      }
     }
   }
 }
@@ -106,22 +129,34 @@ $grid-cols: 12 !default;
 
 /**
  * Grid
+ *
+ * Every track is `minmax(0, 1fr)`, never a bare `1fr`. A bare `1fr` is
+ * `minmax(auto, 1fr)`: its floor is the widest unbreakable thing inside the
+ * cell, so one wide child (a data table, a code block, a long URL) widens its
+ * own column and squeezes or overlaps the others. With a 0 floor the tracks
+ * stay equal and a wide child scrolls or wraps INSIDE its cell, which is what a
+ * dashboard needs. The bare grid used to declare `repeat(1fr, 1fr)` — invalid,
+ * so it silently fell back to one implicit `auto` column; it now states the
+ * single column it always rendered.
  */
 .al-u-grid {
   display: grid !important;
   grid-gap: var(--al-theme-space);
-  grid-template-columns: repeat(1fr, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 
   /**
    * If grid has grid item classes, then set the grid-template-columns
    */
   &:has(.al-u-grid__item) {
-    grid-template-columns: repeat($grid-cols, 1fr);
+    grid-template-columns: repeat($grid-cols, minmax(0, 1fr));
   }
 }
 
 /**
  * Grid implicit columns
+ * - One full-width column. Was `12fr`: a single flexible track takes all the
+ *   free space whatever its factor, so `minmax(0, 1fr)` renders the same width
+ *   and only adds the 0 floor described above.
  */
 .al-u-grid.cols\:\@xs,
 .al-u-grid.cols\:\@sm,
@@ -129,7 +164,7 @@ $grid-cols: 12 !default;
 .al-u-grid.cols\:\@lg,
 .al-u-grid.cols\:\@xl,
 .al-u-grid.cols\:\@xxl {
-  grid-template-columns: #{$grid-cols}fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /**
@@ -192,12 +227,22 @@ $grid-cols: 12 !default;
  * so without it one long unbroken string (a URL, a code span) pushes the cell
  * past its track and blows out the whole grid.
  *
+ * `grid-auto-columns: minmax(0, 1fr)` is the same guard one level down, for
+ * what the cell HOLDS. The cell's own grid has one implicit column, `auto` by
+ * default, and an `auto` track grows to its content's min-content width — so a
+ * cell 848px wide holding `<al-layout><al-table>` measured its table at 1969px,
+ * drawn straight over the neighbouring cell. A 0 floor keeps the column at the
+ * cell's width and the table scrolls inside it instead. `auto-`, not
+ * `template-`, on purpose: it sizes only the implicit column, so a consumer
+ * rule that gives a cell its own `grid-template-columns` still wins untouched.
+ *
  * This also covers `<al-layout variant="grid">`, which spans children with
  * these same shared classes rather than a second system of its own.
  */
 .al-u-grid__item {
   display: grid;
   min-inline-size: 0;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 /**
@@ -218,16 +263,16 @@ a.al-u-grid__item:has(> * + *) {
 /**
  * Grid item explicit columns
  * - Extend full-width columns placeholder
+ * - Emitted once. It sat in a `@for` loop that never read its index, so the
+ *   same rule was printed 12 times.
  */
-@for $i from 1 through $grid-cols {
-  .al-u-grid__item.col\:\@xs,
-  .al-u-grid__item.col\:\@sm,
-  .al-u-grid__item.col\:\@md,
-  .al-u-grid__item.col\:\@lg,
-  .al-u-grid__item.col\:\@xl,
-  .al-u-grid__item.col\:\@xxl {
-    grid-column: span $grid-cols;
-  }
+.al-u-grid__item.col\:\@xs,
+.al-u-grid__item.col\:\@sm,
+.al-u-grid__item.col\:\@md,
+.al-u-grid__item.col\:\@lg,
+.al-u-grid__item.col\:\@xl,
+.al-u-grid__item.col\:\@xxl {
+  grid-column: span $grid-cols;
 }
 
 /**

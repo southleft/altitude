@@ -1,0 +1,75 @@
+/* ------------------------------------*\
+  #TOP-LAYER POPUPS
+\*------------------------------------ */
+
+/// The condition `controllers/top-layer.ts` tests with `CSS.supports()` (`ANCHOR_SUPPORTS`). Keep
+/// the two IDENTICAL: where it holds, this stylesheet anchors the panel with `anchor()`; where it
+/// does not, the controller measures the anchor and writes the same custom properties in pixels.
+$al-anchor-supports: '(anchor-name: --a) and (inset-block-start: anchor(self-end)) and (width: anchor-size(width))';
+
+/// A floating panel that `TopLayerController` (controllers/top-layer.ts) shows in the TOP LAYER as
+/// a `popover="manual"` element, so no ancestor clips it: al-popover, al-select, al-combobox,
+/// al-search, al-date-picker, al-tooltip.
+///
+/// Include it inside the panel's own rule. Every rule it emits is keyed on `[popover]`, which the
+/// controller adds only where the Popover API exists; elsewhere the panel keeps the component's
+/// absolutely positioned rules untouched (and an `overflow: hidden` ancestor still clips it).
+///
+/// The component then places the panel with `inset-block`, `inset-inline` and `width` written in
+/// these custom properties. Each one is the value `anchor()` would give IN THAT PROPERTY, so a rule
+/// reads the same whether the browser or the controller supplies the numbers:
+///
+///   --al-anchor-bs-s / -bs-e / -bs-c   in inset-block-start: the anchor's block-start, block-end, centre
+///   --al-anchor-be-s / -be-e           in inset-block-end:   the anchor's block-start, block-end
+///   --al-anchor-is-s / -is-e / -is-c   in inset-inline-start: the anchor's inline-start, inline-end, centre
+///   --al-anchor-ie-s / -ie-e           in inset-inline-end:  the anchor's inline-start, inline-end
+///   --al-anchor-w / -h                 the anchor's width and height
+///
+/// Example: below the anchor, start edges aligned, as wide as the anchor:
+///   `inset-block: calc(var(--al-anchor-bs-e) + 4px) auto; inset-inline: var(--al-anchor-is-s) auto;
+///    width: var(--al-anchor-w);`
+@mixin al-top-layer-popup {
+  // 1. Undo the UA's `[popover]` box (inset: 0, margin: auto, a 3px border, padding, Canvas
+  //    colours, overflow: auto) at ZERO specificity, so every declaration the component makes for
+  //    the same element still wins. `overflow: visible` keeps a tooltip's arrow, which sits half
+  //    outside its box, from being clipped.
+  @at-root :where(#{&}[popover]) {
+    inset: auto;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    overflow: visible;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  // 2. In the top layer the containing block is the viewport.
+  &[popover] {
+    position: fixed;
+  }
+
+  // 3. CSS anchor positioning: the browser resolves the anchor through scrolling and layout
+  //    changes (the controller only links the pair with a per-instance anchor-name /
+  //    position-anchor). `self-start` / `self-end`, not `start` / `end`: those resolve against the
+  //    containing block's writing mode, which in the top layer is the viewport's, so a panel in a
+  //    `dir="rtl"` region would not mirror (measured: 84px off). `anchors-visible` hides the
+  //    panel while its trigger is scrolled out of view inside a scroll container (an al-table),
+  //    as the clipped in-flow panel used to be.
+  @supports #{$al-anchor-supports} {
+    &[popover] {
+      --al-anchor-bs-s: anchor(self-start);
+      --al-anchor-bs-e: anchor(self-end);
+      --al-anchor-bs-c: anchor(center);
+      --al-anchor-be-s: anchor(self-start);
+      --al-anchor-be-e: anchor(self-end);
+      --al-anchor-is-s: anchor(self-start);
+      --al-anchor-is-e: anchor(self-end);
+      --al-anchor-is-c: anchor(center);
+      --al-anchor-ie-s: anchor(self-start);
+      --al-anchor-ie-e: anchor(self-end);
+      --al-anchor-w: anchor-size(width);
+      --al-anchor-h: anchor-size(height);
+      position-visibility: anchors-visible;
+    }
+  }
+}

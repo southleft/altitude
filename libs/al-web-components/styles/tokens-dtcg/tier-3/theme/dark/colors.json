@@ -10,7 +10,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Tier-3 theme-level alias: the <al-header> background colour, aliasing theme.color.background.neutral-strong. DEAD today (0 var() readers) not because it is redundant but because the header component invented its own --al-header-background hook instead of reading this token — a component bug, not a reason to deprecate the token. See spec Findings."
+              "usage": "Tier-3 theme-level alias for an app-header background: background.neutral-strong in light mode, background.neutral-default in dark. <al-header> does not read it — the component paints var(--al-header-background, var(--al-theme-color-background-neutral-default)) — so to retint a header set its --al-header-background hook, for example to var(--al-theme-color-header-background)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -88,7 +88,7 @@
             "cssType": "color"
           },
           "org.primer.llm": {
-            "usage": "Tier-3 theme-level alias layer. Its one member today, focus-ring, is the brand/mode-restatable focus indicator colour (R4, this session) — consumed by the al-focus()/al-focus-inset() mixins as `outline: <width> solid var(--al-theme-color-focus-ring)`. Legal CSS surface: outline, outline-color, border-color."
+            "usage": "Tier-3 theme-level alias: focus-ring, the focus-indicator colour (aliases theme.color.border.primary-default), restatable per brand and mode. Consumed by the al-focus() / al-focus-inset() mixins as `outline: var(--al-theme-border-width-md) solid var(--al-theme-color-focus-ring)`. Legal CSS surface: outline, outline-color, border-color."
           },
           "com.salesforce.styling": {
             "cssProperties": [

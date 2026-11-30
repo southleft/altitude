@@ -486,3 +486,30 @@
   font-weight: var(--al-font-weight-bold) !important;
   letter-spacing: var(--al-theme-typography-display-lg-bold-letter-spacing) !important;
 }
+
+// ------------------------------------
+//   #NUMERIC FIGURES
+// ------------------------------------
+// (Silent `//` and `///` comments on purpose: this file is forwarded into every
+// component stylesheet, and the built bundles keep loud comments.)
+
+/// Tabular figures: every digit takes the same advance, so numbers compared
+/// down a column (prices, quantities, P/L, timestamps, chart ticks) line up on
+/// their decimal places and a value that updates in place does not jitter.
+/// Public Sans ships the `tnum` feature: measured "111111" at 78px against
+/// "000000" at 116px proportional, both 134px tabular.
+///
+/// Include it AFTER any typography mixin in the same rule. Those use the `font`
+/// shorthand, and `font` resets `font-variant-numeric` to `normal`.
+///
+/// Keep proportional figures on a lone hero number (a KPI value): tabular
+/// spacing pays only where digits are compared.
+///
+/// @example
+///   .al-c-table__cell--numeric {
+///     @include al-theme-typography-body-sm;
+///     @include al-tabular-nums;
+///   }
+@mixin al-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
