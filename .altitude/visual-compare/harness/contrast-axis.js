@@ -5,8 +5,8 @@
 // (field-note.scss's `.al-is-disabled` sets `opacity:
 // var(--al-theme-opacity-disabled)` on its own root, with no other rule in
 // between — the same single-property probe `check-scoped-theming.mjs` uses
-// `al-button`'s transition-duration for, and `verify-motion-axis.mjs` uses
-// WAAPI durations for):
+// `al-button`'s transition-duration for, and the retired `verify-motion-axis.mjs`
+// used WAAPI durations for):
 //
 //   default            — no `contrast` attribute at all (the reference the
 //                         reset cases below must match). `:root`'s own

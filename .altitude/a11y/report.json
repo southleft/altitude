@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-08T16:00:27.502Z",
+  "generated": "2026-11-30T01:58:23.684Z",
   "source": {
     "storybookDir": "libs/al-web-components/story-fixture/dist",
     "storybookVersion": 5,
@@ -20,29 +20,29 @@
     "gateConfig": "libs/al-web-components/story-fixture/src/main.ts"
   },
   "totals": {
-    "stories": 500,
+    "stories": 656,
     "storiesErrored": 0,
-    "componentsMeasured": 67,
-    "componentsClean": 67,
-    "structuralViolations": 0,
-    "contrastViolations": 16,
+    "componentsMeasured": 77,
+    "componentsClean": 76,
+    "structuralViolations": 2,
+    "contrastViolations": 15,
     "unattributedStories": 0
   },
   "components": {
-    "accordion": {
-      "slug": "accordion",
-      "tag": "al-accordion",
-      "storyCount": 3,
+    "accordion-panel": {
+      "slug": "accordion-panel",
+      "tag": "al-accordion-panel",
+      "storyCount": 4,
       "errored": [],
       "defaultState": {
-        "storyId": "accordion--Default",
+        "storyId": "accordion-panel--Default",
         "name": "Default",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 2,
+        "storyCount": 3,
         "structural": [],
         "contrast": []
       },
@@ -53,13 +53,13 @@
       "contrastViolations": [],
       "clean": true
     },
-    "accordion-panel": {
-      "slug": "accordion-panel",
-      "tag": "al-accordion-panel",
+    "accordion": {
+      "slug": "accordion",
+      "tag": "al-accordion",
       "storyCount": 3,
       "errored": [],
       "defaultState": {
-        "storyId": "accordion-panel--Default",
+        "storyId": "accordion--Default",
         "name": "Default",
         "structural": [],
         "contrast": [],
@@ -101,10 +101,34 @@
       "contrastViolations": [],
       "clean": true
     },
+    "announcement": {
+      "slug": "announcement",
+      "tag": "al-announcement",
+      "storyCount": 8,
+      "errored": [],
+      "defaultState": {
+        "storyId": "announcement--Critical",
+        "name": "Critical",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 7,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
     "avatar": {
       "slug": "avatar",
       "tag": "al-avatar",
-      "storyCount": 12,
+      "storyCount": 14,
       "errored": [],
       "defaultState": {
         "storyId": "avatar--Default",
@@ -114,7 +138,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 11,
+        "storyCount": 13,
         "structural": [],
         "contrast": []
       },
@@ -128,7 +152,7 @@
     "badge": {
       "slug": "badge",
       "tag": "al-badge",
-      "storyCount": 14,
+      "storyCount": 15,
       "errored": [],
       "defaultState": {
         "storyId": "badge--Default",
@@ -138,7 +162,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 13,
+        "storyCount": 14,
         "structural": [],
         "contrast": []
       },
@@ -163,6 +187,30 @@
       },
       "advancedStates": {
         "storyCount": 2,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "bar-chart": {
+      "slug": "bar-chart",
+      "tag": "al-bar-chart",
+      "storyCount": 14,
+      "errored": [],
+      "defaultState": {
+        "storyId": "bar-chart--DailyOnTimeAxis",
+        "name": "DailyOnTimeAxis",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 13,
         "structural": [],
         "contrast": []
       },
@@ -200,7 +248,7 @@
     "breadcrumbs-item": {
       "slug": "breadcrumbs-item",
       "tag": "al-breadcrumbs-item",
-      "storyCount": 4,
+      "storyCount": 5,
       "errored": [],
       "defaultState": {
         "storyId": "breadcrumbs-item--Current",
@@ -210,7 +258,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 3,
+        "storyCount": 4,
         "structural": [],
         "contrast": []
       },
@@ -224,7 +272,7 @@
     "button": {
       "slug": "button",
       "tag": "al-button",
-      "storyCount": 32,
+      "storyCount": 34,
       "errored": [],
       "defaultState": {
         "storyId": "button--Bare",
@@ -234,7 +282,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 31,
+        "storyCount": 33,
         "structural": [],
         "contrast": []
       },
@@ -248,17 +296,41 @@
     "calendar": {
       "slug": "calendar",
       "tag": "al-calendar",
-      "storyCount": 4,
+      "storyCount": 7,
       "errored": [],
       "defaultState": {
-        "storyId": "calendar--Default",
-        "name": "Default",
+        "storyId": "calendar--DateFormatIso",
+        "name": "DateFormatIso",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 3,
+        "storyCount": 6,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "candlestick-chart": {
+      "slug": "candlestick-chart",
+      "tag": "al-candlestick-chart",
+      "storyCount": 8,
+      "errored": [],
+      "defaultState": {
+        "storyId": "candlestick-chart--DailyWithMovingAverage",
+        "name": "DailyWithMovingAverage",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 7,
         "structural": [],
         "contrast": []
       },
@@ -296,7 +368,7 @@
     "checkbox": {
       "slug": "checkbox",
       "tag": "al-checkbox",
-      "storyCount": 11,
+      "storyCount": 12,
       "errored": [],
       "defaultState": {
         "storyId": "checkbox--Checked",
@@ -306,7 +378,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 10,
+        "storyCount": 11,
         "structural": [],
         "contrast": [
           {
@@ -317,12 +389,11 @@
               "wcag2aa",
               "wcag143"
             ],
-            "nodes": 4,
+            "nodes": 3,
             "stories": [
               "checkbox--Disabled",
               "checkbox--DisabledChecked",
-              "checkbox--DisabledError",
-              "checkbox--DisabledIndeterminate"
+              "checkbox--DisabledError"
             ]
           }
         ]
@@ -340,12 +411,11 @@
             "wcag2aa",
             "wcag143"
           ],
-          "nodes": 4,
+          "nodes": 3,
           "stories": [
             "checkbox--Disabled",
             "checkbox--DisabledChecked",
-            "checkbox--DisabledError",
-            "checkbox--DisabledIndeterminate"
+            "checkbox--DisabledError"
           ]
         }
       ],
@@ -406,7 +476,7 @@
     "chip": {
       "slug": "chip",
       "tag": "al-chip",
-      "storyCount": 10,
+      "storyCount": 11,
       "errored": [],
       "defaultState": {
         "storyId": "chip--Bare",
@@ -416,7 +486,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 9,
+        "storyCount": 10,
         "structural": [],
         "contrast": []
       },
@@ -430,7 +500,7 @@
     "combobox": {
       "slug": "combobox",
       "tag": "al-combobox",
-      "storyCount": 8,
+      "storyCount": 10,
       "errored": [],
       "defaultState": {
         "storyId": "combobox--Default",
@@ -440,7 +510,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 7,
+        "storyCount": 9,
         "structural": [],
         "contrast": [
           {
@@ -506,17 +576,17 @@
     "date-picker": {
       "slug": "date-picker",
       "tag": "al-date-picker",
-      "storyCount": 12,
+      "storyCount": 14,
       "errored": [],
       "defaultState": {
-        "storyId": "date-picker--Default",
-        "name": "Default",
+        "storyId": "date-picker--DayMonthYearFormat",
+        "name": "DayMonthYearFormat",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 11,
+        "storyCount": 13,
         "structural": [],
         "contrast": [
           {
@@ -558,17 +628,17 @@
     "date-time-picker": {
       "slug": "date-time-picker",
       "tag": "al-date-time-picker",
-      "storyCount": 12,
+      "storyCount": 13,
       "errored": [],
       "defaultState": {
-        "storyId": "date-time-picker--Default",
-        "name": "Default",
+        "storyId": "date-time-picker--BusinessHours",
+        "name": "BusinessHours",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 11,
+        "storyCount": 12,
         "structural": [],
         "contrast": [
           {
@@ -607,10 +677,34 @@
       ],
       "clean": true
     },
+    "delta": {
+      "slug": "delta",
+      "tag": "al-delta",
+      "storyCount": 7,
+      "errored": [],
+      "defaultState": {
+        "storyId": "delta--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 6,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
     "dialog": {
       "slug": "dialog",
       "tag": "al-dialog",
-      "storyCount": 4,
+      "storyCount": 5,
       "errored": [],
       "defaultState": {
         "storyId": "dialog--Default",
@@ -620,7 +714,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 3,
+        "storyCount": 4,
         "structural": [],
         "contrast": []
       },
@@ -661,8 +755,8 @@
       "storyCount": 4,
       "errored": [],
       "defaultState": {
-        "storyId": "drawer--AlignmentRight",
-        "name": "AlignmentRight",
+        "storyId": "drawer--Default",
+        "name": "Default",
         "structural": [],
         "contrast": [],
         "error": null
@@ -706,7 +800,7 @@
     "empty-state": {
       "slug": "empty-state",
       "tag": "al-empty-state",
-      "storyCount": 4,
+      "storyCount": 5,
       "errored": [],
       "defaultState": {
         "storyId": "empty-state--Default",
@@ -716,7 +810,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 3,
+        "storyCount": 4,
         "structural": [],
         "contrast": []
       },
@@ -730,7 +824,7 @@
     "field-note": {
       "slug": "field-note",
       "tag": "al-field-note",
-      "storyCount": 3,
+      "storyCount": 4,
       "errored": [],
       "defaultState": {
         "storyId": "field-note--Default",
@@ -740,7 +834,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 2,
+        "storyCount": 3,
         "structural": [],
         "contrast": [
           {
@@ -782,7 +876,7 @@
     "file-upload": {
       "slug": "file-upload",
       "tag": "al-file-upload",
-      "storyCount": 2,
+      "storyCount": 6,
       "errored": [],
       "defaultState": {
         "storyId": "file-upload--Default",
@@ -792,7 +886,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 1,
+        "storyCount": 5,
         "structural": [],
         "contrast": [
           {
@@ -803,7 +897,7 @@
               "wcag2aa",
               "wcag143"
             ],
-            "nodes": 3,
+            "nodes": 2,
             "stories": [
               "file-upload--Disabled"
             ]
@@ -823,7 +917,7 @@
             "wcag2aa",
             "wcag143"
           ],
-          "nodes": 3,
+          "nodes": 2,
           "stories": [
             "file-upload--Disabled"
           ]
@@ -906,7 +1000,7 @@
     "heading": {
       "slug": "heading",
       "tag": "al-heading",
-      "storyCount": 18,
+      "storyCount": 19,
       "errored": [],
       "defaultState": {
         "storyId": "heading--Default",
@@ -916,7 +1010,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 17,
+        "storyCount": 18,
         "structural": [],
         "contrast": []
       },
@@ -954,7 +1048,7 @@
     "input": {
       "slug": "input",
       "tag": "al-input",
-      "storyCount": 17,
+      "storyCount": 18,
       "errored": [],
       "defaultState": {
         "storyId": "input--Default",
@@ -964,7 +1058,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 16,
+        "storyCount": 17,
         "structural": [],
         "contrast": [
           {
@@ -975,7 +1069,7 @@
               "wcag2aa",
               "wcag143"
             ],
-            "nodes": 3,
+            "nodes": 2,
             "stories": [
               "input--Disabled",
               "input--WithIconBeforeAfterDisabled"
@@ -996,7 +1090,7 @@
             "wcag2aa",
             "wcag143"
           ],
-          "nodes": 3,
+          "nodes": 2,
           "stories": [
             "input--Disabled",
             "input--WithIconBeforeAfterDisabled"
@@ -1008,17 +1102,17 @@
     "input-stepper": {
       "slug": "input-stepper",
       "tag": "al-input-stepper",
-      "storyCount": 7,
+      "storyCount": 10,
       "errored": [],
       "defaultState": {
-        "storyId": "input-stepper--Default",
-        "name": "Default",
+        "storyId": "input-stepper--AtMinimum",
+        "name": "AtMinimum",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 6,
+        "storyCount": 9,
         "structural": [],
         "contrast": [
           {
@@ -1060,7 +1154,7 @@
     "layout": {
       "slug": "layout",
       "tag": "al-layout",
-      "storyCount": 5,
+      "storyCount": 7,
       "errored": [],
       "defaultState": {
         "storyId": "layout--Bento",
@@ -1070,7 +1164,31 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 4,
+        "storyCount": 6,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "line-chart": {
+      "slug": "line-chart",
+      "tag": "al-line-chart",
+      "storyCount": 14,
+      "errored": [],
+      "defaultState": {
+        "storyId": "line-chart--AreaSingleSeries",
+        "name": "AreaSingleSeries",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 13,
         "structural": [],
         "contrast": []
       },
@@ -1084,7 +1202,7 @@
     "link": {
       "slug": "link",
       "tag": "al-link",
-      "storyCount": 6,
+      "storyCount": 8,
       "errored": [],
       "defaultState": {
         "storyId": "link--Default",
@@ -1094,7 +1212,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 5,
+        "storyCount": 7,
         "structural": [],
         "contrast": []
       },
@@ -1108,7 +1226,7 @@
     "list": {
       "slug": "list",
       "tag": "al-list",
-      "storyCount": 7,
+      "storyCount": 8,
       "errored": [],
       "defaultState": {
         "storyId": "list--Default",
@@ -1118,7 +1236,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 6,
+        "storyCount": 7,
         "structural": [],
         "contrast": [
           {
@@ -1129,9 +1247,8 @@
               "wcag2aa",
               "wcag143"
             ],
-            "nodes": 2,
+            "nodes": 1,
             "stories": [
-              "list--WithLinks",
               "list--WithStatic"
             ]
           }
@@ -1150,9 +1267,8 @@
             "wcag2aa",
             "wcag143"
           ],
-          "nodes": 2,
+          "nodes": 1,
           "stories": [
-            "list--WithLinks",
             "list--WithStatic"
           ]
         }
@@ -1162,17 +1278,17 @@
     "list-item": {
       "slug": "list-item",
       "tag": "al-list-item",
-      "storyCount": 6,
+      "storyCount": 9,
       "errored": [],
       "defaultState": {
-        "storyId": "list-item--Default",
-        "name": "Default",
+        "storyId": "list-item--Current",
+        "name": "Current",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 5,
+        "storyCount": 8,
         "structural": [],
         "contrast": []
       },
@@ -1234,7 +1350,7 @@
     "menu-item": {
       "slug": "menu-item",
       "tag": "al-menu-item",
-      "storyCount": 18,
+      "storyCount": 19,
       "errored": [],
       "defaultState": {
         "storyId": "menu-item--Default",
@@ -1244,7 +1360,31 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 17,
+        "storyCount": 18,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "meter": {
+      "slug": "meter",
+      "tag": "al-meter",
+      "storyCount": 8,
+      "errored": [],
+      "defaultState": {
+        "storyId": "meter--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 7,
         "structural": [],
         "contrast": []
       },
@@ -1258,34 +1398,10 @@
     "pagination": {
       "slug": "pagination",
       "tag": "al-pagination",
-      "storyCount": 2,
-      "errored": [],
-      "defaultState": {
-        "storyId": "pagination--Default",
-        "name": "Default",
-        "structural": [],
-        "contrast": [],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 1,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [],
-      "clean": true
-    },
-    "pagination-item": {
-      "slug": "pagination-item",
-      "tag": "al-pagination-item",
       "storyCount": 3,
       "errored": [],
       "defaultState": {
-        "storyId": "pagination-item--Default",
+        "storyId": "pagination--Default",
         "name": "Default",
         "structural": [],
         "contrast": [],
@@ -1303,10 +1419,34 @@
       "contrastViolations": [],
       "clean": true
     },
+    "pagination-item": {
+      "slug": "pagination-item",
+      "tag": "al-pagination-item",
+      "storyCount": 4,
+      "errored": [],
+      "defaultState": {
+        "storyId": "pagination-item--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 3,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
     "popover": {
       "slug": "popover",
       "tag": "al-popover",
-      "storyCount": 14,
+      "storyCount": 15,
       "errored": [],
       "defaultState": {
         "storyId": "popover--Default",
@@ -1316,7 +1456,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 13,
+        "storyCount": 14,
         "structural": [],
         "contrast": []
       },
@@ -1330,7 +1470,7 @@
     "progress": {
       "slug": "progress",
       "tag": "al-progress",
-      "storyCount": 34,
+      "storyCount": 35,
       "errored": [],
       "defaultState": {
         "storyId": "progress--Circle",
@@ -1340,7 +1480,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 33,
+        "storyCount": 34,
         "structural": [],
         "contrast": []
       },
@@ -1354,7 +1494,7 @@
     "radio": {
       "slug": "radio",
       "tag": "al-radio",
-      "storyCount": 9,
+      "storyCount": 10,
       "errored": [],
       "defaultState": {
         "storyId": "radio--Checked",
@@ -1364,7 +1504,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 8,
+        "storyCount": 9,
         "structural": [],
         "contrast": [
           {
@@ -1514,7 +1654,7 @@
     "search": {
       "slug": "search",
       "tag": "al-search",
-      "storyCount": 7,
+      "storyCount": 11,
       "errored": [],
       "defaultState": {
         "storyId": "search--Default",
@@ -1524,49 +1664,45 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 6,
+        "storyCount": 10,
         "structural": [],
-        "contrast": [
-          {
-            "id": "color-contrast",
-            "impact": "serious",
-            "help": "Elements must meet minimum color contrast ratio thresholds",
-            "tags": [
-              "wcag2aa",
-              "wcag143"
-            ],
-            "nodes": 1,
-            "stories": [
-              "search--Disabled"
-            ]
-          }
-        ]
+        "contrast": []
       },
       "interaction": {
         "playFnStories": []
       },
       "violations": [],
-      "contrastViolations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "tags": [
-            "wcag2aa",
-            "wcag143"
-          ],
-          "nodes": 1,
-          "stories": [
-            "search--Disabled"
-          ]
-        }
-      ],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "segmented-bar": {
+      "slug": "segmented-bar",
+      "tag": "al-segmented-bar",
+      "storyCount": 8,
+      "errored": [],
+      "defaultState": {
+        "storyId": "segmented-bar--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 7,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
       "clean": true
     },
     "select": {
       "slug": "select",
       "tag": "al-select",
-      "storyCount": 13,
+      "storyCount": 14,
       "errored": [],
       "defaultState": {
         "storyId": "select--Default",
@@ -1576,7 +1712,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 12,
+        "storyCount": 13,
         "structural": [],
         "contrast": [
           {
@@ -1615,20 +1751,92 @@
       ],
       "clean": true
     },
-    "skeleton": {
-      "slug": "skeleton",
-      "tag": "al-skeleton",
-      "storyCount": 3,
+    "side-nav": {
+      "slug": "side-nav",
+      "tag": "al-side-nav",
+      "storyCount": 6,
       "errored": [],
       "defaultState": {
-        "storyId": "skeleton--Circle",
-        "name": "Circle",
+        "storyId": "side-nav--Collapsed",
+        "name": "Collapsed",
         "structural": [],
         "contrast": [],
         "error": null
       },
       "advancedStates": {
-        "storyCount": 2,
+        "storyCount": 5,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "side-nav-item": {
+      "slug": "side-nav-item",
+      "tag": "al-side-nav-item",
+      "storyCount": 4,
+      "errored": [],
+      "defaultState": {
+        "storyId": "side-nav-item--Button",
+        "name": "Button",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 3,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "skeleton": {
+      "slug": "skeleton",
+      "tag": "al-skeleton",
+      "storyCount": 4,
+      "errored": [],
+      "defaultState": {
+        "storyId": "skeleton--Bar",
+        "name": "Bar",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 3,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "sparkline": {
+      "slug": "sparkline",
+      "tag": "al-sparkline",
+      "storyCount": 7,
+      "errored": [],
+      "defaultState": {
+        "storyId": "sparkline--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 6,
         "structural": [],
         "contrast": []
       },
@@ -1666,7 +1874,7 @@
     "stat": {
       "slug": "stat",
       "tag": "al-stat",
-      "storyCount": 5,
+      "storyCount": 8,
       "errored": [],
       "defaultState": {
         "storyId": "stat--Default",
@@ -1676,7 +1884,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 4,
+        "storyCount": 7,
         "structural": [],
         "contrast": []
       },
@@ -1714,7 +1922,7 @@
     "stepper-item": {
       "slug": "stepper-item",
       "tag": "al-stepper-item",
-      "storyCount": 8,
+      "storyCount": 9,
       "errored": [],
       "defaultState": {
         "storyId": "stepper-item--Active",
@@ -1724,7 +1932,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 7,
+        "storyCount": 8,
         "structural": [],
         "contrast": []
       },
@@ -1738,58 +1946,10 @@
     "tab": {
       "slug": "tab",
       "tag": "al-tab",
-      "storyCount": 5,
-      "errored": [],
-      "defaultState": {
-        "storyId": "tab--Default",
-        "name": "Default",
-        "structural": [],
-        "contrast": [],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 4,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [],
-      "clean": true
-    },
-    "tab-panel": {
-      "slug": "tab-panel",
-      "tag": "al-tab-panel",
-      "storyCount": 1,
-      "errored": [],
-      "defaultState": {
-        "storyId": "tab-panel--Default",
-        "name": "Default",
-        "structural": [],
-        "contrast": [],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 0,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [],
-      "clean": true
-    },
-    "table": {
-      "slug": "table",
-      "tag": "al-table",
       "storyCount": 6,
       "errored": [],
       "defaultState": {
-        "storyId": "table--Default",
+        "storyId": "tab--Default",
         "name": "Default",
         "structural": [],
         "contrast": [],
@@ -1807,10 +1967,58 @@
       "contrastViolations": [],
       "clean": true
     },
+    "tab-panel": {
+      "slug": "tab-panel",
+      "tag": "al-tab-panel",
+      "storyCount": 2,
+      "errored": [],
+      "defaultState": {
+        "storyId": "tab-panel--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 1,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "table": {
+      "slug": "table",
+      "tag": "al-table",
+      "storyCount": 10,
+      "errored": [],
+      "defaultState": {
+        "storyId": "table--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 9,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
     "tabs": {
       "slug": "tabs",
       "tag": "al-tabs",
-      "storyCount": 4,
+      "storyCount": 5,
       "errored": [],
       "defaultState": {
         "storyId": "tabs--Default",
@@ -1820,7 +2028,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 3,
+        "storyCount": 4,
         "structural": [],
         "contrast": []
       },
@@ -1858,7 +2066,7 @@
     "text-block": {
       "slug": "text-block",
       "tag": "al-text-block",
-      "storyCount": 2,
+      "storyCount": 3,
       "errored": [],
       "defaultState": {
         "storyId": "text-block--Default",
@@ -1868,7 +2076,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 1,
+        "storyCount": 2,
         "structural": [],
         "contrast": []
       },
@@ -1934,7 +2142,7 @@
     "theme": {
       "slug": "theme",
       "tag": "al-theme",
-      "storyCount": 3,
+      "storyCount": 7,
       "errored": [],
       "defaultState": {
         "storyId": "theme--Brands",
@@ -1944,7 +2152,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 2,
+        "storyCount": 6,
         "structural": [],
         "contrast": []
       },
@@ -1958,7 +2166,7 @@
     "theme-switcher": {
       "slug": "theme-switcher",
       "tag": "al-theme-switcher",
-      "storyCount": 1,
+      "storyCount": 2,
       "errored": [],
       "defaultState": {
         "storyId": "theme-switcher--Default",
@@ -1968,7 +2176,31 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 0,
+        "storyCount": 1,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "time-selector-list": {
+      "slug": "time-selector-list",
+      "tag": "al-time-selector-list",
+      "storyCount": 4,
+      "errored": [],
+      "defaultState": {
+        "storyId": "time-selector-list--BusinessHours",
+        "name": "BusinessHours",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 3,
         "structural": [],
         "contrast": []
       },
@@ -2003,34 +2235,10 @@
       "contrastViolations": [],
       "clean": true
     },
-    "time-selector-list": {
-      "slug": "time-selector-list",
-      "tag": "al-time-selector-list",
-      "storyCount": 2,
-      "errored": [],
-      "defaultState": {
-        "storyId": "time-selector-list--Default",
-        "name": "Default",
-        "structural": [],
-        "contrast": [],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 1,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [],
-      "clean": true
-    },
     "toggle": {
       "slug": "toggle",
       "tag": "al-toggle",
-      "storyCount": 4,
+      "storyCount": 5,
       "errored": [],
       "defaultState": {
         "storyId": "toggle--Checked",
@@ -2040,7 +2248,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 3,
+        "storyCount": 4,
         "structural": [],
         "contrast": []
       },
@@ -2054,7 +2262,7 @@
     "toggle-button": {
       "slug": "toggle-button",
       "tag": "al-toggle-button",
-      "storyCount": 18,
+      "storyCount": 19,
       "errored": [],
       "defaultState": {
         "storyId": "toggle-button--Background",
@@ -2064,21 +2272,91 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 17,
-        "structural": [],
+        "storyCount": 18,
+        "structural": [
+          {
+            "id": "nested-interactive",
+            "impact": "serious",
+            "help": "Interactive controls must not be nested",
+            "tags": [
+              "wcag2a",
+              "wcag412"
+            ],
+            "nodes": 8,
+            "stories": [
+              "toggle-button--BackgroundWithDropdown",
+              "toggle-button--BackgroundWithDropdownIcon",
+              "toggle-button--BackgroundWithDropdownPrefixIcon",
+              "toggle-button--BackgroundWithTooltipAndDropdown",
+              "toggle-button--DefaultWithDropdown",
+              "toggle-button--DefaultWithDropdownIcon",
+              "toggle-button--DefaultWithDropdownPrefixIcon",
+              "toggle-button--DefaultWithTooltipAndDropdown"
+            ]
+          },
+          {
+            "id": "target-size",
+            "impact": "serious",
+            "help": "All touch targets must be 24px large, or leave sufficient space",
+            "tags": [
+              "wcag22aa",
+              "wcag258"
+            ],
+            "nodes": 2,
+            "stories": [
+              "toggle-button--BackgroundWithTooltipAndDropdown",
+              "toggle-button--DefaultWithTooltipAndDropdown"
+            ]
+          }
+        ],
         "contrast": []
       },
       "interaction": {
         "playFnStories": []
       },
-      "violations": [],
+      "violations": [
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "help": "Interactive controls must not be nested",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 8,
+          "stories": [
+            "toggle-button--BackgroundWithDropdown",
+            "toggle-button--BackgroundWithDropdownIcon",
+            "toggle-button--BackgroundWithDropdownPrefixIcon",
+            "toggle-button--BackgroundWithTooltipAndDropdown",
+            "toggle-button--DefaultWithDropdown",
+            "toggle-button--DefaultWithDropdownIcon",
+            "toggle-button--DefaultWithDropdownPrefixIcon",
+            "toggle-button--DefaultWithTooltipAndDropdown"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "tags": [
+            "wcag22aa",
+            "wcag258"
+          ],
+          "nodes": 2,
+          "stories": [
+            "toggle-button--BackgroundWithTooltipAndDropdown",
+            "toggle-button--DefaultWithTooltipAndDropdown"
+          ]
+        }
+      ],
       "contrastViolations": [],
-      "clean": true
+      "clean": false
     },
     "tooltip": {
       "slug": "tooltip",
       "tag": "al-tooltip",
-      "storyCount": 8,
+      "storyCount": 10,
       "errored": [],
       "defaultState": {
         "storyId": "tooltip--Default",
@@ -2088,7 +2366,7 @@
         "error": null
       },
       "advancedStates": {
-        "storyCount": 7,
+        "storyCount": 9,
         "structural": [],
         "contrast": []
       },

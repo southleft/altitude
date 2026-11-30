@@ -56,12 +56,25 @@
  * scripts/__tests__/check-figma-drift.test.mjs remains the regression net;
  * an unrecognized shape still falls back to one flat, unscoped tree rather
  * than mis-bucketing silently.
+ *
+ * figma_export_tokens TODAY (figma-console-mcp 2.x, 2026-11-29): slugged set
+ * keys for the live collections ("tier-1-primitive", "tier-1-colors",
+ * "tier-2-theme"), modes in $extensions["figma-console-mcp"].modes rather
+ * than as wrapper keys, set-qualified aliases, Figma-unit values, and a
+ * collection layout that does not follow the code's tiers. Such an export is
+ * recognised by its $extensions and read by scripts/lib/figma-export-adapter.mjs
+ * instead of parseFigmaExport(): variables are matched to code tokens BY PATH
+ * and compared in Figma units, and composite typography/shadow tokens (Figma
+ * styles, never in a variables export) are left out of the code side. Export
+ * with format "dtcg" and no splitByMode/splitByCollection (one file).
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { normHex, rgbaToHex } from './lib/color.mjs';
+import { adaptFigmaConsoleExport, isFigmaConsoleExport, isStyleTypedCodeEntry } from './lib/figma-export-adapter.mjs';
+import { notCreatedReason } from './lib/token-variables.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -109,6 +122,15 @@ const CODE_ONLY_PREFIXES = ['z-index', 'breakpoint', 'animation.duration', 'anim
 const CODE_ONLY_EXACT = new Set(['border.radius.round']);
 const isCodeOnlyPath = (p) =>
   CODE_ONLY_EXACT.has(p) || CODE_ONLY_PREFIXES.some((pre) => p === pre || p.startsWith(`${pre}.`));
+/** A figma_export_tokens export carries durations (ms), easings (strings) and
+ *  breakpoints, and the adapter compares them in Figma units — only z-index
+ *  and the un-carriable 50% radius stay out. Set in main below. */
+const isCodeOnlyInVariablesExport = (p) => CODE_ONLY_EXACT.has(p) || p === 'z-index' || p.startsWith('z-index.');
+let skipPath = isCodeOnlyPath;
+/** Console-export mode: tokens the Altitude file deliberately never carries
+ *  (legacy ramps, plex — NOT_CREATED_IN_FIGMA) are listed here, not as drift,
+ *  when Figma lacks them. Present in Figma, they are compared like any other. */
+let notCreatedByPolicy = null;
 
 /* ------------------------------------------------------------------------ */
 /* Code-side loader                                                          */
@@ -436,7 +458,7 @@ function compareContext(codeMap, figmaMap, contextLabel, report) {
   const figmaOnly = [];
 
   for (const p of paths) {
-    if (isCodeOnlyPath(p)) continue;
+    if (skipPath(p)) continue;
     const c = codeMap.get(p);
     const f = figmaMap.get(p);
     if (c && f) {
@@ -450,6 +472,11 @@ function compareContext(codeMap, figmaMap, contextLabel, report) {
         });
       }
     } else if (c) {
+      const why = notCreatedByPolicy && notCreatedReason(p);
+      if (why) {
+        notCreatedByPolicy.push({ context: contextLabel, path: p, why });
+        continue;
+      }
       codeOnly.push({ ...c, __ctxLabel: contextLabel });
     } else if (f) {
       figmaOnly.push({ ...f, __ctxLabel: contextLabel });
@@ -482,10 +509,26 @@ try {
 // data in the export read as false missing-in-code).
 const inProjectScope = (e) => !(e.collection === 'brand' && e.brand && e.brand !== project.brand);
 
-const allCodeEntries = loadCodeEntries(TOKENS_DIR);
-const codeEntries = allCodeEntries.filter(inProjectScope);
+const consoleExport = isFigmaConsoleExport(figmaRaw);
+let adapterNotes = [];
+if (consoleExport) {
+  skipPath = isCodeOnlyInVariablesExport;
+  notCreatedByPolicy = [];
+}
 
-const allFigmaEntries = parseFigmaExport(figmaRaw);
+const allCodeEntries = loadCodeEntries(TOKENS_DIR);
+// A variables export never holds the composite typography / shadow tokens
+// (they are Figma STYLES), so they are out of scope rather than "missing".
+const codeEntries = allCodeEntries.filter(inProjectScope).filter((e) => !consoleExport || !isStyleTypedCodeEntry(e));
+
+let allFigmaEntries;
+if (consoleExport) {
+  const adapted = adaptFigmaConsoleExport(figmaRaw, { tokensDir: TOKENS_DIR });
+  allFigmaEntries = adapted.entries;
+  adapterNotes = adapted.notes;
+} else {
+  allFigmaEntries = parseFigmaExport(figmaRaw);
+}
 const figmaEntries = allFigmaEntries.filter(inProjectScope);
 const scopedFigmaEntries = figmaEntries.filter((e) => e.collection !== 'unknown');
 
@@ -520,11 +563,17 @@ const summary = {
 };
 
 if (jsonOut) {
-  console.log(JSON.stringify({ project: project.id, summary, ...report }, null, 2));
+  const exportFormat = consoleExport ? { exportFormat: 'figma_export_tokens (figma-console-mcp)', adapterNotes, notCreatedByPolicy } : {};
+  console.log(JSON.stringify({ project: project.id, ...exportFormat, summary, ...report }, null, 2));
 } else {
   console.log(`Project: ${project.id}${project.brand ? ` (brand: ${project.brand})` : ''}`);
-  console.log(`Code token entries:  ${codeEntries.length}`);
+  if (consoleExport) console.log('Export: figma_export_tokens (figma-console-mcp) — matched by token path, compared in Figma units');
+  console.log(`Code token entries:  ${codeEntries.length}${consoleExport ? ' (variable-typed; typography/shadow composites are Figma styles)' : ''}`);
   console.log(`Figma token entries: ${figmaEntries.length}${scopedFigmaEntries.length ? '' : ' (no recognized collection wrapper — flat comparison)'}`);
+  for (const n of adapterNotes) console.log(`  note: ${n}`);
+  if (notCreatedByPolicy?.length) {
+    console.log(`  not compared: ${notCreatedByPolicy.length} token(s) the file never carries by policy (NOT_CREATED_IN_FIGMA in scripts/lib/token-variables.mjs: ${[...new Set(notCreatedByPolicy.map((e) => e.path.split('.').slice(0, 2).join('.')))].join(', ')})`);
+  }
   console.log('');
 
   if (totalDrift === 0) {
@@ -555,4 +604,12 @@ if (jsonOut) {
   }
 }
 
-process.exit(totalDrift === 0 ? 0 : 1);
+// `process.exitCode`, never `process.exit()`, after writing the report. On
+// macOS (and any POSIX but Linux) a pipe is an ASYNCHRONOUS stdout: a single
+// write larger than the 64 KiB pipe buffer is only partly flushed when it
+// returns, and `process.exit()` kills the process with the rest still queued.
+// The --json report on the self-test fixture is ~145 KB, so a piped consumer
+// received exactly 65,536 bytes of it and JSON.parse failed (2026-11-29). CI
+// never saw this: Linux pipes are synchronous. Ending the event loop
+// naturally lets Node drain stdout first.
+process.exitCode = totalDrift === 0 ? 0 : 1;

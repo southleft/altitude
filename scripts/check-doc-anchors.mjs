@@ -457,7 +457,11 @@ const VALUE_FLAGS = new Set(['--filter', '-F', '--dir', '-C', '--workspace', '-w
  * skipping a command is safe, mis-parsing one is not.
  */
 function parseCommand(tokens, startIdx) {
-  const bin = tokens[startIdx];
+  // CLEANED, exactly as `anchorsInChunk` matched it against COMMAND_BINS. The
+  // raw token made a JSON fence's `"command": "node", "args": [...]` miss the
+  // `bin === 'node'` branch below (`"node",` !== 'node'), fall through to the
+  // package-manager parse, and fail as a missing root script named `args":`.
+  const bin = cleanToken(tokens[startIdx]);
   const rest = tokens.slice(startIdx + 1).map(cleanToken).filter(Boolean);
   const out = [];
 

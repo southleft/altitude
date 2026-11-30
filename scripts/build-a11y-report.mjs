@@ -5,10 +5,10 @@
  *
  * Why this exists rather than parsing a `test-storybook` log
  * ---------------------------------------------------------
- * `scripts/build-axe-baseline.mjs` (its sibling) greps a jest log for `●` lines
- * and rule-id substrings. That is fine for a one-off baseline table, and wrong
- * for a docs panel: it cannot say WHICH story failed WHICH rule, it cannot
- * report a rule that PASSED, and its rule list is a hand-typed array — the
+ * Its retired sibling `build-axe-baseline.mjs` grepped a jest log for `●` lines
+ * and rule-id substrings. That was fine for a one-off baseline table, and wrong
+ * for a docs panel: it could not say WHICH story failed WHICH rule, it could not
+ * report a rule that PASSED, and its rule list was a hand-typed array — the
  * exact "hand-maintained component-shaped list" the docs site's governing rule
  * forbids (apps/docs/src/lib/registry.mjs:1-34).
  *

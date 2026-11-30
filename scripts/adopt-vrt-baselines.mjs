@@ -2,8 +2,9 @@
 /**
  * Adopt the VRT screenshots CI rendered, as the new committed baselines.
  *
- * WHY THIS EXISTS. `.altitude/baselines/screenshots/` holds ONE set of 72 PNGs
- * with no platform suffix, and 9 of them are text-heavy enough to rasterise
+ * WHY THIS EXISTS. `.altitude/baselines/screenshots/` holds ONE set of PNGs
+ * (one per component plus the 5 pilots) with no platform suffix, and 9 of
+ * them are text-heavy enough to rasterise
  * differently on Windows than on the Linux CI runner (see
  * `tests/components.vrt.spec.ts`). So `pnpm run baselines:vrt` on a developer
  * machine is not a recapture, it is a corruption: it fixes the component you

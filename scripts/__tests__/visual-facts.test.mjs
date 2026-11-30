@@ -5,8 +5,9 @@
  * 2026-08-29-parity-judgement-gates-and-evals).
  *
  * Before T4, `verify-figma.mjs` compared bounding boxes and nothing else and
- * `visual-compare.mjs` compared nothing at all, so colour, glyph identity and
- * label text had no gate anywhere in the repo. These are comparators, not
+ * `visual-compare.mjs` (since deleted) compared nothing at all, so colour,
+ * glyph identity and label text had no gate anywhere in the repo. These are
+ * comparators, not
  * judges: both sides are structured data, so every assertion below is exact.
  *
  * The colour values used are REAL — taken from the southleft hero's measured

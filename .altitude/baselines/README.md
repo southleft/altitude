@@ -7,9 +7,21 @@ baseline.
 
 | Subdir | What it captures | Captured by |
 |---|---|---|
-| `screenshots/` | Playwright VRT PNGs for the 5 pilot components | `tests/pilots.vrt.spec.ts` via `playwright.config.ts` |
+| `screenshots/` | Playwright VRT PNGs: one per component (its `Default` story in the story fixture) plus the 5 pilot components | `tests/components.vrt.spec.ts` and `tests/pilots.vrt.spec.ts` via `playwright.config.ts` |
 | `tokens/` | Deterministic JSON snapshot of every `--al-*` and `$al-*` variable in `styles/dist/`, plus a sha256 of the normalized stream | `scripts/capture-token-baseline.js` |
 | `bundle/` | Per-file byte sizes of `libs/*/dist/` | `scripts/capture-bundle-baseline.js` |
+
+The JSON files at the top level are not G8 baselines. They are the pins of
+one-way ratchet gates, each rewritten only by its own gate's re-pin flag:
+
+| File | Pins | Gate (re-pin flag) |
+|---|---|---|
+| `api-vocabulary.json` | ledgered `.altitude/API-VOCABULARY.md` violations | `gate:api-vocabulary` (`--update`) |
+| `cem-render.json` | CEM render error count | `gate:cem-render` (`--update`) |
+| `context-budget.json` | always-loaded agent context, in words | `check:context-budget` (`--update`) |
+| `coverage.json` | V8 unit-test coverage floor | `gate:coverage` (`coverage:ratchet`) |
+| `guidance-coverage.json` | components with a docs guidance page | `gate:guidance` (`--update`) |
+| `lit-a11y.json` | lit-a11y warning ceiling | `gate:lit-a11y` (`--ratchet`) |
 
 ## Re-capture all baselines
 
@@ -20,10 +32,18 @@ pnpm baselines:capture
 Runs in order:
 
 1. `pnpm build` — fresh library builds.
-2. `pnpm --filter al-app-web-components build` — fresh fixture for VRT.
+2. `pnpm run build:fixtures` — every fixture `playwright.config.ts` serves
+   (the app fixtures and the story fixture the component VRT reads).
 3. `pnpm baselines:tokens`
 4. `pnpm baselines:bundle`
 5. `pnpm baselines:vrt` (Playwright with `--update-snapshots`)
+
+**VRT screenshots must come from CI, not from step 5 on your machine.** The
+PNGs have no platform suffix and the text-heavy ones rasterise differently
+off Linux, so a local `baselines:vrt` fixes the component you changed and
+corrupts others. After an intentional visual change, adopt the images the
+failing `baselines-vrt` CI job rendered: `pnpm run baselines:adopt <dir>`
+(`scripts/adopt-vrt-baselines.mjs`; dry by default).
 
 After a re-capture, commit the diff in the same PR as the change that
 prompted it; otherwise the G8 gate will reject the PR.

@@ -4,19 +4,19 @@
  * (spec 2026-08-22-token-debt-and-machine-readable-metadata, "make
  * contrast='more' a real axis").
  *
- * Modelled on `scripts/verify-motion-axis.mjs` — same `check()`/PASS-FAIL
- * ledger, same "nothing hardcodes a value that could legitimately drift"
- * discipline — but delivered through a Vite-served static harness
- * (`.altitude/visual-compare/harness/contrast-axis.{html,js}`), the same
- * infrastructure `scripts/check-scoped-theming.mjs` uses, rather than a
- * live Storybook. Storybook itself was removed from this repo on
+ * Modelled on the retired `verify-motion-axis.mjs` (deleted 2026-11-29):
+ * same `check()`/PASS-FAIL ledger, same "nothing hardcodes a value that
+ * could legitimately drift" discipline, but delivered through a Vite-served
+ * static harness (`.altitude/visual-compare/harness/contrast-axis.{html,js}`),
+ * the same infrastructure `scripts/check-scoped-theming.mjs` uses, rather
+ * than a live Storybook. Storybook itself was removed from this repo on
  * 2026-08-25 (`libs/al-web-components/package.json`'s `//sideEffects`
- * comment) and the `foundations-motion--motion-axis` /
- * `--nested-themes` stories `verify-motion-axis.mjs` points at were never
- * committed as `.stories.ts` files — grep confirms zero matches — so that
- * script cannot run in this repo as written. This script deliberately does
- * NOT depend on a dev server staying up on a magic port; `pnpm --filter
- * @southleft/al-web-components build` is the only precondition.
+ * comment) and the `foundations-motion--motion-axis` / `--nested-themes`
+ * stories `verify-motion-axis.mjs` pointed at were never committed as
+ * `.stories.ts` files (grep confirmed zero matches), so that script could
+ * not run in this repo as written, and was deleted. This script deliberately
+ * does NOT depend on a dev server staying up on a magic port;
+ * `pnpm --filter @southleft/al-web-components build` is the only precondition.
  *
  * Covers two claims:
  *
