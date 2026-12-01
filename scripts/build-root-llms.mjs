@@ -282,12 +282,19 @@ for (const cellType of RICH_CELL_TYPES) {
  * WARN_FALSE_BOOLEAN), so the sentence carries a number, not an adjective.
  */
 const booleanCounts = (() => {
-  const dir = path.join(REPO_ROOT, 'libs/al-web-components/components');
+  // TRACKED sources only (git ls-files), never a directory walk: an untracked
+  // work-in-progress component on one machine changed the count, so --check
+  // passed locally and failed in CI against the same commit.
+  const componentSources = execFileSync('git', ['ls-files', '--', 'libs/al-web-components/components/*/*.ts'], {
+    cwd: REPO_ROOT, encoding: 'utf8',
+  })
+    .split('\n')
+    .filter((rel) => /^libs\/al-web-components\/components\/([^/]+)\/\1\.ts$/.test(rel))
+    .sort();
   let presence = 0;
   let converted = 0;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const file = path.join(dir, entry.name, `${entry.name}.ts`);
+  for (const rel of componentSources) {
+    const file = path.join(REPO_ROOT, rel);
     if (!fs.existsSync(file)) continue;
     for (const m of fs.readFileSync(file, 'utf8').matchAll(/@property\(\s*\{([^()]*)\}\s*\)/g)) {
       if (!/\btype\s*:\s*Boolean\b/.test(m[1])) continue;

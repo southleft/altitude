@@ -181,7 +181,7 @@ Measured on rendered pages and asserted against source when this file is built.
   and strings, or the element receives `null`. From Lit (`.columns=${…}`) or
   React (`columns={[…]}`) pass the value itself, never a string.
 - **Boolean attributes are set by presence.** Write `isDisabled` to turn one on and
-  leave it out to turn it off. 185 of the 207 boolean properties use Lit's default
+  leave it out to turn it off. 181 of the 203 boolean properties use Lit's default
   converter, which reads any present value as true — `isDisabled="false"` DISABLES
   the element. From a template, bind a boolean (`?isDisabled=${on}`,
   `isDisabled={on}`) instead of writing a string.
