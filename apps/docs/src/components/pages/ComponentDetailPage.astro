@@ -27,6 +27,7 @@ import { exampleFor } from '../../lib/examples.mjs';
 import { figmaLinkFor } from '../../lib/parity.mjs';
 import { guidanceFor } from '../../lib/guidance.mjs';
 import { REACT_PACKAGE } from '../../lib/registration.mjs';
+import { unreleasedSentence } from '../../lib/packages.mjs';
 import { inlineHtml } from '../../lib/inline.mjs';
 
 interface Props {
@@ -176,6 +177,11 @@ const installPaths = [
     <ChecksPanel component={component} />
 
     <DocsSection id="install" label="INSTALL" meta={component.importPath} rawMeta>
+      {component.unreleased && (
+        <p class="t-body-sm detail-install-note detail-unreleased" data-unreleased={component.unreleased.version}>
+          <strong>{unreleasedSentence(component.unreleased)}</strong>
+        </p>
+      )}
       <p class="t-body-sm detail-install-note">
         Load <code class="mono">{pkg}/css/main.css</code> and then{' '}
         <code class="mono">{pkg}/project/{project.id}.css</code> once per page, then register by ONE of
@@ -409,6 +415,10 @@ const installPaths = [
     margin: 0 0 16px;
     max-width: 680px;
     color: var(--fg-weak);
+  }
+
+  .detail-unreleased {
+    color: var(--fg);
   }
 
   .detail-deprecated {

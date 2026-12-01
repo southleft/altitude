@@ -176,6 +176,29 @@ const WC = publishedPackages[WC_WORKSPACE] ?? WC_WORKSPACE;
 const REACT_WORKSPACE = reactPackage.name;
 const REACT = publishedPackages[REACT_WORKSPACE] ?? REACT_WORKSPACE;
 
+/*
+ * Elements the workspace has but the PUBLISHED release does not
+ * (`released[<workspace>].elements` in .altitude/published-packages.json, the
+ * measured tag list of the published tarball). Same rule as
+ * apps/docs/src/lib/packages.mjs#unreleasedIn: once the workspace version moves
+ * past the recorded one (the release that publishes them bumps it), the list is
+ * stale and the note disappears.
+ */
+const releasedWc = read('.altitude/published-packages.json').released?.[WC_WORKSPACE] ?? null;
+const UNRELEASED =
+  releasedWc && Array.isArray(releasedWc.elements) && releasedWc.version === wcPackage.version
+    ? tags.filter((tag) => !releasedWc.elements.includes(tag))
+    : [];
+const UNRELEASED_SET = new Set(UNRELEASED);
+const RELEASED_AS = releasedWc ? `${WC}@${releasedWc.version}` : null;
+/** `tag`, code-formatted, with a marker when the published release lacks it. */
+const tagRef = (tag) => (UNRELEASED_SET.has(tag) ? `\`${tag}\`†` : `\`${tag}\``);
+const UNRELEASED_NOTE = UNRELEASED.length
+  ? `Not in \`${RELEASED_AS}\`, available from the next release: ${UNRELEASED.map((tag) => `\`${tag}\``).join(', ')}
+(marked † below). Installing \`${RELEASED_AS}\` and importing one of these fails to resolve;
+use them from this repository until the next version is published.`
+  : '';
+
 const doNotInvent = tokensDigest.conventions?.notExistDoNotInvent ?? [];
 
 /** Digest entries that are AI-readiness eval stubs, not components — named so nobody builds on them. */
@@ -430,7 +453,7 @@ You MUST follow these. Each names a failure mode observed in generated code.
    then read the \`WARN_*\` entries — they do not fail the run, but most name a
    defect the browser will show. Every code's fix is in
    \`${WC}/cli/REPAIR.md\`.
-8. You must draw data with the chart elements: ${CHART_TAGS.map((tag) => `\`${tag}\``).join(', ')}.
+8. You must draw data with the chart elements: ${CHART_TAGS.map(tagRef).join(', ')}.
    Never a hand-rolled SVG chart or a third-party chart library in an Altitude
    page: the elements carry the data-visualisation tokens, the keyboard readout,
    the table view and forced-colours support, and an SVG of your own carries none.
@@ -463,7 +486,7 @@ this repository (\`pnpm --filter ${WC_WORKSPACE} build\`) and link the workspace
 
 - Web components: \`${WC}\` (workspace \`${WC_WORKSPACE}\` in \`libs/al-web-components\`), v${wcPackage.version}
 - React 19 wrappers: \`${REACT}\` (workspace \`${REACT_WORKSPACE}\` in \`libs/al-react\`), v${reactPackage.version}
-
+${UNRELEASED_NOTE ? `\n${UNRELEASED_NOTE}\n` : ''}
 A complete page, rule 4 in order. The \`href\`s are the package exports
 \`./css/main.css\` and \`./project/*\`; a bundler such as Vite resolves them, and
 without one point them at \`node_modules/${WC}/dist/css/main.css\` and
@@ -505,8 +528,8 @@ ${MFE_EXAMPLE}
 Each has a page at \`${DOCS}/components/<name>\` and a Markdown twin at the same
 URL plus \`.md\`.
 
-${componentTags.map((tag) => `\`${tag}\``).join(', ')}
-
+${componentTags.map(tagRef).join(', ')}
+${UNRELEASED.length ? `\n† Not in \`${RELEASED_AS}\`; available from the next release.\n` : ''}
 Plus ${iconTags.length} icon glyph elements (\`<al-icon-*>\`), deprecated aliases kept for
 existing markup: new code writes \`<al-icon name="…">\` with a Phosphor name and
 registers the glyph — the \`altitude_search_icons\` MCP tool returns the import.

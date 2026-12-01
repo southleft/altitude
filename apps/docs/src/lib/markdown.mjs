@@ -85,6 +85,7 @@ import {
 import { A11Y_REPORT, a11yFor } from './a11y.mjs';
 import { REACT_PACKAGE, REGISTRATION, quickStart, registrationSource } from './registration.mjs';
 import { patternsFor } from './patterns.mjs';
+import { unreleasedSentence } from './packages.mjs';
 
 const table = (headers, rows) =>
   rows.length
@@ -264,6 +265,7 @@ function installMarkdown(component, context) {
   return [
     '## Install',
     '',
+    ...(component.unreleased ? [`> **${unreleasedSentence(component.unreleased)}**`, ''] : []),
     `Load \`${pkg}/css/main.css\` and then \`${pkg}/project/${project.id}.css\` once per page, then register by ONE ` +
       `of these paths (never two in one document). The full model: [Get started](${site.url}/get-started).`,
     '',

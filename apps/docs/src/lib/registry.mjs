@@ -44,7 +44,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
-import { publishedName } from './packages.mjs';
+import { publishedName, unreleasedIn } from './packages.mjs';
 
 const REPO_ROOT = repoRoot();
 const REACT_INDEX = path.join(REPO_ROOT, 'libs', 'al-react', 'src', 'index.ts');
@@ -340,6 +340,8 @@ export function libraryRecords(library) {
       libraryWorkspace: library.workspace,
       /** What a consumer imports: the PUBLISHED package name, not the workspace's. */
       importPath: `${publishedName(library.workspace)}/components/${slug}`,
+      /** `{ package, version }` when the published release lacks this element (it ships in the next one), else null. */
+      unreleased: unreleasedIn(library.workspace, declaration.tagName),
       description: declaration.description ?? '',
       summary: summarize(declaration.description),
       /** The class-level `@deprecated` message, or null. */

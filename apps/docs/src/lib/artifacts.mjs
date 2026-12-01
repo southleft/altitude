@@ -251,7 +251,8 @@ export async function llmsTxt(context, { rules = true } = {}) {
     `- [${component.name}](${url}/components/${component.slug}): \`<${component.tag}>\`` +
     `${component.react ? ` / \`<${component.react}>\`` : ''} — ` +
     `${component.props.length} props, ${component.slots.length} slots, ${component.events.length} events` +
-    `${component.summary ? `. ${component.summary}` : ''}`;
+    `${component.summary ? `. ${component.summary}` : ''}` +
+    `${component.unreleased ? ` (Not in ${component.unreleased.package}@${component.unreleased.version}; available from the next release.)` : ''}`;
 
   // Three cases, not two. A site is scoped, or it is the default whole-library
   // site, or — since `docs.components: "all"` split docs scope from library
