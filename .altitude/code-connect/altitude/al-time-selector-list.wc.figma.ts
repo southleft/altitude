@@ -22,8 +22,8 @@ const direction = instance.getEnum('Direction', {
 export default {
   example: figma.code`<al-time-selector-list${direction ? ` direction="${direction}"` : ''}></al-time-selector-list>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTimeSelectorList } from \'@southleft/al-web-components/components/time-selector-list\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTimeSelectorList } from \'altitude-web-components/components/time-selector-list\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTimeSelectorList.el, ALTimeSelectorList]])',
   ],
   id: 'al-time-selector-list',

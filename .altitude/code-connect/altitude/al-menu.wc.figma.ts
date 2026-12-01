@@ -26,8 +26,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-menu${variant ? ` variant="${variant}"` : ''}>${children}${children.length ? '\n' : ''}</al-menu>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALMenu } from \'@southleft/al-web-components/components/menu\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALMenu } from \'altitude-web-components/components/menu\'',
     'registerAltitude({ mode: \'stable\' }, [[ALMenu.el, ALMenu]])',
   ],
   id: 'al-menu',

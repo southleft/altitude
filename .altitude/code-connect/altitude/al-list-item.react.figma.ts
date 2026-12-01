@@ -40,7 +40,7 @@ const itemsChildren = instance.findConnectedInstances((node) => node.codeConnect
 export default {
   example: figma.code`<ALListItem${figma.helpers.react.renderProp('isActive', isActive)}${figma.helpers.react.renderProp('isCurrent', isCurrent)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${itemsChildren}${children.length || itemsChildren.length ? '\n' : ''}</ALListItem>`,
   imports: [
-    'import { ALListItem } from \'@southleft/al-react\'',
+    'import { ALListItem } from \'altitude-react\'',
   ],
   id: 'al-list-item',
   metadata: { nestable: true },

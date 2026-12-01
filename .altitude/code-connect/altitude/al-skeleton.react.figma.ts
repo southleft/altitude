@@ -16,7 +16,7 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<ALSkeleton></ALSkeleton>`,
   imports: [
-    'import { ALSkeleton } from \'@southleft/al-react\'',
+    'import { ALSkeleton } from \'altitude-react\'',
   ],
   id: 'al-skeleton',
   metadata: { nestable: true },

@@ -24,8 +24,8 @@ const showLabel = instance.getEnum('Label', { Shown: true })
 export default {
   example: figma.code`<al-progress${circleSize ? ` circleSize="${circleSize}"` : ''}${isCircle ? ' isCircle' : ''}${showLabel ? ' showLabel' : ''}></al-progress>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALProgress } from \'@southleft/al-web-components/components/progress\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALProgress } from \'altitude-web-components/components/progress\'',
     'registerAltitude({ mode: \'stable\' }, [[ALProgress.el, ALProgress]])',
   ],
   id: 'al-progress',

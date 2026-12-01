@@ -29,8 +29,8 @@ const panelChildren = instance.findConnectedInstances((node) => node.codeConnect
 export default {
   example: figma.code`<al-tabs${variant ? ` variant="${variant}"` : ''}>${children}${panelChildren}${children.length || panelChildren.length ? '\n' : ''}</al-tabs>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTabs } from \'@southleft/al-web-components/components/tabs\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTabs } from \'altitude-web-components/components/tabs\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTabs.el, ALTabs]])',
   ],
   id: 'al-tabs',

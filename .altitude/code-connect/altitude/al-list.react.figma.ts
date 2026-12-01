@@ -24,7 +24,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALList${figma.helpers.react.renderProp('direction', direction)}>${children}${children.length ? '\n' : ''}</ALList>`,
   imports: [
-    'import { ALList } from \'@southleft/al-react\'',
+    'import { ALList } from \'altitude-react\'',
   ],
   id: 'al-list',
   metadata: {

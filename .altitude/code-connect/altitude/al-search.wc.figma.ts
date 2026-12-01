@@ -26,8 +26,8 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<al-search>${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</al-search>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALSearch } from \'@southleft/al-web-components/components/search\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALSearch } from \'altitude-web-components/components/search\'',
     'registerAltitude({ mode: \'stable\' }, [[ALSearch.el, ALSearch]])',
   ],
   id: 'al-search',

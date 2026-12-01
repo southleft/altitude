@@ -24,7 +24,7 @@ const iconChildren = instance.findConnectedInstances((node) => node.codeConnectI
 export default {
   example: figma.code`<ALEmptyState>${actionsChildren}${iconChildren}${actionsChildren.length || iconChildren.length ? '\n' : ''}</ALEmptyState>`,
   imports: [
-    'import { ALEmptyState } from \'@southleft/al-react\'',
+    'import { ALEmptyState } from \'altitude-react\'',
   ],
   id: 'al-empty-state',
   metadata: { nestable: true },

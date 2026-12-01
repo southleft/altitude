@@ -34,8 +34,8 @@ const footerChildren = instance.findConnectedInstances((node) => node.codeConnec
 export default {
   example: figma.code`<al-popover${position ? ` position="${position}"` : ''}${variant ? ` variant="${variant}"` : ''}>${children}${footerChildren}${children.length || footerChildren.length ? '\n' : ''}</al-popover>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALPopover } from \'@southleft/al-web-components/components/popover\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALPopover } from \'altitude-web-components/components/popover\'',
     'registerAltitude({ mode: \'stable\' }, [[ALPopover.el, ALPopover]])',
   ],
   id: 'al-popover',

@@ -24,8 +24,8 @@ const variant = instance.getEnum('Variant', {
 export default {
   example: figma.code`<al-pagination${variant ? ` variant="${variant}"` : ''}></al-pagination>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALPagination } from \'@southleft/al-web-components/components/pagination\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALPagination } from \'altitude-web-components/components/pagination\'',
     'registerAltitude({ mode: \'stable\' }, [[ALPagination.el, ALPagination]])',
   ],
   id: 'al-pagination',

@@ -24,8 +24,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-stepper${variant ? ` variant="${variant}"` : ''}>${children}${children.length ? '\n' : ''}</al-stepper>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALStepper } from \'@southleft/al-web-components/components/stepper\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALStepper } from \'altitude-web-components/components/stepper\'',
     'registerAltitude({ mode: \'stable\' }, [[ALStepper.el, ALStepper]])',
   ],
   id: 'al-stepper',

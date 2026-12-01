@@ -33,7 +33,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALChip${figma.helpers.react.renderProp('isDismissible', isDismissible)}${figma.helpers.react.renderProp('type', type)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALChip>`,
   imports: [
-    'import { ALChip } from \'@southleft/al-react\'',
+    'import { ALChip } from \'altitude-react\'',
   ],
   id: 'al-chip',
   metadata: { nestable: true },

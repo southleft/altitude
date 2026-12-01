@@ -33,7 +33,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALCheckbox${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isChecked', isChecked)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('isIndeterminate', isIndeterminate)}>${text}${children}${children.length ? '\n' : ''}</ALCheckbox>`,
   imports: [
-    'import { ALCheckbox } from \'@southleft/al-react\'',
+    'import { ALCheckbox } from \'altitude-react\'',
   ],
   id: 'al-checkbox',
   metadata: { nestable: true },

@@ -27,8 +27,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-badge${isDot ? ' isDot' : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-badge>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALBadge } from \'@southleft/al-web-components/components/badge\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALBadge } from \'altitude-web-components/components/badge\'',
     'registerAltitude({ mode: \'stable\' }, [[ALBadge.el, ALBadge]])',
   ],
   id: 'al-badge',

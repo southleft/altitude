@@ -33,7 +33,7 @@ const triggerChildren = instance.findConnectedInstances((node) => node.codeConne
 export default {
   example: figma.code`<ALTooltip${hasArrow === false ? ' hasArrow={false}' : ''}${figma.helpers.react.renderProp('position', position)}>${text}${children}${triggerChildren}${children.length || triggerChildren.length ? '\n' : ''}</ALTooltip>`,
   imports: [
-    'import { ALTooltip } from \'@southleft/al-react\'',
+    'import { ALTooltip } from \'altitude-react\'',
   ],
   id: 'al-tooltip',
   metadata: { nestable: true },

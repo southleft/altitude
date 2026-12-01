@@ -16,7 +16,7 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<ALSpinner></ALSpinner>`,
   imports: [
-    'import { ALSpinner } from \'@southleft/al-react\'',
+    'import { ALSpinner } from \'altitude-react\'',
   ],
   id: 'al-spinner',
   metadata: { nestable: true },

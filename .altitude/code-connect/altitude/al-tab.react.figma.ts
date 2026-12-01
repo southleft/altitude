@@ -26,7 +26,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALTab${figma.helpers.react.renderProp('isActive', isActive)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}>${text}${children}${children.length ? '\n' : ''}</ALTab>`,
   imports: [
-    'import { ALTab } from \'@southleft/al-react\'',
+    'import { ALTab } from \'altitude-react\'',
   ],
   id: 'al-tab',
   metadata: { nestable: true },

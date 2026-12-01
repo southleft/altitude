@@ -40,7 +40,7 @@ export default {
   <span slot="footer">${footer}</span>` : ''}${header ? figma.code`
   <span slot="header">${header}</span>` : ''}${imageChildren}${children.length || actionsEnd || footer || header || imageChildren.length ? '\n' : ''}</ALCard>`,
   imports: [
-    'import { ALCard } from \'@southleft/al-react\'',
+    'import { ALCard } from \'altitude-react\'',
   ],
   id: 'al-card',
   metadata: { nestable: true },

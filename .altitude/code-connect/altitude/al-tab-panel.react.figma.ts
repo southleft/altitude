@@ -21,7 +21,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALTabPanel>${children}${children.length ? '\n' : ''}</ALTabPanel>`,
   imports: [
-    'import { ALTabPanel } from \'@southleft/al-react\'',
+    'import { ALTabPanel } from \'altitude-react\'',
   ],
   id: 'al-tab-panel',
   metadata: {

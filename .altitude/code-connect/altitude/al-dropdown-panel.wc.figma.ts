@@ -21,8 +21,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-dropdown-panel>${children}${children.length ? '\n' : ''}</al-dropdown-panel>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALDropdownPanel } from \'@southleft/al-web-components/components/dropdown-panel\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALDropdownPanel } from \'altitude-web-components/components/dropdown-panel\'',
     'registerAltitude({ mode: \'stable\' }, [[ALDropdownPanel.el, ALDropdownPanel]])',
   ],
   id: 'al-dropdown-panel',

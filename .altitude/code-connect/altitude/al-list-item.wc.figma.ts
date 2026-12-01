@@ -40,8 +40,8 @@ const itemsChildren = instance.findConnectedInstances((node) => node.codeConnect
 export default {
   example: figma.code`<al-list-item${isActive ? ' isActive' : ''}${isCurrent ? ' isCurrent' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${itemsChildren}${children.length || itemsChildren.length ? '\n' : ''}</al-list-item>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALListItem } from \'@southleft/al-web-components/components/list-item\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALListItem } from \'altitude-web-components/components/list-item\'',
     'registerAltitude({ mode: \'stable\' }, [[ALListItem.el, ALListItem]])',
   ],
   id: 'al-list-item',

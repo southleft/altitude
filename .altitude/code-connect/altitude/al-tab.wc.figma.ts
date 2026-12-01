@@ -26,8 +26,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-tab${isActive ? ' isActive' : ''}${isDisabled ? ' isDisabled' : ''}>${text}${children}${children.length ? '\n' : ''}</al-tab>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTab } from \'@southleft/al-web-components/components/tab\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTab } from \'altitude-web-components/components/tab\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTab.el, ALTab]])',
   ],
   id: 'al-tab',

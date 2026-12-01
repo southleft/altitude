@@ -35,7 +35,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALButton${figma.helpers.react.renderProp('hideText', hideText)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isPill', isPill)}${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALButton>`,
   imports: [
-    'import { ALButton } from \'@southleft/al-react\'',
+    'import { ALButton } from \'altitude-react\'',
   ],
   id: 'al-button',
   metadata: {

@@ -25,8 +25,8 @@ export default {
   example: figma.code`<al-accordion-panel>${body}${children}${header ? figma.code`
   <span slot="header">${header}</span>` : ''}${children.length || header ? '\n' : ''}</al-accordion-panel>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALAccordionPanel } from \'@southleft/al-web-components/components/accordion-panel\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALAccordionPanel } from \'altitude-web-components/components/accordion-panel\'',
     'registerAltitude({ mode: \'stable\' }, [[ALAccordionPanel.el, ALAccordionPanel]])',
   ],
   id: 'al-accordion-panel',

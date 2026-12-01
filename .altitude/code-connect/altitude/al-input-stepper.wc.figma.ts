@@ -30,8 +30,8 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<al-input-stepper${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}>${fieldNoteChildren}${fieldNoteChildren.length ? '\n' : ''}</al-input-stepper>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALInputStepper } from \'@southleft/al-web-components/components/input-stepper\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALInputStepper } from \'altitude-web-components/components/input-stepper\'',
     'registerAltitude({ mode: \'stable\' }, [[ALInputStepper.el, ALInputStepper]])',
   ],
   id: 'al-input-stepper',

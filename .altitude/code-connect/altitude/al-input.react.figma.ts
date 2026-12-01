@@ -37,7 +37,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<ALInput${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('labelPosition', labelPosition)}${figma.helpers.react.renderProp('placeholder', placeholder)}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</ALInput>`,
   imports: [
-    'import { ALInput } from \'@southleft/al-react\'',
+    'import { ALInput } from \'altitude-react\'',
   ],
   id: 'al-input',
   metadata: { nestable: true },

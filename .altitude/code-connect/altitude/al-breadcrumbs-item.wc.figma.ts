@@ -28,8 +28,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-breadcrumbs-item${hasSeparator ? ' hasSeparator' : ''}${isCurrent ? ' isCurrent' : ''}>${text}${children}${children.length ? '\n' : ''}</al-breadcrumbs-item>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALBreadcrumbsItem } from \'@southleft/al-web-components/components/breadcrumbs-item\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALBreadcrumbsItem } from \'altitude-web-components/components/breadcrumbs-item\'',
     'registerAltitude({ mode: \'stable\' }, [[ALBreadcrumbsItem.el, ALBreadcrumbsItem]])',
   ],
   id: 'al-breadcrumbs-item',

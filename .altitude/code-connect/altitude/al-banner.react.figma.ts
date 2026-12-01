@@ -28,7 +28,7 @@ const linkChildren = instance.findConnectedInstances((node) => node.codeConnectI
 export default {
   example: figma.code`<ALBanner${figma.helpers.react.renderProp('isDismissible', isDismissible)}>${text}${children}${linkChildren}${children.length || linkChildren.length ? '\n' : ''}</ALBanner>`,
   imports: [
-    'import { ALBanner } from \'@southleft/al-react\'',
+    'import { ALBanner } from \'altitude-react\'',
   ],
   id: 'al-banner',
   metadata: { nestable: true },

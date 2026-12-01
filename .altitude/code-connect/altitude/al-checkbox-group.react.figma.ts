@@ -31,7 +31,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALCheckboxGroup${figma.helpers.react.renderProp('direction', direction)}${figma.helpers.react.renderProp('hideLegend', hideLegend)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('label', label)}>${children}${children.length ? '\n' : ''}</ALCheckboxGroup>`,
   imports: [
-    'import { ALCheckboxGroup } from \'@southleft/al-react\'',
+    'import { ALCheckboxGroup } from \'altitude-react\'',
   ],
   id: 'al-checkbox-group',
   metadata: { nestable: true },

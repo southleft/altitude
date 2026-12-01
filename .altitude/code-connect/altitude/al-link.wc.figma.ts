@@ -24,8 +24,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-link${isDisabled ? ' isDisabled' : ''}>${text}${children}${children.length ? '\n' : ''}</al-link>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALLink } from \'@southleft/al-web-components/components/link\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALLink } from \'altitude-web-components/components/link\'',
     'registerAltitude({ mode: \'stable\' }, [[ALLink.el, ALLink]])',
   ],
   id: 'al-link',

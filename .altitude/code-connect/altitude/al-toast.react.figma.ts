@@ -31,7 +31,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALToast${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALToast>`,
   imports: [
-    'import { ALToast } from \'@southleft/al-react\'',
+    'import { ALToast } from \'altitude-react\'',
   ],
   id: 'al-toast',
   metadata: { nestable: true },

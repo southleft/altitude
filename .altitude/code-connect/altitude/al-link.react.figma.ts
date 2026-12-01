@@ -24,7 +24,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALLink${figma.helpers.react.renderProp('isDisabled', isDisabled)}>${text}${children}${children.length ? '\n' : ''}</ALLink>`,
   imports: [
-    'import { ALLink } from \'@southleft/al-react\'',
+    'import { ALLink } from \'altitude-react\'',
   ],
   id: 'al-link',
   metadata: {

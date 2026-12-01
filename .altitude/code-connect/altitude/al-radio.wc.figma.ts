@@ -35,8 +35,8 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<al-radio${hideLabel ? ' hideLabel' : ''}${isChecked ? ' isChecked' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}>${text}${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</al-radio>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALRadio } from \'@southleft/al-web-components/components/radio\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALRadio } from \'altitude-web-components/components/radio\'',
     'registerAltitude({ mode: \'stable\' }, [[ALRadio.el, ALRadio]])',
   ],
   id: 'al-radio',

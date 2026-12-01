@@ -23,7 +23,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALLogo>${text}${children}${children.length ? '\n' : ''}</ALLogo>`,
   imports: [
-    'import { ALLogo } from \'@southleft/al-react\'',
+    'import { ALLogo } from \'altitude-react\'',
   ],
   id: 'al-logo',
   metadata: { nestable: true },

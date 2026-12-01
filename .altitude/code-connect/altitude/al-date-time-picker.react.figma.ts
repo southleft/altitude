@@ -21,7 +21,7 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<ALDateTimePicker></ALDateTimePicker>`,
   imports: [
-    'import { ALDateTimePicker } from \'@southleft/al-react\'',
+    'import { ALDateTimePicker } from \'altitude-react\'',
   ],
   id: 'al-date-time-picker',
   metadata: { nestable: true },

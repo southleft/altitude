@@ -28,8 +28,8 @@ const linkChildren = instance.findConnectedInstances((node) => node.codeConnectI
 export default {
   example: figma.code`<al-banner${isDismissible ? ' isDismissible' : ''}>${text}${children}${linkChildren}${children.length || linkChildren.length ? '\n' : ''}</al-banner>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALBanner } from \'@southleft/al-web-components/components/banner\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALBanner } from \'altitude-web-components/components/banner\'',
     'registerAltitude({ mode: \'stable\' }, [[ALBanner.el, ALBanner]])',
   ],
   id: 'al-banner',

@@ -34,8 +34,8 @@ const isError = instance.getEnum('State', { Error: true })
 export default {
   example: figma.code`<al-range${behavior ? ` behavior="${behavior}"` : ''}${hasOutput ? ' hasOutput' : ''}${hasTooltip ? ' hasTooltip' : ''}${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}></al-range>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALRange } from \'@southleft/al-web-components/components/range\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALRange } from \'altitude-web-components/components/range\'',
     'registerAltitude({ mode: \'stable\' }, [[ALRange.el, ALRange]])',
   ],
   id: 'al-range',

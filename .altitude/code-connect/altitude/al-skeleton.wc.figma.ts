@@ -16,8 +16,8 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<al-skeleton></al-skeleton>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALSkeleton } from \'@southleft/al-web-components/components/skeleton\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALSkeleton } from \'altitude-web-components/components/skeleton\'',
     'registerAltitude({ mode: \'stable\' }, [[ALSkeleton.el, ALSkeleton]])',
   ],
   id: 'al-skeleton',

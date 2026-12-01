@@ -37,6 +37,7 @@ import { loadComponentContract, loadComponentDoc } from './component-docs.mjs';
 import { examplesFor, guidanceFor, guidanceSummaryIndex } from './docs-artifacts.mjs';
 import { getReactWrapper, wrapperNamesByTag, reactTwin } from './react-wrappers.mjs';
 import { a11yFor } from './a11y.mjs';
+import { publishedName } from './published-packages.mjs';
 import { MissingArtifactError } from './paths.mjs';
 
 /** Uniform JSON tool response, with MissingArtifactError surfaced as structured data (not a thrown protocol error) so an agent can read `hint` and self-heal. */
@@ -559,7 +560,7 @@ export const TOOLS = [
           figma: { fileKey: p.figma.fileKey, fileName: p.figma.fileName, url: p.resolved.figmaUrlBase },
           // The stylesheet that IS this design system (llms.txt rule 4) — named
           // here so a caller never has to guess it from `brand`.
-          stylesheet: `${p.library?.workspace ?? '@southleft/al-web-components'}/project/${p.brand}.css`,
+          stylesheet: `${publishedName(p.library?.workspace ?? '@southleft/al-web-components')}/project/${p.brand}.css`,
           // DEPRECATED, kept for callers that read it: both Storybooks were
           // retired (Southleft 2026-08-23, Altitude 2026-08-25), so this is null
           // for every project; `docs` is the surface that replaced it.

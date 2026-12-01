@@ -26,7 +26,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALMenu${figma.helpers.react.renderProp('variant', variant)}>${children}${children.length ? '\n' : ''}</ALMenu>`,
   imports: [
-    'import { ALMenu } from \'@southleft/al-react\'',
+    'import { ALMenu } from \'altitude-react\'',
   ],
   id: 'al-menu',
   metadata: { nestable: true },

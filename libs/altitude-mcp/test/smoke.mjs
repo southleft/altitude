@@ -160,7 +160,7 @@ async function main() {
     // The React block is derived from libs/al-react's own source, which is
     // tracked — so unlike examples/guidance it IS assertable by content here.
     ok(data.react?.component === 'ALButton', 'react wrapper name derived from the wrapper source');
-    ok(data.react?.importPath === '@southleft/al-react', 'react import specifier is the package barrel');
+    ok(data.react?.importPath === 'altitude-react', 'react import specifier is the PUBLISHED package barrel (.altitude/published-packages.json)');
     ok(Array.isArray(data.react?.eventProps), 'react eventProps mapping present (empty for al-button)');
 
     ok(!!data.a11y, 'a11y block attached');
@@ -415,8 +415,8 @@ async function main() {
     // The specifier must be a package EXPORT. `…/dist/components/icon/glyphs.js`
     // is not exported and fails resolution with ERR_PACKAGE_PATH_NOT_EXPORTED.
     ok(
-      data.icons.every((i) => !/\/dist\//.test(i.snippet) && i.snippet.includes("'@southleft/al-web-components/components/icon/glyphs'")),
-      'snippets import the exported components/icon/* specifiers, never a path into dist/'
+      data.icons.every((i) => !/\/dist\//.test(i.snippet) && i.snippet.includes("'altitude-web-components/components/icon/glyphs'")),
+      'snippets import the exported components/icon/* specifiers of the PUBLISHED package, never a path into dist/'
     );
     ok(data.icons.every((i) => i.markup === `<al-icon name="${i.name}"></al-icon>`), 'each result carries the markup to write');
   }

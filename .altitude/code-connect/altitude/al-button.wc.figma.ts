@@ -35,8 +35,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-button${hideText ? ' hideText' : ''}${isDisabled ? ' isDisabled' : ''}${isPill ? ' isPill' : ''}${size ? ` size="${size}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-button>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALButton } from \'@southleft/al-web-components/components/button\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALButton } from \'altitude-web-components/components/button\'',
     'registerAltitude({ mode: \'stable\' }, [[ALButton.el, ALButton]])',
   ],
   id: 'al-button',

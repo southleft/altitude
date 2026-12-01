@@ -37,8 +37,8 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<al-input${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${labelPosition ? ` labelPosition="${labelPosition}"` : ''}${placeholder ? ` placeholder="${placeholder}"` : ''}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</al-input>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALInput } from \'@southleft/al-web-components/components/input\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALInput } from \'altitude-web-components/components/input\'',
     'registerAltitude({ mode: \'stable\' }, [[ALInput.el, ALInput]])',
   ],
   id: 'al-input',

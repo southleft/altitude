@@ -30,7 +30,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<ALInputStepper${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}>${fieldNoteChildren}${fieldNoteChildren.length ? '\n' : ''}</ALInputStepper>`,
   imports: [
-    'import { ALInputStepper } from \'@southleft/al-react\'',
+    'import { ALInputStepper } from \'altitude-react\'',
   ],
   id: 'al-input-stepper',
   metadata: { nestable: true },

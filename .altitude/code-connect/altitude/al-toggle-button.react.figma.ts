@@ -33,7 +33,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALToggleButton${figma.helpers.react.renderProp('isSelected', isSelected)}${figma.helpers.react.renderProp('isSmall', isSmall)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALToggleButton>`,
   imports: [
-    'import { ALToggleButton } from \'@southleft/al-react\'',
+    'import { ALToggleButton } from \'altitude-react\'',
   ],
   id: 'al-toggle-button',
   metadata: { nestable: true },

@@ -26,7 +26,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALFieldNote${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}>${text}${children}${children.length ? '\n' : ''}</ALFieldNote>`,
   imports: [
-    'import { ALFieldNote } from \'@southleft/al-react\'',
+    'import { ALFieldNote } from \'altitude-react\'',
   ],
   id: 'al-field-note',
   metadata: {

@@ -22,8 +22,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-avatar>${text}${children}${children.length ? '\n' : ''}</al-avatar>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALAvatar } from \'@southleft/al-web-components/components/avatar\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALAvatar } from \'altitude-web-components/components/avatar\'',
     'registerAltitude({ mode: \'stable\' }, [[ALAvatar.el, ALAvatar]])',
   ],
   id: 'al-avatar',

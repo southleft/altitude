@@ -22,8 +22,8 @@ const trend = instance.getEnum('Trend', { Down: 'down', None: 'none', Up: 'up' }
 export default {
   example: figma.code`<al-stat${size ? ` size="${size}"` : ''}${trend ? ` trend="${trend}"` : ''}></al-stat>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALStat } from \'@southleft/al-web-components/components/stat\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALStat } from \'altitude-web-components/components/stat\'',
     'registerAltitude({ mode: \'stable\' }, [[ALStat.el, ALStat]])',
   ],
   id: 'al-stat',

@@ -30,8 +30,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-menu-item${isDisabled ? ' isDisabled' : ''}${isHeader ? ' isHeader' : ''}${isSelected ? ' isSelected' : ''}>${text}${children}${children.length ? '\n' : ''}</al-menu-item>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALMenuItem } from \'@southleft/al-web-components/components/menu-item\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALMenuItem } from \'altitude-web-components/components/menu-item\'',
     'registerAltitude({ mode: \'stable\' }, [[ALMenuItem.el, ALMenuItem]])',
   ],
   id: 'al-menu-item',

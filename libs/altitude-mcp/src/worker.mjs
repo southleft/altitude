@@ -61,6 +61,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { z } from 'zod';
 
 import { parseCem, oneLineSummary } from './lib/cem-parse.mjs';
+import { publishedName } from './lib/published-packages.mjs';
 import {
   customElementsManifest,
   dsProjects,
@@ -86,7 +87,7 @@ function projectSummary(id) {
     brand: p.brand,
     isDefault: id === dsProjects.default,
     figma: { fileKey: p.figma.fileKey, fileName: p.figma.fileName, url: urlBase },
-    stylesheet: `${p.library?.workspace ?? '@southleft/al-web-components'}/project/${p.brand}.css`,
+    stylesheet: `${publishedName(p.library?.workspace ?? '@southleft/al-web-components')}/project/${p.brand}.css`,
     // DEPRECATED and always null (both Storybooks are retired); kept so callers
     // of the shape the loopback server shares do not break. Use `docs`.
     storybook: p.storybook ? { port: p.storybook.port, brandTitle: p.storybook.brandTitle } : null,

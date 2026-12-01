@@ -27,8 +27,8 @@ const isError = instance.getEnum('State', { Error: true })
 export default {
   example: figma.code`<al-combobox${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}></al-combobox>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALCombobox } from \'@southleft/al-web-components/components/combobox\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALCombobox } from \'altitude-web-components/components/combobox\'',
     'registerAltitude({ mode: \'stable\' }, [[ALCombobox.el, ALCombobox]])',
   ],
   id: 'al-combobox',

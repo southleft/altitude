@@ -27,7 +27,7 @@ const isError = instance.getEnum('State', { Error: true })
 export default {
   example: figma.code`<ALCombobox${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}></ALCombobox>`,
   imports: [
-    'import { ALCombobox } from \'@southleft/al-react\'',
+    'import { ALCombobox } from \'altitude-react\'',
   ],
   id: 'al-combobox',
   metadata: { nestable: true },

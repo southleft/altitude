@@ -33,8 +33,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-chip${isDismissible ? ' isDismissible' : ''}${type ? ` type="${type}"` : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-chip>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALChip } from \'@southleft/al-web-components/components/chip\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALChip } from \'altitude-web-components/components/chip\'',
     'registerAltitude({ mode: \'stable\' }, [[ALChip.el, ALChip]])',
   ],
   id: 'al-chip',

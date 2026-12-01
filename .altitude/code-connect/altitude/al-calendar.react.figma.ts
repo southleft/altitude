@@ -16,7 +16,7 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<ALCalendar></ALCalendar>`,
   imports: [
-    'import { ALCalendar } from \'@southleft/al-react\'',
+    'import { ALCalendar } from \'altitude-react\'',
   ],
   id: 'al-calendar',
   metadata: { nestable: true },

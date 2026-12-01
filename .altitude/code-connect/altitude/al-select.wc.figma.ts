@@ -32,8 +32,8 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<al-select${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}>${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</al-select>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALSelect } from \'@southleft/al-web-components/components/select\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALSelect } from \'altitude-web-components/components/select\'',
     'registerAltitude({ mode: \'stable\' }, [[ALSelect.el, ALSelect]])',
   ],
   id: 'al-select',

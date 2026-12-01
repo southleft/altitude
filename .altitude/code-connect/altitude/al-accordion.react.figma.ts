@@ -22,7 +22,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALAccordion${figma.helpers.react.renderProp('expandAll', expandAll)}>${children}${children.length ? '\n' : ''}</ALAccordion>`,
   imports: [
-    'import { ALAccordion } from \'@southleft/al-react\'',
+    'import { ALAccordion } from \'altitude-react\'',
   ],
   id: 'al-accordion',
   metadata: { nestable: true },

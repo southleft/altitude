@@ -30,8 +30,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-file-upload${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}>${children}${children.length ? '\n' : ''}</al-file-upload>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALFileUpload } from \'@southleft/al-web-components/components/file-upload\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALFileUpload } from \'altitude-web-components/components/file-upload\'',
     'registerAltitude({ mode: \'stable\' }, [[ALFileUpload.el, ALFileUpload]])',
   ],
   id: 'al-file-upload',

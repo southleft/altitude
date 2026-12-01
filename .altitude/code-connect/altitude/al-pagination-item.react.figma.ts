@@ -29,7 +29,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALPaginationItem${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isExpandable', isExpandable)}${figma.helpers.react.renderProp('isSelected', isSelected)}>${text}${children}${children.length ? '\n' : ''}</ALPaginationItem>`,
   imports: [
-    'import { ALPaginationItem } from \'@southleft/al-react\'',
+    'import { ALPaginationItem } from \'altitude-react\'',
   ],
   id: 'al-pagination-item',
   metadata: { nestable: true },

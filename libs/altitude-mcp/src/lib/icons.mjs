@@ -7,6 +7,7 @@
 
 import { readFileSync } from 'node:fs';
 import { PATHS, requireFile } from './paths.mjs';
+import { WC_PACKAGE } from './published-packages.mjs';
 
 // Three Phosphor names collide with JS reserved words; glyphs.ts exports
 // them with an `Icon` suffix. Mirrors components/icon/icon.ts::toExportName.
@@ -43,8 +44,8 @@ export function toExportName(kebab) {
  * ERR_PACKAGE_PATH_NOT_EXPORTED in Node, Vite and webpack 5 alike — handed out
  * under a description that says "copy that rather than guessing".
  */
-export const ICON_GLYPHS_SPECIFIER = '@southleft/al-web-components/components/icon/glyphs';
-export const ICON_REGISTRY_SPECIFIER = '@southleft/al-web-components/components/icon/registry';
+export const ICON_GLYPHS_SPECIFIER = `${WC_PACKAGE}/components/icon/glyphs`;
+export const ICON_REGISTRY_SPECIFIER = `${WC_PACKAGE}/components/icon/registry`;
 
 export function importGuidanceFor(kebab) {
   const exportName = toExportName(kebab);

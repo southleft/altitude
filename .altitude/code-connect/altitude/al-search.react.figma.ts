@@ -26,7 +26,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<ALSearch>${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</ALSearch>`,
   imports: [
-    'import { ALSearch } from \'@southleft/al-react\'',
+    'import { ALSearch } from \'altitude-react\'',
   ],
   id: 'al-search',
   metadata: { nestable: true },

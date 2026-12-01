@@ -24,8 +24,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-drawer>${text}${children}${children.length ? '\n' : ''}</al-drawer>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALDrawer } from \'@southleft/al-web-components/components/drawer\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALDrawer } from \'altitude-web-components/components/drawer\'',
     'registerAltitude({ mode: \'stable\' }, [[ALDrawer.el, ALDrawer]])',
   ],
   id: 'al-drawer',

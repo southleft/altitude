@@ -24,7 +24,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALStepper${figma.helpers.react.renderProp('variant', variant)}>${children}${children.length ? '\n' : ''}</ALStepper>`,
   imports: [
-    'import { ALStepper } from \'@southleft/al-react\'',
+    'import { ALStepper } from \'altitude-react\'',
   ],
   id: 'al-stepper',
   metadata: { nestable: true },

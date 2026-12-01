@@ -16,8 +16,8 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<al-spinner></al-spinner>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALSpinner } from \'@southleft/al-web-components/components/spinner\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALSpinner } from \'altitude-web-components/components/spinner\'',
     'registerAltitude({ mode: \'stable\' }, [[ALSpinner.el, ALSpinner]])',
   ],
   id: 'al-spinner',

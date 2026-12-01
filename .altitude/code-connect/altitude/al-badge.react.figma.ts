@@ -27,7 +27,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALBadge${figma.helpers.react.renderProp('isDot', isDot)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALBadge>`,
   imports: [
-    'import { ALBadge } from \'@southleft/al-react\'',
+    'import { ALBadge } from \'altitude-react\'',
   ],
   id: 'al-badge',
   metadata: { nestable: true },

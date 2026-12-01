@@ -33,8 +33,8 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<al-textarea${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${label ? ` label="${label}"` : ''}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</al-textarea>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTextarea } from \'@southleft/al-web-components/components/textarea\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTextarea } from \'altitude-web-components/components/textarea\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTextarea.el, ALTextarea]])',
   ],
   id: 'al-textarea',

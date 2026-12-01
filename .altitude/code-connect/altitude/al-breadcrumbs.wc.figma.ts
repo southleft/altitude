@@ -21,8 +21,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-breadcrumbs>${children}${children.length ? '\n' : ''}</al-breadcrumbs>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALBreadcrumbs } from \'@southleft/al-web-components/components/breadcrumbs\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALBreadcrumbs } from \'altitude-web-components/components/breadcrumbs\'',
     'registerAltitude({ mode: \'stable\' }, [[ALBreadcrumbs.el, ALBreadcrumbs]])',
   ],
   id: 'al-breadcrumbs',

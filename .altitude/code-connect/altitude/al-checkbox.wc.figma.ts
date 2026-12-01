@@ -33,8 +33,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-checkbox${hideLabel ? ' hideLabel' : ''}${isChecked ? ' isChecked' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${isIndeterminate ? ' isIndeterminate' : ''}>${text}${children}${children.length ? '\n' : ''}</al-checkbox>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALCheckbox } from \'@southleft/al-web-components/components/checkbox\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALCheckbox } from \'altitude-web-components/components/checkbox\'',
     'registerAltitude({ mode: \'stable\' }, [[ALCheckbox.el, ALCheckbox]])',
   ],
   id: 'al-checkbox',

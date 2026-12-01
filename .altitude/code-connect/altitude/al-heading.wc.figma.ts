@@ -27,8 +27,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-heading${isBold ? ' isBold' : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-heading>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALHeading } from \'@southleft/al-web-components/components/heading\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALHeading } from \'altitude-web-components/components/heading\'',
     'registerAltitude({ mode: \'stable\' }, [[ALHeading.el, ALHeading]])',
   ],
   id: 'al-heading',

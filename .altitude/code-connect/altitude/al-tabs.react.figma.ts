@@ -29,7 +29,7 @@ const panelChildren = instance.findConnectedInstances((node) => node.codeConnect
 export default {
   example: figma.code`<ALTabs${figma.helpers.react.renderProp('variant', variant)}>${children}${panelChildren}${children.length || panelChildren.length ? '\n' : ''}</ALTabs>`,
   imports: [
-    'import { ALTabs } from \'@southleft/al-react\'',
+    'import { ALTabs } from \'altitude-react\'',
   ],
   id: 'al-tabs',
   metadata: { nestable: true },

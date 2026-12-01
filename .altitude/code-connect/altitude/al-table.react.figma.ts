@@ -22,7 +22,7 @@ const isSelectable = instance.getEnum('Selectable', { Yes: true })
 export default {
   example: figma.code`<ALTable${figma.helpers.react.renderProp('isSelectable', isSelectable)}></ALTable>`,
   imports: [
-    'import { ALTable } from \'@southleft/al-react\'',
+    'import { ALTable } from \'altitude-react\'',
   ],
   id: 'al-table',
   metadata: { nestable: true },

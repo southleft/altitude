@@ -24,7 +24,7 @@ const variant = instance.getEnum('Variant', {
 export default {
   example: figma.code`<ALPagination${figma.helpers.react.renderProp('variant', variant)}></ALPagination>`,
   imports: [
-    'import { ALPagination } from \'@southleft/al-react\'',
+    'import { ALPagination } from \'altitude-react\'',
   ],
   id: 'al-pagination',
   metadata: { nestable: true },

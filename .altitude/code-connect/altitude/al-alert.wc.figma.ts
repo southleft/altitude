@@ -24,8 +24,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-alert${variant ? ` variant="${variant}"` : ''}>${children}${children.length ? '\n' : ''}</al-alert>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALAlert } from \'@southleft/al-web-components/components/alert\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALAlert } from \'altitude-web-components/components/alert\'',
     'registerAltitude({ mode: \'stable\' }, [[ALAlert.el, ALAlert]])',
   ],
   id: 'al-alert',

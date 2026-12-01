@@ -19,7 +19,7 @@ const orientation = instance.getEnum('Orientation', { Horizontal: 'horizontal', 
 export default {
   example: figma.code`<ALDivider${figma.helpers.react.renderProp('orientation', orientation)}></ALDivider>`,
   imports: [
-    'import { ALDivider } from \'@southleft/al-react\'',
+    'import { ALDivider } from \'altitude-react\'',
   ],
   id: 'al-divider',
   metadata: { nestable: true },

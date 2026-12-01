@@ -23,8 +23,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-logo>${text}${children}${children.length ? '\n' : ''}</al-logo>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALLogo } from \'@southleft/al-web-components/components/logo\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALLogo } from \'altitude-web-components/components/logo\'',
     'registerAltitude({ mode: \'stable\' }, [[ALLogo.el, ALLogo]])',
   ],
   id: 'al-logo',

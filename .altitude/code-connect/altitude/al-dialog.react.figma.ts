@@ -22,7 +22,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALDialog>${children}${children.length ? '\n' : ''}</ALDialog>`,
   imports: [
-    'import { ALDialog } from \'@southleft/al-react\'',
+    'import { ALDialog } from \'altitude-react\'',
   ],
   id: 'al-dialog',
   metadata: { nestable: true },

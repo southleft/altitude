@@ -33,7 +33,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<ALTextarea${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('label', label)}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</ALTextarea>`,
   imports: [
-    'import { ALTextarea } from \'@southleft/al-react\'',
+    'import { ALTextarea } from \'altitude-react\'',
   ],
   id: 'al-textarea',
   metadata: { nestable: true },

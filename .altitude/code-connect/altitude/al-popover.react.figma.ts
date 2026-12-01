@@ -34,7 +34,7 @@ const footerChildren = instance.findConnectedInstances((node) => node.codeConnec
 export default {
   example: figma.code`<ALPopover${figma.helpers.react.renderProp('position', position)}${figma.helpers.react.renderProp('variant', variant)}>${children}${footerChildren}${children.length || footerChildren.length ? '\n' : ''}</ALPopover>`,
   imports: [
-    'import { ALPopover } from \'@southleft/al-react\'',
+    'import { ALPopover } from \'altitude-react\'',
   ],
   id: 'al-popover',
   metadata: { nestable: true },

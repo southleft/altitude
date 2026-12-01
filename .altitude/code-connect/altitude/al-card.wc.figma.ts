@@ -40,8 +40,8 @@ export default {
   <span slot="footer">${footer}</span>` : ''}${header ? figma.code`
   <span slot="header">${header}</span>` : ''}${imageChildren}${children.length || actionsEnd || footer || header || imageChildren.length ? '\n' : ''}</al-card>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALCard } from \'@southleft/al-web-components/components/card\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALCard } from \'altitude-web-components/components/card\'',
     'registerAltitude({ mode: \'stable\' }, [[ALCard.el, ALCard]])',
   ],
   id: 'al-card',

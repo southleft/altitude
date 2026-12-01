@@ -21,7 +21,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALBreadcrumbs>${children}${children.length ? '\n' : ''}</ALBreadcrumbs>`,
   imports: [
-    'import { ALBreadcrumbs } from \'@southleft/al-react\'',
+    'import { ALBreadcrumbs } from \'altitude-react\'',
   ],
   id: 'al-breadcrumbs',
   metadata: { nestable: true },

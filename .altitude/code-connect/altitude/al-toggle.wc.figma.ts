@@ -22,8 +22,8 @@ const isDisabled = instance.getEnum('State', { Disabled: true })
 export default {
   example: figma.code`<al-toggle${isChecked ? ' isChecked' : ''}${isDisabled ? ' isDisabled' : ''}></al-toggle>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALToggle } from \'@southleft/al-web-components/components/toggle\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALToggle } from \'altitude-web-components/components/toggle\'',
     'registerAltitude({ mode: \'stable\' }, [[ALToggle.el, ALToggle]])',
   ],
   id: 'al-toggle',

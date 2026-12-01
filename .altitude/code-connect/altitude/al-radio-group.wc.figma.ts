@@ -31,8 +31,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-radio-group${direction ? ` direction="${direction}"` : ''}${hideLegend ? ' hideLegend' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${label ? ` label="${label}"` : ''}>${children}${children.length ? '\n' : ''}</al-radio-group>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALRadioGroup } from \'@southleft/al-web-components/components/radio-group\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALRadioGroup } from \'altitude-web-components/components/radio-group\'',
     'registerAltitude({ mode: \'stable\' }, [[ALRadioGroup.el, ALRadioGroup]])',
   ],
   id: 'al-radio-group',

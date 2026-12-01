@@ -32,7 +32,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
 export default {
   example: figma.code`<ALSelect${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}>${children}${fieldNoteChildren}${children.length || fieldNoteChildren.length ? '\n' : ''}</ALSelect>`,
   imports: [
-    'import { ALSelect } from \'@southleft/al-react\'',
+    'import { ALSelect } from \'altitude-react\'',
   ],
   id: 'al-select',
   metadata: { nestable: true },

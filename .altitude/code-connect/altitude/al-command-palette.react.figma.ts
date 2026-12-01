@@ -27,7 +27,7 @@ const triggerChildren = instance.findConnectedInstances((node) => node.codeConne
 export default {
   example: figma.code`<ALCommandPalette>${text}${children}${triggerChildren}${children.length || triggerChildren.length ? '\n' : ''}</ALCommandPalette>`,
   imports: [
-    'import { ALCommandPalette } from \'@southleft/al-react\'',
+    'import { ALCommandPalette } from \'altitude-react\'',
   ],
   id: 'al-command-palette',
   metadata: { nestable: true },

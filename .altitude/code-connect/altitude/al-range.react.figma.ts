@@ -34,7 +34,7 @@ const isError = instance.getEnum('State', { Error: true })
 export default {
   example: figma.code`<ALRange${figma.helpers.react.renderProp('behavior', behavior)}${figma.helpers.react.renderProp('hasOutput', hasOutput)}${figma.helpers.react.renderProp('hasTooltip', hasTooltip)}${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}></ALRange>`,
   imports: [
-    'import { ALRange } from \'@southleft/al-react\'',
+    'import { ALRange } from \'altitude-react\'',
   ],
   id: 'al-range',
   metadata: { nestable: true },

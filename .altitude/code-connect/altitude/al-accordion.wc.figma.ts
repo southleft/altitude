@@ -22,8 +22,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-accordion${expandAll ? ' expandAll' : ''}>${children}${children.length ? '\n' : ''}</al-accordion>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALAccordion } from \'@southleft/al-web-components/components/accordion\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALAccordion } from \'altitude-web-components/components/accordion\'',
     'registerAltitude({ mode: \'stable\' }, [[ALAccordion.el, ALAccordion]])',
   ],
   id: 'al-accordion',

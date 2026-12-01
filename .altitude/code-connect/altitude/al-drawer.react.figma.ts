@@ -24,7 +24,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALDrawer>${text}${children}${children.length ? '\n' : ''}</ALDrawer>`,
   imports: [
-    'import { ALDrawer } from \'@southleft/al-react\'',
+    'import { ALDrawer } from \'altitude-react\'',
   ],
   id: 'al-drawer',
   metadata: { nestable: true },

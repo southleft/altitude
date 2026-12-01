@@ -33,8 +33,8 @@ const triggerChildren = instance.findConnectedInstances((node) => node.codeConne
 export default {
   example: figma.code`<al-tooltip${hasArrow === false ? ' hasArrow="false"' : ''}${position ? ` position="${position}"` : ''}>${text}${children}${triggerChildren}${children.length || triggerChildren.length ? '\n' : ''}</al-tooltip>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTooltip } from \'@southleft/al-web-components/components/tooltip\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTooltip } from \'altitude-web-components/components/tooltip\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTooltip.el, ALTooltip]])',
   ],
   id: 'al-tooltip',

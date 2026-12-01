@@ -23,8 +23,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-text-block>${text}${children}${children.length ? '\n' : ''}</al-text-block>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTextBlock } from \'@southleft/al-web-components/components/text-block\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTextBlock } from \'altitude-web-components/components/text-block\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTextBlock.el, ALTextBlock]])',
   ],
   id: 'al-text-block',

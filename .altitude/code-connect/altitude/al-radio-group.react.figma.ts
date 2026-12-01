@@ -31,7 +31,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALRadioGroup${figma.helpers.react.renderProp('direction', direction)}${figma.helpers.react.renderProp('hideLegend', hideLegend)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('label', label)}>${children}${children.length ? '\n' : ''}</ALRadioGroup>`,
   imports: [
-    'import { ALRadioGroup } from \'@southleft/al-react\'',
+    'import { ALRadioGroup } from \'altitude-react\'',
   ],
   id: 'al-radio-group',
   metadata: { nestable: true },

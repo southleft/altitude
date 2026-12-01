@@ -32,9 +32,10 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { LIBS_DIR, REPO_ROOT } from './paths.mjs';
+import { REACT_PACKAGE } from './published-packages.mjs';
 
-/** The specifier a consumer imports every wrapper from (the package barrel). */
-export const REACT_PACKAGE = '@southleft/al-react';
+/** The specifier a consumer imports every wrapper from (the package barrel), under its PUBLISHED name. */
+export { REACT_PACKAGE };
 
 let cache = null;
 let cacheRoot = null;

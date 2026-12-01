@@ -26,8 +26,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-field-note${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}>${text}${children}${children.length ? '\n' : ''}</al-field-note>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALFieldNote } from \'@southleft/al-web-components/components/field-note\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALFieldNote } from \'altitude-web-components/components/field-note\'',
     'registerAltitude({ mode: \'stable\' }, [[ALFieldNote.el, ALFieldNote]])',
   ],
   id: 'al-field-note',

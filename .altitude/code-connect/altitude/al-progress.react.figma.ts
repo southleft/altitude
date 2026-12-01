@@ -24,7 +24,7 @@ const showLabel = instance.getEnum('Label', { Shown: true })
 export default {
   example: figma.code`<ALProgress${figma.helpers.react.renderProp('circleSize', circleSize)}${figma.helpers.react.renderProp('isCircle', isCircle)}${figma.helpers.react.renderProp('showLabel', showLabel)}></ALProgress>`,
   imports: [
-    'import { ALProgress } from \'@southleft/al-react\'',
+    'import { ALProgress } from \'altitude-react\'',
   ],
   id: 'al-progress',
   metadata: { nestable: true },

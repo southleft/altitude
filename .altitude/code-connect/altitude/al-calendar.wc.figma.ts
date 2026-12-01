@@ -16,8 +16,8 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<al-calendar></al-calendar>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALCalendar } from \'@southleft/al-web-components/components/calendar\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALCalendar } from \'altitude-web-components/components/calendar\'',
     'registerAltitude({ mode: \'stable\' }, [[ALCalendar.el, ALCalendar]])',
   ],
   id: 'al-calendar',

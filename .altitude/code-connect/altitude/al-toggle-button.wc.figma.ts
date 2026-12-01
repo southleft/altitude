@@ -33,8 +33,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-toggle-button${isSelected ? ' isSelected' : ''}${isSmall ? ' isSmall' : ''}${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-toggle-button>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALToggleButton } from \'@southleft/al-web-components/components/toggle-button\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALToggleButton } from \'altitude-web-components/components/toggle-button\'',
     'registerAltitude({ mode: \'stable\' }, [[ALToggleButton.el, ALToggleButton]])',
   ],
   id: 'al-toggle-button',

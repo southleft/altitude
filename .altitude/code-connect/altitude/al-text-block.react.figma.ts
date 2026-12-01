@@ -23,7 +23,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALTextBlock>${text}${children}${children.length ? '\n' : ''}</ALTextBlock>`,
   imports: [
-    'import { ALTextBlock } from \'@southleft/al-react\'',
+    'import { ALTextBlock } from \'altitude-react\'',
   ],
   id: 'al-text-block',
   metadata: { nestable: true },

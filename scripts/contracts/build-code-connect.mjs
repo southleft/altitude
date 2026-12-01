@@ -196,7 +196,32 @@ const projectionFileFor = () =>
 const WC_PACKAGE_DIR = join(ROOT, 'libs', 'al-web-components');
 const CEM_FILE = join(WC_PACKAGE_DIR, 'custom-elements.json');
 const REACT_PACKAGE_DIR = join(ROOT, 'libs', 'al-react');
-const REACT_PACKAGE = '@southleft/al-react';
+const REACT_WORKSPACE = '@southleft/al-react';
+
+/**
+ * WORKSPACE name -> the name npm PUBLISHES it under
+ * (.altitude/published-packages.json, the same map apps/docs/src/lib/packages.mjs
+ * and scripts/build-root-llms.mjs read). A Code Connect snippet is copied by a
+ * consumer, so every specifier it prints names the published package; the
+ * workspace names answer 404 on npm. A workspace the map does not list (or a
+ * root with no map, e.g. a test fixture) keeps its workspace name.
+ */
+const PUBLISHED_PACKAGES = (() => {
+  const file = join(ROOT, '.altitude', 'published-packages.json');
+  if (!existsSync(file)) return {};
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')).packages ?? {};
+  } catch {
+    return {};
+  }
+})();
+export const publishedName = (workspaceName) => PUBLISHED_PACKAGES[workspaceName] ?? workspaceName;
+/** `specifier` with its leading workspace name swapped for the published one. */
+const publishedSpecifier = (specifier, workspaceName) =>
+  specifier === workspaceName || specifier.startsWith(`${workspaceName}/`)
+    ? `${publishedName(workspaceName)}${specifier.slice(workspaceName.length)}`
+    : specifier;
+const REACT_PACKAGE = publishedName(REACT_WORKSPACE);
 
 const posixRel = (abs) => relative(ROOT, abs).split('\\').join('/');
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
@@ -1829,8 +1854,8 @@ export function build({ project = GENERATED_PROJECT, component = null } = {}) {
     const cls = cem.byTag.get(tag)?.className ?? null;
     if (specifier && cls) {
       plan.wcImports = [
-        `import { registerAltitude } from '${wcPackage.name}/directives/register'`,
-        `import { ${cls} } from '${specifier}'`,
+        `import { registerAltitude } from '${publishedName(wcPackage.name)}/directives/register'`,
+        `import { ${cls} } from '${publishedSpecifier(specifier, wcPackage.name)}'`,
         `registerAltitude({ mode: 'stable' }, [[${cls}.el, ${cls}]])`,
       ];
     } else {

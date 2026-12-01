@@ -22,7 +22,7 @@ const direction = instance.getEnum('Direction', {
 export default {
   example: figma.code`<ALTimeSelectorList${figma.helpers.react.renderProp('direction', direction)}></ALTimeSelectorList>`,
   imports: [
-    'import { ALTimeSelectorList } from \'@southleft/al-react\'',
+    'import { ALTimeSelectorList } from \'altitude-react\'',
   ],
   id: 'al-time-selector-list',
   metadata: { nestable: true },

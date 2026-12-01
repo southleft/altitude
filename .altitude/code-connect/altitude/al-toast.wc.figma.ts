@@ -31,8 +31,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-toast${variant ? ` variant="${variant}"` : ''}>${text}${children}${children.length ? '\n' : ''}</al-toast>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALToast } from \'@southleft/al-web-components/components/toast\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALToast } from \'altitude-web-components/components/toast\'',
     'registerAltitude({ mode: \'stable\' }, [[ALToast.el, ALToast]])',
   ],
   id: 'al-toast',

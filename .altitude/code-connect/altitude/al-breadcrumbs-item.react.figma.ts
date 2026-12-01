@@ -28,7 +28,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALBreadcrumbsItem${figma.helpers.react.renderProp('hasSeparator', hasSeparator)}${figma.helpers.react.renderProp('isCurrent', isCurrent)}>${text}${children}${children.length ? '\n' : ''}</ALBreadcrumbsItem>`,
   imports: [
-    'import { ALBreadcrumbsItem } from \'@southleft/al-react\'',
+    'import { ALBreadcrumbsItem } from \'altitude-react\'',
   ],
   id: 'al-breadcrumbs-item',
   metadata: { nestable: true },

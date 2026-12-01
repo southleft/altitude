@@ -22,7 +22,7 @@ const trend = instance.getEnum('Trend', { Down: 'down', None: 'none', Up: 'up' }
 export default {
   example: figma.code`<ALStat${figma.helpers.react.renderProp('size', size)}${figma.helpers.react.renderProp('trend', trend)}></ALStat>`,
   imports: [
-    'import { ALStat } from \'@southleft/al-react\'',
+    'import { ALStat } from \'altitude-react\'',
   ],
   id: 'al-stat',
   metadata: { nestable: true },

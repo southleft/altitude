@@ -22,7 +22,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALAvatar>${text}${children}${children.length ? '\n' : ''}</ALAvatar>`,
   imports: [
-    'import { ALAvatar } from \'@southleft/al-react\'',
+    'import { ALAvatar } from \'altitude-react\'',
   ],
   id: 'al-avatar',
   metadata: {

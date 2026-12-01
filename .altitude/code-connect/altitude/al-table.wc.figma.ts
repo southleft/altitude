@@ -22,8 +22,8 @@ const isSelectable = instance.getEnum('Selectable', { Yes: true })
 export default {
   example: figma.code`<al-table${isSelectable ? ' isSelectable' : ''}></al-table>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALTable } from \'@southleft/al-web-components/components/table\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALTable } from \'altitude-web-components/components/table\'',
     'registerAltitude({ mode: \'stable\' }, [[ALTable.el, ALTable]])',
   ],
   id: 'al-table',

@@ -27,7 +27,7 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<ALHeading${figma.helpers.react.renderProp('isBold', isBold)}${figma.helpers.react.renderProp('variant', variant)}>${text}${children}${children.length ? '\n' : ''}</ALHeading>`,
   imports: [
-    'import { ALHeading } from \'@southleft/al-react\'',
+    'import { ALHeading } from \'altitude-react\'',
   ],
   id: 'al-heading',
   metadata: { nestable: true },

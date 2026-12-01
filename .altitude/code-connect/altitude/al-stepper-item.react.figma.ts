@@ -32,7 +32,7 @@ export default {
   example: figma.code`<ALStepperItem>${body}${children}${description ? figma.code`
   <span slot="description">${description}</span>` : ''}${icon ? iconChildren : ''}${children.length || description || icon && iconChildren.length ? '\n' : ''}</ALStepperItem>`,
   imports: [
-    'import { ALStepperItem } from \'@southleft/al-react\'',
+    'import { ALStepperItem } from \'altitude-react\'',
   ],
   id: 'al-stepper-item',
   metadata: { nestable: true },

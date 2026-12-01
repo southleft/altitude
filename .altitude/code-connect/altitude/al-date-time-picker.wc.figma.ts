@@ -21,8 +21,8 @@ const instance = figma.selectedInstance
 export default {
   example: figma.code`<al-date-time-picker></al-date-time-picker>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALDateTimePicker } from \'@southleft/al-web-components/components/date-time-picker\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALDateTimePicker } from \'altitude-web-components/components/date-time-picker\'',
     'registerAltitude({ mode: \'stable\' }, [[ALDateTimePicker.el, ALDateTimePicker]])',
   ],
   id: 'al-date-time-picker',

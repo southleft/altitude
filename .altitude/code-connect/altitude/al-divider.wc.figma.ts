@@ -19,8 +19,8 @@ const orientation = instance.getEnum('Orientation', { Horizontal: 'horizontal', 
 export default {
   example: figma.code`<al-divider${orientation ? ` orientation="${orientation}"` : ''}></al-divider>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALDivider } from \'@southleft/al-web-components/components/divider\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALDivider } from \'altitude-web-components/components/divider\'',
     'registerAltitude({ mode: \'stable\' }, [[ALDivider.el, ALDivider]])',
   ],
   id: 'al-divider',

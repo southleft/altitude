@@ -30,7 +30,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALMenuItem${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isHeader', isHeader)}${figma.helpers.react.renderProp('isSelected', isSelected)}>${text}${children}${children.length ? '\n' : ''}</ALMenuItem>`,
   imports: [
-    'import { ALMenuItem } from \'@southleft/al-react\'',
+    'import { ALMenuItem } from \'altitude-react\'',
   ],
   id: 'al-menu-item',
   metadata: { nestable: true },

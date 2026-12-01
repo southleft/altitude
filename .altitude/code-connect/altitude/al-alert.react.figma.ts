@@ -24,7 +24,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALAlert${figma.helpers.react.renderProp('variant', variant)}>${children}${children.length ? '\n' : ''}</ALAlert>`,
   imports: [
-    'import { ALAlert } from \'@southleft/al-react\'',
+    'import { ALAlert } from \'altitude-react\'',
   ],
   id: 'al-alert',
   metadata: { nestable: true },

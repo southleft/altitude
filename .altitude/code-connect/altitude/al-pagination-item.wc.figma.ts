@@ -29,8 +29,8 @@ const children = instance.findConnectedInstances((node) => true).map((node) => f
 export default {
   example: figma.code`<al-pagination-item${isDisabled ? ' isDisabled' : ''}${isExpandable ? ' isExpandable' : ''}${isSelected ? ' isSelected' : ''}>${text}${children}${children.length ? '\n' : ''}</al-pagination-item>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALPaginationItem } from \'@southleft/al-web-components/components/pagination-item\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALPaginationItem } from \'altitude-web-components/components/pagination-item\'',
     'registerAltitude({ mode: \'stable\' }, [[ALPaginationItem.el, ALPaginationItem]])',
   ],
   id: 'al-pagination-item',

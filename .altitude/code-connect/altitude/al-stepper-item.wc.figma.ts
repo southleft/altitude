@@ -32,8 +32,8 @@ export default {
   example: figma.code`<al-stepper-item>${body}${children}${description ? figma.code`
   <span slot="description">${description}</span>` : ''}${icon ? iconChildren : ''}${children.length || description || icon && iconChildren.length ? '\n' : ''}</al-stepper-item>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALStepperItem } from \'@southleft/al-web-components/components/stepper-item\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALStepperItem } from \'altitude-web-components/components/stepper-item\'',
     'registerAltitude({ mode: \'stable\' }, [[ALStepperItem.el, ALStepperItem]])',
   ],
   id: 'al-stepper-item',

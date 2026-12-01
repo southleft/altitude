@@ -27,8 +27,8 @@ const triggerChildren = instance.findConnectedInstances((node) => node.codeConne
 export default {
   example: figma.code`<al-command-palette>${text}${children}${triggerChildren}${children.length || triggerChildren.length ? '\n' : ''}</al-command-palette>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALCommandPalette } from \'@southleft/al-web-components/components/command-palette\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALCommandPalette } from \'altitude-web-components/components/command-palette\'',
     'registerAltitude({ mode: \'stable\' }, [[ALCommandPalette.el, ALCommandPalette]])',
   ],
   id: 'al-command-palette',

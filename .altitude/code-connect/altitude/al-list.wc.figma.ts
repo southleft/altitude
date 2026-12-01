@@ -24,8 +24,8 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<al-list${direction ? ` direction="${direction}"` : ''}>${children}${children.length ? '\n' : ''}</al-list>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALList } from \'@southleft/al-web-components/components/list\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALList } from \'altitude-web-components/components/list\'',
     'registerAltitude({ mode: \'stable\' }, [[ALList.el, ALList]])',
   ],
   id: 'al-list',

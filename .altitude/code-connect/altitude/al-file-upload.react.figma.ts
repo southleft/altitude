@@ -30,7 +30,7 @@ const children = instance.findConnectedInstances((node) => node.codeConnectId() 
 export default {
   example: figma.code`<ALFileUpload${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}>${children}${children.length ? '\n' : ''}</ALFileUpload>`,
   imports: [
-    'import { ALFileUpload } from \'@southleft/al-react\'',
+    'import { ALFileUpload } from \'altitude-react\'',
   ],
   id: 'al-file-upload',
   metadata: { nestable: true },

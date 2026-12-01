@@ -22,7 +22,7 @@ const isDisabled = instance.getEnum('State', { Disabled: true })
 export default {
   example: figma.code`<ALToggle${figma.helpers.react.renderProp('isChecked', isChecked)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}></ALToggle>`,
   imports: [
-    'import { ALToggle } from \'@southleft/al-react\'',
+    'import { ALToggle } from \'altitude-react\'',
   ],
   id: 'al-toggle',
   metadata: { nestable: true },

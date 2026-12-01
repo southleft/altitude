@@ -25,7 +25,7 @@ export default {
   example: figma.code`<ALAccordionPanel>${body}${children}${header ? figma.code`
   <span slot="header">${header}</span>` : ''}${children.length || header ? '\n' : ''}</ALAccordionPanel>`,
   imports: [
-    'import { ALAccordionPanel } from \'@southleft/al-react\'',
+    'import { ALAccordionPanel } from \'altitude-react\'',
   ],
   id: 'al-accordion-panel',
   metadata: { nestable: true },

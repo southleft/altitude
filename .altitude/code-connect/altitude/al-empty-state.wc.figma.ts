@@ -24,8 +24,8 @@ const iconChildren = instance.findConnectedInstances((node) => node.codeConnectI
 export default {
   example: figma.code`<al-empty-state>${actionsChildren}${iconChildren}${actionsChildren.length || iconChildren.length ? '\n' : ''}</al-empty-state>`,
   imports: [
-    'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
-    'import { ALEmptyState } from \'@southleft/al-web-components/components/empty-state\'',
+    'import { registerAltitude } from \'altitude-web-components/directives/register\'',
+    'import { ALEmptyState } from \'altitude-web-components/components/empty-state\'',
     'registerAltitude({ mode: \'stable\' }, [[ALEmptyState.el, ALEmptyState]])',
   ],
   id: 'al-empty-state',
