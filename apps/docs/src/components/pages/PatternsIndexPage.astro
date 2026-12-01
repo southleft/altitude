@@ -1,0 +1,151 @@
+---
+/**
+ * Patterns — whole compositions, rendered for ONE design system.
+ *
+ * Every entry is a `Patterns/…` stories file in a library this system loads
+ * (`src/lib/patterns.mjs`). Nothing here is authored in the app: an empty list
+ * means no pattern story exists yet, and the page says how to add one rather
+ * than showing a placeholder.
+ */
+import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
+import { patternsFor, patternRootsFor, PATTERNS_DIR, PATTERN_TITLE_PREFIX } from '../../lib/patterns.mjs';
+import { inlineHtml } from '../../lib/inline.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const { site, href } = context;
+const { patterns, skipped } = await patternsFor(context);
+const roots = patternRootsFor(context);
+---
+
+<Shell
+  context={context}
+  title="Patterns"
+  description={`Whole compositions built only from ${site.fullName} components and tokens, rendered from the library's own pattern stories.`}
+  active="patterns"
+>
+  <div class="page">
+    <div class="micro">{indexEyebrow('patterns')}</div>
+    <h1 class="t-page-title">Patterns</h1>
+    <p class="t-body-md pat-lede">
+      Compositions of the components on this site — a page, a dashboard, a form — each rendered from a
+      story the library authors beside its components, checked against the custom elements manifest at
+      build time, and copyable as static markup. A pattern uses only elements and attributes the
+      manifest declares, arranges with <code class="mono">&lt;al-layout&gt;</code>, and styles with tokens.
+    </p>
+
+    {
+      patterns.length === 0 ? (
+        <div class="pat-empty" data-patterns-empty>
+          <p class="empty-note">NO PATTERNS HAVE BEEN AUTHORED YET.</p>
+          <p class="t-body-sm pat-howto">
+            A pattern is a stories file at{' '}
+            {roots.map((root, i) => (
+              <>
+                {i > 0 && ' or '}
+                <code class="mono">
+                  {root}/{PATTERNS_DIR}/&lt;name&gt;.stories.ts
+                </code>
+              </>
+            ))}{' '}
+            whose default export's <code class="mono">title</code> starts with{' '}
+            <code class="mono">{PATTERN_TITLE_PREFIX}</code>. Every story it exports becomes a section of
+            the pattern's page. Data a component takes as an array is written as a JSON attribute
+            (<code class="mono">data='[…]'</code>): a property binding cannot be shown as static markup,
+            so a story that uses one is reported here instead of rendered.
+          </p>
+        </div>
+      ) : (
+        <div class="pat-list" data-patterns-list>
+        <al-layout variant="grid" columns={3}>
+          {patterns.map((pattern) => (
+            <a class="hard-card pat-card" href={href(`/patterns/${pattern.slug}`)} data-pattern={pattern.slug}>
+              <div class="pat-card__head">
+                <span class="micro">{pattern.group ? pattern.group.toUpperCase() : 'PATTERN'}</span>
+                <span class="micro micro--blue">
+                  {pattern.stories.length} {pattern.stories.length === 1 ? 'VARIANT' : 'VARIANTS'} ·{' '}
+                  {pattern.components.length} COMPONENTS
+                </span>
+              </div>
+              <div class="t-heading-sm">{pattern.name}</div>
+              {pattern.description && <p class="t-body-sm pat-card__copy" set:html={inlineHtml(pattern.description)} />}
+              {pattern.reason && (
+                <p class="micro pat-card__warn" data-pattern-unrendered="pattern">
+                  NOT RENDERED — {pattern.reason}
+                </p>
+              )}
+              {(pattern.errors.length > 0 || pattern.unrendered.length > 0) && (
+                <p class="micro pat-card__warn">
+                  {pattern.errors.length} MANIFEST ERROR{pattern.errors.length === 1 ? '' : 'S'} ·{' '}
+                  {pattern.unrendered.length} UNRENDERED
+                </p>
+              )}
+            </a>
+          ))}
+        </al-layout>
+        </div>
+      )
+    }
+
+    {
+      skipped.length > 0 && (
+        <p class="t-body-sm pat-skipped" data-patterns-skipped>
+          Not listed: {skipped.map((item) => `${item.file} (${item.reason})`).join('; ')}.
+        </p>
+      )
+    }
+  </div>
+</Shell>
+
+<style>
+  .pat-lede {
+    margin: 0 0 32px;
+    max-width: 680px;
+  }
+
+  .pat-howto {
+    max-width: 680px;
+    color: var(--fg-weak);
+  }
+
+  /* Arrangement is <al-layout variant="grid"> (it collapses on narrow
+     screens by default). Its host is `display: contents`, so the wrapper
+     owns the box: this only spaces the list from what follows. */
+  .pat-list {
+    margin-bottom: 48px;
+  }
+
+  .pat-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* EXEMPT: a single-line header bar inside the card (label vs. counts). */
+  .pat-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .pat-card__copy {
+    margin: 10px 0 0;
+    color: var(--fg-weak);
+  }
+
+  .pat-card__warn {
+    margin: 12px 0 0;
+    color: var(--warn, var(--fg));
+  }
+
+  .pat-skipped {
+    margin: 0 0 48px;
+    color: var(--fg-weak);
+  }
+</style>

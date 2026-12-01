@@ -26,6 +26,15 @@
  *   5. Every wrapper module opens with a `'use client'` directive. Without it
  *      Next.js App Router / RSC cannot import @southleft/al-react at all — every wrapper
  *      calls `customElements.define` at module scope.
+ *   6. EVERY TRACKED WRAPPER SHIPS. "A wrapper" is one the package entry
+ *      exports (`export * from './components/<Name>/index.js'` in
+ *      src/index.ts): tsc compiles only what that file reaches (tsconfig.json
+ *      `include`), so nothing else is in dist. Checks 3-5 run over exactly that
+ *      set, as does src/components/wrapper-events.test.tsx. It used to be every
+ *      directory on disk, which failed this gate on an untracked pre-v2
+ *      work-in-progress wrapper that nothing ships (2026-11-29). A wrapper
+ *      directory git TRACKS but the entry does not export is a failure (it can
+ *      never reach a consumer); an untracked one is named and skipped.
  *
  * KNOWN LIMIT of check 3: Altitude events bubble and compose
  * (`ALElement.dispatch()` defaults to `bubbles: true, composed: true`), so a
@@ -49,6 +58,7 @@ const path = require('node:path');
 const REPO = path.resolve(__dirname, '..');
 const REACT_PKG = path.join(REPO, 'libs/al-react/package.json');
 const REACT_SRC = path.join(REPO, 'libs/al-react/src/components');
+const REACT_ENTRY = path.join(REPO, 'libs/al-react/src/index.ts');
 const WC_COMPONENTS = path.join(REPO, 'libs/al-web-components/components');
 // `Theme` joined the list when `.altitude/migration.json` flipped
 // `theme.react19` to true (spec 2026-07-28-react-storybook-preset-switcher).
@@ -93,6 +103,25 @@ function collectDispatchedEvents(dir, out = new Set()) {
     for (const m of src.matchAll(/new CustomEvent\(\s*['"`]([^'"`]+)['"`]/g)) out.add(m[1]);
   }
   return out;
+}
+
+/** `Accordion` for `export * from './components/Accordion/index.js';` (one level: Icons/<Glyph>/ are out of scope). */
+function shippedWrapperDirs() {
+  const entry = fs.readFileSync(REACT_ENTRY, 'utf8');
+  return new Set([...entry.matchAll(/^export \* from '\.\/components\/([A-Za-z0-9]+)\/index\.js';?\s*$/gm)].map((m) => m[1]));
+}
+
+/** Wrapper directories git tracks, or null when git cannot say (not a checkout). */
+function trackedWrapperDirs() {
+  const { spawnSync } = require('node:child_process');
+  const r = spawnSync('git', ['ls-files', '--', 'libs/al-react/src/components'], { cwd: REPO, encoding: 'utf8' });
+  if (r.status !== 0) return null;
+  const dirs = new Set();
+  for (const line of r.stdout.split('\n')) {
+    const m = line.match(/^libs\/al-react\/src\/components\/([^/]+)\/\1\.tsx$/);
+    if (m) dirs.add(m[1]);
+  }
+  return dirs;
 }
 
 /** `events: { onFoo: 'onFoo' }` → [['onFoo', 'onFoo']]. */
@@ -147,15 +176,40 @@ function main() {
     if (!src.includes('elementClass')) fail(`${name}.tsx does not specify elementClass`);
   }
 
-  // 3–5. Every wrapper in the library.
+  // 6. Which wrappers exist: the ones the package entry exports.
+  const shipped = shippedWrapperDirs();
+  const tracked = trackedWrapperDirs();
+  const unshipped = [];
+  for (const entry of fs.readdirSync(REACT_SRC, { withFileTypes: true })) {
+    if (!entry.isDirectory() || shipped.has(entry.name)) continue;
+    if (!fs.existsSync(path.join(REACT_SRC, entry.name, `${entry.name}.tsx`))) continue;
+    if (tracked && tracked.has(entry.name)) {
+      fail(
+        `libs/al-react/src/components/${entry.name}/ is tracked but src/index.ts does not export it — ` +
+          `tsc never compiles it, so it does not ship. Add \`export * from './components/${entry.name}/index.js';\`.`
+      );
+    } else {
+      unshipped.push(entry.name);
+    }
+  }
+  if (unshipped.length) {
+    console.log(
+      `[r-surface] NOTE — not checked, not shipped (${tracked ? 'untracked' : 'git unavailable'}, not exported by src/index.ts): ` +
+        unshipped.join(', ')
+    );
+  }
+
+  // 3–5. Every wrapper the package ships.
   const dispatched = collectDispatchedEvents(WC_COMPONENTS);
   let wrappers = 0;
   let mappedEvents = 0;
 
-  for (const entry of fs.readdirSync(REACT_SRC, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const tsx = path.join(REACT_SRC, entry.name, `${entry.name}.tsx`);
-    if (!fs.existsSync(tsx)) continue;
+  for (const name of [...shipped].sort()) {
+    const tsx = path.join(REACT_SRC, name, `${name}.tsx`);
+    if (!fs.existsSync(tsx)) {
+      fail(`src/index.ts exports ./components/${name}/ but libs/al-react/src/components/${name}/${name}.tsx does not exist`);
+      continue;
+    }
     const src = fs.readFileSync(tsx, 'utf8');
     if (!src.includes('createComponent(')) continue;
     wrappers += 1;

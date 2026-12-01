@@ -54,9 +54,18 @@
     }
   }
 
+  /**
+   * Message and actions share a row while the message keeps a readable
+   * column; when they do not fit, the actions wrap onto their own line at the
+   * end edge. Before, both shrank together, so at a tablet width the action
+   * button's label broke one word per line ("Review / low / stock", measured
+   * in the inventory dashboard pattern at 768px and 350px).
+   */
   .al-c-alert__body {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: var(--al-theme-space-xs) var(--al-theme-space);
     width: 100%;
     align-items: center;
 
@@ -65,14 +74,28 @@
     }
   }
 
+  /**
+   * 1. Grows into the free space; the basis (256px, four steps of the largest
+   *    space token) is the narrowest the message column gets before the
+   *    actions wrap below it.
+   */
   .al-c-alert__content {
     display: flex;
     flex-direction: column;
+    flex: 1 1 calc(var(--al-theme-space-super) * 4); /* 1 */
+    min-inline-size: 0;
   }
 
+  /**
+   * Never shrinks, so a button keeps its label on one line; on a line of its
+   * own it sits at the end edge.
+   */
   .al-c-alert__actions {
     display: flex;
+    flex: none;
+    align-items: center;
     gap: var(--al-theme-space-sm);
+    margin-inline-start: auto;
   }
 
   /**

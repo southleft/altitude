@@ -27,7 +27,7 @@ Default.args = {
 export const WithAvatar = (args) => html`
   <al-testimonial ${spread(args)}>
     Altitude let us ship a fully re-branded marketing site in an afternoon — same components, completely different look.
-    <al-avatar slot="avatar"><img src=${placeholderImages.avatar} alt="Jane Doe" /></al-avatar>
+    <al-avatar slot="avatar"><img src=${placeholderImages.avatar} alt="" /></al-avatar>
   </al-testimonial>
 `;
 WithAvatar.args = {

@@ -4,52 +4,15 @@
   "name": "Accordion Panel",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-accordion-panel",
+  "description": "One collapsible section: a full-width header button that shows or hides a body region. Place panels\ninside `<al-accordion>`, which numbers them, marks the last one and can keep only one open; a lone\npanel also works as a simple show/hide disclosure.\n\nWhen not to use it:\n- Switching between peer views: use `al-tabs` with `al-tab-panel`.\n- Revealing a list of actions: use `al-menu` in an `al-popover`.\n- Content everyone must read: do not hide it.\n\nAccessibility: the header is a native `<button>` with `aria-expanded` and `aria-controls`; the body\nis a `role=\"region\"` labelled by that button. A collapsed body is `visibility: hidden`, so its\ncontent leaves the tab order and the accessibility tree. The header is not wrapped in a heading\nelement; put the panels after a real heading when the section titles matter to the outline.",
   "semantics": {
     "element": "div",
     "role": null
   },
   "props": [
     {
-      "name": "ariaControls",
-      "description": "Aria Controls attribute\n- Dynamically set for A11y",
-      "type": "string",
-      "rawType": "string",
-      "bindings": {
-        "code": {
-          "attribute": "ariaControls"
-        },
-        "figma": null
-      }
-    },
-    {
-      "name": "ariaLabelledBy",
-      "description": "Aria Labelled By attribute\n- Dynamically set for A11y",
-      "type": "string",
-      "rawType": "string",
-      "bindings": {
-        "code": {
-          "attribute": "ariaLabelledBy"
-        },
-        "figma": null
-      }
-    },
-    {
-      "name": "idx",
-      "description": "Index of the panel\n- Dynamically set by the ALAccordion",
-      "type": "number",
-      "rawType": "number",
-      "default": "0",
-      "bindings": {
-        "code": {
-          "attribute": "idx"
-        },
-        "figma": null
-      }
-    },
-    {
       "name": "isActive",
-      "description": "Active property\n1. Panel is open when set to true. Close when set to false",
+      "description": "Whether the panel is open; set it to open or close the panel without firing events.\n\nClicking the header (or `open()`, `close()`, `toggleActive()`) updates it and fires\n`onAccordionPanelOpen` / `onAccordionPanelClose`; assigning it directly fires nothing.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -61,7 +24,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled property",
+      "description": "Disables the header button, so the panel cannot be toggled and keeps its current state.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -73,7 +36,7 @@
     },
     {
       "name": "isLast",
-      "description": "Is last?\n- Dynamically set by the ALAccordion\n- Removes the bottom border if it is the last item",
+      "description": "Marks the last panel of an accordion, which drops its bottom divider.\n\nSet automatically by `<al-accordion>` on its last panel (and cleared on the others); set it\nyourself only on a standalone panel that should have no divider.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -87,21 +50,21 @@
   "events": [
     {
       "name": "onAccordionPanelClose",
-      "description": "Fired when the panel collapses. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state."
+      "description": "Fired when the panel closes, by click, keyboard, `close()` or a sibling opening under `expandOneOnly`. `expanded` is `false`. Bubbles."
     },
     {
       "name": "onAccordionPanelOpen",
-      "description": "Fired when the panel expands. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state."
+      "description": "Fired when the panel opens, by click, keyboard or `open()`. `index` is the panel's position in its accordion (0 when standalone) and `expanded` is `true`. Bubbles, so it can be handled on the accordion."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The accordion panel content"
+      "description": "The panel body, shown while the panel is open."
     },
     {
       "name": "header",
-      "description": "The panel heading content inside the disclosure button."
+      "description": "The panel title, rendered inside the toggle button. Use text or inline content only: an interactive element here would be nested inside a button."
     }
   ],
   "composition": {
@@ -119,11 +82,11 @@
     "disabled"
   ],
   "anatomySource": "measured",
-  "anatomyCase": "Expanded=No,Position=last",
+  "anatomyCase": "Expanded=No,Position=middle",
   "anatomy": {
     "root": {
       "tag": "div",
-      "cls": "al-c-accordion-panel al-is-last",
+      "cls": "al-c-accordion-panel",
       "bw4": [
         0,
         0,
@@ -131,7 +94,7 @@
         0
       ],
       "box": {
-        "w": 175,
+        "w": 400,
         "h": 57
       },
       "layout": {
@@ -146,6 +109,10 @@
           "code": "--al-theme-border-width",
           "figma": "theme/border/width/@"
         },
+        "border-top-color": {
+          "code": "--al-theme-color-border-neutral-default",
+          "figma": "theme/color/border/neutral-default"
+        },
         "border-top-width": {
           "code": "--al-theme-border-width",
           "figma": "theme/border/width/@"
@@ -156,7 +123,7 @@
           "tag": "div",
           "cls": "al-c-accordion-panel__header",
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 56
           },
           "layout": {
@@ -171,7 +138,7 @@
               "tag": "button",
               "cls": "al-c-accordion-panel__button",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -179,6 +146,10 @@
                 "direction": "row",
                 "align": "center",
                 "justify": "space-between",
+                "overflow": [
+                  "hidden",
+                  "auto"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -263,6 +234,9 @@
                     {
                       "tag": "span",
                       "cls": "",
+                      "renders": {
+                        "slot": "header"
+                      },
                       "text": "Panel header",
                       "fsPx": 14,
                       "lhPx": 20,
@@ -276,7 +250,8 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "textAlign": "center"
                       },
                       "tokens": {},
                       "children": []
@@ -321,11 +296,28 @@
                             "w": 24,
                             "h": 24
                           },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": [
+                              {
+                                "tag": "path",
+                                "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                "fill": {
+                                  "color": "rgb(29, 29, 26)",
+                                  "currentColor": true
+                                }
+                              }
+                            ]
+                          },
                           "layout": {
                             "display": "flex",
                             "direction": "row",
                             "align": "center",
-                            "justify": "center"
+                            "justify": "center",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "height": {
@@ -363,6 +355,27 @@
               ]
             }
           ]
+        },
+        {
+          "tag": "div",
+          "cls": "al-c-accordion-panel__body",
+          "spacer": true,
+          "box": {
+            "w": 400,
+            "h": 0
+          },
+          "layout": {
+            "display": "block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal",
+            "overflow": [
+              "auto",
+              "auto"
+            ]
+          },
+          "tokens": {},
+          "children": []
         }
       ]
     },
@@ -379,7 +392,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -404,7 +417,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -419,7 +432,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -427,6 +440,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -511,6 +528,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -524,7 +544,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -569,11 +590,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -611,6 +649,27 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 400,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
+              },
+              "tokens": {},
+              "children": []
             }
           ]
         }
@@ -627,7 +686,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -652,7 +711,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -667,7 +726,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -675,6 +734,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -763,6 +826,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -776,7 +842,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -821,11 +888,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -863,9 +947,31 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 400,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
+              },
+              "tokens": {},
+              "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Expanded=No,Position=middle",
@@ -879,7 +985,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -908,7 +1014,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -923,7 +1029,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -931,6 +1037,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -1015,6 +1125,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1028,7 +1141,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1073,11 +1187,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1115,6 +1246,27 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 400,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
+              },
+              "tokens": {},
+              "children": []
             }
           ]
         }
@@ -1131,7 +1283,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 57
           },
           "layout": {
@@ -1160,7 +1312,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1175,7 +1327,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1183,6 +1335,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -1271,6 +1427,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1284,7 +1443,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1329,11 +1489,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1371,9 +1548,31 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-accordion-panel__body",
+              "spacer": true,
+              "box": {
+                "w": 400,
+                "h": 0
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
+              },
+              "tokens": {},
+              "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Expanded=Yes,Position=last",
@@ -1387,7 +1586,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -1412,7 +1611,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1427,7 +1626,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1435,6 +1634,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -1519,6 +1722,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1532,7 +1738,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1577,11 +1784,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1624,7 +1848,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1639,7 +1863,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1674,6 +1898,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -1732,7 +1959,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -1757,7 +1984,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1772,7 +1999,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -1780,6 +2007,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -1868,6 +2099,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -1881,7 +2115,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -1926,11 +2161,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1973,7 +2225,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -1988,7 +2240,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2023,6 +2275,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -2067,7 +2322,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Expanded=Yes,Position=middle",
@@ -2081,7 +2337,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -2110,7 +2366,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2125,7 +2381,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2133,6 +2389,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -2217,6 +2477,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2230,7 +2493,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -2275,11 +2539,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -2322,7 +2603,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2337,7 +2618,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2372,6 +2653,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -2430,7 +2714,7 @@
             0
           ],
           "box": {
-            "w": 175,
+            "w": 400,
             "h": 113
           },
           "layout": {
@@ -2459,7 +2743,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__header",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2474,7 +2758,7 @@
                   "tag": "button",
                   "cls": "al-c-accordion-panel__button",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2482,6 +2766,10 @@
                     "direction": "row",
                     "align": "center",
                     "justify": "space-between",
+                    "overflow": [
+                      "hidden",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -2570,6 +2858,9 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Panel header",
                           "fsPx": 14,
                           "lhPx": 20,
@@ -2583,7 +2874,8 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "textAlign": "center"
                           },
                           "tokens": {},
                           "children": []
@@ -2628,11 +2920,28 @@
                                 "w": 24,
                                 "h": 24
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                                    "fill": {
+                                      "color": "rgb(29, 29, 26)",
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -2675,7 +2984,7 @@
               "tag": "div",
               "cls": "al-c-accordion-panel__body",
               "box": {
-                "w": 175,
+                "w": 400,
                 "h": 56
               },
               "layout": {
@@ -2690,7 +2999,7 @@
                   "tag": "div",
                   "cls": "al-c-accordion-panel__body-inner",
                   "box": {
-                    "w": 175,
+                    "w": 400,
                     "h": 56
                   },
                   "layout": {
@@ -2725,6 +3034,9 @@
                     {
                       "tag": "div",
                       "cls": "al-c-accordion-panel__body-inner",
+                      "renders": {
+                        "slot": ""
+                      },
                       "text": "Panel body content",
                       "fsPx": 16,
                       "lhPx": 24,
@@ -2769,7 +3081,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       }
     ],
     "stateOverrides": {
@@ -2796,16 +3109,14 @@
     "--al-theme-border-width",
     "--al-theme-color-background-neutral-default",
     "--al-theme-color-background-transparent-default",
+    "--al-theme-color-border-neutral-default",
     "--al-theme-icon-lg",
     "--al-theme-opacity-disabled",
     "--al-theme-space",
     "--al-theme-typography-body-sm-semibold-letter-spacing"
   ],
   "a11y": {
-    "ariaAttributes": [
-      "ariaControls",
-      "ariaLabelledBy"
-    ],
+    "ariaAttributes": [],
     "cssParts": []
   },
   "bindings": {
@@ -2816,9 +3127,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Accordion Panel",
+      "nodeId": "4156:18746",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4156-18746"
     }
   }
 }

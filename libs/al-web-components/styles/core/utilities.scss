@@ -6,3 +6,6 @@
 @use './utilities/grid';
 @use './utilities/typography';
 @use './utilities/visibility';
+// After typography, on purpose: `.al-u-tabular-nums` must out-order the type
+// classes, whose `font` shorthand resets `font-variant-numeric`.
+@use './utilities/numeric';

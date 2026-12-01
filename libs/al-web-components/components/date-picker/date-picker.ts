@@ -1,8 +1,10 @@
-import { TemplateResult, unsafeCSS } from 'lit';
+import { PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { nanoid } from 'nanoid';
+import { FormAssociatedController } from '../../controllers/form-associated';
+import { TopLayerController } from '../../controllers/top-layer';
 import register from '../../directives/register';
 import PackageJson from '../../package.json';
 import { ALElement } from '../ALElement';
@@ -14,16 +16,60 @@ import { ALInput } from '../input/input';
 import styles from './date-picker.scss';
 
 /**
- * Component: al-date-picker
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * A read-only date field that opens a calendar popup: the user picks one day, and the field shows
+ * it in `dateFormat` (for example `Nov 29, 2026`). Use it for a single date in a form or a filter
+ * bar: a ship date, a due date, "orders placed on".
  *
- * @event onDatePickerOpen - Fired when the calendar overlay opens. Detail: `{ activeCalendar }` — the new open state.
- * @event onDatePickerClose - Fired when the calendar overlay closes. Detail: `{ activeCalendar }` — the new open state.
- * @event onDatePickerChange - Fired when the selected date changes. Detail: `{ value }` — the formatted date string.
+ * The field opens and closes the calendar on click, Enter or Space; picking a day sets `value`,
+ * fires `onDatePickerChange`, closes the calendar and returns focus to the field; Escape or a
+ * click outside closes it without a change. Inside a `<form>` it is form-associated: `name` is
+ * submitted with the displayed `value`.
+ *
+ * The open calendar renders in the top layer (the Popover API, anchored to the field), so a date
+ * picker is safe inside `al-card` (`overflow: hidden`) or a scrolling region: no ancestor clips
+ * the calendar. Up to the small breakpoint it is a full-screen overlay instead. In a browser
+ * without the Popover API it falls back to absolute positioning, which such a container clips.
+ *
+ * Do not use it for a date range or a period such as "last 30 days" (there is no range picker:
+ * offer presets in an `al-select`), for a date and a time together (`al-date-time-picker`), or
+ * when a calendar should stay visible on the page (`al-calendar`).
+ *
+ * @summary Read-only date field with a calendar popup; single date, formatted by `dateFormat`.
+ *
+ * @slot field-note - Rich content to show instead of the `fieldNote` text.
+ * @slot error - Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.
+ *
+ * @fires {CustomEvent<{ activeCalendar: boolean }>} onDatePickerOpen - Fired when the calendar popup opens. `activeCalendar` is always `true`.
+ * @fires {CustomEvent<{ activeCalendar: boolean }>} onDatePickerClose - Fired when the calendar popup closes (the field toggled, Escape, or a click outside). `activeCalendar` is always `false`.
+ * @fires {CustomEvent<{ value: string }>} onDatePickerChange - Fired when the user picks a day. `value` is the date formatted with `dateFormat`.
+ *
+ * @cssproperty --al-date-picker-popup-offset-bottom - Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-picker element.
+ * @cssproperty --al-date-picker-popup-offset-top - Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-picker element.
  */
 export class ALDatePicker extends ALElement {
   static el = 'al-date-picker';
+
+  /**
+   * Form-associated: `name` and `value` reach the owning form's FormData. The inner al-input lives
+   * in the shadow root, where no form can see it, so `name` used to submit nothing.
+   */
+  static formAssociated = true;
+
+  /** @internal */
+  protected formInternals = new FormAssociatedController(this);
+
+  /**
+   * Shows the open calendar popup in the top layer, anchored to the field.
+   * @internal
+   */
+  protected readonly topLayer = new TopLayerController(this, {
+    anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-date-picker__body'),
+    popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-date-picker__popup'),
+    isOpen: () => this.isActiveCalendar === true,
+    close: () => {
+      if (this.isActiveCalendar) this.toggleActiveCalendar();
+    }
+  });
 
   private elementMap = register({
     elements: [
@@ -55,192 +101,184 @@ export class ALDatePicker extends ALElement {
     return unsafeCSS(styles.toString());
   }
 
-  /**
-   * The unique id of the field
-   */
+  /** The id given to the field. Generated when omitted. */
   @property()
   accessor fieldId: string;
 
   /**
-   * The field's label
+   * The visible label of the field, also the accessible name of the calendar popup. Always set it
+   * to what the date is for ("Ship date"); the default is a placeholder.
    */
   @property()
-  accessor label: string = 'Date and Time';
+  accessor label: string = 'Date';
 
   /**
-   * Hide label?
+   * Hides the label visually while keeping it as the field's accessible name. Use it only where a
+   * visible heading already says what the date is for.
    */
   @property({ type: Boolean })
   accessor hideLabel: boolean;
 
   /**
-   * The field's name attribute
+   * The name `value` is submitted under when the picker sits in a `<form>`. Reflected to the host
+   * attribute, which is what form association reads.
    */
-  @property()
+  @property({ reflect: true })
   accessor name: string;
 
   /**
-   * The field's value attribute
+   * The date shown in the field, formatted with `dateFormat` (for example `Nov 29, 2026`). Picking
+   * a day sets it. Setting it fills the field's text only: use `setActiveDate` to also highlight
+   * that day in the calendar.
    */
   @property()
   accessor value: string;
 
-  /**
-   * Placeholder attribute
-   * - Specifies a short hint that describes the expected value of an input element
-   */
+  /** Hint text shown in the empty field, such as the expected format. It is not a label. */
   @property()
   accessor placeholder: string;
 
-  /**
-   * The field note displayed beneath the field
-   */
+  /** Helper text shown below the field. */
   @property()
   accessor fieldNote: string;
 
-  /**
-   * Error note displayed beneath the field when in an error state
-   */
+  /** Error message shown below the field while `isError` is set. */
   @property()
   accessor errorNote: string;
 
   /**
-   * Aria describedby
-   * - Used to connect the field note in the field to the input for accessibility
+   * The id given to the rendered field note, referenced by the field's `aria-describedby`.
+   * Generated when omitted. It is not a reference to an element of yours.
    */
   @property()
   accessor ariaDescribedBy: string;
 
-  /**
-   * The field's required attribute
-   */
+  /** Marks the field required: an asterisk is added to the label and the input is `required`. */
   @property({ type: Boolean })
   accessor isRequired: boolean;
 
-  /**
-   * Optional state
-   * - Specifies that a field is optional and adds the text 'optional' to the label
-   */
+  /** Adds "(Optional)" after the label. */
   @property({ type: Boolean })
   accessor isOptional: boolean;
 
   /**
-   * The field's disabled attribute
+   * Disables the field: it cannot open the calendar, renders dimmed, and is left out of form
+   * submission.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Error state indicating an issue with the field
+   * Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+   * field.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
 
   /**
-   * Indicates whether a date has been selected
+   * Set to `true` once the user picks a date (it does NOT mean the calendar is open). Nothing in
+   * the library styles it any more; it remains, with its `al-is-active` class, only for consumer
+   * CSS that keyed on it.
+   *
+   * @deprecated Read `value` to know whether a date is set. `isActive` means "open" everywhere
+   * else in the library (al-dialog, al-drawer, al-command-palette).
    */
   @property({ type: Boolean })
   accessor isActive: boolean;
 
   /**
-   * Tracks the display state of the date picker
+   * Whether the calendar popup is open.
+   * @internal
    */
   @state()
   accessor isActiveCalendar: boolean;
 
   /**
-   * Holds the selected date value
+   * The last date the user picked, formatted with `dateFormat` (the same string as `value`).
    */
   @property()
-  accessor selectedDate: any;
+  accessor selectedDate: string;
 
   /**
-   * Set a specific date to be active
+   * A date to highlight as selected in the calendar, such as `2026/11/29` (or a `Date`). Set it
+   * with `value` to show an initial selection.
    */
   @property()
-  accessor setActiveDate: any;
+  accessor setActiveDate: string | Date;
 
   /**
-   * The field's raw date value
+   * The picked day as a `Date`, as the calendar reported it.
+   * @internal
    */
   @state()
   accessor rawDateValue: any;
 
-  /**
-   * Saved input date value in date format
-   */
+  /** @internal */
   @state()
   accessor originalRawValue: any;
 
-  /**
-   * Saved input date & time value
-   */
+  /** @internal */
   @state()
   accessor originalValue: any;
 
   /**
-   * ISO Format for date
+   * Has no effect on al-date-picker: the field and the form value both use `dateFormat`.
+   *
+   * @deprecated Not read by al-date-picker. (al-date-time-picker uses its own `isoFormat`.)
    */
   @property()
   accessor isoFormat: string = 'yyyy-MM-dd';
 
   /**
-   * Specify date format for UI display
+   * How the picked date is written in the field, in `value` and in `onDatePickerChange`
+   * (date-fns tokens): `MMM dd, yyyy` (the default, `Nov 29, 2026`), `MM/dd/yyyy`, `dd/MM/yyyy`,
+   * `yyyy/MM/dd`, `MMM dd yyyy` or `dd MMM yyyy`.
    */
   @property()
   accessor dateFormat: 'MMM dd, yyyy' | 'MM/dd/yyyy' | 'dd/MM/yyyy' | 'yyyy/MM/dd' | 'MMM dd yyyy' | 'dd MMM yyyy' = 'MMM dd, yyyy';
 
   /**
-   * Minimum date for disabled dates (format: yyyy/mm/dd)
+   * The earliest day that can be picked, such as `2026/01/01` (or a `Date`); earlier days are
+   * disabled. Without it the limit is the start of the year `multiYear` years ago.
    */
   @property()
-  accessor disabledMinDate: any;
+  accessor disabledMinDate: string | Date;
 
   /**
-   * Maximum date for disabled dates (format: yyyy/mm/dd)
+   * The latest day that can be picked, such as `2026/12/31` (or a `Date`); later days are
+   * disabled. Without it the limit is the end of the year `multiYear` years ahead.
    */
   @property()
-  accessor disabledMaxDate: any;
+  accessor disabledMaxDate: string | Date;
 
   /**
-   * Amount of years to go before and after the current date
+   * How many years before and after the current year the calendar offers when no
+   * `disabledMinDate` / `disabledMaxDate` is set.
    */
   @property({ type: Number })
   accessor multiYear: number = 3;
 
-  /**
-   * Previous month button text
-   */
+  /** Accessible name of the calendar's previous-month button. Translate it with the page. */
   @property()
   accessor previousButtonText: string = 'Previous Month';
 
-  /**
-   * Next month button text
-   */
+  /** Accessible name of the calendar's next-month button. Translate it with the page. */
   @property()
   accessor nextButtonText: string = 'Next Month';
 
-  /**
-   * Show the day of the week as a short hand, e.g. "M" for Monday
-   */
+  /** Shows the weekday headings as one letter ("M") instead of the short name ("Mon"). */
   @property({ type: Boolean })
   accessor isDayShortHand: boolean;
 
-  /**
-   * Start the day of the week on Monday
-   */
+  /** Starts each calendar week on Monday instead of Sunday. */
   @property({ type: Boolean })
   accessor startOnMonday: boolean;
 
-  /**
-   * Query the popup
-   */
+  /** @internal */
   @query('.al-c-date-picker__popup')
   accessor popup: HTMLElement;
 
-  /**
-   * Query the input
-   */
+  /** @internal */
   @query('.al-c-date-picker__input')
   accessor input: ALInput;
 
@@ -279,20 +317,28 @@ export class ALDatePicker extends ALElement {
   }
 
   /**
-   * Toggle active calendar
-   * 1. Checks if the component is disabled; if not, toggles the calendar's display
-   * 2. Toggles the calendar display
-   * 3. Sets dynamic position for the calendar
-   * 4. Dispatches custom events 'open' or 'close' based on the calendar state
+   * Keep the form value in step with the field: the displayed `value` is submitted under `name`,
+   * and nothing is submitted while the field is empty or disabled.
+   */
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('value') || changedProperties.has('isDisabled')) {
+      this.formInternals.setValue(this.value && this.isDisabled !== true ? this.value : null);
+    }
+  }
+
+  /**
+   * Opens the calendar popup when it is closed and closes it when it is open, firing
+   * `onDatePickerOpen` / `onDatePickerClose`. Does nothing while `isDisabled` is set.
    */
   toggleActiveCalendar() {
-    /* 1 */
-    if (!this.isDisabled) {
-      this.isActiveCalendar = !this.isActiveCalendar; /* 2 */
-      this.setDynamicPosition(); /* 3 */
+    /* A disabled field neither toggles nor reports a change it did not make. */
+    if (this.isDisabled) {
+      return;
     }
+    this.isActiveCalendar = !this.isActiveCalendar;
+    this.setDynamicPosition();
 
-    /* 4 */
     if (this.isActiveCalendar) {
       this.dispatch({
         eventName: 'onDatePickerOpen',
@@ -311,22 +357,32 @@ export class ALDatePicker extends ALElement {
   }
 
   /**
-   * Handle on input keydown
-   * 1. Toggles the calendar open/close if 'Enter' or 'Spacebar' is pressed
+   * Enter or Space on the field opens or closes the calendar.
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
-    /* 1 */
     if (e.code === 'Enter' || e.code === 'Space') {
       this.toggleActiveCalendar();
     }
   }
 
   /**
-   * Handles the click event outside the component:
-   * 1. Check if the calendar is active
-   * 2. Determine if the click occurred inside the active field
-   * 3. Check if the click occurred outside the active field
-   * 4. Close the calendar if the click occurred outside it
+   * Escape anywhere in the picker closes an open calendar and returns focus to the field. (There
+   * was no keyboard way to dismiss the popup from inside the calendar.)
+   */
+  private handleOnEscape(e: KeyboardEvent) {
+    if (e.code === 'Escape' && this.isActiveCalendar) {
+      e.preventDefault();
+      /* Consumed: an enclosing al-dialog listens for Escape on the document and would close too. */
+      e.stopPropagation();
+      this.toggleActiveCalendar();
+      this.input?.shadowRoot?.querySelector<HTMLInputElement>('input')?.focus();
+    }
+  }
+
+  /**
+   * Closes the calendar on a press outside the picker.
+   * @internal
    */
   handleOnClickOutside(e: MouseEvent) {
     /* 1 */
@@ -341,10 +397,8 @@ export class ALDatePicker extends ALElement {
   }
 
   /**
-   * Handle dynamic placement for calendar popup
-   * 1. Sets timeout for dynamic positioning of the calendar
-   * 2. Adjusts the calendar position based on window and body dimensions
-   * 3. Opens the calendar at the top if it's too close to the bottom
+   * Opens the popup above the field when there is no room below it.
+   * @internal
    */
   setDynamicPosition() {
     /* 1 */
@@ -356,8 +410,11 @@ export class ALDatePicker extends ALElement {
         const bodyRect = body.getBoundingClientRect();
         const calendarPopup = this.popup.getBoundingClientRect();
 
-        /* 3 */
-        if (bodyRect.height > calendarPopup.height && calendarPopup.bottom > bodyRect.height) {
+        /* 3 — both rects are viewport-relative. This compared the popup's viewport `bottom` with
+           the body's document `height`, so once the page was scrolled it never flipped, and a
+           top-layer popup (which does not make the page longer) ran past the end of the page
+           where no scrolling could reach it. */
+        if (bodyRect.height > calendarPopup.height && calendarPopup.bottom > bodyRect.bottom) {
           this.popup.classList.add('al-c-date-picker__popup--top');
         }
       }
@@ -365,25 +422,26 @@ export class ALDatePicker extends ALElement {
   }
 
   /**
-   * Handle on change of the date
-   * 1. Updates 'selectedDate' and 'rawDateValue' based on the event detail
-   * 2. Updates 'value' based on the selected date and time (if available)
-   * 3. Sets 'value' to the selected date if no time is selected
-   * 4. Sets 'isActive' to true
-   * 5. Dispatches a 'dateChanged' event with the updated value
+   * Takes the calendar's pick into `selectedDate` / `value` and fires `onDatePickerChange`.
+   * @internal
    */
   handleOnChangeDate(e: CustomEvent) {
-    this.selectedDate = e.detail.value; /* 1 */
-    this.rawDateValue = e.detail.rawDate; /* 2 */
-    this.value = this.selectedDate; /* 3 */
-    this.isActive = true; /* 4 */
-    /* 5 */
+    this.selectedDate = e.detail.value;
+    this.rawDateValue = e.detail.rawDate;
+    this.value = this.selectedDate;
+    this.isActive = true;
     this.dispatch({
       eventName: 'onDatePickerChange',
       detailObj: {
         value: this.value
       }
     });
+    /* A pick completes the task: close the popup and hand focus back to the field, as a native
+       date input does. The popup used to stay open over the page after a choice. */
+    if (this.isActiveCalendar) {
+      this.toggleActiveCalendar();
+      this.input?.shadowRoot?.querySelector<HTMLInputElement>('input')?.focus();
+    }
   }
 
   render() {
@@ -397,7 +455,7 @@ export class ALDatePicker extends ALElement {
     });
 
     return html`
-      <div class="${componentClassNames}">
+      <div class="${componentClassNames}" @keydown=${this.handleOnEscape}>
         <div class="al-c-date-picker__body">
           <${this.inputEl}
             class="al-c-date-picker__input"

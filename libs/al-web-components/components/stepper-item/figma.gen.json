@@ -1,0 +1,45 @@
+{
+  "$comment": "Per-component Figma-generation config (scripts/contracts/figma/component-config.mjs; altitude-figma-generate skill). Build prep 2026-11-29. anatomyCase: the code default sets no variant and no status/position flag - stepper-item.ts:37 'accessor variant', :44 isActive, :51 isComplete and :59 isLast have no initializer (stepNumber defaults to 1, :67) - which is the measured case 'Orientation=default,Status=Default,Position=middle' (shot al-stepper-item--Orientation_default_Status_Default_Position_middle.png: outlined counter 1, connector to its right, label Step). Alphabetical-first sampled 'Orientation=default,Status=Active,Position=last' (blue counter, no connector). Takes effect on the next emit-contracts --refresh. caseAxes: plan.mjs atom('al-stepper-item') measures Orientation (enumAxis variant), Status (isactive / iscomplete) and Position (boolAxis isLast), and the name auto-mapper pairs none of them (variant is CEM type string with raw 'vertical', not a VARIANT-kind enum; no prop is named status or position), so the uncurated ops had ZERO axes and fell back to the icon-label-icon recipe: one variant drawing the label '1'. All three fan out as VARIANT axes because each is a measured structural or token delta that a BOOLEAN property cannot express: Status recolours the counter (stepper-item.scss:71-84) and swaps the number for al-icon-success (stepper-item.ts:112); Position removes the connector (scss:112-115); Orientation re-flows the item (scss:23-27, 45-49, 104-107). Status is COMPOUND - driven by isActive and isComplete together, so it names both via props (checkbox-group State precedent). Option labels: Default is the library's unset-option spelling on every axis (accordion-panel Position, chip Shape, avatar Size), so Default always reads as 'attribute absent'; Active, Complete, Last and Vertical equal the measured modifier classes (stepper-item.ts:101-106: al-is-active, al-is-complete, al-is-last, al-c-stepper-item--vertical), which lets al-stepper's nested instances switch through build-set-code VARIANT-FROM-MODIFIER and lets Code Connect's booleanTrueOption map isActive/isComplete/isLast by name. Axis names equal the measured dimension names because measured-boxes.mjs joins boxes on name=value. Code side needs pairWith after the set exists (emit-contracts drops pairWith to null while no Figma digest exists): variant -> Orientation (al-divider precedent, same prop shape), isActive and isComplete -> Status, isLast -> Position. nestedIconGlyphs: the Complete counter renders ALIconSuccess (stepper-item.ts:8, :112), which is Phosphor check-circle (components/icon/icons/success.ts:4); declaring it also resizes the instance to its measured 16x16 and recolours it to the counter's content/inverse-default. Deliberately not curated: rootWidth/rootHeight (the item hugs in code; the Position=Last size delta is gap 4 below, and pinning widths would not clear it), textContent (the counter number and the label are measured copy). KNOWN GAPS, not curable in this file (named in the build-prep notes; do not hand-fix on canvas): (1) the counter is shadow-templated text inside a painted box, and build-set-code's text-leaf branch (isTextLeaf, build-set-code.mjs:1403) draws it as bare TEXT, so Default/Active counters lose their fill, border and 32px box; (2) its 50% radius and 32px size are literals (scss:57-60) the contract does not carry, so the Complete counter hugs its 16px icon as a square; (3) the horizontal step row's inset-inline-start: 52px (scss:40) has no auto-layout form, so non-last horizontal counters sit at the item's left edge instead of centred over the label (CLOSED 2026-11-30: contract layout.relInsetStart 52 becomes leading padding on the fixed-width, unclipped step row); (4) the last item's connector keeps its space in the browser (opacity 0 + visibility hidden) but measure-lib.js:638 drops visibility:hidden nodes, so Position=Last variants hug smaller than measured (horizontal ~36 vs 136 wide, vertical 32 vs 79 tall); (5) the set grid orders option values alphabetically (derive-ops.mjs:491, build-set-code.mjs:2364-2375), so Figma's top-left default variant is Status=Active, not Default; (6) Position=Default rows join no measured box until measured-boxes.mjs maps option labels through the ops' optionToRaw ('default' vs measured 'middle'; 6/12 joined). UPDATE 2026-11-29 (generator-gaps-measure): plan.mjs now fills the description slot in EVERY case ('Supporting text', as every story and every al-stepper item does) and measures the optional icon slot as an Icon=no|yes dimension (an <al-icon name=\"check-circle\"> when yes, the Dialog Footer pattern; check-circle because nestedIconGlyphs below names ONE glyph for every al-icon in a variant, and the Complete counter's al-icon-success already is check-circle), so case ids gained ',Icon=...', anatomyCase names the code default with Icon=no, and caseAxes pairs Icon with the icon slot: 2 x 3 x 2 x 2 = 24 variants. Known gap (4) is closed at the MEASUREMENT layer: the last item's hidden connector is now an anatomy `spacer` node with its measured box, so a builder can reserve the 136 / 79 px; the builder does not do so yet.",
+  "anatomyCase": "Orientation=default,Status=Default,Position=middle,Icon=no",
+  "caseAxes": [
+    {
+      "dimension": "Orientation",
+      "prop": "variant",
+      "property": "Orientation",
+      "valueMap": {
+        "default": "Default",
+        "vertical": "Vertical"
+      }
+    },
+    {
+      "dimension": "Status",
+      "props": [
+        "isActive",
+        "isComplete"
+      ],
+      "property": "Status",
+      "valueMap": {
+        "Default": "Default",
+        "Active": "Active",
+        "Complete": "Complete"
+      }
+    },
+    {
+      "dimension": "Position",
+      "prop": "isLast",
+      "property": "Position",
+      "valueMap": {
+        "middle": "Default",
+        "last": "Last"
+      }
+    },
+    {
+      "dimension": "Icon",
+      "slot": "icon",
+      "property": "Icon"
+    }
+  ],
+  "nestedIconGlyphs": {
+    "al-icon": "check-circle"
+  }
+}

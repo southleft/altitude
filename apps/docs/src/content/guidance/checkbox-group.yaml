@@ -1,8 +1,9 @@
 purpose: >-
   A set of checkboxes that are one question. It exists for its semantics, not
   its spacing — it renders a real `<fieldset>` with a `<legend>`, carries one
-  field note and one error note for the whole set, and cascades `isRequired` and
-  `isDisabled` down to every checkbox inside it.
+  field note and one error note for the whole set, re-emits every child change
+  as one `onCheckboxGroupChange` with all the checked values, and cascades
+  `isRequired` and `isDisabled` down to every checkbox inside it.
 
 whenToUse:
   - >-
@@ -13,7 +14,8 @@ whenToUse:
     — a legend and a field note per group rather than per box.
   - >-
     Required or disabled applies to the whole set. Setting it once on the group
-    cascades to the children rather than being repeated on each.
+    cascades to the children, including checkboxes added later, rather than
+    being repeated on each.
 
 whenNotToUse:
   - text: >-
@@ -30,9 +32,10 @@ whenNotToUse:
       that means nothing.
     instead: checkbox
   - text: >-
-      The user is choosing several values from a long list. A field that opens
-      keeps the form scannable where twenty checkboxes would not.
-    instead: select
+      You are selecting records in a data table, one checkbox per row. The
+      table's own `isSelectable` column renders the row checkboxes and the
+      select-all, keyed to your data.
+    instead: table
 
 dos:
   - >-
@@ -41,26 +44,37 @@ dos:
     answering.
   - >-
     Set `isRequired` and `isDisabled` on the GROUP, not on each checkbox — the
-    group pushes them down to its children on update.
+    group pushes them down to its children on every change, reaches checkboxes
+    added later, and clearing the flag undoes it only on the boxes the group
+    set it on.
   - >-
     Listen for `onCheckboxGroupChange`, whose detail carries `checkedValues` —
-    every currently-checked value in the group — alongside the box that changed.
+    every currently-checked value in the group, in document order — alongside
+    the `checked` and `value` of the box that changed.
+  - >-
+    Use `direction="row"` for an inline row that wraps when it runs out of
+    room. For anything more elaborate, nest the checkboxes in an `<al-layout>`
+    inside the group; it still finds them.
   - >-
     Use `hideLegend` when the surrounding UI already asks the question, rather
     than dropping `label` entirely. The legend stays in the accessibility tree.
 
 donts:
   - >-
-    Don't add an arrangement prop to this component or wrap it in your own flex
-    container to get a row. Its slot content is already nested in a layout —
-    nest the items in `<al-layout direction="row" wrap>` instead.
+    Don't add an arrangement prop or wrap the group in your own flex container
+    to get a row. `direction="row"` is the group's own row, and a nested
+    `<al-layout>` covers the rest.
   - >-
     Don't use a checkbox group where the answer is binary. One question with a
     yes and a no is a single checkbox, or a toggle if it takes effect
     immediately.
   - >-
-    Don't set the error note without setting the error state, and don't put
-    per-option errors on a group that renders one shared error region.
+    Don't expect the group's `isError` to mark the checkboxes. It shows the
+    shared error note and the error treatment on the group only; put
+    per-option problems in that one note.
+  - >-
+    Don't treat `isRequired` as "pick at least one". It marks every checkbox
+    required and enforces nothing; check the selection in your submit handler.
   - >-
     Don't nest a checkbox group inside another. Nested fieldsets are announced
     as nested groups and quickly become impossible to follow by ear.
@@ -71,8 +85,9 @@ accessibility:
     rather than an ARIA imitation of them. That is the entire reason this
     component survived the removal of the arrangement-only wrappers.
   - >-
-    The legend carries `aria-describedby` pointing at the field note, so the
-    helper text is associated with the question rather than floating beside it.
+    The fieldset carries `aria-describedby` pointing at the field note and,
+    while `isError` is set, at the error note, so both are associated with the
+    question rather than floating beside it.
   - >-
     Cascading `isRequired` to the children means each checkbox reports the
     requirement itself, which is what assistive technology reads when focus
@@ -96,15 +111,33 @@ sources:
     note: >-
       The native fieldset and legend — the semantics this component exists for.
   - path: libs/al-web-components/components/checkbox-group/checkbox-group.ts
-    contains: checkboxItems.isRequired
+    contains: 'so clearing undoes only those'
     note: >-
-      Required and disabled cascading from the group down to every checkbox in
-      it.
+      Required and disabled cascade reactively, reach checkboxes added later,
+      and are undone only where the group set them.
   - path: libs/al-web-components/components/checkbox-group/checkbox-group.ts
-    contains: al-layout
+    contains: 'the group still finds them'
     note: >-
-      The slot documentation sending row arrangement to `al-layout` rather than
-      to a prop on this component.
+      Checkboxes nested inside an `al-layout` are still found, for
+      `checkedValues` and the cascade.
+  - path: libs/al-web-components/components/checkbox-group/checkbox-group.ts
+    contains: 'inline with a medium gap, wrapping when they run out of room'
+    note: >-
+      The `direction` prop: `column` by default, `row` inline and wrapping.
+  - path: libs/al-web-components/components/checkbox-group/checkbox-group.ts
+    contains: 'It does not put the individual checkboxes into their error state'
+    note: >-
+      The group error colours the group and renders one note; it does not
+      cascade.
+  - path: libs/al-web-components/components/checkbox-group/checkbox-group.ts
+    contains: 'validate the selection in your submit handler'
+    note: >-
+      `isRequired` does not enforce "at least one".
+  - path: libs/al-web-components/components/checkbox-group/checkbox-group.ts
+    contains: 'sits on the fieldset (the group), not on the'
+    note: >-
+      `aria-describedby` is on the fieldset and lists the rendered field and
+      error notes.
   - path: AGENTS.md
     contains: Arrangement vs. semantics
     note: >-

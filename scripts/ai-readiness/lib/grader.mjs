@@ -23,7 +23,7 @@
 //
 // Pulled directly from AGENTS.md's "Header row / atom cluster inside a
 // slot" + "Kebab menu" + "Card with a primary action in the corner" recipes
-// (AGENTS.md ~lines 437-522), which is what the task prompt
+// (AGENTS.md § "Composition recipes — canonical patterns"), which is what the task prompt
 // (tasks/A-composition.md) asks the agent to reproduce: avatar + name +
 // status badge header, a 3-dot kebab action menu, a body, and a primary
 // "View profile" button, all inside al-card, all inside al-theme.

@@ -4,7 +4,41 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<div>`
 
-Component: al-file-upload
+A labelled drop zone for picking files, plus the list of picked files with
+a status per file. The whole zone is the native file input, so clicking
+anywhere in it (or pressing Enter / Space while it has focus) opens the
+file browser, and files can be dropped onto it.
+
+It UPLOADS NOTHING. Your code reads the files from
+`onFileUploadFileUpload` (each entry's `file` is the `File`), sends them,
+and reports back through `uploadFiles`. Until you do, every accepted file
+shows "uploading" with a SIMULATED progress bar that turns to "success"
+after `uploadTime` seconds whether or not anything was sent; report
+`Failed` (with a `statusText`) before then to show a failure instead.
+
+Validation happens on pick: a file larger than `fileSizeLimit` or not
+matching `accept` is listed as failed, with the matching `textConfig`
+message, and is still included in the event so you can decide what to do.
+Without `multiple`, the picker allows one file per pick, but picks and
+drops still add to the list; remove the old file yourself if you need a
+single file.
+
+It is NOT form-associated: nothing is submitted with an owning `form`, and
+`name` and `isRequired` only reach the internal input. Use the event to
+collect the files.
+
+Use it for attaching documents or images to a record. Do not use it for a
+single avatar or image crop (build on a plain file input with a preview),
+or for picking from files already stored in your system (use a list or
+table with selection).
+
+Accessibility: the label is associated with the input (visually hidden
+with `hideLabel`); the field note and, while `isError`, the error note are
+referenced by `aria-describedby`; `isError` sets `aria-invalid`. Keyboard
+focus is shown as a ring around the drop zone. Each listed file has a
+remove button named "Remove" plus the file name (fixed English). Slot no
+interactive control into the drop zone: it sits under the invisible input,
+so it would be a dead tab stop.
 
 ## Figma
 
@@ -32,80 +66,106 @@ Component: al-file-upload
 | `textConfig` | string | `FileUploadTextConfig` | `{ fileFormatErrorText: defaultTextConfig.fileFormatErrorText, fileSizeErrorText: defaultTextConfig.fileSizeErrorText }` | _not expressed in Figma (by design)_ |
 | `uploadFiles` | string | `FileUploadProgressStream[]` | — | _not expressed in Figma (by design)_ |
 | `uploadTime` | number | — | `1` | _not expressed in Figma (by design)_ |
-| `value` | string | — | — | _not expressed in Figma (by design)_ |
+| `value` (deprecated) | string | — | — | _not expressed in Figma (by design)_ |
 
 #### `accept`
 
-Acceptable file types for upload
-- Example: '.jpg, .png, .gif'
+The accepted file types, as in the native `accept` attribute.
+A comma-separated list of extensions (`.pdf, .png`), MIME types
+(`application/pdf`) and wildcards (`image/*`), case-insensitive. It
+filters the file browser and validates every picked or dropped file; a
+file that matches no entry is listed as failed. Unset accepts anything.
 
 #### `ariaDescribedBy`
 
-Aria described-by attribute
-- Connects the field note in the select to the select menu for accessibility
+The id given to the rendered field note, which the input's `aria-describedby` points at.
+Generated when a field note is shown and no id was supplied. It names the
+internal note; it is not a way to point at an element of your own.
 
 #### `errorNote`
 
-Text for the error note
+Error text rendered while `isError` is set.
+Referenced by the input's `aria-describedby` while it shows. For a failure
+of one file, report it through `uploadFiles` instead.
 
 #### `fieldId`
 
-Unique ID of the field
+The id of the internal file input, used to associate the label.
+Generated when omitted.
 
 #### `fieldNote`
 
-Text for the field note
+Helper text rendered inside the drop zone, under its content.
+Referenced by the input's `aria-describedby`; say what is accepted ("PDF
+or PNG, up to 10 MB each").
 
 #### `fileSizeLimit`
 
-Maximum file size allowed for upload in MB
+The largest file accepted, in megabytes.
+Defaults to 75. Larger files are listed as failed with
+`textConfig.fileSizeErrorText`. A megabyte is 1,048,576 bytes on Windows
+and 1,000,000 bytes elsewhere, matching what each system's file browser
+reports.
 
 #### `hideLabel`
 
-Indicates if the label is hidden
+Hides the label visually while keeping it as the input's accessible name.
 
 #### `isDisabled`
 
-Indicates if the field is disabled
+Disables the file input and dims the whole component; drops are ignored.
 
 #### `isError`
 
-Indicates if the field note is in error state
+Shows the error treatment, renders `errorNote` (or the `error` slot) and sets `aria-invalid="true"` on the input.
 
 #### `isRequired`
 
-Indicates if the field is required
+Sets `required` on the internal file input.
+It shows no marker and blocks nothing: the component is not form-
+associated, so no form sees it. Validate in your own code.
 
 #### `label`
 
-Label for the form field
+The visible label and the drop zone's accessible name ("Attachments").
+Always set it; hide it visually with `hideLabel`.
 
 #### `multiple`
 
-Allows multiple files to be added to the file upload
+Lets the file browser select several files at once.
+Without it the browser allows one per pick, but picks and drops still add
+to the list.
 
 #### `name`
 
-Name attribute for the checkbox
+Sets `name` on the internal file input.
+This component is not form-associated, so nothing is submitted under it:
+collect the files from `onFileUploadFileUpload`.
 
 #### `textConfig`
 
-Configuration for text messages in file upload
-- Specifies error text for unsupported file formats and size exceeded messages
+The two failure messages shown under a file that fails validation on pick.
+Shape: `{ fileFormatErrorText, fileSizeErrorText }`. Defaults to "Failed,
+file format error" and "Failed, file size exceeded the size limit". Set it
+as a property (or a JSON attribute) to localise or reword them.
 
 #### `uploadFiles`
 
-Files to be uploaded from the application
-- Represents the status of the files
+Your report of the real upload status of each listed file.
+Shape: `[{ fileId, file, status, statusText }]`, where `fileId` is the
+`fieldId` from the event detail and `status` is `Uploading`, `Success` or
+`Failed` (with `statusText` as the message). Assign a NEW array (as a
+property) each time; entries whose `fileId` is not listed are ignored.
 
 #### `uploadTime`
 
-Time taken for uploading
-- Defaults to 1 second
+Seconds before an accepted file still marked `Uploading` flips to `Success` on its own.
+The progress bar is SIMULATED. Defaults to 1. Raise it past your real
+upload time if you report statuses through `uploadFiles`.
 
 #### `value`
 
-Value associated with the field
+Has no effect: browsers ignore `value` on a file input.
 
 **Figma-expression opt-out (T27):** `accept`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `fileSizeLimit`, `isRequired`, `label`, `multiple`, `name`, `textConfig`, `uploadFiles`, `uploadTime`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -128,22 +188,22 @@ Value associated with the field
 
 ## States
 
-`hover`, `disabled`
+`hover`, `focus`, `disabled`
 
 ## Slots (3)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The component's content | — | — |
-| `error` | Error text replacing the errorNote property. | — | — |
-| `field-note` | Helper text replacing the fieldNote property. | — | — |
+| `(default)` | The drop-zone content: typically a large decorative `al-icon` (`name="cloud-arrow-up"` or `name="file-text"`) and a short instruction such as "Drag files here or click to browse". Text only; no buttons or links (they would sit under the input and do nothing). | — | — |
+| `error` | Replaces the `errorNote` text with your own content. Shown only while `isError` is set. | — | — |
+| `field-note` | Replaces the `fieldNote` text with your own content. | — | — |
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onFileUploadFileRemove` | Fired when a file is removed. Detail: `{ updatedFiles }` — the remaining files after removal, not the removed one. |
-| `onFileUploadFileUpload` | Fired when files are added. Detail: `{ uploadedFiles }` — the files accepted by this interaction. |
+| `onFileUploadFileRemove` | Fired when the user removes a file from the list. Detail: `{ updatedFiles, removedFile }`: the files still listed, and the one removed (cancel its upload if it is in flight). |
+| `onFileUploadFileUpload` | Fired when files are picked or dropped. Detail: `{ uploadedFiles }`, one entry per file added by this interaction (failed ones included); read `entry.file` for the `File` and keep `entry.fieldId` to report its status through `uploadFiles`. |
 
 ## Accessibility
 
@@ -190,9 +250,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-file-upload`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (21)
+## Tokens referenced (23)
 
-`--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-border-primary-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon-xxl`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-md`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-border-primary-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon-xxl`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-md`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

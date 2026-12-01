@@ -246,4 +246,158 @@ describe('al-dialog', () => {
     const trigger = el.shadowRoot!.querySelector('.al-c-dialog__trigger') as HTMLElement;
     expect(trigger.hasAttribute('tabindex'), 'the slotted button is the tab stop').toBe(false);
   });
+
+  it('runs the full open/close contract when isActive is set directly', async () => {
+    // Setting `isActive` (how React and other declarative consumers drive it)
+    // used to show the panel and skip everything open()/close() do.
+    const outside = document.createElement('div');
+    document.body.append(outside);
+    try {
+      const el = await fixture<ALDialog>(html`<al-dialog heading="Hi" transitionDelay="0"></al-dialog>`);
+      const seen: string[] = [];
+      el.addEventListener('onDialogOpen', () => seen.push('open'));
+      el.addEventListener('onDialogClose', () => seen.push('close'));
+
+      el.isActive = true;
+      await el.updateComplete;
+      expect(outside.hasAttribute('inert')).toBe(true);
+
+      el.isActive = false;
+      await el.updateComplete;
+      expect(outside.hasAttribute('inert')).toBe(false);
+      expect(seen).toEqual(['open', 'close']);
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('keeps a property-set dialogTrigger when opened by isActive: isExpanded and focus return follow it', async () => {
+    // A controlled dialog with an external trigger (React `<ALDialog isActive dialogTrigger={ref}>`,
+    // or `dlg.dialogTrigger = btn; dlg.isActive = true`). The isActive path used to overwrite the
+    // trigger with the (empty) slotted one, so the button never read as expanded and, when nothing
+    // had focus at open (a programmatic open; Safari does not focus a clicked button), closing
+    // left focus on <body> (WCAG 2.4.3).
+    for (const closeBy of ['closeButton', 'escape'] as const) {
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div>
+          <al-button id="ext">Open</al-button>
+          <al-dialog heading="Hi" transitionDelay="0"><p>Body</p></al-dialog>
+        </div>
+      `);
+      const el = wrap.querySelector('al-dialog') as ALDialog;
+      const ext = wrap.querySelector('#ext') as HTMLElement & { isExpanded?: boolean };
+      await tick();
+      (document.activeElement as HTMLElement | null)?.blur();
+
+      el.dialogTrigger = ext;
+      el.isActive = true;
+      await el.updateComplete;
+      await tick(30);
+      expect(el.dialogTrigger, `${closeBy}: trigger kept while open`).toBe(ext);
+      expect(ext.isExpanded, `${closeBy}: trigger isExpanded while open`).toBe(true);
+
+      if (closeBy === 'closeButton') {
+        const closeBtn = el.shadowRoot!.querySelector('.al-c-dialog__close-button')!.shadowRoot!.querySelector('button') as HTMLButtonElement;
+        await userEvent.click(closeBtn);
+      } else {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      }
+      await el.updateComplete;
+      await tick(30);
+      expect(el.isActive, `${closeBy}: closed`).toBe(false);
+      expect(ext.isExpanded, `${closeBy}: trigger collapsed after close`).toBe(false);
+      expect(document.activeElement, `${closeBy}: focus returned to the trigger`).toBe(ext);
+    }
+  });
+
+  it('releases the page when opened with open() and closed by setting isActive = false', async () => {
+    // The exact leak the audit found: open() made the page inert and the
+    // declarative close never undid it.
+    const outside = document.createElement('div');
+    document.body.append(outside);
+    try {
+      const el = await fixture<ALDialog>(html`<al-dialog heading="Hi" transitionDelay="0"></al-dialog>`);
+      el.open();
+      await el.updateComplete;
+      expect(outside.hasAttribute('inert')).toBe(true);
+      el.isActive = false;
+      await el.updateComplete;
+      expect(outside.hasAttribute('inert')).toBe(false);
+      expect(document.body.style.overflow).toBe('');
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('fires each event once for open()/close(), not again from the property change', async () => {
+    const el = await fixture<ALDialog>(html`<al-dialog heading="Hi" transitionDelay="0"></al-dialog>`);
+    const seen: string[] = [];
+    el.addEventListener('onDialogOpen', () => seen.push('open'));
+    el.addEventListener('onDialogClose', () => seen.push('close'));
+    el.open();
+    await el.updateComplete;
+    el.close();
+    await el.updateComplete;
+    expect(seen).toEqual(['open', 'close']);
+  });
+
+  it('does not treat a dialogTrigger ATTRIBUTE as a trigger (it is property-only)', async () => {
+    // `dialogTrigger` was attribute-backed, and a string trigger made
+    // setAria() assign `.isExpanded` on a string primitive.
+    const el = await fixture<ALDialog>(html`<al-dialog heading="Hi" transitionDelay="0" dialogTrigger="open-btn"></al-dialog>`);
+    expect(el.dialogTrigger).toBeUndefined();
+    el.open();
+    await el.updateComplete;
+    expect(el.isActive).toBe(true);
+    el.close();
+  });
+
+  it('applies width when it changes after the first render, and removes it when cleared', async () => {
+    const el = await fixture<ALDialog>(html`<al-dialog heading="Hi" transitionDelay="0"></al-dialog>`);
+    expect(el.style.getPropertyValue('--al-dialog-container-width')).toBe('');
+    el.width = 600;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--al-dialog-container-width')).toBe('600px');
+    el.width = undefined as unknown as number;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--al-dialog-container-width')).toBe('');
+  });
+
+  it('omits aria-labelledby when there is no heading or header content to point at', async () => {
+    const el = await fixture<ALDialog>(html`<al-dialog transitionDelay="0"><p>Body</p></al-dialog>`);
+    expect(container(el).hasAttribute('aria-labelledby'), 'a dangling IDREF names nothing').toBe(false);
+    expect(el.shadowRoot!.querySelector('.al-c-dialog__header')!.textContent).not.toContain('false');
+  });
+
+  it('names the close button from closeButtonText', async () => {
+    const el = await fixture<ALDialog>(html`<al-dialog heading="Hi" closeButtonText="Fermer"></al-dialog>`);
+    expect(el.shadowRoot!.querySelector('.al-c-dialog__close-button')!.textContent).toContain('Fermer');
+  });
+
+  it('paints its own foreground, so body copy never takes the colour of the region it opens from', async () => {
+    // The container paints the surface background (background-neutral-default)
+    // but used to set no `color`, so the heading and slotted body text inherited
+    // the colour of the dialog's ancestors. Opened from an inverse or dark
+    // region, that is light text on the light surface (WCAG 1.4.3). The
+    // surface's own content colour is the pairing card and tooltip already use.
+    const probe = await fixture<HTMLElement>(html`<span style="color: var(--al-theme-color-content-neutral-default)"></span>`);
+    const expected = getComputedStyle(probe).color;
+
+    const host = await fixture<HTMLElement>(html`
+      <div style="color: rgb(250, 250, 250)">
+        <al-dialog heading="Archive project?" transitionDelay="0"><p>Archived projects stay readable.</p></al-dialog>
+      </div>
+    `);
+    const el = host.querySelector('al-dialog') as ALDialog;
+    el.open();
+    await el.updateComplete;
+    try {
+      expect(expected, 'the probe must resolve to a real colour').not.toBe('rgb(250, 250, 250)');
+      expect(getComputedStyle(container(el)).color).toBe(expected);
+      expect(getComputedStyle(el.querySelector('p')!).color, 'slotted body copy').toBe(expected);
+    } finally {
+      el.close();
+      await el.updateComplete;
+    }
+  });
 });

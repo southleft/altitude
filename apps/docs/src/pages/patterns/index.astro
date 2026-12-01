@@ -1,0 +1,10 @@
+---
+/**
+ * ROUTE ONLY — the pattern index of the registry's DEFAULT project. Body:
+ * `src/components/pages/PatternsIndexPage.astro`, shared with `[project]/`.
+ */
+import PatternsIndexPage from '../../components/pages/PatternsIndexPage.astro';
+import { DEFAULT_CONTEXT } from '../../lib/context.mjs';
+---
+
+<PatternsIndexPage context={DEFAULT_CONTEXT} />

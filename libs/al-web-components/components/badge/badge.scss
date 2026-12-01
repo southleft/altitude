@@ -34,7 +34,14 @@
       min-height: var(--al-theme-space-xs);
       max-width: var(--al-theme-space-xs);
       max-height: var(--al-theme-space-xs);
-      text-indent: 9999px; // Prevent the text for showing, but is visible to screen readers
+      /*
+       * The label stays in the DOM for screen readers but is hidden visually by
+       * the `__dot-label` wrapper below, NOT by text-indent + overflow: hidden.
+       * That pair pushed the label 9999px right (widening the page unless
+       * clipped), and the clip it needed also cut off the ring below whenever
+       * the dot had a `position` (position: absolute makes the dot the ring's
+       * containing block). Nothing here may clip: the ring overflows the dot.
+       */
 
       /**
        * Dot badge border
@@ -49,6 +56,23 @@
         border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
       }
     }
+  }
+
+  /**
+   * Dot badge label — visually hidden, still read by assistive technology.
+   * A 1px clipped box, so it neither shows nor adds to the page's scrollable
+   * overflow.
+   */
+  .al-c-badge__dot-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /**

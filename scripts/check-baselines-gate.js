@@ -6,11 +6,15 @@
  * updating `.altitude/baselines/`. Token snapshot, bundle-size record, and
  * VRT screenshots must move in lockstep with the changes that affect them.
  *
- * The watch list is `WATCHED` below and is the single source of truth for it —
- * `scripts/gate-self-test.sh` reads it from here rather than hardcoding a
- * fixture, because the two drifted apart once already (see the note on the
- * webpack entry below) and a self-test that exercises a file the gate no longer
- * watches proves nothing.
+ * The watch list is `WATCHED` below and is the single source of truth for it.
+ * The self-test, scripts/__tests__/gate-self-test.mjs (`gate:self-test`),
+ * names two of its entries — libs/al-web-components/vite.config.mjs and
+ * styles/tokens-config.v5.mjs — and proves the gate fires on each. Keep those
+ * two watched or change the test with them: the two drifted apart once already
+ * (see the note on the webpack entry below), and a self-test that exercises a
+ * file the gate no longer watches proves nothing. (This used to say the
+ * self-test read the list through an export. Nothing is exported, and neither
+ * that test nor its bash predecessor, gate-self-test.sh, ever read it.)
  *
  * Usage: node scripts/check-baselines-gate.js --base=origin/main
  *
@@ -27,10 +31,9 @@ const path = require('node:path');
 
 const REPO = path.resolve(__dirname, '..');
 
-// EXPORTED so scripts/gate-self-test.sh can build its fixture from the real
-// list instead of a hardcoded copy. Keep every entry a path that can actually
-// exist in this repo today — a regex for a deleted file is a permanently dead
-// watch, and a dead watch is indistinguishable from a passing one.
+// Keep every entry a path that can actually exist in this repo today — a
+// regex for a deleted file is a permanently dead watch, and a dead watch is
+// indistinguishable from a passing one.
 const WATCHED = [
   /^libs\/al-web-components\/package\.json$/,
   /^libs\/al-react\/package\.json$/,

@@ -4,14 +4,44 @@ import { ALElement } from '../ALElement';
 import styles from './testimonial.scss';
 
 /**
- * Component: al-testimonial
+ * The camelCase spelling of the `attribution-role` attribute, as the HTML
+ * parser stores it (`attributionRole="…"` arrives as `attributionrole`).
+ * Observed as an alias so markup written to the library-wide camelCase
+ * convention works; `attribution-role` stays the canonical, documented name.
+ */
+const ATTRIBUTION_ROLE_ALIAS = 'attributionrole';
+
+/**
+ * A single quotation with its attribution: the quote, the person's name, their
+ * job title and company, and an optional headshot. Renders a `<figure>` with a
+ * `<blockquote>` and a `<figcaption>`, so the quote and its source stay
+ * associated for assistive technology.
  *
- * A single customer quote with attribution — for marketing pages (social
- * proof rows, case-study pull-quotes). Composes `<al-avatar>` via the
- * `avatar` slot for a headshot.
+ * Use it for social proof on marketing and case-study pages: a row of customer
+ * quotes, a pull-quote beside long-form copy, an endorsement in a hero. Put
+ * several side by side in an `<al-layout direction="row" wrap>` or a grid
+ * `<al-layout>`; the component owns no arrangement of its own.
  *
- * @slot - The quote text.
- * @slot avatar - Optional avatar (typically an `<al-avatar>`).
+ * Do not use it for a quotation inside running prose (a plain `<blockquote>`
+ * slotted into `<al-text-block>` is styled for that), for a user comment or
+ * review feed (no rating, date or author link exists here), or for a stat with
+ * a caption (use `<al-stat>`).
+ *
+ * Set the job title with the `attribution-role` attribute (the `attributionRole`
+ * property). The camelCase attribute spelling `attributionRole="…"` is accepted
+ * as an alias. Never use `role`: that is the ARIA role attribute.
+ *
+ * ```html
+ * <al-testimonial attribution="Jane Doe" attribution-role="VP of Engineering" company="Acme Corp">
+ *   We shipped the redesign in a week.
+ *   <al-avatar slot="avatar"><img src="/jane.jpg" alt="" /></al-avatar>
+ * </al-testimonial>
+ * ```
+ *
+ * @summary A customer quotation with name, job title, company and optional avatar.
+ *
+ * @slot - The quotation text. Plain text or inline markup; it renders inside a `<blockquote>`.
+ * @slot avatar - Optional headshot, typically an `<al-avatar>`. Give its image an empty `alt` when the name is already in `attribution`.
  */
 export class ALTestimonial extends ALElement {
   static el = 'al-testimonial';
@@ -21,29 +51,50 @@ export class ALTestimonial extends ALElement {
   }
 
   /**
-   * The name of the person being quoted.
+   * Lit's attribute list plus the camelCase `attributionRole` alias.
+   * @internal
+   */
+  static get observedAttributes(): string[] {
+    return [...super.observedAttributes, ATTRIBUTION_ROLE_ALIAS];
+  }
+
+  /** @internal */
+  attributeChangedCallback(name: string, oldValue: string | null, value: string | null) {
+    if (name === ATTRIBUTION_ROLE_ALIAS) {
+      this.attributionRole = value ?? undefined;
+      return;
+    }
+    super.attributeChangedCallback(name, oldValue, value);
+  }
+
+  /**
+   * The name of the person being quoted, e.g. "Jane Doe". Rendered first in the caption.
    */
   @property()
   accessor attribution: string;
 
   /**
-   * Job title of the person being quoted, e.g. "VP of Engineering".
+   * The quoted person's job title, e.g. "VP of Engineering". Rendered after the
+   * name, joined to `company` with a comma.
    *
-   * The attribute is `attribution-role`, **not** `role`. `role` is the ARIA
-   * role attribute: `<al-testimonial role="VP of Engineering">` put a job title
-   * where the accessibility tree expects a role name, and axe reported
-   * `aria-roles` ("role attribute must use a valid value") on every
-   * Testimonial story. `apps/southleft` had already worked around it by
-   * writing the *property* from a `data-testimonial-role` attribute.
+   * Set it with the `attribution-role` attribute. The camelCase spelling
+   * `attributionRole="…"` (which HTML lowercases to `attributionrole`) is also
+   * accepted, so markup written to the library's camelCase convention works.
+   *
+   * The attribute is deliberately not `role`: `role` is the ARIA role
+   * attribute, and a job title there is an invalid ARIA role (axe
+   * `aria-roles`).
    */
   @property({ attribute: 'attribution-role' })
   accessor attributionRole: string;
 
   /**
-   * @deprecated Use `attributionRole`. Kept because consumers (including
-   * `apps/southleft`) assign the `role` **property** as a workaround for the
-   * attribute collision described above; this keeps that working while never
-   * writing an invalid ARIA `role` attribute.
+   * Alias of `attributionRole`, kept for existing code that assigns the job
+   * title to the `role` PROPERTY (`apps/southleft` does). This accessor shadows
+   * the standard `Element.role` ARIA reflection on this element: reading
+   * `el.role` returns the job title, and writing it never sets an ARIA role.
+   *
+   * @deprecated Use `attributionRole` (attribute `attribution-role`).
    */
   get role(): string {
     return this.attributionRole;
@@ -54,7 +105,7 @@ export class ALTestimonial extends ALElement {
   }
 
   /**
-   * Company/organization of the person being quoted.
+   * The quoted person's company or organization, e.g. "Acme Corp". Rendered after `attributionRole`.
    */
   @property()
   accessor company: string;

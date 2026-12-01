@@ -1,0 +1,174 @@
+---
+/**
+ * One pattern — every story of one `Patterns/…` stories file, rendered live
+ * and shown as the static markup a reader copies, for ONE design system.
+ *
+ * The stage is the same mechanism a component playground uses: the markup is
+ * the story's own output (`examples.mjs`), its fixture styles are scoped to the
+ * preview by `[data-pg-example]`, and the page loads the element registry
+ * (`liveComponents`) so it upgrades. Under each stage: the markup, the
+ * components it uses (linked), and what the manifest check found.
+ */
+import Shell from '../../layouts/Shell.astro';
+import { inlineHtml } from '../../lib/inline.mjs';
+
+interface Props {
+  context: any;
+  pattern: any;
+}
+
+const { context, pattern } = Astro.props;
+const { href, project } = context;
+---
+
+<Shell
+  context={context}
+  title={pattern.name}
+  description={pattern.description || `${pattern.name} — a ${context.site.fullName} pattern.`}
+  active="patterns"
+  liveComponents
+>
+  <div class="page">
+    <!-- EXEMPT: single-line header bar, as on the component pages. -->
+    <div class="detail-crumbs">
+      <span class="micro">PATTERNS / {pattern.group ? `${pattern.group.toUpperCase()} / ` : ''}{pattern.slug}</span>
+      <a class="micro micro--blue" href={href('/patterns')}>← ALL PATTERNS</a>
+    </div>
+    <h1 class="t-page-title pat-title">{pattern.name}</h1>
+    {pattern.description && <p class="t-body-md pat-lede" set:html={inlineHtml(pattern.description)} />}
+
+    {
+      pattern.reason && (
+        <p class="empty-note" data-pattern-unrendered="pattern">
+          Not rendered: {pattern.reason}. There is no markup to copy on this page.
+        </p>
+      )
+    }
+
+    <p class="t-body-sm pat-uses" data-pattern-components>
+      <span class="micro">USES</span>{' '}
+      {pattern.components.map((component, i) => (
+        <>
+          {i > 0 && ' · '}
+          {component.slug ? (
+            <a href={href(`/components/${component.slug}`)}><code class="mono">&lt;{component.tag}&gt;</code></a>
+          ) : (
+            <code class="mono">&lt;{component.tag}&gt;</code>
+          )}
+        </>
+      ))}
+    </p>
+
+    {
+      pattern.stories.map((story) => (
+        <section class="pat-story" id={story.id} data-pattern-story={story.id}>
+          <div class="section-rule">
+            <span>{story.name.toUpperCase()}</span>
+            <span>
+              {story.ok
+                ? story.errors.length
+                  ? `${story.errors.length} MANIFEST ERROR${story.errors.length === 1 ? '' : 'S'}`
+                  : 'CHECKED AGAINST THE MANIFEST'
+                : 'NOT RENDERED'}
+            </span>
+          </div>
+          {story.description && <p class="t-body-md pat-story__lede" set:html={inlineHtml(story.description)} />}
+          {story.ok ? (
+            <>
+              <div class="pg__stage pg__stage--full pat-stage">
+                <span class="pg__stage-label">
+                  PATTERN / {pattern.slug} / {project.id.toUpperCase()}
+                </span>
+                {/* stageHtml: the page's own <main> and h1 stay the only ones (patterns.mjs stageMarkup). */}
+                <div data-pg-mount data-pg-example set:html={story.stageHtml ?? story.html} />
+              </div>
+              {story.styles && <style set:html={story.styles} />}
+              {(story.errors.length > 0 || story.warnings.length > 0) && (
+                <ul class="pat-problems" data-pattern-errors={story.errors.length}>
+                  {story.errors.map((error) => (
+                    <li class="pat-problems__error">{error}</li>
+                  ))}
+                  {story.warnings.map((warning) => (
+                    <li>{warning}</li>
+                  ))}
+                </ul>
+              )}
+              <details class="pat-code">
+                <summary class="micro">MARKUP</summary>
+                <pre class="code">{story.html}</pre>
+              </details>
+            </>
+          ) : (
+            <p class="empty-note" data-pattern-unrendered>{story.reason}</p>
+          )}
+        </section>
+      ))
+    }
+
+    <p class="detail-source micro">SOURCE — {pattern.source} · {pattern.title}</p>
+  </div>
+</Shell>
+
+<style>
+  .detail-crumbs {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .pat-title {
+    margin: 14px 0 8px;
+  }
+
+  .pat-lede {
+    margin: 0 0 16px;
+    max-width: 680px;
+  }
+
+  .pat-uses {
+    margin: 0 0 36px;
+    max-width: 780px;
+  }
+
+  .pat-story {
+    margin: 0 0 44px;
+  }
+
+  .pat-story__lede {
+    max-width: 680px;
+    margin: 0 0 16px;
+  }
+
+  .pat-stage {
+    border: 1px solid var(--line-weak);
+    padding: 40px 24px 24px;
+  }
+
+  .pat-problems {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    font: 400 12px/19px var(--sans);
+    color: var(--fg-weak);
+  }
+
+  .pat-problems__error {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .pat-code {
+    margin: 14px 0 0;
+  }
+
+  .pat-code pre {
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  .detail-source {
+    padding: 20px 0 64px;
+    border-top: 1px solid var(--line-weak);
+  }
+</style>

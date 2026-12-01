@@ -30,27 +30,27 @@
 
   /**
    * Search dropdown panel
+   * 1. Closed, the panel renders no box at all. (It used to be a zero-height, invisible box that
+   *    still took part in layout.)
+   * 2. Shown in the top layer (`popover="manual"`, see `controllers/top-layer.ts`), so an
+   *    `overflow: hidden` ancestor such as al-card does not clip it.
+   * 3. Without the Popover API: absolutely positioned below the field.
+   * 4. In the top layer: the same placement, against the field container (the anchor).
    */
   .al-c-search__dropdown-panel {
-    display: block;
-    visibility: hidden;
-    opacity: 0;
-    height: 0;
-    overflow: hidden;
-    position: absolute;
+    display: none; /* 1 */
+    position: absolute; /* 3 */
     inset-block-start: calc(100% + #{var(--al-theme-space-xxxs)});
     inset-inline-start: 0;
     width: 100%;
     z-index: var(--al-z-index-400);
+    @include al-top-layer-popup; /* 2 */
 
     /**
      * When the search is active, show the dropdown panel
      */
     .al-is-active-dropdown & {
-      visibility: visible;
-      opacity: 1;
-      overflow: visible;
-      height: auto;
+      display: block;
     }
 
     /**
@@ -59,6 +59,17 @@
     .al-c-search--top & {
       inset-block-start: unset;
       inset-block-end:  calc(100% + #{var(--al-theme-space-xs)});
+    }
+
+    /* 4 */
+    &[popover] {
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-theme-space-xxxs)) auto;
+      inset-inline: var(--al-anchor-is-s) auto;
+      width: var(--al-anchor-w);
+    }
+
+    .al-c-search--top &[popover] {
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-theme-space-xs));
     }
   }
 

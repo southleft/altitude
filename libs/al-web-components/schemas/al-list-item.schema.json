@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-list-item.schema.json",
   "title": "ALListItem (al-list-item)",
-  "description": "Component: al-list-item",
+  "description": "One row of an `<al-list>`: a link (`href`), a button (the default), or a\nnon-interactive row (`variant=\"static\"`), with optional leading and trailing\ncontent and an optional nested list.\n\nUse it inside `<al-list>` for navigation rows, the options of a dropdown\nsurface (al-select, al-search and al-combobox build their options from it),\nor an expandable tree: put a nested `<al-list slot=\"items\">` in it and the\nrow toggles the nested list on click (`isActive` is the open state), or opens\nit as a flyout submenu with `behavior=\"flyout\"`.\n\nDo not use it outside `<al-list>` (a standalone item has no list semantics),\nfor an action menu opened from a trigger (use `al-menu-item` in `al-menu`),\nor for a table row (use `al-table`).\n\nBehaviour: without `href`, activating the row dispatches `select` with its\n`value`; disabled rows dispatch nothing. When the default slot already holds\na focusable control (a link or checkbox), the row renders a plain wrapper so\nthat control owns the interaction. Arrow keys move focus between sibling rows.\nA flyout re-picks its side on hover so it stays on screen.",
   "type": "object",
   "altitude": {
     "tagName": "al-list-item",
@@ -16,25 +16,67 @@
     },
     "slots": [
       {
-        "description": "Optional leading content.",
+        "description": "Optional leading content, such as an icon.",
         "name": "before"
       },
       {
-        "description": "Optional trailing content.",
+        "description": "Optional trailing content, such as a count or a badge.",
         "name": "after"
       },
       {
-        "description": "Nested list items displayed when this item expands.",
+        "description": "A nested `<al-list>` shown when the row is expanded (or as a flyout with `behavior=\"flyout\"`).",
         "name": "items"
       },
       {
-        "description": "The content of the list item",
+        "description": "The row's label.",
         "name": ""
       }
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "select",
+        "description": "Fired when a row without `href` is activated (a click, or Enter or Space on its button), including a row that only toggles its nested items. `e.detail` is the row's `value`, not an object wrapping it. Bubbles and is composed. Not fired for disabled rows or link rows. Note the name matches the native `select` event; the React wrapper exposes it as `onListItemSelect`."
+      }
+    ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Background of the row on hover, focus, `aria-selected=\"true\"` and active; also overrides the current (`isCurrent`) fill. Defaults to the neutral-strong background (the danger-weak tint for an `isError` row, primary for a current row).",
+        "name": "--al-list-item-link-hover-background"
+      },
+      {
+        "description": "Width of the row's interactive area. Defaults to `calc(100% - var(--al-theme-space-xxs))`.",
+        "name": "--al-list-item-link-width"
+      },
+      {
+        "description": "Inline-start margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.",
+        "name": "--al-list-item-link-margin-inline-start"
+      },
+      {
+        "description": "Inline-end margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.",
+        "name": "--al-list-item-link-margin-inline-end"
+      },
+      {
+        "description": "Deprecated misspelling, still honoured as the fallback for both margins. Use the `margin` names above.",
+        "name": "--al-list-item-link-marign-inline-start"
+      },
+      {
+        "description": "Top padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+        "name": "--al-list-item-link-padding-block-start"
+      },
+      {
+        "description": "Bottom padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+        "name": "--al-list-item-link-padding-block-end"
+      },
+      {
+        "description": "Leading padding of the row. Inside an `<al-list>` this is written inline on every item by the list's nesting indentation, so set it on the item element (inline style) or not at all.",
+        "name": "--al-list-item-link-padding-inline-start"
+      },
+      {
+        "description": "Trailing padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+        "name": "--al-list-item-link-padding-inline-end"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -49,11 +91,11 @@
           "type": "string"
         },
         "isError": {
-          "description": "Error state\n1. Changes the component's treatment to represent an error",
+          "description": "Whether the row shows the error treatment: danger-coloured text, on a danger-tinted fill\nwhen hovered, focused or active (a current row keeps its current treatment).",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "Disabled attribute",
+          "description": "Whether the row is disabled: dimmed, removed from the tab order, its link does not navigate,\nand it dispatches no `select` event.",
           "type": "boolean"
         },
         "behavior": {
@@ -61,7 +103,7 @@
           "type": "string"
         },
         "flyoutPosition": {
-          "description": "Flyout position (only use with flyout behavior)\n- **left** positions the flyout menu to the left of the item trigger\n- **bottom** positions the flyout menu below the item trigger",
+          "description": "Which side of the row a flyout opens on (`behavior=\"flyout\"` only): omit it for the right,\nor set `left`, `bottom` or `top`. The row re-picks this on hover to keep the flyout on\nscreen, so a value you set is only the starting side.",
           "type": "string",
           "enum": [
             "left",
@@ -70,7 +112,7 @@
           ]
         },
         "href": {
-          "description": "URL if this is an <a> element - this swaps <button> for <a>",
+          "description": "The URL the row links to. With `href` the row renders a link (`<a>`) and dispatches no\n`select` event; without it the row renders a button.",
           "type": "string"
         },
         "value": {
@@ -78,19 +120,15 @@
           "type": "string"
         },
         "isActive": {
-          "description": "Active state",
+          "description": "Whether the row is active. On a row with nested `items` this is the expanded state (or the\nopen flyout), toggled by activating the row and exposed as `aria-expanded`; set it to start\nexpanded. al-select also sets it on the option that matches its value, which gives that\noption the active (neutral-strong) fill.",
           "type": "boolean"
         },
         "isCurrent": {
-          "description": "Current state. Fills the item with the primary background and the matching\non-primary text colour; when the item renders a link (`href`) the link also\ngets `aria-current=\"page\"`.",
+          "description": "Whether this row is the current one, such as the current page in a navigation list. Fills the\nrow with the primary background and the matching on-primary text colour; when the row renders\na link (`href`) the link also gets `aria-current=\"page\"`.",
           "type": "boolean"
         },
-        "onClick": {
-          "description": "typescript: () => void",
-          "type": "string"
-        },
         "target": {
-          "description": "Target attribute for a link (i.e. set to _blank to open in new tab)\n- **_blank** yields a link that opens in a new tab\n- **_self** yields a link that loads the URL into the same browsing context as the current one. This is the default behavior\n- **_parent** yields a link that loads the URL into the parent browsing context of the current one.\n  If there is no parent, this behaves the same way as _self\n- **_top** yields a link that loads the URL into the top-level browsing context. If there is no parent, this behaves the same way as _self.",
+          "description": "Where a link row (`href`) opens its URL, as the native `target`: `_blank` opens a new tab,\n`_self` (the browser default) the same context, `_parent` the parent context and `_top` the\ntop-level context.",
           "type": "string",
           "enum": [
             "_blank",

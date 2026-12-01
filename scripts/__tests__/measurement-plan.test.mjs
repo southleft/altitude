@@ -27,4 +27,26 @@ const dialog=JSON.parse(readFileSync(new URL('../../.altitude/contracts/altitude
 const axesFor=slot=>buildOps(dialog,{config:{...DEFAULT_COMPONENT_CONFIG,caseAxes:[{dimension:'Footer',slot,property:'Footer'}]}}).axes;
 assert.ok(axesFor('footer').some(a=>a.name==='Footer'));
 assert.ok(!axesFor('invented-slot').some(a=>a.name==='Footer'));
-console.log('measurement-plan: project-specific cards, overlay roots and authored fill verified');
+// Pinned viewports and deeper walks are opt-in per case: exactly the altitude
+// organism breakpoints carry them (header, footer and the side nav, whose box
+// is a different element below lg), so every other case renders on the ordinary
+// 1440 page and measures byte-identically to before.
+const pinned=base.flatMap(x=>x.cases.filter(c=>c.viewport||c.maxDepth).map(c=>`${x.tag}|${c.id}|${c.viewport}|${c.maxDepth}`));
+assert.deepEqual(pinned.filter(s=>!/^al-(header|footer|side-nav)\|/.test(s)),[]);
+assert.deepEqual(base.find(x=>x.tag==='al-footer').cases.map(c=>[c.id,c.viewport,c.fillWidth]),
+ [['Breakpoint=Desktop',1440,1440],['Breakpoint=Tablet',768,768],['Breakpoint=Mobile',350,350]]);
+// The Breakpoint axis is backed by the MEASURED viewport (derive-ops viewportsOf),
+// never by a name: a dimension fans out only when every case records one, one
+// distinct viewport per value, widest first.
+const leaf={tag:'div',layout:{display:'block'},tokens:{},children:[]};
+const organism=(vps)=>({id:'al-x',name:'X',props:[],slots:[],states:[],anatomyCase:'Breakpoint=Desktop',
+ anatomy:{root:leaf,cases:[['Breakpoint=Desktop',vps[0]],['Breakpoint=Mobile',vps[1]],['Breakpoint=Tablet',vps[2]]]
+  .map(([c,v])=>({case:c,...(v?{viewport:v}:{}),root:leaf}))}});
+const bp=(vps)=>buildOps(organism(vps),{config:DEFAULT_COMPONENT_CONFIG}).axes.find(a=>a.name==='Breakpoint');
+assert.ok(bp([1440,350,768]),'a dimension whose every value carries its own measured viewport fans out as Breakpoint');
+assert.deepEqual(bp([1440,350,768]).values,['Desktop','Tablet','Mobile']);
+assert.deepEqual(bp([1440,350,768]).viewports,{Desktop:1440,Tablet:768,Mobile:350});
+assert.equal(bp([1440,350,768]).default,'Desktop');
+assert.equal(bp([null,null,null]),undefined,'no measured viewport, no axis');
+assert.equal(bp([1440,350,1440]),undefined,'two values at one width are not breakpoints');
+console.log('measurement-plan: project-specific cards, overlay roots, authored fill and viewport-backed Breakpoint verified');

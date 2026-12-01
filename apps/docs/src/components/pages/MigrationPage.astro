@@ -22,6 +22,7 @@
  */
 import { getCollection, render } from 'astro:content';
 import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
 import { MIGRATION } from '../../lib/migration.mjs';
 
 interface Props {
@@ -65,7 +66,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   active="migration"
 >
   <div class="page">
-    <div class="micro">INDEX / 07</div>
+    <div class="micro">{indexEyebrow('migration')}</div>
 
     {
       MIGRATION.available ? (

@@ -10,7 +10,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Fill colour for a surface (button/card/panel/etc. background). Legal CSS surface: background-color (mostly), background (shorthand contexts). 60 members spanning default/primary/secondary/tertiary/info/success/warning/danger/inverse/transparent/disabled roles across the altitude+southleft brand deltas and light+dark modes. The disabled-default member is DEPRECATED — see its own `com.atlassian.token` entry; disabled state is expressed via opacity everywhere else in this family, not a colour swap."
+              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -47,7 +47,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Fill colour for a surface (button/card/panel/etc. background). Legal CSS surface: background-color (mostly), background (shorthand contexts). 60 members spanning default/primary/secondary/tertiary/info/success/warning/danger/inverse/transparent/disabled roles across the altitude+southleft brand deltas and light+dark modes. The disabled-default member is DEPRECATED — see its own `com.atlassian.token` entry; disabled state is expressed via opacity everywhere else in this family, not a colour swap."
+              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -86,7 +86,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. 82 members, the mirror of theme.color.background. The disabled-default member is DEPRECATED — see its `com.atlassian.token` entry."
+              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -123,7 +123,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. 82 members, the mirror of theme.color.background. The disabled-default member is DEPRECATED — see its `com.atlassian.token` entry."
+              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -160,7 +160,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. 82 members, the mirror of theme.color.background. The disabled-default member is DEPRECATED — see its `com.atlassian.token` entry."
+              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -199,7 +199,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. 80 members, every semantic family carrying faint/weak/default/strong/bold. inverse-default and secondary-default are currently dead (0 var() readers) per the audit, but NOT marked deprecated here — no evidence either is superseded, only unused; see spec Findings."
+              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -238,7 +238,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Tier-3/tier-2 theme-level shadow tint alias (theme.color.shadow.default). Structurally unreadable via var() for the same reason as tier-1 color.shadow: formatBoxShadowValue resolves and string-bakes it at build time before any component CSS runs."
+              "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
             },
             "com.salesforce.styling": {
               "cssProperties": [

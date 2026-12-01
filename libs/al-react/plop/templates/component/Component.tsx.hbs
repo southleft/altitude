@@ -15,8 +15,11 @@ export const AL{{pascalCase name}} = createComponent({
   react: React,
   tagName: elementMap.get(ALWeb{{pascalCase name}}.el),
   elementClass: ALWeb{{pascalCase name}},
-  // Map every custom event the web component dispatches so it surfaces as a
-  // React prop, e.g. `onChange: 'al-{{dashCase name}}-change'`. An empty map
-  // silently drops events — see spec 2026-08-18-unified-jsdoc-and-generated-ai-docs R5.
+  // Map EVERY event the web component dispatches (its CEM entry lists them),
+  // or the React prop silently never fires. The prop takes the DOM event name,
+  // `on<Component><Action>`, typed so a consumer's `e.detail` is not `any`:
+  //   on{{pascalCase name}}Change: 'on{{pascalCase name}}Change' as EventName<CustomEvent<{ value: string }>>
+  // (import `type EventName` from '@lit/react'). One mapping per line.
+  // An element that dispatches nothing keeps `events: {}`.
   events: {}
 });

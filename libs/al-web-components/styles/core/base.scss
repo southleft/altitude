@@ -36,6 +36,27 @@ html {
   body {
     margin: 0;
   }
+
+  /**
+   * `hidden` means hidden. The UA's `[hidden] { display: none }` is the
+   * weakest rule on the page: ANY author `display` beats it, and most Altitude
+   * hosts declare one (`:host { display: contents }` and friends), as does
+   * `.al-u-grid__item`. So `<al-empty-state hidden>` still measured 152px
+   * tall. This re-states the UA rule as an author `!important`; in the FIRST
+   * layer that is the strongest important on the page (important layers
+   * reverse), so no class or layer can un-hide an element by accident.
+   *
+   * The selector is the UA's own. `hidden="until-found"` must keep its box —
+   * the browser hides it with `content-visibility` and reveals it on a
+   * find-in-page match, which `display: none` would make impossible — and
+   * `<embed hidden>` keeps its legacy zero-size inline box.
+   *
+   * The component-side twin is `:host([hidden])` in `core/reset.scss`, which
+   * covers hosts on pages that load components without this stylesheet.
+   */
+  [hidden]:not([hidden='until-found' i]):not(embed) {
+    display: none !important;
+  }
 }
 
 body {

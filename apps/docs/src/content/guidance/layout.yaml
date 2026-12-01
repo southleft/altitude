@@ -1,10 +1,11 @@
 purpose: >-
   The single arrangement primitive in the system. Everything about where boxes
-  sit — direction, gap, alignment, distribution, wrapping, stretch, the page
-  measure, grid columns — lives here and nowhere else. Four jobs, selected by
-  `variant`: `flow` stacks or rows content, `constrained` owns the page measure
-  with fluid gutters, `grid` is an N-column grid, `bento` is a 12-column
-  auto-row grid for asymmetric tiles.
+  sit — direction, gap, alignment, distribution, wrapping, the page measure,
+  grid columns — lives here and nowhere else. Four jobs, selected by
+  `variant`: with no `variant` it is the flow layout, a column or (with
+  `direction="row"`) a row; `constrained` owns the page measure with fluid
+  gutters; `grid` is an N-column grid; `bento` is a 12-column auto-row grid
+  for asymmetric tiles. There is no literal `flow` or `default` value.
 
 whenToUse:
   - >-
@@ -13,14 +14,21 @@ whenToUse:
     question in the system.
   - >-
     A page needs a measure: `variant="constrained"` puts children in a centred
-    column capped at `size`, with fluid gutter tracks either side.
+    column capped at `size`, with fluid gutter tracks either side. A wide
+    dashboard uses `size="xxl"` (1440px), and `size="full"` fills the space
+    between the gutters.
   - >-
-    A child needs to break out of that measure edge-to-edge: give it the `bleed`
-    attribute and it spans the gutters.
+    A dashboard band of KPI tiles or cards: `variant="grid"` with tiles classed
+    `al-u-grid__item col:12 col:6@md col:3@xl`, so they stack on a phone and
+    spread out on wider screens.
   - >-
-    You need a track list the props cannot name — a sidebar shell, an asymmetric
-    split. Set `--al-layout-template` on a `grid` layout; three dashboard apps
-    already do exactly this.
+    A row of form fields, such as a filter bar: make it a `grid` with spans,
+    not a wrapping row. A wrapped flex row puts every field on its own
+    full-width line.
+  - >-
+    A track list the props cannot name, such as an app shell with a sidebar:
+    set `--al-layout-template` on a `grid` layout. The example dashboard apps
+    in `apps/` declare their shells this way, responsive from a media query.
 
 whenNotToUse:
   - text: >-
@@ -28,79 +36,91 @@ whenNotToUse:
       and actions. That is a container with regions, not an arrangement.
     instead: card
   - text: >-
-      You are grouping form controls that share a label, a required state and a
-      validation message. That grouping is semantic, and it needs the component
-      that owns the semantics — which then nests its own layout inside.
+      You are grouping form controls that share a label, a required state and
+      a validation message. That grouping is semantic, and it needs the
+      component that owns the semantics, which nests its own layout inside.
     instead: checkbox-group
   - text: >-
-      You need a visual break between sections rather than space between them.
+      You need a visual break between sections rather than space between
+      them.
     instead: divider
   - text: >-
-      You are positioning something against a trigger — a floating panel
+      You are positioning something against a trigger, a floating panel
       anchored to a control. That is not flow arrangement.
     instead: popover
+  - text: >-
+      You need the application's navigation column itself: a sticky nav that
+      collapses to a rail and becomes an off-canvas panel on phones. Place
+      that component in the first cell of a grid shell rather than building
+      one from layouts.
+    instead: side-nav
 
 dos:
   - >-
-    Reach for `<al-layout>` FIRST when a new component needs its slotted
+    Reach for `al-layout` FIRST when a new component needs its slotted
     children arranged. Nesting the slot content in a layout is the pattern
     `al-checkbox-group` and `al-radio-group` both use.
   - >-
-    Use `--al-layout-padding` for the layout's own inset. `:host` is `display:
-    contents`, so padding set on `<al-layout>` from outside is dropped — the
-    custom property is the supported way in. It reaches the shadow box by
-    INHERITANCE, which `display: contents` does not interrupt, so it needs no
-    `display` override and no wrapper element. The four demo-app shells and the
-    homepage hero all set it this way.
+    Use `--al-layout-padding` for the layout's own inset. `:host` is
+    `display: contents`, so padding set on `al-layout` from outside is
+    dropped; the custom property is the supported way in. It reaches the
+    shadow box by inheritance, which `display: contents` does not interrupt,
+    so it needs no `display` override and no wrapper element. The four demo
+    app shells and the homepage hero all set it this way.
   - >-
-    Span grid children with the shared `.al-u-grid__item.col:N` classes. There
-    is deliberately no second span system.
+    Span grid and bento children with the shared `.al-u-grid__item.col:N`
+    classes (`col:N@md` and friends for breakpoints). There is deliberately no
+    second span system.
   - >-
     Prefer the `gap` prop over `--al-layout-gap`. The prop is on the design
-    scale and wins over the custom property; the custom property exists for the
-    value the scale cannot name.
+    scale and wins over the custom property, in every variant including
+    `bento`; the custom property exists for the value the scale cannot name.
+  - >-
+    Expect a `grid` to collapse to one column below 768px; set `noCollapse`
+    only when the columns must hold at every width. `responsive` does the same
+    for a row, turning it into a full-width column at 480px and narrower.
 
 donts:
   - >-
     Don't create a new `*-group` wrapper component. A wrapper that owns no
-    behaviour, no ARIA relationship and no state is this component with props —
-    that rule is a blocker in the contributor contract, not a preference.
+    behaviour, no ARIA relationship and no state is this component with props
+    — that rule is a blocker in the contributor contract, not a preference.
   - >-
-    Don't add a `direction`, `orientation`, `gap`, `align`, `justify` or `wrap`
-    property to a new component, and don't hand-roll `display: flex` or
-    `display: grid` to arrange SLOTTED children. Internal shadow structure — an
-    icon against a label inside an atom — is exempt; content the consumer
-    provides is not.
+    Don't add a `direction`, `orientation`, `gap`, `align`, `justify` or
+    `wrap` property to a new component, and don't hand-roll `display: flex`
+    or `display: grid` to arrange SLOTTED children. Internal shadow structure
+    — an icon against a label inside an atom — is exempt; content the
+    consumer provides is not.
   - >-
-    Don't look for `al-button-group`, `al-layout-container`, `al-layout-section`,
-    `al-bento-grid`, `al-split-content`, `al-chip-group` or `al-toast-group`.
-    All seven were removed. The first five owned only arrangement; the last two
-    did own behaviour, but nothing in the system used it, so they were cut
-    rather than carried.
+    Don't look for `al-button-group`, `al-layout-container`,
+    `al-layout-section`, `al-bento-grid`, `al-split-content`,
+    `al-chip-group`, `al-toast-group` or `al-toggle-button-group`. All eight
+    were removed. The first five owned only arrangement; the last three did
+    own behaviour, but nothing in the system used it, so they were cut rather
+    than carried.
   - >-
     Don't use `--al-layout-padding` for inline insets under
-    `variant="constrained"`. The inline space there is the gutter tracks — use
+    `variant="constrained"`. The inline space there is the gutter tracks; use
     it for block padding only.
   - >-
-    Don't wrap an `<al-layout>` in a `<div>` just to pad it, and don't force
-    `display: block` on the host to make padding stick. Both are the workaround
-    for a hook that already exists; five call sites had independently invented
-    them, each with its own comment re-deriving the `display: contents` trap.
-    Set `--al-layout-padding` on the layout itself instead.
+    Don't wrap an `al-layout` in a `div` just to pad it, and don't force
+    `display: block` on the host to make padding stick. Both are workarounds
+    for a hook that already exists: set `--al-layout-padding` on the layout
+    itself.
 
 accessibility:
   - >-
-    Layout renders no landmark and no role. A `<main>`, `<nav>` or `<aside>`
-    around it is the page's job, and a page built entirely from layouts with no
+    Layout renders no landmark and no role. A `main`, `nav` or `aside` around
+    it is the page's job, and a page built entirely from layouts with no
     landmarks is unnavigable by region.
   - >-
-    Visual order and DOM order are the same in `flow` and `grid` here, and they
-    should stay that way. Reordering with CSS breaks the correspondence between
-    what is seen and what is read or tabbed.
+    Visual order and DOM order are the same in every variant, and they should
+    stay that way. Reordering with CSS breaks the correspondence between what
+    is seen and what is read or tabbed.
   - >-
     `fullHeight` sets a height floor of 100vh by default via
     `--al-layout-min-height`. Viewport-height floors are a common source of
-    content that cannot be scrolled to on small screens — check the short
+    content that cannot be scrolled to on small screens, so check the short
     viewport.
 
 content:
@@ -110,8 +130,8 @@ content:
     the same spacing vocabulary.
   - >-
     Let the measure do the work for reading. A `constrained` layout capped at
-    `size` keeps line length in the range prose is comfortable at, without any
-    per-page decision.
+    `size` keeps line length in the range prose is comfortable at, without
+    any per-page decision.
 
 sources:
   - path: libs/al-web-components/components/layout/layout.ts
@@ -119,26 +139,43 @@ sources:
     note: >-
       The rule stated on the component itself, with the two semantic groups
       named as the examples of what is allowed to exist alongside it.
-  - path: libs/al-web-components/components/layout/layout.scss
-    contains: al-layout-template
+  - path: libs/al-web-components/components/layout/layout.ts
+    contains: is no literal `default` or `flow` value
     note: >-
-      The escape hatch for a track list the props cannot express, and the note
-      that three dashboard apps use it for sidebar shells.
+      The flow layout is an unset variant; only constrained, grid and bento
+      are values.
+  - path: libs/al-web-components/components/layout/layout.ts
+    contains: a dashboard KPI band is
+    note: >-
+      The recipes: the KPI band spans, the form-field row as a grid, the
+      right-aligned footer action row and the dashboard page shell sizes.
+  - path: libs/al-web-components/components/layout/layout.ts
+    contains: puts every field on its own full-width line
+    note: >-
+      Why a row of form fields is a grid and not a wrapping row.
+  - path: libs/al-web-components/components/layout/layout.scss
+    contains: '--al-layout-measure: 100%'
+    note: >-
+      size="full" keeps both gutters; it used to drop them.
   - path: libs/al-web-components/components/layout/layout.scss
     contains: '--al-layout-padding: initial'
     note: >-
-      The `::slotted(*)` reset of every `--al-layout-*` hook — what makes
-      setting one on a layout safe, because the value cannot leak into the
-      layouts nested inside it. The cited symptom is a hero's own block rhythm
-      padding the button and chip rows within it.
+      The slotted reset of every --al-layout-* hook, which keeps a value set on
+      one layout from leaking into the layouts nested inside it.
   - path: libs/al-web-components/components/layout/layout.ts
     contains: al-layout-padding
     note: >-
-      Why padding has to arrive as a custom property: `display: contents` drops
+      Why padding has to arrive as a custom property: display contents drops
       padding set from outside.
+  - path: apps/astro/src/styles/dashboard.css
+    contains: '--al-layout-template: 1fr'
+    note: >-
+      An example dashboard shell declaring its track list through the
+      template hook, one column on small screens and a sidebar from a media
+      query.
   - path: AGENTS.md
     contains: Arrangement vs. semantics
     note: >-
-      The contributor contract: the blocker-level rule against new arrangement
-      props and new `*-group` wrappers, and the list of components removed under
-      it.
+      The contributor contract: the blocker-level rule against new
+      arrangement props and new group wrappers, and the eight components
+      removed under it.

@@ -1,6 +1,7 @@
 import { fixture, html } from '@open-wc/testing-helpers';
 import { userEvent } from '@vitest/browser/context';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { overrideTopLayerSupport } from '../../controllers/top-layer';
 import './combobox';
 import type { ALCombobox } from './combobox';
 import type { ALComboboxItem } from './combobox.model';
@@ -339,12 +340,10 @@ describe('al-combobox', () => {
     expect(focusable.getAttribute('aria-activedescendant'), 'current behavior — see comment').toBeNull();
   });
 
-  it('does not actually restore focus to the text field after a selection', async () => {
-    // FINDING, documented not endorsed. combobox.ts:295 calls `.focus()` on the
-    // <al-input> HOST, which is a custom element with no tabindex and no
-    // `delegatesFocus` in its shadowRootOptions — so the call is a no-op and
-    // focus is left wherever the click put it. The fix is to focus the inner
-    // input (or give al-input delegatesFocus).
+  it('returns focus to the real text input after a pointer selection', async () => {
+    // combobox.ts used to call `.focus()` on the <al-input> HOST, a custom
+    // element with no tabindex and no `delegatesFocus`, so the call was a no-op
+    // and focus stayed wherever the click left it. It now focuses the inner input.
     const el = await withItems();
     await el.updateComplete;
 
@@ -359,9 +358,71 @@ describe('al-combobox', () => {
     await tick();
 
     expect(el.value).toBe('Apple');
-    expect(document.activeElement, 'current behavior — focus never comes back').toBe(elsewhere);
-    expect(field(el).shadowRoot!.activeElement).toBeNull();
+    expect(field(el).shadowRoot!.activeElement, 'focus is back in the text field').toBe(textbox(el));
     elsewhere.remove();
+  });
+
+  it('accepts items as a JSON attribute, so options can be authored in HTML', async () => {
+    // `items` was `attribute: false`, so static HTML / SSR could not provide
+    // options at all (the same defect al-table and al-command-palette had).
+    const el = await fixture<ALCombobox>(html`
+      <al-combobox label="Fruit" items='[{"label":"Apple","value":"apple"},{"label":"Banana"}]'></al-combobox>
+    `);
+    await el.updateComplete;
+    expect(el.items).toEqual([{ label: 'Apple', value: 'apple' }, { label: 'Banana' }]);
+    key(el, 'ArrowDown');
+    await el.updateComplete;
+    expect(labels(el)).toEqual(['Apple', 'Banana']);
+  });
+
+  it('fires onComboboxOpen / onComboboxClose when isActiveDropdown is set directly', async () => {
+    // Setting the property used to open the popup with no event, so a consumer
+    // driving it declaratively (React) never heard about the state it caused.
+    const el = await withItems();
+    await el.updateComplete;
+    const seen: string[] = [];
+    el.addEventListener('onComboboxOpen', () => seen.push('open'));
+    el.addEventListener('onComboboxClose', () => seen.push('close'));
+
+    el.isActiveDropdown = true;
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.al-c-combobox__panel')).not.toBeNull();
+    el.isActiveDropdown = false;
+    await el.updateComplete;
+    expect(seen).toEqual(['open', 'close']);
+
+    // ...and a user-driven open still reports exactly once.
+    field(el).click();
+    await el.updateComplete;
+    expect(seen).toEqual(['open', 'close', 'open']);
+  });
+
+  it('never overwrites position or the deprecated align with the flipped placement', async () => {
+    const el = await fixture<ALCombobox>(html`<al-combobox label="Fruit" position="top" .items=${FRUIT}></al-combobox>`);
+    await el.updateComplete;
+    const root = () => el.shadowRoot!.querySelector('.al-c-combobox') as HTMLElement;
+    expect(root().classList.contains('al-c-combobox--align-top')).toBe(true);
+
+    const legacy = await fixture<ALCombobox>(html`<al-combobox label="Fruit" align="top" .items=${FRUIT}></al-combobox>`);
+    await legacy.updateComplete;
+    expect(legacy.shadowRoot!.querySelector('.al-c-combobox')!.classList.contains('al-c-combobox--align-top')).toBe(true);
+
+    field(el).click();
+    await el.updateComplete;
+    await tick();
+    key(el, 'Escape');
+    await el.updateComplete;
+    expect(el.position).toBe('top');
+    expect(el.align, 'the deprecated alias keeps its own value').toBe('bottom');
+  });
+
+  it('names the clear button from clearButtonText', async () => {
+    const el = await fixture<ALCombobox>(html`
+      <al-combobox label="Fruit" clearButtonText="Effacer" value="Ap" .items=${FRUIT}></al-combobox>
+    `);
+    await el.updateComplete;
+    const clear = el.shadowRoot!.querySelector('.al-c-combobox__clear-button') as HTMLElement;
+    expect(clear.textContent).toContain('Effacer');
   });
 
   it('describes the field with the field note via aria-describedby', async () => {
@@ -374,5 +435,61 @@ describe('al-combobox', () => {
     expect(note, 'aria-describedby must point at a node that exists').not.toBeNull();
     expect(note!.textContent!.trim()).toBe('Start typing.');
     expect(field(el).getAttribute('aria-describedby')).toBe('fruit-note');
+  });
+});
+
+/** The open listbox renders in the top layer (controllers/top-layer.ts; dashboards gap floating-clipped). */
+describe('al-combobox in the top layer', () => {
+  afterEach(() => overrideTopLayerSupport({}));
+
+  const container = (el: ALCombobox) => el.shadowRoot!.querySelector('.al-c-combobox__container')!.getBoundingClientRect();
+  const panel = (el: ALCombobox) => el.shadowRoot!.querySelector('.al-c-combobox__panel') as HTMLElement | null;
+  const SYMBOLS: ALComboboxItem[] = ['AAPL', 'AMZN', 'GOOG', 'META', 'MSFT', 'NVDA'].map((s) => ({ label: s, value: s.toLowerCase() }));
+
+  for (const mode of ['anchor positioning', 'measured fallback'] as const) {
+    it(`escapes an overflow: hidden ancestor and sits under the field, as wide as it (${mode})`, async () => {
+      if (mode === 'measured fallback') overrideTopLayerSupport({ anchor: false });
+      const box = await fixture<HTMLDivElement>(html`
+        <div style="overflow: hidden; height: 96px; width: 320px; padding: 8px">
+          <al-combobox label="Symbol" .items=${SYMBOLS}></al-combobox>
+        </div>
+      `);
+      const el = box.querySelector('al-combobox') as ALCombobox;
+      await el.updateComplete;
+      key(el, 'ArrowDown');
+      await el.updateComplete;
+      await tick();
+
+      const p = panel(el)!.getBoundingClientRect();
+      const fieldBox = container(el);
+      const clip = box.getBoundingClientRect();
+      expect(panel(el)!.matches(':popover-open')).toBe(true);
+      expect(Math.round(p.left)).toBe(Math.round(fieldBox.left));
+      expect(Math.round(p.width)).toBe(Math.round(fieldBox.width));
+      expect(p.top - fieldBox.bottom).toBeGreaterThanOrEqual(0);
+      expect(p.top - fieldBox.bottom).toBeLessThan(8);
+      expect(p.bottom).toBeGreaterThan(clip.bottom + 40);
+      const hit = document.elementFromPoint(p.left + 20, p.bottom - 20);
+      expect(hit === el || el.contains(hit), 'the popup is painted below the clipping box').toBe(true);
+
+      // Picking still works from the top layer, and closing takes the popup away.
+      key(el, 'Enter');
+      await el.updateComplete;
+      expect(el.selectedValue).toBe('aapl');
+      expect(panel(el)).toBeNull();
+    });
+  }
+
+  it('opens above the field with position="top"', async () => {
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div style="padding-top: 320px"><al-combobox label="Symbol" position="top" .items=${SYMBOLS}></al-combobox></div>
+    `);
+    const el = wrap.querySelector('al-combobox') as ALCombobox;
+    await el.updateComplete;
+    key(el, 'ArrowDown');
+    await el.updateComplete;
+    const gap = container(el).top - panel(el)!.getBoundingClientRect().bottom;
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(16);
   });
 });

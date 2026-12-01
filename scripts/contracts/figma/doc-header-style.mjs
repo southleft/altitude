@@ -45,7 +45,8 @@
  * its grid (the sheet container hugs the wider child — left-aligned, clean). */
 export const DOC_HEADER_MIN_WIDTH_PX = 1220;
 
-export const DOC_HEADER_MASTER_NAME = 'Documentation Header';
+// Leading '_' keeps the doc helper out of the published library (renamed live 2026-11-30).
+export const DOC_HEADER_MASTER_NAME = '_Documentation Header';
 export const DOC_HEADER_MASTER_PAGE = 'Documentation';
 export const DOC_HEADER_DESCRIPTION_MAX = 200;
 export const DOC_HEADER_LINK_TEXT = 'View full documentation';
@@ -65,9 +66,33 @@ export function docHeaderDocsUrl(tag) {
   return `${DOC_HEADER_DOCS_BASE_URL}${String(tag).replace(/^al-/, '')}/`;
 }
 
+/** Abbreviations whose full stop does not end a sentence. */
+const LEDE_ABBREVIATION = /\b(?:e\.g|i\.e|etc|vs|cf|approx|incl)\.$/i;
+
 export function docHeaderDescription(rawDescription) {
-  const s = String(rawDescription || '').trim();
-  return s.length > DOC_HEADER_DESCRIPTION_MAX
-    ? `${s.slice(0, DOC_HEADER_DESCRIPTION_MAX - 1).trimEnd()}…`
-    : s;
+  // The description is JSDoc SOURCE text, hard-wrapped at ~80 columns, and the
+  // CEM keeps those newlines. The lede is prose in a fixed-width text box, so
+  // the source wraps are reflowed: every whitespace run becomes one space.
+  // Rendered verbatim, each source newline forced a line break mid-sentence
+  // ("Use it" alone on a line) and pushed the trailing "View full
+  // documentation" link out of the fixed-height header, where it was clipped
+  // (al-spinner, 2026-11-29). The cap below counts the reflowed text.
+  let s = String(rawDescription || '').replace(/\s+/g, ' ').trim();
+  // The lede is PLAIN text, so Markdown code spans lose their backticks: the
+  // Logo page read "(`href`, default `/`). Omit `variant` for the A…" — the
+  // literal markup, then a word cut in half (al-logo, 2026-11-29).
+  s = s.replace(/`([^`]+)`/g, '$1');
+  if (s.length <= DOC_HEADER_DESCRIPTION_MAX) return s;
+  // Over the cap: end on the last WHOLE SENTENCE that fits, when that keeps
+  // most of the room (the full text is one click away on the trailing link);
+  // otherwise end on a word boundary with an ellipsis, never inside a word.
+  let sentenceEnd = -1;
+  const stops = /[.!?](?=\s)/g;
+  for (let m = stops.exec(s); m && m.index < DOC_HEADER_DESCRIPTION_MAX; m = stops.exec(s)) {
+    if (!LEDE_ABBREVIATION.test(s.slice(0, m.index + 1))) sentenceEnd = m.index + 1;
+  }
+  if (sentenceEnd >= DOC_HEADER_DESCRIPTION_MAX * 0.6) return s.slice(0, sentenceEnd);
+  const head = s.slice(0, DOC_HEADER_DESCRIPTION_MAX - 1);
+  const space = head.lastIndexOf(' ');
+  return `${(space > 0 ? head.slice(0, space) : head).replace(/[\s,;:(–—-]+$/, '')}…`;
 }

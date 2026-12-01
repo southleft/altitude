@@ -4,7 +4,18 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<fieldset>`
 
-A set of checkboxes that are one question. It exists for its semantics, not its spacing — it renders a real `<fieldset>` with a `<legend>`, carries one field note and one error note for the whole set, and cascades `isRequired` and `isDisabled` down to every checkbox inside it.
+Groups related `al-checkbox` elements under one label: a native `<fieldset>` whose `<legend>` is
+`label`, with a shared field note and error note. Use it whenever two or more checkboxes answer
+one question ("Notify me about…", "Warehouses", "Product categories").
+
+Each checkbox keeps its own `name`, `value` and form submission. The group adds the shared
+semantics, re-emits every child change as one `onCheckboxGroupChange` carrying all checked
+values, and passes `isDisabled` / `isRequired` down to its checkboxes, including ones added
+later. Clearing the flag on the group clears it only on the checkboxes the group set it on.
+
+Do not use it for a one-of-many choice (`al-radio-group`) or for a single checkbox, which needs
+no group. It owns semantics, not layout: items stack in a column, `direction="row"` lays them
+out inline and wrapping, and anything more elaborate is an `<al-layout>` nested inside.
 
 ## Figma
 
@@ -17,7 +28,7 @@ A set of checkboxes that are one question. It exists for its semantics, not its 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
-| `direction` | enum | `column`, `row` | — | **Orientation** (VARIANT): `Column`, `Row` |
+| `direction` | enum | `column`, `row` | `'column'` | **Orientation** (VARIANT): `Column`, `Row` |
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
@@ -29,62 +40,49 @@ A set of checkboxes that are one question. It exists for its semantics, not its 
 
 #### `ariaDescribedBy`
 
-aria-describedby attribute
-- Applied to the field note or error note for A11y
+The id given to the rendered field note, which the fieldset's `aria-describedby` points at.
+Generated when omitted. It is not a reference to an element of yours.
 
 #### `direction`
 
-Direction
-- **column** (default) stacks the checkboxes
-- **row** lays them out inline, wrapping when they run out of room
-
-This does NOT re-introduce a hand-rolled arrangement prop. The group
-already renders an `<al-layout>` around its slotted items; this
-parameterises THAT layout rather than styling the items here, so
-`<al-layout>` remains the single arrangement primitive. The row form is
-a documented variant of the group in the design library (Checkbox Group
-example, "Horizontal" column), which is why it earns a prop instead of
-being left to each consumer to compose.
+How the checkboxes are arranged: `column` (the default) stacks them; `row` lays them out
+inline with a medium gap, wrapping when they run out of room.
 
 #### `errorNote`
 
-Error message
-- An error field note that displays below the checkbox input
+Error message shown below the group while `isError` is set.
 
 #### `fieldId`
 
-Id attribute
-- The ID used for A11y and to associate the label with the input
+The id of the fieldset. Generated when omitted.
 
 #### `fieldNote`
 
-Field note
-- The helper text that displays below the checkbox input
+Helper text shown below the group. The fieldset is described by it (`aria-describedby`).
 
 #### `hideLegend`
 
-Hide legend?
-- If true, hides the legend from displaying
+Hides the legend visually while keeping it as the group's accessible name. Use it only where
+the question is already clear from a visible heading next to the group.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Disables the whole group: the fieldset renders dimmed and every checkbox in it is disabled.
+Clearing it re-enables only the checkboxes the group disabled.
 
 #### `isError`
 
-Error state
-- Changes the component's treatment to represent an error state
+Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+group. It does not put the individual checkboxes into their error state.
 
 #### `isRequired`
 
-Required attribute
-- Sets the checkbox to be required for validation
+Marks every checkbox in the group as required (see `al-checkbox`'s `isRequired`). It does not
+enforce "at least one": validate the selection in your submit handler.
 
 #### `label`
 
-Label
-- Displays inside the legend
+The group's label, rendered as the fieldset's `<legend>`. Without it no legend is rendered.
 
 **Figma-expression opt-out (T27):** `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `isRequired` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -118,15 +116,15 @@ Label
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The component content, a set of checkbox items. Items stack in a column by default; for a row, nest them in `<al-layout direction="row" wrap>`. | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `(default)` | The `al-checkbox` elements. They may be nested inside an `<al-layout>`; the group still finds them. | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onCheckboxGroupChange` | Fired when any checkbox in the group changes. Detail: `{ checked, value, checkedValues }` — the state and value of the checkbox that changed, plus the values of every currently-checked checkbox in the group. |
+| `onCheckboxGroupChange` | Fired when the user toggles any checkbox in the group. `checked` and `value` describe the checkbox that changed; `checkedValues` lists the `value` of every checkbox in the group that is now checked, in document order; `originalEvent` is the child's `onCheckboxChange`. |
 
 ## Accessibility
 
@@ -157,7 +155,7 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 
 ## Tokens referenced (15)
 
-`--al-theme-border-radius-lg`, `--al-theme-border-radius-round`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-theme-border-radius-lg`, `--al-theme-border-radius-round`, `--al-theme-border-radius-xs`, `--al-theme-border-width-md`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

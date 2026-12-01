@@ -145,14 +145,14 @@ export default [
       'lit-a11y/no-autofocus': 'off',
 
       /*
-       * WARN, NOT OFF — these are real and unfixed, held at warn only so the
-       * gate can land today. `scripts/check-lit-a11y-ratchet.mjs` pins the
-       * count so they cannot grow, and each is a task in the
-       * accessibility-remediation spec. Promote to `error` as each reaches zero.
+       * ERROR — every rule the ratchet (`scripts/check-lit-a11y-ratchet.mjs`)
+       * held at warn has now reached zero and been promoted, so a new hit fails
+       * the lint outright.
        *
-       *   click-events-have-key-events (8) — several are backdrop click-to-close
-       *     on dialog/drawer/popover, which need confirming against their Escape
-       *     handling before being called defects; list-item and menu-item look real.
+       * click-events-have-key-events reached zero on 2026-11-29 and is now
+       * `error`. It started at 8; the last was al-menu-item's group header, a
+       * `<div>` with a click handler, which now also activates with Enter and
+       * Space.
        *
        * accessible-name reached zero on 2026-08-25 and is now `error`. Three
        * were real and fixed — al-calendar's month/year popup (new settable
@@ -170,7 +170,7 @@ export default [
        * why that is the correct form rather than the literal `@focus` the rule
        * looks for.
        */
-      'lit-a11y/click-events-have-key-events': 'warn',
+      'lit-a11y/click-events-have-key-events': 'error',
     },
   },
   {

@@ -13,16 +13,32 @@ export default {
     },
     layout: 'centered'
   },
+  argTypes: {
+    variant: {
+      options: ['small'],
+      control: { type: 'radio' }
+    }
+  },
   args: {
     totalRecords: '200',
     pageSize: '20'
   }
 };
 
-const Template = (args) => html`<al-pagination ${spread(args)} data-testid="pagination"></al-pagination>`;
+/*
+ * Under a product table: 200 records, 20 per page. `pageSizeOptions` is a JSON array attribute
+ * and should include `pageSize`. Render the rows for `e.detail.pageNumber` on `onPaginationChange`.
+ */
+const Template = (args) => html`<al-pagination ariaLabel="Product pages" pageSizeOptions="[10, 20, 50]" ${spread(args)}></al-pagination>`;
 
 export const Default = Template.bind({});
 Default.args = {};
+
+/* Opens on page 5: `currentItem` is kept on the first render. */
+export const StartingPage = Template.bind({});
+StartingPage.args = {
+  currentItem: '5'
+};
 
 export const Small = Template.bind({});
 Small.args = {

@@ -1,0 +1,115 @@
+purpose: >-
+  One tab label inside `<al-tabs>`: text, optionally with an `<al-icon>` before
+  it and an `<al-badge>` count after it. A tab owns no selection state of its
+  own. Clicking it fires `onTabSelect`, and the parent `<al-tabs>` decides what
+  is selected, sets `isActive`, manages the roving tab stop and gives it the
+  `tab` role. Rendered on its own it is a plain button, which is only useful
+  for previews.
+
+whenToUse:
+  - >-
+    Each view label in an `<al-tabs>` set, paired by position with the
+    `<al-tab-panel>` it shows.
+  - >-
+    A label that needs a leading icon or a trailing count badge ("Open orders"
+    with an `<al-badge>` of 3).
+  - >-
+    A view that exists but is temporarily unavailable: `isDisabled` keeps it
+    visible, out of reach of the pointer, and skipped by the arrow keys.
+
+whenNotToUse:
+  - text: >-
+      The label navigates to another page or route. A tab has no `href` and
+      is announced as a tab, not a link.
+    instead: link
+  - text: >-
+      You need a stand-alone pressed or selected state, outside any tab set.
+    instead: toggle-button
+  - text: >-
+      Activating it performs an action rather than showing a view.
+    instead: button
+
+dos:
+  - >-
+    Use it only as a direct child of `<al-tabs>`, in the same position as its
+    panel in the `panel` slot.
+  - >-
+    React to selection through the parent's `onTabsChange`, not this tab's
+    `onTabSelect`. The parent re-fires the selection with the index and also
+    covers the keyboard and the scroll buttons.
+  - >-
+    For an icon-only tab, keep a text label in the slot for screen readers,
+    for example `<span class="al-u-is-vishidden">Settings</span>` beside the
+    icon.
+  - >-
+    Select a tab from code with `activeIndex` on `<al-tabs>`, never with this
+    tab's `isActive`.
+
+donts:
+  - >-
+    Don't set `isActive` yourself. The parent sets it on exactly one tab from
+    its `activeIndex` and overwrites yours.
+  - >-
+    Don't put a link, a close button or any other control inside the label.
+    The label renders inside the tab's own `<button>`, and slotted content
+    receives no pointer events.
+  - >-
+    Don't write `isDisabled="false"` to mean enabled. The plain Lit converter
+    reads any value, "false" included, as true, so the tab renders disabled.
+  - >-
+    Don't use a stand-alone `<al-tab>` in product UI. Without a tab list it
+    has no `tab` role and no selection behaviour.
+
+accessibility:
+  - >-
+    Inside `<al-tabs>` the inner `<button>` takes `role="tab"` and
+    `aria-selected`; only the selected tab has `tabindex="0"`. Standalone it
+    keeps the plain `button` role, so axe does not report a tab without a tab
+    list.
+  - >-
+    `isDisabled` sets the native `disabled` attribute: the tab cannot be
+    focused or clicked, and arrow-key navigation skips it.
+  - >-
+    No `aria-controls` is rendered, because an IDREF cannot reach the panel in
+    another shadow root. The selected state comes through `aria-selected`.
+  - >-
+    The tab's text becomes its panel's accessible name, which `<al-tabs>`
+    copies into the panel's `aria-label`. A tab with no text leaves its panel
+    unnamed.
+
+content:
+  - >-
+    One or two words naming the view ("Positions", "Settings"), in the same
+    form as the other tabs. Drop verbs such as "View" or "Manage".
+  - >-
+    Tab labels do not wrap. A long label widens the row until it scrolls, so
+    shorten the label instead.
+
+sources:
+  - path: libs/al-web-components/components/tab/tab.ts
+    contains: A tab owns NO
+    note: >-
+      Selection, keyboard, indexing and the tab-list semantics all belong to
+      the parent.
+  - path: libs/al-web-components/components/tab/tab.ts
+    contains: Rendered on its own it is a plain button
+    note: >-
+      The standalone fallback to the button role.
+  - path: libs/al-web-components/components/tab/tab.ts
+    contains: Not rendered as an attribute
+    note: >-
+      Why there is no `aria-controls`: the IDREF cannot cross the shadow
+      boundary.
+  - path: libs/al-web-components/components/tab/tab.scss
+    contains: 'pointer-events: none'
+    note: >-
+      Slotted label content receives no pointer events.
+  - path: libs/al-web-components/components/tabs/tabs.ts
+    contains: tabPanel.tabLabel
+    note: >-
+      The parent copies the tab's text into the paired panel's accessible
+      name.
+  - path: libs/al-web-components/components/tab/tab.ts
+    contains: '@property({ type: Boolean })'
+    note: >-
+      `isActive` and `isDisabled` use Lit's plain Boolean converter.

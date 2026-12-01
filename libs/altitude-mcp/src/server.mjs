@@ -30,18 +30,20 @@ import { computeParity } from './lib/parity.mjs';
 import { resolveProject, listProjectIds } from './lib/ds-project.mjs';
 
 // ── transports ───────────────────────────────────────────────────────────
-// Default: stdio (what .mcp.json launches — one server, one client).
-// `--http [port]`: streamable HTTP for the Storybook pairing
-// (`pnpm --filter @southleft/al-web-components start` runs both via concurrently), so
-// any MCP client can attach to the running instance at /mcp while Storybook
-// is up. Stateless: a fresh server+transport per POST, no session ids.
+// Default: stdio (what a client's .mcp.json launches — one server, one client;
+// the repo ships .mcp.example.json to copy).
+// `--http [port]`: streamable HTTP on loopback
+// (`pnpm --filter @southleft/al-web-components start` runs it on 6017), so any
+// MCP client — and the docs site's dev panels via GET /parity.json — can attach
+// to one running instance at /mcp. Stateless: a fresh server+transport per POST,
+// no session ids.
 const httpFlag = process.argv.indexOf('--http');
 
 if (httpFlag === -1) {
   await buildServer().connect(new StdioServerTransport());
 } else {
-  // 6017, not 6006+1: 6007 was observed occupied on a dev machine (and is the
-  // first port a second `storybook dev` would grab anyway).
+  // 6017: clear of the 6006-6007 range other dev servers on this machine have
+  // been observed to hold.
   const port = Number(process.argv[httpFlag + 1]) || Number(process.env.ALTITUDE_MCP_PORT) || 6017;
 
   const readBody = (req) =>
@@ -81,8 +83,8 @@ if (httpFlag === -1) {
       return;
     }
 
-    // CORS: the Storybook manager (localhost:6006), the docs site and other
-    // local tools fetch /parity.json cross-origin, so a header is needed — but
+    // CORS: the docs dev server and other local tools fetch /parity.json
+    // cross-origin, so a header is needed — but
     // this was `*`, which let ANY page the developer happened to be visiting
     // read this repo's component and parity data straight out of their browser.
     // Reflect loopback origins only.

@@ -9,8 +9,8 @@
   }
 
   /**
-   * Bordered KPI tile. Padding/radius/border/background follow the same
-   * shape as the design system's canonical stat-card contract.
+   * Bordered KPI tile: a column of the value, label, change line, chart and
+   * footnote, in that order.
    */
   .al-c-stat {
     display: flex;
@@ -65,6 +65,52 @@
   }
 
   /**
+   * Chart slot — a sparkline or meter under the change line, full width.
+   * 1. A flex item's automatic minimum is its content's width; a sparkline
+   *    has no intrinsic width, but a long meter label would push the tile.
+   * 2. Straight after the label (no change line) it takes the change line's
+   *    own offset, so the chart never crowds the label.
+   */
+  .al-c-stat__chart {
+    display: block;
+    min-inline-size: 0; /* 1 */
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .al-c-stat__label + .al-c-stat__chart {
+    margin-block-start: var(--al-theme-space-sm); /* 2 */
+  }
+
+  /**
+   * Hero size — the one figure the page is about. The value steps down to
+   * display-md below the md breakpoint (the mixin's own responsive step),
+   * and the label and change line step up one size to keep their weight
+   * against it.
+   */
+  .al-c-stat--lg {
+    .al-c-stat__value {
+      @include al-theme-typography-display-lg-semibold;
+    }
+
+    .al-c-stat__label {
+      @include al-theme-typography-body-md;
+    }
+
+    .al-c-stat__trend {
+      @include al-theme-typography-body-sm;
+    }
+
+    /* The caret box runs a step larger than its text, as on al-delta (16px beside 14px). */
+    .al-c-stat__trend-icon {
+      --al-icon-width: #{var(--al-theme-icon)};
+      --al-icon-height: #{var(--al-theme-icon)};
+    }
+  }
+
+  /**
    * Trend polarity — default mapping: up = success, down = danger.
    */
   .al-c-stat--trend-up .al-c-stat__trend {
@@ -84,8 +130,9 @@
   }
 
   /**
-   * invertPolarity flips ONLY the color mapping for metrics where lower is
-   * better (cost, latency, churn). The chevron direction never changes.
+   * isPolarityInverted (or the deprecated invertPolarity) flips ONLY the
+   * color mapping for metrics where lower is better (cost, latency, churn).
+   * The chevron direction never changes.
    */
   .al-c-stat--invert-polarity.al-c-stat--trend-up .al-c-stat__trend {
     color: var(--al-theme-color-content-danger-default);

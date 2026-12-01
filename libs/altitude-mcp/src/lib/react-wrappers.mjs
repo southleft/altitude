@@ -32,9 +32,10 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { LIBS_DIR, REPO_ROOT } from './paths.mjs';
+import { REACT_PACKAGE } from './published-packages.mjs';
 
-/** The specifier a consumer imports every wrapper from (the package barrel). */
-export const REACT_PACKAGE = '@southleft/al-react';
+/** The specifier a consumer imports every wrapper from (the package barrel), under its PUBLISHED name. */
+export { REACT_PACKAGE };
 
 let cache = null;
 let cacheRoot = null;
@@ -100,6 +101,44 @@ function parseEvents(source) {
 }
 
 /**
+ * The `components/<key>` module a wrapper WRAPS: the value import whose local
+ * name the `createComponent()` call passes as `elementClass`.
+ *
+ * Not simply the first web-component import. A wrapper may also import a type
+ * from a sibling component for its event detail — ALTabs starts with
+ * `import type { ALTab } from '…/components/tab'` — and a first-match read
+ * keyed the Tabs wrapper as `tab`, so `al-tab` was handed ALTabs and `al-tabs`
+ * got no React block at all. `import type` lines are never the wrapped class.
+ *
+ * The key is the FULL sub-path after `components/`, not its first segment: the
+ * icon wrappers import `components/icon/icons/add`, and keying on `icon` alone
+ * made 30-odd icon wrappers collide with each other and overwrite the real
+ * `al-icon` entry.
+ *
+ * Returns null when no value import names the `elementClass` and there is not
+ * exactly one value import to fall back on: the caller then SKIPS the file and
+ * names it, rather than guessing which import is the element.
+ */
+export function wrappedModuleOf(source) {
+  const imports = [
+    ...String(source).matchAll(
+      /import\s+(type\s+)?([^'";]*?)\s*from\s*['"]@southleft\/(?:al|sl)-web-components\/components\/((?:[\w-]+\/)*[\w-]+)['"]/g
+    ),
+  ].filter((match) => !match[1]);
+  const elementClass = /elementClass\s*:\s*([A-Za-z_$][\w$]*)/.exec(source)?.[1] ?? null;
+  for (const match of imports) {
+    const locals = match[2]
+      .replace(/[{}]/g, ',')
+      .split(',')
+      .map((spec) => spec.trim().replace(/^type\s+/, ''))
+      .filter(Boolean)
+      .map((spec) => spec.split(/\s+as\s+/).at(-1).trim());
+    if (elementClass && locals.includes(elementClass)) return match[3];
+  }
+  return imports.length === 1 ? imports[0][3] : null;
+}
+
+/**
  * Build (and cache) the element-directory -> wrapper index.
  *
  * Keyed on the component DIRECTORY (`button`, `input`) rather than the tag,
@@ -132,17 +171,12 @@ export function loadReactWrappers() {
     const exported =
       /export\s+const\s+([A-Za-z_$][\w$]*)\s*=\s*createComponent\s*\(/.exec(source) ??
       /export\s+const\s+(AL[\w$]*)\s*=/.exec(source);
-    // The FULL sub-path after `components/`, not its first segment: the icon
-    // wrappers import `components/icon/icons/add`, and keying on `icon` alone
-    // made 30-odd icon wrappers collide with each other and overwrite the real
-    // `al-icon` entry.
-    const element =
-      /from\s+['"]@southleft\/(?:al|sl)-web-components\/components\/((?:[\w-]+\/)*[\w-]+)['"]/.exec(source);
+    const element = wrappedModuleOf(source);
     if (!exported || !element) {
       skipped.push(relativize(file));
       continue;
     }
-    byDir.set(element[1], {
+    byDir.set(element, {
       component: exported[1],
       importPath: REACT_PACKAGE,
       eventProps: parseEvents(source),

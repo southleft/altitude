@@ -1,12 +1,11 @@
- 
-import { TemplateResult, unsafeCSS } from 'lit';
-import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
+import { PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, queryAssignedElements } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { nanoid } from 'nanoid';
 import register from '../../directives/register';
 import PackageJson from '../../package.json';
+import { TopLayerController } from '../../controllers/top-layer';
 import { ALElement } from '../ALElement';
 import { ALButton } from '../button/button';
 import { ALDropdownPanel } from '../dropdown-panel/dropdown-panel';
@@ -18,14 +17,68 @@ import { ALList } from '../list/list';
 import { ALInput } from '../input/input';
 import styles from './search.scss';
 
+/** Is `node` an `<al-list-item>` (any registered version of it)? */
+function isListItem(node: unknown): node is ALListItem {
+  return node instanceof ALListItem || (node instanceof HTMLElement && /^al-list-item(-|$)/.test(node.localName));
+}
+
+/** The visible text of a result, whitespace-collapsed. */
+function itemLabel(item: ALListItem): string {
+  return (item.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+/** The value a result contributes: its `value`, else its text. */
+function itemValue(item: ALListItem): string {
+  const value = item.value;
+  if (value !== undefined && value !== null && value !== '') {
+    return typeof value === 'object' ? String((value as { value: unknown }).value ?? '') : String(value);
+  }
+  return itemLabel(item);
+}
+
 /**
- * Component: al-search
- * @slot emptyMessage - Content displayed when there are no matching results.
- * @slot - The search's dropdown content
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * A search field: a labelled text input with a search icon, a clear (×)
+ * button while it has text, an optional Search button, and an optional
+ * suggestions panel. Use it for free-text queries — searching a product
+ * catalogue, filtering a table by name or SKU, finding a page.
  *
- * @event onSearchChange - Fired when the search query changes. Detail: `{ value }`.
+ * Query → results is YOUR job: the component does not filter. Listen to
+ * `onSearchChange` (every keystroke, and `null` when cleared), then render the
+ * matching results as `<al-list-item value="…">` elements inside one
+ * `<al-list>` in the default slot (use `variant="static"` items). The panel is
+ * shown while the field has text; with no results, set `isEmpty` and put a
+ * message in the `emptyMessage` slot. ArrowDown / ArrowUp highlight results,
+ * Enter or a click chooses one (the field takes its value, the panel closes
+ * and `onSearchSelect` fires). Enter with nothing highlighted, or the Search
+ * button (`buttonText`), fires `onSearchSubmit` with the query. Escape closes
+ * the panel; Ctrl+Alt+Space opens it without typing.
+ *
+ * Do not use it for: choosing one value from a fixed list (use `<al-select>`,
+ * which has a `hasSearch` filter box); free text that must match one of a set
+ * of items (use `<al-combobox>`); an app-wide command or navigation search
+ * (use `<al-command-palette>`); any other text entry (use `<al-input>`).
+ *
+ * Accessibility limitation: highlighted results are marked `aria-selected`,
+ * but the field cannot point `aria-activedescendant` at them across the
+ * shadow boundary, so screen readers do not announce the highlight while
+ * arrowing; Enter still chooses it.
+ *
+ * The open results panel renders in the top layer (the Popover API, anchored
+ * to the field), so a search is safe inside `<al-card>` (`overflow: hidden`) or
+ * a scrolling region: no ancestor clips the panel. A closed panel takes no
+ * space. In a browser without the Popover API it falls back to absolute
+ * positioning, which such a container clips.
+ *
+ * @summary Free-text search field with optional suggestions and submit.
+ *
+ * @slot - The results: one `<al-list>` of `<al-list-item value="…" variant="static">` elements, filtered by you.
+ * @slot emptyMessage - Content shown in the panel instead of the results while `isEmpty` is set, e.g. "No products match".
+ * @slot field-note - Replaces the `fieldNote` text with custom content (an `<al-field-note>`).
+ * @slot error - Replaces the `errorNote` text with custom content; shown only while `isError` is set.
+ *
+ * @fires {CustomEvent<{ value: string | null }>} onSearchChange - Fired as the user types: `value` is the current query. Fired with `value: null` when the clear (×) button empties the field. Not fired when `value` is set programmatically or a result is chosen.
+ * @fires {CustomEvent<{ value: string }>} onSearchSubmit - Fired when the user submits the query: the Search button (`buttonText`) is clicked, or Enter is pressed while no result is highlighted. `value` is the query text.
+ * @fires {CustomEvent<{ value: string; label: string }>} onSearchSelect - Fired when the user chooses a result (click, or Enter on the highlighted one). `value` is the result's `value` (its text when it has none) and `label` its text; the field's `value` is set to it.
  */
 export class ALSearch extends ALElement {
   static el = 'al-search';
@@ -44,6 +97,20 @@ export class ALSearch extends ALElement {
     suffix: (globalThis as any).alAutoRegistry === true ? '' : PackageJson.version
   });
 
+  /**
+   * Shows the open results panel in the top layer, anchored to the field.
+   * @internal
+   */
+  protected readonly topLayer = new TopLayerController(this, {
+    anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-search__container'),
+    popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-search__dropdown-panel'),
+    isOpen: () => this.isActiveDropdown === true,
+    /* With `isDynamic` the search places itself; otherwise a panel that would open past the end
+       of the page opens above the field instead. */
+    flip: () => this.isDynamic !== true && this.position !== 'top',
+    close: () => this.closePanel()
+  });
+
   private inputEl = unsafeStatic(this.elementMap.get(ALInput.el));
   private fieldNoteEl = unsafeStatic(this.elementMap.get(ALFieldNote.el));
   private buttonEl = unsafeStatic(this.elementMap.get(ALButton.el));
@@ -56,142 +123,165 @@ export class ALSearch extends ALElement {
   }
 
   /**
-   * The unique id of the field
+   * Id given to the slotted results list (when it has none) and named by the
+   * field's `aria-controls`. Generated when unset.
+   * @internal
    */
   @property()
   accessor ariaControlsId: string;
 
   /**
-   * The unique id of the field
+   * Id of the inner text field. Generated when unset; set it only when
+   * something outside must reference the field by id.
    */
   @property()
   accessor fieldId: string;
 
   /**
-   * Label of the form field
+   * The field's visible label, which is also its accessible name (default
+   * `'Search'`). Say what is searched, e.g. `label="Search inventory"`; add
+   * `hideLabel` to hide it visually while keeping it for screen readers.
    */
   @property()
   accessor label: string = 'Search';
 
   /**
-   * Description for the field
+   * Helper text shown under the field.
    */
   @property()
   accessor fieldNote: string;
 
   /**
-   *  Error message for the field
+   * Error message shown under the field while `isError` is set.
    */
   @property()
   accessor errorNote: string;
 
   /**
-   * Visually hide the label from the UI
+   * Hides the label visually while keeping it as the field's accessible name.
    */
   @property({ type: Boolean })
   accessor hideLabel: boolean;
 
   /**
-   * Search button text
+   * Shows a primary Search button after the field, with this text (e.g.
+   * `buttonText="Search"`). Clicking it fires `onSearchSubmit`. Unset (the
+   * default) renders no button; Enter still submits.
    */
   @property()
   accessor buttonText: string;
 
   /**
-   * Clear button text
+   * Accessible name of the clear (×) button shown while the field has text
+   * (default `'Clear text'`).
    */
   @property()
   accessor clearButtonText = 'Clear text';
 
   /**
-   * Disabled attribute
+   * Disables the field (and the Search button): it cannot be focused or typed into.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Active state
+   * Has no visible effect.
+   * @deprecated Nothing reads it. Use `isActiveDropdown` for the open state of
+   * the results panel and `value` for the query.
    */
   @property({ type: Boolean })
   accessor isActive = false;
 
   /**
-   * Active state
+   * Whether the results panel is open. The search opens it while the field has
+   * text and closes it on Escape, an outside click, Tab, a chosen result or a
+   * submit; set it to open or close the panel from code.
    */
   @property({ type: Boolean })
   accessor isActiveDropdown = false;
 
   /**
-   * Error state
+   * Shows the error styling, and `errorNote` (or the `error` slot) under the field.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
 
   /**
-   * Placeholder text
+   * Hint shown in the empty field, e.g. `placeholder="Search products, SKUs, suppliers"`.
+   * No default.
    */
   @property()
-  accessor placeholder: string = 'Find asset';
+  accessor placeholder: string;
 
   /**
-   * Input value
+   * The query text the field shows. Updated as the user types and when a
+   * result is chosen (to that result's value); clearing empties it. Setting it
+   * fills the field without firing any event.
    */
   @property()
   accessor value: string;
 
   /**
-   * Aria describedby
-   * 1. Used to connect the field note and errorNote for accessibility
+   * Id given to the rendered field note.
    */
   @property()
   accessor ariaDescribedBy: string;
 
   /**
-   * is Dynamic
+   * Chooses `position` automatically each time the results panel opens: `top`
+   * when the panel would not fit between the field and the bottom of the page,
+   * otherwise `bottom`. (It used to decide once, on first render, before any
+   * results existed, so it nearly always chose `bottom`.)
    */
   @property({ type: Boolean })
   accessor isDynamic: boolean;
 
   /**
    * Query the dynamic dropdown panel element
+   * @internal
    */
   @query('.al-c-search--dynamic .al-c-search__dropdown-panel')
   accessor _enDropdownPanel: HTMLElement;
 
   /**
-   * Position property
+   * Which side of the field the results panel opens on (default `bottom`).
+   * With `isDynamic` the component sets it itself each time the panel opens.
+   * - **bottom** the panel opens below the field
+   * - **top** the panel opens above the field
    */
   @property()
   accessor position: 'bottom' | 'top' = 'bottom';
 
   /**
-   * Maxlength of characters for the search
+   * Maximum number of characters the field accepts.
    */
   @property({ type: Number })
   accessor maxlength: number;
 
   /**
-   * Focused in menu toggle
+   * True while a result is highlighted with the arrow keys.
+   * @internal
    */
   @property({ type: Boolean })
   accessor isFocusedIn: boolean;
 
   /**
-   * Use this Flag along with emptyMessage named slot to report error message
-   *
+   * Set while your results are empty: the open panel shows the `emptyMessage`
+   * slot instead of the results (or nothing when that slot is empty).
    */
   @property({ type: Boolean })
   accessor isEmpty: boolean;
 
   /**
-   * Current selected list-item in the dropdown panel
+   * The highlighted result.
+   * @internal
    */
   @property({ attribute: false })
   accessor currentSelectedItem: ALListItem;
 
   /**
-   * Active element in the dropdown panel
-   * 1. This is used to read out the active value to the user
+   * Id of the highlighted result, rendered as the field's `aria-activedescendant`.
+   * @internal
    */
   @property()
   accessor ariaActiveDescendantId: string;
@@ -201,8 +291,25 @@ export class ALSearch extends ALElement {
    */
   private keysPressed = <any>{};
 
+  /** Re-applies the listbox semantics when your results change. */
+  private resultsObserver: MutationObserver | undefined;
+
+  /**
+   * The top-level slotted elements (usually the one `<al-list>`).
+   * @internal
+   */
   @queryAssignedElements()
   accessor listItems: Array<ALListItem>;
+
+  /** Every `<al-list-item>` result in the default slot, in order. */
+  private results(): ALListItem[] {
+    return ([...this.querySelectorAll('*')].filter(isListItem) as ALListItem[]).filter((item) => !item.hasAttribute('slot'));
+  }
+
+  /** Results that can be highlighted. */
+  private enabledResults(): ALListItem[] {
+    return this.results().filter((item) => !item.isDisabled);
+  }
 
   /**
    * First updated lifecycle when component is first updated on page
@@ -214,6 +321,18 @@ export class ALSearch extends ALElement {
       }, 1);
     }
     this.setLists();
+  }
+
+  /**
+   * With `isDynamic`, place the panel again each time it opens: only an open panel has a height
+   * to measure (a closed one renders no box). Deferred by a microtask so the `position` change
+   * renders as its own update, still before the panel is painted.
+   */
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('isActiveDropdown') && this.isActiveDropdown && this.isDynamic) {
+      queueMicrotask(() => this.dynamicPosition());
+    }
   }
 
   /**
@@ -234,6 +353,10 @@ export class ALSearch extends ALElement {
     this.fieldId = this.fieldId || nanoid();
     this.ariaControlsId = this.ariaControlsId || nanoid();
     document.addEventListener('mousedown', this.handleOnClickOutside, false);
+    if (typeof MutationObserver !== 'undefined') {
+      this.resultsObserver = new MutationObserver(() => this.setLists());
+      this.resultsObserver.observe(this, { childList: true, subtree: true });
+    }
   }
 
   /**
@@ -242,6 +365,8 @@ export class ALSearch extends ALElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener('mousedown', this.handleOnClickOutside, false);
+    this.resultsObserver?.disconnect();
+    this.resultsObserver = undefined;
   }
 
   /**
@@ -251,6 +376,7 @@ export class ALSearch extends ALElement {
    */
   private onChanged(e: any) {
     this.value = e.target.value;
+    this.clearHighlight();
     if (this.value.length > 0) {
       this.isActiveDropdown = true;
     } else {
@@ -261,47 +387,48 @@ export class ALSearch extends ALElement {
   }
 
   /**
-   * Close dropdown panel
+   * Close the results panel.
    */
   closePanel() {
     this.isActiveDropdown = false;
   }
 
   /**
-   * When the component first loads
-   * 1. If the dropdown has a list as children, add the proper aria attributes to the `list`
-   * and `list-item` slotted components to get proper accessibility
+   * Give the slotted results their listbox semantics: `role="listbox"`, an id
+   * and (unless you named it) the field's `label` as its name on the
+   * `<al-list>`, `role="option"` and an id on each result. Runs on first render
+   * and whenever the slotted results change. (An open listbox with no name
+   * failed axe's aria-input-field-name.)
+   * @internal
    */
   setLists() {
-    if (this.children[0]?.outerHTML.includes(this.elementMap.get(ALList.el))) {
-      const thisList = this.querySelector(this.elementMap.get(ALList.el));
-
-      setTimeout(() => {
-        thisList?.setAttribute('role', 'listbox');
-        thisList?.setAttribute('aria-controls', this.ariaControlsId);
-        this.listItems.forEach((item: ALListItem) => {
-          item.setAttribute('role', 'option');
-          item.setAttribute('id', nanoid());
-        });
-      }, 1);
-    }
+    setTimeout(() => {
+      const list = this.querySelector(this.elementMap.get(ALList.el)) || this.querySelector('al-list');
+      if (list) {
+        list.setAttribute('role', 'listbox');
+        if (!list.id) list.id = this.ariaControlsId;
+        if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) list.setAttribute('aria-label', this.label);
+      }
+      this.results().forEach((item: ALListItem) => {
+        item.setAttribute('role', 'option');
+        if (!item.id) item.id = nanoid();
+      });
+    }, 1);
   }
 
   /**
-   * Clear the input field on click
-   * 1. Set active, clear and error to false after click
-   * 2. Clear the input value after click
-   * 3. Set the focus on the input after the clear
-   * 4. @fires change event when we click on close icon
+   * Empty the field, close the panel, return focus to the field and fire
+   * `onSearchChange` with `value: null`. Used by the clear (×) button.
    */
   clearSearch() {
     this.isActiveDropdown = false;
     this.value = '';
-    this.shadowRoot.querySelector<HTMLInputElement>('.al-c-search__input').value = ''; /* 2 */
+    const field = this.shadowRoot.querySelector<HTMLInputElement>('.al-c-search__input');
+    if (field) field.value = '';
     this.isError = false;
-    this.shadowRoot.querySelector<HTMLInputElement>('.al-c-search__input').focus(); /* 3 */
-    this.emitOnChangeEvent(null); /* 4 */
-    this.isFocusedIn = false;
+    this.focusField();
+    this.emitOnChangeEvent(null);
+    this.clearHighlight();
     this.updateScroll(null);
   }
 
@@ -310,6 +437,23 @@ export class ALSearch extends ALElement {
    */
   private emitOnChangeEvent(value: string | null): void {
     this.dispatch({ eventName: 'onSearchChange', detailObj: { value } });
+  }
+
+  /** Focus the inner `<input>` (the al-input host does not delegate focus). */
+  private focusField() {
+    const field = this.shadowRoot?.querySelector<HTMLElement>('.al-c-search__input');
+    (field?.shadowRoot?.querySelector<HTMLElement>('input') ?? field)?.focus();
+  }
+
+  /**
+   * Fire `onSearchSubmit` with the current query and close the panel.
+   * @internal
+   */
+  submitSearch() {
+    if (this.isDisabled) return;
+    this.closePanel();
+    this.clearHighlight();
+    this.dispatch({ eventName: 'onSearchSubmit', detailObj: { value: this.value ?? '' } });
   }
 
   /**
@@ -325,6 +469,7 @@ export class ALSearch extends ALElement {
    * 4. Check to see if we clicked inside the active panel
    * 5. If the panel is active and we've clicked outside of the panel then it should
    * be closed.
+   * @internal
    */
   handleOnClickOutside(e: MouseEvent) {
     /* 2 */
@@ -349,75 +494,97 @@ export class ALSearch extends ALElement {
   }
 
   /**
-   * Set menu active state
-   * 1. Toggle the active state between true and false
-   * 2. If the active state is turned on, set focus to the first element in the dropdown panel
-   * 3. If the active state is toggled to false, close the panel and return focus to the dropdown trigger
-   * 4. If the event target has a value (list-item has value prop), then replace the input value with the list-item value
+   * A result was chosen (an `<al-list-item>` fires a bubbling `select` event
+   * on click / Enter / Space): the field takes its value, the panel closes,
+   * focus returns to the field and `onSearchSelect` fires.
+   * @internal
    */
-  toggleActive(e: Event) {
-    this.isActiveDropdown = !this.isActiveDropdown;
+  handleOnSelect(e: Event) {
+    const item = e.composedPath().find(isListItem) as ALListItem | undefined;
+    if (!item || !this.contains(item) || item.isDisabled) return;
+    this.chooseResult(item);
+  }
 
-    if ((e.target as ALListItem).value) {
-      this.shadowRoot.querySelector<HTMLInputElement>('.al-c-search__input').value = (e.target as ALListItem).value as string;
-      this.isActiveDropdown = true;
-    }
-
-    setTimeout(() => {
-      const elem = this.shadowRoot.querySelector<HTMLInputElement>('.al-c-search__input');
-      this.isActiveDropdown === true ? elem.focus() : elem.blur();
-    }, 100);
+  /** Adopt a result as the query and report it. */
+  private chooseResult(item: ALListItem) {
+    const value = itemValue(item);
+    this.value = value;
+    const field = this.shadowRoot?.querySelector<HTMLInputElement>('.al-c-search__input');
+    if (field) field.value = value;
+    this.clearHighlight();
+    this.closePanel();
+    this.focusField();
+    this.dispatch({ eventName: 'onSearchSelect', detailObj: { value, label: itemLabel(item) } });
   }
 
   /**
-   * Select first item in dropdown
-   * 1. Set the current selected item to the first item of the dropdown list
-   * 2. Add `aria-selected` to first item to show selected state in listbox dropdown
-   * 3. Change the `aria-activedescendant` value in input to the id of the selected item
+   * Toggle the results panel. When called from a result's `select` event,
+   * chooses that result instead.
+   * @internal
+   */
+  toggleActive(e?: Event) {
+    const item = e?.composedPath?.().find(isListItem) as ALListItem | undefined;
+    if (item && this.contains(item)) {
+      this.handleOnSelect(e);
+      return;
+    }
+    this.isActiveDropdown = !this.isActiveDropdown;
+    if (!this.isActiveDropdown) this.clearHighlight();
+  }
+
+  /**
+   * Move the highlight to `item` (or clear it). The highlighted result gets
+   * `aria-selected="true"` and `isActive`, whose styling makes the highlight
+   * visible (`aria-selected` alone paints nothing on a `display: contents` item).
+   */
+  private highlight(item: ALListItem | undefined) {
+    const previous = this.currentSelectedItem;
+    if (previous && previous !== item) previous.isActive = false;
+    this.results().forEach((result) => {
+      if (result !== item) result.removeAttribute('aria-selected');
+    });
+    this.currentSelectedItem = item;
+    if (item) {
+      if (!item.id) item.id = nanoid();
+      item.isActive = true;
+      item.setAttribute('aria-selected', 'true');
+      this.ariaActiveDescendantId = item.id;
+      this.isFocusedIn = true;
+      this.updateScroll(item);
+    } else {
+      this.ariaActiveDescendantId = undefined;
+      this.isFocusedIn = false;
+    }
+  }
+
+  /** Clear any highlighted result. */
+  private clearHighlight() {
+    if (this.currentSelectedItem || this.isFocusedIn) this.highlight(undefined);
+  }
+
+  /**
+   * Highlight the first enabled result.
+   * @internal
    */
   focusOnFirstItem() {
-    for (let i = 0; i < this.listItems.length; i++) {
-      if (!this.listItems[i]?.isDisabled) {
-        this.currentSelectedItem = this.listItems[i]; /* 1 */
-        break;
-      }
-    }
-
-    this.currentSelectedItem?.setAttribute('aria-selected', 'true'); /* 2 */
-    this.ariaActiveDescendantId = this.currentSelectedItem?.getAttribute('id'); /* 3 */
+    this.highlight(this.enabledResults()[0]);
   }
 
   /**
-   * Select last item in dropdown
-   * 1. Set the current selected item to the last item of the dropdown list
-   * 2. Add `aria-selected` to last item to show selected state in listbox dropdown
-   * 3. Change the `aria-activedescendant` value in input to the id of the selected item
+   * Highlight the last enabled result.
+   * @internal
    */
   focusOnLastItem() {
-    for (let i = this.listItems.length - 1; i >= 0; i--) {
-      if (!this.listItems[i]?.isDisabled) {
-        this.currentSelectedItem = this.listItems[i]; /* 1 */
-        break;
-      }
-    }
-    this.currentSelectedItem?.setAttribute('aria-selected', 'true'); /* 2 */
-    this.ariaActiveDescendantId = this.currentSelectedItem?.getAttribute('id'); /* 3 */
+    const results = this.enabledResults();
+    this.highlight(results[results.length - 1]);
   }
 
   /**
-   * Remove aria selected
-   * 1. Remove aria-selected from all list items and set currentSelectedItem to none
+   * Remove the highlight from every result.
+   * @internal
    */
-
   removeAriaSelected() {
-    for (let i = this.listItems.length - 1; i >= 0; i--) {
-      if (this.listItems[i]?.getAttribute('aria-selected') === 'true') {
-        this.listItems[i]?.removeAttribute('aria-selected');
-        setTimeout(() => {
-          this.currentSelectedItem = undefined;
-        }, 1);
-      }
-    }
+    this.clearHighlight();
   }
 
   /**
@@ -429,12 +596,14 @@ export class ALSearch extends ALElement {
    * between the bottom of the element and dropdown panel body client height.
    * 4. If the current selected item offset top is less than the dropdown panel body scroll top,
    * then scroll the list to the top.
+   * @internal
    */
   updateScroll(selectedItem: ALListItem) {
     const dropdownPanelBody = this?.shadowRoot
-      .querySelector(this.elementMap.get(ALDropdownPanel.el))
-      ?.shadowRoot.querySelector('.al-c-dropdown-panel__body');
-    if (selectedItem === null && dropdownPanelBody) {
+      ?.querySelector(this.elementMap.get(ALDropdownPanel.el))
+      ?.shadowRoot?.querySelector('.al-c-dropdown-panel__body');
+    if (!dropdownPanelBody) return;
+    if (selectedItem === null) {
       dropdownPanelBody.scrollTop = 0; /* 1 */
     }
     if (selectedItem && dropdownPanelBody.scrollHeight > dropdownPanelBody.clientHeight) {
@@ -449,140 +618,76 @@ export class ALSearch extends ALElement {
   }
 
   /**
-   * Handle on keydown
-   * 1. If the dropdown panel is open and escape is keyed, close the menu and return focus to the trigger button
-   * 2. If the dropdown panel is active but not arrowed into yet and arrow down (or arrow up when dropdown is above search)
-   *  is keyed, move the `aria-selected` state into the first list item.
-   * A while condition is added, so that if there are disabled list items in panel, then it will be skipped and the focus
-     will be kept to the first non-disabled list item.
-   * 3. Otherwise, if the item is focused in, run various keydown events
-   * 4. When focused in panel and tabbed, focus on the clear button in the input
-   * 5. When focused in panel and enter is selected on item in dropdown, change the value to the list-item value
-   * prop and
-   * 6. If current selected item has previous element and arrow up is selected, move `aria-selected to the previous item
-   * 7. Otherwise, if If current selected item has next element and arrow down is selected, move `aria-selected to the next item
-   * 8. Otherwise, if 6 isn't true when arrow up is selected when first item is aria-selected, then return the `aria-selected` state
-   * to the last item
-   * 9. Otherwise, if 7 isn't true and arrow down is selected when last item is aria-seleected, then return the `aria-selected` state
-   * to the first item
-   * 10. If the dropdown panel is active but not arrowed into yet and tab is keyed, move focus to the clear button and remove
-   * 11. Update the panel scroll when the item is focused on.
-   * 12. while condition added so that, it checks if the PreviousElementsibling is disabled or not. If disabled, then it keeps looping
-     until it finds the previous non-disabled list-item. If it reaches the top , and if there is no such non-disabled items, then focusOnLastitem
-     is called so that the focus returns back to the last non-disabled item.
-   * 13. while condition added so that, it checks if the nextElementsibling is disabled or not. If disabled, then it keeps looping
-     until it finds the next non-disabled list-item. If it reaches the end , and if there is no such non-disabled items, then focusOnFirstitem
-     is called so that the focus returns back to the first non-disabled item.
-   * 14. Use control + option + spacebar to trigger the dropdown without typing
+   * Keyboard on the field
+   * 1. Escape closes the panel
+   * 2. Ctrl+Alt+Space opens the panel without typing
+   * 3. ArrowDown / ArrowUp move the highlight through the enabled results, wrapping
+   *    (the first press enters the list: ArrowDown, or ArrowUp when the panel opens above)
+   * 4. Enter chooses the highlighted result, or submits the query when none is highlighted
+   * 5. Tab closes the panel
+   * @internal
    */
-
   handleKeyDown(e: KeyboardEvent) {
     /* 1 */
     if (this.isActiveDropdown === true && e.code === 'Escape') {
-      this.toggleActive(e);
+      e.preventDefault();
+      this.closePanel();
+      this.clearHighlight();
+      return;
     }
 
-    /* 14 */
+    /* 2 */
     if (this.isActiveDropdown === false) {
       this.keysPressed[e.key] = true;
       if (this.keysPressed['Control'] && this.keysPressed['Alt'] && e.code === 'Space') {
         this.isActiveDropdown = true;
+        return;
       }
     }
 
-    /* 2 */
-    if (
-      (this.isActiveDropdown === true && !this.isFocusedIn && this.position !== 'top' && e.code === 'ArrowDown') ||
-      (this.isActiveDropdown === true && !this.isFocusedIn && this.position === 'top' && e.code === 'ArrowUp')
-    ) {
-      let currentItem: ALListItem = this.querySelector(this.elementMap.get(ALList.el))?.querySelector<ALListItem>(this.elementMap.get(ALListItem.el));
-
-      while (currentItem.isDisabled) {
-        currentItem = currentItem.nextElementSibling as ALListItem;
+    /* 4 */
+    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.isComposing) {
+      e.preventDefault();
+      if (this.isActiveDropdown && this.isFocusedIn && this.currentSelectedItem) {
+        this.chooseResult(this.currentSelectedItem);
+      } else {
+        this.submitSearch();
       }
-      this.currentSelectedItem = currentItem;
-      this.currentSelectedItem?.setAttribute('aria-selected', 'true');
-      this.ariaActiveDescendantId = this.currentSelectedItem?.getAttribute('id');
-      this.isFocusedIn = true;
-      this.updateScroll(this.currentSelectedItem); /* 11 */
-    } else if (this.isActiveDropdown === true && !this.isFocusedIn && e.code === 'Tab') {
-      /* 10 */
-      setTimeout(() => {
-        this.closePanel();
-      }, 1);
-    } else if (this.isFocusedIn === true) {
-      /* 3 */
-      if (e.code === 'Tab') {
-        /* 4 */
+      return;
+    }
 
+    /* 5 */
+    if (e.code === 'Tab') {
+      if (this.isActiveDropdown) {
         setTimeout(() => {
           this.closePanel();
-          this.shadowRoot
-            .querySelector<HTMLInputElement>('.al-c-search__clear-button')
-            .shadowRoot.querySelector<HTMLButtonElement>('.al-c-button')
-            .focus();
+          this.clearHighlight();
         }, 1);
       }
-      if (e.code === 'Enter') {
-        /* 5 */
-        this.shadowRoot.querySelector<HTMLInputElement>('.al-c-search__input').value = this.currentSelectedItem.value as string;
-        setTimeout(() => {
-          this.closePanel();
-        }, 1);
-        this.removeAriaSelected();
-        this.isFocusedIn = false;
-        this.currentSelectedItem.onItemClick();
+      return;
+    }
+
+    /* 3 */
+    if (this.isActiveDropdown === true && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) {
+      const results = this.enabledResults();
+      if (!results.length) return;
+      e.preventDefault();
+      const current = results.indexOf(this.currentSelectedItem);
+      let next: number;
+      if (current === -1) {
+        const entersFromTop = this.position === 'top' ? e.code === 'ArrowUp' : e.code === 'ArrowDown';
+        next = entersFromTop ? 0 : results.length - 1;
+      } else {
+        next = e.code === 'ArrowDown' ? (current + 1) % results.length : (current - 1 + results.length) % results.length;
       }
-      if (this.currentSelectedItem?.previousElementSibling && e.code === 'ArrowUp') {
-        /* 12 */
-        let currentItem = this.currentSelectedItem?.previousElementSibling as ALListItem;
-
-        while (currentItem?.isDisabled) {
-          currentItem = currentItem.previousElementSibling as ALListItem;
-        }
-        if (currentItem === null) {
-          this.currentSelectedItem.removeAttribute('aria-selected');
-          this.focusOnLastItem();
-          return;
-        }
-
-        this.currentSelectedItem.removeAttribute('aria-selected');
-        this.currentSelectedItem = <ALListItem>currentItem;
-        this.currentSelectedItem.setAttribute('aria-selected', 'true');
-        this.ariaActiveDescendantId = this.currentSelectedItem.getAttribute('id');
-      } else if (this.currentSelectedItem?.nextElementSibling && e.code === 'ArrowDown') {
-        /* 13 */
-        let currentItem = this.currentSelectedItem?.nextElementSibling as ALListItem;
-
-        while (currentItem?.isDisabled) {
-          currentItem = currentItem.nextElementSibling as ALListItem;
-        }
-        if (currentItem === null) {
-          this.currentSelectedItem.removeAttribute('aria-selected');
-          this.focusOnFirstItem();
-          return;
-        }
-
-        this.currentSelectedItem.removeAttribute('aria-selected');
-        this.currentSelectedItem = <ALListItem>currentItem;
-        this.currentSelectedItem.setAttribute('aria-selected', 'true');
-        this.ariaActiveDescendantId = this.currentSelectedItem.getAttribute('id');
-      } else if (e.code === 'ArrowUp') {
-        /* 8 */
-        this.currentSelectedItem.removeAttribute('aria-selected');
-        this.focusOnLastItem();
-      } else if (e.code === 'ArrowDown') {
-        /* 9 */
-        this.currentSelectedItem.removeAttribute('aria-selected');
-        this.focusOnFirstItem();
-      }
-      this.updateScroll(this.currentSelectedItem); /* 11 */
+      this.highlight(results[next]);
     }
   }
 
   /**
    * Handle key up
    * 1. Remove the multi-key-selection on key up after keydown combo is selected
+   * @internal
    */
   handleKeyUp(e: KeyboardEvent) {
     delete this.keysPressed[e.key]; /* 1 */
@@ -591,17 +696,23 @@ export class ALSearch extends ALElement {
   /**
    * Handle all dynamic placement
    * 1. Get the botom position of the body
-   * 2. Get the bottom of the input and height of the list in the dropdown to add together
+   * 2. Get the bottom of the field and the height of the open panel (else of the results list) to add together.
+   *    The field is measured on its container: the al-input host is `display: contents`, so its own
+   *    box was always 0 x 0 and the flip only ever happened for a list taller than the page.
    * 3. If the bottom of the input position plus the list height > bottom position of the body,
    * render the dropdown on top of the input
    * 4. Otherwise, render the dropdown below
+   * @internal
    */
   dynamicPosition() {
     if (this._enDropdownPanel) {
       const body = document.querySelector('body');
       const bodyPosition = body.getBoundingClientRect(); /* 1 */
-      const listHeight = this.querySelector(this.elementMap.get(ALList.el))?.shadowRoot?.querySelector('.al-c-list').clientHeight; /* 2 */
-      const inputBottom = this.shadowRoot.querySelector('.al-c-search__input').getBoundingClientRect().bottom; /* 2 */
+      const listHeight =
+        this._enDropdownPanel.getBoundingClientRect().height ||
+        this.querySelector(this.elementMap.get(ALList.el))?.shadowRoot?.querySelector('.al-c-list')?.clientHeight ||
+        0; /* 2 */
+      const inputBottom = this.shadowRoot.querySelector('.al-c-search__container').getBoundingClientRect().bottom; /* 2 */
       const inputAndListHeight = inputBottom + listHeight; /* 2 */
       if (inputAndListHeight > bodyPosition.bottom) {
         /* 3 */
@@ -625,13 +736,6 @@ export class ALSearch extends ALElement {
       'al-has-hidden-label': this.hideLabel
     });
 
-    const itemTemplates: ALListItem[] = [];
-    this.listItems.forEach((item) => {
-      item.setAttribute('value', <string>item.value);
-      const newItem = unsafeHTML(item.outerHTML);
-      itemTemplates.push(<ALListItem>newItem);
-    });
-
     return html`
       <div class="${componentClassName}">
         <div class="al-c-search__container">
@@ -647,7 +751,7 @@ export class ALSearch extends ALElement {
             placeholder="${ifDefined(this.placeholder)}"
             aria-expanded=${this.isActiveDropdown === true ? true : false}
             aria-autocomplete="list"
-            aria-activedescendant="${this.ariaActiveDescendantId}"
+            aria-activedescendant=${ifDefined(this.ariaActiveDescendantId || undefined)}
             aria-controls=${this.ariaControlsId}
             aria-haspopup="listbox"
             role="combobox"
@@ -660,7 +764,7 @@ export class ALSearch extends ALElement {
             ${
               this.value?.length
                 ? html`
-                  <${this.buttonEl} slot="after" @click=${this.clearSearch} class="al-c-search__clear-button" ?hideText=${true} variant="bare">
+                  <${this.buttonEl} slot="after" @click=${this.clearSearch} class="al-c-search__clear-button" ?hideText=${true} label=${this.clearButtonText} variant="bare">
                     ${this.clearButtonText}
                     <${this.iconCloseEl} slot="after"></${this.iconCloseEl}>
                   </${this.buttonEl}>
@@ -671,7 +775,7 @@ export class ALSearch extends ALElement {
           ${
             this.isEmpty && this.slotNotEmpty('emptyMessage')
               ? html`
-                <${this.dropdownPanelEl} class="al-c-search__dropdown-panel" @keydown=${this.handleKeyDown} ?hasScroll=${true}>
+                <${this.dropdownPanelEl} class="al-c-search__dropdown-panel" ?hasScroll=${true}>
                   ${
                     this.slotNotEmpty('emptyMessage') &&
                     html`
@@ -685,8 +789,8 @@ export class ALSearch extends ALElement {
               : this.isEmpty
                 ? ''
                 : html`
-                <${this.dropdownPanelEl} class="al-c-search__dropdown-panel" @keydown=${this.handleKeyDown} ?hasScroll=${true}>
-                  <slot @select=${this.toggleActive}></slot>
+                <${this.dropdownPanelEl} class="al-c-search__dropdown-panel" ?hasScroll=${true}>
+                  <slot @select=${this.handleOnSelect} @slotchange=${this.setLists}></slot>
                 </${this.dropdownPanelEl}>
               `
           }
@@ -694,7 +798,7 @@ export class ALSearch extends ALElement {
         ${
           this.buttonText
             ? html`
-              <${this.buttonEl} class="al-c-search__submit-button" text=${this.buttonText} variant="primary" ?disabled="${this.isDisabled}">
+              <${this.buttonEl} class="al-c-search__submit-button" variant="primary" ?isDisabled=${this.isDisabled} @click=${this.submitSearch}>
                 ${this.buttonText}
               </${this.buttonEl}>
             `

@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
+import '../layout/layout';
 import './skeleton';
 
 export default {
@@ -15,15 +16,36 @@ export default {
     status: { type: 'beta' },
     layout: 'centered',
   },
-  args: {
-    width: '200',
+  argTypes: {
+    // Unset is the text-line bar; `variant` only adds the two 1:1 shapes.
+    variant: {
+      control: { type: 'select' },
+      options: [undefined, 'circle', 'square']
+    }
   }
 };
 
-const Template = (args) => html`<al-skeleton ${spread(args)} data-testid="skeleton">Hello world</al-skeleton>`;
+/*
+ * A loading list row: an avatar circle beside two text lines. al-layout owns
+ * the arrangement; the skeletons only stand in for the content. Put
+ * aria-busy="true" on the region that is loading.
+ */
+export const Default = () => html`
+  <al-layout direction="row" gap="md" align="center" aria-busy="true">
+    <al-skeleton variant="circle" width="40"></al-skeleton>
+    <al-layout gap="xs">
+      <al-skeleton width="240"></al-skeleton>
+      <al-skeleton width="160"></al-skeleton>
+    </al-layout>
+  </al-layout>
+`;
 
-export const Default = Template.bind({});
-Default.args = {};
+const Template = (args) => html`<al-skeleton ${spread(args)}></al-skeleton>`;
+
+export const Bar = Template.bind({});
+Bar.args = {
+  width: '200',
+};
 
 export const Circle = Template.bind({});
 Circle.args = {
@@ -34,5 +56,6 @@ Circle.args = {
 
 export const Square = Template.bind({});
 Square.args = {
-  variant: 'square'
+  variant: 'square',
+  width: '100',
 };

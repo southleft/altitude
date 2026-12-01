@@ -167,7 +167,8 @@ for (const { component: c, view } of roster) {
     entry.excluded = true;
     entry.note = EXCLUDED[c.tag];
   } else if (knownMissing) {
-    entry.note = 'Known missing in Figma (instance map MISSING_IN_FIGMA) — needs a bespoke build.';
+    // Public text: notes print on the docs site's parity panel (gate:docs-panels).
+    entry.note = 'There is no Figma component set for this component yet; it needs a dedicated build.';
   } else if (!figma) {
     entry.note = `Not yet built in "${project.figma.fileName}".`;
   }

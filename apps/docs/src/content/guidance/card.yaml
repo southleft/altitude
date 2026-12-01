@@ -11,11 +11,13 @@ whenToUse:
     people — where each entry has its own actions.
   - >-
     A block of content needs to be visually separated from the page around it.
-    `variant="bare"` keeps the regions and drops the background, shadow and
-    radius.
+    `variant="bare"` keeps the regions and their arrangement but drops the
+    border, background, radius, region padding and the header and footer
+    rules.
   - >-
-    Cards sit in a grid or a stretched row and their footers should line up. Set
-    `fill` and every card in the row shares one height.
+    Cards sit in a grid or a stretched row and should share one height. Set
+    `fill` and every card in the row takes the row's height; their footers do
+    not line up, because the extra height collects below the last region.
 
 whenNotToUse:
   - text: >-
@@ -46,6 +48,11 @@ dos:
     Put the primary action in `actions-end`, which is the canonical bottom-right
     position, and a secondary one in `actions-start`.
   - >-
+    Put a single overflow control in `action-right`: an icon-only "More
+    actions" button, or an `al-popover` trigger with an `al-menu` inside. It
+    sits at the end of the header row, and it renders that row even when
+    `header` is empty.
+  - >-
     Use the `image` slot for media above the heading, including an avatar —
     that is the common case across the example apps.
   - >-
@@ -54,15 +61,16 @@ dos:
 
 donts:
   - >-
-    Don't slot content into `action-right`. The slot is documented on the
-    component but the template renders no `<slot name="action-right">`, so
-    anything assigned to it does not appear. Put an overflow control in
-    `actions-end` until that is fixed.
+    Don't put a popup that is positioned inside its own component, such as
+    `al-date-time-picker`, in a card. The card clips its overflow (`overflow:
+    hidden`), so the open popup is cut off at the card's edge. The library's
+    top-layer popups — `al-popover`, `al-select`, `al-combobox`, `al-search`
+    and `al-date-picker` — escape that clip where the browser supports the
+    Popover API.
   - >-
-    Don't expect `image` to bleed to the card edge. The card carries a single
-    outer padding and the image region neither resets nor negates it. A card
-    that needs edge-to-edge media wants a component that renders it, not a flag
-    here.
+    Don't expect `image` to bleed to the card edge. The image region keeps a
+    16px inset on every side, and no flag removes it. A card that needs
+    edge-to-edge media wants a component that renders it, not a flag here.
   - >-
     Don't make the whole card a link when it also contains buttons. Nested
     interactive regions leave the user with no way to tell which target they are
@@ -101,7 +109,7 @@ sources:
   - path: libs/al-web-components/components/card/card.ts
     contains: NOT flush to the card edge
     note: >-
-      The recorded correction about the `image` slot — the docs previously
+      The image region keeps its own 16px inset on every side; the docs once
       claimed edge-to-edge media and the code never did that.
   - path: libs/al-web-components/components/card/card.ts
     contains: is dropped entirely
@@ -109,10 +117,48 @@ sources:
       Why `fill` has to be a property: `display: contents` means a height set
       from outside never applies.
   - path: libs/al-web-components/components/card/card.ts
-    contains: action-right
+    contains: 'Renders the header row even when `header` is empty'
     note: >-
-      The slot is declared in the component's documentation; the render function
-      below it emits no matching slot element.
+      The `action-right` slot: a single top-right control at the end of the
+      header row.
+  - path: libs/al-web-components/components/card/card.scss
+    contains: 'overflow: hidden;'
+    note: >-
+      The card clips its overflow.
+  - path: libs/al-web-components/components/date-time-picker/date-time-picker.scss
+    contains: 'position: absolute;'
+    note: >-
+      The date-time picker's popup is absolutely positioned inside the
+      component, so the card cuts it off.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: 'no ancestor clips it'
+    note: >-
+      The popover panel renders in the top layer, so a card does not clip it.
+  - path: libs/al-web-components/components/select/select.ts
+    contains: 'no ancestor clips the panel'
+    note: >-
+      The select panel renders in the top layer.
+  - path: libs/al-web-components/components/combobox/combobox.ts
+    contains: 'no ancestor clips the popup'
+    note: >-
+      The combobox listbox renders in the top layer.
+  - path: libs/al-web-components/components/search/search.ts
+    contains: 'no ancestor clips the panel'
+    note: >-
+      The search suggestions panel renders in the top layer.
+  - path: libs/al-web-components/components/date-picker/date-picker.ts
+    contains: 'no ancestor clips'
+    note: >-
+      The date picker's calendar renders in the top layer.
+  - path: libs/al-web-components/components/card/card.scss
+    contains: 'align-content: flex-start'
+    note: >-
+      In a `fill` row the regions pack at the top and the extra height sits
+      below the last region, so footers do not line up.
+  - path: libs/al-web-components/components/card/card.ts
+    contains: 'removes the border, background, radius and region padding'
+    note: >-
+      What `variant="bare"` drops.
   - path: AGENTS.md
     contains: Arrangement vs. semantics
     note: >-

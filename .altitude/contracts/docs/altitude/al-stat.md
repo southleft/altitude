@@ -4,27 +4,50 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-stat
+A KPI tile: one headline value with its label, an optional change line (a direction caret and
+the delta text, coloured by whether the change is good), an optional word-sized chart and an
+optional footnote. Use it for the figures a dashboard leads with: inventory value, open
+orders, portfolio value, uptime.
 
-A single KPI tile — value, label, and an optional trend delta with a
-directional chevron. Follows the design system's canonical stat-card
-contract (value/label/trend/delta/invertPolarity). Composes into a "KPI
-band" by placing several `<al-stat>` inside a grid (see the KPI Band
-story) or an `<al-layout variant="bento">`.
+`value` and `delta` are text you format: the component never parses or formats a number.
+`trend` is set explicitly, never inferred from `delta`. Up is success ink and down is danger
+ink until `isPolarityInverted` marks a metric where lower is better (cost, latency, churn),
+which swaps only the colours. `size="lg"` is the hero figure: use it for the one number the
+page is about, and `md` (the default) for the tiles around it.
+
+Put an `al-sparkline` (the value's recent shape) or an `al-meter` (the value against a limit)
+in `slot="chart"`; it renders under the change line, full width. Place tiles side by side with
+`al-layout variant="grid"` and `.al-u-grid__item` span classes on each `al-stat`, never page
+CSS.
+
+When not to use it:
+- A change inside running text or a table cell: use `al-delta`.
+- A level against a capacity, on its own: use `al-meter`.
+- Many values to compare, sort or scan: use `al-table`.
+- A series people need to read values from: use `al-line-chart`.
+
+Accessibility: the caret is decorative; the direction is read as visually hidden text before
+the delta ("Trending up, +12%"), so it never depends on colour or the glyph. Whether the change
+is good is carried by colour only, so let `delta` or `description` say it when it matters. The
+slotted chart keeps its own name: give the sparkline or meter a `label`.
 
 ## Figma
 
-No Figma component set is mapped for `al-stat` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Stat**
+- Node id: `4166:24369` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-24369)
 
-## Props (6)
+## Props (8)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `delta` | string | — | — | — |
 | `description` | string | — | — | — |
-| `invertPolarity` | boolean | — | — | — |
+| `invertPolarity` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated alias of isPolarityInverted (stat.ts @deprecated): either one inverts, and the Polarity axis already expresses it. |
+| `isPolarityInverted` | boolean | — | `false` | — |
 | `label` | string | — | — | — |
-| `trend` | enum | `down`, `none`, `up` | `'none'` | — |
+| `size` | enum | `lg`, `md` | `'md'` | **Size** (VARIANT): `Lg`, `Md` |
+| `trend` | enum | `down`, `none`, `up` | `'none'` | **Trend** (VARIANT): `Down`, `None`, `Up` |
 | `value` | string | — | — | — |
 
 #### `delta`
@@ -34,44 +57,72 @@ trend row only renders when this is a non-empty string.
 
 #### `description`
 
-Optional supporting description rendered below the trend row.
+Optional footnote rendered last, below the change line and the chart, such as the period or
+the time of the reading ("As of 3:59 PM ET", "Trailing 90 days").
 
 #### `invertPolarity`
 
 Flips ONLY the success/danger color mapping for metrics where a lower
-number is better (cost, latency, churn). The chevron direction and the
-accessible "Trending up/down" text always reflect the literal `trend`
-value — only the color changes.
+number is better (cost, latency, churn).
+
+#### `isPolarityInverted`
+
+Marks a metric where a lower number is better (cost, latency, churn), so down reads as
+success and up as danger. Only the colour changes: the chevron and the "Trending up/down"
+text always follow `trend`. Same name and meaning as on `al-delta` and `al-sparkline`, so
+set it on a slotted sparkline too.
 
 #### `label`
 
 The metric's label, e.g. "Active users".
 
+#### `size`
+
+The tile's scale.
+- **md** (default) the value in display-sm type (32px in Altitude), for a band of KPI tiles
+- **lg** the hero figure: the value in display-lg type (48px in Altitude) with a larger label
+  and change line, for the one number the page is about. Use one per dashboard.
+
+Both values step down a size below the md breakpoint, as the display type scale does.
+
 #### `trend`
 
-Trend direction.
+Trend direction. Never inferred from `delta`.
 - **none** (default) No trend indicator is rendered
-- **up** Renders an up chevron
-- **down** Renders a down chevron
+- **up** Renders an up chevron, in success ink (danger with `isPolarityInverted`)
+- **down** Renders a down chevron, in danger ink (success with `isPolarityInverted`)
 
 #### `value`
 
 The display value, e.g. "1,234" or "$4.2M". Typed as a string — the
 consumer owns locale formatting, digit grouping, and unit suffixes.
 
+**Figma-expression opt-out (T27):** `invertPolarity` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `size` (Figma property "Size")
+
+- Code values: `lg`, `md`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Lg`, `Md`
+
+### `trend` (Figma property "Trend")
+
+- Code values: `down`, `none`, `up`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Down`, `None`, `Up`
 
 ## States
 
 _No interaction states recorded._
 
-## Slots (1)
+## Slots (2)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
+| `chart` | Optional word-sized chart under the change line: an `al-sparkline` (the value's recent history) or an `al-meter` (the value against a limit). It takes the tile's full width; give it its own `label`. | — | not expressed (by design): Holds an al-sparkline or al-meter, each with its own set: compose that instance under the change line rather than fanning every Stat variant by chart type. |
 | `icon` | Optional leading icon, rendered above the value. | — | — |
+
+**Figma-expression opt-out (T27):** `chart` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (0)
 
@@ -80,11 +131,11 @@ _No events declared._
 ## Accessibility
 
 - ARIA-bearing attributes: —
-- CSS parts: `container`, `trend`, `value`
+- CSS parts: `chart`, `container`, `trend`, `value`
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Trend=default` (source: `measured`)
+**Anatomy case measured:** `Trend=default,Size=default,Polarity=default,Icon=no` (source: `measured`)
 
 ### Root — `<div class="al-c-stat">`
 
@@ -118,9 +169,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-stat`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (16)
+## Tokens referenced (17)
 
-`--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-md`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-display-sm`, `--al-theme-typography-display-sm-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-space-md`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-display-sm`, `--al-theme-typography-display-sm-semibold-letter-spacing`
 
 ---
 

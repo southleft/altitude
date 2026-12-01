@@ -1,0 +1,182 @@
+{
+  "$comment": "VENDORED, not authored here. The input schema the Figma Console MCP tool `figma_check_design_parity` publishes (figma-console-mcp 2.4.1, dist/core/design-code-tools.js, `codeSpecSchema` + the tool's own z.object). build-design-parity-specs.mjs validates every emitted payload against it OFFLINE, and additionally against a strictified copy (additionalProperties:false wherever properties are declared) because the server's zod objects silently STRIP unknown keys - a field the spec sends that the tool drops would otherwise vanish without a word. Re-vendor when the tool version changes: load the tool schema (ToolSearch select:mcp__figma-console__figma_check_design_parity) and replace `schema` below; bump `toolVersion`.",
+  "toolName": "figma_check_design_parity",
+  "toolPackage": "figma-console-mcp",
+  "toolVersion": "2.4.1",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["nodeId", "codeSpec"],
+    "properties": {
+      "canonicalSource": {
+        "default": "design",
+        "description": "Which source is the canonical truth. Fixes will target the other side. Default: 'design'",
+        "enum": ["design", "code"],
+        "type": "string"
+      },
+      "codeSpec": {
+        "description": "Structured code-side component data. Read the component source code first, then fill in the relevant sections.",
+        "type": "object",
+        "properties": {
+          "accessibility": {
+            "description": "Accessibility properties from code. Tip: use figma_scan_code_accessibility with mapToCodeSpec:true to auto-generate this from component HTML.",
+            "type": "object",
+            "properties": {
+              "ariaLabel": { "type": "string" },
+              "ariaRequired": { "type": "boolean" },
+              "contrastRatio": { "type": "number" },
+              "focusVisible": { "type": "boolean" },
+              "keyboardInteractions": { "type": "array", "items": { "type": "string" } },
+              "renderedSize": {
+                "description": "Rendered size [width, height] in px",
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "role": { "type": "string" },
+              "semanticElement": { "description": "Semantic HTML element (e.g., 'button', 'a', 'input')", "type": "string" },
+              "supportsDisabled": { "description": "Whether code supports disabled/aria-disabled state", "type": "boolean" },
+              "supportsError": { "description": "Whether code supports aria-invalid/error state", "type": "boolean" }
+            }
+          },
+          "componentAPI": {
+            "description": "Component API (props, events, slots)",
+            "type": "object",
+            "properties": {
+              "events": { "type": "array", "items": { "type": "string" } },
+              "props": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "type"],
+                  "properties": {
+                    "defaultValue": { "type": ["string", "number", "boolean"] },
+                    "description": { "type": "string" },
+                    "name": { "type": "string" },
+                    "required": { "type": "boolean" },
+                    "type": { "type": "string" },
+                    "values": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              },
+              "slots": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "filePath": { "description": "Path to the component source file", "type": "string" },
+          "metadata": {
+            "description": "Component metadata from code",
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "name": { "type": "string" },
+              "status": { "type": "string" },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "version": { "type": "string" }
+            }
+          },
+          "spacing": {
+            "description": "Spacing and layout properties from code",
+            "type": "object",
+            "properties": {
+              "gap": { "type": "number" },
+              "height": { "type": ["number", "string"] },
+              "layoutDirection": { "enum": ["horizontal", "vertical"], "type": "string" },
+              "maxHeight": { "type": ["number", "string"] },
+              "maxWidth": { "type": ["number", "string"] },
+              "minHeight": { "type": ["number", "string"] },
+              "minWidth": { "description": "px number or CSS length like '320px'", "type": ["number", "string"] },
+              "paddingBottom": { "type": "number" },
+              "paddingLeft": { "type": "number" },
+              "paddingRight": { "type": "number" },
+              "paddingTop": { "type": "number" },
+              "width": { "type": ["number", "string"] }
+            }
+          },
+          "tokens": {
+            "description": "Design token usage in code",
+            "type": "object",
+            "properties": {
+              "hardcodedValues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["property", "value"],
+                  "properties": {
+                    "property": { "type": "string" },
+                    "value": { "type": ["string", "number"] }
+                  }
+                }
+              },
+              "tokenPrefix": { "type": "string" },
+              "usedTokens": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "typography": {
+            "description": "Typography properties from code",
+            "type": "object",
+            "properties": {
+              "fontFamily": { "type": "string" },
+              "fontSize": { "type": "number" },
+              "fontWeight": { "type": ["number", "string"] },
+              "letterSpacing": { "type": "number" },
+              "lineHeight": { "type": ["number", "string"] },
+              "textAlign": { "type": "string" },
+              "textDecoration": { "type": "string" },
+              "textTransform": { "type": "string" }
+            }
+          },
+          "visual": {
+            "description": "Visual properties from code (colors, borders, effects)",
+            "type": "object",
+            "properties": {
+              "backgroundColor": { "type": "string" },
+              "borderColor": { "type": "string" },
+              "borderRadius": { "type": ["number", "string"] },
+              "borderWidth": { "type": "number" },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["type"],
+                  "properties": {
+                    "blur": { "type": "number" },
+                    "color": { "type": "string" },
+                    "offset": {
+                      "type": "object",
+                      "required": ["x", "y"],
+                      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+                    },
+                    "type": { "type": "string" }
+                  }
+                }
+              },
+              "fills": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "color": { "type": "string" }, "opacity": { "type": "number" } }
+                }
+              },
+              "opacity": { "type": "number" },
+              "strokes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "color": { "type": "string" }, "width": { "type": "number" } }
+                }
+              }
+            }
+          }
+        }
+      },
+      "enrich": {
+        "default": true,
+        "description": "Enable token coverage and enrichment analysis. Default: true",
+        "type": "boolean"
+      },
+      "fileUrl": { "description": "Figma file URL. Uses current URL if omitted.", "format": "uri", "type": "string" },
+      "nodeId": { "description": "Component node ID (e.g., '695:313')", "type": "string" }
+    }
+  }
+}

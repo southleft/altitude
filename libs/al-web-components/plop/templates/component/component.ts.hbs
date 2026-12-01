@@ -3,26 +3,41 @@ import { property } from 'lit/decorators.js';
 import { ALElement } from '../ALElement';
 import styles from './{{dashCase name}}.scss';
 
+// AUTHORING NOTES (from the scaffold). Delete this block once the JSDoc below
+// is real. Line comments never reach the CEM; the JSDoc on the class does.
+//
+// The class JSDoc IS the public API: the CEM is generated from it, and every
+// AI-facing artifact (llms.txt, the MCP server, the docs site, contracts,
+// Figma descriptions) is generated from the CEM.
+//
+// 1. DESCRIPTION. Replace the `Component: al-{{dashCase name}}` line with what
+//    the component is for, when to use it and when not to. Every downstream
+//    tool reads that line as "undocumented"; do not keep it as a prefix.
+// 2. TAGS. Document only what exists, in the tag dialect that
+//    scripts/check-jsdoc-dialect.js enforces:
+//      @slot name - What goes in the slot.
+//      @csspart name - What the part is.
+//      @cssproperty --al-{{dashCase name}}-x - What it tunes, and its default.
+//      @fires {CustomEvent<{ value: string }>} on{{pascalCase name}}Change - When it fires and what `detail` carries.
+//    Events are named on<Component><Action> (AGENTS.md) and dispatched with
+//    this.dispatch({ eventName: 'on{{pascalCase name}}Change', detailObj: { value } }).
+// 3. PROPS. The FIRST line of a property's JSDoc is all Figma and the docs
+//    show, so make it a sentence, not a heading. Booleans are is* / has*
+//    (.altitude/API-VOCABULARY.md). Helpers that are not API are `private`,
+//    `protected` or `@internal`.
+// 4. ARRANGEMENT: compose with <al-layout>. Do NOT add a `direction`,
+//    `orientation`, `gap`, `align`, `alignment`, `justify`, `behavior` or
+//    `wrap` property to this component, and do NOT hand-roll `display: flex` /
+//    `grid` in the .scss to arrange SLOTTED children: nest them in <al-layout>
+//    instead. (Styling this component's own internal shadow structure is
+//    fine.) Never scaffold a new `*-group` wrapper: a wrapper owning no
+//    behavior, ARIA relationship or state is <al-layout> with props. See
+//    "Arrangement vs. semantics" in AGENTS.md.
+
 /**
  * Component: al-{{dashCase name}}
  *
- * Document the public surface with the modern tag dialect — the CEM is generated
- * from these tags, and every AI-facing artifact is generated from the CEM.
- * Delete any tag that does not apply; do NOT leave a placeholder description.
- *
- * ARRANGEMENT: compose with <al-layout>. Do NOT add a `direction`,
- * `orientation`, `gap`, `align`, `alignment`, `justify`, `behavior` or `wrap`
- * property to this component, and do NOT hand-roll `display: flex` / `grid` in
- * the .scss to arrange SLOTTED children — nest them in <al-layout> instead.
- * (Styling this component's own internal shadow structure is fine.)
- * Never scaffold a new `*-group` wrapper: a wrapper owning no behavior, ARIA
- * relationship or state is <al-layout> with props. See "Arrangement vs.
- * semantics" in AGENTS.md.
- *
- * @slot - The component content
- * @csspart -
- * @cssproperty --al-theme-... -
- * @event al-{{dashCase name}}-change - Fired when ... (document at the dispatch site too)
+ * @slot - The component content.
  */
 export class AL{{pascalCase name}} extends ALElement {
   static el = 'al-{{dashCase name}}';

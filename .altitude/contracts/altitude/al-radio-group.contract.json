@@ -4,7 +4,7 @@
   "name": "Radio Group",
   "version": "1.0.0",
   "status": "source",
-  "description": "A set of radios that are one question with exactly one answer. Like the checkbox group it renders a real `<fieldset>` and `<legend>` with one shared field note and error note — and on top of that it owns the selection: arrow keys move the checked item, the previous item is unchecked for you, and the selection wraps at both ends.",
+  "description": "A set of radios that are one question with exactly one answer. It renders a\nreal `<fieldset>` and `<legend>` (from `label`) with one shared field note\nand error note, and it owns the selection: checking a radio unchecks the\nprevious one, the arrow keys move the checked item (wrapping at both ends and\nskipping disabled radios), and the group is a single tab stop (the checked\nradio, or the first enabled one).\n\nUse it when the options are mutually exclusive, there are roughly two to\nseven of them, and seeing them all at once helps the user compare: a\nshipping speed, a plan, an order side (buy or sell).\n\nDo not use it when the user may pick several options or none (use\n`al-checkbox-group`), for a long list (use `al-select`), or for one on/off\nsetting that applies immediately (use `al-toggle`).\n\nArrangement: the radios stack in a column; `direction=\"row\"` lays them out\nin a wrapping row. The group renders that arrangement with its own nested\n`<al-layout>`, so do not wrap the radios in a layout of your own.\n\nNote: the group is not form-associated; read the answer from\n`onRadioGroupChange` (or the checked radio's `value`).",
   "semantics": {
     "element": "fieldset",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaDescribedBy",
-      "description": "aria-describedby attribute\n- Applied to the field note or error note for A11y",
+      "description": "The id given to the field note, which the legend references with `aria-describedby`.\nGenerated when a `fieldNote` is set; it is not a reference to an element of yours.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "direction",
-      "description": "Direction\n- **column** (default) stacks the radios\n- **row** lays them out inline, wrapping when they run out of room\n\nThis does NOT re-introduce a hand-rolled arrangement prop. The group\nalready renders an `<al-layout>` around its slotted items; this\nparameterises THAT layout rather than styling the items here, so\n`<al-layout>` remains the single arrangement primitive. The row form is\na documented variant of the group in the design library (Radio Group\nexample, \"Horizontal\" column), which is why it earns a prop instead of\nbeing left to each consumer to compose.",
+      "description": "How the radios are laid out: `column` (the default) stacks them, `row` lays them out inline,\nwrapping when they run out of room.\n\nThis does NOT re-introduce a hand-rolled arrangement prop. The group\nalready renders an `<al-layout>` around its slotted items; this\nparameterises THAT layout rather than styling the items here, so\n`<al-layout>` remains the single arrangement primitive. The row form is\na documented variant of the group in the design library (Radio Group\nexample, \"Horizontal\" column), which is why it earns a prop instead of\nbeing left to each consumer to compose.",
       "type": "enum",
       "rawType": "'row' | 'column'",
       "values": [
@@ -50,7 +50,7 @@
     },
     {
       "name": "errorNote",
-      "description": "Error message\n- An error field note that displays below the radio input",
+      "description": "Error text shown below the radios (with the `error` slot as an alternative). Pair it with `isError`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -64,7 +64,7 @@
     },
     {
       "name": "fieldId",
-      "description": "Id attribute\n- The ID used for A11y and to associate the label with the input",
+      "description": "An id for the group. A unique one is generated when omitted.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -78,7 +78,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "Field note\n- The helper text that displays below the radio input",
+      "description": "Helper text shown below the radios; the legend references it with `aria-describedby`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -92,7 +92,7 @@
     },
     {
       "name": "hideLegend",
-      "description": "Hide legend?\n- If true, hides the legend from displaying",
+      "description": "Whether the legend is visually hidden, for when the surrounding UI already asks the question.\nIt stays the group's accessible name.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -112,7 +112,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute\n- Changes the component's treatment to represent a disabled state",
+      "description": "Whether the whole group is disabled. Passed to every radio when the group first renders.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -133,7 +133,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state\n- Changes the component's treatment to represent an error state",
+      "description": "Whether the group shows the error treatment. Pair it with an `errorNote`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -154,7 +154,7 @@
     },
     {
       "name": "isRequired",
-      "description": "Required attribute\n- Sets the radio to be required for validation",
+      "description": "Whether an answer is required. Passed to every radio (as `required` on its input) when the\ngroup first renders.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -168,7 +168,7 @@
     },
     {
       "name": "label",
-      "description": "Label\n- Displays inside the legend",
+      "description": "The question, rendered as the `<legend>` that names the group. Always set it; use\n`hideLegend` to hide it visually.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -182,21 +182,21 @@
   "events": [
     {
       "name": "onRadioGroupChange",
-      "description": "Fired when the group's selection changes. Detail: `{ checked, name, value }` — taken from the newly checked radio."
+      "description": "Fired when the user changes the group's selection: a click, Space or Enter on a radio, or an arrow key. `e.detail` is taken from the newly checked radio (`checked` is true). Not fired when `isChecked` is set directly."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The radio content, a set of radio items. Items stack in a column by default; for a row, nest them in `<al-layout direction=\"row\" wrap>`."
+      "description": "The `<al-radio>` options, in order. Give them a shared `name` and their own `value`."
     },
     {
       "name": "error",
-      "description": "If content is slotted, it will display in place of the errorNote property"
+      "description": "Replaces the `errorNote` text with custom content."
     },
     {
       "name": "field-note",
-      "description": "If content is slotted, it will display in place of the fieldNote property"
+      "description": "Replaces the `fieldNote` text with custom content."
     }
   ],
   "composition": {
@@ -210,7 +210,6 @@
       {
         "tag": "al-layout",
         "evidence": [
-          "template",
           "import"
         ]
       },
@@ -259,6 +258,9 @@
         {
           "tag": "legend",
           "cls": "al-c-radio-group__legend",
+          "renders": {
+            "prop": "label"
+          },
           "text": "Radio group legend label",
           "fsPx": 14,
           "lhPx": 20,
@@ -310,6 +312,9 @@
               "tag": "div",
               "cls": "al-c-radio",
               "component": "al-radio",
+              "renders": {
+                "slot": ""
+              },
               "box": {
                 "w": 162.5,
                 "h": 40
@@ -433,10 +438,10 @@
                           "tag": "span",
                           "cls": "al-c-radio__custom-radio",
                           "bw4": [
-                            1,
-                            1,
-                            1,
-                            1
+                            2,
+                            2,
+                            2,
+                            2
                           ],
                           "box": {
                             "w": 18,
@@ -446,7 +451,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "background-color": {
@@ -454,8 +463,8 @@
                               "figma": "theme/color/background/transparent-default"
                             },
                             "border": {
-                              "code": "--al-theme-border-width",
-                              "figma": "theme/border/width/@"
+                              "code": "--al-theme-border-width-md",
+                              "figma": "theme/border/width/md"
                             },
                             "border-bottom-left-radius": {
                               "code": "--al-theme-border-radius-round",
@@ -470,8 +479,8 @@
                               "figma": "theme/border/radius/round"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius-round",
@@ -482,8 +491,8 @@
                               "figma": "theme/border/radius/round"
                             },
                             "border-top-width": {
-                              "code": "--al-theme-border-width",
-                              "figma": "theme/border/width/@"
+                              "code": "--al-theme-border-width-md",
+                              "figma": "theme/border/width/md"
                             }
                           },
                           "children": []
@@ -604,6 +613,9 @@
               "tag": "div",
               "cls": "al-c-radio",
               "component": "al-radio",
+              "renders": {
+                "slot": ""
+              },
               "box": {
                 "w": 162.5,
                 "h": 40
@@ -727,10 +739,10 @@
                           "tag": "span",
                           "cls": "al-c-radio__custom-radio",
                           "bw4": [
-                            1,
-                            1,
-                            1,
-                            1
+                            2,
+                            2,
+                            2,
+                            2
                           ],
                           "box": {
                             "w": 18,
@@ -740,7 +752,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "background-color": {
@@ -748,8 +764,8 @@
                               "figma": "theme/color/background/transparent-default"
                             },
                             "border": {
-                              "code": "--al-theme-border-width",
-                              "figma": "theme/border/width/@"
+                              "code": "--al-theme-border-width-md",
+                              "figma": "theme/border/width/md"
                             },
                             "border-bottom-left-radius": {
                               "code": "--al-theme-border-radius-round",
@@ -764,8 +780,8 @@
                               "figma": "theme/border/radius/round"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius-round",
@@ -776,8 +792,8 @@
                               "figma": "theme/border/radius/round"
                             },
                             "border-top-width": {
-                              "code": "--al-theme-border-width",
-                              "figma": "theme/border/width/@"
+                              "code": "--al-theme-border-width-md",
+                              "figma": "theme/border/width/md"
                             }
                           },
                           "children": []
@@ -898,6 +914,9 @@
               "tag": "div",
               "cls": "al-c-radio",
               "component": "al-radio",
+              "renders": {
+                "slot": ""
+              },
               "box": {
                 "w": 162.5,
                 "h": 40
@@ -1021,10 +1040,10 @@
                           "tag": "span",
                           "cls": "al-c-radio__custom-radio",
                           "bw4": [
-                            1,
-                            1,
-                            1,
-                            1
+                            2,
+                            2,
+                            2,
+                            2
                           ],
                           "box": {
                             "w": 18,
@@ -1034,7 +1053,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "background-color": {
@@ -1042,8 +1065,8 @@
                               "figma": "theme/color/background/transparent-default"
                             },
                             "border": {
-                              "code": "--al-theme-border-width",
-                              "figma": "theme/border/width/@"
+                              "code": "--al-theme-border-width-md",
+                              "figma": "theme/border/width/md"
                             },
                             "border-bottom-left-radius": {
                               "code": "--al-theme-border-radius-round",
@@ -1058,8 +1081,8 @@
                               "figma": "theme/border/radius/round"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius-round",
@@ -1070,8 +1093,8 @@
                               "figma": "theme/border/radius/round"
                             },
                             "border-top-width": {
-                              "code": "--al-theme-border-width",
-                              "figma": "theme/border/width/@"
+                              "code": "--al-theme-border-width-md",
+                              "figma": "theme/border/width/md"
                             }
                           },
                           "children": []
@@ -1124,7 +1147,7 @@
                       "tag": "label",
                       "cls": "al-c-radio__label",
                       "box": {
-                        "w": 56.1,
+                        "w": 56,
                         "h": 24
                       },
                       "layout": {
@@ -1157,7 +1180,7 @@
                           "ffCss": "Public Sans",
                           "fwCss": "400",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 19
                           },
                           "layout": {
@@ -1316,6 +1339,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -1329,7 +1355,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1367,6 +1397,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 119.9,
                     "h": 40
@@ -1490,10 +1523,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -1503,7 +1536,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -1511,8 +1548,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -1527,8 +1564,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -1539,8 +1576,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -1661,6 +1698,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 119.9,
                     "h": 40
@@ -1784,10 +1824,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -1797,7 +1837,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -1805,8 +1849,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -1821,8 +1865,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -1833,8 +1877,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -1955,6 +1999,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 119.9,
                     "h": 40
@@ -2078,10 +2125,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -2091,7 +2138,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -2099,8 +2150,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -2115,8 +2166,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -2127,8 +2178,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -2181,7 +2232,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -2214,7 +2265,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -2373,6 +2424,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -2386,7 +2440,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -2424,6 +2482,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 119.9,
                     "h": 40
@@ -2547,10 +2608,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -2560,7 +2621,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -2568,8 +2633,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -2584,8 +2649,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -2596,8 +2661,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -2730,6 +2795,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 119.9,
                     "h": 40
@@ -2853,10 +2921,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -2866,7 +2934,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -2874,8 +2946,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -2890,8 +2962,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -2902,8 +2974,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -3036,6 +3108,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 119.9,
                     "h": 40
@@ -3159,10 +3234,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -3172,7 +3247,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -3180,8 +3259,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -3196,8 +3275,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -3208,8 +3287,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -3266,7 +3345,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -3303,7 +3382,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -3474,6 +3553,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -3487,7 +3569,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -3525,6 +3611,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 130.8,
                     "h": 40
@@ -3648,10 +3737,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -3661,7 +3750,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -3669,8 +3762,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -3685,8 +3778,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -3697,8 +3790,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -3819,6 +3912,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 130.8,
                     "h": 40
@@ -3942,10 +4038,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -3955,7 +4051,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -3963,8 +4063,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -3979,8 +4079,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -3991,8 +4091,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -4113,6 +4213,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 130.8,
                     "h": 40
@@ -4236,10 +4339,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -4249,7 +4352,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -4257,8 +4364,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -4273,8 +4380,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -4285,8 +4392,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -4339,7 +4446,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -4372,7 +4479,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -4621,6 +4728,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -4672,6 +4782,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -4795,10 +4908,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -4808,7 +4921,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -4816,8 +4933,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -4832,8 +4949,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -4844,8 +4961,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -4966,6 +5083,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -5089,10 +5209,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -5102,7 +5222,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -5110,8 +5234,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -5126,8 +5250,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -5138,8 +5262,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -5260,6 +5384,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -5383,10 +5510,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -5396,7 +5523,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -5404,8 +5535,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -5420,8 +5551,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -5432,8 +5563,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -5486,7 +5617,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -5519,7 +5650,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -5678,6 +5809,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -5729,6 +5863,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -5852,10 +5989,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -5865,7 +6002,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -5873,8 +6014,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -5889,8 +6030,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -5901,8 +6042,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -6035,6 +6176,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -6158,10 +6302,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -6171,7 +6315,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -6179,8 +6327,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -6195,8 +6343,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -6207,8 +6355,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -6341,6 +6489,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -6464,10 +6615,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -6477,7 +6628,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -6485,8 +6640,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -6501,8 +6656,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -6513,8 +6668,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -6571,7 +6726,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -6608,7 +6763,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -6779,6 +6934,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -6830,6 +6988,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -6953,10 +7114,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -6966,7 +7127,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -6974,8 +7139,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -6990,8 +7155,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -7002,8 +7167,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -7124,6 +7289,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -7247,10 +7415,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -7260,7 +7428,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -7268,8 +7440,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -7284,8 +7456,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -7296,8 +7468,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -7418,6 +7590,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 162.5,
                     "h": 40
@@ -7541,10 +7716,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -7554,7 +7729,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -7562,8 +7741,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -7578,8 +7757,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -7590,8 +7769,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -7644,7 +7823,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -7677,7 +7856,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -7926,6 +8105,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -7939,7 +8121,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -7991,6 +8177,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 96.5,
                     "h": 40
@@ -8114,10 +8303,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -8127,7 +8316,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -8135,8 +8328,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -8151,8 +8344,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -8163,8 +8356,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -8285,6 +8478,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 99.5,
                     "h": 40
@@ -8408,10 +8604,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -8421,7 +8617,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -8429,8 +8629,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -8445,8 +8645,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -8457,8 +8657,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -8579,8 +8779,11 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
-                    "w": 100.1,
+                    "w": 100,
                     "h": 40
                   },
                   "layout": {
@@ -8608,7 +8811,7 @@
                       "tag": "div",
                       "cls": "al-c-radio__container",
                       "box": {
-                        "w": 100.1,
+                        "w": 100,
                         "h": 40
                       },
                       "layout": {
@@ -8702,10 +8905,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -8715,7 +8918,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -8723,8 +8930,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -8739,8 +8946,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -8751,8 +8958,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -8805,7 +9012,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -8838,7 +9045,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -8997,6 +9204,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -9010,7 +9220,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -9062,6 +9276,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 96.5,
                     "h": 40
@@ -9185,10 +9402,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -9198,7 +9415,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -9206,8 +9427,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -9222,8 +9443,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -9234,8 +9455,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -9368,6 +9589,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 99.5,
                     "h": 40
@@ -9491,10 +9715,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -9504,7 +9728,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -9512,8 +9740,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -9528,8 +9756,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -9540,8 +9768,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -9674,8 +9902,11 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
-                    "w": 100.1,
+                    "w": 100,
                     "h": 40
                   },
                   "layout": {
@@ -9703,7 +9934,7 @@
                       "tag": "div",
                       "cls": "al-c-radio__container",
                       "box": {
-                        "w": 100.1,
+                        "w": 100,
                         "h": 40
                       },
                       "layout": {
@@ -9797,10 +10028,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -9810,7 +10041,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -9818,8 +10053,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -9834,8 +10069,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -9846,8 +10081,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -9904,7 +10139,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -9941,7 +10176,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -10112,6 +10347,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -10125,7 +10363,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -10177,6 +10419,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 96.5,
                     "h": 40
@@ -10300,10 +10545,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -10313,7 +10558,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -10321,8 +10570,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -10337,8 +10586,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -10349,8 +10598,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -10471,6 +10720,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 99.5,
                     "h": 40
@@ -10594,10 +10846,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -10607,7 +10859,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -10615,8 +10871,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -10631,8 +10887,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -10643,8 +10899,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -10765,8 +11021,11 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
-                    "w": 100.1,
+                    "w": 100,
                     "h": 40
                   },
                   "layout": {
@@ -10794,7 +11053,7 @@
                       "tag": "div",
                       "cls": "al-c-radio__container",
                       "box": {
-                        "w": 100.1,
+                        "w": 100,
                         "h": 40
                       },
                       "layout": {
@@ -10888,10 +11147,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -10901,7 +11160,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -10909,8 +11172,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -10925,8 +11188,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -10937,8 +11200,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -10991,7 +11254,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -11024,7 +11287,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -11273,6 +11536,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -11338,6 +11604,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 96.5,
                     "h": 40
@@ -11461,10 +11730,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -11474,7 +11743,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -11482,8 +11755,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -11498,8 +11771,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -11510,8 +11783,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -11632,6 +11905,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 99.5,
                     "h": 40
@@ -11755,10 +12031,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -11768,7 +12044,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -11776,8 +12056,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -11792,8 +12072,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -11804,8 +12084,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -11926,8 +12206,11 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
-                    "w": 100.1,
+                    "w": 100,
                     "h": 40
                   },
                   "layout": {
@@ -11955,7 +12238,7 @@
                       "tag": "div",
                       "cls": "al-c-radio__container",
                       "box": {
-                        "w": 100.1,
+                        "w": 100,
                         "h": 40
                       },
                       "layout": {
@@ -12049,10 +12332,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -12062,7 +12345,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -12070,8 +12357,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -12086,8 +12373,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -12098,8 +12385,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -12152,7 +12439,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -12185,7 +12472,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -12344,6 +12631,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -12409,6 +12699,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 96.5,
                     "h": 40
@@ -12532,10 +12825,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -12545,7 +12838,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -12553,8 +12850,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -12569,8 +12866,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -12581,8 +12878,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -12715,6 +13012,9 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 99.5,
                     "h": 40
@@ -12838,10 +13138,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -12851,7 +13151,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -12859,8 +13163,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -12875,8 +13179,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -12887,8 +13191,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -13021,8 +13325,11 @@
                   "tag": "div",
                   "cls": "al-c-radio al-is-disabled",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
-                    "w": 100.1,
+                    "w": 100,
                     "h": 40
                   },
                   "layout": {
@@ -13050,7 +13357,7 @@
                       "tag": "div",
                       "cls": "al-c-radio__container",
                       "box": {
-                        "w": 100.1,
+                        "w": 100,
                         "h": 40
                       },
                       "layout": {
@@ -13144,10 +13451,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -13157,7 +13464,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -13165,8 +13476,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -13181,8 +13492,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -13193,8 +13504,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "opacity": {
                                   "code": "--al-theme-opacity-disabled",
@@ -13251,7 +13562,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -13288,7 +13599,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -13459,6 +13770,9 @@
             {
               "tag": "legend",
               "cls": "al-c-radio-group__legend",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Radio group legend label",
               "fsPx": 14,
               "lhPx": 20,
@@ -13524,6 +13838,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 96.5,
                     "h": 40
@@ -13647,10 +13964,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -13660,7 +13977,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -13668,8 +13989,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -13684,8 +14005,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -13696,8 +14017,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -13818,6 +14139,9 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
                     "w": 99.5,
                     "h": 40
@@ -13941,10 +14265,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -13954,7 +14278,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -13962,8 +14290,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -13978,8 +14306,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -13990,8 +14318,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -14112,8 +14440,11 @@
                   "tag": "div",
                   "cls": "al-c-radio",
                   "component": "al-radio",
+                  "renders": {
+                    "slot": ""
+                  },
                   "box": {
-                    "w": 100.1,
+                    "w": 100,
                     "h": 40
                   },
                   "layout": {
@@ -14141,7 +14472,7 @@
                       "tag": "div",
                       "cls": "al-c-radio__container",
                       "box": {
-                        "w": 100.1,
+                        "w": 100,
                         "h": 40
                       },
                       "layout": {
@@ -14235,10 +14566,10 @@
                               "tag": "span",
                               "cls": "al-c-radio__custom-radio",
                               "bw4": [
-                                1,
-                                1,
-                                1,
-                                1
+                                2,
+                                2,
+                                2,
+                                2
                               ],
                               "box": {
                                 "w": 18,
@@ -14248,7 +14579,11 @@
                                 "display": "block",
                                 "direction": "row",
                                 "align": "normal",
-                                "justify": "normal"
+                                "justify": "normal",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "background-color": {
@@ -14256,8 +14591,8 @@
                                   "figma": "theme/color/background/transparent-default"
                                 },
                                 "border": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 },
                                 "border-bottom-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -14272,8 +14607,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-color": {
-                                  "code": "--al-theme-color-border-neutral-default",
-                                  "figma": "theme/color/border/neutral-default"
+                                  "code": "--al-theme-color-border-neutral-strong",
+                                  "figma": "theme/color/border/neutral-strong"
                                 },
                                 "border-top-left-radius": {
                                   "code": "--al-theme-border-radius-round",
@@ -14284,8 +14619,8 @@
                                   "figma": "theme/border/radius/round"
                                 },
                                 "border-top-width": {
-                                  "code": "--al-theme-border-width",
-                                  "figma": "theme/border/width/@"
+                                  "code": "--al-theme-border-width-md",
+                                  "figma": "theme/border/width/md"
                                 }
                               },
                               "children": []
@@ -14338,7 +14673,7 @@
                           "tag": "label",
                           "cls": "al-c-radio__label",
                           "box": {
-                            "w": 56.1,
+                            "w": 56,
                             "h": 24
                           },
                           "layout": {
@@ -14371,7 +14706,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 56.1,
+                                "w": 56,
                                 "h": 19
                               },
                               "layout": {
@@ -14591,9 +14926,9 @@
   },
   "tokens": [
     "--al-theme-border-radius-round",
-    "--al-theme-border-width",
+    "--al-theme-border-width-md",
     "--al-theme-color-background-transparent-default",
-    "--al-theme-color-border-neutral-default",
+    "--al-theme-color-border-neutral-strong",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",
     "--al-theme-size-control",

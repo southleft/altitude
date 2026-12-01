@@ -97,8 +97,8 @@ console.log('\n4. The tracked index');
     assert('the index exists (pnpm run evals:traps -- --write)', false);
   } else {
     const index = JSON.parse(readFileSync(INDEX, 'utf8'));
-    assert('it counts all 72 currently authored traps, including the four September repair findings',
-      index.totals.traps === 72);
+    assert('it counts all 74 currently authored traps, including the four September repair findings and the two from 2026-11-30 (generate #19, repair #16)',
+      index.totals.traps === 74);
     assert('every skill contributes', Object.values(index.totals.bySkill).every((n) => n > 0));
     assert('the per-skill counts sum to the total',
       Object.values(index.totals.bySkill).reduce((a, b) => a + b, 0) === index.totals.traps);

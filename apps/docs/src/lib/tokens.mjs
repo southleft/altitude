@@ -84,7 +84,7 @@ export function colorRamps() {
     if (!ramps.has(family)) {
       ramps.set(family, {
         family,
-        label: family.replace(/-/g, ' ').replace(/\w/g, (c) => c.toUpperCase()),
+        label: family.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
         prefix: `--al-color-${family}-*`,
         steps: [],
       });
@@ -179,87 +179,261 @@ export function typeScale() {
     .sort((a, b) => b.px - a.px || a.name.localeCompare(b.name));
 }
 
+/* --------------------------------------------- per-project values, by mode */
+
+/**
+ * WHAT A TOKEN ACTUALLY RESOLVES TO, PER DESIGN SYSTEM AND PER MODE.
+ *
+ * `tokens.json` above is ONE column of values: the base bundle's `:root` block.
+ * That block carries the DARK semantic values (measured 2026-11-29: every
+ * declaration in each project's `[data-al-mode='dark']` block equals its `:root`
+ * declaration), while `<al-theme>` with no mode renders LIGHT. So a values
+ * table read from it told an agent `--al-theme-color-content-neutral-default`
+ * was #f1f0ea — the dark-mode text colour — for the mode every page starts in.
+ * And it was the same table on every site: Southleft's "every token" section
+ * was byte-identical to Altitude's although its stylesheet redeclares the
+ * palette.
+ *
+ * The truth is the design system's own stylesheet, `project/<id>.css`
+ * (emitted by `styles/tokens-config.v5.mjs`, served as the package export
+ * `./project/*`). It has three blocks:
+ *
+ *   `:root, [data-al-project='<id>']`   every token, default mode
+ *   `[data-al-mode='light']`             the light deltas
+ *   `[data-al-mode='dark']`              the dark deltas
+ *
+ * and `<al-theme mode>` mirrors `mode` onto `data-al-mode`, so a value in
+ * mode M is: the M block's declaration, else the base block's, else the
+ * shared base bundle's. `var()` references resolve against that SAME lookup,
+ * because custom properties substitute on the element that declares them.
+ *
+ * A project with no stylesheet (a third system that has not built one yet)
+ * reports `available: false` and falls back to the base bundle in both modes,
+ * saying so, rather than borrowing another system's file.
+ */
+const PROJECT_CSS_DIR = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'css', 'project');
+const MAIN_CSS = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'main.css');
+
+/** `--al-x: v;` declarations of one CSS block body, in order. */
+function declarations(body) {
+  const map = new Map();
+  for (const match of body.matchAll(/(--al-[a-z0-9-]+)\s*:\s*([^;]+);/g)) map.set(match[1].slice(2), match[2].trim());
+  return map;
+}
+
+/**
+ * The custom properties the base bundle (`css/main.css`) actually EMITS on
+ * `:root`. Not every `tokens.json` name is one: the `al-breakpoint-*` values
+ * are SCSS/JSON only, because a custom property cannot be read inside a media
+ * query — so `var(--al-breakpoint-md)` resolves to nothing, and a table that
+ * told an agent to "write them as var(--al-…)" was wrong for exactly those.
+ */
+const EMITTED = (() => {
+  try {
+    const source = fs.readFileSync(MAIN_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // The first `:root { … }` rule body. Comments are stripped first (main.css
+    // documents `:root` in prose), and the selector may follow a `;` (an
+    // `@layer` statement) or a `}` — so it is anchored on neither.
+    const root = /(?:^|[;}])\s*:root\s*\{([^{}]*)\}/.exec(source);
+    return root ? new Set(declarations(root[1]).keys()) : null;
+  } catch {
+    return null;
+  }
+})();
+
+const BUNDLE_CACHE = new Map();
+
+/**
+ * One project's stylesheet, parsed into its three blocks.
+ *
+ * @param {{ id: string }} project
+ * @returns {{ available: boolean, file: string, reason: string | null,
+ *   base: Map<string,string>, light: Map<string,string>, dark: Map<string,string> }}
+ */
+export function projectBundle(project) {
+  const cached = BUNDLE_CACHE.get(project.id);
+  if (cached) return cached;
+  const file = `project/${project.id}.css`;
+  const absolute = path.join(PROJECT_CSS_DIR, `${project.id}.css`);
+  let result;
+  try {
+    const source = fs.readFileSync(absolute, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const blocks = { base: new Map(), light: new Map(), dark: new Map() };
+    for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector = match[1].trim();
+      const which = /data-al-mode=['"]?light/.test(selector)
+        ? 'light'
+        : /data-al-mode=['"]?dark/.test(selector)
+          ? 'dark'
+          : /:root|data-al-project/.test(selector)
+            ? 'base'
+            : null;
+      if (!which) continue;
+      for (const [name, raw] of declarations(match[2])) blocks[which].set(name, raw);
+    }
+    result = { available: blocks.base.size > 0, file, reason: blocks.base.size ? null : `${file} declares no :root block.`, ...blocks };
+  } catch (error) {
+    result = {
+      available: false,
+      file,
+      reason:
+        error.code === 'ENOENT'
+          ? `No ${file} has been built for this design system, so its values below are the shared base bundle's (build it with \`pnpm --filter @southleft/al-web-components build:tokens\`).`
+          : `${file} could not be read: ${error.message}`,
+      base: new Map(),
+      light: new Map(),
+      dark: new Map(),
+    };
+  }
+  BUNDLE_CACHE.set(project.id, result);
+  return result;
+}
+
+/** rem → px at the 16px root, so `0.5rem` and `8px` compare equal. */
+function normalizeLength(value) {
+  return String(value).replace(/(-?\d*\.?\d+)rem\b/g, (_, n) => `${+(parseFloat(n) * 16).toFixed(4)}px`);
+}
+
+/**
+ * Resolve every `var(--al-…)` inside `raw` against one mode's lookup. Bounded
+ * and cycle-safe; a name the lookup does not know is left as written, which is
+ * what the browser would do (minus the fallback, which no token here uses).
+ */
+function resolveIn(raw, lookup, depth = 0) {
+  if (typeof raw !== 'string' || depth > 12) return raw;
+  return raw.replace(/var\(--([a-z0-9-]+)\)/g, (whole, name) => {
+    const next = lookup(name);
+    return next === undefined ? whole : resolveIn(next, lookup, depth + 1);
+  });
+}
+
+/**
+ * Every token name with its LIGHT and DARK value under one project's
+ * stylesheet. The name set is the base bundle's (`tokens.json`) plus anything
+ * the project's stylesheet declares that the base does not.
+ *
+ * Each row: `{ name, cssProperty, light: {raw, value}, dark: {raw, value} }`.
+ * `cssProperty` is false for a name that is a VALUE ONLY — emitted by neither
+ * stylesheet, so unusable as `var(--…)`.
+ */
+const VALUES_CACHE = new Map();
+
+export function tokenValuesFor(project) {
+  const cached = VALUES_CACHE.get(project.id);
+  if (cached) return cached;
+  const bundle = projectBundle(project);
+  const names = new Set([...Object.keys(TOKENS), ...bundle.base.keys(), ...bundle.light.keys(), ...bundle.dark.keys()]);
+  const lookupFor = (mode) => (name) => bundle[mode].get(name) ?? bundle.base.get(name) ?? TOKENS[name];
+  const light = lookupFor('light');
+  const dark = lookupFor('dark');
+  const rows = [...names]
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((name) => {
+      const lightRaw = light(name);
+      const darkRaw = dark(name);
+      return {
+        name,
+        cssProperty: bundle.base.has(name) || bundle.light.has(name) || bundle.dark.has(name) || (EMITTED?.has(name) ?? true),
+        light: { raw: lightRaw, value: resolveIn(lightRaw, light) },
+        dark: { raw: darkRaw, value: resolveIn(darkRaw, dark) },
+      };
+    });
+  const result = {
+    available: bundle.available,
+    reason: bundle.reason,
+    file: bundle.file,
+    rows,
+    count: rows.length,
+    customProperties: rows.filter((row) => row.cssProperty).length,
+    valueOnly: rows.filter((row) => !row.cssProperty).map((row) => row.name),
+    /**
+     * Which mode a page gets when NOTHING sets one — no `<al-theme>`, no
+     * `data-al-mode` anywhere: the `:root` block. Derived by comparing that
+     * block with the two mode blocks, never assumed.
+     */
+    rootMode: (() => {
+      if (!bundle.available) return null;
+      const same = (mode) => [...bundle[mode]].every(([name, raw]) => bundle.base.get(name) === raw);
+      if (same('dark') && !same('light')) return 'dark';
+      if (same('light') && !same('dark')) return 'light';
+      return null;
+    })(),
+  };
+  VALUES_CACHE.set(project.id, result);
+  return result;
+}
+
 /* ---------------------------------------------------------- brand overrides */
 
 /**
- * What ONE brand changes about the token layer.
+ * What ONE design system changes about the token layer — the properties whose
+ * resolved value, in light or in dark, differs from the REFERENCE system's.
  *
- * `tokens.json` above is the base `:root` bundle — the neutral reference every
- * brand composes on top of. A brand is a DELTA over it, emitted by
- * `styles/tokens-config.v5.mjs` as a scoped `:host([brand='<id>'])` partial in
- * `styles/dist-v5/scss/host/`. This reads that partial so a brand's Foundations
- * page can say which properties it actually moves, rather than restating the
- * base bundle under a different name.
+ * The reference is the registry's default project, whose stylesheet is the
+ * base bundle (its `:root` block declares the same values as `css/main.css`).
+ * Comparing a system against it, mode for mode, answers the question the
+ * Foundations page asks — "what does this brand move?" — and nothing else.
  *
- * The neutral reference brand emits NO partial (it IS the base), so an absent
- * file means "this brand overrides nothing" — not an error. The directory is a
- * gitignored build artifact, so a missing directory means the same thing for a
- * checkout that has not run `build:tokens`; both are reported as `available:
- * false` with the reason rather than as zero.
+ * This used to read the `:host([brand='<id>'])` partials in
+ * `styles/dist-v5/scss/host/`, which nothing loads since the brand attribute
+ * was removed (2026-09-10), and compared each LIGHT-block value against the
+ * base `:root` (dark) value. So mode differences were reported as brand
+ * differences — "Altitude redeclares 125 properties" when 99 of them were
+ * identical to the base — and a reader could not find the handful that matter.
+ * Only differing rows are returned now, normalised (`0.5rem` equals `8px`).
+ *
+ * @param {object} project   a docs project record (projects.mjs)
+ * @param {object} reference the default project's record
  */
-export function brandOverrides(brand) {
-  const dir = path.join(
-    REPO_ROOT,
-    'libs',
-    'al-web-components',
-    'styles',
-    'dist-v5',
-    'scss',
-    'host'
-  );
-  if (!fs.existsSync(dir)) {
-    return {
-      available: false,
-      brand,
-      properties: [],
-      reason:
-        'The scoped token partials have not been built in this checkout (styles/dist-v5/scss/host is a build artifact of `pnpm --filter @southleft/al-web-components build:tokens`), so what this brand overrides cannot be reported.',
-    };
+export function brandOverrides(project, reference) {
+  const own = tokenValuesFor(project);
+  const isReference = !reference || reference.id === project.id;
+  if (!own.available) {
+    return { available: false, isReference, reference: reference ?? null, file: own.file, compared: 0, properties: [], reason: own.reason };
   }
-
-  // One brand emits up to three blocks: the mode-independent one and a
-  // light/dark pair. They are read together because a reader asking "what does
-  // this brand change" means all of it, not the third of it that happens to be
-  // mode-independent.
-  const files = fs
-    .readdirSync(dir)
-    .filter((name) => new RegExp(`^tokens-brand-${brand}(-light|-dark)?\\.scss$`).test(name));
-
-  if (files.length === 0) {
+  if (isReference) {
     return {
       available: true,
-      brand,
+      isReference: true,
+      reference: null,
+      file: own.file,
+      compared: own.count,
       properties: [],
       reason:
-        'This brand emits no scoped override block — it is the neutral reference the base token bundle already publishes.',
+        `This is the reference design system: ${own.file} is the base bundle, plus a light and a dark block. ` +
+        'Every other system on this site is described as its differences from this one.',
     };
   }
-
-  const byName = new Map();
-  for (const name of files.sort()) {
-    const block = /-light\.scss$/.test(name) ? 'light' : /-dark\.scss$/.test(name) ? 'dark' : 'base';
-    const source = fs.readFileSync(path.join(dir, name), 'utf8');
-    for (const match of source.matchAll(/^\s*(--al-[a-z0-9-]+)\s*:\s*([^;]+);/gm)) {
-      const [, property, raw] = match;
-      const existing = byName.get(property);
-      if (existing) {
-        if (!existing.blocks.includes(block)) existing.blocks.push(block);
-        continue;
-      }
-      byName.set(property, {
-        name: property,
-        blocks: [block],
-        raw: raw.trim(),
-        value: resolve(raw.trim()),
-        base: TOKENS[property.slice(2)] ?? null,
-      });
-    }
-  }
-
+  const theirs = new Map(tokenValuesFor(reference).rows.map((row) => [row.name, row]));
+  const differs = (a, b) => normalizeLength(a ?? '') !== normalizeLength(b ?? '');
+  const properties = own.rows
+    .map((row) => {
+      const ref = theirs.get(row.name);
+      const light = differs(row.light.value, ref?.light.value);
+      const dark = differs(row.dark.value, ref?.dark.value);
+      if (!light && !dark) return null;
+      return {
+        name: `--${row.name}`,
+        modes: [light && 'light', dark && 'dark'].filter(Boolean),
+        light: row.light.value,
+        dark: row.dark.value,
+        referenceLight: ref?.light.value ?? null,
+        referenceDark: ref?.dark.value ?? null,
+        /** For the single-value renderers: the mode-independent value when both modes agree. */
+        value: row.light.value === row.dark.value ? row.light.value : `${row.light.value} / ${row.dark.value}`,
+        base: ref ? (ref.light.value === ref.dark.value ? ref.light.value : `${ref.light.value} / ${ref.dark.value}`) : null,
+      };
+    })
+    .filter(Boolean);
   return {
     available: true,
-    brand,
-    properties: [...byName.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    reason: null,
+    isReference: false,
+    reference,
+    file: own.file,
+    compared: own.count,
+    properties,
+    reason: properties.length
+      ? null
+      : `${own.file} resolves every token to the same value as the reference system, in both modes.`,
   };
 }

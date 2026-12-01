@@ -25,6 +25,8 @@ checked for staleness (`--check-drift`, contract ↔ code):
 | token references inside `anatomy` / `tokens` | `scripts/figma-atoms/token-map.mjs` (`CSS_TO_TOKEN`) |
 | `conditionalBindings` | the component's own `.scss` — BEM modifier classes (`.al-c-<tag>--<suffix>`) and nested pseudo-class/attribute state rules, parsed with `postcss-scss`; omitted for a component whose `.scss` has neither. Derived from source that IS available in CI, so it participates fully in `--check-drift` / `--check-determinism`, never excluded the way anatomy is when `spec-light.json` is unavailable. |
 | `composition` | the component's own source — the al-* tags its template renders + sibling imports |
+| `props[].deprecated` | the CEM's `@deprecated` (its message, verbatim) |
+| `anatomy` nodes' `renders` (`{prop}` / `{slot}`) | the measured node plus the measurement plan (`scripts/figma-atoms/plan.mjs`): a text equal to exactly one string attribute that case set, or slotted content matching that case's slot content; positive matches only (`emit-contracts.mjs` rendersOf) |
 
 `status` and `version` are **curation metadata, not a derived fact**, and
 `--check-drift` excludes both from its comparison for exactly that reason.
@@ -288,8 +290,12 @@ are shared across every cell. Per-Variant colors and Hover/Disabled deltas
 come from `conditionalBindings`; a component with none renders every cell
 identically. `active` has no SCSS source in `al-button` (no `&:active`
 rule), so its row renders as Default until a component's `.scss` defines
-one. Anatomy carries no literal text content, so the Text property's
-default is a placeholder.
+one. The Text property carries MEASURED copy (anatomy `text`): a walk-built
+set gets one only when it draws own text outside nested instances (its
+copy otherwise belongs to the nested sets' own Text properties), and the
+builder removes — and names, `component-property-unwired-removed:<name>` —
+any property it could wire to no node (2026-11-29). Only the label recipe
+falls back to the display name, and says so in `degradations`.
 
 ### Slot placeholder instances
 
@@ -496,8 +502,17 @@ Figma surface entirely. Schema-additive, hand-curated only, no derivation
 source:
 
 - `props[].bindings.figma.omit: true` — e.g. al-button's `fullWidth` (both
-  projects); typically the ONLY key on the `figma` object when set.
-- `slots[].figmaOmit: true` — a `before`/`after` slot.
+  projects); typically the ONLY key on the `figma` object when set, plus an
+  optional `omitReason` (al-stat's deprecated `invertPolarity`).
+- `slots[].figmaOmit: true` (+ optional `figmaOmitReason`) — e.g. al-stat's
+  `chart` slot, which holds another component's set.
+
+**Coverage misses** (2026-11-30): every prop or slot that a generated set
+represents by no variant axis, component property or drawn node (`renders`),
+and that is not omitted, is NAMED in the ops degradations as
+`unrepresented-prop:<name>` / `unrepresented-slot:<name>`, and
+`generate-figma.mjs` prints the list. Curate an omit with its reason, or add a
+measured case, to clear one.
 
 **Generator effect** (`generate-figma.mjs`): an omitted prop/slot produces
 **nothing** — no VARIANT axis, no BOOLEAN property, no icon instance, no

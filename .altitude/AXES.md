@@ -1,7 +1,11 @@
 # Preset axes — six token-driven axes, and the brand-as-recipe rule
 
-> **Scope.** The six `<al-theme>` axes — `brand`, `mode`, `density`,
+> **Scope.** The six theming axes — `brand`, `mode`, `density`,
 > `contrast`, `shape`, `motion` — and how each is expressed as DTCG tokens.
+> Five are `<al-theme>` attributes. `brand` stopped being one on 2026-09-10
+> (#42): a design system is now the stylesheet the page loads,
+> `@southleft/al-web-components/project/<id>.css`, so "brand" below means that
+> stylesheet's token set, never an attribute.
 > `shape` and `motion` were added by spec `2026-08-20-token-axes-expansion`,
 > modeled on southleft/figma's "Hyper Token" collections (Shape, Motion,
 > Appearance). Since 2026-10 density/contrast/motion/shape are mode files under
@@ -12,7 +16,8 @@
 
 ## 1. The rule: a brand LOOK is a recipe, never one attribute flip
 
-`<al-theme>` now carries six axes: `brand`, `mode`, `density`, `contrast`,
+A themed subtree has six axes: `brand` (the system stylesheet the page
+loads), and the five `<al-theme>` attributes `mode`, `density`, `contrast`,
 `shape`, `motion`. Each is independent — setting one never implies or
 constrains another — and every combination is legal. A **preset**
 (`libs/al-web-components/theme-presets.ts`) is nothing more than a named tuple
@@ -128,8 +133,9 @@ the axes multiply (2 brands × 3 shapes × 3 motions = a combinatorial file
 explosion) instead of compose. The axis rules are brand-agnostic by
 construction — a direct `:host` declaration beats inheritance whatever the
 brand — and only the FALLBACK path is brand-aware. Six axes stay six
-independent dials. (The specificity budget forbids combining them anyway:
-`:host([brand][mode])` already sits on the 0,3,0 ceiling.)
+independent dials. (The `:host([brand][mode])` blocks that once sat on the
+0,3,0 specificity ceiling were removed with the `brand` attribute on
+2026-09-10; the palette is the project stylesheet now.)
 
 ### 2.1 Shape (`<al-theme shape="default|sharp|pill">`)
 
@@ -213,9 +219,10 @@ guaranteed-invalid value, so `var(--role, var(--legacy))` takes its fallback —
 precisely the "genuinely absent" state §2.3 requires. The legacy pair cannot do
 that (`unset` on a custom property means `inherit`, i.e. the ancestor's zero),
 so `full` restates it from tier 1; the build checks that restatement equals
-`:root`. (`scripts/verify-motion-axis.mjs` was written to prove the nesting
-cases in a browser, but it targets Storybook stories that no longer exist and
-cannot run as written.)
+`:root`. (A `verify-motion-axis.mjs` script was written to prove the nesting
+cases in a browser, but it targeted Storybook stories that no longer exist and
+could not run as written; it was deleted on 2026-11-29. No live check covers
+these nesting cases.)
 
 ### 2.3 Why role tokens have no tier-2 `:root` default
 
@@ -226,13 +233,14 @@ var(--al-theme-border-radius)` in `:root`). It looked right in the generated
 CSS text and it is wrong: a browser resolves an INHERITED custom property's
 `var()` reference ONCE, at the element that declares it — `:root` — and what
 inherits down the tree is the already-resolved VALUE, not a live formula
-that re-evaluates per descendant. Every brand's `<al-theme brand="x">` would
-therefore inherit `:root`'s own (altitude) resolution of
+that re-evaluates per descendant. Every brand's scope (then
+`<al-theme brand="x">`; today a `[data-al-project="x"]` subtree, which hits the
+same rule) would therefore inherit `:root`'s own (altitude) resolution of
 `--al-theme-border-radius`, silently discarding the brand's own override.
 
 Proven live, not just reasoned about: with the self-referencing draft,
 `getComputedStyle(host).getPropertyValue('--al-theme-border-radius-role-action')`
-read a stale value on `<al-theme brand="southleft">` while
+read a stale value on the then-current `<al-theme brand="southleft">` while
 `--al-theme-border-radius` on the SAME host correctly read the brand's own
 value — the role token had gone brand-blind. (Motion's role tokens happened to
 be safe with the same pattern, because no brand touches `theme.animation.*` —
@@ -292,9 +300,21 @@ consumer reads it with no `var()` fallback, so neither remedy works: `initial`
 would leave consumers with CSS's own initial value (`transparent` for
 `background-color` — dividers would vanish), and a restated value would bake
 one brand+mode's colour into every other (the §2.3 bug). The real fix is a
-role token with a fallback at every consumer — out of scope. Measured: `more`
-is already a no-op for this property on any branded, moded host, because the
-0,3,0 brand+mode partial outranks `[contrast='more']` (0,2,0).
+role token with a fallback at every consumer — out of scope.
+
+**A document rule on the same element beats the axis rules.** The axis rules
+are `:host([…])` rules inside the component's shadow styles, and for normal
+declarations CSS lets the outer (document) context win before specificity is
+even compared. Measured 2026-11-29 against the built bundles: on
+`<al-theme mode="light" contrast="more">`, the project stylesheet's
+`[data-al-mode='light']` block — which matches the same element, because the
+host mirrors `mode` onto itself — keeps `--al-theme-color-border-neutral-default`
+at its light value instead of `currentColor` (`--al-theme-opacity-disabled` does
+reach 1, since no mode block declares it). On a host that also carries
+`data-al-project` — the docs site's shell — `contrast="more"` changes nothing at
+all: the `[data-al-project]` block re-declares `--al-theme-opacity-disabled`
+(0.4) on that element. Set `contrast` on a nested `<al-theme>` that carries
+neither attribute itself.
 
 ## 3. Recipe presets — RETIRED 2026-08-25
 

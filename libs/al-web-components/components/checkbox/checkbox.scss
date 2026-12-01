@@ -133,8 +133,17 @@
 
     /**
      * Custom checkbox with error
+     *
+     * The error edge must stay visible when the box is CHECKED as well
+     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #3). The checked rule above is
+     * (0,3,0) and beat a plain `.al-is-error &` (0,2,0), so a checked box in
+     * error drew the primary edge and looked valid. The second selector
+     * restates the checked case at (0,4,0). Indeterminate is (0,2,0) and
+     * already lost to the plain rule by source order. The fill and the glyph
+     * stay primary: only the edge carries the error, as it does unchecked.
      */
-    .al-is-error & {
+    .al-is-error &,
+    .al-is-error .al-c-checkbox__input:checked + & {
       border-color: var(--al-theme-color-border-danger-default);
     }
 

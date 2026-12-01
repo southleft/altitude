@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-stepper.schema.json",
   "title": "ALStepper (al-stepper)",
-  "description": "Component: al-stepper",
+  "description": "A read-only progress indicator for an ordered, multi-step task — checkout,\nonboarding, a setup wizard. It shows every step with its number, which steps\nare complete and which one is current.\n\nPut one `<al-stepper-item>` per step in the default slot, in order. The\nstepper numbers them (1, 2, 3 …), hides the connector after the last one and\napplies its orientation to every item; steps added or removed later are\nrenumbered. YOU drive progress: as the user advances, set `isComplete` on\nfinished steps and `isActive` on the current one (it gets\n`aria-current=\"step\"`).\n\nIt is display-only: it fires no events and its steps are not clickable or\nfocusable, so put the Back / Next controls (`<al-button>`) in your own\nlayout. Renders a `<ul role=\"list\">` of steps.\n\nDo not use it for: switching between peer views (use `<al-tabs>`); progress\nof a single operation (use `<al-progress>`); showing where a page sits in a\nhierarchy (use `<al-breadcrumbs>`); paging through results (use `<al-pagination>`).",
   "type": "object",
   "altitude": {
     "tagName": "al-stepper",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The stepper content, a set of stepper items",
+        "description": "The `<al-stepper-item>` elements, one per step, in order.",
         "name": ""
       }
     ],

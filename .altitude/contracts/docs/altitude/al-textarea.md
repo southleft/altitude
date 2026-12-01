@@ -4,7 +4,28 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-textarea
+A labelled multi-line text field for free-form text: a product description,
+an order note, a support message, a comment. Renders a native `<textarea>`
+with a top-aligned label, optional helper text (`fieldNote`), a validation
+message (`errorNote`, shown while `isError`) and, when `maxLength` is set, a
+live character count.
+
+Always set `label`: it is the field's accessible name (the default, "Label",
+names nothing). Use `hideLabel` to hide it visually; it stays in the
+accessibility tree.
+
+Do not use it for a single line of text (use `<al-input>`), for choosing
+from a fixed set of options (use `<al-select>` or `<al-radio-group>`), or
+for a number (use `<al-input-stepper>`).
+
+Forms: the element is form-associated, so inside a `<form>` its `value` is
+submitted under `name` (nothing while `isDisabled`), and `form.reset()`
+restores the `value` attribute. `isRequired` is announced but does not block
+submission: validate, then set `isError` and `errorNote`.
+
+`--al-textarea-padding-start` / `--al-textarea-padding-end` are written by
+the component when `before` / `after` content is slotted, to clear it; they
+are not override hooks.
 
 ## Figma
 
@@ -12,7 +33,7 @@ Component: al-textarea
 - Node id: `3544:49378` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3544-49378)
 
-## Props (21)
+## Props (20)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
@@ -22,16 +43,15 @@ Component: al-textarea
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `hideLabel` | boolean | — | — | **Show Label** (BOOLEAN) |
-| `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
+| `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
-| `isFocused` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
+| `isFocused` | boolean | — | — | _not expressed in Figma (by design)_: Autofocus on first render, not a focus state (the State axis draws focus); no visual face. |
 | `isOptional` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isReadonly` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isRequired` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `label` | string | — | `'Label'` | — |
 | `maxLength` | number | — | — | _not expressed in Figma (by design)_ |
-| `maxLengthValue` | number | — | — | _not expressed in Figma (by design)_ |
 | `minLength` | number | — | — | _not expressed in Figma (by design)_ |
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
 | `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
@@ -40,114 +60,114 @@ Component: al-textarea
 
 #### `ariaDescribedBy`
 
-aria-describedby attribute
-- Applied to the field note or error note for A11y
+The `id` given to the rendered field note; the inner `<textarea>`'s
+`aria-describedby` lists it. Despite the name it is not an id you point
+at your own element. Generated when a field note is present; set it only
+when you need a stable id.
 
 #### `cols`
 
-Cols attribute
-- Specifies the visible width of a text area
+Visible width of the field, in average character widths (the native `cols`
+attribute). The field still stretches to its container's width; set this only
+for an explicit minimum.
 
 #### `errorNote`
 
-Error message
-- An error field note that displays below the input
+Validation message shown below the field while `isError` is set, and
+referenced from the field's `aria-describedby`.
 
 #### `fieldId`
 
-Id attribute
-- The ID used for A11y and to associate the label with the input
+The `id` of the inner `<textarea>`, which the label's `for` points at.
+Generated when omitted; set it only when you need a stable id.
 
 #### `fieldNote`
 
-Field note
-- The helper text that displays below the input
+Helper text shown below the field, e.g. "Shown on the product page.", and
+referenced from the field's `aria-describedby`.
 
 #### `hideLabel`
 
-Hide label?
-- If true, hides the label VISUALLY. The element stays in the DOM with its
-  `for` association intact, so the field keeps an accessible name.
+Hides the label visually. The element stays in the DOM with its `for`
+association intact, so the field keeps its accessible name.
 
 Before v2 this also revealed the placeholder; the label no longer occupies
 the placeholder's position, so a `placeholder` renders whenever it is set.
 
 #### `isActive`
 
-isActive
-- Dynamically sets to true if the textarea has a value
+True while the field holds text. Set by the component on every edit; it adds
+the `al-is-active` class and nothing else.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Disables the field (the native `disabled` attribute) and dims the label and notes.
 
 #### `isError`
 
-Error state
-- Changes the component's treatment to represent an error state
+Puts the field in its error state and shows `errorNote` (or the `error`
+slot). Set it after validating; the component does not validate on its own.
 
 #### `isFocused`
 
-Autofocus attribute
-- When present, it specifies that the text area should automatically get focus when the page loads
+Moves focus into the field once, when it first renders (autofocus). Despite
+the name it does not reflect whether the field currently has focus. Use it
+at most once per page, e.g. for the first field of a dialog.
 
 #### `isOptional`
 
-Optional state
-- Specifies that a field is optional and adds the text 'optional' to the label
+Appends "(Optional)" to the label. Use it when most fields in the form are required.
 
 #### `isReadonly`
 
-Readonly attribute
-- Specifies that an input field is read-only
+Makes the text read-only: it can be selected and copied but not edited (the
+native `readonly` attribute). The field keeps its normal styling.
 
 #### `isRequired`
 
-Required attribute
-- Specifies that an input field must be filled out before submitting the form
+Marks the field as required: shows an asterisk with the label and sets the
+native `required` attribute on the inner `<textarea>`, so it is announced
+as required. It does not block a parent form's submission; validate and
+set `isError` yourself.
 
 #### `label`
 
-Label attribute
-- Specifies what content to enter within the input element
+The field's visible label and accessible name, e.g. "Product description".
+Always set it; the default "Label" is a placeholder, not a name.
 
 #### `maxLength`
 
-Max length
-- Specifies the maximum number of characters required in an input element
-
-#### `maxLengthValue`
-
-Maxlength value
-- Dynamically outputs the number of characters inside the input field
+Maximum number of characters. Typing stops at the limit (the native
+`maxlength`) and a "count/max" counter renders below the field.
 
 #### `minLength`
 
-Min length
-- Specifies the minimum number of characters required in an input element
+Minimum number of characters (the native `minlength` attribute). Only
+checked by the browser's own constraint validation of the inner field.
 
 #### `name`
 
-Name attribute
-- Specifies the name of an input element
+The name the value is submitted under when the field sits in a `<form>`.
+Reflected to the host attribute, which is what form association reads.
 
 #### `placeholder`
 
-Placeholder attribute
-- Specifies a short hint that describes the expected value of an input element
+Hint text shown inside the empty field. It disappears on typing, so never
+use it instead of `label` or for instructions the user must keep seeing
+(use `fieldNote`).
 
 #### `rows`
 
-Rows attribute
-- Specifies the visible number of lines in a text area
+Visible height of the field, in lines of text. Passed to the native `rows`
+attribute; the field never renders shorter than the control height.
 
 #### `value`
 
-Value attribute
-- Specifies the value of an input element
+The field's text, and the value submitted with a parent form. Set it to
+prefill the field; the component updates it as the user types (and reports
+each edit through `onTextareaChange`).
 
-**Figma-expression opt-out (T27):** `ariaDescribedBy`, `cols`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isOptional`, `isReadonly`, `isRequired`, `maxLength`, `maxLengthValue`, `minLength`, `name`, `placeholder`, `rows`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `cols`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isFocused`, `isOptional`, `isReadonly`, `isRequired`, `maxLength`, `minLength`, `name`, `placeholder`, `rows`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -161,11 +181,6 @@ Value attribute
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
 
-### `isFocused` (Figma property "State")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
-
 ## States
 
 `hover`, `focus`, `active`, `disabled`
@@ -174,16 +189,18 @@ Value attribute
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `after` | The content that appears after the text in the input | — | — |
-| `before` | The content that appears before the text in the input | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `after` | Content drawn inside the field at its top-end corner, typically an icon or a short unit. The text is inset to clear it. | — | — |
+| `before` | Content drawn inside the field at its top-start corner, typically one decorative icon. The text is inset to clear it. | — | — |
+| `error` | Replaces the `errorNote` text. Rendered only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
+| `field-note` | Replaces the `fieldNote` text, e.g. an `<al-field-note>` with an icon. Rendered only when this slot or `fieldNote` has content. | — | — |
+
+**Figma-expression opt-out (T27):** `error` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onTextareaChange` | Fired when the textarea's value changes. Detail: `{ value }`. |
+| `onTextareaChange` | Fired on every edit the user makes (the native `input` event, not `change`), with the field's new value. Not fired when `value` is set from code. |
 
 ## Accessibility
 
@@ -208,8 +225,8 @@ Value attribute
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-color | `--al-theme-color-border-neutral-strong` | `theme/color/border/neutral-strong` |
-| border-top-color | `--al-theme-color-border-neutral-strong` | `theme/color/border/neutral-strong` |
+| border-color | `--al-theme-color-border-neutral-bold` | `theme/color/border/neutral-bold` |
+| border-top-color | `--al-theme-color-border-neutral-bold` | `theme/color/border/neutral-bold` |
 
 **`focus`**
 
@@ -245,9 +262,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-textarea`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (18)
+## Tokens referenced (20)
 
-`--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-border-primary-default`, `--al-theme-color-border-primary-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-line-height-20`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-bold`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-border-primary-default`, `--al-theme-color-border-primary-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

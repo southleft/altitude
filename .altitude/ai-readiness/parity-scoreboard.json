@@ -1,0 +1,1952 @@
+{
+  "schemaVersion": 1,
+  "generator": "scripts/ai-readiness/build-parity-scoreboard.mjs",
+  "run": {
+    "generatedAt": "2026-12-01T01:14:09.663Z",
+    "commit": "3f0f372d",
+    "node": "v22.22.3",
+    "note": "The `run` block is volatile and ignored by --check; everything else is a function of the repo, the config and the inputs."
+  },
+  "project": {
+    "id": "altitude",
+    "name": "Altitude Design System",
+    "figmaFileKey": "y83n4o9LOGs74oAoguFcGS",
+    "figmaFileName": "Altitude Design System"
+  },
+  "config": {
+    "path": ".altitude/ai-readiness/parity-scoreboard.config.json",
+    "sha256": "5c6da54871c4a8f6"
+  },
+  "inputsDir": ".altitude/figma-sync/scoreboard-inputs",
+  "overall": {
+    "readiness": 69.2,
+    "measuredWeight": 0.875,
+    "onMeasured": 79.1,
+    "metrics": 44,
+    "pass": 20,
+    "waived": 0,
+    "open": 18,
+    "notMeasured": 6
+  },
+  "groups": [
+    {
+      "id": "a",
+      "label": "Parity engine (computeParity)",
+      "weight": 12,
+      "metrics": 4,
+      "pass": 1,
+      "open": 3,
+      "notMeasured": 0,
+      "score": 0.5282,
+      "measuredFraction": 1,
+      "onMeasured": 0.5282
+    },
+    {
+      "id": "b",
+      "label": "Contract diff, code vs canvas",
+      "weight": 12,
+      "metrics": 3,
+      "pass": 0,
+      "open": 3,
+      "notMeasured": 0,
+      "score": 0.6126,
+      "measuredFraction": 1,
+      "onMeasured": 0.6126
+    },
+    {
+      "id": "c",
+      "label": "Library parity (figma_check_library_parity)",
+      "weight": 10,
+      "metrics": 4,
+      "pass": 0,
+      "open": 4,
+      "notMeasured": 0,
+      "score": 0.8519,
+      "measuredFraction": 1,
+      "onMeasured": 0.8519
+    },
+    {
+      "id": "d",
+      "label": "Design-system health (figma_audit_design_system_report)",
+      "weight": 10,
+      "metrics": 7,
+      "pass": 5,
+      "open": 2,
+      "notMeasured": 0,
+      "score": 0.9851,
+      "measuredFraction": 1,
+      "onMeasured": 0.9851
+    },
+    {
+      "id": "e",
+      "label": "Set accessibility and lint",
+      "weight": 10,
+      "metrics": 4,
+      "pass": 0,
+      "open": 4,
+      "notMeasured": 0,
+      "score": 0.3839,
+      "measuredFraction": 1,
+      "onMeasured": 0.3839
+    },
+    {
+      "id": "f",
+      "label": "Code Connect",
+      "weight": 10,
+      "metrics": 4,
+      "pass": 2,
+      "open": 1,
+      "notMeasured": 1,
+      "score": 0.7458,
+      "measuredFraction": 0.75,
+      "onMeasured": 0.9944
+    },
+    {
+      "id": "g",
+      "label": "Variables vs tokens",
+      "weight": 8,
+      "metrics": 4,
+      "pass": 4,
+      "open": 0,
+      "notMeasured": 0,
+      "score": 1,
+      "measuredFraction": 1,
+      "onMeasured": 1
+    },
+    {
+      "id": "h",
+      "label": "Set metadata (description, docs, annotations, dev resources)",
+      "weight": 8,
+      "metrics": 4,
+      "pass": 3,
+      "open": 0,
+      "notMeasured": 1,
+      "score": 0.75,
+      "measuredFraction": 0.75,
+      "onMeasured": 1
+    },
+    {
+      "id": "i",
+      "label": "Code library (CEM, guidance, React, gates)",
+      "weight": 12,
+      "metrics": 6,
+      "pass": 5,
+      "open": 1,
+      "notMeasured": 0,
+      "score": 0.9869,
+      "measuredFraction": 1,
+      "onMeasured": 0.9869
+    },
+    {
+      "id": "j",
+      "label": "Compositions (dashboards, both sides)",
+      "weight": 8,
+      "metrics": 4,
+      "pass": 0,
+      "open": 0,
+      "notMeasured": 4,
+      "score": 0,
+      "measuredFraction": 0,
+      "onMeasured": null
+    }
+  ],
+  "metrics": [
+    {
+      "id": "parity.in-sync",
+      "group": "a",
+      "label": "Components in sync",
+      "measured": true,
+      "value": 0.0563,
+      "display": "4/71 (5.6%)",
+      "score": 0.0563,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: computeParity()"
+      ],
+      "detail": {
+        "summary": {
+          "in-sync": 4,
+          "code-drift": 28,
+          "figma-drift": 6,
+          "conflict": 21,
+          "missing-in-figma": 12,
+          "missing-in-code": 0,
+          "excluded": 42
+        },
+        "universe": 71,
+        "excluded": 42
+      },
+      "next": "Reconcile drift, then stamp receipts with `pnpm run parity:synced <tag>` after a `parity:refresh`.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "parity.drift",
+      "group": "a",
+      "label": "Drifted components (code-drift, figma-drift, conflict)",
+      "measured": true,
+      "value": 55,
+      "display": "55 (code 28, figma 6, conflict 21)",
+      "score": 0.2254,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: computeParity()"
+      ],
+      "detail": {
+        "codeDrift": [
+          "al-accordion",
+          "al-accordion-panel",
+          "al-alert",
+          "al-avatar",
+          "al-banner",
+          "al-calendar",
+          "al-card",
+          "al-command-palette",
+          "al-date-picker",
+          "al-date-time-picker",
+          "al-dialog",
+          "al-drawer",
+          "al-dropdown-panel",
+          "al-field-note",
+          "al-list",
+          "al-list-item",
+          "al-logo",
+          "al-popover",
+          "al-search",
+          "al-skeleton",
+          "al-spinner",
+          "al-stat",
+          "al-stepper-item",
+          "al-text-block",
+          "al-time-selector-list",
+          "al-toast",
+          "al-toggle",
+          "al-tooltip"
+        ],
+        "figmaDrift": [
+          "al-checkbox",
+          "al-empty-state",
+          "al-heading",
+          "al-pagination-item",
+          "al-radio",
+          "al-tabs"
+        ],
+        "conflict": [
+          "al-badge",
+          "al-breadcrumbs",
+          "al-breadcrumbs-item",
+          "al-button",
+          "al-checkbox-group",
+          "al-chip",
+          "al-divider",
+          "al-file-upload",
+          "al-input-stepper",
+          "al-link",
+          "al-menu",
+          "al-menu-item",
+          "al-pagination",
+          "al-progress",
+          "al-radio-group",
+          "al-range",
+          "al-tab",
+          "al-tab-panel",
+          "al-table",
+          "al-textarea",
+          "al-toggle-button"
+        ]
+      },
+      "next": "Decide direction per tag (code owns values/usage/existence; canvas owns axis labels), repair, re-refresh.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 71,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "parity.missing",
+      "group": "a",
+      "label": "Missing on one side (missing-in-figma, missing-in-code)",
+      "measured": true,
+      "value": 12,
+      "display": "12 (in figma 12, in code 0)",
+      "score": 0.831,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: computeParity()"
+      ],
+      "detail": {
+        "missingInFigma": [
+          "al-bar-chart",
+          "al-candlestick-chart",
+          "al-delta",
+          "al-footer",
+          "al-header",
+          "al-line-chart",
+          "al-meter",
+          "al-segmented-bar",
+          "al-side-nav",
+          "al-side-nav-item",
+          "al-sparkline",
+          "al-testimonial"
+        ],
+        "missingInCode": []
+      },
+      "next": "Generate the missing sets (build lane), then map them in the parity manifest.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 71,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "parity.observed",
+      "group": "a",
+      "label": "Mapped sets actually observed in Figma",
+      "measured": true,
+      "value": 1,
+      "display": "59/59 observed, refreshed 2026-12-01",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [
+        {
+          "label": "manifest observed the CURRENT file (no repoint)",
+          "ok": true
+        },
+        {
+          "label": "no stale observations",
+          "ok": true
+        }
+      ],
+      "inputs": [
+        "repo: computeParity()"
+      ],
+      "detail": {
+        "figmaLastRefreshed": "2026-12-01T01:13:23.721Z",
+        "fileRepointed": false,
+        "staleObservations": 0,
+        "unobserved": []
+      },
+      "next": "Run `node scripts/figma-parity/refresh-figma-digests.mjs` against the live file.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "contracts.canvas-coverage",
+      "group": "b",
+      "label": "Set-bearing contracts with a canvas contract",
+      "measured": true,
+      "value": 0.9516,
+      "display": "59/62",
+      "score": 0.9516,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: scripts/contracts/diff-contracts.mjs --all --json"
+      ],
+      "detail": {
+        "withoutCanvas": [
+          "al-footer",
+          "al-header",
+          "al-testimonial"
+        ]
+      },
+      "next": "Extract canvas contracts for every set (`pnpm run contracts:canvas`) once the sets exist.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "contracts.clean-pairs",
+      "group": "b",
+      "label": "Compared pairs with zero unaccepted disagreements",
+      "measured": true,
+      "value": 0.1864,
+      "display": "11/59",
+      "score": 0.1864,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: scripts/contracts/diff-contracts.mjs --all --json"
+      ],
+      "detail": {
+        "worst": [
+          "al-calendar 27",
+          "al-time-selector-list 13",
+          "al-range 11",
+          "al-banner 10",
+          "al-command-palette 10",
+          "al-menu-item 10",
+          "al-search 10",
+          "al-stepper-item 10",
+          "al-toast 9",
+          "al-button 8",
+          "al-list-item 8",
+          "al-toggle-button 8",
+          "al-accordion-panel 7",
+          "al-file-upload 7",
+          "al-link 7",
+          "… +33 more"
+        ]
+      },
+      "next": "Work the worst pairs first (detail.worst); accept a disagreement only with an owner decision in the config.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "contracts.disagreements",
+      "group": "b",
+      "label": "Unaccepted code vs canvas disagreements",
+      "measured": true,
+      "value": 266,
+      "display": "266 over 886 compared facts",
+      "score": 0.6998,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: scripts/contracts/diff-contracts.mjs --all --json"
+      ],
+      "detail": {
+        "byKind": {
+          "missing-in-canvas": 169,
+          "missing-in-code": 85,
+          "slot-unpaired": 10,
+          "value-mismatch": 2
+        },
+        "byDimension": {
+          "prop": 84,
+          "token-binding": 134,
+          "variant-axis": 29,
+          "slot": 10,
+          "state": 7,
+          "variant-value": 2
+        },
+        "accepted": 0,
+        "staleAcceptances": [],
+        "comparedFacts": 886,
+        "bySource": {
+          "live-dump": 59
+        }
+      },
+      "next": "Token-binding rows are mostly re-measure/re-extract work; prop rows need a pairWith/omit decision in the contract.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 59,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "library.paired",
+      "group": "c",
+      "label": "Components paired code <-> Figma",
+      "measured": true,
+      "value": 0.8082,
+      "display": "59/73",
+      "score": 0.8082,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "library-parity.json"
+      ],
+      "detail": {},
+      "next": "Close code-only and figma-only gaps; confirm concept-matched pairs.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "library.code-only",
+      "group": "c",
+      "label": "Code-only components (minus exclusions)",
+      "measured": true,
+      "value": 13,
+      "display": "13",
+      "score": 0.8194,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "library-parity.json"
+      ],
+      "detail": {
+        "codeOnly": [
+          "BarChart",
+          "CandlestickChart",
+          "Delta",
+          "Footer",
+          "Header",
+          "LineChart",
+          "Meter",
+          "SegmentedBar",
+          "SideNav",
+          "SideNavItem",
+          "Sparkline",
+          "Spinner",
+          "Testimonial"
+        ],
+        "excludedByParity": 42,
+        "accepted": 0,
+        "staleAcceptances": []
+      },
+      "next": "Each code-only component needs a set (build lane) or a recorded exclusion.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 72,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "library.figma-only",
+      "group": "c",
+      "label": "Figma-only components (minus accepted)",
+      "measured": true,
+      "value": 1,
+      "display": "1",
+      "score": 0.9833,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "library-parity.json"
+      ],
+      "detail": {
+        "figmaOnly": [
+          "Spinner"
+        ],
+        "retiredInFigma": [
+          "_Documentation Header",
+          "_Swatch Row",
+          "_Swatch",
+          "_Header - Colors",
+          "_Row - Colors",
+          "_Archive / Combobox/Default"
+        ],
+        "accepted": 0,
+        "staleAcceptances": [
+          "documentationheader",
+          "headercolors",
+          "rowcolors",
+          "swatch",
+          "swatchrow"
+        ]
+      },
+      "next": "Delete leftovers (pilots, archives) or record why a Figma-only component exists.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 60,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "library.property-drift",
+      "group": "c",
+      "label": "Paired components with property drift or unchecked",
+      "measured": true,
+      "value": 12,
+      "display": "12 (drift 12, unchecked 0) of 59",
+      "score": 0.7966,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "library-parity.json"
+      ],
+      "detail": {
+        "drift": [
+          "Avatar",
+          "Calendar",
+          "Command Palette",
+          "Drawer",
+          "Dropdown Panel",
+          "Icon",
+          "Input Stepper",
+          "Link",
+          "Logo",
+          "Popover",
+          "Time Selector List",
+          "Toast"
+        ],
+        "unchecked": []
+      },
+      "next": "Record pairWith/omit decisions in contracts, or fix the axis/property on the set.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 59,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "ds-report.overall",
+      "group": "d",
+      "label": "Design-system report: overall",
+      "measured": true,
+      "value": 95,
+      "display": "95/100",
+      "score": 0.9794,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Raise the weakest categories; drill down with `category` per finding.",
+      "reason": "",
+      "unit": "score",
+      "weight": 2,
+      "target": {
+        "op": ">=",
+        "value": 97,
+        "display": "≥ 97"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "ds-report.category.naming-semantics",
+      "group": "d",
+      "label": "Design-system report: naming-semantics",
+      "measured": true,
+      "value": 100,
+      "display": "100/100",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Fix the category findings, or record a waiver with a written reason.",
+      "reason": "",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "ds-report.category.token-architecture",
+      "group": "d",
+      "label": "Design-system report: token-architecture",
+      "measured": true,
+      "value": 100,
+      "display": "100/100",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Fix the category findings, or record a waiver with a written reason.",
+      "reason": "",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "ds-report.category.component-metadata",
+      "group": "d",
+      "label": "Design-system report: component-metadata",
+      "measured": true,
+      "value": 83,
+      "display": "83/100",
+      "score": 0.9222,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Fix the category findings, or record a waiver with a written reason.",
+      "reason": "",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "ds-report.category.accessibility",
+      "group": "d",
+      "label": "Design-system report: accessibility",
+      "measured": true,
+      "value": 93,
+      "display": "93/100",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Fix the category findings, or record a waiver with a written reason.",
+      "reason": "",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "ds-report.category.consistency",
+      "group": "d",
+      "label": "Design-system report: consistency",
+      "measured": true,
+      "value": 99,
+      "display": "99/100",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Fix the category findings, or record a waiver with a written reason.",
+      "reason": "",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "ds-report.category.coverage",
+      "group": "d",
+      "label": "Design-system report: coverage",
+      "measured": true,
+      "value": 94,
+      "display": "94/100",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "design-system-report.json"
+      ],
+      "detail": {},
+      "next": "Fix the category findings, or record a waiver with a written reason.",
+      "reason": "",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "a11y.coverage",
+      "group": "e",
+      "label": "Sets with an accessibility audit",
+      "measured": true,
+      "value": 0.4237,
+      "display": "25/59",
+      "score": 0.4237,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "component-accessibility/"
+      ],
+      "detail": {
+        "notAudited": [
+          "al-badge",
+          "al-banner",
+          "al-breadcrumbs",
+          "al-breadcrumbs-item",
+          "al-checkbox",
+          "al-checkbox-group",
+          "al-chip",
+          "al-combobox",
+          "al-dialog",
+          "al-divider",
+          "al-drawer",
+          "al-empty-state",
+          "al-field-note",
+          "al-file-upload",
+          "al-heading",
+          "al-input-stepper",
+          "al-link",
+          "al-menu",
+          "al-menu-item",
+          "al-pagination",
+          "al-pagination-item",
+          "al-progress",
+          "al-radio",
+          "al-radio-group",
+          "al-range",
+          "al-tab",
+          "al-tab-panel",
+          "al-table",
+          "al-tabs",
+          "al-text-block",
+          "al-textarea",
+          "al-toggle",
+          "al-toggle-button",
+          "al-tooltip"
+        ]
+      },
+      "next": "Audit every mapped set (figma_audit_component_accessibility, one per set).",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "a11y.score",
+      "group": "e",
+      "label": "Accessibility score vs per-set floor",
+      "measured": true,
+      "value": 0.9262,
+      "display": "15/25 ≥ 90 (mean 88.7)",
+      "score": 0.3925,
+      "partial": true,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "component-accessibility/"
+      ],
+      "detail": {
+        "belowFloor": [
+          "al-dropdown-panel 60",
+          "al-accordion-panel 69",
+          "al-date-picker 69",
+          "al-date-time-picker 69",
+          "al-search 69",
+          "al-select 69",
+          "al-time-selector-list 71",
+          "al-calendar 84",
+          "al-input 87",
+          "al-list-item 87"
+        ],
+        "acceptedCategories": []
+      },
+      "next": "Fix the weakest category per set (focus halos, target size, state coverage); accept a heuristic only with a written reason.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "a11y.focus-indicator",
+      "group": "e",
+      "label": "Interactive sets with focusIndicator = 0",
+      "measured": true,
+      "value": 7,
+      "display": "7 of 11 interactive",
+      "score": 0.3636,
+      "partial": true,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "component-accessibility/"
+      ],
+      "detail": {
+        "focusZero": [
+          "al-accordion-panel",
+          "al-date-picker",
+          "al-date-time-picker",
+          "al-dropdown-panel",
+          "al-search",
+          "al-select",
+          "al-time-selector-list"
+        ]
+      },
+      "next": "Add a Focus state with the theme focus ring to each set listed.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 11,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "lint.critical",
+      "group": "e",
+      "label": "Unaccepted critical lint findings",
+      "measured": true,
+      "value": 54,
+      "display": "54 critical on 4/25 linted sets (681 warnings)",
+      "score": 0.3559,
+      "partial": true,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "lint/"
+      ],
+      "detail": {
+        "byRule": {
+          "wcag-non-text-contrast": 34,
+          "wcag-color-only": 16,
+          "wcag-contrast": 4
+        },
+        "offenders": [
+          "al-accordion-panel 4",
+          "al-alert 28",
+          "al-list-item 16",
+          "al-toast 6"
+        ],
+        "lintedSets": 25,
+        "expectedSets": 59,
+        "staleAcceptances": []
+      },
+      "next": "Fix real defects; record heuristic dismissals in config accepted.lint with the reason.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 25,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "code-connect.parse",
+      "group": "f",
+      "label": "Code Connect files parse (CLI dry run)",
+      "measured": true,
+      "value": 1,
+      "display": "118/118 docs parsed, 0 unreadable, exit 0",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [
+        {
+          "label": "no unreadable files",
+          "ok": true
+        },
+        {
+          "label": "CLI exit 0",
+          "ok": true
+        },
+        {
+          "label": "no lint errors",
+          "ok": true
+        }
+      ],
+      "inputs": [
+        "code-connect-dry-run.json"
+      ],
+      "detail": {
+        "labels": [
+          "React",
+          "Web Components"
+        ],
+        "lintErrors": 0,
+        "repoFiles": 118
+      },
+      "next": "Port the generated files to CLI 2.x template files and re-run the dry run.",
+      "reason": "",
+      "unit": "ratio",
+      "sampleSize": 118,
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "code-connect.mapped",
+      "group": "f",
+      "label": "Figma components with Code Connect",
+      "measured": true,
+      "value": 0.9833,
+      "display": "59/60 (Web Components)",
+      "score": 0.9833,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "code-connect-audit.json"
+      ],
+      "detail": {
+        "byLabel": {
+          "React": {
+            "mapped": 59,
+            "percent": 98.3
+          },
+          "Web Components": {
+            "mapped": 59,
+            "percent": 98.3
+          }
+        },
+        "docsIndexed": 118,
+        "configsWithNoFiles": [],
+        "unmapped": [
+          "Icon"
+        ],
+        "outOfScope": 0
+      },
+      "next": "Generate Code Connect for each unmapped set (figma_generate_code_connect, cross-checked with build-code-connect.mjs).",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "code-connect.audit-errors",
+      "group": "f",
+      "label": "figma_audit_code_connect errors",
+      "measured": true,
+      "value": 0,
+      "display": "0 errors, 52 warnings over 118 indexed docs (tool status: pass)",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "code-connect-audit.json"
+      ],
+      "detail": {
+        "docsIndexed": 118,
+        "filesMatched": 118,
+        "configsWithNoFiles": [],
+        "errorCodes": []
+      },
+      "next": "Fix errors first (E_UNKNOWN_PROPERTY, E_CONFIG_NOT_TEMPLATE_ONLY), then re-audit.",
+      "reason": "",
+      "unit": "count",
+      "sampleSize": 118,
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "code-connect.published",
+      "group": "f",
+      "label": "Code Connect docs published (Web Components label)",
+      "measured": false,
+      "value": null,
+      "display": "",
+      "score": 0,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [],
+      "detail": {},
+      "next": "",
+      "reason": "input code-connect-publish.json absent (a real figma_publish_code_connect result)",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "status": "NOT MEASURED"
+    },
+    {
+      "id": "variables.code-syntax",
+      "group": "g",
+      "label": "Variables with codeSyntax.WEB",
+      "measured": true,
+      "value": 1,
+      "display": "452/452 (expectation: .altitude/token-sync/variable-sync-plan.json; 2 without WEB on purpose)",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "variables.json"
+      ],
+      "detail": {
+        "missing": []
+      },
+      "next": "node scripts/figma-parity/build-variable-sync-plan.mjs --exec --write (codeSyntax per the tracked plan).",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "variables.code-syntax-correct",
+      "group": "g",
+      "label": "codeSyntax.WEB equals the mirrored token var()",
+      "measured": true,
+      "value": 1,
+      "display": "452/452 (0 with no code token)",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "variables.json"
+      ],
+      "detail": {
+        "expectation": ".altitude/token-sync/variable-sync-plan.json",
+        "wrong": [],
+        "noCodeToken": []
+      },
+      "next": "Every variable the plan mirrors gets exactly its planned codeSyntax.WEB (var(--al-…), $al-breakpoint-* or none); Figma-only variables are deleted if unbound (plan figmaOnly).",
+      "reason": "",
+      "unit": "ratio",
+      "sampleSize": 452,
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "variables.descriptions",
+      "group": "g",
+      "label": "Variables with a description",
+      "measured": true,
+      "value": 1,
+      "display": "452/452",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "variables.json"
+      ],
+      "detail": {
+        "missing": []
+      },
+      "next": "Write durable descriptions from the DTCG $description.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "tokens.drift",
+      "group": "g",
+      "label": "Token value drift (figma_export_tokens vs code)",
+      "measured": true,
+      "value": 0,
+      "display": "0 (value 0, renames 0, missing in figma 0, in code 0)",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "tokens-export.json"
+      ],
+      "detail": {},
+      "next": "Code owns values: push corrections with figma_batch_update_variables, then re-export.",
+      "reason": "",
+      "unit": "count",
+      "target": {
+        "op": "<=",
+        "value": 0,
+        "display": "≤ 0"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sets.description",
+      "group": "h",
+      "label": "Sets with a description",
+      "measured": true,
+      "value": 1,
+      "display": "59/59",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "set-metadata.json"
+      ],
+      "detail": {
+        "missing": []
+      },
+      "next": "figma_set_description from each contract (contracts:metadata ops).",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sets.docs-link",
+      "group": "h",
+      "label": "Sets with an Altitude docs link",
+      "measured": true,
+      "value": 1,
+      "display": "59/59",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "set-metadata.json"
+      ],
+      "detail": {
+        "missing": []
+      },
+      "next": "Set documentationLinks to the component docs page.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sets.annotations",
+      "group": "h",
+      "label": "Sets with the required annotation categories",
+      "measured": true,
+      "value": 1,
+      "display": "59/59 (needs Accessibility + Development)",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "set-metadata.json"
+      ],
+      "detail": {
+        "missing": []
+      },
+      "next": "figma_set_annotations: Accessibility from contract a11y, Development with tag/import, Interaction for states.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sets.dev-resources",
+      "group": "h",
+      "label": "Sets with dev resources",
+      "measured": false,
+      "value": null,
+      "display": "",
+      "score": 0,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [],
+      "detail": {},
+      "next": "",
+      "reason": "input dev-resources.json absent (figma_manage_dev_resources list)",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "status": "NOT MEASURED"
+    },
+    {
+      "id": "cem.descriptions",
+      "group": "i",
+      "label": "Elements with a real class description",
+      "measured": true,
+      "value": 1,
+      "display": "76/76",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: libs/al-web-components/custom-elements.json"
+      ],
+      "detail": {
+        "stub": []
+      },
+      "next": "Replace the `Component: al-x` stub with what the element is for.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "cem.member-docs",
+      "group": "i",
+      "label": "Public members documented (not placeholders)",
+      "measured": true,
+      "value": 1,
+      "display": "1039/1039 (0 undocumented or placeholder)",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: libs/al-web-components/custom-elements.json"
+      ],
+      "detail": {
+        "byReason": {},
+        "items": []
+      },
+      "next": "Fix the JSDoc at the source (@slot/@csspart/@cssproperty/@fires dialect) and rebuild the CEM.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "guidance.coverage",
+      "group": "i",
+      "label": "Elements with complete guidance YAML",
+      "measured": true,
+      "value": 1,
+      "display": "76/76",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: apps/docs/src/content/guidance/*.yaml"
+      ],
+      "detail": {
+        "missing": [],
+        "incomplete": [],
+        "requiredSections": [
+          "purpose",
+          "whenToUse",
+          "whenNotToUse",
+          "dos",
+          "donts",
+          "accessibility",
+          "content",
+          "sources"
+        ]
+      },
+      "next": "Author guidance YAML (8 sections, every claim cited) for each element listed.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "react.wrappers",
+      "group": "i",
+      "label": "Elements with an exported React wrapper",
+      "measured": true,
+      "value": 1,
+      "display": "76/76",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: libs/al-react/src/index.ts + components/*"
+      ],
+      "detail": {
+        "unwrapped": [],
+        "unparsed": []
+      },
+      "next": "Add the wrapper (plop) and export it from src/index.ts.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "react.events",
+      "group": "i",
+      "label": "React wrappers with full event parity",
+      "measured": true,
+      "value": 1,
+      "display": "76/76",
+      "score": 1,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "repo: libs/al-react/src/components/*",
+        "repo: custom-elements.json"
+      ],
+      "detail": {
+        "issues": []
+      },
+      "next": "Map every @fires event in the wrapper `events` map; drop mappings nothing dispatches.",
+      "reason": "",
+      "unit": "ratio",
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": true,
+      "status": "PASS"
+    },
+    {
+      "id": "gates.pass",
+      "group": "i",
+      "label": "Blocking gates passing (skips count as failing)",
+      "measured": true,
+      "value": 0.9211,
+      "display": "35/38 (tier fast)",
+      "score": 0.9211,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [
+        "gates-run.json"
+      ],
+      "detail": {
+        "notPassing": [
+          "bundle-completeness (fail)",
+          "css-layers (fail)",
+          "lint:styles (fail)"
+        ],
+        "nonBlockingFailures": []
+      },
+      "next": "Fix the failing gates; re-run `pnpm verify` and save its --json.",
+      "reason": "",
+      "unit": "ratio",
+      "sampleSize": 38,
+      "target": {
+        "op": ">=",
+        "value": 1,
+        "display": "≥ 100%"
+      },
+      "met": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "adherence.figma.inventory",
+      "group": "j",
+      "label": "Inventory dashboard: Figma adherence",
+      "measured": false,
+      "value": null,
+      "display": "",
+      "score": 0,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [],
+      "detail": {},
+      "next": "",
+      "reason": "input adherence/inventory.json absent (figma_audit_adherence on the composition frame)",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 100,
+        "display": "≥ 100"
+      },
+      "status": "NOT MEASURED"
+    },
+    {
+      "id": "adherence.code.inventory",
+      "group": "j",
+      "label": "Inventory dashboard: code adherence",
+      "measured": false,
+      "value": null,
+      "display": "",
+      "score": 0,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [],
+      "detail": {},
+      "next": "",
+      "reason": "input code-adherence/inventory.json absent (figma_audit_code_adherence on the pattern code)",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "status": "NOT MEASURED"
+    },
+    {
+      "id": "adherence.figma.trader",
+      "group": "j",
+      "label": "Trader dashboard: Figma adherence",
+      "measured": false,
+      "value": null,
+      "display": "",
+      "score": 0,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [],
+      "detail": {},
+      "next": "",
+      "reason": "input adherence/trader.json absent (figma_audit_adherence on the composition frame)",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 100,
+        "display": "≥ 100"
+      },
+      "status": "NOT MEASURED"
+    },
+    {
+      "id": "adherence.code.trader",
+      "group": "j",
+      "label": "Trader dashboard: code adherence",
+      "measured": false,
+      "value": null,
+      "display": "",
+      "score": 0,
+      "partial": false,
+      "caveats": [],
+      "mustAlso": [],
+      "inputs": [],
+      "detail": {},
+      "next": "",
+      "reason": "input code-adherence/trader.json absent (figma_audit_code_adherence on the pattern code)",
+      "unit": "score",
+      "target": {
+        "op": ">=",
+        "value": 90,
+        "display": "≥ 90"
+      },
+      "status": "NOT MEASURED"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "library-parity",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "c15f06a40c8b7a35",
+      "provenance": {
+        "tool": "figma_check_library_parity",
+        "args": {
+          "manifestPath": "libs/al-web-components/custom-elements.json",
+          "contractsDir": ".altitude/contracts/altitude",
+          "classPrefixes": [
+            "AL"
+          ]
+        },
+        "note": "measure-final 2026-11-30; file verified positively in sandbox first",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "ds-report",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "cd87cd2d93769205",
+      "provenance": {
+        "tool": "figma_audit_design_system_report",
+        "args": {
+          "format": "full",
+          "forceRefresh": true
+        },
+        "note": "measure-final 2026-11-30",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "component-a11y",
+      "present": true,
+      "ok": true,
+      "files": 25,
+      "sha256": "764cfe6decfd22fb",
+      "provenance": {
+        "tool": "figma_audit_component_accessibility",
+        "args": {
+          "nodeId": "<per set>"
+        },
+        "note": "measure-final 2026-11-30; 25 sets generated or repaired 2026-11-29/30",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "lint",
+      "present": true,
+      "ok": true,
+      "files": 25,
+      "sha256": "dcfdcb5c2a672355",
+      "provenance": {
+        "tool": "figma_lint_design",
+        "args": {
+          "nodeId": "<per set>"
+        },
+        "note": "measure-final 2026-11-30; same 25 sets",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "code-connect-audit",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "7e6396794ba82c2d",
+      "provenance": {
+        "tool": "figma_audit_code_connect",
+        "args": {
+          "repoRoot": ".",
+          "configs": [
+            "wc",
+            "react"
+          ],
+          "libraryFileKey": "y83n4o9LOGs74oAoguFcGS"
+        },
+        "note": "measure-final 2026-11-30; no publishing",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "code-connect-dry-run",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "b80a7fe6ee18a13e",
+      "provenance": {
+        "tool": "pnpm run code-connect:parse (CLI @2.1.1)",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "note": "measure-final 2026-11-30"
+      },
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "code-connect-publish",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "variables",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "00a36e5b5b0f4e90",
+      "provenance": {
+        "tool": "figma_execute .altitude/token-sync/out/inventory.descriptions.js",
+        "capturedAt": "2026-11-30T14:14:43Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)",
+        "note": "variable-sync lane 2026-11-30, post-apply inventory WITH description text; file verified positively in the sandbox before the call"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "tokens-export",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "75ce76360188f652",
+      "provenance": {
+        "tool": "figma_export_tokens",
+        "args": {
+          "configPath": "<scratch>/tokens.config.json (figmaFile pinned: y83n4o9LOGs74oAoguFcGS)",
+          "format": "dtcg",
+          "outputPath": "<scratch>/tokens-export.json"
+        },
+        "capturedAt": "2026-11-30T14:14:43Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)",
+        "note": "variable-sync lane 2026-11-30, after the code->Figma variable sync apply and the Figma-only deletions; 452 variables in 3 collections; response source = Altitude Design System (y83n4o9LOGs74oAoguFcGS); check-figma-drift: 0 value drift, 0 missing either side"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "set-metadata",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "f2da1f78d86510c2",
+      "provenance": {
+        "tool": "figma_execute scripts/ai-readiness/snippets/collect-set-metadata.mjs",
+        "args": {},
+        "note": "measure-final 2026-11-30; devResources unreadable (window unfocused) -> null",
+        "capturedAt": "2026-12-01T01:12:00Z",
+        "fileKey": "y83n4o9LOGs74oAoguFcGS",
+        "figmaSource": "bridge (repo shim :9401)"
+      },
+      "fileCheck": "verified",
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "annotations",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "dev-resources",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "gates-run",
+      "present": true,
+      "ok": true,
+      "files": 1,
+      "sha256": "1dc0ae49b5798538",
+      "provenance": {
+        "tool": "node scripts/run-gates.mjs --tier fast --json",
+        "capturedAt": "2026-12-01T01:13:30Z",
+        "note": "37 pass / 3 fail; all 3 failures (bundle-completeness, css-layers, lint:styles) come from the owner's untracked components/announcement WIP"
+      },
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "adherence:inventory",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "code-adherence:inventory",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "adherence:trader",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    },
+    {
+      "id": "code-adherence:trader",
+      "present": false,
+      "ok": false,
+      "files": 0,
+      "sha256": null,
+      "provenance": null,
+      "fileCheck": null,
+      "caveats": [],
+      "error": null
+    }
+  ],
+  "accepted": {
+    "total": 10,
+    "summary": "figmaOnly 5 · codeConnectOutOfScope 5"
+  },
+  "sources": {
+    "parity": "ok",
+    "contractDiff": "ok",
+    "cem": "ok",
+    "guidance": "ok",
+    "react": "ok",
+    "tokenMap": "ok",
+    "variablePlan": ".altitude/token-sync/variable-sync-plan.json",
+    "codeConnectRepo": "118 files"
+  }
+}

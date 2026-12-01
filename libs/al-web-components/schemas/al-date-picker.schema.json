@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-date-picker.schema.json",
   "title": "ALDatePicker (al-date-picker)",
-  "description": "Component: al-date-picker",
+  "description": "A read-only date field that opens a calendar popup: the user picks one day, and the field shows\nit in `dateFormat` (for example `Nov 29, 2026`). Use it for a single date in a form or a filter\nbar: a ship date, a due date, \"orders placed on\".\n\nThe field opens and closes the calendar on click, Enter or Space; picking a day sets `value`,\nfires `onDatePickerChange`, closes the calendar and returns focus to the field; Escape or a\nclick outside closes it without a change. Inside a `<form>` it is form-associated: `name` is\nsubmitted with the displayed `value`.\n\nThe open calendar renders in the top layer (the Popover API, anchored to the field), so a date\npicker is safe inside `al-card` (`overflow: hidden`) or a scrolling region: no ancestor clips\nthe calendar. Up to the small breakpoint it is a full-screen overlay instead. In a browser\nwithout the Popover API it falls back to absolute positioning, which such a container clips.\n\nDo not use it for a date range or a period such as \"last 30 days\" (there is no range picker:\noffer presets in an `al-select`), for a date and a time together (`al-date-time-picker`), or\nwhen a calendar should stay visible on the page (`al-calendar`).",
   "type": "object",
   "altitude": {
     "tagName": "al-date-picker",
@@ -16,30 +16,39 @@
     },
     "slots": [
       {
-        "description": "If content is slotted, it will display in place of the fieldNote property",
+        "description": "Rich content to show instead of the `fieldNote` text.",
         "name": "field-note"
       },
       {
-        "description": "If content is slotted, it will display in place of the errorNote property",
+        "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.",
         "name": "error"
       }
     ],
     "events": [
       {
         "name": "onDatePickerOpen",
-        "description": "Fired when the calendar overlay opens. Detail: `{ activeCalendar }` — the new open state."
+        "description": "Fired when the calendar popup opens. `activeCalendar` is always `true`."
       },
       {
         "name": "onDatePickerClose",
-        "description": "Fired when the calendar overlay closes. Detail: `{ activeCalendar }` — the new open state."
+        "description": "Fired when the calendar popup closes (the field toggled, Escape, or a click outside). `activeCalendar` is always `false`."
       },
       {
         "name": "onDatePickerChange",
-        "description": "Fired when the selected date changes. Detail: `{ value }` — the formatted date string."
+        "description": "Fired when the user picks a day. `value` is the date formatted with `dateFormat`."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-picker element.",
+        "name": "--al-date-picker-popup-offset-bottom"
+      },
+      {
+        "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-picker element.",
+        "name": "--al-date-picker-popup-offset-top"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -50,75 +59,75 @@
       "additionalProperties": false,
       "properties": {
         "fieldId": {
-          "description": "The unique id of the field",
+          "description": "The id given to the field. Generated when omitted.",
           "type": "string"
         },
         "label": {
-          "description": "The field's label",
+          "description": "The visible label of the field, also the accessible name of the calendar popup. Always set it\nto what the date is for (\"Ship date\"); the default is a placeholder.",
           "type": "string"
         },
         "hideLabel": {
-          "description": "Hide label?",
+          "description": "Hides the label visually while keeping it as the field's accessible name. Use it only where a\nvisible heading already says what the date is for.",
           "type": "boolean"
         },
         "name": {
-          "description": "The field's name attribute",
+          "description": "The name `value` is submitted under when the picker sits in a `<form>`. Reflected to the host\nattribute, which is what form association reads.",
           "type": "string"
         },
         "value": {
-          "description": "The field's value attribute",
+          "description": "The date shown in the field, formatted with `dateFormat` (for example `Nov 29, 2026`). Picking\na day sets it. Setting it fills the field's text only: use `setActiveDate` to also highlight\nthat day in the calendar.",
           "type": "string"
         },
         "placeholder": {
-          "description": "Placeholder attribute\n- Specifies a short hint that describes the expected value of an input element",
+          "description": "Hint text shown in the empty field, such as the expected format. It is not a label.",
           "type": "string"
         },
         "fieldNote": {
-          "description": "The field note displayed beneath the field",
+          "description": "Helper text shown below the field.",
           "type": "string"
         },
         "errorNote": {
-          "description": "Error note displayed beneath the field when in an error state",
+          "description": "Error message shown below the field while `isError` is set.",
           "type": "string"
         },
         "ariaDescribedBy": {
-          "description": "Aria describedby\n- Used to connect the field note in the field to the input for accessibility",
+          "description": "The id given to the rendered field note, referenced by the field's `aria-describedby`.\nGenerated when omitted. It is not a reference to an element of yours.",
           "type": "string"
         },
         "isRequired": {
-          "description": "The field's required attribute",
+          "description": "Marks the field required: an asterisk is added to the label and the input is `required`.",
           "type": "boolean"
         },
         "isOptional": {
-          "description": "Optional state\n- Specifies that a field is optional and adds the text 'optional' to the label",
+          "description": "Adds \"(Optional)\" after the label.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "The field's disabled attribute",
+          "description": "Disables the field: it cannot open the calendar, renders dimmed, and is left out of form\nsubmission.",
           "type": "boolean"
         },
         "isError": {
-          "description": "Error state indicating an issue with the field",
+          "description": "Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the\nfield.",
           "type": "boolean"
         },
         "isActive": {
-          "description": "Indicates whether a date has been selected",
+          "description": "Set to `true` once the user picks a date (it does NOT mean the calendar is open). Nothing in\nthe library styles it any more; it remains, with its `al-is-active` class, only for consumer\nCSS that keyed on it.",
           "type": "boolean"
         },
         "selectedDate": {
-          "description": "typescript: any",
+          "description": "The last date the user picked, formatted with `dateFormat` (the same string as `value`).",
           "type": "string"
         },
         "setActiveDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "isoFormat": {
-          "description": "ISO Format for date",
+          "description": "Has no effect on al-date-picker: the field and the form value both use `dateFormat`.",
           "type": "string"
         },
         "dateFormat": {
-          "description": "Specify date format for UI display",
+          "description": "How the picked date is written in the field, in `value` and in `onDatePickerChange`\n(date-fns tokens): `MMM dd, yyyy` (the default, `Nov 29, 2026`), `MM/dd/yyyy`, `dd/MM/yyyy`,\n`yyyy/MM/dd`, `MMM dd yyyy` or `dd MMM yyyy`.",
           "type": "string",
           "enum": [
             "MMM dd, yyyy",
@@ -130,31 +139,31 @@
           ]
         },
         "disabledMinDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "disabledMaxDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "multiYear": {
-          "description": "Amount of years to go before and after the current date",
+          "description": "How many years before and after the current year the calendar offers when no\n`disabledMinDate` / `disabledMaxDate` is set.",
           "type": "number"
         },
         "previousButtonText": {
-          "description": "Previous month button text",
+          "description": "Accessible name of the calendar's previous-month button. Translate it with the page.",
           "type": "string"
         },
         "nextButtonText": {
-          "description": "Next month button text",
+          "description": "Accessible name of the calendar's next-month button. Translate it with the page.",
           "type": "string"
         },
         "isDayShortHand": {
-          "description": "Show the day of the week as a short hand, e.g. \"M\" for Monday",
+          "description": "Shows the weekday headings as one letter (\"M\") instead of the short name (\"Mon\").",
           "type": "boolean"
         },
         "startOnMonday": {
-          "description": "Start the day of the week on Monday",
+          "description": "Starts each calendar week on Monday instead of Sunday.",
           "type": "boolean"
         }
       }

@@ -21,6 +21,16 @@
   }
 
   /**
+   * A vertical divider stretches across its flex line. Its rule is `height: 100%` of the host,
+   * and in a row `<al-layout>` (which centres its items) the host was never stretched, so the
+   * rule resolved to 0px tall and nothing was drawn. The attributes are reflected for this.
+   */
+  :host([orientation='vertical']),
+  :host([variant='vertical']:not([orientation='horizontal'])) {
+    align-self: stretch;
+  }
+
+  /**
    * Vertical rule separator between content
    */
   .al-c-divider--vertical {

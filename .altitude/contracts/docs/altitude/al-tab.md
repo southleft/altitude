@@ -4,7 +4,21 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<button>`
 
-Component: al-tab
+One tab label inside `<al-tabs>`. Put the visible label (text, optionally an
+`<al-icon>` and an `<al-badge>` count) in its default slot; the matching
+`<al-tab-panel slot="panel">` is the panel at the same position.
+
+Only meaningful as a direct child of `<al-tabs>`: the parent owns selection,
+keyboard navigation, indexing and the `tablist` semantics. A tab owns NO
+selection state of its own — clicking it fires `onTabSelect` and `<al-tabs>`
+decides. Rendered on its own it is a plain button (no `tab` role), which is
+only useful for previews.
+
+For an icon-only tab, keep a text label for screen readers inside the slot,
+e.g. `<al-icon name="gear"></al-icon><span class="al-u-is-vishidden">Settings</span>`.
+
+Do not use it for: page or route navigation (use `<al-link>`), or as a
+stand-alone toggle (use `<al-toggle-button>`).
 
 ## Figma
 
@@ -12,52 +26,27 @@ Component: al-tab
 - Node id: `3543:47793` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3543-47793)
 
-## Props (5)
+## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaControls` | string | — | — | _not expressed in Figma (by design)_ |
-| `ariaId` | string | — | — | _not expressed in Figma (by design)_ |
-| `idx` | number | — | `0` | _not expressed in Figma (by design)_ |
-| `isActive` | boolean | — | — | **Active** (VARIANT): `No`, `Yes` |
+| `isActive` | boolean | — | — | **Selected** (VARIANT): `No`, `Yes` |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Focus`, `Hover` |
-
-#### `ariaControls`
-
-Aria controls attribute
-- Set by `<al-tabs>` to the id of the matching `<al-tab-panel>`
-- **Not rendered as an attribute.** The panel's id lives inside
-  `<al-tab-panel>`'s shadow root while this tab's `<button>` lives inside
-  `<al-tab>`'s, and an IDREF cannot cross a shadow boundary — axe reported
-  every value as `aria-valid-attr-value`. `aria-controls` is a SHOULD for
-  `role="tab"`, not a MUST; the selected state still comes through
-  `aria-selected`.
-
-#### `ariaId`
-
-ID used to connect the tab panel to the tab aria-controls
-
-#### `idx`
-
-Index to track tab
 
 #### `isActive`
 
-Active state
-- **true** Renders a tab with selected/active state
-- **false** Renders a tab without selected/active state
+Whether this tab is the selected one. Managed by the parent `<al-tabs>`,
+which sets it on exactly one tab from its `activeIndex`; set `activeIndex`
+on `<al-tabs>` instead of this. Only the selected tab is in the Tab order.
 
 #### `isDisabled`
 
-Disabled attribute
-- **true** Renders a tab with the disabled property and state
-- **false** Renders a tab without the disabled property and state
-
-**Figma-expression opt-out (T27):** `ariaControls`, `ariaId`, `idx` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+Disables the tab: it cannot be clicked or focused, fires no `onTabSelect`,
+and arrow-key navigation in `<al-tabs>` skips over it.
 
 ## Variant axes
 
-### `isActive` (Figma property "Active")
+### `isActive` (Figma property "Selected")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
@@ -75,17 +64,17 @@ Disabled attribute
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The tab label | — | — |
+| `(default)` | The tab label: text, optionally with an `<al-icon>` before it and an `<al-badge>` after it. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onTabSelect` | Fired when this tab is selected. Detail: `{ value, index }` — the tab element itself and its index. |
+| `onTabSelect` | Fired when this tab is clicked (not when disabled). `value` is this `<al-tab>` element and `index` its position in the parent `<al-tabs>`. Bubbles and is composed; `<al-tabs>` listens for it and re-fires the selection as `onTabsChange`, which is the event to use. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaControls`, `ariaId`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings

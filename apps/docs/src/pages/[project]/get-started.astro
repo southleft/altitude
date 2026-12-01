@@ -1,0 +1,18 @@
+---
+/**
+ * ROUTE ONLY — Get started for one non-default project (`projectPaths()`).
+ * Same body as the root route; the package names, stylesheet and brand-layer
+ * rules come from this project's context.
+ */
+import GetStartedPage from '../../components/pages/GetStartedPage.astro';
+import { projectPaths } from '../../lib/projects.mjs';
+import { contextFor } from '../../lib/context.mjs';
+
+export function getStaticPaths() {
+  return projectPaths();
+}
+
+const { project } = Astro.props;
+---
+
+<GetStartedPage context={contextFor(project)} />

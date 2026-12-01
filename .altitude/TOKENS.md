@@ -55,6 +55,26 @@ node scripts/check-token-metadata.mjs       # drift gate for those $extensions b
 `build:tokens` starts at `node ./styles/tokens-config.v5.mjs` — there is no
 conversion step in front of it any more. There is no `build:tokens:v5` alias.
 
+## Token families at a glance
+
+The names a component most often reaches for, outside the colour ramps (whose
+roles and rungs AGENTS.md § "Tokens you may reference" covers). Checked against
+`.altitude/ai-readiness/tokens-digest.json` on 2026-11-29 and moved here from
+AGENTS.md on 2026-11-30. **The digest wins if they disagree** — its
+`conventions.fontSizeStops` / `fontWeightNames` and its `groups` are generated
+from the build.
+
+| Family | Names |
+|---|---|
+| Font size | `--al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112}` — numeric only: no `-18`, no t-shirt sizes (`-sm` / `-md` / `-lg` / `-2xl`) |
+| Font weight | `--al-font-weight-{regular,medium,semibold,bold}` — no `-light`, `-heavy`, `-black` |
+| Border width | semantic `--al-theme-border-width` (1px), `-md`, `-lg`; primitives `--al-border-width-{1,2,4}` |
+| Border radius | `--al-theme-border-radius`, `-xs`, `-sm`, `-md`, `-lg`, `-pill`, `-round` (`-round` is 50%: a circle, not a pill) |
+| Spacing | `--al-theme-space` (1rem), `-xxxs`, `-xxs`, `-xs` (0.5rem), `-sm`, `-md`, `-lg`, `-xl`, `-xxl`, `-xxxl`, `-super`; `-sm` / `-md` / `-lg` move with `density` |
+| Animation duration | semantic `--al-theme-animation-duration`, `-long`; primitives `--al-animation-duration-{1,2,3,4,6,8,12}` (×100ms) |
+| Animation timing | semantic `--al-theme-animation-timing`; primitives `--al-animation-timing-{ease,linear,cubic-bezier,standard,emphasized,entrance,exit,gentle,spring}` |
+| Focus ring | `--al-theme-color-focus-ring` is a real colour token; draw the ring with the `al-focus` mixin rather than an outline of your own |
+
 ## The two types every token carries
 
 A DTCG token in this repo has **two** type-ish facts, and they answer different
@@ -68,9 +88,10 @@ read it before writing anything that walks the tree.
 
 `cssType` is what drives the `com.salesforce.styling.cssProperties` allow-list
 (`scripts/generate-token-metadata.mjs`, `scripts/lib/token-metadata-rules.mjs`).
-**A token authored without a `cssType` gets no `cssProperties`** — 163 of 555
-tokens would silently degrade to a bare `dimension` with no usable semantic if
-you drop it. `authoredType()` falls back to `$type` so such a token still
+**A token authored without a `cssType` gets no `cssProperties`** — every token
+whose `$type` collapsed to `dimension` (sizing, spacing, radius, border width,
+font size, line height) would silently degrade to a bare `dimension` with no
+usable semantic if you drop it. `authoredType()` falls back to `$type` so such a token still
 resolves to *something*, but that is a safety net, not a licence to omit it.
 Every new token needs a `cssType` (`pull_request_template.md:25`).
 
@@ -201,6 +222,47 @@ use cases that disagree with `styles/core/mixins/motion.scss`. Outputs:
 tokens must not have a `:root` value. An importer reads the axis tree or
 `axes.json`. Full model, selectors and the importer contract: `AXES.md` §2.
 
+## Data-visualization tokens
+
+Charts read the tier-2 names below. The tier-1 primitives behind them
+(`color.dataviz.<hue>.light|dark`, `color.dataviz.blue.200-650`) are never
+read directly. Usage rules for each family are in
+`scripts/lib/token-metadata-rules.mjs` (written to `org.primer.llm.usage`).
+
+| CSS custom property | Varies by mode | For |
+|---|---|---|
+| `--al-theme-color-dataviz-categorical-1` … `-8` | yes | Series identity, assigned in order and never cycled. Slot 1 is `color.primary.500`. |
+| `--al-theme-color-dataviz-sequential-1` … `-5` | yes | One-hue magnitude ramp; `-1` is the lowest value and sits nearest the surface. |
+| `--al-theme-color-dataviz-positive` / `-negative` | yes | Gain / loss marks: the same tier-1 steps as `content.success-default` / `content.danger-default`. |
+| `--al-theme-color-dataviz-muted` | yes | The "Other" bucket, comparison series, de-emphasised marks. |
+| `--al-theme-layout-height-chart-sm` / `-md` / `-lg` | no | Plot height of a chart at each size (160 / 240 / 360px). |
+
+**The palette is a set and is gated as one.** Slot order is what makes it
+colour-blind safe, and slot 1 is each brand's primary, so retuning a primary
+can break the palette without touching a dataviz token. Southleft is the case
+in point: its orange-red primary landed next to slot 2's orange (ΔE 3.2 normal
+vision, 1.3 deuteranopia), so the brand restates slot 2 as blue in
+`tier-2/brand/southleft/mode/<mode>/colors.json`.
+`pnpm run check:dataviz-palette` measures every emitted brand × mode bundle
+(lightness band, chroma floor, adjacent-pair colour-vision and normal-vision
+separation, slots 1-3 all-pairs, the sequential ramp, polarity and muted
+contrast) and runs in CI after `build:tokens`. Its `RELIEF` list, the slots
+below 3:1 on the card surface (light mode: 3, 4, 5), must match the
+`theme.color.dataviz.categorical` usage text; those slots need direct labels or
+the chart's table view.
+
+**Alias tier-1 primitives, not another tier-2 token.** The project bundle's
+`[data-al-mode]` blocks restate only the declarations whose text differs
+between modes, and a custom property inherits its computed value. An alias
+such as `var(--al-theme-color-content-success-default)` reads the same in both
+modes, so it is never restated, and a nested `data-al-mode` subtree keeps the
+outer mode's colour. Measured in Chromium against `css/project/altitude.css`:
+inside `<div data-al-mode="light">` on a dark root,
+`--al-theme-color-border-primary-default` flips to `#2e5ce6` but the tier-3
+`--al-theme-color-focus-ring` stays `#8ea6ff`, and
+`--al-theme-color-body-background` stays `#131311`. The dataviz tokens alias
+tier-1 steps per mode, so they flip correctly.
+
 ## Rebaselining after a token change
 
 **Read this before adding a brand, a theme, or any token.**
@@ -227,7 +289,13 @@ pnpm run baselines:tokens
 # 4. Review the summary fields, not the line diff (see below).
 git diff --stat .altitude/baselines/tokens/snapshot.json
 
-# 5. Commit snapshot.json in the SAME PR as the token change.
+# 5. Regenerate the Figma variable sync plan (one line per variable, so the
+#    diff reads as exactly the Figma variables the change moves). Its --check
+#    runs in test:scripts.
+pnpm run parity:tokens-plan
+
+# 6. Commit snapshot.json and .altitude/token-sync/variable-sync-plan.json
+#    in the SAME PR as the token change.
 ```
 
 ### Which gate enforces it

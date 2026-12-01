@@ -1,0 +1,113 @@
+purpose: >-
+  A person's or team's photo, initials or placeholder icon in a circle, 40px by
+  default or 32px with `variant="sm"`, with an optional status dot at the
+  bottom-right corner. It has no role and no name of its own: what you slot (an
+  `<img>` with `alt`, or visible initials) is what assistive technology reads,
+  and the built-in dot is colour only.
+
+whenToUse:
+  - >-
+    Beside a person's name in lists, table rows, comment threads, assignee
+    fields and the account area of a header.
+  - >-
+    In the `image` slot of an `al-card` for a person or team card, which is the
+    common case across the example apps.
+  - >-
+    To show presence or status (online, away, busy) next to a person, with the
+    same state also written in text nearby.
+
+whenNotToUse:
+  - text: >-
+      The image is the product's own wordmark in a header or footer. That is
+      the logo, which keeps its proportions and links home. A third-party mark,
+      such as a customer's or supplier's logo, is an `<img>` with its own alt
+      text, not a cropped circle.
+    instead: logo
+  - text: >-
+      You need a status label that is not attached to a person, such as an
+      order state.
+    instead: badge
+  - text: >-
+      The avatar should open something, like an account menu. It is a plain,
+      non-focusable element with no click behaviour: put the button that opens
+      the menu around or beside it, and name that button for the action.
+    instead: button
+  - text: >-
+      The picture is ordinary content, such as a product photo. Use an `<img>`
+      with alt text; the avatar's circle and initials styling would only get in
+      the way.
+
+dos:
+  - >-
+    Give a photo `alt` text naming the person ("Priya Natarajan"). Use `alt=""`
+    only when the name is printed right next to the avatar, so it is not read
+    twice.
+  - >-
+    Use one or two initials when there is no photo, or `<al-icon name="user">`
+    as a neutral placeholder.
+  - >-
+    Use `variant="sm"` (32px) in dense rows and the default 40px elsewhere. The
+    size axis lives on `variant`, and `sm` is its only value.
+  - >-
+    When the status matters, write it in text as well, or replace the dot with
+    your own `<al-badge isDot>` carrying a label in the `badge` slot, so a
+    screen reader can read it.
+
+donts:
+  - >-
+    Don't rely on the status dot to communicate anything. The built-in dot is a
+    badge with no text, so screen readers announce nothing and the colours are
+    hard to tell apart for many people.
+  - >-
+    Don't set `badgeVariant` without `hasBadge`. The tone applies only to a dot
+    that `hasBadge` renders; on its own it draws nothing.
+  - >-
+    Don't write `variant="md"` or `variant="lg"`. They are not values; omit
+    `variant` for the default 40px circle.
+  - >-
+    Don't make an avatar the only way to identify a person in a list. Pair it
+    with the name; initials alone are ambiguous.
+
+accessibility:
+  - >-
+    The avatar renders a plain container with no role. Its accessible content
+    is whatever you slot: an `<img>` without `alt`, or a decorative icon with no
+    initials, leaves it unnamed.
+  - >-
+    The built-in status dot (`hasBadge`) has no text alternative. State the
+    status in nearby text, or slot a labelled `al-badge` into the `badge` slot.
+
+content:
+  - >-
+    Initials are the first letters of the given and family names, uppercase
+    ("PN"), at most two.
+  - >-
+    Write `alt` as the person's name, not as a description of the picture: never
+    "avatar", "photo" or "profile picture".
+
+sources:
+  - path: libs/al-web-components/components/avatar/avatar.ts
+    contains: 'carries no text'
+    note: >-
+      The built-in status dot has no text, so its status is not announced.
+  - path: libs/al-web-components/components/avatar/avatar.ts
+    contains: 'Supply the accessible name through the content'
+    note: >-
+      The name comes from the slotted `alt` text or initials.
+  - path: libs/al-web-components/components/avatar/avatar.ts
+    contains: 'omit it for the default 40px'
+    note: >-
+      `variant` is the size axis, with `sm` (32px) as its only value.
+  - path: libs/al-web-components/components/avatar/avatar.ts
+    contains: 'Used only with `hasBadge`'
+    note: >-
+      `badgeVariant` tones the dot that `hasBadge` renders, and nothing else.
+  - path: libs/al-web-components/components/card/card.ts
+    contains: 'which is the common case across the example apps'
+    note: >-
+      The card's `image` slot is where person cards put their avatar.
+  - path: libs/al-web-components/components/logo/logo.ts
+    contains: 'for a third-party brand mark'
+    note: >-
+      `al-logo` draws only the product wordmark as a home link; a third-party
+      mark is an `<img>`.

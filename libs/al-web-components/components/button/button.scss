@@ -148,6 +148,49 @@
   }
 
   /**
+   * Pressed (toggle) state — `isPressed` true, rendered as `aria-pressed="true"`.
+   *
+   * One treatment for every variant, so a row of toggle buttons reads the same
+   * whatever emphasis they carry and a range picker (1D / 1W / 1M) no longer
+   * needs a variant swap to show which one is on: the primary role's faint
+   * tint and a hairline ring, under the neutral ink. The ring is an inset
+   * shadow rather than a border so toggling never changes the button's size;
+   * the outlined (tertiary) variant already has a border, so it recolours that
+   * instead. The hover rule is restated because each variant's own hover would
+   * otherwise repaint the fill and ink.
+   *
+   * The ink is neutral, not primary, because no primary ink clears WCAG 1.4.3
+   * (4.5:1) on both primary fills in every design system: under Southleft,
+   * content-primary-default on the faint fill is 2.72:1 (light) / 3.27:1
+   * (dark), and content-primary-bold on the dark hover fill is 4.04:1.
+   * content-neutral-default is >= 6.5:1 on both fills in both systems and
+   * modes (asserted per project in button.test.ts).
+   */
+  .al-c-button.al-is-pressed,
+  .al-c-button.al-is-mixed {
+    background-color: var(--al-theme-color-background-primary-faint);
+    color: var(--al-theme-color-content-neutral-default);
+
+    &:hover:not(:active, :disabled) {
+      background-color: var(--al-theme-color-background-primary-weak);
+      color: var(--al-theme-color-content-neutral-default);
+    }
+  }
+
+  .al-c-button.al-is-pressed {
+    box-shadow: inset 0 0 0 var(--al-theme-border-width) var(--al-theme-color-border-primary-default);
+
+    /*
+     * Holds on hover too: this rule (0,3,0) ties with the tertiary hover rule
+     * above and wins by coming later, so no hover restatement is needed.
+     */
+    &.al-c-button--tertiary {
+      border-color: var(--al-theme-color-border-primary-default);
+      box-shadow: none;
+    }
+  }
+
+  /**
    * Size variants — heights come from the control scale (32 / 40 / 48).
    */
   /**

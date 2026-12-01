@@ -59,6 +59,16 @@
   }
 
   /**
+   * Keyboard focus lands on the invisible file input that covers the drop
+   * zone, so a focus ring drawn on the input itself is never seen (it is
+   * `opacity: 0`). Draw it on the zone instead, for keyboard focus only
+   * (WCAG 2.4.7 Focus Visible).
+   */
+  .al-c-file-upload__body:has(.al-c-file-upload__input:focus-visible) {
+    @include al-focus;
+  }
+
+  /**
    * File upload input
    */
   .al-c-file-upload__input {

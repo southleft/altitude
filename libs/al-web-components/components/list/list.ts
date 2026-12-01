@@ -7,8 +7,33 @@ import { ALListItem } from '../list-item/list-item';
 import styles from './list.scss';
 
 /**
- * Component: al-list
- * @slot - The list items
+ * A list of `<al-list-item>` rows: a stacked list by default, a wrapping row with
+ * `direction="row"`, or a single horizontally scrolling row with
+ * `direction="row" behavior="overflow"`.
+ *
+ * Use it for a list of navigation rows, the options inside a dropdown surface
+ * (al-select, al-search and al-combobox render their options this way), a
+ * nested tree of expandable rows, or a short row of items. Nest a list in an
+ * item's `items` slot to build expandable rows or, with the item's
+ * `behavior="flyout"`, flyout submenus.
+ *
+ * Do not use it to arrange arbitrary content (use `al-layout`), for tabular
+ * data (use `al-table`), for a menu of actions opened from a trigger (use
+ * `al-menu` inside `al-popover`), or for a form choice (use `al-select`,
+ * `al-radio-group` or `al-checkbox-group`). Its children should be
+ * `<al-list-item>` elements.
+ *
+ * Behaviour: on every update the list writes an inline
+ * `--al-list-item-link-padding-inline-start` on each slotted item, 8px at the
+ * top level and 16px per level of nesting, so nested rows indent. It skips this
+ * when any item uses `behavior="flyout"`.
+ *
+ * Accessibility: renders `<ul role="list">`; each slotted item renders its own
+ * list item.
+ *
+ * @summary A stacked, wrapping or horizontally scrolling list of al-list-item rows.
+ *
+ * @slot - The `<al-list-item>` elements.
  */
 export class ALList extends ALElement {
   static el = 'al-list';
@@ -23,39 +48,43 @@ export class ALList extends ALElement {
   }
 
   /**
-   * Behavior
-   * - **overflow** turns the list into an overflow list
+   * Set to `overflow` to keep a `direction="row"` list on one line that scrolls horizontally,
+   * with fade gradients at whichever edge has hidden items. Omit it for the normal list.
+   * Without `direction="row"` it only makes the list scrollable.
    */
   @property()
   accessor behavior: 'overflow';
 
   /**
-   * Orientation
-   * - default renders a stacked list
-   * - **horizontal** renders the list side-by-side and wraps unless overflow is turned on
+   * Set to `row` to lay the items out side by side, wrapping onto new lines unless
+   * `behavior="overflow"` is set. Omit it for a stacked (column) list; `row` is the only value.
    */
   @property()
   accessor direction: 'row';
 
   /**
-   * isStart state
-   * 1) Controls the beginning gradient on the overflow list
+   * Whether the overflow list is scrolled away from its start (shows the leading fade).
+   * @internal
    */
   @state()
   accessor isStart: boolean;
 
   /**
-   * isEnd state
-   * 1) Controls the ending gradient on the overflow list
+   * Whether the overflow list has hidden items past its end (shows the trailing fade).
+   * @internal
    */
   @state()
   accessor isEnd: boolean;
 
   /**
-   * Query all the ALListItems's
+   * The items assigned to the default slot.
+   * @internal
    */
   @queryAssignedElements({ flatten: true, slot: '' })
   accessor listItems: Array<ALListItem>;
+
+  /** Whether the window resize listener for the overflow fades is attached. */
+  private isListeningForResize = false;
 
   /**
    * Initialize functions
@@ -65,9 +94,19 @@ export class ALList extends ALElement {
     this.setShadows = this.setShadows.bind(this);
   }
 
+  /**
+   * Updated lifecycle
+   * 1) Re-apply the nesting indentation on every update
+   * 2) Attach or detach the resize listener when `behavior` changes, so switching to or from
+   *    `overflow` after the first render keeps the fades in step (it used to be wired only in
+   *    connectedCallback)
+   */
   async updated(changedProperties: Map<string, unknown>) {
     super.updated(changedProperties);
-    this.setIndentation(); // Call the method to set indentation on updates
+    this.setIndentation(); /* 1 */
+    if (changedProperties.has('behavior')) {
+      this.syncResizeListener(); /* 2 */
+    }
   }
 
   /**
@@ -76,12 +115,7 @@ export class ALList extends ALElement {
    */
   connectedCallback() {
     super.connectedCallback();
-    if (this.behavior === 'overflow') {
-      setTimeout(() => {
-        this.setShadows(); /* 1 */
-      }, 1);
-      window.addEventListener('resize', this.setShadows);
-    }
+    this.syncResizeListener(); /* 1 */
   }
 
   /**
@@ -90,8 +124,28 @@ export class ALList extends ALElement {
    */
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this.behavior === 'overflow') {
+    if (this.isListeningForResize) {
+      window.removeEventListener('resize', this.setShadows); /* 1 */
+      this.isListeningForResize = false;
+    }
+  }
+
+  /**
+   * Attach the resize listener (and measure once) while `behavior="overflow"`; detach it otherwise.
+   */
+  private syncResizeListener() {
+    const wantsListener = this.behavior === 'overflow' && this.isConnected;
+    if (wantsListener && !this.isListeningForResize) {
+      window.addEventListener('resize', this.setShadows);
+      this.isListeningForResize = true;
+      setTimeout(() => {
+        this.setShadows();
+      }, 1);
+    } else if (!wantsListener && this.isListeningForResize) {
       window.removeEventListener('resize', this.setShadows);
+      this.isListeningForResize = false;
+      this.isStart = false;
+      this.isEnd = false;
     }
   }
 
@@ -99,6 +153,7 @@ export class ALList extends ALElement {
    * On overflow list inner scroll
    * 1) On scroll, if position from left is greater than 0, set isStart to false. Otherwise set isStart to true.
    * 2) On scroll, If last child is fully in the viewport, set isEnd to true. Otherwise, set isEnd to false.
+   * @internal
    */
   onScroll() {
     this.setShadows();
@@ -114,6 +169,7 @@ export class ALList extends ALElement {
    * 6) Else, set the right shadow to true and the left shadow to false
    * 7) Overflow list inner scrollLeft is off by 2px and needs that additional 2 pixels to remove the end shadow
    * once scrolled all the way to the right.
+   * @internal
    */
   setShadows() {
     const overflowList = this.shadowRoot?.querySelector('.al-c-list-overflow-wrapper'); /* 1 */
@@ -143,9 +199,17 @@ export class ALList extends ALElement {
     }
   }
 
+  /**
+   * Indent each slotted item by its nesting depth: 8px at the top level, 16px per level below.
+   * Skipped when any item is a flyout. Called by every update.
+   * @internal
+   */
   setIndentation() {
+    if (!this.listItems) {
+      return;
+    }
     const flyout = this.listItems.find((item) => item.behavior === 'flyout');
-    if (this.listItems && !flyout) {
+    if (!flyout) {
       this.listItems.forEach((listItem) => {
         let depth = 0;
         let parent = listItem.parentElement.parentElement;

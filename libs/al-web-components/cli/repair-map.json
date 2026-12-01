@@ -3,7 +3,11 @@
     "purpose": "Machine-readable repair guide for Altitude usage violations. Keyed by the stable error CODE emitted by the validator (cli/validate.mjs). An agent that gets a violation looks up its `code` here to learn how to fix it. Human prose lives in cli/REPAIR.md.",
     "honesty": "If no Altitude element, attribute, or value expresses what a design needs, STOP. Do not invent an attribute, hard-code a color, or reach past the design system to fake it. Report the gap — an honest 'Altitude can't express X yet' is useful signal, while a faked workaround is silent drift the next person inherits.",
     "codesAreStable": "Error codes are append-only. A code's meaning never changes and it is never removed; only the human `detail` may change.",
-    "severity": "A code beginning ERR_ fails the run (exit 1). A code beginning WARN_ is advisory and exits 0 unless --strict is passed. Every violation also carries an explicit `severity` field."
+    "severity": "A code beginning ERR_ fails the run (exit 1). A code beginning WARN_ is advisory and exits 0 unless --strict is passed. Every violation also carries an explicit `severity` field. A self-heal loop repairs until errorCount is 0, then reads the warnings: most name a real defect the browser will show (a deprecated element, a dark body behind a light page), so fix them too unless the page deliberately does what the warning describes.",
+    "removed": "`_removed` maps `<tag>.<attribute>` for attributes the library has REMOVED to the replacement the validator names in the ERR_UNKNOWN_ATTRIBUTE detail. `{value}` is replaced by the value the snippet wrote. It is guidance data, not the contract: the CEM is still the only source of what exists."
+  },
+  "_removed": {
+    "al-theme.brand": "`brand` was removed on 2026-09-10 (#42). A design system is the stylesheet the page loads, not an attribute: load `@southleft/al-web-components/project/{value}.css` after `css/main.css`, and keep `<al-theme>` for `mode`, `density`, `contrast`, `motion` and `shape`. One design system per page: the stylesheets' `[data-al-mode]` blocks are not scoped by system, so two loaded together mix their mode colours. Removing the attribute alone renders the DEFAULT system"
   },
   "ERR_UNKNOWN_COMPONENT": {
     "title": "Unknown element",
@@ -13,7 +17,7 @@
   "ERR_UNKNOWN_ATTRIBUTE": {
     "title": "Unknown attribute",
     "means": "An attribute was set that the element's contract does not declare. Lookup is case-insensitive, as HTML attributes are — `isDisabled` and `isdisabled` are the same attribute — so this fires only on a name that genuinely does not exist.",
-    "fix": "Remove the attribute, or replace it with a valid one from the element's contract. slot, id, class, style, part, aria-*, data-*, and event/framework bindings are always allowed."
+    "fix": "Remove the attribute, or replace it with a valid one from the element's contract. If the detail names a replacement (an attribute the library removed), apply that instead of only deleting it. slot, id, class, style, part, aria-*, data-*, and event/framework bindings are always allowed."
   },
   "ERR_INVALID_ENUM": {
     "title": "Invalid value",
@@ -22,8 +26,8 @@
   },
   "ERR_TYPE_MISMATCH": {
     "title": "Type mismatch",
-    "means": "An attribute was given a value of the wrong type (e.g. a non-boolean where a boolean is expected).",
-    "fix": "Pass a value of the type the attribute expects (boolean attributes take true/false or bare presence)."
+    "means": "An attribute was given a value of the wrong type: a non-boolean where a boolean is expected, a non-number where a number is, a value that is not JSON (or JSON of the wrong outer shape) on an array- or object-typed attribute — Lit parses those with JSON.parse and hands the element null on failure — or, on a @southleft/al-react wrapper, a string literal where the prop is assigned to an element PROPERTY (`isDisabled=\"false\"` is the truthy string \"false\").",
+    "fix": "Pass a value of the type the attribute expects. Boolean attributes are set by PRESENCE: write the attribute bare to turn it on and leave it out to turn it off (most components read any present value, \"false\" included, as true — see WARN_FALSE_BOOLEAN). Array/object attributes take JSON with double-quoted keys and strings — `columns='[{\"key\":\"sku\",\"label\":\"SKU\"}]'` — or are set as a property from script. On a React wrapper, pass an expression instead of a string: `isDisabled={false}`, `columns={[…]}`."
   },
   "ERR_UNKNOWN_SLOT": {
     "title": "Unknown slot",
@@ -43,21 +47,41 @@
   "WARN_HANDROLLED_LAYOUT": {
     "title": "Hand-rolled arrangement",
     "means": "llms.txt rule 5. An element sets `display: flex` or `display: grid` and arranges two or more sibling Altitude components inside it. Arrangement belongs to the layout primitive, not to ad-hoc CSS or to a new wrapper component.",
-    "fix": "Replace the wrapper with `<al-layout>` and express the arrangement as props: `direction`, `gap`, `align`, `justify`, `wrap`, `grow`, `stretchItems`, `responsive`, `fullHeight`, `noCollapse`, plus the `constrained` / `grid` / `bento` variants with `size` / `gutter` / `columns`. Do not create a new `*-group` wrapper — a wrapper that owns no behaviour, ARIA relationship or state is `<al-layout>` with props."
+    "fix": "Replace the wrapper with `<al-layout>` and express the arrangement as props: `direction`, `gap`, `align`, `justify`, `wrap`, `grow`, `responsive`, `fullHeight`, `noCollapse`, plus the `constrained` / `grid` / `bento` variants with `size` / `gutter` / `columns`. Do not create a new `*-group` wrapper — a wrapper that owns no behaviour, ARIA relationship or state is `<al-layout>` with props."
   },
   "ERR_MISSING_THEME_HOST": {
     "title": "No <al-theme> host",
-    "means": "llms.txt rule 4. This source is a document root — it has an `<html>`/`<body>` element or it owns registration — and it renders Altitude components with no `<al-theme>` ancestor. Tokens are set on that host, not on `:root`, so every component falls back to unthemed values.",
-    "fix": "Wrap the rendered components in `<al-theme brand=\"…\">` (add `mode`, `density`, `contrast` or `motion` as needed). One host near the root of the document is enough — nesting more is a real SSR cost, not a safety measure. Inner fragments are never flagged: only a root is expected to carry the host."
+    "means": "llms.txt rule 4. This source is a document root — it has an `<html>`/`<body>` element or it owns registration — and it renders Altitude components with no `<al-theme>` ancestor. The theme host sets its subtree's colour mode (mirrored to `data-al-mode`) and the density, contrast, motion and shape axes; the design system's palette comes from its stylesheet, `project/<id>.css`, not from the host.",
+    "fix": "Wrap the rendered components in one `<al-theme>` near the root — `<al-theme mode=\"light\">` (add `density`, `contrast`, `motion` or `shape` as needed) — and set the same mode on `<html data-al-mode=\"light\">`. There is no `brand` attribute: the system is chosen by the stylesheet the page loads. Nest another `<al-theme>` only to change an axis for one region. Inner fragments are never flagged: only a root is expected to carry the host."
   },
   "WARN_MIXED_REGISTRATION": {
     "title": "Two registration paths in one document",
-    "means": "llms.txt rule 6. This document sets `window.alAutoRegistry = true` AND takes a second registration path (importing @southleft/al-react wrappers, or calling registerAltitude({ mode: 'versioned' })). With the flag set, a deep import self-registers the plain tag first; the wrapper's suffixed define then throws NotSupportedError, which is caught and downgraded to a console.error — so the suffixed tag is never defined and the element silently never upgrades.",
-    "fix": "Pick ONE path per document. Template frameworks and plain HTML: set window.alAutoRegistry = true inline in <head> and use deep imports. React: import the wrappers from @southleft/al-react and set NO flag. Micro-frontends: set no flag and call registerAltitude({ mode: 'versioned' }). Remove whichever of the two this document is not using. See .altitude/REGISTRATION.md."
+    "means": "llms.txt rule 6. This document sets `window.alAutoRegistry = true` AND takes a second registration path (importing @southleft/al-react wrappers, or calling registerAltitude({ mode: 'versioned' }, …)). With the flag set, a deep import self-registers the plain tag first; the wrapper's suffixed define then throws NotSupportedError, which is caught and downgraded to a console.error — so the suffixed tag is never defined and the element silently never upgrades.",
+    "fix": "Pick ONE path per document. Template frameworks and plain HTML: set window.alAutoRegistry = true inline in <head> and use deep imports. React: import the wrappers from @southleft/al-react and set NO flag. Micro-frontends: set no flag and call registerAltitude({ mode: 'versioned', suffix: '2-0-0' }, [[ALButton.el, ALButton]]) — `registerAltitude` is imported from '@southleft/al-web-components/directives/register', the element list is required and `suffix` is required in versioned mode. Remove whichever of the two this document is not using. See .altitude/REGISTRATION.md."
   },
   "ERR_A11Y_NAME": {
     "title": "No accessible name",
-    "means": "The component's own guidance states an accessible-name obligation this usage does not meet. Today that is the icon-only button: with `hideText` set the slotted text is visually hidden, so it cannot be the accessible name, and without `label` the button ships with no accessible name at all (apps/docs/src/content/guidance/button.yaml).",
+    "means": "The component's own guidance states an accessible-name obligation this usage does not meet. Today that is the icon-only button: `hideText` with no `label`/`aria-label`/`aria-labelledby` and nothing inside it that names it (apps/docs/src/content/guidance/button.yaml). Any text inside the button DOES name it — default-slot text is hidden visually only, and a slotted child's text is in the same flat tree — and so does an icon's `iconTitle`; the rule fires only when none of those exist.",
     "fix": "Add `label=\"…\"` describing the ACTION (it becomes aria-label on both the <button> and <a> branches), put the glyph in the `before` slot, and do not also leave visible text — a hidden text node plus a label produces a redundant accessible name. `aria-label` / `aria-labelledby` satisfy the obligation too."
+  },
+  "WARN_DEPRECATED": {
+    "title": "Deprecated element or attribute",
+    "means": "llms.txt rule 3. The element or attribute still works, but the component's own JSDoc marks it `@deprecated` (the CEM `deprecated` field) and names what replaced it. Deprecated names are kept so existing code does not break; new code should not reach for them.",
+    "fix": "Use the replacement the detail names — for example `<al-icon name=\"plus\">` instead of `<al-icon-add>`, `value` instead of `al-input-stepper`'s `count`. If the detail names none, look the element up with `altitude_get_component` and use its current API."
+  },
+  "WARN_FALSE_BOOLEAN": {
+    "title": "`=\"false\"` on a boolean attribute that reads it as true",
+    "means": "llms.txt rule 3. Lit's default Boolean converter turns an attribute ON whenever it is present, whatever its value, so `isDisabled=\"false\"` DISABLES the element. A component that installs its own converter reads \"false\" as false (al-toggle, al-textarea, al-tooltip and al-alert's `isActive` do); this one does not, as its module shows (the evidence is read from the component's source or compiled module, never guessed).",
+    "fix": "Remove the attribute to turn it off — `<al-button>` rather than `<al-button hideText=\"false\">`. From a template, bind it as a boolean instead of writing a string: Lit `?hideText=${on}`, Vue `:hideText=\"on\"`, Angular `[hideText]=\"on\"`, JSX `hideText={on}`."
+  },
+  "WARN_ROOT_MODE": {
+    "title": "Light page on the default (dark) root",
+    "means": "llms.txt rule 4. A design system's stylesheet declares its DEFAULT mode on `:root`, and that default is dark. `<al-theme mode=\"light\">` (or an outermost `<al-theme>` with no mode, which renders light) repaints only its own subtree, while the page body takes its background from the root — so a page with no `data-al-mode` on `<html>` renders its light content on a near-black body.",
+    "fix": "Set the page's colour mode on the root element as the first step of every page: `<html data-al-mode=\"light\">` (or \"dark\"), matching the outermost `<al-theme mode>`. The stylesheet's `[data-al-mode]` block then repaints the body and every token at the root; `<al-theme>` still scopes any nested region (a dark sidebar, a compact table)."
+  },
+  "WARN_MISSING_PROJECT_STYLESHEET": {
+    "title": "No design-system stylesheet",
+    "means": "llms.txt rule 4. A self-contained page renders Altitude components but loads no design-system stylesheet (`project/<id>.css`). That file is the palette: one per system, `:root` plus the `[data-al-mode]` blocks `<al-theme mode>` selects. Without it the page renders the base bundle's built-in `:root` values — or no tokens at all — and no attribute can choose a system afterwards. Not checked on a page that loads a bundle entry (`<script src>`) or builds a stylesheet href at runtime, because those may import it.",
+    "fix": "Load the base stylesheet and then the design system's, in that order (both declare `:root`, the later one wins): `<link rel=\"stylesheet\" href=\"…/@southleft/al-web-components/css/main.css\">` then `…/@southleft/al-web-components/project/altitude.css` (or `southleft.css`). In a bundled app, import both in the entry module: `import '@southleft/al-web-components/css/main.css'; import '@southleft/al-web-components/project/altitude.css';`. Load ONE design system per page: the `[data-al-mode]` blocks are not scoped by system, so with two loaded each subtree renders some of the other's mode colours."
   }
 }

@@ -9,10 +9,25 @@ import { ALIconSuccess } from '../icon/icons/success';
 import styles from './stepper-item.scss';
 
 /**
- * Component: al-stepper-item
- * @slot - The label for each stepper item
- * @slot icon - The icon that displays next to the label
- * @slot description - The description that displays below the label
+ * One step of an `<al-stepper>`: a numbered circle, a connector line to the
+ * next step, a label and an optional description. Use it only as a direct
+ * child of `<al-stepper>`, which numbers the steps, flags the last one and sets
+ * the orientation — do not set `stepNumber`, `isLast` or `variant` yourself
+ * inside a stepper; they are overwritten.
+ *
+ * You set the step's progress: `isComplete` replaces the number with a check
+ * mark; `isActive` highlights the current step and marks it
+ * `aria-current="step"`. Leave both unset for a step that is still to come.
+ * Completion is shown visually only — if screen-reader users need it, say it
+ * in the label or description text.
+ *
+ * Not interactive: it renders no button or link and fires no events.
+ *
+ * @summary One numbered step of an al-stepper.
+ *
+ * @slot - The step label (short text, e.g. "Shipping").
+ * @slot icon - Optional `<al-icon>` shown with the label (beside it in a row stepper, before the text in a vertical one).
+ * @slot description - Optional supporting text shown under the label.
  */
 export class ALStepperItem extends ALElement {
   static el = 'al-stepper-item';
@@ -29,39 +44,39 @@ export class ALStepperItem extends ALElement {
   }
 
   /**
-   * Variant
-   * - **default** renders a Stepper item with a horizontal layout
-   * - **vertical** renders a Stepper item with a vertical layout
+   * Orientation of the step. Set by the parent `<al-stepper>` from its own
+   * `variant`; unset (the default) is the row layout with the label under the number.
+   * - **vertical** puts the label beside the number and the connector below it
    */
   @property()
   accessor variant: 'vertical';
 
   /**
-   * Is active?
-   * - A visual representation of a step with an active/current state
+   * Marks this step as the current one: highlighted counter and
+   * `aria-current="step"`. Set it on exactly one step at a time.
    */
   @property({ type: Boolean })
   accessor isActive: boolean;
 
   /**
-   * Is complete?
-   * - A visual representation of a step with a completed state
+   * Marks this step as finished: the step number is replaced by a check mark
+   * and the text is de-emphasised.
    */
   @property({ type: Boolean })
   accessor isComplete: boolean;
 
   /**
-   * Is last?
-   * - A visual representation of the last step within an ALStepper
-   * - Dynamically set by the parent
+   * Hides the connector line after this step. Set automatically by the parent
+   * `<al-stepper>` on its last item (and cleared on the others whenever steps
+   * change); set it yourself only on a step rendered outside a stepper.
    */
   @property({ type: Boolean })
   accessor isLast: boolean;
 
   /**
-   * Step number
-   * - The number that appears for each step
-   * - Dynically set by the parent
+   * The number shown in the step's circle (default `1`). Set automatically by
+   * the parent `<al-stepper>` from the step's position (1, 2, 3 …), overwriting
+   * any value you set; set it yourself only on a step rendered outside a stepper.
    */
   @property({ type: Number })
   accessor stepNumber: number = 1;
@@ -75,6 +90,7 @@ export class ALStepperItem extends ALElement {
    * dropping the role leaves a bare `<li>` outside a list (axe `listitem`).
    * `none` is the honest answer for an orphan; `hasAncestorRole` walks the
    * flattened tree, so the slot/shadow hop to the real `<ul>` is followed.
+   * @internal
    */
   @state()
   accessor _listRole: 'listitem' | 'none' = 'none';

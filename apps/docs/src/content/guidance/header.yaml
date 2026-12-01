@@ -1,0 +1,113 @@
+purpose: >-
+  The page header landmark. It renders a `header` element, which is the page's
+  `banner` landmark when it is not nested inside an `article`, `aside`, `main`,
+  `nav` or `section`, and owns only the bar's chrome: surface, padding,
+  minimum height, the opt-in `sticky` and `elevated` behaviour, and the
+  stacking context. Arrangement belongs to the one `al-layout` you slot into
+  it.
+
+whenToUse:
+  - >-
+    Once per page, above the main content, for the brand mark, the primary
+    navigation and global actions such as search or the account menu.
+  - >-
+    A bar that stays in view while the page scrolls: set `sticky`, usually
+    with `elevated`.
+  - >-
+    A bar that must hold from a wide desktop down to a phone without
+    breakpoints: put the brand and the navigation in one wrapping `al-layout`
+    cluster and the actions beside it, as the Default story does.
+
+whenNotToUse:
+  - text: >-
+      The header of a card, dialog, drawer or popover. Those components have
+      `header` slots or a `heading` property, and a second banner landmark
+      inside one confuses region navigation.
+    instead: card
+  - text: >-
+      A title for a section inside the page.
+    instead: heading
+  - text: >-
+      An application whose primary navigation is a vertical sidebar that
+      collapses to a rail and becomes an off-canvas panel on small screens.
+      The header has no collapsed or mobile navigation of its own.
+    instead: side-nav
+
+dos:
+  - >-
+    Slot exactly one `al-layout` and arrange the bar there. The single slotted
+    child stretches to the bar's full width and is centred vertically, so it
+    needs no `grow`.
+  - >-
+    Wrap the navigation links in a `nav` with an accessible name
+    (`aria-label="Primary"`). The header adds neither the `nav` landmark nor a
+    name.
+  - >-
+    Set `wrap` on the brand-and-navigation cluster so the navigation drops
+    under the brand on a narrow bar. The bar's height is a minimum, so a
+    two-row header grows instead of clipping.
+  - >-
+    Place a `sticky` header directly in the page shell. It sticks to its
+    nearest scroll container only while its parent element is taller than the
+    bar, so a wrapper sized to the bar stops it sticking.
+
+donts:
+  - >-
+    Don't set a height, padding, background or border on the `al-header` host
+    from page CSS. The host is `display: contents`, so those are dropped; use
+    `--al-header-min-height`, `--al-header-padding`, `--al-header-background`
+    and `--al-header-border-block-end`.
+  - >-
+    Don't hide the navigation behind a media query to make the bar fit a
+    phone. Let the cluster wrap, or move app navigation into an `al-side-nav`,
+    which owns the small-screen menu.
+  - >-
+    Don't nest a second `al-header` inside `main` or a section expecting
+    another banner: there, a `header` element is no longer the page's banner
+    landmark.
+
+accessibility:
+  - >-
+    The `header` element is the page's banner landmark only at the top level
+    of the page; the component adds no `role` and no accessible name.
+  - >-
+    `sticky` uses `position: sticky` at z-index 400, so the bar can cover a
+    focused element scrolled underneath it. Give the page a top scroll padding
+    equal to the bar's height when you make it sticky.
+  - >-
+    It renders no skip link. Put one as the first focusable element of the
+    page, pointing at the main content.
+
+content:
+  - >-
+    Keep primary navigation labels to one or two words that name destinations:
+    "Orders", "Inventory", "Reports".
+  - >-
+    Start the bar with the brand mark linking home: `al-logo` links to `/` by
+    default and names the link after the brand.
+
+sources:
+  - path: libs/al-web-components/components/header/header.ts
+    contains: The page header landmark
+    note: >-
+      The landmark it renders, when it counts as banner, and the chrome it
+      owns.
+  - path: libs/al-web-components/components/header/header.ts
+    contains: the navigation drops under the brand
+    note: >-
+      The wrapping composition that holds from 1440px to 350px without
+      breakpoints, and the minimum-height bar that grows instead of clipping.
+  - path: libs/al-web-components/components/header/header.ts
+    contains: It sticks only while its parent
+    note: >-
+      sticky uses position sticky and z-index 400, and only sticks while its
+      parent is taller than the bar.
+  - path: libs/al-web-components/components/header/header.ts
+    contains: the header does not add one
+    note: >-
+      The nav landmark and its accessible name are the consumer's.
+  - path: libs/al-web-components/components/header/header.scss
+    contains: 'minmax(0, 1fr)'
+    note: >-
+      The single column that stretches the slotted layout to the bar's width
+      and clamps wide content instead of widening the bar.

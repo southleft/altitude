@@ -4,7 +4,7 @@
   "name": "Breadcrumbs Item",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-breadcrumbs-item",
+  "description": "One step of an `<al-breadcrumbs>` trail: a link to an ancestor page, or the current page as plain\ntext. Use it only inside `<al-breadcrumbs>`, which marks the last item as current and adds the\nseparators.\n\nGive every ancestor an `href` so it renders a real link. The current item (`isCurrent`, set by the\nparent on the last item) renders plain text with `aria-current=\"page\"` when it has no `href`, or a\nlink removed from the tab order when it has one. A non-current item without `href` renders a\n`<button>` that does nothing by itself: handle its `click` (for client-side routing) or give it an\n`href`.",
   "semantics": {
     "element": "li",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "hasSeparator",
-      "description": "Indicates whether or not to add a separator icon after the breadcrumb item",
+      "description": "Shows the \"/\" separator after the item.\n\n`<al-breadcrumbs>` sets it on every item except the last, so you only set it on an item used\noutside a breadcrumbs trail.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -32,7 +32,7 @@
     },
     {
       "name": "href",
-      "description": "Link URL",
+      "description": "URL of the page this item links to; without it the item renders text or a button.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -46,7 +46,7 @@
     },
     {
       "name": "isCurrent",
-      "description": "Indicates if this the is the currently active breadcrumb item\n- **true** This is the current breadcrumb\n- **false** This is not the current breadcrumb",
+      "description": "Marks the item as the current page: `aria-current=\"page\"`, out of the tab order, no hover.\n\n`<al-breadcrumbs>` sets it on its last item and clears it on the others, so you only set it on\nan item used outside a breadcrumbs trail.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -65,22 +65,8 @@
       }
     },
     {
-      "name": "isTruncated",
-      "description": "Truncated attribute\n- Dynamically set by the ALBreadcrumbs\n- **true** The slotted content does not display in an <a></a> or <button></button>\n- **false** The slotted content does displays in an <a></a> or <button></button>",
-      "type": "boolean",
-      "rawType": "boolean",
-      "bindings": {
-        "code": {
-          "attribute": "isTruncated"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "target",
-      "description": "Target attribute for a link (i.e. set to _blank to open in new tab)",
+      "description": "Where the link opens (`_blank` for a new tab); used only with `href`.",
       "type": "enum",
       "rawType": "'_blank' | '_self' | '_parent' | '_top'",
       "values": [
@@ -103,7 +89,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The breadcrumb item's content, typically text"
+      "description": "The item's label: the page title, optionally preceded by an `<al-icon>`."
     }
   ],
   "composition": {
@@ -243,6 +229,9 @@
             {
               "tag": "a",
               "cls": "al-c-breadcrumbs-item__label",
+              "renders": {
+                "slot": ""
+              },
               "text": "Crumb",
               "fsPx": 20,
               "lhPx": 28,
@@ -464,6 +453,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-breadcrumbs-item__label",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Crumb",
                   "fsPx": 20,
                   "lhPx": 28,
@@ -685,6 +677,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-breadcrumbs-item__label",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Crumb",
                   "fsPx": 20,
                   "lhPx": 28,
@@ -927,6 +922,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-breadcrumbs-item__label",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Crumb",
                   "fsPx": 20,
                   "lhPx": 28,
@@ -1017,6 +1015,68 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              },
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              }
+            },
+            "0.0.0": {
+              "background": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              },
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -1148,6 +1208,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-breadcrumbs-item__label",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Crumb",
                   "fsPx": 20,
                   "lhPx": 28,
@@ -1259,6 +1322,68 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              },
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              }
+            },
+            "0.0.0": {
+              "background": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              },
+              "background-color": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       }
     ],

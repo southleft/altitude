@@ -1,4 +1,4 @@
-import { TemplateResult, unsafeCSS } from 'lit';
+import { TemplateResult, nothing, unsafeCSS } from 'lit';
 import { property, queryAsync } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
@@ -10,14 +10,53 @@ import { ALFieldNote } from '../field-note/field-note';
 import { FormAssociatedController } from '../../controllers/form-associated';
 import styles from './input.scss';
 
+/** `event.detail` of `onInputChange`. */
+export interface InputChangeDetail {
+  /** The field's current text. */
+  value: string;
+}
+
 /**
- * Component: al-input
- * @slot before - The content that appears before the text in the input
- * @slot after - The content that appears after the text in the input
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * The single-line text field, and the system's reference form control. It
+ * renders the whole field: the label, the required asterisk or "(Optional)"
+ * marker, the input itself with optional leading and trailing content, the
+ * field note, the error note and a character counter, so a page never
+ * assembles those parts itself.
  *
- * @event onInputChange - Fired when the input's value changes. Detail: `{ value }`.
+ * Use it for one line of typed input: text, email, number, password, url or
+ * tel (`type` selects the native input type, which is what gives mobile
+ * keyboards and autofill something to work with). Do not use it for more
+ * than a line of text (use `al-textarea`), for a choice from a fixed list
+ * (use `al-select` or `al-combobox`), for filtering or querying a list (use
+ * `al-search`), or for a small number nudged up and down (use
+ * `al-input-stepper`).
+ *
+ * Forms: it is form-associated, so with a `name` its value reaches the
+ * owning `form`'s FormData across the shadow boundary: the initial `value`,
+ * programmatic changes and typing alike, and nothing while `isDisabled` (like
+ * a native disabled field). Validity is NOT reported to the owning form:
+ * `isRequired`, `minLength` and `maxLength` constrain the internal input
+ * only, so `form.checkValidity()` and `requestSubmit()` do not see them.
+ * Validate on submit and show the result with `isError` + `errorNote`.
+ *
+ * Accessibility: the label is always rendered and associated with the input
+ * (`hideLabel` hides it visually only), so always give it a real `label`; the
+ * default is the placeholder string "Label". The field note and, while
+ * `isError`, the error note are listed in the input's `aria-describedby`,
+ * and `isError` sets `aria-invalid="true"`. Neither note is a live region.
+ *
+ * @summary Single-line text field with label, notes, counter and before/after slots; form-associated.
+ *
+ * @slot before - Content inside the field before the text, typically one decorative `al-icon` (sized to 20px for you). Not clickable by default; see `--al-input-slot-before-pointer-events`.
+ * @slot after - Content inside the field after the text: an icon, a unit ("kg") or a small control. Not clickable by default; see `--al-input-slot-after-pointer-events`.
+ * @slot field-note - Replaces the `fieldNote` text with your own content (for example an `al-field-note` with an icon). Slotted content cannot be referenced by the input's `aria-describedby`, so prefer `fieldNote` when the text alone is enough.
+ * @slot error - Replaces the `errorNote` text with your own content. Shown only while `isError` is set; not referenced by `aria-describedby`.
+ *
+ * @fires {CustomEvent<InputChangeDetail>} onInputChange - Fired on every edit (the native `input` event, i.e. each keystroke or paste), not only on blur. Detail: `{ value: string }`, the field's current text.
+ *
+ * @cssproperty --al-input-inset-min-height - Minimum field height with `labelPosition="inset"`. Defaults to 52px.
+ * @cssproperty --al-input-slot-before-pointer-events - `pointer-events` of the `before` slot. Defaults to `none`, so clicks reach the field; set `auto` when the slot holds a control.
+ * @cssproperty --al-input-slot-after-pointer-events - `pointer-events` of the `after` slot. Defaults to `none`, so clicks reach the field; set `auto` when the slot holds a control (a clear or show-password button).
  */
 export class ALInput extends ALElement {
   static el = 'al-input';
@@ -25,7 +64,8 @@ export class ALInput extends ALElement {
   /**
    * T5.3 — form-associated participation.
    * Makes `<al-input name="…">` carry its `value` into the owning form's
-   * FormData and surface `setValidity` through the constraint validation API.
+   * FormData. Only the value: nothing calls `setValidity`, so the owning
+   * form's constraint validation does not see `isRequired` & co.
    */
   static formAssociated = true;
 
@@ -43,21 +83,23 @@ export class ALInput extends ALElement {
   }
 
   /**
-   * Type variants
-   * - Specifies the type input element to display
-   * - **text** renders a standar text input
-   * - **email** renders a text input specifically for an email format
-   * - **number** renders an input for number values only
-   * - **password** renders an input for a password input format
-   * - **url** renders an input for urls only
-   * - **tel** renders an input for telephone number values only
+   * The native input type, which picks the mobile keyboard and what autofill offers.
+   * Defaults to `text`.
+   * - **text** free text
+   * - **email** an email address (email keyboard)
+   * - **number** a number (numeric keyboard; also set `min` / `max`)
+   * - **password** masked text; autocomplete is forced off unless
+   *   `autoComplete` is `current-password` or `new-password`
+   * - **url** a URL
+   * - **tel** a telephone number (phone keypad)
+   * - **hidden** a hidden input: the label is hidden too, but the field note,
+   *   error note and counter still render, so do not set them
    */
   @property()
   accessor type: 'text' | 'email' | 'number' | 'password' | 'url' | 'hidden' | 'tel' = 'text';
 
   /**
-   * isActive
-   * - Dynamically sets to true if the input has a value
+   * True while the field has a value; maintained by the component.
    *
    * @deprecated Since v2. This existed to float the label out of the field, and
    * v2 retired the floating label — the label is now top-aligned and never
@@ -72,51 +114,53 @@ export class ALInput extends ALElement {
   accessor isActive: boolean;
 
   /**
-   * Readonly attribute
-   * - Specifies that an input field is read-only
+   * Makes the field read-only: the value can be selected and copied but not edited, and it stays in the tab order.
    */
   @property({ type: Boolean })
   accessor isReadonly: boolean;
 
   /**
-   * Error state
-   * - Changes the component's treatment to represent an error state
+   * Shows the error treatment, renders `errorNote` (or the `error` slot) and sets `aria-invalid="true"` on the input.
+   * Set it together with `errorNote`: the note renders only while this is true.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
 
   /**
-   * Disabled attribute
-   * - Changes the component's treatment to represent a disabled state
+   * Disables the input (native `disabled`, so it leaves the tab order) and dims the field.
+   * A disabled field is left out of its form's data.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Required attribute
-   * - Specifies that an input field must be filled out before submitting the form
+   * Marks the field required: renders the asterisk and sets `required` on the internal input.
+   * The owning form's validation does not see it, so it does not block
+   * submission; validate on submit yourself.
    */
   @property({ type: Boolean })
   accessor isRequired: boolean;
 
   /**
-   * Optional state
-   * - Specifies that a field is optional and adds the text 'optional' to the label
+   * Adds an "(Optional)" marker (fixed English) after the label.
+   * Do not combine it with `isRequired`.
    */
   @property({ type: Boolean })
   accessor isOptional: boolean;
 
   /**
-   * Autofocus attribute
-   * - When present, it specifies that the text area should automatically get focus when the page loads
+   * Autofocus: moves focus into the field once, when it first renders.
+   * It is NOT a focus state: setting it later does nothing, and it does not
+   * reflect whether the field currently has focus. Use it at most once per
+   * page, for the field the user came to fill in.
    */
   @property({ type: Boolean })
   accessor isFocused: boolean;
 
   /**
-   * Hide label?
-   * - If true, hides the label VISUALLY. The label element stays in the DOM and
-   *   keeps its `for` association, so screen readers still announce the field.
+   * Hides the label visually.
+   * The label element stays in the DOM and keeps its `for` association, so
+   * screen readers still announce the field.
    *
    * Before v2 this also revealed the placeholder, because the floating label
    * occupied the placeholder's position and the two could not both show. The
@@ -127,116 +171,128 @@ export class ALInput extends ALElement {
   accessor hideLabel: boolean;
 
   /**
-   * Label position
+   * Where the label sits.
    * - `top` (default) puts the label above the field.
-   * - `inset` puts it inside the field's top padding, above the value — the v2
-   *   replacement for the floating label. It is STATIC: unlike the old floating
-   *   label it never moves between states, so there is no jump on focus and no
-   *   background patch punched through the field's border.
+   * - `inset` puts it inside the field's top padding, above the value and
+   *   starting where the value starts — the v2 replacement for the floating
+   *   label. It is STATIC: unlike the old floating label it never moves
+   *   between states, so there is no jump on focus and no background patch
+   *   punched through the field's border.
    */
   @property()
   accessor labelPosition: 'top' | 'inset' = 'top';
 
   /**
-   * Label attribute
-   * - Specifies what content to enter within the input element
+   * The visible label and the field's accessible name.
+   * Always set it ("Email address"): the default is the placeholder string
+   * "Label".
    */
   @property()
   accessor label: string = 'Label';
 
   /**
-   * Placeholder attribute
-   * - Specifies a short hint that describes the expected value of an input element
+   * A short example of the expected value ("you@example.com"), shown while the field is empty.
+   * Not a substitute for `label`.
    */
   @property()
   accessor placeholder: string;
 
   /**
-   * Name attribute
-   * - Specifies the name of an input element
+   * The name the value is submitted under when the field is inside a `form`.
+   * Reflected to the `name` attribute, which is what the form reads, so
+   * setting it as a property (as the React wrapper does) also works.
    */
-  @property()
+  @property({ reflect: true })
   accessor name: string;
 
   /**
-   * Value attribute
-   * - Specifies the value of an input element
+   * The field's text.
+   * Set it to prefill the field; it updates as the user types, and it is what
+   * the owning form submits.
    */
   @property()
   accessor value: string;
 
   /**
-   *  Error message
-   * - An error field note that displays below the input
+   * Error text rendered under the field while `isError` is set, and listed in the input's `aria-describedby` while it shows.
+   * Say what to do next ("Enter an email address like name@example.com").
    */
   @property()
   accessor errorNote: string;
 
   /**
-   * Field note
-   * - The helper text that displays below the input
+   * Helper text rendered under the field and listed in the input's `aria-describedby`: the rule the user needs before typing ("Use 8 or more characters").
    */
   @property()
   accessor fieldNote: string;
 
   /**
-   * Id attribute
-   * - The ID used for A11y and to associate the label with the input
+   * The id of the internal input, used to associate the label.
+   * Generated when omitted.
    */
   @property()
   accessor fieldId: string;
 
   /**
-   * aria-describedby attribute
-   * - Applied to the field note or error note for A11y
+   * The id given to the rendered field note, which the input's `aria-describedby` points at.
+   * Generated when a field note is shown and no id was supplied. It names the
+   * internal note; it is not a way to point the input at an element of your
+   * own.
    */
   @property()
   accessor ariaDescribedBy: string;
 
   /**
-   * Min length
-   * - Specifies the minimum number of characters required in an input element
+   * The minimum number of characters, set as the native `minlength`.
+   * Only the internal input's validity sees it.
    */
   @property({ type: Number })
   accessor minLength: number;
 
   /**
-   * Max length
-   * - Specifies the maximum number of characters required in an input element
+   * The maximum number of characters.
+   * Sets the native `maxlength` (typing stops there) and renders a live `n/max`
+   * counter under the field.
    */
   @property({ type: Number })
   accessor maxLength: number;
 
   /**
-   * Maxlength value
-   * - Dynamically outputs the number of characters inside the input field
+   * The current character count shown by the `maxLength` counter.
+   * Maintained by the component.
+   *
+   * @internal
    */
   @property({ type: Number })
   accessor maxLengthValue: number;
 
   /**
-   * Minimum value
-   * - Specifies a minimum value for an input element
+   * The lowest value for `type="number"`, set as the native `min`.
    */
   @property({ type: Number })
   accessor min: number;
 
   /**
-   * Maximum value
-   * - Specifies a maximum value for an input element
+   * The highest value for `type="number"`, set as the native `max`.
    */
   @property({ type: Number })
   accessor max: number;
 
   /**
-   * Autocomplete property
-   * - Specifies whether an input element should have autocomplete enabled
+   * The native `autocomplete` value: `on`, `off`, or an autofill token such as `email`.
+   * Tokens tell the browser what the field holds (`name`, `given-name`, `tel`,
+   * `street-address`, `postal-code`, `username`, `one-time-code`, ...); set one
+   * on fields that collect the user's own data (WCAG 1.3.5). Unset leaves the
+   * browser default. On `type="password"` only `current-password` or
+   * `new-password` are passed through; anything else becomes `off`.
    */
   @property()
-  accessor autoComplete: 'on' | 'off';
+  accessor autoComplete: string;
 
   /**
-   * Queries content before the input label
+   * The `before` slot's wrapper, measured to pad the text clear of it.
+   *
+   * @internal
    */
   @queryAsync('.al-c-input__before')
   accessor beforeEl: any;
@@ -282,6 +338,32 @@ export class ALInput extends ALElement {
   }
 
   /**
+   * Generate the note ids lazily as well, so a `fieldNote` or `errorNote` assigned after the element connected is still listed in `aria-describedby` (it used to be silently left out).
+   */
+  willUpdate() {
+    if ((this.fieldNote || this.slotNotEmpty('field-note')) && !this.ariaDescribedBy) this.ariaDescribedBy = nanoid();
+    if ((this.errorNote || this.slotNotEmpty('error')) && !this.errorNoteId) this.errorNoteId = nanoid();
+  }
+
+  /**
+   * Mirror the value into the owning form's FormData whenever it changes — including the INITIAL value, which used to reach the form only after the user typed.
+   * Like a native disabled field, a disabled one submits nothing.
+   */
+  updated(changed: Map<string, unknown>) {
+    if (changed.has('value') || changed.has('isDisabled')) {
+      this.formInternals?.setValue(this.isDisabled ? null : (this.value ?? ''));
+    }
+  }
+
+  /** The `autocomplete` actually rendered; see `autoComplete`. */
+  private get renderedAutocomplete(): string | undefined {
+    if (this.type === 'password') {
+      return this.autoComplete === 'current-password' || this.autoComplete === 'new-password' ? this.autoComplete : 'off';
+    }
+    return this.autoComplete || undefined;
+  }
+
+  /**
    * First updated lifecycle
    * 1. Set the padding for the input, accounting for content before the label
    * 2. If there is a value, set isActive to true to move the label and get the length and set it to the maxlengthValue
@@ -307,6 +389,8 @@ export class ALInput extends ALElement {
    * 2. If the value is greater than zero, then set active to true to move the label above the input
    * 3. If the value is less than zero, then set active to false and move the label back to its original position
    * 4. Dispatch the custom event
+   *
+   * @internal
    */
   handleOnChange(e: Event) {
     /* 1 */
@@ -334,6 +418,8 @@ export class ALInput extends ALElement {
 
   /**
    * Set the padding-left for the input field based on the before content width
+   *
+   * @internal
    */
   setBeforePadding(beforeEl: HTMLElement) {
     let beforeWidth;
@@ -350,6 +436,8 @@ export class ALInput extends ALElement {
    * 1. Set the padding-left for the input field based on the before slotted content
    * 2. If the before slotted content has not loaded, wait 100ms and try again
    * 3. Set the padding-right for the input field based on the after slotted content
+   *
+   * @internal
    */
   async setInputPadding() {
     /* 1 */
@@ -383,13 +471,11 @@ export class ALInput extends ALElement {
     });
 
     /**
-     * The label is one template rendered in one of two PLACES, not two
-     * templates: `top` puts it in normal flow above the field, `inset` puts it
-     * inside `__container` so it can be positioned against the field box. It
-     * cannot simply live in the container for both — `__before` / `__after` are
-     * absolutely centred against `__container`, so if the container also held a
-     * top-aligned label those slotted icons would centre against label + field
-     * together and sit visibly low.
+     * The label is one template rendered in one of two PLACES, not two templates: `top` puts it in normal flow above the field, `inset` puts it inside `__container` so it can be positioned against the field box.
+     * It cannot simply live in the container for both — `__before` / `__after`
+     * are absolutely centred against `__container`, so if the container also
+     * held a top-aligned label those slotted icons would centre against label +
+     * field together and sit visibly low.
      */
     const labelTpl = html`
       <label ?hidden="${this.type === 'hidden'}" class="al-c-input__label" for="${this.fieldId}">
@@ -413,8 +499,9 @@ export class ALInput extends ALElement {
             ?readonly="${this.isReadonly}"
             ?required="${this.isRequired}"
             ?disabled="${this.isDisabled}"
-            autocomplete="${this.type === 'password' ? 'off' : this.autoComplete}"
+            autocomplete="${ifDefined(this.renderedAutocomplete)}"
             aria-describedby="${ifDefined(this.describedBy)}"
+            aria-invalid=${this.isError ? 'true' : nothing}
             placeholder="${ifDefined(this.placeholder)}"
             maxlength="${ifDefined(this.maxLength)}"
             minlength=${ifDefined(this.minLength)}

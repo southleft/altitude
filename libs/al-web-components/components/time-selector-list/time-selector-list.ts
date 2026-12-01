@@ -4,26 +4,53 @@ import {
   format,
   isAfter,
   isBefore,
-  isEqual,
   isSameHour,
   isSameMinute,
   setHours,
   setMilliseconds,
   setMinutes,
   setSeconds,
-  startOfToday,
-  subMinutes
+  startOfToday
 } from 'date-fns';
 import { html, unsafeCSS } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { ALElement } from '../ALElement';
 import styles from './time-selector-list.scss';
 
 /**
- * Component: al-time-selector-list
+ * Boolean attribute parser: a bare attribute or any other value means true,
+ * `"false"` means false, and removing the attribute means false. Lit's own
+ * Boolean converter reads ANY value, `"false"` included, as true, so markup
+ * such as `isActive="false"` (which the usage validator accepts) did the
+ * opposite of what it says.
+ */
+const booleanAttribute = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value.trim().toLowerCase() !== 'false';
+  }
+};
+
+/**
+ * A scrollable list of time-slot buttons for one day, under a small heading
+ * ("Time"). The slots are generated, not slotted: every `timeIncrements`
+ * minutes from midnight, or only between the `timeStart` and `timeEnd` hours.
+ * Clicking a slot highlights it and fires `onTimeSelectorListChange` with the
+ * formatted time. It is the time column of `<al-date-time-picker>`, and works
+ * on its own for picking an appointment or delivery slot.
  *
- * @event onTimeSelectorListChange - Fired when a time is selected. Detail: `{ value }` — formatted per `timeFormat`.
+ * Do not use it to pick a date (use `<al-date-picker>`, or
+ * `<al-date-time-picker>` for both), or for free-form time entry. The list
+ * renders its own `<h4>` heading, so it does not fit inside a form field
+ * label.
+ *
+ * Keyboard: every slot is a native `<button>` with `aria-pressed`, so Tab moves
+ * through the slots one by one (there is no arrow-key navigation) and Enter or
+ * Space picks one. Slots outside `disabledMinTime`..`disabledMaxTime` are
+ * disabled and skipped.
+ *
+ * @summary Scrollable day of time-slot buttons; picking one fires the formatted time.
+ *
+ * @fires {CustomEvent<{ value: string }>} onTimeSelectorListChange - Fired when the user picks an enabled slot. `value` is the slot formatted with the display format: `HH:mm` when `is24HourFormat`, otherwise `timeFormat` (default `h:mm a`, e.g. "9:30 AM").
  */
 export class ALTimeSelectorList extends ALElement {
   static el = 'al-time-selector-list';
@@ -33,79 +60,98 @@ export class ALTimeSelectorList extends ALElement {
   }
 
   /**
-   * Determines the direction of the time selector ('row' renders items in a row).
+   * Lays the slots out as a vertical scrolling column (`column`, the default
+   * when unset) or a single horizontal row with the heading beside it (`row`,
+   * which `<al-date-time-picker>` uses on small screens).
    */
   @property()
-  accessor direction: 'row';
+  accessor direction: 'row' | 'column';
 
   /**
-   * Sets a specific time to be active (24-hour format, e.g., activeTime="16:00" for 4 PM).
+   * Highlights the slot at this time as the current choice, as a 24-hour
+   * `HH:mm` string, e.g. `activeTime="16:00"` for 4 PM. It is a starting
+   * highlight: once the user picks a slot, that slot is highlighted instead.
    */
   @property()
   accessor activeTime: string;
 
   /**
-   * Container for the current times within the month.
+   * The generated slots. Rebuilt by the component from `timeIncrements`,
+   * `timeStart` and `timeEnd`; a value you assign is overwritten.
+   * @internal
    */
   @property({ type: Array })
   accessor times: { value: Date; available: boolean }[] = [];
 
   /**
-   * Increments in minutes for the time display.
+   * Minutes between consecutive slots, e.g. `15` for quarter hours. Defaults to 30.
    */
   @property({ type: Number })
   accessor timeIncrements: number = 30;
 
   /**
-   * The minimum time displayed between times (24-hour format, e.g., timeStart=${16} for 4 PM).
+   * First hour shown, 0-23 (e.g. `timeStart="9"` starts the list at 9:00).
+   * Only applies together with `timeEnd`; with either one missing the list
+   * covers the whole day.
    */
   @property({ type: Number })
   accessor timeStart: number;
 
   /**
-   * The maximum time displayed between times (24-hour format, e.g., timeEnd=${16} for 4 PM).
+   * Last hour shown, 0-23; its `:00` slot is the last in the list (e.g.
+   * `timeEnd="17"` ends at 5:00 PM). Only applies together with `timeStart`.
    */
   @property({ type: Number })
   accessor timeEnd: number;
 
   /**
-   * The minimum time to disable for time display (24-hour format, e.g., disabledMinTime="16:00" for 4 PM).
+   * Disables every slot before this time, as a 24-hour `HH:mm` string (e.g.
+   * `disabledMinTime="09:30"`). The slots still render, greyed out.
    */
   @property()
   accessor disabledMinTime: string;
 
   /**
-   * The maximum time to disable for time display (24-hour format, e.g., disabledMaxTime="16:00" for 4 PM).
+   * Disables every slot after this time, as a 24-hour `HH:mm` string (e.g.
+   * `disabledMaxTime="16:00"`). The slots still render, greyed out.
    */
   @property()
   accessor disabledMaxTime: string;
 
   /**
-   * Sets the active time selector to an inactive state.
+   * Clears the slot the user picked, falling back to `activeTime`.
+   * `<al-date-time-picker>` sets it when its dialog is cancelled; picking a
+   * slot clears it again. Turning it off again does NOT bring the cleared slot
+   * back. A bare attribute or any value but `"false"` turns it on.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor resetTime: boolean;
 
   /**
-   * Determines whether to use a 24-hour time format.
+   * Shows the slots on a 24-hour clock (`HH:mm`, e.g. "00:30", "16:00").
+   * Takes precedence over `timeFormat` while set.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor is24HourFormat: boolean;
 
   /**
-   * Specifies the date format for UI display (e.g., 'h:mm a').
+   * The date-fns format pattern for each slot's label and for the event value,
+   * e.g. `h:mm a` (the default, "9:30 AM") or `HH:mm`. Ignored while
+   * `is24HourFormat` is set.
    */
   @property()
   accessor timeFormat: string = 'h:mm a';
 
   /**
-   * The label for the time selector heading.
+   * The text of the list's heading. Defaults to "Time".
    */
   @property()
   accessor timeSelectorLabel: string = 'Time';
 
   /**
-   * The currently selected time.
+   * The `Date` (today, at the slot's time) of the slot the user last picked.
+   * Read-only: set by the component on click. Use the
+   * `onTimeSelectorListChange` event for the formatted value.
    */
   @state()
   accessor selectedTime: Date;
@@ -121,74 +167,76 @@ export class ALTimeSelectorList extends ALElement {
   }
 
   /**
-   * First updated lifecycle
-   * - Initializes the component and updates the time format if set to 24-hour format.
-   * 1. Initialize times for the selector list
-   * 2. Check if a 24-hour time format is set
+   * Before every render: (re)build the slots when the window or the step changes.
+   *
+   * The list used to be built once, in `firstUpdated`, so a `timeStart`,
+   * `timeEnd` or `timeIncrements` change after the first render was ignored.
    */
-  firstUpdated() {
-    /* 1 */
-    this.setTimes();
-
-    /* 2 */
-    if (this.is24HourFormat) {
-      this.timeFormat = 'kk:mm';
+  willUpdate(changed: Map<string, unknown>) {
+    super.willUpdate(changed as never);
+    if (!this.hasUpdated || changed.has('timeIncrements') || changed.has('timeStart') || changed.has('timeEnd')) {
+      this.setTimes();
+    }
+    /*
+     * A reset discards the picked slot rather than only hiding it. It used to be hidden for as
+     * long as `resetTime` stayed on, so `<al-date-time-picker>` (which turns it off again when it
+     * reopens) showed the CANCELLED slot as pressed while its field read the restored time.
+     */
+    if (changed.has('resetTime') && this.resetTime) {
+      this.selectedTime = undefined;
     }
   }
 
   /**
-   * Handle on change event when a time is selected.
-   * - Emits a 'change' event with the selected time value.
-   * 1. Dispatches a 'change' event containing the selected time value in the specified time format.
-   * 2. Returns the formatted selected time value.
+   * The format each slot is shown and reported in.
+   *
+   * `HH:mm` (00-23) for `is24HourFormat`. This used to overwrite `timeFormat`
+   * with `kk:mm` in `firstUpdated`, and date-fns `k` counts hours 1-24, so the
+   * midnight hour rendered as "24:00" / "24:30" and the flag could not be
+   * turned off again.
+   */
+  private get displayFormat(): string {
+    return this.is24HourFormat ? 'HH:mm' : this.timeFormat;
+  }
+
+  /**
+   * Dispatch `onTimeSelectorListChange` with the picked slot, formatted.
+   * @internal
    */
   handleOnChange() {
-    /* 1 */
-    this.dispatch({ eventName: 'onTimeSelectorListChange', detailObj: { value: format(this.selectedTime, this.timeFormat) } });
-    /* 2 */
-    return format(this.selectedTime, this.timeFormat);
+    const value = format(this.selectedTime, this.displayFormat);
+    this.dispatch({ eventName: 'onTimeSelectorListChange', detailObj: { value } });
+    return value;
   }
 
   /**
-   * Create times for the time selector list based on specified constraints.
-   * 1. Initialize an empty array to store all display times for the month.
-   * 2. Iterate through all times starting from the beginning of today until the end of today.
-   * 3. If start and end times are set, only consider times within that range.
-   * 4. Check if the current time falls within the specified time range and constraints.
-   * 5. Push the time object into the 'times' array if it meets the criteria.
-   * 6. Increment the time by the specified increments and continue looping until the end of today.
+   * Build today's slots, every `timeIncrements` minutes.
+   * 1. Start at midnight and step until the end of today.
+   * 2. With both `timeStart` and `timeEnd`, keep only the slots from
+   *    `timeStart`:00 through `timeEnd`:00, inclusive.
+   *
+   * The window used to be computed from `setHours(new Date(), hour)`, which
+   * keeps the CURRENT minutes and seconds, minus one increment. Which slots
+   * appeared therefore depended on the wall clock: at 2:45 PM a `9`-`17`
+   * window ran 9:30-5:30, at 2:10 PM it ran 9:00-5:00. The bounds are now
+   * whole hours.
+   * @internal
    */
   setTimes() {
+    const step = this.timeIncrements > 0 ? this.timeIncrements : 30;
+    const hasWindow = Number.isFinite(this.timeStart) && Number.isFinite(this.timeEnd);
+    const windowStart = hasWindow ? setHours(startOfToday(), this.timeStart) : undefined;
+    const windowEnd = hasWindow ? setHours(startOfToday(), this.timeEnd) : undefined;
+    const times: { value: Date; available: boolean }[] = [];
+
     /* 1 */
-    this.times = [];
-    let todayStart = startOfToday();
     const todayEnd = endOfToday();
-
-    /* 2 */
-    while (todayStart <= todayEnd) {
-      const time: { value: Date; available: boolean } = {
-        value: new Date(),
-        available: true
-      };
-      time.value = todayStart;
-      time.available = true;
-
-      /* 3 */
-      if (this.timeStart && this.timeEnd) {
-        const start = subMinutes(setHours(new Date(), this.timeStart), this.timeIncrements);
-        const end = setHours(new Date(), this.timeEnd);
-
-        /* 4 */
-        if ((isAfter(todayStart, start) || isEqual(todayStart, start)) && isBefore(todayStart, end)) {
-          this.times.push(time);
-        }
-      } else {
-        this.times.push(time); /* 5 */
-      }
-
-      /* 5 */
-      todayStart = addMinutes(todayStart, this.timeIncrements);
+    for (let slot = startOfToday(); slot <= todayEnd; slot = addMinutes(slot, step)) {
+      /* 2 */
+      if (hasWindow && (isBefore(slot, windowStart) || isAfter(slot, windowEnd))) continue;
+      times.push({ value: slot, available: true });
     }
+    this.times = times;
   }
 
   /**
@@ -199,6 +247,7 @@ export class ALTimeSelectorList extends ALElement {
    * 4. Return true if the time is within the allowed range, otherwise return false.
    * @param time The selected time object to be checked.
    * @returns A boolean indicating whether the time can be selected or not.
+   * @internal
    */
   setAvailable(time: { value: Date; available: boolean }): boolean {
     const dateToCheck = time.value;
@@ -237,6 +286,7 @@ export class ALTimeSelectorList extends ALElement {
    * 3. If a specific time is set, check if the provided time matches the activeTime and return true.
    * @param time The selected time object to apply an active state.
    * @returns A boolean indicating if the time should be in an active state.
+   * @internal
    */
   setActive(time: { value: Date; available: boolean }): boolean {
     /* 1 */
@@ -260,8 +310,9 @@ export class ALTimeSelectorList extends ALElement {
   /**
    * Select the provided time and emit the selection.
    * 1. Clear the time reset flag to prevent resetting the time.
-   * 2. If the time is available, update the selectedTime value and trigger the 'change' event.
+   * 2. If the time is available, update the selectedTime value and fire onTimeSelectorListChange.
    * @param time The selected time object.
+   * @internal
    */
   handleOnClick(time: { value: Date; available: boolean }) {
     /* 1 */
@@ -292,12 +343,12 @@ export class ALTimeSelectorList extends ALElement {
                           class="al-c-time-selector-list__button
                           ${this.setActive(time) ? 'al-is-active' : ''}
                           ${this.setAvailable(time) ? 'al-is-available' : ''}"
-                          aria-pressed=${ifDefined(this.setActive(time) ? 'true' : undefined)}
+                          aria-pressed=${this.setActive(time) ? 'true' : 'false'}
                           @click=${() => this.handleOnClick(time)}
                           ?disabled=${!this.setAvailable(time)}
-                          aria-label="${format(time.value, this.timeFormat)}"
+                          aria-label="${format(time.value, this.displayFormat)}"
                         >
-                          ${format(time.value, this.timeFormat)}
+                          ${format(time.value, this.displayFormat)}
                         </button>
                       `
                     : ''}

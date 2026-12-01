@@ -14,14 +14,30 @@
  * byte-identical to tier-2/theme/**, which is why no tokens-brand-altitude*.scss
  * partial is ever emitted.
  *
- * Collections
+ * Collections this payload EMITS (the 2026-08-30 layout):
  *   Tier 1 | Primitive   Default      tier-1/*            hidden from publishing
  *   Tier 2 | Semantic    Default      tier-2/* (non-colour)
  *   Tier 2 | Theme       Light, Dark  tier-2/theme/{light,dark}/colors + focus-ring
  *   Tier 3 | Component   Light, Dark  tier-3 header/body background
  *
- * Names and placement MIRROR THE LIVE FILE — see the comment at the assembly
- * below for why a mismatch is destructive rather than cosmetic.
+ * THE LIVE FILE NO LONGER HAS THIS SHAPE (read 2026-11-29, 408 variables):
+ *   Tier 1 | Primitive   Default      tier-1 primitives AND the tier-2 theme/space,
+ *                                     theme/layout, theme/border, theme/icon,
+ *                                     theme/opacity, theme/size semantics (133)
+ *   Tier 1 | Colors      Default      every color/* primitive (126)
+ *   Tier 2 | Theme       Dark, Light  theme/color/* incl. tier-3 header/body/focus-ring,
+ *                                     and theme/animation/* (149)
+ *   Nothing is hidden from publishing. There is no "Tier 2 | Semantic" or
+ *   "Tier 3 | Component" collection.
+ * So DO NOT import this payload into the live file: Figma matches collections
+ * by NAME, and the two names above that do not exist would be CREATED beside
+ * the real ones (duplicate variables, orphaned bindings — see the assembly
+ * comment below). To change the live file use
+ * scripts/figma-parity/build-variable-sync-plan.mjs, which places every
+ * variable by the live layout and applies codeSyntax/scopes/descriptions
+ * idempotently. This payload remains the token-VALUE source for
+ * scripts/figma-atoms/build-spec.mjs; the value conversion itself lives in
+ * scripts/lib/figma-token-values.mjs, shared with the sync plan.
  *
  * Not variables — emitted to `styles` instead of `collections`:
  *   - `typography` composites  → Figma text styles
@@ -38,12 +54,12 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isTokenLeaf, normalizeLeaf } from './lib/dtcg-token.mjs';
 import { figmaTokenDescription } from './lib/figma-token-description.mjs';
+// The value conversion (types, units, opacity %, first font family, motion
+// override) is shared with the variable sync plan and the drift adapter.
+import { STYLE_TYPES, figmaResolvedTypeFor, figmaVariableValue, isUnder } from './lib/figma-token-values.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
-
-/** rem → px. `base.font` is 1rem and the emitted CSS assumes a 16px root. */
-const REM_PX = 16;
 
 /** Code-only prefixes (FIGMA-SYNC.md rule 3) — never reach Figma. */
 const CODE_ONLY_PREFIXES = ['z-index', 'breakpoint', 'icon', 'theme.icon'];
@@ -59,8 +75,6 @@ const CODE_ONLY_PREFIXES = ['z-index', 'breakpoint', 'icon', 'theme.icon'];
  * Figma genuinely cannot hold belongs here.
  */
 const NO_FIGMA_TYPE = [];
-/** Real tokens, but styles rather than variables. */
-const STYLE_TYPES = new Set(['typography', 'boxShadow']);
 /**
  * Percentage-valued tokens whose meaning does NOT survive as a bare Figma FLOAT.
  * `border.radius.round: 50%` is a pill; importing it as the number 50 would give
@@ -69,57 +83,12 @@ const STYLE_TYPES = new Set(['typography', 'boxShadow']);
  */
 const WRONG_AS_FLOAT = ['border.radius.round'];
 
-/**
- * MOTION TOKENS, AND THE UNIT THEY ARRIVE IN.
- *
- * Both groups author `cssType: "other"`, which `FIGMA_TYPE` maps to FLOAT — so
- * with no special case a duration coerces `"0.1s"` to NaN and an easing curve
- * coerces `"cubic-bezier(...)"` to NaN, and `toFigmaValue` drops both with a
- * warning. The authored type cannot separate them; the path prefix can, exactly
- * as `opacity` and `fontFamilies` are special-cased at the conversion site.
- *
- *   duration -> FLOAT of MILLISECONDS. Figma states every prototype duration in
- *     ms, so `0.1s` has to arrive as `100`. Emitting `0.1` would read as a
- *     tenth-of-a-millisecond transition — the same class of silent 100x error
- *     the opacity note in `partition()` documents, and just as invisible.
- *   timing   -> STRING, verbatim. A cubic-bezier has no numeric Figma form. As
- *     a STRING a designer can read it and a generator can copy it into a
- *     prototype transition.
- *
- * These are NOT bindable to a Figma prototype transition — Figma has no
- * variable slot for one, so nothing on canvas can consume them yet. They are
- * carried so the values are visible, reviewable and diffable on the design side
- * ahead of the motion work that will use them (decision 2026-09-05).
- */
-const MOTION_AS = {
-  FLOAT_MS: ['animation.duration', 'theme.animation.duration'],
-  STRING_VERBATIM: ['animation.timing', 'theme.animation.timing'],
-};
-
-/** Authored `cssType` (see scripts/lib/dtcg-token.mjs) → Figma resolvedType.
- *  Keyed on cssType, NOT DTCG `$type`: `$type` collapses boxShadow→shadow and
- *  every dimension-ish type→dimension, which would misroute the style types. */
-const FIGMA_TYPE = {
-  color: 'COLOR',
-  sizing: 'FLOAT',
-  spacing: 'FLOAT',
-  borderWidth: 'FLOAT',
-  borderRadius: 'FLOAT',
-  opacity: 'FLOAT',
-  fontSizes: 'FLOAT',
-  lineHeights: 'FLOAT',
-  letterSpacing: 'FLOAT',
-  dimension: 'FLOAT',
-  number: 'FLOAT',
-  other: 'FLOAT',
-  fontFamilies: 'STRING',
-  fontWeights: 'STRING',
-  textDecoration: 'STRING',
-  textCase: 'STRING',
-};
+// MOTION_AS (durations -> FLOAT ms, easing -> STRING) and FIGMA_TYPE (authored
+// cssType -> Figma resolvedType) moved to scripts/lib/figma-token-values.mjs
+// with their full rationale; `figmaResolvedTypeFor()` applies both.
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
-const isExcluded = (path, list) => list.some((p) => path === p || path.startsWith(p + '.'));
+const isExcluded = isUnder;
 
 /** Flatten the DTCG tree to `{ 'a.b.c': {value, type} }` (type = authored cssType). */
 function flatten(node, prefix = '', out = {}) {
@@ -130,61 +99,6 @@ function flatten(node, prefix = '', out = {}) {
     else if (val && typeof val === 'object') flatten(val, path, out);
   }
   return out;
-}
-
-/**
- * Convert a token scalar to a Figma variable value.
- * Brace references pass through untouched — figma_setup_design_tokens resolves
- * `{a.b.c}` to an alias on the variable named `a/b/c`.
- */
-function toFigmaValue(raw, figmaType, path, warnings) {
-  if (typeof raw === 'string' && raw.startsWith('{') && raw.endsWith('}')) return raw;
-
-  if (figmaType === 'COLOR') {
-    const s = String(raw).trim();
-    if (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s)) return s.toUpperCase();
-
-    // Figma takes hex; the source carries a few rgba() shadow colours.
-    const rgba = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
-    if (rgba) {
-      const [r, g, b] = rgba.slice(1, 4).map((n) => Math.round(Number(n)));
-      const a = rgba[4] === undefined ? 1 : Number(rgba[4]);
-      const h = (n) => n.toString(16).padStart(2, '0').toUpperCase();
-      const alpha = a >= 1 ? '' : h(Math.round(a * 255));
-      return `#${h(r)}${h(g)}${h(b)}${alpha}`;
-    }
-
-    warnings.push(`${path}: unrecognised colour ${JSON.stringify(raw)} — passed through verbatim`);
-    return s;
-  }
-
-  if (figmaType === 'FLOAT') {
-    const s = String(raw).trim();
-    if (s.endsWith('rem')) return parseFloat(s) * REM_PX;
-    if (s.endsWith('px')) return parseFloat(s);
-    // Time -> milliseconds, because that is the only unit Figma states a
-    // duration in. `ms` MUST be tested before `s`, or "200ms" matches the
-    // seconds branch and is multiplied to 200000.
-    if (s.endsWith('ms')) return parseFloat(s);
-    if (/[\d.]s$/.test(s)) return parseFloat(s) * 1000;
-    if (s.endsWith('%')) {
-      // Figma stores letterSpacing/percent-ish values as a bare number; the unit
-      // does not survive as a variable. Recorded so it is not a silent loss.
-      warnings.push(`${path}: '%' unit dropped — Figma FLOAT is unitless (${s} → ${parseFloat(s)})`);
-      return parseFloat(s);
-    }
-    const n = Number(s);
-    if (Number.isNaN(n)) {
-      warnings.push(`${path}: cannot coerce ${JSON.stringify(raw)} to FLOAT — skipped`);
-      return null;
-    }
-    return n;
-  }
-
-  // DTCG `cubicBezier` is a 4-number array; carry it as the same CSS string the
-  // token build emits (`cubic-bezier(0.2,0,0,1)`), not `String([...])`.
-  if (Array.isArray(raw)) return `cubic-bezier(${raw.join(',')})`;
-  return String(raw);
 }
 
 /** Build one single-mode collection from a list of token files. */
@@ -245,58 +159,17 @@ function partition(rawByMode, report) {
         (def.type === 'typography' ? report.styles.text : report.styles.effect)[path] = def;
         continue;
       }
-      /**
-       * MOTION OVERRIDE — see `MOTION_AS`. Both motion groups author
-       * `cssType: "other"` (-> FLOAT), which is correct for the duration ramp
-       * only once `toFigmaValue` has converted seconds to ms, and never
-       * correct for an easing curve. The path is what separates them.
-       */
-      const figmaType = isExcluded(path, MOTION_AS.STRING_VERBATIM)
-        ? 'STRING'
-        : FIGMA_TYPE[def.type];
+      // MOTION OVERRIDE (easing -> STRING, duration -> FLOAT ms), the
+      // opacity-is-a-percentage rule and the one-font-family rule all live in
+      // scripts/lib/figma-token-values.mjs, with the incidents that made each.
+      const figmaType = figmaResolvedTypeFor(path, def.type);
       if (!figmaType) {
         report.warnings.push(`${path}: unmapped cssType '${def.type}' — skipped`);
         report.excluded.unmappedType.add(`${path} (${def.type})`);
         continue;
       }
-      let value = toFigmaValue(def.value, figmaType, path, report.warnings);
+      const value = figmaVariableValue(path, def, figmaType, report.warnings);
       if (value === null) continue;
-
-      /**
-       * OPACITY IS A PERCENTAGE ON THE FIGMA SIDE — 100x the code's fraction.
-       *
-       * The token tree authors opacity as a 0..1 fraction, which is what CSS
-       * wants. Figma's variable for the same thing holds 40, not 0.4, and a
-       * node binding its `opacity` to that variable divides by 100. Emitting
-       * the fraction is not a rounding difference, it is 100x too transparent:
-       * PROVEN LIVE 2026-08-27 on al-field-note State=Disabled —
-       *     opacity/40 = 0.4  ->  node.opacity === 0.004  (invisible)
-       *     opacity/40 = 40   ->  node.opacity === 0.4    (correct)
-       * The live file already holds the percentages (24/40/80/100, dumped and
-       * compared 2026-08-30); without this the first push would have silently
-       * broken every disabled state in the library, which is the same
-       * regression `scripts/figma-var-fixes.mjs` documents at its top.
-       *
-       * Only the tier-1 LITERALS convert. `theme.opacity.disabled` is an alias
-       * (`{opacity.40}`) and passes through as a reference, unscaled.
-       */
-      if (def.type === 'opacity' && typeof value === 'number') value = value * 100;
-
-      /**
-       * A FIGMA FONT-FAMILY VARIABLE HOLDS ONE FAMILY, NOT A CSS STACK.
-       *
-       * The token authors the full fallback chain ("IBM Plex Mono, ui-monospace,
-       * SFMono-Regular, Menlo, Consolas, monospace") because that is what CSS
-       * needs. Figma resolves a font-family STRING against installed fonts by
-       * exact name: the comma list matches nothing, so any text style bound to
-       * it silently falls back to the document default. Only the first family
-       * is the design intent; the rest are a browser degradation path Figma has
-       * no equivalent for. Quotes are stripped too ("Space Grotesk" arrives
-       * unquoted in Figma).
-       */
-      if (def.type === 'fontFamilies' && typeof value === 'string') {
-        value = value.split(',')[0].trim().replace(/^["']|["']$/g, '');
-      }
 
       variables[mode][path.replace(/\./g, '/')] = { value, resolvedType: figmaType, description: figmaTokenDescription(path, def) };
     }

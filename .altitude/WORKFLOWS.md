@@ -18,8 +18,8 @@ pnpm verify:live       # + Figma shim / network
 pnpm run gates:list    # what exists, and what each gate needs
 ```
 
-Driven by [`gates.json`](./gates.json) — 89 gates with their prerequisites,
-tier, blocking flag and CI job. Skipped gates are **named**, never folded into
+Driven by [`gates.json`](./gates.json) — every gate with its prerequisites,
+tier, blocking flag and CI job (the count is the length of its `gates` array). Skipped gates are **named**, never folded into
 the pass count. [`GATES.md`](./GATES.md) explains the model; `gates:check-ci`
 fails when the manifest and the workflow disagree either way.
 
@@ -31,19 +31,25 @@ about drift is now partly enforced rather than merely hoped for.
 
 ## Two first-class entry points before you touch anything
 
-- **The `altitude` MCP server** (`libs/altitude-mcp/`, 8 tools —
-  `server.registerTool` in `libs/altitude-mcp/src/server.mjs`). Registered
-  stdio in `.mcp.json` for any agent session; also runs streamable-HTTP on
+- **The `altitude` MCP server** (`libs/altitude-mcp/`, 9 tools — defined in
+  the `TOOLS` array of `libs/altitude-mcp/src/lib/tools.mjs` and registered by
+  `src/index.mjs`). For an agent session over stdio, add it to your local
+  `.mcp.json` — that file is gitignored, so a fresh clone has no entry; the
+  snippet is in AGENTS.md § "MCP server". It also runs streamable-HTTP on
   **:6017** when you `pnpm --filter @southleft/al-web-components start`
   (`POST /mcp`, `GET /parity.json`, `GET /healthz`) — that command runs the MCP
   server alone (`start:mcp`) since Storybook was retired 2026-08-25; it no
   longer starts a Storybook alongside it. Use it instead of grepping for
-  component/token facts: `altitude_list_components`, `altitude_get_tokens`,
-  `altitude_get_component`, `altitude_validate`, `altitude_search_icons`,
-  `altitude_check_parity`, `altitude_list_ds_projects`.
-- **Skills** (`.claude/skills/`) — `altitude-figma-sync/SKILL.md` (read before
-  any Figma write — ~10 hard-won traps) and `standards.md` (repo coding
-  conventions). Read the skill before improvising a Figma workflow by hand.
+  component/token facts: `altitude_list_components`, `altitude_get_component`,
+  `altitude_validate`, `altitude_get_tokens`, `altitude_resolve_token`,
+  `altitude_search_icons`, `altitude_generate_theme`, `altitude_check_parity`,
+  `altitude_list_ds_projects`.
+- **Skills** (`.claude/skills/<name>/SKILL.md`) — `altitude-facts` (before
+  writing or reviewing any `al-*` markup), `altitude-component-authoring` (a
+  new component or a public-API change), and the four Figma skills, which
+  CLAUDE.md § "Figma work" routes: `altitude-figma-generate`,
+  `altitude-figma-repair`, `altitude-figma-sync`, `altitude-figma-snippet`.
+  Read the matching skill before improvising a Figma workflow by hand.
 
 ---
 
@@ -68,7 +74,7 @@ Gates that will catch you in CI (`.github/workflows/v2-checks.yml`):
 `test:scoped-theming`, `check:migration-gate`, `check:publishable`, plus a
 build/build:fixtures/build:all matrix.
 
-Depth: AGENTS.md § "New component" deliverable checklist (~:221) is the full
+Depth: AGENTS.md § "New component" deliverable checklist is the full
 per-file table (`bundle.ts`, story format, migration.json, focus-ring
 convention, etc.) — this row is the command sequence, that section is the
 "did I forget a file" list. See also "Arrangement vs. semantics" in AGENTS.md
@@ -103,15 +109,17 @@ procedure, the frozen `core/variables.scss`).
 | Build + verify | `pnpm --filter @southleft/al-web-components build:tokens && pnpm run test:brands` |
 | Rendered proof | `pnpm run brands:compare` (regenerates `.altitude/visual-compare/brands.dark.png`) |
 
-Depth: `.altitude/BRANDS.md` (the reachability map, the brand contract's 7
+Depth: `.altitude/BRANDS.md` (the reachability map, the brand contract's
 rules, the two shipped brands' marker table).
 
-## Add a NEW brand (`<al-theme brand="yourbrand">`)
+## Add a NEW brand (a new `project/<brand>.css` design system)
 
 Different from the row above: that one edits an existing brand's values, this
-one makes a new `brand` value exist. **There is no scaffold** — it is a hand
-edit in ~7 places, and skipping any one of them fails a gate or (worse) makes
-the brand a silent no-op.
+one makes a new design system's stylesheet exist. There is no `brand`
+attribute: a page renders the brand by loading
+`@southleft/al-web-components/project/<brand>.css`. **There is no scaffold** —
+it is a hand edit in a handful of places, and skipping one of them fails a gate
+or (worse) makes the brand a silent no-op.
 
 **Full ordered checklist: [`.altitude/BRANDS.md`](./BRANDS.md) § 9 "Adding a new
 brand — the quick start".** Shape of it:
@@ -119,11 +127,10 @@ brand — the quick start".** Shape of it:
 | Step | Where |
 |---|---|
 | Author the token set | `styles/tokens-dtcg/tier-2/brand/<brand>/*.json` — DTCG, references only, every token carrying a `cssType` (§9.1); `mode/<theme>/colors.json` for values that must flip with `mode` (§9.2). No registration step — the directory is globbed. |
-| The one config edit | `styles/tokens-config.v5.mjs:589-602` — the hardcoded `brands` array, one entry per brand × mode (§9.3) |
-| Build + sanity check | `build:tokens`, then confirm `dist-v5/scss/host/tokens-brand-<brand>*.scss` exists — **a missing partial means an empty delta, i.e. the brand does nothing** (§9.4). `theme.scss` needs no edit. |
-| Widen the surface | `theme.ts` union → regenerate CEM/schema; `theme-switcher.ts`; `theme-presets.ts` (`PresetBundle` + a new PRESETS array); MCP `z.enum`; a harness HTML (§9.5) — 7 sites, no longer 8: the React story site went with Storybook, retired 2026-08-25 |
-| Widen the harness brand lists | `harness/scoped.js`, `build-brand-compare.mjs`, `check-scoped-theming.mjs` (§9.6) |
-| Verify | `test:brands`, `brands:compare`, `test:scoped-theming`, `gate:token-usage`, **`node scripts/capture-token-baseline.js`** (G8, same PR) (§9.7) |
+| The one config edit | `styles/tokens-config.v5.mjs` — the hardcoded `brands` array in `build()`: a light AND a dark entry, because the per-project bundle step reads both (§9.3) |
+| Build + sanity check | `build:tokens`, then confirm `dist-v5/css/project/<brand>.css` exists and its `:root, [data-al-project='<brand>']` block carries your values (§9.4). `theme.ts` / `theme.scss` need no edit. |
+| Widen the surfaces | `theme-presets.ts` (`PresetBundle` + a new presets array); the MCP `brand` `z.enum` in `libs/altitude-mcp/src/lib/tools.mjs`; a harness HTML + the `BRANDS` list in `build-brand-compare.mjs`; optionally `theme-switcher.ts` (§9.5) |
+| Verify | `test:brands`, `brands:compare`, `check:dataviz-palette`, `gate:token-usage`, **`node scripts/capture-token-baseline.js`** (G8, same PR) (§9.7) |
 | Optional | A `.altitude/ds-projects.json` entry — only for Figma parity + a scoped docs site. A brand does **not** require one (§9.8) |
 
 `altitude_generate_theme` (MCP) is **not** a brand generator — it is an
@@ -295,7 +302,6 @@ same way any other doc does.
 - `check-ds-projects.mjs` — `check:ds-projects`, `.altitude/ds-projects.json` schema/consistency.
 - `build-a11y-report.mjs` — `a11y:report` / `a11y:report:fixture` (axe against the story fixture; it was a Storybook build until 2026-08-25, which is why the flag is still `--storybook`).
 - `build-a11y-docs-report.mjs` — `a11y:report:docs` (docs-site axe).
-- `build-axe-baseline.mjs` — turns a `test-storybook` log into a one-off axe baseline table (predates `build-a11y-report.mjs`; see ORPHANS).
 - `build-root-llms.mjs` — generates root `llms.txt` from CEM + ai-readiness digests + axe report + ds-project registry + MCP tool roster. `llms:build` / `check:llms`.
 - `check-llms-content-type.mjs` — `check:llms-content-type`, deployed-artifact content-type check (run against a live URL, not local).
 - `check-mcp-docs.mjs` — hand-written MCP tool-roster docs (AGENTS.md, MCP README, southleft.com tools page, `.claude/skills/`) vs. what the server actually registers. Alias `check:mcp-docs`.
@@ -317,11 +323,9 @@ same way any other doc does.
 
 ### Visual regression / behavioural verification
 
-- `verify-motion-axis.mjs` — behavioural checks for `<al-theme motion>` and the Tier 3 runtime (see ORPHANS).
-- `visual-compare.mjs` — production Storybook vs. this-branch fixture, 5 pilot components (T2.x era; see ORPHANS).
-- `visual-compare-storybook.mjs` — Storybook 10 (local) vs. Storybook 7 (prod) acceptance comparison (T2.4 era; see ORPHANS).
-- `visual-parity-sweep.mjs` — one representative story per component title, local SB10 vs. prod SB7 (see ORPHANS).
 - `test:vrt` (Playwright, not a `scripts/` file) is the live VRT suite — see `.altitude/baselines/README.md`.
+- `verify-contrast-axis.mjs` — `test:contrast-axis`, behavioural checks for `<al-theme contrast>` on a real rendered component (Vite dev server + static harness under `.altitude/visual-compare/harness/`).
+- The `<al-theme motion>` nesting cases have no live behavioural check: `verify-motion-axis.mjs` targeted Storybook stories that no longer exist and was deleted (see ORPHANS); `.altitude/AXES.md` §2.2 records what it was meant to prove.
 
 ### ai-readiness
 
@@ -330,7 +334,8 @@ same way any other doc does.
 ### Tests
 
 - `__tests__/component-check.test.mjs` — test for `component-check.mjs`.
-- `__tests__/gate-self-test.sh` — `gate:self-test`, meta-test over the gate scripts themselves.
+- `__tests__/gate-self-test.mjs` — `gate:self-test`, meta-test over the gate scripts themselves (`gate-self-test.sh` beside it is its superseded bash predecessor; nothing runs it).
+- `__tests__/run-script-tests.mjs` — `test:scripts`, runs the offline self-test suite (its `SUITE` list) and names EVERY failure at the end; a `*.test.mjs` in neither its `SUITE` nor `RUN_ELSEWHERE` list is reported as never run.
 
 ### ORPHANS — no alias, no CI, no doc reference
 
@@ -339,9 +344,11 @@ Verified by grep against `package.json`, `.github/workflows/*.yml`, and every
 own file and (for two of them) one sibling script that itself is unreferenced.
 Candidates for deletion or adoption, not for silent reliance:
 
-- `build-axe-baseline.mjs` — superseded in function by `build-a11y-report.mjs`, which structures results per-component instead of grepping a jest log.
-- `verify-motion-axis.mjs` — motion-axis behavioural verification; no `pnpm run` wraps it.
-- `visual-compare.mjs`, `visual-compare-storybook.mjs`, `visual-parity-sweep.mjs` — T2.x-era Storybook-migration comparison scripts; the migration they verified is long done.
+- ~~`verify-motion-axis.mjs`~~, ~~`visual-compare.mjs`~~, ~~`visual-compare-storybook.mjs`~~,
+  ~~`visual-parity-sweep.mjs`~~ — **deleted 2026-11-29** (AI-readiness sweep): Storybook-era
+  scripts that targeted stories, a Storybook build script and a production
+  Storybook that no longer exist. `build-axe-baseline.mjs`, once listed here,
+  had already gone; `build-a11y-report.mjs` is its successor.
 - ~~`figma-atoms/build-button-ops.mjs`~~, ~~`figma-atoms/pack.mjs`~~,
   ~~`figma-southleft/verify-fingerprint.mjs`~~ — **deleted 2026-08-27**
   (spec parity-system-audit-remediation, R7) after re-verifying zero references;

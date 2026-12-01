@@ -1,0 +1,132 @@
+purpose: >-
+  A gauge for one quantity inside a known range: stock on hand against
+  capacity, how full a warehouse is, margin used against a limit. It is HTML's
+  meter drawn with the system's tokens, with the same value, min, max, low,
+  high and optimum, the same defaults and the same clamping, exposed as
+  `role="meter"`. The thresholds pick the colour by the HTML meter's own region
+  rule, so a low-stock row and a healthy row no longer look the same.
+
+whenToUse:
+  - >-
+    A level against a capacity or a limit, such as stock on hand, storage used,
+    margin used or a warehouse's fill level.
+  - >-
+    A column of levels in a table: one `size="sm"` meter per row with
+    `isLabelHidden`, its `label` naming the row ("USB-C dock stock level").
+  - >-
+    A list of comparable levels in a card, each with its own label and
+    `valueText`, where the colour should flag the ones that need attention.
+
+whenNotToUse:
+  - text: >-
+      Progress through a task that ends, such as an upload or a multi-step
+      form. That is a progress bar, and assistive technology announces it as
+      one.
+    instead: progress
+  - text: >-
+      A value the user sets by dragging or typing. A meter only reports.
+    instead: range
+  - text: >-
+      A single headline figure with a change line. Put the figure in
+      `al-stat`; add a meter beside it only when the level against a limit is
+      the point.
+    instead: stat
+  - text: >-
+      Parts of one whole, such as an allocation split, or many values compared
+      with each other rather than each against its own limit.
+
+dos:
+  - >-
+    Always set `max`. The default is 1, as in HTML, so `value="64"` without
+    `max="100"` draws a full bar.
+  - >-
+    For lower-is-better (capacity used), put `optimum` below `low`:
+    `low="85" high="95" optimum="0"` is good under 85, a warning from 85 to 95
+    and danger above. For higher-is-better (stock on hand), put it above
+    `high`: `low="40" high="100" optimum="400"` with `max="400"`.
+  - >-
+    Write `valueText` the way people say the value ("91% full",
+    "$6,400 of $25,000"), and add the judgement when colour carries one
+    ("91% full, over the 85% limit").
+  - >-
+    Set `status` only when the judgement comes from somewhere the thresholds
+    cannot express, such as an item flagged as discontinued.
+
+donts:
+  - >-
+    Don't leave out `label`, even with `isLabelHidden`. It is the meter's
+    accessible name, and axe flags a meter without one.
+  - >-
+    Don't expect colour without thresholds. With none of `low`, `high` or
+    `optimum` set, the meter makes no judgement and draws the info fill, where
+    a native meter would draw its "good" colour.
+  - >-
+    Don't use `al-progress` for a level. It renders a progressbar in one
+    colour, so a low-stock row and a healthy row look identical.
+  - >-
+    Don't size or recolour the bar with page CSS. `size="sm"` is the
+    table-cell bar, `status` sets the colour, and the meter takes the width of
+    its cell, card or layout column.
+
+accessibility:
+  - >-
+    Rendered as `role="meter"` with aria-valuenow, aria-valuemin and
+    aria-valuemax after the same clamping as a native meter (the unit tests
+    compare them with Chromium's own), and named by `label` through
+    aria-labelledby.
+  - >-
+    `valueText` is both the visible value and aria-valuetext, so what is shown
+    and what is announced cannot disagree. Without it, assistive technology
+    reads the bare number.
+  - >-
+    The visible label row is hidden from assistive technology because the
+    meter already carries it as its name and value; exposed, it was read a
+    second time after the meter.
+  - >-
+    Colour is not announced, so a status that matters belongs in `valueText`.
+    Under forced colours (Windows contrast themes) the track outline and the
+    fill are drawn in system colours, so the level stays visible.
+  - >-
+    The success, warning and danger fills measure 3.1:1 or better against the
+    track in both brands and both modes. The info fill does too, except in
+    Southleft light mode (2.6:1), where an info meter should carry a
+    `valueText`.
+
+content:
+  - >-
+    Name what is measured: "Austin", "Margin used", "USB-C dock stock level".
+    In a table, name the row, because the column header is not part of the
+    meter's name.
+  - >-
+    Give `valueText` its unit and, for a share of a limit, the limit:
+    "320 of 400", "$6,400 of $25,000".
+  - >-
+    Keep `valueText` short enough to sit beside the label on one line in the
+    narrowest place the meter appears.
+
+sources:
+  - path: libs/al-web-components/components/meter/meter.ts
+    contains: function regionOf
+    note: >-
+      The HTML meter region rule that turns low, high and optimum into the
+      success, warning or danger fill.
+  - path: libs/al-web-components/components/meter/meter.ts
+    contains: function normalize
+    note: >-
+      The HTML defaults and clamping (min 0, max 1, high never below low)
+      applied before the region rule.
+  - path: libs/al-web-components/components/meter/meter.ts
+    contains: the meter already carries this row
+    note: >-
+      Why the visible label row is aria-hidden while the meter keeps its
+      aria-labelledby name and aria-valuetext.
+  - path: libs/al-web-components/components/meter/meter.scss
+    contains: forced-colors mode paints it
+    note: >-
+      The transparent outline and border that keep the track and fill visible
+      under forced colours.
+  - path: libs/al-web-components/components/meter/meter.test.ts
+    contains: exactly as a native
+    note: >-
+      The unit test that checks the component's value, min and max, and its
+      region outcome, against a native meter in Chromium.

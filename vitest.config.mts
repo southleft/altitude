@@ -18,14 +18,56 @@
  *               to bind to the shipped element, so the test should exercise the
  *               shipped element. Run `pnpm run build` first.
  *
- * Ports 6180+ — 6006/6007 belong to the Storybook dev servers.
+ * Browser API ports 6180+ (clear of 6006/6007, the retired Storybook dev
+ * servers' ports, which old local setups may still bind).
  */
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { rewriteScssImports } from './libs/al-web-components/vite-plugins/rewrite-scss-imports.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * The `react` project's dependencies, declared so Vite pre-bundles them all
+ * BEFORE the first test file loads.
+ *
+ * WHY. Vite's dependency scan is all-or-nothing: one import it cannot resolve
+ * anywhere in the crawled graph ("Failed to run dependency scan. Skipping
+ * dependency pre-bundling") discards the whole scan. Every dependency is then
+ * discovered mid-run, the optimizer re-runs, and Vite reloads the page
+ * ("optimized dependencies changed. reloading"), failing EVERY suite that was
+ * loading, including ones with nothing to do with the bad import. That was the
+ * "flaky Calendar test" (2026-11-29): an untracked work-in-progress wrapper
+ * crashed the scan and Calendar.test.tsx failed with it on a cold cache. With
+ * the list below, a broken import fails the suite that imports it and nothing
+ * else.
+ *
+ * WHAT. The React runtime, plus every bare specifier the BUILT
+ * @southleft/al-web-components dist imports, read from dist itself, so a new
+ * `lit/directives/*` import is covered by the next build with nothing to
+ * maintain here. Those are nested ids (`pkg > dep`) because they resolve from
+ * the web-components package, not from libs/al-react.
+ */
+function reactProjectDeps(): string[] {
+  const deps = new Set(['react', 'react-dom/client', 'react/jsx-dev-runtime', '@lit/react']);
+  const dist = resolve(root, 'libs/al-web-components/dist');
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = resolve(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith('.js')) {
+        for (const [, spec] of readFileSync(path, 'utf8').matchAll(/\b(?:from|import)\s*["']([^"'./][^"']*)["']/g)) {
+          if (!spec.startsWith('@southleft/')) deps.add(`@southleft/al-web-components > ${spec}`);
+        }
+      }
+    }
+  };
+  // No dist yet: the react project cannot run anyway (see the header).
+  if (existsSync(dist)) walk(dist);
+  return [...deps].sort();
+}
 
 /** Lit's `@property accessor` decorators only work with these two settings. */
 const litEsbuild = {
@@ -70,6 +112,7 @@ export default defineConfig({
       },
       {
         esbuild: { ...litEsbuild, jsx: 'automatic' as const },
+        optimizeDeps: { include: reactProjectDeps() },
         test: {
           name: 'react',
           root: resolve(root, 'libs/al-react'),

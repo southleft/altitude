@@ -3,8 +3,8 @@
  * A wrapper that owns no behavior, ARIA relationship, or state is <al-layout>
  * with props — not a new component. See "Arrangement vs. semantics" in AGENTS.md.
  * al-button-group, al-layout-container, al-layout-section, al-bento-grid,
- * al-split-content, al-chip-group and al-toast-group were all REMOVED for this
- * reason; do not scaffold their successors.
+ * al-split-content, al-chip-group, al-toast-group and al-toggle-button-group
+ * were all REMOVED for this reason; do not scaffold their successors.
  */
 const LAYOUT_SUSPECT = /(?:^|-)((?:button|chip|toast|tag|card|avatar|badge|icon|link|item|action)-group|group|container|wrapper|section|grid|stack|row|column|cluster|split|bento)$/;
 
@@ -52,6 +52,18 @@ function scaffoldTargets() {
 module.exports = (plop) => {
   // Add uppercase functionality for component boilerplate
   plop.setHelper('upperCase', (txt) => txt.toUpperCase());
+  // 'date-picker' -> 'Date Picker', the form every story title uses and the
+  // one apps/docs/src/lib/registry.mjs `titleCase` derives. Plop's built-in
+  // `titleCase` leaves the dash in ('Date-Picker'), and the last title segment
+  // is the component's display name in the docs sidebar.
+  plop.setHelper('displayName', (txt) =>
+    String(txt)
+      .trim()
+      .split('-')
+      .filter(Boolean)
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join(' ')
+  );
 
   plop.setGenerator('component', {
     description: 'Create a component (layout-first: arrangement belongs to <al-layout>, not new wrappers)',
@@ -78,10 +90,13 @@ module.exports = (plop) => {
         when: () => scaffoldTargets().length > 1
       },
       {
+        // The story title's first segment, which apps/docs/src/lib/registry.mjs
+        // reads as the component's docs-sidebar tier. Those three are its whole
+        // taxonomy (TIER_ORDER); anything else falls back to Organisms.
         type: 'list',
         name: 'tier',
-        message: 'Storybook taxonomy tier (Atoms = standalone primitive, Molecules = composes 2+ atoms, Organisms = page-level region):',
-        choices: ['Atoms', 'Molecules', 'Organisms', 'Templates'],
+        message: 'Docs tier, written into the story title (Atoms = standalone primitive, Molecules = composes 2+ atoms, Organisms = page-level region):',
+        choices: ['Atoms', 'Molecules', 'Organisms'],
         default: 'Atoms'
       },
       {

@@ -159,6 +159,21 @@ const PAIRS = [
   // --- structure -----------------------------------------------------------
   ['border-neutral-default', 'background-neutral-default', VISIBLE, 'decorative edge (divider, table, accordion, drawer…)'],
   ['border-neutral-weak', 'background-neutral-default', VISIBLE, 'hairline divider'],
+
+  // --- data-visualization marks (theme.color.dataviz.*) --------------------
+  // A chart mark is meaningful non-text graphics (WCAG 1.4.11), drawn on a
+  // card. Only the SINGLE-colour roles are rows here: slot 1 (the brand
+  // primary, so a primary retune that sinks it is caught), polarity and muted.
+  // Categorical slots 2-8 and the sequential ramp are a SET whose legality
+  // depends on slot order and colour-vision simulation, which a pairwise ratio
+  // cannot express — and three light-mode slots sit below 3:1 by design,
+  // relieved by direct labels or the table view. That set is gated, for every
+  // brand and mode, by scripts/check-dataviz-palette.mjs.
+  ['dataviz-categorical-1', 'background-neutral-default', LARGE, 'chart series 1 (the brand primary) on a card'],
+  ['dataviz-positive', 'background-neutral-default', LARGE, 'gain mark (up candle, bar above the baseline) on a card'],
+  ['dataviz-negative', 'background-neutral-default', LARGE, 'loss mark (down candle, bar below the baseline) on a card'],
+  ['dataviz-muted', 'background-neutral-default', LARGE, '"Other" bucket / comparison series on a card'],
+  ['dataviz-muted', 'background-neutral-weak', LARGE, '"Other" bucket / comparison series on the page'],
 ];
 
 /* -------------------------------------------------------------------- run */

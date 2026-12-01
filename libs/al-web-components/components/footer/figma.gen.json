@@ -1,0 +1,5 @@
+{
+  "$comment": "Per-component Figma-generation config (see altitude-figma-generate skill). anatomyCase: Desktop (1440), the owner's organism default (.altitude/FIGMA-CLEANLINESS.md rule 9). al-footer has no props, so Breakpoint is its whole matrix; Desktop is also alphabetical-first, so this pins intent rather than changing the pick. rootWidth: .al-c-footer is `inline-size: 100%` with deliberately NO inline padding (footer.scss: the page measure belongs to <al-layout variant=constrained>), so its width is the viewport's, never its content's; each Breakpoint variant takes its own measured root width, 1440 / 768 / 350. No caseAxes needed: Breakpoint fans out through the generic viewport rule (derive-ops.mjs viewportsOf). Nested faces come from measured facts the builder derives: logo al-c-logo--southleft, headings al-c-heading--sm + al-is-bold, and the list items' link copy, which sits at depth 10 and is only measured because plan.mjs gives organisms maxDepth 14.",
+  "anatomyCase": "Breakpoint=Desktop",
+  "rootWidth": true
+}

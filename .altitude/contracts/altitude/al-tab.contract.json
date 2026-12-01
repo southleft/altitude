@@ -4,58 +4,15 @@
   "name": "Tab",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-tab",
+  "description": "One tab label inside `<al-tabs>`. Put the visible label (text, optionally an\n`<al-icon>` and an `<al-badge>` count) in its default slot; the matching\n`<al-tab-panel slot=\"panel\">` is the panel at the same position.\n\nOnly meaningful as a direct child of `<al-tabs>`: the parent owns selection,\nkeyboard navigation, indexing and the `tablist` semantics. A tab owns NO\nselection state of its own — clicking it fires `onTabSelect` and `<al-tabs>`\ndecides. Rendered on its own it is a plain button (no `tab` role), which is\nonly useful for previews.\n\nFor an icon-only tab, keep a text label for screen readers inside the slot,\ne.g. `<al-icon name=\"gear\"></al-icon><span class=\"al-u-is-vishidden\">Settings</span>`.\n\nDo not use it for: page or route navigation (use `<al-link>`), or as a\nstand-alone toggle (use `<al-toggle-button>`).",
   "semantics": {
     "element": "button",
     "role": null
   },
   "props": [
     {
-      "name": "ariaControls",
-      "description": "Aria controls attribute\n- Set by `<al-tabs>` to the id of the matching `<al-tab-panel>`\n- **Not rendered as an attribute.** The panel's id lives inside\n  `<al-tab-panel>`'s shadow root while this tab's `<button>` lives inside\n  `<al-tab>`'s, and an IDREF cannot cross a shadow boundary — axe reported\n  every value as `aria-valid-attr-value`. `aria-controls` is a SHOULD for\n  `role=\"tab\"`, not a MUST; the selected state still comes through\n  `aria-selected`.",
-      "type": "string",
-      "rawType": "string",
-      "bindings": {
-        "code": {
-          "attribute": "ariaControls"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
-      "name": "ariaId",
-      "description": "ID used to connect the tab panel to the tab aria-controls",
-      "type": "string",
-      "rawType": "string",
-      "bindings": {
-        "code": {
-          "attribute": "ariaId"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
-      "name": "idx",
-      "description": "Index to track tab",
-      "type": "number",
-      "rawType": "number",
-      "default": "0",
-      "bindings": {
-        "code": {
-          "attribute": "idx"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "isActive",
-      "description": "Active state\n- **true** Renders a tab with selected/active state\n- **false** Renders a tab without selected/active state",
+      "description": "Whether this tab is the selected one. Managed by the parent `<al-tabs>`,\nwhich sets it on exactly one tab from its `activeIndex`; set `activeIndex`\non `<al-tabs>` instead of this. Only the selected tab is in the Tab order.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -64,18 +21,18 @@
         },
         "figma": {
           "kind": "VARIANT",
-          "property": "Active",
+          "property": "Selected",
           "options": [
             "No",
             "Yes"
           ],
-          "pairWith": "Active"
+          "pairWith": "Selected"
         }
       }
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute\n- **true** Renders a tab with the disabled property and state\n- **false** Renders a tab without the disabled property and state",
+      "description": "Disables the tab: it cannot be clicked or focused, fires no `onTabSelect`,\nand arrow-key navigation in `<al-tabs>` skips over it.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -100,30 +57,17 @@
   "events": [
     {
       "name": "onTabSelect",
-      "description": "Fired when this tab is selected. Detail: `{ value, index }` — the tab element itself and its index."
+      "description": "Fired when this tab is clicked (not when disabled). `value` is this `<al-tab>` element and `index` its position in the parent `<al-tabs>`. Bubbles and is composed; `<al-tabs>` listens for it and re-fires the selection as `onTabsChange`, which is the event to use."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The tab label"
+      "description": "The tab label: text, optionally with an `<al-icon>` before it and an `<al-badge>` after it."
     }
   ],
   "composition": {
-    "renders": [
-      {
-        "tag": "al-tab-panel",
-        "evidence": [
-          "template"
-        ]
-      },
-      {
-        "tag": "al-tabs",
-        "evidence": [
-          "template"
-        ]
-      }
-    ]
+    "renders": []
   },
   "states": [
     "hover",
@@ -211,6 +155,9 @@
         {
           "tag": "button",
           "cls": "al-c-tab",
+          "renders": {
+            "slot": ""
+          },
           "text": "Tab label",
           "fsPx": 14,
           "lhPx": 20,
@@ -364,6 +311,9 @@
             {
               "tag": "button",
               "cls": "al-c-tab",
+              "renders": {
+                "slot": ""
+              },
               "text": "Tab label",
               "fsPx": 14,
               "lhPx": 20,
@@ -521,6 +471,9 @@
             {
               "tag": "button",
               "cls": "al-c-tab al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "Tab label",
               "fsPx": 14,
               "lhPx": 20,
@@ -597,6 +550,46 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -678,6 +671,9 @@
             {
               "tag": "button",
               "cls": "al-c-tab al-is-active",
+              "renders": {
+                "slot": ""
+              },
               "text": "Tab label",
               "fsPx": 14,
               "lhPx": 20,
@@ -835,6 +831,9 @@
             {
               "tag": "button",
               "cls": "al-c-tab al-is-active al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "Tab label",
               "fsPx": 14,
               "lhPx": 20,
@@ -911,6 +910,46 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       }
     ],
@@ -1018,10 +1057,7 @@
     }
   },
   "a11y": {
-    "ariaAttributes": [
-      "ariaControls",
-      "ariaId"
-    ],
+    "ariaAttributes": [],
     "cssParts": []
   },
   "bindings": {

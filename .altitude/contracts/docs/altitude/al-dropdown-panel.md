@@ -4,31 +4,51 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-dropdown-panel
+The raised surface Altitude's own popups draw their options on: a neutral panel with a shadow
+and rounded corners, an optional header row and footer row, and an optional scroll limit
+(`hasScroll`). al-select, al-combobox, al-search and al-list-item render their listboxes and
+flyouts in it.
+
+It is a presentational building block only. It has no trigger, no open or closed state, no
+positioning and no focus or keyboard handling, so placed on a page it renders a static panel in
+normal flow. Use it when you are building a custom popup and need the same surface as the
+library's own. Floating it is the popup's job: al-select, al-combobox and al-search show it in
+the top layer (the Popover API), so no ancestor clips it. A custom popup must do the same (give
+the panel, or a wrapper around it, `popover="manual"` and call `showPopover()`), or an
+`overflow: hidden` ancestor such as `al-card` cuts it off.
+
+Do not use it as a dropdown menu or popover: for a button that opens a list of actions use
+`al-popover` with an `al-menu` inside, for picking a value use `al-select` or `al-combobox`,
+and for a cmd/ctrl+K action search use `al-command-palette`.
 
 ## Figma
 
-No Figma component set is mapped for `al-dropdown-panel` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Dropdown Panel**
+- Node id: `4122:11853` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4122-11853)
 
 ## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `hasFooter` | boolean | — | `false` | — |
-| `hasHeader` | boolean | — | `false` | — |
+| `hasFooter` (deprecated) | boolean | — | `false` | — |
+| `hasHeader` (deprecated) | boolean | — | `false` | — |
 | `hasScroll` | boolean | — | — | — |
 
 #### `hasFooter`
 
-Changes styling on panel for variant with footer
+Forces the "has a footer row" treatment (square bottom corners on the body). You do not need
+to set it: the panel applies the treatment whenever content is slotted into `footer`.
 
 #### `hasHeader`
 
-Changes styling on panel for variant with header
+Forces the "has a header row" treatment (square top corners on the body). You do not need to
+set it: the panel applies the treatment whenever content is slotted into `header`.
 
 #### `hasScroll`
 
-Adds a max height and scrolling of the panel
+Caps the body at 160px tall and scrolls whatever overflows. Set it for option lists that can
+grow past a handful of rows.
 
 ## Variant axes
 
@@ -42,9 +62,9 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The dropdown panel content | — | — |
-| `footer` | Content below the dropdown body. | — | — |
-| `header` | Content above the dropdown body. | — | — |
+| `(default)` | The panel body, typically an `al-list` of options. | — | — |
+| `footer` | A row below the body, such as an "Apply" action. | — | — |
+| `header` | A row above the body, such as a search field. It gets a bordered top section. | — | — |
 
 ## Events (0)
 
@@ -64,6 +84,10 @@ _No events declared._
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| border-bottom-left-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-bottom-right-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-top-left-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| border-top-right-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
 | box-shadow | `--al-theme-box-shadow-lg` | `theme/box-shadow/lg` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
@@ -76,9 +100,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-dropdown-panel`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (3)
+## Tokens referenced (4)
 
-`--al-theme-box-shadow-lg`, `--al-theme-color-background-neutral-default`, `--al-theme-space-xxs`
+`--al-theme-border-radius`, `--al-theme-box-shadow-lg`, `--al-theme-color-background-neutral-default`, `--al-theme-space-xxs`
 
 ---
 

@@ -57,9 +57,34 @@ export function doNotFlagFor(tag) {
   return CEM_DIGEST.data?.[tag]?.doNotFlag ?? [];
 }
 
-/** Every tag that declares at least one sanctioned pattern, with its rules. */
-export function allDoNotFlag() {
+/**
+ * Every tag that declares at least one sanctioned pattern, with its rules —
+ * restricted to REAL components, and to the ones this site documents.
+ *
+ * The digest also carries `status: "eval-fixture"` entries (`al-tag`,
+ * `al-stat-card`): forward stubs the AI-readiness eval harness needs, each
+ * marked "NOT A REAL COMPONENT". Listed unfiltered, they reached every rules
+ * block as "Do not fix these — they are correct", in the same file whose rule 3
+ * says an element absent from the components list does not exist. So a fixture
+ * is dropped here, and so is any tag the given registry does not document —
+ * passing the context's registry keeps a scoped site from vouching for a
+ * component it does not ship. With no registry, only the fixture filter applies.
+ *
+ * @param {{ components: { tag: string }[] } | null} registry
+ */
+export function allDoNotFlag(registry = null) {
+  const documented = registry ? new Set(registry.components.map((component) => component.tag)) : null;
   return Object.entries(CEM_DIGEST.data ?? {})
     .filter(([, entry]) => Array.isArray(entry?.doNotFlag) && entry.doNotFlag.length)
+    .filter(([, entry]) => entry?.status !== 'eval-fixture')
+    .filter(([tag]) => documented === null || documented.has(tag))
     .map(([tag, entry]) => ({ tag, rules: entry.doNotFlag }));
+}
+
+/** The digest's eval-fixture tags — NOT components; named so a rules block can say so. */
+export function evalFixtureTags() {
+  return Object.entries(CEM_DIGEST.data ?? {})
+    .filter(([, entry]) => entry?.status === 'eval-fixture')
+    .map(([tag]) => tag)
+    .sort();
 }

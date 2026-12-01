@@ -1,12 +1,17 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import './chip';
-import '../icon/icons/warning-triangle';
+import '../icon/icon';
+import '../layout/layout';
+import { warning } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
+
+registerIcons({ warning });
 
 export default {
   title: 'Atoms/Chip',
   component: 'al-chip',
-  tags: [ 'autodocs' ],
+  tags: ['autodocs'],
   parameters: {
     status: { type: 'beta' },
     actions: {
@@ -16,16 +21,16 @@ export default {
   argTypes: {
     variant: {
       control: { type: 'radio' },
-      options: ['default', 'neutral', 'bare', 'primary', 'secondary', 'tertiary'],
+      options: ['neutral', 'bare', 'primary', 'secondary', 'tertiary']
     },
     type: {
       control: { type: 'radio' },
-      options: ['default', 'squared'],
+      options: ['squared']
     },
     isDismissible: {
-      control: 'boolean',
-    },
-  },
+      control: 'boolean'
+    }
+  }
 };
 
 const Template = ({ text, ...args }) => html`<al-chip ${spread(args)}>${text ?? 'Design'}</al-chip>`;
@@ -61,7 +66,7 @@ Bare.args = {
   variant: 'bare'
 };
 
-const TemplateIcon = (args) => html`<al-chip ${spread(args)} data-testid="chip"><al-icon-warning-triangle></al-icon-warning-triangle>Label</al-chip>`;
+const TemplateIcon = (args) => html`<al-chip ${spread(args)}><al-icon name="warning"></al-icon>Low stock</al-chip>`;
 
 export const WithIcon = TemplateIcon.bind({});
 WithIcon.args = {};
@@ -73,7 +78,8 @@ WithIconDismissible.args = {
 
 export const WithDismissible = Template.bind({});
 WithDismissible.args = {
-  isDismissible: true
+  isDismissible: true,
+  text: 'Category: Electronics'
 };
 
 export const Squared = Template.bind({});
@@ -81,7 +87,14 @@ Squared.args = {
   type: 'squared'
 };
 
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-
+/**
+ * Applied filters above a data table. Chips sit in a wrapping row `<al-layout>`;
+ * each removes itself and fires `onChipClose`.
+ */
+export const FilterRow = () => html`
+  <al-layout direction="row" gap="xs" wrap>
+    <al-chip ?isDismissible=${true}>Category: Electronics</al-chip>
+    <al-chip ?isDismissible=${true}>Warehouse: Austin</al-chip>
+    <al-chip ?isDismissible=${true}>Stock: Low</al-chip>
+  </al-layout>
+`;

@@ -4,11 +4,19 @@ import './{{dashCase name}}';
 
 // CSF3 object stories are the target for new components (see AGENTS.md
 // "Story format"). Do not copy the legacy CSF2 `Template.bind({})` pattern.
+//
+// Storybook was retired on 2026-08-25. What still reads this file:
+//   - `title`: its first segment is the component's tier in the docs sidebar,
+//     and `parameters.status.type` its lifecycle (beta until it is declared
+//     stable), both parsed by apps/docs/src/lib/registry.mjs;
+//   - the stories themselves: executed for the docs playground markup
+//     (apps/docs/src/lib/examples.mjs), and rendered by the story fixture for
+//     the accessibility sweep and, from `Default`, the VRT baseline.
+// Storybook-only keys (the `autodocs` tag, `parameters.docs`, ...) do nothing.
 const meta = {
-  title: '{{tier}}/{{titleCase name}}',
+  title: '{{tier}}/{{displayName name}}',
   component: 'al-{{dashCase name}}',
   parameters: { status: { type: 'beta' } },
-  tags: ['autodocs'],
   render: (args) => html`<al-{{dashCase name}} ${spread(args)} data-testid="{{dashCase name}}">Hello world</al-{{dashCase name}}>`
 };
 export default meta;

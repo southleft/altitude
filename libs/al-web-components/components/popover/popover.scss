@@ -16,23 +16,46 @@
     position: relative;
     display: flex;
     width: var(--al-popover-width, max-content);
-    --al-popover-offset: #{var(--al-theme-space-xs)};
-    --al-popover-shift: 0;
+    /*
+     * The two public hooks are READ here, with the defaults as fallbacks, into private names the
+     * panel rules use. They used to be DECLARED here (`--al-popover-offset: …`), which shadowed any
+     * value a consumer set on the host: `--al-popover-offset` / `--al-popover-shift` on an
+     * al-popover (the example apps, al-toggle-button's slotted popover) silently did nothing.
+     * The private names are registered as `<length-percentage>` in popover.ts, so a unitless `0`
+     * from a consumer computes to `0px` instead of making every `calc()` below invalid.
+     */
+    --al-c-popover-offset: var(--al-popover-offset, #{var(--al-theme-space-xs)});
+    --al-c-popover-shift: var(--al-popover-shift, 0px);
   }
 
   /**
    * Popover menu variant
    */
   .al-c-popover--menu {
-    --al-popover-offset: #{0px};
+    --al-c-popover-offset: var(--al-popover-offset, 0px);
   }
 
   /**
    * Popover container
    */
+  /**
+   * 1) Closed, the panel is `display: none`, not just invisible. An invisible absolutely-positioned
+   *    panel still counts toward the page's scrollable overflow, so a closed popover near the right
+   *    edge (an account menu in a header) added a horizontal scrollbar to every page it was on.
+   *    `allow-discrete` keeps the fade: `display` flips at the start of the open transition and at
+   *    the end of the close one; `@starting-style` gives the fade-in its first frame. Browsers
+   *    without discrete transitions show and hide it instantly. It is a separate longhand: inside
+   *    the `transition` shorthand, a browser that does not know it drops the whole declaration.
+   * 2) The panel is shown in the top layer (`popover="manual"`, see `controllers/top-layer.ts`), so
+   *    an `overflow: hidden` ancestor such as al-card no longer clips it. Transitioning `overlay`
+   *    keeps it in the top layer until the fade-out ends.
+   */
   .al-c-popover__container {
-    transition: opacity var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), visibility var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-    display: flex;
+    transition-property: opacity, visibility, display, overlay; /* 1, 2 */
+    transition-duration: var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long));
+    transition-timing-function: var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition-behavior: allow-discrete; /* 1 */
+    display: none; /* 1 */
     opacity: 0;
     visibility: hidden;
     width: var(--al-popover-container-width, max-content);
@@ -41,8 +64,8 @@
     max-height: 100vh;
     overflow: auto;
     position: absolute;
-    inset-inline-end: var(--al-popover-shift);
-    inset-block-start: calc(100% + var(--al-popover-offset));
+    inset-inline-end: var(--al-c-popover-shift);
+    inset-block-start: calc(100% + var(--al-c-popover-offset));
     flex-direction: column;
     gap: var(--al-theme-space);
     padding: var(--al-popover-container-padding, #{var(--al-theme-space)} #{var(--al-theme-space)}#{var(--al-theme-space)} #{var(--al-theme-space)});
@@ -50,7 +73,12 @@
     box-shadow: var(--al-theme-box-shadow-lg);
     z-index: var(--al-z-index-500);
     background-color: var(--al-theme-color-background-neutral-default);
+    // The surface's own content colour, so the heading and slotted copy never
+    // inherit the trigger region's colour (light-on-light from an inverse
+    // region fails WCAG 1.4.3). Same pairing as al-dialog, al-card and al-tooltip.
+    color: var(--al-theme-color-content-neutral-default);
     word-break: break-word;
+    @include al-top-layer-popup; /* 2 */
 
     /**
      * Adjust the popover container to be full screen
@@ -76,8 +104,13 @@
      * Active state for popover container
      */
     .al-is-active & {
+      display: flex; /* 1 */
       opacity: 1;
       visibility: visible;
+
+      @starting-style {
+        opacity: 0; /* 1 */
+      }
     }
 
     /**
@@ -93,7 +126,7 @@
      * Popover container positioned to the bottom center of the trigger
      */
     .al-c-popover--bottom-center & {
-      inset-block-start: calc(100% + var(--al-popover-offset));
+      inset-block-start: calc(100% + var(--al-c-popover-offset));
       inset-block-end: auto;
       inset-inline-start: 50%;
       inset-inline-end: auto;
@@ -104,9 +137,9 @@
      * Popover container positioned to the bottom right of the trigger
      */
     .al-c-popover--bottom-right & {
-      inset-block-start: calc(100% + var(--al-popover-offset));
+      inset-block-start: calc(100% + var(--al-c-popover-offset));
       inset-block-end: auto;
-      inset-inline-start: var(--al-popover-shift);
+      inset-inline-start: var(--al-c-popover-shift);
       inset-inline-end: auto;
     }
 
@@ -114,10 +147,10 @@
      * Popover container positioned to the bottom left of the trigger
      */
     .al-c-popover--bottom-left & {
-      inset-block-start: calc(100% + var(--al-popover-offset));
+      inset-block-start: calc(100% + var(--al-c-popover-offset));
       inset-block-end: auto;
       inset-inline-start: auto;
-      inset-inline-end: var(--al-popover-shift);
+      inset-inline-end: var(--al-c-popover-shift);
     }
 
     /**
@@ -125,7 +158,7 @@
      */
     .al-c-popover--top-center & {
       inset-block-start: auto;
-      inset-block-end: calc(100% + var(--al-popover-offset));
+      inset-block-end: calc(100% + var(--al-c-popover-offset));
       inset-inline-start: 50%;
       inset-inline-end: auto;
       transform: translateX(var(--rtlTranslateX, -50%));
@@ -136,8 +169,8 @@
      */
     .al-c-popover--top-right & {
       inset-block-start: auto;
-      inset-block-end: calc(100% + var(--al-popover-offset));
-      inset-inline-start: var(--al-popover-shift);
+      inset-block-end: calc(100% + var(--al-c-popover-offset));
+      inset-inline-start: var(--al-c-popover-shift);
       inset-inline-end: auto;
     }
 
@@ -146,19 +179,19 @@
      */
     .al-c-popover--top-left & {
       inset-block-start: auto;
-      inset-block-end: calc(100% + var(--al-popover-offset));
+      inset-block-end: calc(100% + var(--al-c-popover-offset));
       inset-inline-start: auto;
-      inset-inline-end: var(--al-popover-shift);
+      inset-inline-end: var(--al-c-popover-shift);
     }
 
     /**
      * Popover container positioned to the left of the trigger
      */
     .al-c-popover--left & {
-      inset-block-start: var(--al-popover-shift);
+      inset-block-start: var(--al-c-popover-shift);
       inset-block-end: auto;
       inset-inline-start: auto;
-      inset-inline-end: calc(100% + var(--al-popover-offset));
+      inset-inline-end: calc(100% + var(--al-c-popover-offset));
     }
 
     /**
@@ -166,18 +199,18 @@
      */
      .al-c-popover--left-top & {
       inset-block-start: auto;
-      inset-block-end: var(--al-popover-shift);
+      inset-block-end: var(--al-c-popover-shift);
       inset-inline-start: auto;
-      inset-inline-end: calc(100% + var(--al-popover-offset));
+      inset-inline-end: calc(100% + var(--al-c-popover-offset));
     }
 
     /**
      * Popover container positioned to the right of the trigger
      */
     .al-c-popover--right & {
-      inset-block-start: var(--al-popover-shift);
+      inset-block-start: var(--al-c-popover-shift);
       inset-block-end: auto;
-      inset-inline-start: calc(100% + var(--al-popover-offset));
+      inset-inline-start: calc(100% + var(--al-c-popover-offset));
       inset-inline-end: auto;
     }
 
@@ -186,8 +219,8 @@
      */
      .al-c-popover--right-top & {
       inset-block-start: auto;
-      inset-block-end: var(--al-popover-shift);
-      inset-inline-start: calc(100% + var(--al-popover-offset));
+      inset-block-end: var(--al-c-popover-shift);
+      inset-inline-start: calc(100% + var(--al-c-popover-offset));
       inset-inline-end: auto;
     }
   }
@@ -221,6 +254,67 @@
         max-height: 100vh;
         white-space: inherit;
       }
+    }
+  }
+
+  /**
+   * Popover container in the top layer (`[popover]`), above the small breakpoint
+   * - The position rules above place the panel inside `.al-c-popover` (absolute: the fallback
+   *   without the Popover API). In the top layer the same ten placements are expressed against
+   *   that box, which the controller links as the anchor, through the `--al-anchor-*` properties
+   *   of `styles/core/mixins/top-layer.scss`; offset, shift and the centring transform carry over.
+   * - Up to the small breakpoint the full-screen rules above apply unchanged.
+   */
+  @media (width > $al-breakpoint-sm) {
+    .al-c-popover__container[popover],
+    .al-c-popover--bottom-left .al-c-popover__container[popover] {
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-c-popover-offset)) auto;
+      inset-inline: auto calc(var(--al-anchor-ie-e) + var(--al-c-popover-shift));
+    }
+
+    .al-c-popover--bottom-center .al-c-popover__container[popover] {
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-c-popover-offset)) auto;
+      inset-inline: var(--al-anchor-is-c) auto;
+    }
+
+    .al-c-popover--bottom-right .al-c-popover__container[popover] {
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-c-popover-offset)) auto;
+      inset-inline: calc(var(--al-anchor-is-s) + var(--al-c-popover-shift)) auto;
+    }
+
+    .al-c-popover--top-center .al-c-popover__container[popover] {
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-c-popover-offset));
+      inset-inline: var(--al-anchor-is-c) auto;
+    }
+
+    .al-c-popover--top-right .al-c-popover__container[popover] {
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-c-popover-offset));
+      inset-inline: calc(var(--al-anchor-is-s) + var(--al-c-popover-shift)) auto;
+    }
+
+    .al-c-popover--top-left .al-c-popover__container[popover] {
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-c-popover-offset));
+      inset-inline: auto calc(var(--al-anchor-ie-e) + var(--al-c-popover-shift));
+    }
+
+    .al-c-popover--left .al-c-popover__container[popover] {
+      inset-block: calc(var(--al-anchor-bs-s) + var(--al-c-popover-shift)) auto;
+      inset-inline: auto calc(var(--al-anchor-ie-s) + var(--al-c-popover-offset));
+    }
+
+    .al-c-popover--left-top .al-c-popover__container[popover] {
+      inset-block: auto calc(var(--al-anchor-be-e) + var(--al-c-popover-shift));
+      inset-inline: auto calc(var(--al-anchor-ie-s) + var(--al-c-popover-offset));
+    }
+
+    .al-c-popover--right .al-c-popover__container[popover] {
+      inset-block: calc(var(--al-anchor-bs-s) + var(--al-c-popover-shift)) auto;
+      inset-inline: calc(var(--al-anchor-is-e) + var(--al-c-popover-offset)) auto;
+    }
+
+    .al-c-popover--right-top .al-c-popover__container[popover] {
+      inset-block: auto calc(var(--al-anchor-be-e) + var(--al-c-popover-shift));
+      inset-inline: calc(var(--al-anchor-is-e) + var(--al-c-popover-offset)) auto;
     }
   }
 

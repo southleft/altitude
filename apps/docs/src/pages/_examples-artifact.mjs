@@ -94,9 +94,9 @@ export async function examplesJson(context) {
   return {
     $comment:
       'Generated at build time by apps/docs/src/pages/_examples-artifact.mjs from each component\'s own ' +
-      '.stories.ts, executed by apps/docs/src/lib/examples.mjs. Read by the design-system MCP ' +
-      '(libs/altitude-mcp/src/lib/docs-artifacts.mjs) so altitude_get_component can hand an agent working ' +
-      'markup instead of a props table. Never hand-edit: edit the story.',
+      '.stories.ts, executed by apps/docs/src/lib/examples.mjs. Read by the design-system MCP server, so ' +
+      'its altitude_get_component tool can hand an agent working markup instead of a props table. Never ' +
+      'hand-edit: edit the story.',
     site: site.url,
     project: { id: project.id, name: project.name, brand: project.brand, scoped: registry.scope.scoped },
     generated: new Date().toISOString(),

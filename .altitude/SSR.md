@@ -48,10 +48,32 @@ For a component to render with Lit SSR:
 4. Test fixture flips `data-hydration` from `pending` → `complete` once
    the import resolves.
 
-## Scoped theming under DSD (`2026-07-28-scoped-token-emission-brand-wiring`)
+## Theming under DSD
 
-**Decision: eager. `<al-theme>` carries every scoped brand/mode block in
-`static styles`, so `@lit-labs/ssr` serializes all of them into each host's DSD
+**Current design (since 2026-09-10, #42): the palette is not in the
+component.** A design system is its stylesheet, `project/<id>.css`, linked by
+the page; `<al-theme>`'s `static styles` carry only the four axis partials
+(density, contrast, motion, shape). So the DSD template `@lit-labs/ssr`
+serializes into each `<al-theme>` holds about 4 KB of CSS text — measured
+2026-11-29 as the inlined sheet in
+`libs/al-web-components/dist/components/theme/theme.js` (3,888 characters) —
+instead of the 19,641 bytes per element the pre-#42 design paid.
+
+**With JavaScript disabled, the page must carry `data-al-mode` itself.** The
+host writes its `data-al-mode` mirror in a JavaScript lifecycle, so a
+server-rendered page that should render a mode with no JS serializes it beside
+`mode` (`<al-theme mode="dark" data-al-mode="dark">`), and links the system's
+stylesheet in `<head>`. `apps/ssr/scripts/build.mjs` does both for its
+`al-theme` pilot, which renders Southleft because the page links
+`project/southleft.css`, not because of any attribute.
+
+### History — the pre-#42 decision
+
+What follows records the design #42 replaced, and the two fixture bugs its
+verification exposed (both still fixed).
+
+**Decision then: eager. `<al-theme>` carried every scoped brand/mode block in
+`static styles`, so `@lit-labs/ssr` serialized all of them into each host's DSD
 template. Measured cost: 19,641 bytes per `<al-theme>` element**, with no
 cross-instance dedup. In practice that is once per page — every app fixture
 uses `<al-theme>` as a single root wrapper.
@@ -61,8 +83,8 @@ considered and rejected: `static styles` is a property of the CLASS, not the
 instance, so "only the active block" means either a distinct subclass per
 brand×mode (a public API of 12 classes to save 16 KB) or a runtime
 `adoptedStyleSheets` push, which by definition is not serialized and would mean
-**no** brand theming without JavaScript. Eager is the only option that renders
-branded with JS disabled, and 19 KB of custom-property text gzips to ~1.5 KB.
+**no** brand theming without JavaScript. Eager was the only option that
+rendered branded with JS disabled while the palette lived in the component.
 
 Verified 2026-07-28 on `apps/ssr/dist/al-theme.html`, Chromium with
 `javaScriptEnabled: false` (the pilot used `brand="odyssey"` at the time; spec
@@ -86,11 +108,11 @@ Two things this exposed, both fixed in the same change:
   `ALElement.slotEmpty()` throwing under the DOM shim, which makes the other
   five strictly worse if registered.
 - **The pages' `main.css` link was one directory short** and had always 404'd.
-  That matters now: the scoped blocks are **deltas** over the base `:root`
-  bundle, so without it a brand's literal values (type ramp, radii) still apply
-  while every `var(--al-color-*)` reference dangles. Odyssey rendered Georgia
-  18/32 in black. **`<al-theme>` composes on top of a base token sheet; it does
-  not replace one.**
+  It mattered then because the scoped blocks were **deltas** over the base
+  `:root` bundle: without it a brand's literal values (type ramp, radii) still
+  applied while every `var(--al-color-*)` reference dangled. Odyssey rendered
+  Georgia 18/32 in black. Today the page links `main.css` and then the system's
+  `project/<id>.css`, in that order.
 
 ## Known fallbacks
 

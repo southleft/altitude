@@ -4,10 +4,10 @@ import type { Reporter, FullConfig, Suite, FullResult } from '@playwright/test/r
  * Minimum-test-count guard for the Playwright suite.
  *
  * WHY. A runner that matches ZERO test files exits 0 and reports success. That
- * is not hypothetical here: `libs/al-web-components/test-runner-jest.config.mjs`
- * documents a Windows-only path-separator bug that made the Storybook test
- * runner find 0 tests silently, and five specs shipped against it before anyone
- * noticed. Playwright has the same failure mode — a bad `testDir`, a `testMatch`
+ * is not hypothetical here: the retired Storybook test runner's config
+ * (`test-runner-jest.config.mjs`, deleted with Storybook) documented a
+ * Windows-only path-separator bug that made it find 0 tests silently, and five
+ * specs shipped against it before anyone noticed. Playwright has the same failure mode — a bad `testDir`, a `testMatch`
  * typo, or a checkout that lost `tests/` all produce a green run with nothing in
  * it. `pnpm test:vrt` is a required CI job, so "green" there is load-bearing.
  *

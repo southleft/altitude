@@ -1,8 +1,12 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import '../icon/icons/user';
+import '../icon/icon';
+import { registerIcons } from '../icon/registry';
+import { user } from '../icon/glyphs';
 import './avatar';
 import { placeholderImages } from '../../fixtures';
+
+registerIcons({ user });
 
 export default {
   title: 'Atoms/Avatar',
@@ -13,31 +17,33 @@ export default {
     layout: 'centered'
   },
   argTypes: {
+    // Omit variant for the default 40px avatar; 'sm' is the only value.
     variant: {
       control: { type: 'radio' },
-      options: ['default', 'sm']
+      options: ['sm']
     },
     hasBadge: {
       control: 'boolean',
     },
+    // Omit badgeVariant for the neutral dot.
     badgeVariant: {
       control: 'radio',
-      options: ['default', 'success', 'warning', 'danger'],
+      options: ['success', 'warning', 'danger'],
     },
   },
 };
 
-const Template = (args) => html`<al-avatar ${spread(args)} data-testid="avatar">TC</al-avatar>`;
+const Template = (args) => html`<al-avatar ${spread(args)}>TC</al-avatar>`;
 
 const TemplateWithIcon = (args) => html`
   <al-avatar ${spread(args)}>
-    <al-icon-user></al-icon-user>
+    <al-icon name="user"></al-icon>
   </al-avatar>
 `;
 
 const TemplateWithImage = (args) => html`
-  <al-avatar ${spread(args)} data-testid="avatar-with-image">
-    <img src=${placeholderImages.avatar} alt="Alt text" />
+  <al-avatar ${spread(args)}>
+    <img src=${placeholderImages.avatar} alt="Taylor Chen" />
   </al-avatar>
 `;
 
@@ -97,4 +103,16 @@ export const HasBadgeSmallWithImage = TemplateWithImage.bind({});
 HasBadgeSmallWithImage.args = {
   ...HasBadge.args,
   ...Small.args,
+};
+
+export const HasBadgeWarning = Template.bind({});
+HasBadgeWarning.args = {
+  hasBadge: true,
+  badgeVariant: 'warning'
+};
+
+export const HasBadgeDanger = Template.bind({});
+HasBadgeDanger.args = {
+  hasBadge: true,
+  badgeVariant: 'danger'
 };

@@ -45,6 +45,7 @@ import { rewriteScssImports } from '../vite-plugins/rewrite-scss-imports.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LIBRARY = resolve(HERE, '..');
 const COMPONENTS = resolve(LIBRARY, 'components');
+const PATTERNS = resolve(LIBRARY, 'patterns');
 
 /**
  * Enumerate `components/<slug>/<slug>.stories.ts`.
@@ -73,10 +74,24 @@ function storyFiles() {
  * free of a second module evaluator and works even for the stories whose
  * rendering depends on JS state.
  */
-function storyNames(slug) {
-  const source = readFileSync(resolve(COMPONENTS, slug, `${slug}.stories.ts`), 'utf8');
+function storyNames(file) {
+  const source = readFileSync(file, 'utf8');
   const names = [...source.matchAll(/^export const ([A-Z][A-Za-z0-9_]*)/gm)].map((m) => m[1]);
   return [...new Set(names)];
+}
+
+/**
+ * Enumerate `patterns/<name>.stories.ts`: whole-page compositions (title `Patterns/…`) that the
+ * docs site renders on its Patterns pages. Listed here so they are axe-measured and screenshot
+ * like any story. Their id slug is `patterns-<name>` (`src/main.ts` derives the same), and their
+ * `importPath` sits outside `components/`, so `build-a11y-report.mjs` records them as
+ * unattributed rather than charging them to a component.
+ */
+function patternFiles() {
+  if (!existsSync(PATTERNS)) return [];
+  return readdirSync(PATTERNS)
+    .filter((name) => /^[a-z0-9-]+\.stories\.ts$/.test(name))
+    .sort();
 }
 
 /**
@@ -103,7 +118,7 @@ function emitStoryIndex() {
     generateBundle() {
       const entries = {};
       for (const slug of storyFiles()) {
-        for (const name of storyNames(slug)) {
+        for (const name of storyNames(resolve(COMPONENTS, slug, `${slug}.stories.ts`))) {
           const id = `${slug}--${name}`;
           entries[id] = {
             type: 'story',
@@ -111,6 +126,20 @@ function emitStoryIndex() {
             name,
             title: slug,
             importPath: `./components/${slug}/${slug}.stories.ts`,
+            tags: [],
+          };
+        }
+      }
+      for (const file of patternFiles()) {
+        const slug = `patterns-${file.replace(/\.stories\.ts$/, '')}`;
+        for (const name of storyNames(resolve(PATTERNS, file))) {
+          const id = `${slug}--${name}`;
+          entries[id] = {
+            type: 'story',
+            id,
+            name,
+            title: slug,
+            importPath: `./patterns/${file}`,
             tags: [],
           };
         }
@@ -124,17 +153,81 @@ function emitStoryIndex() {
   };
 }
 
+/**
+ * DEV ONLY: serve the two page stylesheets.
+ *
+ * `iframe.html` links `../styles/main.scss` and `../styles/dist/css/project/altitude.css`,
+ * which sit above this root. `vite build` resolves those relative paths from the HTML file,
+ * but the dev server resolves them as URLs (`/styles/...`) under `root`, where nothing
+ * exists: both 404 and every story renders unstyled. Rewriting them to `/@fs/<absolute
+ * path>` (allowed by `server.fs.allow`) fixes `vite` dev without touching the build, so the
+ * a11y report's output is unchanged. This is what makes the fixture usable as a live
+ * full-page canvas: edit a pattern story and the page reloads, styled.
+ */
+function serveParentStylesheets() {
+  return {
+    name: 'altitude-serve-parent-stylesheets',
+    apply: 'serve',
+    transformIndexHtml(html) {
+      return html.replace(/href="\.\.\/(styles\/[^"]+)"/g, (_m, rel) => `href="/@fs${resolve(LIBRARY, rel)}"`);
+    },
+  };
+}
+
+/**
+ * DEV ONLY: see new files in `patterns/scratch/` without a restart.
+ *
+ * That folder sits outside `root`, so Vite's watcher never reports a file created there and
+ * `src/main.ts`'s eager glob stays as it was at startup: a composition written live showed
+ * "No story file for id …" until the server restarted (found in the 2026-11-30 rehearsal).
+ * Watch the folder, and on an add or delete invalidate main.ts and reload the page.
+ */
+function watchScratchPatterns() {
+  const dir = resolve(PATTERNS, 'scratch');
+  return {
+    name: 'altitude-watch-scratch-patterns',
+    apply: 'serve',
+    configureServer(server) {
+      server.watcher.add(dir);
+      const reload = (file) => {
+        if (!file.startsWith(dir)) return;
+        for (const mod of server.moduleGraph.getModulesByFile(resolve(HERE, 'src/main.ts')) ?? []) {
+          server.moduleGraph.invalidateModule(mod);
+        }
+        server.ws.send({ type: 'full-reload' });
+      };
+      server.watcher.on('add', reload);
+      server.watcher.on('unlink', reload);
+    },
+  };
+}
+
 export default defineConfig({
   root: HERE,
   // The stories import component source and its `.scss` siblings, both of
   // which sit above this directory.
   server: { fs: { allow: [LIBRARY] }, port: 6018 },
+  // The SHIPPED decorator semantics (AGENTS.md G7), copied from the library's
+  // own `vite.config.mjs`. Without this block esbuild falls back to the
+  // library tsconfig, which sets no `experimentalDecorators`, so the fixture
+  // compiled the components with standard decorators — a different runtime
+  // from the one the a11y sweep is meant to measure.
+  esbuild: {
+    target: 'es2022',
+    tsconfigRaw: {
+      compilerOptions: {
+        target: 'es2022',
+        useDefineForClassFields: false,
+        experimentalDecorators: true,
+      },
+    },
+  },
   css: {
     preprocessorOptions: {
       scss: { api: 'modern-compiler', quietDeps: true, silenceDeprecations: ['import'] },
     },
   },
-  plugins: [rewriteScssImports(), emitStoryIndex()],
+  plugins: [rewriteScssImports(), emitStoryIndex(), serveParentStylesheets(), watchScratchPatterns()],
   build: {
     outDir: resolve(HERE, 'dist'),
     emptyOutDir: true,

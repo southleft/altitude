@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-table.schema.json",
   "title": "ALTable (al-table)",
-  "description": "Component: al-table\n\nRenders a semantic `<table>` either from the `columns` + `data` properties\n(data-driven mode) or from slotted `<thead>` / `<tbody>` markup (slotted\nmode, used when `columns`/`data` are not both set). The horizontal scroll\ncontainer lives INSIDE the component so a wide table scrolls itself —\nthe page never scrolls. Cell/header padding uses the theme's `--al-theme-space-*`\ntokens, so the table is automatically density-aware wherever it is rendered\ninside a `<al-theme density=\"...\">` scope.",
+  "description": "A data table. Columns and rows come from `columns` and `data`, as JSON attributes or JS arrays,\nand render into a semantic `<table>` in the design system's styles, with sortable columns, row\nselection, numeric columns in tabular figures, and rich cells: links, status badges, signed\nchanges (`al-delta`), levels (`al-meter`) and trend lines (`al-sparkline`). Use it for records\npeople scan, compare and sort: an inventory, positions, orders, a roster.\n\nUse the data-driven mode: every cell type renders from the JSON alone, so the same markup works\nin static HTML, server-rendered pages and every framework. The slotted mode, your own `<table>`\nin the default slot, renders only while `columns` or `data` is missing. It is an unstyled escape\nhatch: the component's cell styles cannot reach rows in the light DOM, so the page owns them.\n\nBehaviour:\n- **Sorting.** An `isSortable` column's header is a button. Activating it cycles ascending,\n  descending and unsorted, updates `sortKey` and `sortDirection` (shown as `aria-sort` and the\n  caret) and fires `onTableSort`. The table does not reorder `data`: sort the rows and set\n  `data` again. Set `sortKey` and `sortDirection` yourself to show rows that arrive sorted.\n- **Selection.** `isSelectable` adds a checkbox per row and a select-all checkbox. Read\n  `selectedRowKeys` (the `rowKey` values) or listen for `onTableRowSelect` and\n  `onTableSelectAll`. Set `rowLabelKey` so each checkbox is named for its row (\"Select USB-C\n  dock\") instead of \"Select row 1\".\n- **Scrolling.** A table wider than its container scrolls sideways inside the component; the\n  page never does. Set `--al-table-max-block-size` to cap the height: the rows then scroll\n  under a pinned header row. The scroll box is focusable and named by `caption`.\n- **Density.** Cell padding comes from the theme's space tokens, so an `<al-theme density>`\n  around the table changes it.\n\nWhen not to use it:\n- To arrange cards, fields or other content in columns: use `al-layout variant=\"grid\"`.\n- For one headline figure and its change: use `al-stat`.\n- For a chart's numbers: the charts' \"View as table\" toggle already shows them in an `al-table`.\n\nAccessibility: a real `<table>` with a `<caption>` (`isCaptionHidden` hides it visually only),\n`<th scope=\"col\">` headers, `aria-sort` on sortable headers and native sort buttons and\ncheckboxes. The cells of the `rowLabelKey` column are row headers (`<th scope=\"row\">`), so a\nscreen reader names the row as it moves along it. Meter and sparkline cells are named \"<row\nlabel>, <column label>\". Misspelled column fields, bad JSON and other input the table cannot\nhonour are reported once in the console.",
   "type": "object",
   "altitude": {
     "tagName": "al-table",
@@ -16,35 +16,40 @@
     },
     "slots": [
       {
-        "description": "Slotted `<table>`-internal markup (e.g. `<thead>`/`<tbody>`), used only when `columns` and `data` are not both provided.",
+        "description": "Your own `<table>` markup, rendered only while `columns` or `data` is missing. It gets none of the component's cell styles.",
         "name": ""
       }
     ],
     "events": [
       {
         "name": "onTableSort",
-        "description": "Fired when a sortable header is activated. Detail: `{ key, direction }`. `al-table` does not re-sort `data` itself — it tracks and displays the active sort state (`sortKey`/`sortDirection`, reflected via `aria-sort`); re-render with sorted `data` in response to this event."
+        "description": "Fired when a sortable header is activated. `key` is the column now sorted (`undefined` once sorting is cleared) and `direction` its new direction. The table does not reorder `data`; re-sort the rows in response."
       },
       {
         "name": "onTableRowSelect",
-        "description": "Fired when a row's selection checkbox is toggled. Detail: `{ rowKey, isSelected, selectedRowKeys }`."
+        "description": "Fired when a row's checkbox is toggled. `rowKey` is that row's key, `isSelected` its new state and `selectedRowKeys` the whole selection."
       },
       {
         "name": "onTableSelectAll",
-        "description": "Fired when the header's select-all checkbox is toggled. Detail: `{ isSelected, selectedRowKeys }`."
+        "description": "Fired when the select-all checkbox is toggled. `isSelected` is `true` when every row is now selected and `false` when the selection was cleared."
       }
     ],
     "cssParts": [
       {
-        "description": "The horizontal scroll container.",
+        "description": "The scroll box around the table: horizontal always, vertical when `--al-table-max-block-size` caps its height.",
         "name": "scroll"
       },
       {
-        "description": "The `<table>` element (data-driven mode only).",
+        "description": "The generated `<table>` element (data-driven mode only).",
         "name": "table"
       }
     ],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Caps the table's height (e.g. `24rem`, or a layout token): the rows scroll inside it and the header row stays pinned at the top. Unset, the table is as tall as its rows and the page scrolls.",
+        "name": "--al-table-max-block-size"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -63,27 +68,35 @@
           "type": "string"
         },
         "rowKey": {
-          "description": "The property on each row object used to derive a stable row identifier\n(used for selection tracking and the `key` attribute).",
+          "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position (\"0\", \"1\"…, prefixed with \"#\" when a keyed row already\nuses that value), and both cases are reported when selection is on.",
+          "type": "string"
+        },
+        "rowLabelKey": {
+          "description": "The row property whose text names the row, usually the product, symbol or person in the first\ncolumn.\n\nEach selection checkbox becomes \"Select <name>\" (without it: \"Select row 1\", \"Select row\n2\"…), meter and sparkline cells are named \"<name>, <column label>\", and when a column shows\nthat property its cells become row headers (`<th scope=\"row\">`).",
           "type": "string"
         },
         "caption": {
-          "description": "Visible table caption. Also used as the accessible name of the scroll\ncontainer so keyboard users know what they're scrolling.",
+          "description": "The table's caption: its accessible name, and the name of its scroll box so keyboard users\nknow what they are scrolling. Always set it; hide it with `isCaptionHidden` when a heading\nabove the table already says the same.",
           "type": "string"
         },
+        "isCaptionHidden": {
+          "description": "Hides the caption visually while keeping it in the accessibility tree, as the table's name.\nUse it when a visible heading above the table already names it.",
+          "type": "boolean"
+        },
         "hideCaption": {
-          "description": "Visually hides the caption while keeping it in the accessibility tree.",
+          "description": "Hides the caption visually while keeping it in the accessibility tree.",
           "type": "boolean"
         },
         "isSelectable": {
-          "description": "Shows a leading checkbox column for row selection.",
+          "description": "Adds a checkbox column for row selection, with a select-all checkbox in the header. Pair it\nwith `rowKey` (identity) and `rowLabelKey` (the checkboxes' names).",
           "type": "boolean"
         },
         "sortKey": {
-          "description": "The `key` of the column currently sorted, if any.",
+          "description": "The `key` of the column currently sorted. Set it with `sortDirection` to show rows that\narrive sorted; the sort buttons update both.",
           "type": "string"
         },
         "sortDirection": {
-          "description": "The sort direction of `sortKey`. Mirrors the `aria-sort` vocabulary.",
+          "description": "The direction `sortKey` is sorted in, in the `aria-sort` vocabulary.\n- **none** (default) unsorted\n- **ascending** lowest or first at the top\n- **descending** highest or last at the top",
           "type": "string",
           "enum": [
             "ascending",

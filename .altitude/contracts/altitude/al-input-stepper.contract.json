@@ -4,7 +4,7 @@
   "name": "Input Stepper",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-input-stepper",
+  "description": "A numeric field flanked by decrease and increase buttons, for a small whole\nnumber the user nudges rather than types: a quantity, a seat count, a\nnumber of shares.\n\n`value` is the number shown and the number reported. Each button press\nmoves it by `step`, typed entry is accepted on commit (blur or Enter), and\nevery change is clamped to `min` / `max` when they are set. A button whose\nbound is reached renders disabled. `onInputStepperChange` fires only when\nthe value actually changes, never for a press that a bound absorbed.\n\nIt is form-associated: with a `name`, its value (as a string) is submitted\nwith the owning `form`, except while `isDisabled`. The owning form's\nvalidation does not see `isRequired`, so validate on submit yourself.\n\nUse it when the value is a small integer and +1/−1 is the common edit. Do\nnot use it for free numeric entry such as prices or measurements (use\n`al-input type=\"number\"`), for choosing a point on a continuous scale (use\n`al-range`), or for picking one of a few named options (use `al-select` or\nradios).\n\nAccessibility: the field is a native `input type=\"number\"`, so it is\nannounced as a spin button and Up/Down arrows step it natively. The label is\nalways rendered (visually hidden with `hideLabel`). The buttons are named\n\"Decrease\" and \"Increase\" (fixed English) and are reachable with Tab. The\nfield note and, while `isError`, the error note are referenced by\n`aria-describedby`, and `isError` sets `aria-invalid`.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaDescribedBy",
-      "description": "Aria describedby\n1) Used to connect the field note in select to the select menu for accessibility",
+      "description": "The id given to the rendered field note, which the number input's `aria-describedby` points at.\nGenerated when a field note is shown and no id was supplied. It names the\ninternal note; it is not a way to point at an element of your own.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,10 +26,10 @@
     },
     {
       "name": "count",
-      "description": "Count state",
+      "description": "The current value.",
       "type": "number",
       "rawType": "number",
-      "default": "0",
+      "deprecated": "Use `value`. `count` is an alias for `value` (the attribute\nand the property both still work): reading it returns `value`, setting it\nsets `value`. It used to be the only thing the component rendered and\nemitted, while `value` was silently ignored.",
       "bindings": {
         "code": {
           "attribute": "count"
@@ -41,7 +41,7 @@
     },
     {
       "name": "errorNote",
-      "description": "Errornote text",
+      "description": "Error text rendered under the control while `isError` is set, and referenced by the field's `aria-describedby` while it shows.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -55,7 +55,7 @@
     },
     {
       "name": "fieldId",
-      "description": "The unique id of the field",
+      "description": "The id of the internal number input, used to associate the label.\nGenerated when omitted.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -69,7 +69,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "Fieldnote text",
+      "description": "Helper text rendered under the control and referenced by the field's `aria-describedby`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -83,7 +83,7 @@
     },
     {
       "name": "hideLabel",
-      "description": "Hide label?",
+      "description": "Hides the label visually while keeping it as the field's accessible name.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -103,7 +103,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute",
+      "description": "Disables the field and both buttons, and dims the control.\nLike a native disabled control, a disabled stepper is left out of its\nform's data.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -127,7 +127,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state",
+      "description": "Shows the error treatment (danger border), renders `errorNote` and sets `aria-invalid` on the field.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -151,7 +151,7 @@
     },
     {
       "name": "isReadonly",
-      "description": "Readonly attribute",
+      "description": "Shows the value without letting the user change it: the field is read-only and both buttons are disabled.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -165,7 +165,7 @@
     },
     {
       "name": "isRequired",
-      "description": "Required attribute",
+      "description": "Marks the field required: sets `required` on the internal number input.\nThe owning form's constraint validation does not see it, so validate on\nsubmit yourself.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -180,7 +180,7 @@
     },
     {
       "name": "label",
-      "description": "The form field's label",
+      "description": "The visible label.\nAlways set it to something meaningful (\"Quantity\"): it is the field's\naccessible name, and the default is the placeholder string \"Label\". Hide it\nvisually with `hideLabel`.",
       "type": "string",
       "rawType": "string",
       "default": "'Label'",
@@ -200,7 +200,7 @@
     },
     {
       "name": "max",
-      "description": "Add button icon name",
+      "description": "The highest allowed value.\nPresses and typed entries are clamped to it and the increase button is\ndisabled at it. Unset means no upper bound.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -214,7 +214,7 @@
     },
     {
       "name": "min",
-      "description": "Add button icon name",
+      "description": "The lowest allowed value.\nPresses and typed entries are clamped to it and the decrease button is\ndisabled at it. Unset means no lower bound, so the value can go negative.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -228,7 +228,7 @@
     },
     {
       "name": "name",
-      "description": "Checkbox name attribute property",
+      "description": "The name the value is submitted under when the stepper is inside a `form`.\nReflected to the `name` attribute, which is what the form reads, so setting\nit as a property (as the React wrapper does) also works.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -242,7 +242,7 @@
     },
     {
       "name": "placeholder",
-      "description": "Placeholder text",
+      "description": "Hint text shown only while the field is empty, which happens only when `value` is not a finite number (for example `NaN`).\nWith the default value of 0 it never shows.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -256,7 +256,7 @@
     },
     {
       "name": "step",
-      "description": "Inremental/Decremental range",
+      "description": "How much one button press changes the value.\nDefaults to 1. Also applied to the native input, so the Up/Down arrow keys\nstep by the same amount.",
       "type": "number",
       "rawType": "number",
       "default": "1",
@@ -271,9 +271,10 @@
     },
     {
       "name": "value",
-      "description": "Value",
+      "description": "The current number: what the field shows, what the form submits and what `onInputStepperChange` reports.\nDefaults to 0. Button presses and typed entries are clamped to `min` /\n`max`; a value you set yourself is shown as given. Set it to `NaN` to show\nan empty field (and the `placeholder`).",
       "type": "number",
       "rawType": "number",
+      "default": "0",
       "bindings": {
         "code": {
           "attribute": "value"
@@ -285,7 +286,7 @@
     },
     {
       "name": "variant",
-      "description": "Variant\n- `segmented` (default): decrement | value | increment, three segments of\n  one bordered box divided by hairlines.\n- `trailing`: the value takes the full width and both steppers stack at the\n  trailing edge. Denser across, so it fits inside a table row — but it is\n  TALLER by default (50px vs 40px), because two stacked controls in 40px\n  would each be 20px and miss the 24x24 minimum in WCAG 2.2 SC 2.5.8. See\n  input-stepper.scss for the full note and the escape hatch.",
+      "description": "How the buttons are arranged.\n- `segmented` (default): decrement | value | increment, three segments of\n  one bordered box divided by hairlines.\n- `trailing`: the value takes the full width and both steppers stack at the\n  trailing edge. Denser across, so it fits inside a table row — but it is\n  TALLER by default (50px vs 40px), because two stacked controls in 40px\n  would each be 20px and miss the 24x24 minimum in WCAG 2.2 SC 2.5.8. See\n  input-stepper.scss for the full note and the escape hatch.",
       "type": "enum",
       "rawType": "'segmented' | 'trailing'",
       "values": [
@@ -312,17 +313,17 @@
   "events": [
     {
       "name": "onInputStepperChange",
-      "description": "Fired when the count changes via the increment/decrement controls or direct entry. Detail: `{ value }`."
+      "description": "Fired when the value changes through a button press or a committed typed entry. Detail: `{ value: number }`, already clamped. Not fired when a bound absorbed the press or the entry did not change the value."
     }
   ],
   "slots": [
     {
       "name": "error",
-      "description": "If content is slotted, it will display in place of the errorNote property"
+      "description": "Replaces the `errorNote` text with your own content. Shown only while `isError` is set."
     },
     {
       "name": "field-note",
-      "description": "If content is slotted, it will display in place of the fieldNote property"
+      "description": "Replaces the `fieldNote` text with your own content (for example an `al-field-note` with an icon)."
     }
   ],
   "composition": {
@@ -348,6 +349,7 @@
     ]
   },
   "states": [
+    "hover",
     "focus",
     "disabled"
   ],
@@ -385,6 +387,9 @@
         {
           "tag": "label",
           "cls": "al-c-input-stepper__label",
+          "renders": {
+            "prop": "label"
+          },
           "text": "Label",
           "fsPx": 16,
           "lhPx": 24,
@@ -433,7 +438,11 @@
             "display": "flex",
             "direction": "row",
             "align": "stretch",
-            "justify": "normal"
+            "justify": "normal",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ]
           },
           "tokens": {
             "background-color": {
@@ -457,8 +466,8 @@
               "figma": "theme/border/radius/@"
             },
             "border-top-color": {
-              "code": "--al-theme-color-border-neutral-default",
-              "figma": "theme/color/border/neutral-default"
+              "code": "--al-theme-color-border-neutral-strong",
+              "figma": "theme/color/border/neutral-strong"
             },
             "border-top-left-radius": {
               "code": "--al-theme-border-radius",
@@ -476,7 +485,7 @@
           "children": [
             {
               "tag": "button",
-              "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+              "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
               "component": "al-button",
               "box": {
                 "w": 39,
@@ -520,6 +529,10 @@
                 "column-gap": {
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
+                },
+                "font-size": {
+                  "code": "--al-font-size-14",
+                  "figma": "typography/font-size/14"
                 },
                 "font-weight": {
                   "code": "--al-font-weight-semibold",
@@ -574,7 +587,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {},
                   "children": [
@@ -594,7 +611,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": []
@@ -639,11 +660,31 @@
                             "w": 16,
                             "h": 16
                           },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": [
+                              {
+                                "tag": "path",
+                                "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                "fill": {
+                                  "token": {
+                                    "code": "--al-theme-color-content-neutral-default",
+                                    "figma": "theme/color/content/neutral-default"
+                                  },
+                                  "currentColor": true
+                                }
+                              }
+                            ]
+                          },
                           "layout": {
                             "display": "flex",
                             "direction": "row",
                             "align": "center",
-                            "justify": "center"
+                            "justify": "center",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "height": {
@@ -687,11 +728,21 @@
                 "w": 56,
                 "h": 38
               },
+              "padPx": [
+                1,
+                8,
+                1,
+                8
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "clip",
+                  "clip"
+                ]
               },
               "tokens": {
                 "color": {
@@ -719,7 +770,7 @@
             },
             {
               "tag": "button",
-              "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+              "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
               "component": "al-button",
               "box": {
                 "w": 39,
@@ -763,6 +814,10 @@
                 "column-gap": {
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
+                },
+                "font-size": {
+                  "code": "--al-font-size-14",
+                  "figma": "typography/font-size/14"
                 },
                 "font-weight": {
                   "code": "--al-font-weight-semibold",
@@ -817,7 +872,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {},
                   "children": [
@@ -837,7 +896,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": []
@@ -882,11 +945,31 @@
                             "w": 16,
                             "h": 16
                           },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": [
+                              {
+                                "tag": "path",
+                                "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                "fill": {
+                                  "token": {
+                                    "code": "--al-theme-color-content-neutral-default",
+                                    "figma": "theme/color/content/neutral-default"
+                                  },
+                                  "currentColor": true
+                                }
+                              }
+                            ]
+                          },
                           "layout": {
                             "display": "flex",
                             "direction": "row",
                             "align": "center",
-                            "justify": "center"
+                            "justify": "center",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "height": {
@@ -1051,6 +1134,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1064,7 +1150,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1099,7 +1189,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -1123,8 +1217,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -1142,7 +1236,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -1186,6 +1280,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -1240,7 +1338,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -1260,7 +1362,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -1305,11 +1411,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1353,11 +1479,21 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -1385,7 +1521,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -1429,6 +1565,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -1483,7 +1623,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -1503,7 +1647,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -1548,11 +1696,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1717,6 +1885,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1730,7 +1901,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1769,7 +1944,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -1793,8 +1972,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -1816,7 +1995,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -1860,6 +2039,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -1918,7 +2101,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -1938,7 +2125,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -1983,11 +2174,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -2031,11 +2242,21 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -2063,7 +2284,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -2107,6 +2328,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -2165,7 +2390,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -2185,7 +2414,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -2230,11 +2463,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -2372,7 +2625,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=hidden,Variant=segmented, State=Error",
@@ -2407,6 +2661,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -2420,7 +2677,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -2455,7 +2716,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -2502,7 +2767,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -2546,6 +2811,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -2600,7 +2869,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -2620,7 +2893,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -2665,11 +2942,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -2713,11 +3010,21 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -2745,7 +3052,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -2789,6 +3096,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -2843,7 +3154,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -2863,7 +3178,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -2908,11 +3227,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -3132,7 +3471,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=hidden,Variant=trailing",
@@ -3167,6 +3507,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3180,7 +3523,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -3215,7 +3562,11 @@
                 "display": "grid",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -3239,8 +3590,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -3258,7 +3609,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -3302,6 +3653,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -3356,7 +3711,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -3376,7 +3735,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -3421,11 +3784,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -3469,11 +3852,21 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -3501,7 +3894,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -3545,6 +3938,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -3599,7 +3996,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -3619,7 +4020,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -3664,11 +4069,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -3833,6 +4258,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3846,7 +4274,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -3885,7 +4317,11 @@
                 "display": "grid",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -3909,8 +4345,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -3932,7 +4368,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -3976,6 +4412,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -4034,7 +4474,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -4054,7 +4498,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -4099,11 +4547,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -4147,11 +4615,21 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -4179,7 +4657,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -4223,6 +4701,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -4281,7 +4763,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -4301,7 +4787,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -4346,11 +4836,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -4488,7 +4998,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=hidden,Variant=trailing, State=Error",
@@ -4523,6 +5034,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -4536,7 +5050,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -4571,7 +5089,11 @@
                 "display": "grid",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -4618,7 +5140,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -4662,6 +5184,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -4716,7 +5242,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -4736,7 +5266,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -4781,11 +5315,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -4829,11 +5383,21 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -4861,7 +5425,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -4905,6 +5469,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -4959,7 +5527,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -4979,7 +5551,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -5024,11 +5600,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -5248,7 +5844,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=segmented",
@@ -5283,6 +5880,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -5331,7 +5931,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -5355,8 +5959,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -5374,7 +5978,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -5418,6 +6022,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -5472,7 +6080,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -5492,7 +6104,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -5537,11 +6153,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -5585,11 +6221,21 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -5617,7 +6263,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -5661,6 +6307,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -5715,7 +6365,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -5735,7 +6389,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -5780,11 +6438,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -5949,6 +6627,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -6001,7 +6682,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -6025,8 +6710,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -6048,7 +6733,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -6092,6 +6777,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -6150,7 +6839,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -6170,7 +6863,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -6215,11 +6912,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -6263,11 +6980,21 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -6295,7 +7022,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -6339,6 +7066,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -6397,7 +7128,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -6417,7 +7152,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -6462,11 +7201,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -6604,7 +7363,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=segmented, State=Error",
@@ -6639,6 +7399,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -6687,7 +7450,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -6734,7 +7501,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -6778,6 +7545,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -6832,7 +7603,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -6852,7 +7627,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -6897,11 +7676,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -6945,11 +7744,21 @@
                     "w": 56,
                     "h": 38
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -6977,7 +7786,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 39,
@@ -7021,6 +7830,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -7075,7 +7888,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -7095,7 +7912,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -7140,11 +7961,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -7364,7 +8205,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=trailing",
@@ -7399,6 +8241,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -7447,7 +8292,11 @@
                 "display": "grid",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -7471,8 +8320,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -7490,7 +8339,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -7534,6 +8383,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -7588,7 +8441,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -7608,7 +8465,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -7653,11 +8514,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -7701,11 +8582,21 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -7733,7 +8624,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -7777,6 +8668,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -7831,7 +8726,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -7851,7 +8750,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -7896,11 +8799,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -8065,6 +8988,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -8117,7 +9043,11 @@
                 "display": "grid",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -8141,8 +9071,8 @@
                   "figma": "theme/border/radius/@"
                 },
                 "border-top-color": {
-                  "code": "--al-theme-color-border-neutral-default",
-                  "figma": "theme/color/border/neutral-default"
+                  "code": "--al-theme-color-border-neutral-strong",
+                  "figma": "theme/color/border/neutral-strong"
                 },
                 "border-top-left-radius": {
                   "code": "--al-theme-border-radius",
@@ -8164,7 +9094,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -8208,6 +9138,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -8266,7 +9200,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -8286,7 +9224,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -8331,11 +9273,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -8379,11 +9341,21 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -8411,7 +9383,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -8455,6 +9427,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -8513,7 +9489,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -8533,7 +9513,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -8578,11 +9562,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -8720,7 +9724,8 @@
               ]
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Label=shown,Variant=trailing, State=Error",
@@ -8755,6 +9760,9 @@
             {
               "tag": "label",
               "cls": "al-c-input-stepper__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -8803,7 +9811,11 @@
                 "display": "grid",
                 "direction": "row",
                 "align": "stretch",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "background-color": {
@@ -8850,7 +9862,7 @@
               "children": [
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -8894,6 +9906,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -8948,7 +9964,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -8968,7 +9988,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -9013,11 +10037,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -9061,11 +10105,21 @@
                     "w": 56,
                     "h": 48
                   },
+                  "padPx": [
+                    1,
+                    8,
+                    1,
+                    8
+                  ],
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -9093,7 +10147,7 @@
                 },
                 {
                   "tag": "button",
-                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                   "component": "al-button",
                   "box": {
                     "w": 27,
@@ -9137,6 +10191,10 @@
                     "column-gap": {
                       "code": "--al-theme-space-xs",
                       "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
                     },
                     "font-weight": {
                       "code": "--al-font-weight-semibold",
@@ -9191,7 +10249,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -9211,7 +10273,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -9256,11 +10322,31 @@
                                 "w": 16,
                                 "h": 16
                               },
+                              "svg": {
+                                "viewBox": "0 0 256 256",
+                                "shapes": [
+                                  {
+                                    "tag": "path",
+                                    "d": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
+                                    "fill": {
+                                      "token": {
+                                        "code": "--al-theme-color-content-neutral-default",
+                                        "figma": "theme/color/content/neutral-default"
+                                      },
+                                      "currentColor": true
+                                    }
+                                  }
+                                ]
+                              },
                               "layout": {
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -9480,15 +10566,31 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {}
+      }
+    ],
+    "stateOverrides": {
+      "hover": {
+        "0.1": {
+          "border-color": {
+            "code": "--al-theme-color-border-neutral-bold",
+            "figma": "theme/color/border/neutral-bold"
+          },
+          "border-top-color": {
+            "code": "--al-theme-color-border-neutral-bold",
+            "figma": "theme/color/border/neutral-bold"
+          }
         }
       }
-    ]
+    }
   },
   "tokens": [
     "--al-button-height",
     "--al-button-padding",
     "--al-button-width",
     "--al-font-family-mono",
+    "--al-font-size-14",
     "--al-font-weight-semibold",
     "--al-icon-height",
     "--al-icon-width",
@@ -9496,7 +10598,8 @@
     "--al-theme-border-width",
     "--al-theme-color-background-neutral-default",
     "--al-theme-color-background-transparent-default",
-    "--al-theme-color-border-neutral-default",
+    "--al-theme-color-border-neutral-bold",
+    "--al-theme-color-border-neutral-strong",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",
     "--al-theme-space-xs",

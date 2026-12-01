@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-tooltip.schema.json",
   "title": "ALTooltip (al-tooltip)",
-  "description": "Component: al-tooltip",
+  "description": "A small floating label attached to a trigger, shown on hover and on keyboard\nfocus: the name of an icon-only control, the definition of a term, a\nkeyboard shortcut. You slot the element it describes into `trigger` and the\ntext into the default slot; the panel is `role=\"tooltip\"` and hidden from\nassistive technology until shown.\n\nIt opens on pointer hover and on focus of the trigger, closes when the\npointer leaves, on Escape or Tab, when focus leaves the trigger, and on a\nclick outside; clicking the trigger (or Enter/Space) toggles it. With\n`isInteractive` it ignores hover and focus and opens only on click, so the\npointer can move into it.\n\nPrefer a non-focusable trigger (a `<span>` or an icon): the tooltip then\ngives the trigger its tab stop and wires `aria-describedby` to it. A focusable\nslotted control (an `<al-button>`) keeps its own tab stop and opens the\ntooltip on focus, but the description cannot reach it across the shadow\nboundary, so give that control its own accessible name.\n\nDo not use it for information the user needs to complete a task (put helper\ntext under the field, e.g. `fieldNote` on `<al-input>`), for content longer\nthan a phrase or with its own controls (use `<al-popover>`), or to report the\nresult of an action (use `<al-toast>`).\n\nThe shown panel renders in the top layer (the Popover API, anchored to the\ntrigger), so a tooltip is safe inside `<al-card>`, an `<al-table>` cell or a\nscrolling region: an ancestor that clips overflow does not cut it off. In a\nbrowser without the Popover API it falls back to absolute positioning beside\nthe trigger, which such an ancestor clips.",
   "type": "object",
   "altitude": {
     "tagName": "al-tooltip",
@@ -16,30 +16,35 @@
     },
     "slots": [
       {
-        "description": "The content that appears inside the tooltip",
+        "description": "The tooltip text. Keep it to a short phrase.",
         "name": ""
       },
       {
-        "description": "The content that appears before the main content",
+        "description": "Optional content before the text inside the panel, e.g. a keyboard shortcut such as `⌘ C`.",
         "name": "prefix"
       },
       {
-        "description": "The trigger that opens the tooltip",
+        "description": "The element the tooltip describes and opens from, e.g. `<span slot=\"trigger\">Reorder point</span>` or an `<al-button slot=\"trigger\">`.",
         "name": "trigger"
       }
     ],
     "events": [
       {
         "name": "onTooltipOpen",
-        "description": "Fired when the tooltip becomes visible. Detail: `{ active }`."
+        "description": "Fired each time the tooltip is shown (hover, focus, click, Enter/Space, or `open()`)."
       },
       {
         "name": "onTooltipClose",
-        "description": "Fired when the tooltip hides. Detail: `{ active }`."
+        "description": "Fired each time the tooltip is hidden (pointer leave, Escape, Tab, focus leaving the trigger, outside click, or `close()`)."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Maximum width of the panel before its text wraps. Defaults to 256px.",
+        "name": "--al-tooltip-container-width"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -50,11 +55,11 @@
       "additionalProperties": false,
       "properties": {
         "hasArrow": {
-          "description": "Displays the arrow on the tooltip container",
+          "description": "Draws the small arrow on the panel, pointing at the trigger. On by\ndefault; turn it off with `hasArrow=\"false\"` or the property.",
           "type": "boolean"
         },
         "position": {
-          "description": "Positions the dropdown tooltip absolutely to the trigger.\n- **default** places the tooltip to the top\n- **top** places the tooltip to the top\n- **bottom** places the tooltip to the bottom\n- **left** places the tooltip to the left\n- **right** places the tooltip to the right",
+          "description": "The side of the trigger the panel opens on: `top` (the default), `bottom`,\n`left` or `right`. With `isDynamic` the component may change it to keep the\npanel on screen.",
           "type": "string",
           "enum": [
             "top",
@@ -64,19 +69,19 @@
           ]
         },
         "isActive": {
-          "description": "Is active?\n- **true** Shows the tooltip container\n- **false** Hides the tooltip container",
+          "description": "Whether the panel is shown. Set and cleared by hover, focus and click; set\nit yourself to show the tooltip from code (prefer `open()` / `close()`,\nwhich also fire the events).",
           "type": "boolean"
         },
         "isDynamic": {
-          "description": "Is dynamic?\n- **true** Dynamically position the tooltip container based on it's position in the viewport\n- **false** Positions the tooltip container based on the position property",
+          "description": "Each time it opens, checks whether the panel would overflow the viewport\nand, if so, rewrites `position` to the opposite side.",
           "type": "boolean"
         },
         "isInteractive": {
-          "description": "Is interactive?\n- **true** Tooltip container is visible on click and not hover/focus\n- **false** Tooltip container is visible on hover/focus",
+          "description": "Opens and closes only on click (or Enter/Space on the trigger), ignoring\nhover and focus, so the pointer can move into the panel. An outside click,\nEscape or Tab still closes it.",
           "type": "boolean"
         },
         "ariaDescribedBy": {
-          "description": "Aria Described By attribute\n- Dynamically set for A11y",
+          "description": "The `id` the component gives its own panel, which the trigger wrapper's\n`aria-describedby` points at. Despite the name it is not a reference to\nyour own element. Generated; set it only when you need a stable id.",
           "type": "string"
         }
       }

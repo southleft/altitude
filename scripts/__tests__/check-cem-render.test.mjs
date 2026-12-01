@@ -79,8 +79,8 @@ function makeRepo({ elements, baseline }) {
 }
 
 function run(args, cwd = ROOT) {
-  const r = spawnSync('node', [SCRIPT, ...args], { cwd, encoding: 'utf8' });
-  return { code: r.status, out: `${r.stdout || ''}${r.stderr || ''}` };
+  const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: 'utf8' });
+  return { code: r.status, out: `${r.stdout || ''}${r.stderr || ''}`, stdout: r.stdout || '' };
 }
 
 function readBaseline(root) {
@@ -99,8 +99,10 @@ console.log('check-cem-render.test.mjs');
 //    the brand layer's sl-card does. This is the finding the gate was built
 //    for, so it is pinned against the real tree.
 {
-  const { out } = run(['--json']);
-  const json = JSON.parse(out.slice(out.indexOf('{')));
+  // STDOUT only: a failing gate prints its FAIL line on stderr AFTER the JSON,
+  // and parsing both together crashed this file instead of reporting NOT OK.
+  const { stdout } = run(['--json']);
+  const json = JSON.parse(stdout.slice(stdout.indexOf('{')));
   const al = json.packages.find((p) => p.package === 'libs/al-web-components');
   assert(
     'the repaired al-card action-right slot agrees with its public contract',

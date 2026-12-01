@@ -4,10 +4,31 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-empty-state
+A centred placeholder for a region that has nothing to show yet: an icon or
+illustration, a short heading, one supporting sentence and an optional row
+of actions.
 
-A centered "nothing here yet" placeholder — empty search results, empty
-tables/lists, zero-data dashboard states.
+Use it for zero-data states: a search or filter that matched nothing, an
+empty table or list, a dashboard panel before its first data arrives, or a
+first-run screen that should point at the first action ("Create your first
+project"). Render it IN PLACE of the empty content, inside the same card or
+panel, so the surrounding layout does not jump.
+
+Do not use it for errors (a failed request is `al-alert` or `al-banner`),
+for loading (`al-skeleton` or `al-spinner`), or for a transient
+confirmation (`al-toast`).
+
+Accessibility:
+- `heading` renders as a styled paragraph, not a heading element, so it does
+  not add an entry to the document outline. When the empty state is the
+  main content of a page, put a real `al-heading` above it.
+- It is not a live region. Showing it after a search announces nothing; if
+  the user must hear "No results", place it inside your own
+  `role="status"` container.
+- The icon slot is decorative: give an `al-icon` no `iconTitle` and an
+  `img` an empty `alt`.
+- The `hidden` attribute hides it, even though the host is
+  `display: contents`.
 
 ## Figma
 
@@ -24,11 +45,15 @@ tables/lists, zero-data dashboard states.
 
 #### `description`
 
-Supporting description text.
+One sentence below the heading that says what to do next.
+For example "Try a different search term". Omit it and nothing renders in
+its place.
 
 #### `heading`
 
-The empty-state heading.
+Short title of the empty state, such as "No results found".
+Renders as a semibold paragraph, not a heading element. Omit it and
+nothing renders in its place.
 
 **Figma-expression opt-out (T27):** `description`, `heading` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -44,8 +69,8 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `actions` | Optional action row (buttons/links), rendered below the description. | — | — |
-| `icon` | Optional icon or illustration, rendered above the heading. | — | — |
+| `actions` | Optional actions (`al-button`, `al-link`), rendered below the description in a centred row that wraps. | — | — |
+| `icon` | Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically. | — | — |
 
 ## Events (0)
 
@@ -83,9 +108,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-empty-state`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (16)
+## Tokens referenced (18)
 
-`--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-color-background-primary-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-weak`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-semibold-letter-spacing`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-color-background-primary-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-weak`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-semibold-letter-spacing`
 
 ---
 

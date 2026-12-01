@@ -1,0 +1,70 @@
+{
+  "$comment": "Per-component Figma-generation config (recognized keys: scripts/contracts/figma/component-config.mjs; absoluteOverlays is read by scripts/contracts/emit-contracts.mjs). Reviewed 2026-11-29 (prep lane; gaps closed by generator-gaps-build and repair-al-toast). Line numbers cite the working-tree toast.ts / toast.scss / toast.stories.ts of 2026-11-29. anatomyCase: the code default is NO variant and NOT dismissible - toast.ts:106-107 'accessor variant' and :128-129 'accessor isDismissible' carry no default, description defaults to '' (:113), and with no variant (and no slotted icon) render() emits no icon wrapper at all (:276). That is the measured case 'Variant=default,Dismissible=no,Content=title' (shots light|dark/al-toast--Variant_default_Dismissible_no.png: text-only, 132x44). Alphabetical-first sampled 'Variant=danger,Dismissible=no' and made Danger the set default. The icon-less base does not lose the nested sets: derive-ops.mjs collects them from every case tree, not just the base. No caseAxes: Variant pairs with 'variant' by name and Dismissible with 'isDismissible' via the is-prefix strip (2 case axes, 10 variants; Default = no icon, which is no attribute in code: toast.stories.ts:19 'There is no default value'). Dismissible stays a No/Yes VARIANT axis, as on the real Banner and Chip sets. absoluteOverlays: the close button is a TRUE overlay. toast.scss:142-147 positions its al-button HOST absolute at inset-inline-end / inset-block-start var(--al-theme-space-xxs) inside the position:relative toast root (:21), toast.ts:288-295 renders it inside the static .al-c-toast__wrapper, and the dismissible root reserves its room with a literal padding-inline-end: 44px (toast.scss:39-41). measure-lib records the host as hostPos absolute + hostInset [top, right]; emit-contracts selects it by the host class below, measures it from its containing block (absPos up 1 = the toast root, inset top 4 / right 4) and carries the 44px as padPx; build-set-code places the Button INSTANCE absolute in the toast root, constrained right/top, so a stretched toast keeps the X in its top-right corner as CSS does. nestedProps al-button: Variant=Bare, Size=Md, Icon Only=Yes and Text='Close' are deliberately NOT curated: build-set-code.mjs VARIANT-FROM-MODIFIER, BOOLEAN-AXIS-FROM-MODIFIER and TEXT-FROM-ANATOMY derive them from the measured classes al-c-button--bare / --md / --icon-only and the measured sr-only copy 'Close', and a stale curation would override those facts. Curated only what no carried fact says: Show Text=false, Slot Before=true / Slot After=false (the measured host fills only slot=before), $glyphs X (icons/close.ts -> phosphor/x). nestedIconGlyphs: the builder's per-VARIANT form, read off toast.ts:255-264: Info=Info (iconInfoEl), Success=CheckCircle (iconDoneEl -> icons/success.ts -> phosphor/check-circle), Warning=Warning (iconWarningTriangleEl -> icons/warning-triangle.ts -> phosphor/warning), Danger=WarningCircle (iconWarningEl -> icons/warning-circle.ts -> phosphor/warning-circle); Default rows render no icon, so the default is never reached. The tone needs no key: the nested icon recolours to its MEASURED svg fill token (the --al-icon-fill chain, toast.scss:80-103). The four glyphs must each resolve in-file (trap 8). rootWidth true (2026-11-30, regen-al-toast): toast.scss:24 is width:100%, and the progress bar (an al-progress spanning the toast root) can only FILL a root of definite width; hugging left the bar at the Progress master's own width, overhanging the toast. The measured shrink-wrapped width is pinned. nestedProps al-button is the ordered per-occurrence form: in Content=Actions variants the first two al-buttons are the slotted Undo / View archive (text buttons: Show Text on, no icon slot, no X glyph; Variant Tertiary and Size Sm come from their measured modifiers) and the close X, when dismissible, is the third; in every other variant the first al-button is the close X. al-progress: Shape Bar, Label Hidden (the toast's bar renders its label visually hidden, .al-c-progress__label.al-is-u-vishidden). Content (2026-11-30, regen-al-toast): plan.mjs measures a third case dimension, one region per value: title (code default), description (the stories' default description, toast.ts description prop -> .al-c-toast__description), actions (WithActions' Undo sm tertiary + View archive sm buttons in the actions slot -> .al-c-toast__actions) and progress (autoClose + showProgress -> the al-progress bar along the bottom, toast.ts render(); autoclosedelay 6000 keeps it open and near full while measured). It fans out as a Content VARIANT axis backed by the description and showProgress props (caseAxes props); the actions slot is represented by its drawn layer. One compound axis, not three booleans, keeps the set at 40 variants instead of 80; combinations (description plus actions) have no variant. Not drawn: the icon slot (a slotted custom icon), which replaces the variant icon in place.",
+  "anatomyCase": "Variant=default,Dismissible=no,Content=title",
+  "caseAxes": [
+    {
+      "dimension": "Content",
+      "props": [
+        "description",
+        "showProgress"
+      ]
+    }
+  ],
+  "absoluteOverlays": [
+    "al-c-toast__close-button"
+  ],
+  "nestedProps": {
+    "al-button": [
+      {
+        "Show Text": false,
+        "Slot Before": true,
+        "Slot After": false,
+        "$glyphs": [
+          "X"
+        ],
+        "$overrides": [
+          {
+            "$when": {
+              "Content": "Actions"
+            },
+            "Show Text": true,
+            "Slot Before": false,
+            "Slot After": false,
+            "$glyphs": []
+          }
+        ]
+      },
+      {
+        "Show Text": true,
+        "Slot Before": false,
+        "Slot After": false
+      },
+      {
+        "Show Text": false,
+        "Slot Before": true,
+        "Slot After": false,
+        "$glyphs": [
+          "X"
+        ]
+      }
+    ],
+    "al-progress": {
+      "Shape": "Bar",
+      "Label": "Hidden"
+    }
+  },
+  "nestedIconGlyphs": {
+    "al-icon": {
+      "default": "Info",
+      "byAxis": {
+        "Variant": {
+          "Info": "Info",
+          "Success": "CheckCircle",
+          "Warning": "Warning",
+          "Danger": "WarningCircle"
+        }
+      }
+    }
+  },
+  "rootWidth": true
+}

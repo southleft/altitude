@@ -10,13 +10,20 @@
  */
 import { VENDOR } from './projects.mjs';
 
-/** True of every site this app builds, whatever design system it documents. */
+/**
+ * True of every site this app builds, whatever design system it documents.
+ *
+ * There is no Storybook link here any more. Storybook was retired on
+ * 2026-08-25 and nothing builds `/storybook/` — the overview's "STORYBOOK ↗"
+ * footer link 404'd on the live site until it was removed with this field.
+ * Every href this app writes is now checked against the built routes by
+ * `scripts/check-status-panels.mjs`.
+ */
 export const SITE = {
   url: 'https://altitude.pages.dev',
   eyebrow: 'DESIGN SYSTEM — V2.0',
   runtime: 'V2.0 · LIT 3.3 · REACT 19',
   vendor: VENDOR,
-  storybook: '/storybook/web-components',
 };
 
 /**

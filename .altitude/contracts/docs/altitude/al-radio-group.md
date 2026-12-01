@@ -4,7 +4,27 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<fieldset>`
 
-A set of radios that are one question with exactly one answer. Like the checkbox group it renders a real `<fieldset>` and `<legend>` with one shared field note and error note — and on top of that it owns the selection: arrow keys move the checked item, the previous item is unchecked for you, and the selection wraps at both ends.
+A set of radios that are one question with exactly one answer. It renders a
+real `<fieldset>` and `<legend>` (from `label`) with one shared field note
+and error note, and it owns the selection: checking a radio unchecks the
+previous one, the arrow keys move the checked item (wrapping at both ends and
+skipping disabled radios), and the group is a single tab stop (the checked
+radio, or the first enabled one).
+
+Use it when the options are mutually exclusive, there are roughly two to
+seven of them, and seeing them all at once helps the user compare: a
+shipping speed, a plan, an order side (buy or sell).
+
+Do not use it when the user may pick several options or none (use
+`al-checkbox-group`), for a long list (use `al-select`), or for one on/off
+setting that applies immediately (use `al-toggle`).
+
+Arrangement: the radios stack in a column; `direction="row"` lays them out
+in a wrapping row. The group renders that arrangement with its own nested
+`<al-layout>`, so do not wrap the radios in a layout of your own.
+
+Note: the group is not form-associated; read the answer from
+`onRadioGroupChange` (or the checked radio's `value`).
 
 ## Figma
 
@@ -29,14 +49,13 @@ A set of radios that are one question with exactly one answer. Like the checkbox
 
 #### `ariaDescribedBy`
 
-aria-describedby attribute
-- Applied to the field note or error note for A11y
+The id given to the field note, which the legend references with `aria-describedby`.
+Generated when a `fieldNote` is set; it is not a reference to an element of yours.
 
 #### `direction`
 
-Direction
-- **column** (default) stacks the radios
-- **row** lays them out inline, wrapping when they run out of room
+How the radios are laid out: `column` (the default) stacks them, `row` lays them out inline,
+wrapping when they run out of room.
 
 This does NOT re-introduce a hand-rolled arrangement prop. The group
 already renders an `<al-layout>` around its slotted items; this
@@ -48,43 +67,38 @@ being left to each consumer to compose.
 
 #### `errorNote`
 
-Error message
-- An error field note that displays below the radio input
+Error text shown below the radios (with the `error` slot as an alternative). Pair it with `isError`.
 
 #### `fieldId`
 
-Id attribute
-- The ID used for A11y and to associate the label with the input
+An id for the group. A unique one is generated when omitted.
 
 #### `fieldNote`
 
-Field note
-- The helper text that displays below the radio input
+Helper text shown below the radios; the legend references it with `aria-describedby`.
 
 #### `hideLegend`
 
-Hide legend?
-- If true, hides the legend from displaying
+Whether the legend is visually hidden, for when the surrounding UI already asks the question.
+It stays the group's accessible name.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Whether the whole group is disabled. Passed to every radio when the group first renders.
 
 #### `isError`
 
-Error state
-- Changes the component's treatment to represent an error state
+Whether the group shows the error treatment. Pair it with an `errorNote`.
 
 #### `isRequired`
 
-Required attribute
-- Sets the radio to be required for validation
+Whether an answer is required. Passed to every radio (as `required` on its input) when the
+group first renders.
 
 #### `label`
 
-Label
-- Displays inside the legend
+The question, rendered as the `<legend>` that names the group. Always set it; use
+`hideLegend` to hide it visually.
 
 **Figma-expression opt-out (T27):** `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `isRequired` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -118,15 +132,15 @@ Label
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The radio content, a set of radio items. Items stack in a column by default; for a row, nest them in `<al-layout direction="row" wrap>`. | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `(default)` | The `<al-radio>` options, in order. Give them a shared `name` and their own `value`. | — | — |
+| `error` | Replaces the `errorNote` text with custom content. | — | — |
+| `field-note` | Replaces the `fieldNote` text with custom content. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onRadioGroupChange` | Fired when the group's selection changes. Detail: `{ checked, name, value }` — taken from the newly checked radio. |
+| `onRadioGroupChange` | Fired when the user changes the group's selection: a click, Space or Enter on a radio, or an arrow key. `e.detail` is taken from the newly checked radio (`checked` is true). Not fired when `isChecked` is set directly. |
 
 ## Accessibility
 
@@ -157,7 +171,7 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 
 ## Tokens referenced (13)
 
-`--al-theme-border-radius-round`, `--al-theme-border-width`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-theme-border-radius-round`, `--al-theme-border-width-md`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

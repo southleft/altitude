@@ -1,10 +1,13 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
-import '../../fixtures/f-po/f-po';
-import '../icon/icons/success';
-import '../icon/icons/send';
+import '../icon/icon';
+import { registerIcons } from '../icon/registry';
+import { checkCircle, paperPlaneTilt, dotsThreeVertical } from '../icon/glyphs';
 import './button';
 import '../layout/layout';
+
+// Explicit registration, as production code does it: only these glyphs are bundled.
+registerIcons({ 'check-circle': checkCircle, 'paper-plane-tilt': paperPlaneTilt, 'dots-three-vertical': dotsThreeVertical });
 
 export default {
   title: 'Atoms/Button',
@@ -50,9 +53,13 @@ export default {
       control: 'text'
     },
     isPressed: {
-      control: 'boolean'
+      options: ['true', 'false', 'mixed'],
+      control: { type: 'radio' }
     },
     isDisabled: {
+      control: 'boolean'
+    },
+    isAriaDisabled: {
       control: 'boolean'
     },
     isExpanded: {
@@ -73,32 +80,54 @@ export default {
   }
 };
 
-const Template = (args) => html` <al-button ${spread(args)}>Label</al-button> `;
+const Template = (args) => html` <al-button ${spread(args)}>Save changes</al-button> `;
 
 const TemplateIconBefore = (args) => html`
   <al-button ${spread(args)}>
-    <al-icon-success slot="before" data-testid="icon-before"></al-icon-success>
-    Label
+    <al-icon name="check-circle" slot="before" data-testid="icon-before"></al-icon>
+    Approve
   </al-button>
 `;
 
 const TemplateIconAfter = (args) => html`
   <al-button ${spread(args)}>
-    Label
-    <al-icon-send slot="after" data-testid="icon-after"></al-icon-send>
+    Send invite
+    <al-icon name="paper-plane-tilt" slot="after" data-testid="icon-after"></al-icon>
   </al-button>
 `;
 
+/*
+ * The icon-only recipe: hideText + label, the glyph in `before`, and no
+ * visible text node. The label is the whole accessible name.
+ */
+const TemplateIconOnly = (args) => html`
+  <al-button ${spread(args)} label="More actions">
+    <al-icon name="dots-three-vertical" slot="before" data-testid="icon-before"></al-icon>
+  </al-button>
+`;
+
+/*
+ * `fullWidth` fills its container, so the story gives it a narrow one: a
+ * constrained al-layout column rather than a sized wrapper div.
+ */
 const TemplateFullWidth = (args) => html`
-  <f-po style="width: 400px;">
-    <al-button ${spread(args)}>Label</al-button>
-  </f-po>
+  <al-layout variant="constrained" size="sm">
+    <al-button ${spread(args)}>Create account</al-button>
+  </al-layout>
 `;
 
 export const Default = Template.bind({});
 Default.args = {};
 
-export const DefaultIcon = TemplateIconBefore.bind({});
+/** The defaults spelled out: identical to `Default`, and as valid. */
+export const ExplicitDefaults = Template.bind({});
+ExplicitDefaults.args = {
+  variant: 'primary',
+  size: 'md',
+  type: 'button'
+};
+
+export const DefaultIcon = TemplateIconOnly.bind({});
 DefaultIcon.args = {
   hideText: true
 };
@@ -119,7 +148,7 @@ Secondary.args = {
   variant: 'secondary'
 };
 
-export const SecondaryIcon = TemplateIconBefore.bind({});
+export const SecondaryIcon = TemplateIconOnly.bind({});
 SecondaryIcon.args = {
   hideText: true,
   variant: 'secondary'
@@ -146,7 +175,7 @@ Tertiary.args = {
   variant: 'tertiary'
 };
 
-export const TertiaryIcon = TemplateIconBefore.bind({});
+export const TertiaryIcon = TemplateIconOnly.bind({});
 TertiaryIcon.args = {
   hideText: true,
   variant: 'tertiary'
@@ -173,7 +202,7 @@ Bare.args = {
   variant: 'bare'
 };
 
-export const BareIcon = TemplateIconBefore.bind({});
+export const BareIcon = TemplateIconOnly.bind({});
 BareIcon.args = {
   hideText: true,
   variant: 'bare'
@@ -200,7 +229,7 @@ Neutral.args = {
   variant: 'neutral'
 };
 
-export const NeutralIcon = TemplateIconBefore.bind({});
+export const NeutralIcon = TemplateIconOnly.bind({});
 NeutralIcon.args = {
   hideText: true,
   variant: 'neutral'
@@ -227,11 +256,9 @@ WithFullWidth.args = {
   fullWidth: true
 };
 
-export const WithHref = Template.bind({});
-WithHref.args = {
-  href: 'https://www.google.com/',
-  target: '_blank'
-};
+export const WithHref = () => html`
+  <al-button href="https://altitude.pages.dev/docs" target="_blank">Read the docs</al-button>
+`;
 
 export const WithSubmit = () =>
   html`<form
@@ -239,15 +266,31 @@ export const WithSubmit = () =>
     action="#"
     @submit=${(e) => {
       e.preventDefault();
-      onSubmit();
     }}
   >
-    <input type="hidden" name="test" value="test" />
+    <input type="hidden" name="intent" value="publish" />
     <al-layout direction="row" gap="md">
-      <al-button data-testid="submit" type="submit">Submit</al-button>
+      <al-button data-testid="submit" type="submit">Publish</al-button>
       <al-button data-testid="reset" type="reset" variant="tertiary">Reset</al-button>
     </al-layout>
   </form>`;
+
+/**
+ * Toggle buttons as a range picker. Every button keeps the same variant and
+ * `isPressed` alone marks the active range: a pressed button renders the
+ * selected treatment, so no variant swap is needed. The page owns the state
+ * and the `role="group"` wrapper names the set.
+ */
+export const PressedRange = () => html`
+  <div role="group" aria-label="Chart range">
+    <al-layout direction="row" gap="xs">
+      <al-button size="sm" variant="tertiary" isPressed="true">1D</al-button>
+      <al-button size="sm" variant="tertiary" isPressed="false">1W</al-button>
+      <al-button size="sm" variant="tertiary" isPressed="false">1M</al-button>
+      <al-button size="sm" variant="tertiary" isPressed="false">1Y</al-button>
+    </al-layout>
+  </div>
+`;
 
 /*------------------------------------*\
   #STORYBOOK TESTS

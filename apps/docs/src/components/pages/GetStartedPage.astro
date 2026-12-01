@@ -1,0 +1,242 @@
+---
+/**
+ * Get started — what a consumer does before any component works, rendered for
+ * ONE design system.
+ *
+ * Two halves (see `src/lib/registration.mjs`): a QUICK START generated from
+ * this context — package names, the stylesheet id, the brand layer and its
+ * define-order rule — and `.altitude/REGISTRATION.md`, compiled verbatim from
+ * the repo through the `registration` content collection, the same way the
+ * Migration page compiles MIGRATION.md. The page adds structure and gets out
+ * of the way; the registration rules themselves are never restated here.
+ */
+import { getCollection, render } from 'astro:content';
+import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
+import { REGISTRATION, quickStart } from '../../lib/registration.mjs';
+import { inlineHtml } from '../../lib/inline.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const { site, href, project } = context;
+
+const [entry] = await getCollection('registration');
+
+/* Same refusal as the Migration page: a guide on disk that the collection did
+   not pick up would publish a Get started page with no registration model. */
+if (REGISTRATION.available && !entry) {
+  throw new Error(
+    `${REGISTRATION.path} exists but the "registration" content collection is empty. Its glob() loader ` +
+      'in src/content.config.ts is based at the .altitude/ directory; check that base still resolves.',
+  );
+}
+
+const rendered = entry ? await render(entry) : null;
+const Guide = rendered?.Content ?? null;
+const start = quickStart(context);
+---
+
+<Shell
+  context={context}
+  title="Get started"
+  description={`Install ${site.fullName}, load its stylesheet, register the elements by the right path, and wrap the app in one theme host.`}
+  active="get-started"
+>
+  <div class="page">
+    <div class="micro">{indexEyebrow('get-started')}</div>
+    <h1 class="t-page-title">Get started</h1>
+    <p class="t-body-md gs-lede">
+      Four things, in this order, before any component on this site renders in your app. Every
+      package name and path below is read from the repository at build time for{' '}
+      {site.fullName}; the registration rules are the repository's own
+      <code class="mono">{REGISTRATION.path}</code>, rendered in full at the foot of the page.
+    </p>
+
+    <ol class="gs-steps">
+      {
+        start.steps.map((step, i) => (
+          <li class="gs-step" id={step.id} data-gs-step={step.id}>
+            <div class="section-rule">
+              <span>
+                {String(i + 1).padStart(2, '0')} — {step.title.toUpperCase()}
+              </span>
+            </div>
+            {step.body.map((line) => (
+              <p class="t-body-md gs-body" set:html={inlineHtml(line)} />
+            ))}
+            {step.code.map((block) => (
+              <figure class="gs-code">
+                <figcaption class="micro">{block.label.toUpperCase()}</figcaption>
+                <pre class="code" data-lang={block.lang}>{block.text}</pre>
+              </figure>
+            ))}
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="section-rule">
+      <span>THE WHOLE PAGE</span>
+      <span>{start.page.label.toUpperCase()}</span>
+    </div>
+    <pre class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
+    <p class="t-body-sm gs-foot">
+      Then pick components from the <a href={href('/components')}>index</a> — each page lists every
+      attribute, slot and event the manifest declares — and whole compositions from{' '}
+      <a href={href('/patterns')}>Patterns</a>. Stylesheet: <code class="mono">project/{project.id}.css</code>.
+    </p>
+
+    <div class="section-rule">
+      <span>THE REGISTRATION MODEL</span>
+      <span>{REGISTRATION.path}</span>
+    </div>
+    {
+      REGISTRATION.available && Guide ? (
+        <article class="gs-guide">
+          <Guide />
+        </article>
+      ) : (
+        <p class="empty-note">{REGISTRATION.reason}</p>
+      )
+    }
+  </div>
+</Shell>
+
+<style>
+  .gs-lede {
+    margin: 0 0 36px;
+    max-width: 680px;
+  }
+
+  .gs-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gs-step {
+    margin: 0 0 36px;
+  }
+
+  .gs-body {
+    max-width: 720px;
+    margin: 0 0 12px;
+  }
+
+  .gs-code {
+    margin: 0 0 16px;
+  }
+
+  .gs-code figcaption {
+    margin: 0 0 6px;
+  }
+
+  .gs-code pre,
+  .gs-page {
+    margin: 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .gs-foot {
+    margin: 16px 0 48px;
+    max-width: 680px;
+    color: var(--fg-weak);
+  }
+
+  /* The guide is HTML from the markdown pipeline, so Astro's scoping attribute
+     never reaches it — :global() under one wrapper, as on the Migration page. */
+  .gs-guide {
+    max-width: 780px;
+    margin-bottom: 64px;
+  }
+
+  .gs-guide :global(h1) {
+    font: 600 28px/36px var(--sans);
+    letter-spacing: -0.02em;
+    margin: 8px 0 16px;
+  }
+
+  .gs-guide :global(h2) {
+    font: 600 20px/28px var(--sans);
+    letter-spacing: -0.01em;
+    margin: 44px 0 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .gs-guide :global(h3) {
+    font: 600 14px/22px var(--sans);
+    margin: 28px 0 10px;
+  }
+
+  .gs-guide :global(p),
+  .gs-guide :global(li),
+  .gs-guide :global(blockquote) {
+    font: 400 14px/24px var(--sans);
+  }
+
+  .gs-guide :global(p) {
+    margin: 0 0 16px;
+  }
+
+  .gs-guide :global(blockquote) {
+    margin: 0 0 16px;
+    padding-left: 14px;
+    border-left: 2px solid var(--line);
+    color: var(--fg-weak);
+  }
+
+  .gs-guide :global(ul),
+  .gs-guide :global(ol) {
+    margin: 0 0 18px;
+    padding-left: 22px;
+  }
+
+  .gs-guide :global(a) {
+    color: var(--blue);
+  }
+
+  .gs-guide :global(code) {
+    font: 400 12px/1.5 var(--mono);
+    background: var(--bg2);
+    border: 1px solid var(--line-weak);
+    padding: 1px 5px;
+  }
+
+  .gs-guide :global(pre) {
+    margin: 0 0 20px;
+    font: 400 12px/20px var(--mono);
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 18px 20px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .gs-guide :global(pre code) {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+
+  .gs-guide :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 20px;
+    font: 400 12px/20px var(--mono);
+  }
+
+  .gs-guide :global(th),
+  .gs-guide :global(td) {
+    border: 1px solid var(--line-weak);
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+</style>

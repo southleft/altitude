@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-header.schema.json",
   "title": "ALHeader (al-header)",
-  "description": "Component: al-header\n\nThe site header landmark and its chrome. Header owns the `<header>` element,\nthe opt-in sticky/elevated behaviour and the stacking context. Arrangement is\n`<al-layout>`'s job — nest one and lay the bar out there.\n\n```html\n<al-header sticky elevated>\n  <al-layout direction=\"row\" align=\"center\" justify=\"between\">\n    <al-logo></al-logo>\n    <al-menu>...</al-menu>\n    <al-layout direction=\"row\" gap=\"sm\">...actions...</al-layout>\n  </al-layout>\n</al-header>\n```\n\nSee \"Arrangement vs. semantics\" in AGENTS.md.",
+  "description": "The page header landmark: renders a `<header>` (the `banner` landmark when\nit is not nested inside an `article`, `aside`, `main`, `nav` or `section`)\nand owns only the bar's chrome: surface, padding, minimum height, the\nopt-in `sticky` and `elevated` behaviour, and the stacking context.\n\nUse one per page, above the main content, for the brand mark, primary\nnavigation and global actions (search, account). Arrangement is not the\nheader's job: nest one `al-layout` and lay the bar out there. The single\nslotted child stretches to the full width of the bar and is centred\nvertically, so no `grow` is needed.\n\nCompose for small screens with wrapping, not breakpoints: put the brand and\nthe navigation in one `al-layout direction=\"row\" wrap` cluster and the\nactions beside it, and the navigation drops under the brand when the bar is\ntoo narrow (see the Default story, which holds from 1440px to 350px). The\nbar's height is a minimum, so a header that wraps to two rows grows instead\nof clipping. Wide content (a long nav, a table) is clamped to the bar's\nwidth rather than stretching it.\n\nDo not use it for the header of a card, dialog or drawer (those components\nhave `header` slots or a `heading` property), or for a section title inside\nthe page (use `al-heading`). Mark the navigation itself up as a `nav` with an\naccessible name; the header does not add one. See \"Arrangement vs.\nsemantics\" in AGENTS.md.",
   "type": "object",
   "altitude": {
     "tagName": "al-header",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The header content. Wrap it in an `<al-layout>` to arrange it.",
+        "description": "The header content. Slot one `al-layout` and arrange the brand, navigation and actions inside it.",
         "name": ""
       }
     ],
@@ -54,11 +54,11 @@
       "additionalProperties": false,
       "properties": {
         "sticky": {
-          "description": "Stick the header to the top of its scroll container.",
+          "description": "Sticks the bar to the top of its nearest scroll container.\nUses `position: sticky` and z-index 400. It sticks only while its parent\nelement is taller than the bar, so place it directly in the page shell,\nnot in a wrapper sized to the bar. Off by default.",
           "type": "boolean"
         },
         "elevated": {
-          "description": "Cast a shadow under the bar to separate it from the content it scrolls over.",
+          "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-theme-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
           "type": "boolean"
         }
       }

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-date-time-picker.schema.json",
   "title": "ALDateTimePicker (al-date-time-picker)",
-  "description": "Component: al-date-time-picker",
+  "description": "A read-only field that opens a popup with a calendar and a list of times: the user picks a day\nand a time slot, then confirms with Apply (or discards with Cancel). The field shows the result\nas `dateFormat` plus the time, for example `Nov 29, 2026 4:30 PM`. Use it for one moment in time\non a slot grid: a delivery window, a pickup time, an appointment.\n\nThe field opens and closes the popup on click, Enter or Space. Picking a day moves focus to the\ntime list; once a day and a time are picked, Apply is enabled and focused. The field text\nupdates as the user picks. Apply confirms; Cancel or Escape closes the popup and reverts the\nfield to the last applied date and time (when there is one); a click outside just closes it.\nTimes are listed every `timeIncrements` minutes, for the whole day or between `timeStart` and\n`timeEnd`, in 12- or 24-hour form (`is24HourFormat`). Inside a `<form>` it is form-associated:\n`name` is submitted with the displayed `value`.\n\nDo not use it for a date alone (`al-date-picker`), for a time alone (`al-time-selector-list`), or\nfor a range or period (there is no range picker: offer presets in an `al-select`).",
   "type": "object",
   "altitude": {
     "tagName": "al-date-time-picker",
@@ -16,34 +16,43 @@
     },
     "slots": [
       {
-        "description": "If content is slotted, it will display in place of the fieldNote property",
+        "description": "Rich content to show instead of the `fieldNote` text.",
         "name": "field-note"
       },
       {
-        "description": "If content is slotted, it will display in place of the errorNote property",
+        "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.",
         "name": "error"
       }
     ],
     "events": [
       {
         "name": "onDateTimePickerOpen",
-        "description": "Fired when the calendar overlay opens. Detail: `{ activeCalendar }` — the new open state."
+        "description": "Fired when the popup opens. `activeCalendar` is always `true`."
       },
       {
         "name": "onDateTimePickerClose",
-        "description": "Fired when the calendar overlay closes. Detail: `{ activeCalendar }` — the new open state."
+        "description": "Fired when the popup closes (Apply, Cancel, Escape, the field toggled, or a click outside). `activeCalendar` is always `false`. There is no separate \"applied\" event: read `value` here."
       },
       {
         "name": "onDateTimePickerDateChange",
-        "description": "Fired when the date portion changes. Detail: `{ value }` — the formatted date-time string. Fires independently of the time portion."
+        "description": "Fired when the user picks a day. `value` is the field's new text: the date, plus the time when one is already picked."
       },
       {
         "name": "onDateTimePickerTimeChange",
-        "description": "Fired when the time portion changes. Detail: `{ value }` — the formatted date-time string. Fires independently of the date portion."
+        "description": "Fired when the user picks a time. `value` is the field's new text: the date plus the time, or the time alone when no day is picked yet."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-time-picker element.",
+        "name": "--al-date-time-picker-popup-offset-bottom"
+      },
+      {
+        "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-time-picker element.",
+        "name": "--al-date-time-picker-popup-offset-top"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -54,79 +63,79 @@
       "additionalProperties": false,
       "properties": {
         "fieldId": {
-          "description": "The unique id of the field",
+          "description": "The id given to the field. Generated when omitted.",
           "type": "string"
         },
         "label": {
-          "description": "The field's label",
+          "description": "The visible label of the field, also the accessible name of the popup. Always set it to what\nthe moment is for (\"Delivery window\"); the default is a placeholder.",
           "type": "string"
         },
         "hideLabel": {
-          "description": "Hide label?",
+          "description": "Hides the label visually while keeping it as the field's accessible name. Use it only where a\nvisible heading already says what the field is for.",
           "type": "boolean"
         },
         "name": {
-          "description": "The field's name attribute",
+          "description": "The name `value` is submitted under when the picker sits in a `<form>`. Reflected to the host\nattribute, which is what form association reads.",
           "type": "string"
         },
         "value": {
-          "description": "The field's value attribute",
+          "description": "The text shown in the field: the picked date (in `dateFormat`) and time, such as\n`Nov 29, 2026 4:30 PM`. Picking sets it. Setting it fills the field's text only: use\n`setActiveDate` / `setActiveTime` to also highlight that day and time in the popup.",
           "type": "string"
         },
         "placeholder": {
-          "description": "Placeholder attribute\n- Specifies a short hint that describes the expected value of an input element",
+          "description": "Hint text shown in the empty field. It is not a label.",
           "type": "string"
         },
         "fieldNote": {
-          "description": "The field note displayed beneath the field",
+          "description": "Helper text shown below the field.",
           "type": "string"
         },
         "errorNote": {
-          "description": "Error note displayed beneath the field when in an error state",
+          "description": "Error message shown below the field while `isError` is set.",
           "type": "string"
         },
         "ariaDescribedBy": {
-          "description": "Aria describedby\n- Used to connect the field note in the field to the input for accessibility",
+          "description": "The id given to the rendered field note, referenced by the field's `aria-describedby`.\nGenerated when omitted. It is not a reference to an element of yours.",
           "type": "string"
         },
         "isRequired": {
-          "description": "The field's required attribute",
+          "description": "Marks the field required: an asterisk is added to the label and the input is `required`.",
           "type": "boolean"
         },
         "isOptional": {
-          "description": "Optional state\n- Specifies that a field is optional and adds the text 'optional' to the label",
+          "description": "Adds \"(Optional)\" after the label.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "The field's disabled attribute",
+          "description": "Disables the field: it cannot open the popup, renders dimmed, and is left out of form\nsubmission.",
           "type": "boolean"
         },
         "isError": {
-          "description": "Error state indicating an issue with the field",
+          "description": "Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the\nfield.",
           "type": "boolean"
         },
         "isActive": {
-          "description": "Indicates whether a date has been selected",
+          "description": "Set to `true` once the user picks a date or a time (it does NOT mean the popup is open).\nNothing in the library styles it any more; it remains, with its `al-is-active` class, only for\nconsumer CSS that keyed on it.",
           "type": "boolean"
         },
         "selectedDate": {
-          "description": "typescript: any",
+          "description": "The last day the user picked, formatted with `dateFormat`.",
           "type": "string"
         },
         "setActiveDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "setActiveTime": {
-          "description": "typescript: any",
+          "description": "A time to highlight as selected in the time list, in 24-hour `HH:mm` form: `16:00` for 4 PM.",
           "type": "string"
         },
         "isoFormat": {
-          "description": "ISO Format for date",
+          "description": "The date-fns format used internally to re-highlight the previously applied day when the user\ncancels. Leave it at the default; it does not change what the field shows (that is\n`dateFormat`).",
           "type": "string"
         },
         "dateFormat": {
-          "description": "Specify date format for UI display",
+          "description": "How the picked date is written in the field and in `value` (date-fns tokens): `MMM dd, yyyy`\n(the default, `Nov 29, 2026`), `MM/dd/yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd`, `MMM dd yyyy` or\n`dd MMM yyyy`.",
           "type": "string",
           "enum": [
             "MMM dd, yyyy",
@@ -138,59 +147,59 @@
           ]
         },
         "disabledMinDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "disabledMaxDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "multiYear": {
-          "description": "Amount of years to go before and after the current date",
+          "description": "How many years before and after the current year the calendar offers when no\n`disabledMinDate` / `disabledMaxDate` is set.",
           "type": "number"
         },
         "previousButtonText": {
-          "description": "Previous month button text",
+          "description": "Accessible name of the calendar's previous-month button. Translate it with the page.",
           "type": "string"
         },
         "nextButtonText": {
-          "description": "Next month button text",
+          "description": "Accessible name of the calendar's next-month button. Translate it with the page.",
           "type": "string"
         },
         "isDayShortHand": {
-          "description": "Show the day of the week as a short hand, e.g. \"M\" for Monday",
+          "description": "Shows the weekday headings as one letter (\"M\") instead of the short name (\"Mon\").",
           "type": "boolean"
         },
         "startOnMonday": {
-          "description": "Start the day of the week on Monday",
+          "description": "Starts each calendar week on Monday instead of Sunday.",
           "type": "boolean"
         },
         "is24HourFormat": {
-          "description": "Use 24 hour time format",
+          "description": "Lists and shows times in 24-hour form (`16:30`) instead of 12-hour form (`4:30 PM`).",
           "type": "boolean"
         },
         "timeIncrements": {
-          "description": "Increments of time",
+          "description": "Minutes between the listed times: `30` (the default) lists 9:00, 9:30, 10:00…",
           "type": "number"
         },
         "timeStart": {
-          "description": "Minimum time for between times display (24 hour format, e.g., timeStart=${16} for 4PM)",
+          "description": "The first hour listed, 0-23: `9` starts the list at 9:00 AM. Applies only together with\n`timeEnd`; with either missing, the whole day is listed.",
           "type": "number"
         },
         "timeEnd": {
-          "description": "Maximum time for between times display (24 hour format, e.g., timeEnd=${16} for 4PM)",
+          "description": "The last hour listed, 0-23: `17` ends the list at 5:00 PM. Applies only together with\n`timeStart`.",
           "type": "number"
         },
         "timeSelectorLabel": {
-          "description": "Time selector heading label",
+          "description": "Heading shown above the time list.",
           "type": "string"
         },
         "cancelLabel": {
-          "description": "Cancel button label",
+          "description": "Text of the popup's Cancel button. Translate it with the page.",
           "type": "string"
         },
         "submitLabel": {
-          "description": "Submit button label",
+          "description": "Text of the popup's Apply button, which confirms the picked date and time.",
           "type": "string"
         }
       }

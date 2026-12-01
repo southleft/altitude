@@ -4,8 +4,26 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A viewport-edge panel for supporting content, with optional header and footer slots.
-Opens from the left by default; alignment="right" selects the right edge.
+A full-height panel that slides in from the left or right edge of the viewport for content the
+user works with next to the page: filters for a data table, the details of a selected row,
+navigation on a small screen. It is 320px wide by default (`width` to change) and full-screen on
+small viewports.
+
+By default it is NON-modal: the panel is a `region` (named by its header), the page stays
+usable, and focus is not trapped. With `hasBackdrop` it becomes MODAL: a dimmed backdrop covers the page,
+the panel is a `dialog`, focus is trapped inside and the rest of the page is inert. Either way,
+page scroll is locked while it is open, and on close focus returns to the trigger when it was
+inside the drawer.
+
+Open it with a control in the `trigger` slot (which toggles it), with `open()`, or by setting
+`isActive`. It closes on Escape, a click outside it (unless `disableBackdropClick`), the close
+(×) button, `close()`, or clearing `isActive`. The close button is part of the header row, so
+it only appears when `header` content is slotted; give a header-less drawer its own close
+control.
+
+Do not use it for a decision the user must make before going on (`al-dialog`), for a few
+actions or a hint anchored to a control (`al-popover`, `al-tooltip`), or for an action search
+(`al-command-palette`).
 
 ## Figma
 
@@ -13,46 +31,53 @@ Opens from the left by default; alignment="right" selects the right edge.
 - Node id: `3703:12781` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3703-12781)
 
-## Props (6)
+## Props (7)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `alignment` | string | `'right'` | — | **Alignment** (VARIANT): `Default`, `Right` |
-| `ariaLabelledBy` | string | — | — | _not expressed in Figma (by design)_ |
+| `alignment` (deprecated) | string | `'right'` | — | **Alignment** (VARIANT): `Default`, `Right` |
+| `closeButtonText` | string | — | `'Close'` | — |
 | `disableBackdropClick` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `hasBackdrop` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isActive` | boolean | — | — | — |
+| `position` | enum | `left`, `right` | `'left'` | — |
 | `width` | number | — | — | _not expressed in Figma (by design)_ |
 
 #### `alignment`
 
-Alignment
-- **right** Aligns the drawer to the right of the viewport
+Deprecated alias for `position="right"`, kept so existing markup keeps working; `position`
+wins when both are set.
 
-#### `ariaLabelledBy`
+#### `closeButtonText`
 
-Aria Labelled By attribute
-- Dynamically set for A11y
+Accessible name of the close (×) button in the header. Translate it with the rest of the page.
 
 #### `disableBackdropClick`
 
-Disable to close the drawer on outside click
+Keeps the drawer open when the user clicks outside it (on the backdrop, or anywhere on the page
+when there is none). Escape and the close button still close it.
 
 #### `hasBackdrop`
 
-Fade/ghost back the page background content
+Makes the drawer modal: a dimmed backdrop covers the page, the panel becomes a `dialog`, focus
+is trapped inside it and the rest of the page is inert while it is open.
 
 #### `isActive`
 
-Is active?
-- **true** Shows the drawer container
-- **false** Hides the drawer container
+Whether the drawer is open. Setting it opens or closes the drawer exactly as `open()` /
+`close()` do: the inert page (with a backdrop), focus restore, scroll lock and the open/close
+events all follow.
+
+#### `position`
+
+The viewport edge the drawer slides in from: `left` or `right`.
 
 #### `width`
 
-Width of drawer panel when expanded / collapsed as side panel
+Width of the panel in pixels, applied through `--al-drawer-container-width`. Omit it for the
+default 320px. Small screens always get the full viewport width.
 
-**Figma-expression opt-out (T27):** `ariaLabelledBy`, `disableBackdropClick`, `hasBackdrop`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `disableBackdropClick`, `hasBackdrop`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -69,22 +94,22 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The drawer content | — | — |
-| `footer` | Drawer footer content. | — | — |
-| `header` | Drawer heading content. | — | — |
-| `trigger` | The control that opens the drawer. | — | — |
+| `(default)` | The drawer body. | — | — |
+| `footer` | Actions below the body, such as "Apply filters". | — | — |
+| `header` | The drawer's title row. It names the drawer (`aria-labelledby`) and carries the close (×) button. | — | — |
+| `trigger` | Optional control that toggles the drawer when activated. A non-focusable trigger is given its own tab stop (as a button) and toggles on Enter or Space. | — | — |
 
 ## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onDrawerClose` | Fired when the drawer closes by any means. Detail: `{ active }`. |
-| `onDrawerCloseButton` | Fired only when the drawer's close button is activated. Detail: `{ active }`. Use `onDrawerClose` to catch every close path. |
-| `onDrawerOpen` | Fired when the drawer opens. Detail: `{ active }` — the new open state. |
+| `onDrawerClose` | Fired when the drawer closes, by any means (close button, Escape, outside click, the trigger, `close()` or clearing `isActive`). `active` is always `false`. |
+| `onDrawerCloseButton` | Fired, after `onDrawerClose`, only when the close (×) button was used. Listen to `onDrawerClose` to catch every close path. |
+| `onDrawerOpen` | Fired when the drawer opens, by any means (trigger, `open()` or setting `isActive`). `active` is always `true`. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaLabelledBy`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings

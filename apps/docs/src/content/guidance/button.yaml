@@ -1,6 +1,6 @@
 purpose: >-
-  The system's action control. It renders a real `<button>` — or an `<a
-  role="button">` when `href` is set — so the element the user actually gets,
+  The system's action control. It renders a real `<button>`, or an `<a
+  role="button">` when `href` is set, so the element the user actually gets,
   and the keyboard behaviour that comes with it, follows the props rather than
   the styling. Everything else about a button is ranking: `variant` says how
   much weight this action carries against the others on screen.
@@ -10,9 +10,10 @@ whenToUse:
     The control performs an action in the current page: submits a form, opens a
     dialog, applies a filter, saves a draft.
   - >-
-    The action has to participate in a form. `type="submit"` and `type="reset"`
-    are routed through the shared FormController, so a button inside a `<form>`
-    behaves like a native one even across the shadow boundary.
+    The action submits or resets a form. Set `type="submit"` or `type="reset"`
+    explicitly: the shared FormController then acts on the closest ancestor
+    `<form>` (or the one named by the host's `form` attribute) across the shadow
+    boundary.
   - >-
     A dense toolbar needs an icon-only affordance: set `hideText`, supply
     `label`, and put the glyph in the `before` slot.
@@ -33,22 +34,23 @@ whenNotToUse:
       removed precisely because it owned arrangement and nothing else.
     instead: layout
   - text: >-
-      The control flips a state that stays visible after the click — a filter
-      pill, a view switch, a formatting toggle. That is selection, not
-      invocation, and it wants a component that owns the selected state.
+      The control is one segment of a view switch, or a filter that stays on,
+      and something has to own the selected state and its look across clicks.
+      The toggle button is built for that. A single pressed/unpressed toggle can
+      stay a button with `isPressed`.
     instead: toggle-button
   - text: >-
-      The trigger opens a list of navigation destinations. Let the menu own its
-      own trigger relationship rather than wiring a bare button to a floating
-      list by hand.
-    instead: menu
+      The button opens a list of actions or destinations. Put it in an
+      `al-popover`'s `trigger` slot with an `al-menu` inside: the popover keeps
+      the trigger's expanded state and focus in step, instead of a bare button
+      wired to a floating list by hand.
+    instead: popover
 
 dos:
   - >-
     For an icon-only button, set `hideText`, supply `label`, and place the icon
     in the `before` slot. That exact pattern is documented on the component with
-    a worked example, and it is the only combination that produces one
-    accessible name.
+    a worked example, and it gives the button exactly one accessible name.
   - >-
     Prefer `isDisabled`: on a `<button>` it sets the native `disabled`
     attribute, so the button can be neither clicked nor submitted. Use `isAriaDisabled` only when the
@@ -58,6 +60,12 @@ dos:
     Drive `isExpanded` from the open state of whatever the button controls, so
     the control and the thing it discloses never disagree.
   - >-
+    For a row of toggles, such as a 1D / 1W / 1M range, give every button the
+    same `variant`, set `isPressed="true"` on the selected one and
+    `isPressed="false"` on the others, keep that state yourself, and wrap the
+    row in an element with `role="group"` and an `aria-label`. The pressed button
+    renders the selected treatment.
+  - >-
     Reserve `variant="primary"` for the one action you most want taken on a
     screen. A strongest-emphasis treatment used for merely important actions
     stops ranking anything. A destructive confirm is a primary button with
@@ -66,12 +74,19 @@ dos:
 
 donts:
   - >-
-    Don't combine `hideText` with visible slot text. The text node is only
-    visually hidden — it stays in the layout and in the accessibility tree, so
-    it duplicates `label` into a redundant accessible name.
+    Don't name an icon-only button twice. Pick one route: `label` (the
+    documented pattern), or visually hidden slot text, which the button copies
+    into `label` when you set none. With both, `label` wins and the two strings
+    can drift apart.
   - >-
-    Don't rely on the glyph alone for meaning. With `hideText` set and no
-    `label`, the button ships with no accessible name at all.
+    Don't rely on the glyph alone for meaning. With `hideText` set, no `label`
+    and no slotted text, the button ships with no accessible name at all.
+  - >-
+    Don't leave `type` off a form's submit button. Unlike a native `<button>`,
+    an `al-button` with no `type` only fires its click and never submits. And
+    don't rely on its `name`/`value` reaching the submitted data: the real
+    button lives in shadow DOM and cannot be the form's submitter, so put that
+    value in a hidden input.
   - >-
     Don't assume `ariaControls` reaches the DOM on a plain button. It is
     rendered on the `href` branch only; the `<button>` branch emits
@@ -88,12 +103,16 @@ donts:
 accessibility:
   - >-
     `label` becomes `aria-label` on both rendered branches, and it is the only
-    accessible name an icon-only button has.
+    accessible name an icon-only button has. When `label` is omitted the button
+    copies its first non-empty slotted text into it and keeps that copy in step
+    as the text changes; a label you set yourself is never overwritten.
   - >-
-    `isPressed` accepts `true`, `false` or `mixed` and passes straight through
-    to `aria-pressed` — `mixed` is the tri-state case, such as a select-all
-    whose children are partly checked. It is state you must keep in sync, not a
-    style hook.
+    `isPressed` makes the button a toggle and renders `aria-pressed`. As an
+    attribute, a bare `isPressed` or `isPressed="true"` means pressed,
+    `isPressed="false"` means a toggle that is not pressed, and
+    `isPressed="mixed"` is the tri-state value; removing it makes the control an
+    ordinary button again. It is state you keep in sync: the button does not
+    toggle itself when clicked.
   - >-
     `isDisabled` sets the native `disabled` attribute on the `<button>`, so it
     leaves the tab order and the browser never fires its click.
@@ -142,6 +161,26 @@ sources:
     note: >-
       The single `aria-controls` render site, inside the link branch — the basis
       for the do-not about disclosure on a plain button.
+  - path: libs/al-web-components/components/button/button.ts
+    contains: 'Omitted, the button only fires its click'
+    note: >-
+      An omitted `type` never submits, and `name`/`value` do not reach the
+      submitted form data.
+  - path: libs/al-web-components/components/button/button.ts
+    contains: 'makes the control an ordinary (non-toggle) button again'
+    note: >-
+      The `isPressed` attribute converter: bare and "true" mean pressed,
+      "false" means not pressed, "mixed" is tri-state.
+  - path: libs/al-web-components/components/button/button.ts
+    contains: 'Toggle pattern'
+    note: >-
+      The toggle-row recipe: same-variant buttons with `isPressed`, state kept
+      by the page, wrapped in a labelled group.
+  - path: libs/al-web-components/components/button/button.ts
+    contains: 'A label you set yourself'
+    note: >-
+      The label derivation from slotted text, kept in step with text changes
+      and never overwriting a consumer label.
   - path: AGENTS.md
     contains: Arrangement vs. semantics
     note: >-

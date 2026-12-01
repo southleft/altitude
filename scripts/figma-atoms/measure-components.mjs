@@ -20,13 +20,15 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from 
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { scope, projectArg } from './project-scope.mjs';
+import { scope, scopePlan, projectArg } from './project-scope.mjs';
+import { PLAN } from './plan.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SC = scope(projectArg());
 const OUT = SC.dirs.sync;
 const STATES = ['default', 'hover', 'focus', 'active', 'disabled'];
+const BASE_VIEWPORT = { width: 1440, height: 900 };
 
 const portArg = process.argv.indexOf('--port');
 const PORT = portArg > -1 ? Number(process.argv[portArg + 1]) : 7345;
@@ -45,6 +47,21 @@ function writeObservation(name,value){
 }
 
 mkdirSync(OUT, { recursive: true });
+
+/* Viewport pages. A case may pin the browser viewport it has to be measured in
+ * (plan.mjs atom() `viewport` — the organism breakpoints), because @media rules
+ * resolve against the viewport and never against the case's own box. Each distinct
+ * viewport is its own page load at exactly that width (harness.mjs `?viewport=`);
+ * `null` is the ordinary 1440px page holding every case that pins none. A plan with
+ * no pinned viewports therefore yields [null] and measures exactly as before. Same
+ * scoping as the harness, so the two agree on which cases exist. */
+const PLANNED_CASES = scopePlan(PLAN, SC)
+  .filter((a) => !ONLY_COMPONENT || a.tag === ONLY_COMPONENT)
+  .flatMap((a) => a.cases);
+const VIEWPORTS = [
+  ...(PLANNED_CASES.some((c) => !c.viewport) ? [null] : []),
+  ...[...new Set(PLANNED_CASES.map((c) => c.viewport).filter(Boolean))].sort((a, b) => b - a),
+];
 
 /* ---------- 1. bundle (dist/ ships bare `lit` specifiers) ----------------- */
 const BUNDLE = join(OUT, 'atoms-bundle.js');
@@ -81,10 +98,14 @@ if (!NO_BUNDLE) {
     entries.push(join(SC.libRoots[0], 'dist/components/bundle/bundle.js'));
     const entryFile = join(OUT, 'entry.js');
     writeFileSync(entryFile, entries.map((e) => `import '${e.replace(/\\/g, '/')}';`).join('\n') + '\n');
-    execFileSync(process.execPath, [
-      esbuildBin, entryFile,
-      '--bundle', '--format=esm', `--outfile=${BUNDLE}`,
-    ], { stdio: 'inherit' });
+    // esbuild's postinstall REPLACES bin/esbuild with the platform's native binary
+    // where it can (macOS/Linux), so `node bin/esbuild` only works where it stayed a
+    // JS launcher (Windows). Sniff the first bytes: a `#!` script goes through Node,
+    // anything else (Mach-O / ELF) is executed directly.
+    const esbuildArgs = [entryFile, '--bundle', '--format=esm', `--outfile=${BUNDLE}`];
+    const isJsLauncher = readFileSync(esbuildBin).subarray(0, 2).toString('latin1') === '#!';
+    if (isJsLauncher) execFileSync(process.execPath, [esbuildBin, ...esbuildArgs], { stdio: 'inherit' });
+    else execFileSync(esbuildBin, esbuildArgs, { stdio: 'inherit' });
   } else if (!existsSync(BUNDLE)) {
     console.error('esbuild not resolvable and no existing bundle — run the esbuild step from the README first.');
     process.exit(1);
@@ -124,7 +145,7 @@ try {
   await waitForHarness();
   const chromium = await loadChromium();
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: BASE_VIEWPORT });
 
   /**
    * Pin the wall clock, or the measurement is not reproducible.
@@ -156,20 +177,28 @@ try {
    */
   await page.clock.setFixedTime(new Date('2026-06-15T12:00:00Z'));
 
-  for (const mode of ['light', 'dark']) {
-    await page.goto(`http://localhost:${PORT}/?mode=${mode}${ONLY_COMPONENT?'&component='+encodeURIComponent(ONLY_COMPONENT):''}`, { waitUntil: 'networkidle' });
+  /**
+   * One page load — the cases of one viewport (see VIEWPORTS) — measured in every
+   * state, then captured as ground-truth PNGs. Returns its rows; the caller merges
+   * every viewport's rows and writes each observation file once per mode.
+   */
+  async function measurePage(mode, vp, shotsDir) {
+    await page.setViewportSize(vp ? { width: vp, height: BASE_VIEWPORT.height } : BASE_VIEWPORT);
+    await page.goto(`http://localhost:${PORT}/?mode=${mode}${ONLY_COMPONENT?'&component='+encodeURIComponent(ONLY_COMPONENT):''}${vp?'&viewport='+vp:''}`, { waitUntil: 'networkidle' });
     await page.waitForFunction('window.__ATOMS_READY__ === true', null, { timeout: 30000 });
 
     const geometry = await page.evaluate('window.__measure()');
-    if(!geometry.length)throw new Error('No measured cases for '+ONLY_COMPONENT);
-    writeObservation(`geometry-${mode}.json`,geometry);
 
     const byState = {};
     for (const state of STATES) {
       byState[state] = await page.evaluate(`window.__spec(${JSON.stringify(state)})`);
-      console.log(`[measure] ${mode}/${state}: ${byState[state].length} cases`);
+      // A row measured in a PINNED viewport records it — the fact the contract
+      // keeps per case (anatomy.cases[].viewport) and derive-ops.mjs fans out as
+      // the Breakpoint axis. Rows from the ordinary page get no key, so every
+      // plan without pinned viewports measures byte-identically to before.
+      if (vp) byState[state] = byState[state].map((row) => ({ ...row, viewport: vp }));
+      console.log(`[measure] ${mode}${vp ? '@' + vp : ''}/${state}: ${byState[state].length} cases`);
     }
-    writeObservation(`spec-${mode}.json`,byState);
 
     /* ---------- ground-truth screenshots (visual bookend START) -----------
      * Spec 2026-08-28-visual-bookends-for-generation T1: one PNG per case,
@@ -182,8 +211,6 @@ try {
      * Observations, not contract data: everything lands under the
      * gitignored figma-sync dir, indexed by a sidecar JSON. Contracts stay
      * byte-identical — no image reference ever enters a contract. */
-    const shotsDir = join(OUT, 'shots', mode);
-    mkdirSync(shotsDir, { recursive: true });
     // Element-handle screenshots, NOT page.screenshot({clip}): clip must fall
     // inside the captured viewport image and the harness page is far taller
     // than the 4000px viewport — every case below the fold threw "Clipped
@@ -218,7 +245,9 @@ try {
           }
           // Floating surfaces need room on every side of their trigger.
           // With 24px padding, a top tooltip starts above the viewport.
-          document.querySelector('#root').style.padding = el.dataset.measureRoot ? '300px' : '24px';
+          // Anything else keeps the page's own inset ('' = the stylesheet's:
+          // 24px, or 0 on a viewport page, where the case is full-bleed).
+          document.querySelector('#root').style.padding = el.dataset.measureRoot ? '300px' : '';
           window.scrollTo(0,0);
           const component = el.firstElementChild;
           if (el.dataset.measureRoot && 'isActive' in component) {
@@ -236,7 +265,7 @@ try {
         shotIndex.push({ tag: meta.tag, case: meta.caseName, mode, state: 'default', file: null, error: String(e.message || e).split('\n')[0] });
       } finally {
         await page.evaluate(() => {
-          document.querySelector('#root').style.padding = '24px';
+          document.querySelector('#root').style.padding = '';
           for (const el of document.querySelectorAll('[data-shot-display]')) {
             el.style.display = el.dataset.shotDisplay;
             delete el.dataset.shotDisplay;
@@ -244,6 +273,24 @@ try {
         });
       }
     }
+    return { geometry, byState, shotIndex };
+  }
+
+  for (const mode of ['light', 'dark']) {
+    const shotsDir = join(OUT, 'shots', mode);
+    mkdirSync(shotsDir, { recursive: true });
+    const geometry = [];
+    const byState = Object.fromEntries(STATES.map((s) => [s, []]));
+    const shotIndex = [];
+    for (const vp of VIEWPORTS) {
+      const got = await measurePage(mode, vp, shotsDir);
+      geometry.push(...got.geometry);
+      for (const state of STATES) byState[state].push(...got.byState[state]);
+      shotIndex.push(...got.shotIndex);
+    }
+    if(!geometry.length)throw new Error('No measured cases for '+ONLY_COMPONENT);
+    writeObservation(`geometry-${mode}.json`,geometry);
+    writeObservation(`spec-${mode}.json`,byState);
     writeObservation(`shots-index-${mode}.json`,shotIndex);
     const shotOk = shotIndex.filter((s) => s.file).length;
     console.log(`[measure] ${mode}/shots: ${shotOk} ground-truth PNGs (${shotIndex.length - shotOk} failed) -> ${shotsDir}`);

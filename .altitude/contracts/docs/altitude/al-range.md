@@ -4,7 +4,29 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-range
+A slider for picking a number in a range (`min` to `max`, in `step`s), or,
+with `behavior="range"`, a pair of thumbs for picking a lower and an upper
+bound (a price or date span). It can show the value in a tooltip above the
+thumb (`hasTooltip`) and a number field to type it (`hasOutput`).
+
+Use it when an approximate value along a continuum is easier to drag to than
+to type: a volume, a threshold, a price band for a filter.
+
+Do not use it when the exact number matters or the range is large (use
+`al-input` with `type="number"`, or `al-input-stepper` for small
+increments), for a choice between a few named options (use
+`al-radio-group`), or to display progress (use `al-progress`).
+
+Keyboard: the native slider keys (arrows step by `step`, Page Up/Down and
+Home/End). In dual mode each thumb is its own slider.
+
+Accessibility: the single slider is named by `label` through a real
+`<label for>` (or "Range" when there is no label) and described by the field
+note; in dual mode the thumbs are named "<label> minimum" and
+"<label> maximum". Known limitation: dual mode stacks two 4px-tall range
+inputs on one track, so once the selected span is narrower than the track
+axe's target-size check (WCAG 2.5.8) fails on them; prefer single mode, or
+two single sliders, where that matters.
 
 ## Figma
 
@@ -23,7 +45,7 @@ Component: al-range
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `handleLabelUnit` | string | — | — | _not expressed in Figma (by design)_ |
 | `hasOutput` | boolean | — | — | **Output** (VARIANT): `No`, `Yes` |
-| `hasTooltip` | boolean | — | — | — |
+| `hasTooltip` | boolean | — | — | **Tooltip** (VARIANT): `No`, `Yes` |
 | `hideLabel` | boolean | — | — | **Show Label** (BOOLEAN) |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
@@ -40,91 +62,100 @@ Component: al-range
 
 #### `ariaDescribedBy`
 
-Aria described by
-- Used to connect the field note in select to the select menu for accessibility
+The id given to the field note, which the single slider references with `aria-describedby`.
+Generated when a `fieldNote` is set; it is not a reference to an element of yours.
 
 #### `behavior`
 
-Behavior property for slide
+Set to `range` for a dual-thumb slider that selects a lower and an upper value
+(`lowerRangeValue`, `upperRangeValue`); omit it for a single-value slider (`value`).
 
 #### `errorNote`
 
-Error note text
+Error text shown below the slider (with the `error` slot as an alternative). In single mode it
+shows only while `isError` is set.
 
 #### `fieldId`
 
-The unique id of the field
+The id of the single slider's input, which its `<label>` points at. A unique id is generated
+when omitted.
 
 #### `fieldNote`
 
-Field note text
+Helper text shown below the slider; the single slider references it with `aria-describedby`.
 
 #### `handleLabelUnit`
 
-Handle label unit attribute
+A unit appended to the value in the thumb tooltip (`hasTooltip`), such as `%` or ` kg`.
+Single mode only. (It is the thumb, or handle, label's unit, not an event handler.)
 
 #### `hasOutput`
 
-Shows input value
+Whether to show a number field beside the slider (two in dual mode) for typing the value.
 
 #### `hasTooltip`
 
-Displays value label above range
+Whether to show the current value in a tooltip above the thumb (single mode).
 
 #### `hideLabel`
 
-Hide label?
-- If true, hides the label from displaying
+Whether the label is visually hidden. It stays the slider's accessible name.
 
 #### `isDisabled`
 
-Disabled attribute
+Whether the slider (both thumbs and any number field) is disabled.
 
 #### `isError`
 
-Error state
+Whether the slider shows the error treatment. In single mode the error note only shows while
+this is set.
 
 #### `label`
 
-Slide Label
+The visible label, tied to the single slider with `<label for>` (and the prefix of the thumb
+names in dual mode). Without it the slider is named "Range".
 
 #### `lowerRangeValue`
 
-Input value for lower range of range
+Dual mode: the current lower value. Set from `minSelected` (or `min`) on the first render and
+updated as the user moves the lower thumb.
 
 #### `max`
 
-Max property for range
+The highest selectable value. Defaults to 100.
 
 #### `maxSelected`
 
-Maxselected property for range
+Dual mode: the starting upper value, read on the first render (ignored when outside
+`min`..`max`). The live upper value is `upperRangeValue`.
 
 #### `min`
 
-Min property for range
+The lowest selectable value. Defaults to 0.
 
 #### `minSelected`
 
-Minselected property for range
+Dual mode: the starting lower value, read on the first render (ignored when outside
+`min`..`max`). The live lower value is `lowerRangeValue`.
 
 #### `name`
 
-Name attribute forwarded to the underlying `<input type="range">`.
+The `name` of the single slider's `<input type="range">`.
 - Previously hardcoded to `"range"`, which silently overrode whatever the
   consumer submitted the field as.
 
 #### `step`
 
-Step for range
+The increment the value moves in. Defaults to 1.
 
 #### `upperRangeValue`
 
-Input value for upper range of range
+Dual mode: the current upper value. Set from `maxSelected` (or `max`) on the first render and
+updated as the user moves the upper thumb.
 
 #### `value`
 
-Input value
+Single mode: the current value. Defaults to `min`; updates as the user drags or types.
 
 **Figma-expression opt-out (T27):** `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `handleLabelUnit`, `label`, `lowerRangeValue`, `max`, `maxSelected`, `min`, `minSelected`, `name`, `step`, `upperRangeValue`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -136,6 +167,11 @@ Input value
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Range`
 
 ### `hasOutput` (Figma property "Output")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
+
+### `hasTooltip` (Figma property "Tooltip")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
@@ -158,18 +194,20 @@ Input value
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `after` | If content is slotted, it will override the default range "max" label text | — | — |
-| `before` | If content is slotted, it will override the default range "min" label text | — | — |
-| `error` | Error text replacing the errorNote property. | — | — |
-| `field-note` | Helper text replacing the fieldNote property. | — | — |
-| `label` | If content is slotted, it will override the default range label | — | — |
+| `after` | Replaces the `max` value shown after the track. | — | — |
+| `before` | Replaces the `min` value shown before the track. | — | — |
+| `error` | Error text replacing the errorNote property. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
+| `field-note` | Helper text replacing the fieldNote property. | — | not expressed (by design): Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits. |
+| `label` | Replaces the visible label text (`label`). A slotted label cannot be tied to the input with `for`, so keep `label` set for the accessible name or the slider is named "Range". | — | not expressed (by design): Rich content in place of the label string (omitted); the set draws the label text. |
+
+**Figma-expression opt-out (T27):** `error`, `field-note`, `label` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onRangeDrag` | Fired continuously while the thumb is dragged. Prefer `onRangeOutputValueChange` for committed values; this one fires on every move. |
-| `onRangeOutputValueChange` | Fired when the range's output value changes. Detail: `{ value }`. |
+| `onRangeDrag` | Fired once the value settles: debounced, 300ms after the last movement of a thumb (or typing in the number field). Single mode sends `{ value }`; dual mode (`behavior="range"`) sends `{ minValue, maxValue }` (the current lower and upper values) plus the initial `minSelected` and `maxSelected`. |
+| `onRangeOutputValueChange` | Fired on every keystroke in a number field (`hasOutput`), with the typed number as `e.detail.value` (before it is clamped to `min`/`max` or snapped to `step`). |
 
 ## Accessibility
 

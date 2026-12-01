@@ -12,7 +12,7 @@ import { DEFAULT_CONTEXT } from '../lib/context.mjs';
 // component pages show, not just the generated API. See src/lib/guidance.mjs.
 export const GET: APIRoute = async () => {
   const guidance = await getCollection('guidance');
-  return new Response(llmsFull(DEFAULT_CONTEXT, guidance), {
+  return new Response(await llmsFull(DEFAULT_CONTEXT, guidance), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 };

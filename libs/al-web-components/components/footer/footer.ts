@@ -3,30 +3,30 @@ import { ALElement } from '../ALElement';
 import styles from './footer.scss';
 
 /**
- * Component: al-footer
+ * The page footer landmark: renders a `<footer>` (the `contentinfo` landmark
+ * when it is not nested inside an `article`, `aside`, `main`, `nav` or
+ * `section`) and owns only its chrome: block padding, the gap between stacked
+ * rows, the content colour and the opt-in surface and top rule.
  *
- * The site footer landmark and its vertical rhythm. Footer owns the `<footer>`
- * element, its block padding and the gap between stacked rows. Arrangement is
- * `<al-layout>`'s job — link columns, legal rows and social clusters are the
- * page's composition.
+ * Use one per page, after the main content, for link columns, legal copy and
+ * social links. Arrangement is not the footer's job: lay each row out with an
+ * `al-layout` (for example a `direction="row" justify="between" wrap` row for
+ * the logo and link columns, an `al-divider`, then a legal row). Slotted
+ * children stack in a single column with `--al-footer-gap` between them.
  *
- * ```html
- * <al-footer>
- *   <al-layout direction="row" justify="between" wrap gap="xl">
- *     <al-logo></al-logo>
- *     <al-layout direction="row" wrap gap="xl">...link columns...</al-layout>
- *   </al-layout>
- *   <al-divider></al-divider>
- *   <al-layout direction="row" justify="between" align="center" wrap>
- *     <small>&copy; 2026 Acme</small>
- *     <al-layout direction="row" gap="sm">...social...</al-layout>
- *   </al-layout>
- * </al-footer>
- * ```
+ * The footer has NO inline padding, because the page measure belongs to the
+ * page: put it inside your `al-layout variant="constrained"` page shell, or
+ * give it a constrained layout of its own, so its content lines up with the
+ * rest of the page. Do not use it for the footer of a card, dialog or drawer;
+ * those components have their own `footer` slots.
  *
- * See "Arrangement vs. semantics" in AGENTS.md.
+ * Rows wrap, so a footer composed with `wrap` on its rows reflows from 1440px
+ * down to 350px without breakpoints. See "Arrangement vs. semantics" in
+ * AGENTS.md.
  *
- * @slot - The footer content. Wrap each row in an `<al-layout>` to arrange it.
+ * @summary Page footer landmark (`<footer>`) that owns block padding, row gap and surface; arrange its rows with al-layout.
+ *
+ * @slot - The footer rows. Each top-level child is one stacked row; wrap a row's contents in an `al-layout` to arrange them.
  *
  * @cssproperty --al-footer-gap - Block gap between top-level children. Defaults to `--al-theme-space-lg`.
  * @cssproperty --al-footer-padding-block - Block padding above and below the content. Defaults to three space units.

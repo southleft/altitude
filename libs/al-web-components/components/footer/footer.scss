@@ -9,6 +9,14 @@
   }
 
   /**
+   * `hidden` must still hide the element: the author-origin `:host` rule above
+   * beats the user-agent `[hidden] { display: none }`.
+   */
+  :host([hidden]) {
+    display: none;
+  }
+
+  /**
    * The footer landmark — block rhythm, block padding and content colour, all
    * from theme tokens so the footer stays density-aware inside any
    * `<al-theme density="...">` scope.

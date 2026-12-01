@@ -4,7 +4,7 @@
   "name": "Dropdown Panel",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-dropdown-panel",
+  "description": "The raised surface Altitude's own popups draw their options on: a neutral panel with a shadow\nand rounded corners, an optional header row and footer row, and an optional scroll limit\n(`hasScroll`). al-select, al-combobox, al-search and al-list-item render their listboxes and\nflyouts in it.\n\nIt is a presentational building block only. It has no trigger, no open or closed state, no\npositioning and no focus or keyboard handling, so placed on a page it renders a static panel in\nnormal flow. Use it when you are building a custom popup and need the same surface as the\nlibrary's own. Floating it is the popup's job: al-select, al-combobox and al-search show it in\nthe top layer (the Popover API), so no ancestor clips it. A custom popup must do the same (give\nthe panel, or a wrapper around it, `popover=\"manual\"` and call `showPopover()`), or an\n`overflow: hidden` ancestor such as `al-card` cuts it off.\n\nDo not use it as a dropdown menu or popover: for a button that opens a list of actions use\n`al-popover` with an `al-menu` inside, for picking a value use `al-select` or `al-combobox`,\nand for a cmd/ctrl+K action search use `al-command-palette`.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,10 +12,11 @@
   "props": [
     {
       "name": "hasFooter",
-      "description": "Changes styling on panel for variant with footer",
+      "description": "Forces the \"has a footer row\" treatment (square bottom corners on the body). You do not need\nto set it: the panel applies the treatment whenever content is slotted into `footer`.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
+      "deprecated": "The footer row is detected from the `footer` slot. The flag still forces the\ntreatment on, for markup that relied on it.",
       "bindings": {
         "code": {
           "attribute": "hasFooter"
@@ -25,10 +26,11 @@
     },
     {
       "name": "hasHeader",
-      "description": "Changes styling on panel for variant with header",
+      "description": "Forces the \"has a header row\" treatment (square top corners on the body). You do not need to\nset it: the panel applies the treatment whenever content is slotted into `header`.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
+      "deprecated": "The header row is detected from the `header` slot. The flag still forces the\ntreatment on, for markup that relied on it.",
       "bindings": {
         "code": {
           "attribute": "hasHeader"
@@ -38,7 +40,7 @@
     },
     {
       "name": "hasScroll",
-      "description": "Adds a max height and scrolling of the panel",
+      "description": "Caps the body at 160px tall and scrolls whatever overflows. Set it for option lists that can\ngrow past a handful of rows.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -53,15 +55,15 @@
   "slots": [
     {
       "name": "",
-      "description": "The dropdown panel content"
+      "description": "The panel body, typically an `al-list` of options."
     },
     {
       "name": "footer",
-      "description": "Content below the dropdown body."
+      "description": "A row below the body, such as an \"Apply\" action."
     },
     {
       "name": "header",
-      "description": "Content above the dropdown body."
+      "description": "A row above the body, such as a search field. It gets a bordered top section."
     }
   ],
   "composition": {
@@ -78,6 +80,15 @@
         "w": 136.4,
         "h": 32
       },
+      "shadow": [
+        {
+          "x": 0,
+          "y": 12,
+          "blur": 32,
+          "spread": -8,
+          "color": "rgba(19, 19, 17, 0.3)"
+        }
+      ],
       "layout": {
         "display": "block",
         "direction": "row",
@@ -88,6 +99,22 @@
         "background-color": {
           "code": "--al-theme-color-background-neutral-default",
           "figma": "theme/color/background/neutral-default"
+        },
+        "border-bottom-left-radius": {
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
+        },
+        "border-bottom-right-radius": {
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
+        },
+        "border-top-left-radius": {
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
+        },
+        "border-top-right-radius": {
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
         },
         "box-shadow": {
           "code": "--al-theme-box-shadow-lg",
@@ -109,6 +136,22 @@
             "justify": "normal"
           },
           "tokens": {
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
             "padding-bottom": {
               "code": "--al-theme-space-xxs",
               "figma": "theme/space/xxs"
@@ -122,6 +165,9 @@
             {
               "tag": "div",
               "cls": "al-c-dropdown-panel__body",
+              "renders": {
+                "slot": ""
+              },
               "text": "Dropdown content",
               "fsPx": 16,
               "lhPx": 24,
@@ -138,6 +184,22 @@
                 "justify": "normal"
               },
               "tokens": {
+                "border-bottom-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-bottom-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
                 "padding-bottom": {
                   "code": "--al-theme-space-xxs",
                   "figma": "theme/space/xxs"
@@ -163,6 +225,15 @@
             "w": 136.4,
             "h": 32
           },
+          "shadow": [
+            {
+              "x": 0,
+              "y": 12,
+              "blur": 32,
+              "spread": -8,
+              "color": "rgba(19, 19, 17, 0.3)"
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
@@ -173,6 +244,22 @@
             "background-color": {
               "code": "--al-theme-color-background-neutral-default",
               "figma": "theme/color/background/neutral-default"
+            },
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
             },
             "box-shadow": {
               "code": "--al-theme-box-shadow-lg",
@@ -194,6 +281,22 @@
                 "justify": "normal"
               },
               "tokens": {
+                "border-bottom-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-bottom-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
                 "padding-bottom": {
                   "code": "--al-theme-space-xxs",
                   "figma": "theme/space/xxs"
@@ -207,6 +310,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -223,6 +329,22 @@
                     "justify": "normal"
                   },
                   "tokens": {
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
                     "padding-bottom": {
                       "code": "--al-theme-space-xxs",
                       "figma": "theme/space/xxs"
@@ -246,8 +368,17 @@
           "cls": "al-c-dropdown-panel al-has-footer",
           "box": {
             "w": 136.4,
-            "h": 32
+            "h": 72
           },
+          "shadow": [
+            {
+              "x": 0,
+              "y": 12,
+              "blur": 32,
+              "spread": -8,
+              "color": "rgba(19, 19, 17, 0.3)"
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
@@ -258,6 +389,22 @@
             "background-color": {
               "code": "--al-theme-color-background-neutral-default",
               "figma": "theme/color/background/neutral-default"
+            },
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
             },
             "box-shadow": {
               "code": "--al-theme-box-shadow-lg",
@@ -304,6 +451,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -344,6 +494,68 @@
                   "children": []
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-dropdown-panel__footer",
+              "box": {
+                "w": 136.4,
+                "h": 40
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "padding": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
+                  "text": "Footer",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 48.3,
+                    "h": 19
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
             }
           ]
         }
@@ -355,8 +567,17 @@
           "cls": "al-c-dropdown-panel al-has-header",
           "box": {
             "w": 136.4,
-            "h": 32
+            "h": 73
           },
+          "shadow": [
+            {
+              "x": 0,
+              "y": 12,
+              "blur": 32,
+              "spread": -8,
+              "color": "rgba(19, 19, 17, 0.3)"
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
@@ -368,12 +589,120 @@
               "code": "--al-theme-color-background-neutral-default",
               "figma": "theme/color/background/neutral-default"
             },
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
             "box-shadow": {
               "code": "--al-theme-box-shadow-lg",
               "figma": "theme/box-shadow/lg"
             }
           },
           "children": [
+            {
+              "tag": "div",
+              "cls": "al-c-dropdown-panel__header",
+              "bw4": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "box": {
+                "w": 136.4,
+                "h": 42
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "border": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "border-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-color": {
+                  "code": "--al-theme-color-border-neutral-default",
+                  "figma": "theme/color/border/neutral-default"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-width": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "padding": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "header"
+                  },
+                  "text": "Header",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 54.8,
+                    "h": 19
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            },
             {
               "tag": "div",
               "cls": "al-c-dropdown-panel__body",
@@ -413,6 +742,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -464,8 +796,17 @@
           "cls": "al-c-dropdown-panel al-has-header al-has-footer",
           "box": {
             "w": 136.4,
-            "h": 32
+            "h": 113
           },
+          "shadow": [
+            {
+              "x": 0,
+              "y": 12,
+              "blur": 32,
+              "spread": -8,
+              "color": "rgba(19, 19, 17, 0.3)"
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
@@ -477,12 +818,120 @@
               "code": "--al-theme-color-background-neutral-default",
               "figma": "theme/color/background/neutral-default"
             },
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
             "box-shadow": {
               "code": "--al-theme-box-shadow-lg",
               "figma": "theme/box-shadow/lg"
             }
           },
           "children": [
+            {
+              "tag": "div",
+              "cls": "al-c-dropdown-panel__header",
+              "bw4": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "box": {
+                "w": 136.4,
+                "h": 42
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "border": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "border-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-color": {
+                  "code": "--al-theme-color-border-neutral-default",
+                  "figma": "theme/color/border/neutral-default"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-width": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "padding": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "header"
+                  },
+                  "text": "Header",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 54.8,
+                    "h": 19
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            },
             {
               "tag": "div",
               "cls": "al-c-dropdown-panel__body",
@@ -522,6 +971,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-dropdown-panel__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Dropdown content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -562,6 +1014,68 @@
                   "children": []
                 }
               ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-dropdown-panel__footer",
+              "box": {
+                "w": 136.4,
+                "h": 40
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "padding": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
+                  "text": "Footer",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 48.3,
+                    "h": 19
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
             }
           ]
         }
@@ -569,6 +1083,7 @@
     ]
   },
   "tokens": [
+    "--al-theme-border-radius",
     "--al-theme-box-shadow-lg",
     "--al-theme-color-background-neutral-default",
     "--al-theme-space-xxs"
@@ -585,9 +1100,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Dropdown Panel",
+      "nodeId": "4122:11853",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4122-11853"
     }
   }
 }

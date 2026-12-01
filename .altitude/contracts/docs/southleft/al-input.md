@@ -4,7 +4,33 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-input
+The single-line text field, and the system's reference form control. It
+renders the whole field: the label, the required asterisk or "(Optional)"
+marker, the input itself with optional leading and trailing content, the
+field note, the error note and a character counter, so a page never
+assembles those parts itself.
+
+Use it for one line of typed input: text, email, number, password, url or
+tel (`type` selects the native input type, which is what gives mobile
+keyboards and autofill something to work with). Do not use it for more
+than a line of text (use `al-textarea`), for a choice from a fixed list
+(use `al-select` or `al-combobox`), for filtering or querying a list (use
+`al-search`), or for a small number nudged up and down (use
+`al-input-stepper`).
+
+Forms: it is form-associated, so with a `name` its value reaches the
+owning `form`'s FormData across the shadow boundary: the initial `value`,
+programmatic changes and typing alike, and nothing while `isDisabled` (like
+a native disabled field). Validity is NOT reported to the owning form:
+`isRequired`, `minLength` and `maxLength` constrain the internal input
+only, so `form.checkValidity()` and `requestSubmit()` do not see them.
+Validate on submit and show the result with `isError` + `errorNote`.
+
+Accessibility: the label is always rendered and associated with the input
+(`hideLabel` hides it visually only), so always give it a real `label`; the
+default is the placeholder string "Label". The field note and, while
+`isError`, the error note are listed in the input's `aria-describedby`,
+and `isError` sets `aria-invalid="true"`. Neither note is a live region.
 
 ## Figma
 
@@ -12,17 +38,17 @@ Component: al-input
 - Node id: `3544:48650` (pinned)
 - [Open in Figma](https://www.figma.com/design/jwNINBLB0oBnxx3MQK9gr3/?node-id=3544-48650)
 
-## Props (24)
+## Props (23)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `ariaDescribedBy` | string | — | — | — |
-| `autoComplete` | enum | `off`, `on` | — | — |
+| `autoComplete` | string | — | — | — |
 | `errorNote` | string | — | — | — |
 | `fieldId` | string | — | — | — |
 | `fieldNote` | string | — | — | — |
 | `hideLabel` | boolean | — | — | — |
-| `isActive` | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | — |
 | `isDisabled` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
 | `isFocused` | boolean | — | — | — |
@@ -33,7 +59,6 @@ Component: al-input
 | `labelPosition` | enum | `inset`, `top` | `'top'` | — |
 | `max` | number | — | — | — |
 | `maxLength` | number | — | — | — |
-| `maxLengthValue` | number | — | — | — |
 | `min` | number | — | — | — |
 | `minLength` | number | — | — | — |
 | `name` | string | — | — | — |
@@ -43,34 +68,39 @@ Component: al-input
 
 #### `ariaDescribedBy`
 
-aria-describedby attribute
-- Applied to the field note or error note for A11y
+The id given to the rendered field note, which the input's `aria-describedby` points at.
+Generated when a field note is shown and no id was supplied. It names the
+internal note; it is not a way to point the input at an element of your
+own.
 
 #### `autoComplete`
 
-Autocomplete property
-- Specifies whether an input element should have autocomplete enabled
+The native `autocomplete` value: `on`, `off`, or an autofill token such as `email`.
+Tokens tell the browser what the field holds (`name`, `given-name`, `tel`,
+`street-address`, `postal-code`, `username`, `one-time-code`, ...); set one
+on fields that collect the user's own data (WCAG 1.3.5). Unset leaves the
+browser default. On `type="password"` only `current-password` or
+`new-password` are passed through; anything else becomes `off`.
 
 #### `errorNote`
 
-Error message
-- An error field note that displays below the input
+Error text rendered under the field while `isError` is set, and listed in the input's `aria-describedby` while it shows.
+Say what to do next ("Enter an email address like name@example.com").
 
 #### `fieldId`
 
-Id attribute
-- The ID used for A11y and to associate the label with the input
+The id of the internal input, used to associate the label.
+Generated when omitted.
 
 #### `fieldNote`
 
-Field note
-- The helper text that displays below the input
+Helper text rendered under the field and listed in the input's `aria-describedby`: the rule the user needs before typing ("Use 8 or more characters").
 
 #### `hideLabel`
 
-Hide label?
-- If true, hides the label VISUALLY. The label element stays in the DOM and
-  keeps its `for` association, so screen readers still announce the field.
+Hides the label visually.
+The label element stays in the DOM and keeps its `for` association, so
+screen readers still announce the field.
 
 Before v2 this also revealed the placeholder, because the floating label
 occupied the placeholder's position and the two could not both show. The
@@ -79,103 +109,105 @@ label no longer sits inside the field, so that coupling is gone: a
 
 #### `isActive`
 
-isActive
-- Dynamically sets to true if the input has a value
+True while the field has a value; maintained by the component.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Disables the input (native `disabled`, so it leaves the tab order) and dims the field.
+A disabled field is left out of its form's data.
 
 #### `isError`
 
-Error state
-- Changes the component's treatment to represent an error state
+Shows the error treatment, renders `errorNote` (or the `error` slot) and sets `aria-invalid="true"` on the input.
+Set it together with `errorNote`: the note renders only while this is true.
 
 #### `isFocused`
 
-Autofocus attribute
-- When present, it specifies that the text area should automatically get focus when the page loads
+Autofocus: moves focus into the field once, when it first renders.
+It is NOT a focus state: setting it later does nothing, and it does not
+reflect whether the field currently has focus. Use it at most once per
+page, for the field the user came to fill in.
 
 #### `isOptional`
 
-Optional state
-- Specifies that a field is optional and adds the text 'optional' to the label
+Adds an "(Optional)" marker (fixed English) after the label.
+Do not combine it with `isRequired`.
 
 #### `isReadonly`
 
-Readonly attribute
-- Specifies that an input field is read-only
+Makes the field read-only: the value can be selected and copied but not edited, and it stays in the tab order.
 
 #### `isRequired`
 
-Required attribute
-- Specifies that an input field must be filled out before submitting the form
+Marks the field required: renders the asterisk and sets `required` on the internal input.
+The owning form's validation does not see it, so it does not block
+submission; validate on submit yourself.
 
 #### `label`
 
-Label attribute
-- Specifies what content to enter within the input element
+The visible label and the field's accessible name.
+Always set it ("Email address"): the default is the placeholder string
+"Label".
 
 #### `labelPosition`
 
-Label position
+Where the label sits.
 - `top` (default) puts the label above the field.
-- `inset` puts it inside the field's top padding, above the value — the v2
-  replacement for the floating label. It is STATIC: unlike the old floating
-  label it never moves between states, so there is no jump on focus and no
-  background patch punched through the field's border.
+- `inset` puts it inside the field's top padding, above the value and
+  starting where the value starts — the v2 replacement for the floating
+  label. It is STATIC: unlike the old floating label it never moves
+  between states, so there is no jump on focus and no background patch
+  punched through the field's border.
 
 #### `max`
 
-Maximum value
-- Specifies a maximum value for an input element
+The highest value for `type="number"`, set as the native `max`.
 
 #### `maxLength`
 
-Max length
-- Specifies the maximum number of characters required in an input element
-
-#### `maxLengthValue`
-
-Maxlength value
-- Dynamically outputs the number of characters inside the input field
+The maximum number of characters.
+Sets the native `maxlength` (typing stops there) and renders a live `n/max`
+counter under the field.
 
 #### `min`
 
-Minimum value
-- Specifies a minimum value for an input element
+The lowest value for `type="number"`, set as the native `min`.
 
 #### `minLength`
 
-Min length
-- Specifies the minimum number of characters required in an input element
+The minimum number of characters, set as the native `minlength`.
+Only the internal input's validity sees it.
 
 #### `name`
 
-Name attribute
-- Specifies the name of an input element
+The name the value is submitted under when the field is inside a `form`.
+Reflected to the `name` attribute, which is what the form reads, so
+setting it as a property (as the React wrapper does) also works.
 
 #### `placeholder`
 
-Placeholder attribute
-- Specifies a short hint that describes the expected value of an input element
+A short example of the expected value ("you@example.com"), shown while the field is empty.
+Not a substitute for `label`.
 
 #### `type`
 
-Type variants
-- Specifies the type input element to display
-- **text** renders a standar text input
-- **email** renders a text input specifically for an email format
-- **number** renders an input for number values only
-- **password** renders an input for a password input format
-- **url** renders an input for urls only
-- **tel** renders an input for telephone number values only
+The native input type, which picks the mobile keyboard and what autofill offers.
+Defaults to `text`.
+- **text** free text
+- **email** an email address (email keyboard)
+- **number** a number (numeric keyboard; also set `min` / `max`)
+- **password** masked text; autocomplete is forced off unless
+  `autoComplete` is `current-password` or `new-password`
+- **url** a URL
+- **tel** a telephone number (phone keypad)
+- **hidden** a hidden input: the label is hidden too, but the field note,
+  error note and counter still render, so do not set them
 
 #### `value`
 
-Value attribute
-- Specifies the value of an input element
+The field's text.
+Set it to prefill the field; it updates as the user types, and it is what
+the owning form submits.
 
 ## Variant axes
 
@@ -189,16 +221,16 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `after` | The content that appears after the text in the input | — | — |
-| `before` | The content that appears before the text in the input | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `after` | Content inside the field after the text: an icon, a unit ("kg") or a small control. Not clickable by default; see `--al-input-slot-after-pointer-events`. | — | — |
+| `before` | Content inside the field before the text, typically one decorative `al-icon` (sized to 20px for you). Not clickable by default; see `--al-input-slot-before-pointer-events`. | — | — |
+| `error` | Replaces the `errorNote` text with your own content. Shown only while `isError` is set; not referenced by `aria-describedby`. | — | — |
+| `field-note` | Replaces the `fieldNote` text with your own content (for example an `al-field-note` with an icon). Slotted content cannot be referenced by the input's `aria-describedby`, so prefer `fieldNote` when the text alone is enough. | — | — |
 
 ## Events (1)
 
 | Name | Description |
 | --- | --- |
-| `onInputChange` | Fired when the input's value changes. Detail: `{ value }`. |
+| `onInputChange` | Fired on every edit (the native `input` event, i.e. each keystroke or paste), not only on blur. Detail: `{ value: string }`, the field's current text. |
 
 ## Accessibility
 

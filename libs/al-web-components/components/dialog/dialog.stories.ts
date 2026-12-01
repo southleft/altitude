@@ -14,7 +14,7 @@ export default {
       handles: ['onDialogOpen', 'onDialogClose', 'onDialogCloseButton']
     },
     controls: {
-      exclude: ['ariaLabelledBy', 'transitionDelay', 'dialogContainer', 'dialogHeading', 'closeButton', 'slottedTrigger', 'externalTrigger', 'handleOnClickOutside']
+      exclude: ['transitionDelay', 'dialogTrigger']
     },
   },
   argTypes: {
@@ -52,14 +52,17 @@ function closeDialog(e: MouseEvent, id?: string) {
   }
 }
 
+/**
+ * A confirmation: the slotted trigger opens it, the header's close (×) button,
+ * Escape and an outside click dismiss it, and the footer holds the actions.
+ */
 const Template = (args) => html`
-  <al-dialog ${spread(args)} data-testid="dialog">
+  <al-dialog ${spread(args)}>
     <al-button slot="trigger">Delete component</al-button>
     <p>"al-input-stepper" will be removed from the library. This can't be undone.</p>
-    <al-button slot="footer" variant="bare" @click=${closeDialog}>Close</al-button>
     <al-layout slot="footer" direction="row" justify="end" grow>
-      <al-button variant="tertiary">Cancel</al-button>
-      <al-button>Delete</al-button>
+      <al-button variant="tertiary" @click=${closeDialog}>Cancel</al-button>
+      <al-button @click=${closeDialog}>Delete</al-button>
     </al-layout>
   </al-dialog>
 `;
@@ -72,6 +75,13 @@ WithWidth.args = {
   width: '600'
 };
 
+/** Opened declaratively: setting `isActive` runs the same focus, inert-page and event contract as `open()`. */
+export const Open = Template.bind({});
+Open.args = {
+  isActive: true,
+  transitionDelay: '0'
+};
+
 export const WithDisableClickOutside = Template.bind({});
 WithDisableClickOutside.args = {
   disableClickOutside: true
@@ -82,18 +92,16 @@ const TemplateWithTriggerOutside = () => html`
   <al-button aria-controls="dialog-2" @click=${openDialog}>Remove owner</al-button>
   <al-dialog id="dialog-1" heading="Delete component?">
     <p>"al-input-stepper" will be removed from the library. This can't be undone.</p>
-    <al-button aria-controls="dialog-1" slot="footer" variant="bare" @click=${(e) => closeDialog(e, 'dialog-1')}>Close</al-button>
     <al-layout slot="footer" direction="row" justify="end" grow>
-      <al-button variant="tertiary">Cancel</al-button>
-      <al-button>Delete</al-button>
+      <al-button variant="tertiary" @click=${(e) => closeDialog(e, 'dialog-1')}>Cancel</al-button>
+      <al-button @click=${(e) => closeDialog(e, 'dialog-1')}>Delete</al-button>
     </al-layout>
   </al-dialog>
   <al-dialog id="dialog-2" heading="Remove owner?">
     <p>M. Kim will lose edit access to al-input. They keep read access.</p>
-    <al-button slot="footer" variant="bare" @click=${(e) => closeDialog(e, 'dialog-2')}>Close</al-button>
     <al-layout slot="footer" direction="row" justify="end" grow>
-      <al-button variant="tertiary">Cancel</al-button>
-      <al-button>Delete</al-button>
+      <al-button variant="tertiary" @click=${(e) => closeDialog(e, 'dialog-2')}>Cancel</al-button>
+      <al-button @click=${(e) => closeDialog(e, 'dialog-2')}>Remove owner</al-button>
     </al-layout>
   </al-dialog>
 `;

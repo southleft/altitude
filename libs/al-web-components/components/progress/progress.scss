@@ -135,9 +135,15 @@
      * `al-is-circle-sm` is now applied for `circleSize="sm"` and for an omitted
      * one alike, so the rule can name what it means — and a new size added to
      * the axis no longer silently joins this branch.
+     *
+     * The label row is taller than the 16px circle, and the track is centred in
+     * it, so the ring is centred the same way: half the row, less half its own
+     * 16px. This was `var(--al-theme-space-xxs)`, a fixed 4px that only matched
+     * a 24px label row; the label is now body-sm (20px), which put the ring 2px
+     * below its track. The calc follows the row whatever the label's height.
      */
     .al-has-label.al-is-circle-sm & {
-      inset-block-start: var(--al-theme-space-xxs);
+      inset-block-start: calc(50% - 8px);
     }
   }
 
@@ -155,8 +161,12 @@
   /**
    * Progress label
    * - Label that displays the percentage or ratio of progress
+   * 1. The component owns its readout's type: body-sm (14/20), as the Figma set
+   *    draws it. It used to set only a colour and inherit whatever text
+   *    surrounded the bar, which on a default page is body-md (16/24).
    */
   .al-c-progress__label {
+    @include al-theme-typography-body-sm; /* 1 */
     white-space: nowrap;
     color: var(--al-theme-color-content-neutral-default);
   }

@@ -4,7 +4,7 @@
   "name": "Pagination Item",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-pagination-item",
+  "description": "One control of an `<al-pagination>`: a page number, the previous or next\narrow, or (with `isExpandable`) the slot that holds an ellipsis menu.\n\nIt is rendered by `al-pagination` and is not meant for direct composition:\nuse `<al-pagination totalRecords=\"…\">`, which builds these items, keeps the\ncurrent page, and fires `onPaginationChange`. Compose it yourself only to\nbuild a custom pager, inside an `<ol>` or `<ul>`.\n\nBehaviour: with `href` the item is a link; without it, it is a button-like\ncontrol (`role=\"button\"`) that activates on click, Enter and Space by firing\na `click` on the item. A disabled item is out of the tab order, its link does\nnot navigate and the keyboard does not activate it.\n\nAccessibility: `isSelected` renders `aria-current=\"page\"`; `ariaLabel` names\nthe control when its content is only an icon.",
   "semantics": {
     "element": "li",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaLabel",
-      "description": "Aria label for the link for accessibility",
+      "description": "The accessible name of the item's link or button, such as \"Previous\" for an icon-only arrow.\nOmit it when the content is visible text (a page number).",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "href",
-      "description": "Href for link",
+      "description": "The URL of the page this item links to. Without it, the item is a button-like control and the\nowning pagination handles the click.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -40,7 +40,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled state",
+      "description": "Whether the item is disabled (such as \"previous\" on the first page): dimmed, out of the tab\norder, not followed or activated by the keyboard, and marked `aria-disabled`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -62,7 +62,7 @@
     },
     {
       "name": "isExpandable",
-      "description": "Expandable\n- **true** the item contains a popover with a list of page links\n- **false** the item contains a single page link",
+      "description": "Whether the item holds an ellipsis menu of the hidden pages rather than a single page link:\nthe default slot is rendered as-is, without the item's own link or button.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -82,7 +82,7 @@
     },
     {
       "name": "isSelected",
-      "description": "Selected state",
+      "description": "Whether this item is the current page: highlighted, and marked `aria-current=\"page\"`.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -105,7 +105,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The pagination item's content"
+      "description": "The item's content: the page number, an arrow icon, or (with `isExpandable`) the ellipsis popover."
     }
   ],
   "composition": {
@@ -210,6 +210,9 @@
             {
               "tag": "a",
               "cls": "al-c-pagination__link",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -311,6 +314,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -339,7 +345,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=No,Kind=expandable, State=Disabled",
@@ -370,6 +377,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -398,7 +408,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=No,Kind=number",
@@ -493,6 +504,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -662,6 +676,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -736,6 +753,46 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -767,6 +824,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item al-is-selected",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -795,7 +855,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=Yes,Kind=expandable, State=Disabled",
@@ -826,6 +887,9 @@
             {
               "tag": "li",
               "cls": "al-c-pagination-item al-is-disabled al-is-selected",
+              "renders": {
+                "slot": ""
+              },
               "text": "3",
               "fsPx": 14,
               "lhPx": 20,
@@ -854,7 +918,8 @@
               "children": []
             }
           ]
-        }
+        },
+        "stateOverrides": {}
       },
       {
         "case": "Selected=Yes,Kind=number",
@@ -949,6 +1014,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -1019,6 +1087,60 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            },
+            "0.0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -1118,6 +1240,9 @@
                 {
                   "tag": "a",
                   "cls": "al-c-pagination__link",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "3",
                   "fsPx": 14,
                   "lhPx": 20,
@@ -1192,6 +1317,60 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            },
+            "0.0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       }
     ],

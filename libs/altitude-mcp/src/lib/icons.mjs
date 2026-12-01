@@ -7,6 +7,7 @@
 
 import { readFileSync } from 'node:fs';
 import { PATHS, requireFile } from './paths.mjs';
+import { WC_PACKAGE } from './published-packages.mjs';
 
 // Three Phosphor names collide with JS reserved words; glyphs.ts exports
 // them with an `Icon` suffix. Mirrors components/icon/icon.ts::toExportName.
@@ -35,14 +36,26 @@ export function toExportName(kebab) {
   return RESERVED_EXPORTS.has(camel) ? `${camel}Icon` : camel;
 }
 
+/**
+ * The package-EXPORT specifiers, not file paths. `./components/icon/*` maps to
+ * `./dist/components/icon/*.js` in the package's exports map; a deep path into
+ * `dist/` is NOT exported, so the snippet this used to return
+ * (`…/dist/components/icon/glyphs.js`) failed module resolution with
+ * ERR_PACKAGE_PATH_NOT_EXPORTED in Node, Vite and webpack 5 alike — handed out
+ * under a description that says "copy that rather than guessing".
+ */
+export const ICON_GLYPHS_SPECIFIER = `${WC_PACKAGE}/components/icon/glyphs`;
+export const ICON_REGISTRY_SPECIFIER = `${WC_PACKAGE}/components/icon/registry`;
+
 export function importGuidanceFor(kebab) {
   const exportName = toExportName(kebab);
   return {
     exportName,
     snippet:
-      `import { ${exportName} } from '@southleft/al-web-components/dist/components/icon/glyphs.js';\n` +
-      `import { registerIcons } from '@southleft/al-web-components/dist/components/icon/registry.js';\n` +
+      `import { ${exportName} } from '${ICON_GLYPHS_SPECIFIER}';\n` +
+      `import { registerIcons } from '${ICON_REGISTRY_SPECIFIER}';\n` +
       `registerIcons({ '${kebab}': ${exportName} });`,
+    markup: `<al-icon name="${kebab}"></al-icon>`,
   };
 }
 

@@ -975,6 +975,22 @@ html[data-booting] .shell {
   color: var(--fg-weak);
 }
 
+/* FOR AGENTS — the llms.txt / Markdown-twin links at the sidebar foot. */
+.sidebar__agents {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font: 400 11px/16px var(--mono);
+}
+
+.sidebar__agents a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Theme switch — the canvas's pill toggle. */
 .switch {
   position: relative;

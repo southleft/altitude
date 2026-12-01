@@ -28,6 +28,9 @@
 
   /**
    * Tooltip container
+   * 1. Shown in the top layer (`popover="manual"`, see `controllers/top-layer.ts`), so an ancestor
+   *    that clips overflow (al-card, a scrolling al-table) does not cut it off. Without the Popover
+   *    API it keeps the absolute positioning below, relative to `.al-c-tooltip`.
    */
   .al-c-tooltip__container {
     transition: opacity var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), visibility var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
@@ -54,6 +57,7 @@
     cursor: default;
     word-break: break-word;
     @include al-theme-typography-body-xs;
+    @include al-top-layer-popup; /* 1 */
 
     /**
      * Tooltip content after pseudo element
@@ -172,6 +176,37 @@
         inset-inline-start: calc(-1 * (var(--tooltip-arrow-size) / 2));
       }
     }
+  }
+
+  /**
+   * Tooltip container in the top layer (`[popover]`)
+   * - The four placements above, against `.al-c-tooltip` (the anchor) through the `--al-anchor-*`
+   *   properties of `styles/core/mixins/top-layer.scss`. The centring transforms, the offset and
+   *   the arrow carry over unchanged; `isDynamic` still flips `position` itself.
+   */
+  .al-c-tooltip__container[popover] {
+    inset-block: calc(var(--al-anchor-bs-e) + var(--tooltip-offset)) auto;
+    inset-inline: auto var(--al-anchor-ie-e);
+  }
+
+  .al-c-tooltip--top .al-c-tooltip__container[popover] {
+    inset-block: auto calc(var(--al-anchor-be-s) + var(--tooltip-offset));
+    inset-inline: var(--al-anchor-is-c) auto;
+  }
+
+  .al-c-tooltip--bottom .al-c-tooltip__container[popover] {
+    inset-block: calc(var(--al-anchor-bs-e) + var(--tooltip-offset)) auto;
+    inset-inline: var(--al-anchor-is-c) auto;
+  }
+
+  .al-c-tooltip--left .al-c-tooltip__container[popover] {
+    inset-block: var(--al-anchor-bs-c) auto;
+    inset-inline: auto calc(var(--al-anchor-ie-s) + var(--tooltip-offset));
+  }
+
+  .al-c-tooltip--right .al-c-tooltip__container[popover] {
+    inset-block: var(--al-anchor-bs-c) auto;
+    inset-inline: calc(var(--al-anchor-is-e) + var(--tooltip-offset)) auto;
   }
 
   /**

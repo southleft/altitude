@@ -9,17 +9,28 @@ import { ALBadge } from '../badge/badge';
 import styles from './avatar.scss';
 
 /**
- * Component: al-avatar
+ * A person's (or team's) photo, initials or placeholder icon in a 40px circle, with an optional
+ * status dot. Use it beside a name in lists, table rows, comments and headers.
  *
- * @slot - The avatar content. Slot an `<img alt="…">` for a user photo,
- * a single-letter initial string, or an `<al-icon-*>` placeholder. The host
- * **renders as a circle by default** (no `variant` / `shape` attribute is
- * needed for the circular form). The accessible name comes from slotted
- * content — supply meaningful `alt` text on `<img>` or visible initials;
- * a bare `aria-hidden` decorative avatar leaves the avatar unlabeled.
+ * Supply the accessible name through the content: meaningful `alt` text on a slotted `<img>`, or
+ * visible initials. The built-in status dot (`hasBadge`) carries no text, so state the status in
+ * nearby text too, or slot your own badge with a label into `badge`.
  *
- * @slot badge - Optional small status indicator rendered as a corner overlay
- * (only honored when `hasBadge` is set).
+ * When not to use it:
+ * - A company or product mark: use `al-logo`.
+ * - A status label on its own: use `al-badge`.
+ * - An ordinary content image: use `<img>`.
+ *
+ * @summary Circular photo, initials or icon for a person, with an optional status dot.
+ *
+ * @slot - The avatar content: an `<img alt="…">` for a photo, one or two initials, or an
+ * `<al-icon name="user">` placeholder. The host **renders as a circle by default** (no `variant` /
+ * `shape` attribute is needed for the circular form). The accessible name comes from slotted
+ * content — supply meaningful `alt` text on `<img>` or visible initials; a bare `aria-hidden`
+ * decorative avatar leaves the avatar unlabeled.
+ *
+ * @slot badge - Replaces the built-in status dot at the bottom-right corner. Rendered only when
+ * `hasBadge` is set.
  */
 export class ALAvatar extends ALElement {
   static el = 'al-avatar';
@@ -36,27 +47,28 @@ export class ALAvatar extends ALElement {
   }
 
   /**
-   * Avatar varaint
-   * - **default** Renders an avatar with an height & width of 40px
-   * - **sm** Renders an avatar with an height & width of 28px
+   * Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.
+   *
+   * - omitted: 40px circle (`--al-theme-icon-xxxl`) with body-md semibold initials
+   * - **sm** 32px circle (`--al-theme-icon-xl`) with body-xs semibold initials and a smaller icon
    */
   @property()
   accessor variant: 'sm';
 
   /**
-   * Has Badge?
-   * - If true, shows the badge on the outside of the avatar circle
-   * - If false, hides the badge
+   * Shows a status dot at the bottom-right corner (or the content of the `badge` slot).
    */
   @property({ type: Boolean })
   accessor hasBadge: boolean;
 
   /**
-   * Badge state variant
-   * - **default** Displays a badge with the default state
-   * - **success** renders a badge with success state treatment
-   * - **warning** renders a badge with warning state treatment
-   * - **danger** renders a badge with danger state treatment
+   * Tone of the built-in status dot: success, warning or danger; omit for a neutral dot.
+   *
+   * Used only with `hasBadge`. The dot is colour alone and is not announced, so say the status in
+   * text as well.
+   * - **success** renders a success (green) dot
+   * - **warning** renders a warning (amber) dot
+   * - **danger** renders a danger (red) dot
    */
   @property()
   accessor badgeVariant: 'success' | 'warning' | 'danger';

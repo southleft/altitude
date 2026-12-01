@@ -670,6 +670,22 @@
       "note": "LOCAL ONLY - nothing in v2-checks.yml invokes it. Needs build:tokens first (dist-v5 is gitignored)."
     },
     {
+      "id": "check:dataviz-palette",
+      "npmScript": "check:dataviz-palette",
+      "command": "pnpm run check:dataviz-palette",
+      "purpose": "Gate for the chart palette (--al-theme-color-dataviz-*) over every emitted brand x mode bundle: categorical lightness band, chroma floor, adjacent-pair colour-vision and normal-vision separation, slots 1-3 all-pairs, the documented sub-3:1 relief slots, the sequential ramp, and polarity + muted contrast.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Categorical slot 1 is the brand primary, so a brand retune can break the set without touching a dataviz token. Reads styles/dist-v5/css/brand/, so build:tokens is enough."
+    },
+    {
       "id": "check:publishable",
       "npmScript": "check:publishable",
       "command": "pnpm run check:publishable",

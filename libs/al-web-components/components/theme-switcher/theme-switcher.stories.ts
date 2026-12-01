@@ -1,6 +1,9 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import './theme-switcher';
+import '../theme/theme';
+import '../card/card';
+import '../layout/layout';
 
 export default {
   title: 'Molecules/Theme Switcher',
@@ -12,19 +15,29 @@ export default {
       handles: ['onThemeSwitcherChange']
     },
     layout: 'centered',
-    // Opt out of the toolbar preset decorator (`.storybook/with-preset.ts`).
-    // This component IS a theme switcher: with the decorator active it would
-    // find the decorator's `<al-theme>` ancestor and take its scoped path
-    // (`theme-switcher.ts:108-113`), and its own `style#al-tokens-sheet` would
-    // land before the decorator's always-last `style#al-preset-tokens` — so
-    // clicking its menu would look broken in its own story. Opting out drops
-    // both halves and leaves the component behaving exactly as it does with no
-    // toolbar at all. Use the toolbar preset on any other story.
-    alPreset: { disable: true }
   },
 };
 
-const Template = (args) => html`<al-theme-switcher ${spread(args)} data-testid="theme-switcher">Hello world</al-theme-switcher>`;
+/**
+ * The switcher on its own. Wherever it renders inside an `<al-theme>`, a
+ * choice sets that host's `mode`; it takes no attributes of its own.
+ */
+const Template = (args) => html`<al-theme-switcher ${spread(args)} data-testid="theme-switcher"></al-theme-switcher>`;
 
 export const Default = Template.bind({});
 Default.args = {};
+
+/**
+ * Scoped to one region: the switcher changes the `mode` of the `<al-theme>`
+ * that encloses it, so only this card's subtree switches.
+ */
+export const ScopedToARegion = () => html`
+  <al-theme mode="light">
+    <al-card>
+      <al-layout direction="row" align="center" justify="between" gap="md">
+        <span>Preview colour mode</span>
+        <al-theme-switcher></al-theme-switcher>
+      </al-layout>
+    </al-card>
+  </al-theme>
+`;

@@ -45,7 +45,7 @@ const DO_NOT_FLAG = {
   'al-chip': [
     {
       pattern: 'controlled-close-without-isDismissed',
-      rule: 'A host that exposes a public close() method without owning an `isDismissed` boolean is a SANCTIONED dismissal model. Do NOT flag "missing isDismissed property", "missing al-is-dismissed hide class", or "incomplete dismissal model" when controlled close() is the chosen shape. The consumer\'s container manages dismissal state (chip groups, form-managed tag lists). The owned-state recipe is one of TWO acceptable shapes, not the only one.',
+      rule: 'A host that exposes a public close() method without owning an `isDismissed` boolean is a SANCTIONED dismissal model. Do NOT flag "missing isDismissed property", "missing al-is-dismissed hide class", or "incomplete dismissal model" when controlled close() is the chosen shape. The consumer\'s container manages dismissal state (a filter row in `<al-layout>`, a form-managed tag list). The owned-state recipe is one of TWO acceptable shapes, not the only one.',
       severity: 'do-not-flag',
       citation: 'AGENTS.md "Dismissal model" row + Reviewer must-read block',
     },
@@ -72,10 +72,14 @@ const DO_NOT_FLAG = {
   ],
   'al-button': [
     {
+      // The pattern id is kept: eval judges and drift cases cite doNotFlag entries by `pattern`.
+      // The RULE is what changed — it used to say the enum was
+      // `secondary | tertiary | bare | danger`, so reviewers treated variant="primary" as
+      // wrong-ish and generators wrote variant="danger", which does not exist.
       pattern: 'no-variant-attribute-for-primary',
-      rule: 'A primary `<al-button>` is rendered by OMITTING the variant attribute. "Primary" is not in the variant enum (`secondary | tertiary | bare | danger`). Do NOT flag the absence of variant="primary" as a missing variant or a typing bug — the unset value IS the primary state.',
+      rule: 'Omitting `variant` renders the primary button, and `variant="primary"` is the same value written out — the enum is `primary | neutral | bare | secondary | tertiary`. Do NOT flag either form: not a missing variant, not a redundant attribute. There is NO `danger` variant (status is not on the emphasis axis) — a destructive action is confirmed with `<al-dialog>`, and status colour belongs to `<al-badge>` / `<al-alert>`.',
       severity: 'do-not-flag',
-      citation: 'AGENTS.md Naming and API conventions, "Primary action" row',
+      citation: 'libs/al-web-components/components/button/button.ts `variant` JSDoc + custom-elements.json',
     },
   ],
   'al-icon': [
@@ -155,8 +159,13 @@ const FORWARD_STUBS = {
 // manifest (so digest-only consumers see them too). Each key is "tag.slot",
 // the value is appended to whatever description the JSDoc carries.
 const SLOT_ENRICHMENT = {
-  'al-card.header': `\n\n**Blessed light-DOM cluster pattern.** Projecting multiple atoms (avatar + name + status badge) into this slot requires inline-flex with theme tokens — al-u-* utilities do NOT adopt into light-DOM slot content. Sanctioned shape: <div slot="header" style="display:flex; gap:var(--al-theme-space-sm); align-items:center;">…</div>. Do NOT hand-roll rem values (token drift).`,
-  'al-card.action-right': `\n\n**Kebab / overflow menu composite (canonical).** This slot accepts a self-contained <al-popover variant="menu" position="bottom-right"> whose trigger slot holds an icon-only <al-button hideText label="…"> + chevron icon, and whose default slot holds an <al-menu> with @onMenuItemSelect bound. The popover trigger slot auto-wires open/close — no manual isActive needed. See AGENTS.md "Kebab menu (3-dot action menu)" recipe.`,
+  // A row of several atoms (avatar + name + status badge) in the header is an ARRANGEMENT, and
+  // arrangement belongs to <al-layout> (llms.txt rule 5) — it works as slotted light-DOM content
+  // because it styles itself from its own shadow root. This entry used to bless a hand-rolled
+  // `<div slot="header" style="display:flex; …">`, which the usage validator reports as
+  // WARN_HANDROLLED_LAYOUT; card.ts's own slot doc now says "compose the row with <al-layout>".
+  'al-card.header': `\n\n**Several atoms in the header row.** Slot ONE \`<al-layout slot="header" direction="row" gap="sm" align="center">\` and put the avatar, name and badge inside it — not a hand-rolled \`display:flex\` wrapper (the usage validator reports that as WARN_HANDROLLED_LAYOUT) and not al-u-* utility classes, which do not reach light-DOM slot content.`,
+  'al-card.action-right': `\n\n**Kebab / overflow menu composite (canonical).** This slot accepts a self-contained <al-popover variant="menu" position="bottom-left"> (the panel's right edge meets the trigger's, so it opens inward from the card's corner) whose trigger slot holds an icon-only <al-button hideText label="…"> with <al-icon name="dots-three-vertical" slot="before">, and whose default slot holds an <al-menu> with @onMenuItemSelect bound on the menu (e.detail.value is the item's value). The popover trigger slot auto-wires open/close — no manual isActive needed. The panel opens in the top layer, so the card (which clips overflow) does not cut it off. See AGENTS.md "Kebab menu (3-dot action menu)" recipe.`,
   'al-card.actions-end': `\n\n**Canonical bottom-right primary action.** Drop variant for the primary look (omit the attribute); use variant="tertiary" for a secondary action.`,
 };
 

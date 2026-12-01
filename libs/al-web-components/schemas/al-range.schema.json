@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-range.schema.json",
   "title": "ALRange (al-range)",
-  "description": "Component: al-range",
+  "description": "A slider for picking a number in a range (`min` to `max`, in `step`s), or,\nwith `behavior=\"range\"`, a pair of thumbs for picking a lower and an upper\nbound (a price or date span). It can show the value in a tooltip above the\nthumb (`hasTooltip`) and a number field to type it (`hasOutput`).\n\nUse it when an approximate value along a continuum is easier to drag to than\nto type: a volume, a threshold, a price band for a filter.\n\nDo not use it when the exact number matters or the range is large (use\n`al-input` with `type=\"number\"`, or `al-input-stepper` for small\nincrements), for a choice between a few named options (use\n`al-radio-group`), or to display progress (use `al-progress`).\n\nKeyboard: the native slider keys (arrows step by `step`, Page Up/Down and\nHome/End). In dual mode each thumb is its own slider.\n\nAccessibility: the single slider is named by `label` through a real\n`<label for>` (or \"Range\" when there is no label) and described by the field\nnote; in dual mode the thumbs are named \"<label> minimum\" and\n\"<label> maximum\". Known limitation: dual mode stacks two 4px-tall range\ninputs on one track, so once the selected span is narrower than the track\naxe's target-size check (WCAG 2.5.8) fails on them; prefer single mode, or\ntwo single sliders, where that matters.",
   "type": "object",
   "altitude": {
     "tagName": "al-range",
@@ -24,30 +24,39 @@
         "name": "error"
       },
       {
-        "description": "If content is slotted, it will override the default range label",
+        "description": "Replaces the visible label text (`label`). A slotted label cannot be tied to the input with `for`, so keep `label` set for the accessible name or the slider is named \"Range\".",
         "name": "label"
       },
       {
-        "description": "If content is slotted, it will override the default range \"min\" label text",
+        "description": "Replaces the `min` value shown before the track.",
         "name": "before"
       },
       {
-        "description": "If content is slotted, it will override the default range \"max\" label text",
+        "description": "Replaces the `max` value shown after the track.",
         "name": "after"
       }
     ],
     "events": [
       {
         "name": "onRangeDrag",
-        "description": "Fired continuously while the thumb is dragged. Prefer `onRangeOutputValueChange` for committed values; this one fires on every move."
+        "description": "Fired once the value settles: debounced, 300ms after the last movement of a thumb (or typing in the number field). Single mode sends `{ value }`; dual mode (`behavior=\"range\"`) sends `{ minValue, maxValue }` (the current lower and upper values) plus the initial `minSelected` and `maxSelected`."
       },
       {
         "name": "onRangeOutputValueChange",
-        "description": "Fired when the range's output value changes. Detail: `{ value }`."
+        "description": "Fired on every keystroke in a number field (`hasOutput`), with the typed number as `e.detail.value` (before it is clamped to `min`/`max` or snapped to `step`)."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Diameter of the thumb. Defaults to `var(--al-theme-space)` (16px).",
+        "name": "--al-range-thumb-size"
+      },
+      {
+        "description": "Height of the track. Defaults to `0.25rem`.",
+        "name": "--al-range-track-height"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -58,83 +67,83 @@
       "additionalProperties": false,
       "properties": {
         "hideLabel": {
-          "description": "Hide label?\n- If true, hides the label from displaying",
+          "description": "Whether the label is visually hidden. It stays the slider's accessible name.",
           "type": "boolean"
         },
         "isError": {
-          "description": "Error state",
+          "description": "Whether the slider shows the error treatment. In single mode the error note only shows while\nthis is set.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "Disabled attribute",
+          "description": "Whether the slider (both thumbs and any number field) is disabled.",
           "type": "boolean"
         },
         "handleLabelUnit": {
-          "description": "Handle label unit attribute",
+          "description": "A unit appended to the value in the thumb tooltip (`hasTooltip`), such as `%` or ` kg`.\nSingle mode only. (It is the thumb, or handle, label's unit, not an event handler.)",
           "type": "string"
         },
         "min": {
-          "description": "Min property for range",
+          "description": "The lowest selectable value. Defaults to 0.",
           "type": "number"
         },
         "minSelected": {
-          "description": "Minselected property for range",
+          "description": "Dual mode: the starting lower value, read on the first render (ignored when outside\n`min`..`max`). The live lower value is `lowerRangeValue`.",
           "type": "number"
         },
         "max": {
-          "description": "Max property for range",
+          "description": "The highest selectable value. Defaults to 100.",
           "type": "number"
         },
         "maxSelected": {
-          "description": "Maxselected property for range",
+          "description": "Dual mode: the starting upper value, read on the first render (ignored when outside\n`min`..`max`). The live upper value is `upperRangeValue`.",
           "type": "number"
         },
         "step": {
-          "description": "Step for range",
+          "description": "The increment the value moves in. Defaults to 1.",
           "type": "number"
         },
         "hasOutput": {
-          "description": "Shows input value",
+          "description": "Whether to show a number field beside the slider (two in dual mode) for typing the value.",
           "type": "boolean"
         },
         "value": {
-          "description": "Input value",
+          "description": "Single mode: the current value. Defaults to `min`; updates as the user drags or types.",
           "type": "number"
         },
         "lowerRangeValue": {
-          "description": "Input value for lower range of range",
+          "description": "Dual mode: the current lower value. Set from `minSelected` (or `min`) on the first render and\nupdated as the user moves the lower thumb.",
           "type": "number"
         },
         "upperRangeValue": {
-          "description": "Input value for upper range of range",
+          "description": "Dual mode: the current upper value. Set from `maxSelected` (or `max`) on the first render and\nupdated as the user moves the upper thumb.",
           "type": "number"
         },
         "label": {
-          "description": "Slide Label",
+          "description": "The visible label, tied to the single slider with `<label for>` (and the prefix of the thumb\nnames in dual mode). Without it the slider is named \"Range\".",
           "type": "string"
         },
         "fieldNote": {
-          "description": "Field note text",
+          "description": "Helper text shown below the slider; the single slider references it with `aria-describedby`.",
           "type": "string"
         },
         "errorNote": {
-          "description": "Error note text",
+          "description": "Error text shown below the slider (with the `error` slot as an alternative). In single mode it\nshows only while `isError` is set.",
           "type": "string"
         },
         "ariaDescribedBy": {
-          "description": "Aria described by\n- Used to connect the field note in select to the select menu for accessibility",
+          "description": "The id given to the field note, which the single slider references with `aria-describedby`.\nGenerated when a `fieldNote` is set; it is not a reference to an element of yours.",
           "type": "string"
         },
         "fieldId": {
-          "description": "The unique id of the field",
+          "description": "The id of the single slider's input, which its `<label>` points at. A unique id is generated\nwhen omitted.",
           "type": "string"
         },
         "name": {
-          "description": "Name attribute forwarded to the underlying `<input type=\"range\">`.\n- Previously hardcoded to `\"range\"`, which silently overrode whatever the\n  consumer submitted the field as.",
+          "description": "The `name` of the single slider's `<input type=\"range\">`.\n- Previously hardcoded to `\"range\"`, which silently overrode whatever the\n  consumer submitted the field as.",
           "type": "string"
         },
         "hasTooltip": {
-          "description": "Displays value label above range",
+          "description": "Whether to show the current value in a tooltip above the thumb (single mode).",
           "type": "boolean"
         },
         "behavior": {

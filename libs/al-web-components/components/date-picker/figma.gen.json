@@ -1,0 +1,61 @@
+{
+  "$comment": "Per-component Figma-generation config (see altitude-figma-generate skill). Measured CLOSED, like al-combobox: label, readonly field, both glyphs, field note. The open popup is an out-of-flow al-calendar panel, and Calendar has its own set. anatomyCase: Label=shown, the code default (`hideLabel` has no initializer, date-picker.ts:74); alphabetical-first would have sampled Label=hidden. caseAxes: Label pairs with hideLabel explicitly, because the name-matcher otherwise pairs the dimension with the `label` STRING prop; State is the attribute-driven compound (isError / isDisabled), same convention as checkbox-group and radio-group, and the shape of the live Select and Combobox sets (Label Hidden/Shown x State Default/Disabled/Error, canvas-contracts 2026-11-29). Every one of the 6 combinations is measured. nestedProps mirror al-select's curation for the shared Input set, whose live properties (Show Helper, Show Label, Slot After, Slot Before, State, Text, Placeholder) come from canvas-contracts/al-input.canvas.json: the picker owns its field note outside the Input, so Show Helper stays off, and both slots are on. $glyphs, in Icon Before then Icon After order: al-icon-calendar renders Phosphor `calendar` and al-icon-chevron-down renders Phosphor `caret-down` (icon/icons/calendar.ts, chevron-down.ts; date-picker.ts:425-426). The nested Input's and field notes' Error/Disabled faces need no curation: the builder derives them from the measured al-is-error / al-is-disabled modifiers. rootWidth: .al-c-date-picker is `width: 100%; min-width: max-content` (date-picker.scss), so it is sized by its container, not its content, as al-select is. No Open variant (2026-11-30): the popup is driven by isActiveCalendar, an @internal @state that the contract does not carry, and derive-ops never fabricates an unbacked case axis; the open face is the Calendar set inside a top-layer popover. A public open prop would make it measurable. Copy (2026-11-30, fix2): label and placeholder live on the nested Input's own Text / Placeholder properties and the notes on the Field Note instances' Text, so both are curated $expose (isExposedInstance): a designer edits the copy on the Date Picker instance without drilling in, and those props count as represented. Every other prop and both slots are curated omits with reasons in the contract. The Calendar/CaretDown glyphs are sized to their measured al-icon boxes (the caret is al-c-icon--lg, 24px, drawn over al-input's 20px Icon After).",
+  "anatomyCase": "Label=shown",
+  "caseAxes": [
+    {
+      "dimension": "Label",
+      "prop": "hideLabel",
+      "property": "Label",
+      "valueMap": {
+        "hidden": "Hidden",
+        "shown": "Shown"
+      }
+    },
+    {
+      "dimension": "State",
+      "props": [
+        "isError",
+        "isDisabled"
+      ],
+      "property": "State",
+      "implicitDefault": "Default",
+      "valueMap": {
+        "Default": "Default",
+        "Error": "Error",
+        "Disabled": "Disabled"
+      }
+    }
+  ],
+  "nestedProps": {
+    "al-input": {
+      "Show Label": true,
+      "Show Helper": false,
+      "Placeholder": "Placeholder",
+      "Slot Before": true,
+      "Slot After": true,
+      "$glyphs": [
+        "Calendar",
+        "CaretDown"
+      ],
+      "$expose": [
+        "label",
+        "placeholder"
+      ],
+      "$overrides": [
+        {
+          "$when": {
+            "Label": "Hidden"
+          },
+          "Show Label": false
+        }
+      ]
+    },
+    "al-field-note": {
+      "$expose": [
+        "fieldNote",
+        "errorNote"
+      ]
+    }
+  },
+  "rootWidth": true
+}

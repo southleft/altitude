@@ -10,26 +10,43 @@ import { ALIconChevronLeft } from '../icon/icons/chevron-left';
 import { ALIconChevronRight } from '../icon/icons/chevron-right';
 import { ALTabPanel } from '../tab-panel/tab-panel';
 import { ALTab } from '../tab/tab';
-import { TabsController } from '../../controllers/tabs';
 import styles from './tabs.scss';
 
 /**
- * Component: al-tabs
- * @slot - The tab items for the tabs
- * @slot panel - The tab panels that correspond to the slotted tab items
+ * A tab set: a row of `<al-tab>` labels that switches which `<al-tab-panel>`
+ * below it is visible. Use it to divide ONE context into peer views the user
+ * moves between without leaving the page (Positions / Open orders / History
+ * under a portfolio; Overview / Usage / Tokens on a component page).
  *
- * @event onTabsChange - Fired when the active tab changes, whether by user interaction or programmatically. Detail: `{ value, activeTabIdx }`.
+ * Structure: every direct `<al-tab>` child goes in the default slot and every
+ * `<al-tab-panel slot="panel">` in the `panel` slot. They pair up by ORDER —
+ * the first tab shows the first panel — so keep the two lists the same length.
+ * `<al-tabs>` owns all selection state: it sets `isActive` on exactly one tab
+ * and its panel from `activeIndex`. Tabs and panels added later are wired up
+ * automatically.
+ *
+ * Keyboard: the tabs form one Tab stop (roving `tabindex`). ArrowLeft and
+ * ArrowRight move to the previous / next enabled tab and show its panel
+ * (wrapping at both ends); Home and End jump to the first / last enabled tab.
+ * Disabled tabs are skipped. Keys pressed inside a panel are never intercepted.
+ * When the tabs overflow their container, Previous / Next buttons appear at
+ * the ends of the row; each selects the neighbouring tab.
+ *
+ * Do not use it for: navigation between pages or routes (use links, e.g.
+ * `<al-link>` or `<al-menu>`); a multi-step task with an order
+ * (`<al-stepper>`); collapsible sections the user may open several of at once
+ * (`<al-accordion>`); a choice of value inside a form (`<al-radio-group>` or
+ * `<al-select>`).
+ *
+ * @summary Switches between peer panels of content inside one view.
+ *
+ * @slot - The `<al-tab>` elements, in display order.
+ * @slot panel - The `<al-tab-panel slot="panel">` elements, in the same order as the tabs.
+ *
+ * @fires {CustomEvent<{ value: ALTab; activeTabIdx: number }>} onTabsChange - Fired when the USER selects a tab: a click, ArrowLeft/ArrowRight/Home/End, or a scroll button. Clicking the tab that is already selected fires it again. NOT fired when `activeIndex` is set programmatically. `value` is the selected `<al-tab>` element and `activeTabIdx` its zero-based index.
  */
 export class ALTabs extends ALElement {
   static el = 'al-tabs';
-
-  /**
-   * T5.1 — headless TabsController hosts the focus/selectedIndex state.
-   * The host's existing keyboard handler (handleOnTabKeydown) keeps
-   * pre-existing detail-payload behavior; the controller is the
-   * authoritative state owner for tests + downstream framework adapters.
-   */
-  protected tabsCtrl = new TabsController(this, { activation: 'manual' });
 
   private elementMap = register({
     elements: [
@@ -49,46 +66,54 @@ export class ALTabs extends ALElement {
   }
 
   /**
-   * Tabs variant
-   * - **default** Tabs are left-aligned, and the width of each tab is defined by the length of its content
-   * - **stretch** Tabs stretch horizontally to have equal widths, which is calculated by the width of the screen divided by the number of tabs
+   * Tab layout. Unset (the default) sizes each tab to its label and packs them
+   * from the start; `stretch` makes every tab an equal share of the full width
+   * (it sets each tab's `--al-tab-width` to `100%`).
+   * - **stretch** tabs grow to equal widths across the whole tab row
    */
   @property()
   accessor variant: 'stretch';
 
   /**
-   * Active tab state
-   * - Sets the initial active tab (e.g. 0 sets the first tab, 1 sets the second tab, etc.)
+   * Zero-based index of the selected tab. Defaults to `0` (the first tab).
+   * Set it to choose the initial tab or to switch tabs from code — the matching
+   * panel is shown and every other one hidden. Setting it does NOT fire
+   * `onTabsChange`; user selections update it before that event fires.
    */
   @property({ type: Number })
   accessor activeIndex: number;
 
   /**
-   * Active tab state
+   * The selected `<al-tab>` element, kept in step with `activeIndex`.
+   * @internal
    */
   @state()
   accessor activeTab: ALTab;
 
   /**
-   * If the tabs lists is overflowing, sets to true
+   * True while the tabs overflow the row, which shows the scroll buttons.
+   * @internal
    */
   @state()
   accessor isScrollable: boolean = false;
 
   /**
-   * Query the tabs list container
+   * The rendered tab list container.
+   * @internal
    */
   @query('.al-c-tabs__list')
   accessor tabsList: HTMLElement;
 
   /**
-   * Query all the ALTab's
+   * The slotted `<al-tab>` elements.
+   * @internal
    */
   @queryAssignedElements({ flatten: true, slot: '' })
   accessor tabItems: Array<ALTab>;
 
   /**
-   * Query all the ALTabPanel's
+   * The slotted `<al-tab-panel>` elements.
+   * @internal
    */
   @queryAssignedElements({ flatten: true, slot: 'panel' })
   accessor tabPanels: Array<ALTabPanel>;
@@ -97,6 +122,7 @@ export class ALTabs extends ALElement {
     super();
     this.handleOnScroll = this.handleOnScroll.bind(this);
     this.handleOnResize = this.handleOnResize.bind(this);
+    this.handleOnSlotChange = this.handleOnSlotChange.bind(this);
   }
 
   /**
@@ -118,33 +144,29 @@ export class ALTabs extends ALElement {
   }
 
   /**
-   * Synchronize tabs with tab panels
-   * 1. Iterate through each tab item
-   * 2. Generate a unique ID for the tab item
-   * 3. Set the index and ariaId on the tab item
-   * 4. Generate a unique aria-controls value for the tab item
-   * 5. Set the index, ariaLabelledBy, and ariaId on the corresponding tab panel
+   * Pair each tab with the panel at the same position.
+   * 1. Give the tab its index and an id for its button
+   * 2. Give the matching panel its index, the tab's text as its accessible name
+   *    (an `aria-labelledby` IDREF cannot reach the tab's button, which lives
+   *    in another shadow root) and bookkeeping ids
+   * @internal
    */
   syncTabWithPanel() {
-    /* 1 */
-    this.tabItems.forEach((tab, index) => {
-      /* 2 */
-      const tabAriaId = 'al-c-tab__' + nanoid();
-      /* 3 */
+    const tabs = this.tabItems || [];
+    const panels = this.tabPanels || [];
+    tabs.forEach((tab, index) => {
+      /* 1 */
       tab.idx = index;
-      tab.ariaId = tabAriaId;
-      /* 4 */
-      const tabPanelAriaId = `al-c-tab-panel__` + nanoid();
-      /* 5 */
-      const tabPanel = this.tabPanels[index];
+      tab.ariaId = tab.ariaId || 'al-c-tab__' + nanoid();
+      /* 2 */
+      const tabPanel = panels[index];
       if (tabPanel) {
         tabPanel.idx = index;
-        tabPanel.ariaLabelledBy = tabAriaId;
-        tabPanel.ariaId = tabPanelAriaId;
-        /* 4 — only point aria-controls at a panel that actually exists. A tab
-           with more tabs than panels used to reference a generated id that was
-           never rendered (axe `aria-valid-attr-value`). */
-        tab.ariaControls = tabPanelAriaId;
+        tabPanel.ariaLabelledBy = tab.ariaId;
+        tabPanel.ariaId = tabPanel.ariaId || 'al-c-tab-panel__' + nanoid();
+        tabPanel.tabLabel = (tab.textContent || '').replace(/\s+/g, ' ').trim() || undefined;
+        /* Bookkeeping only: never rendered (see ALTab.ariaControls). */
+        tab.ariaControls = tabPanel.ariaId;
       } else {
         tab.ariaControls = undefined;
       }
@@ -152,67 +174,88 @@ export class ALTabs extends ALElement {
   }
 
   /**
-   * First updated lifecycle
-   * 1. Synchronize tab elements with their corresponding panels to ensure accessibility
-   * 2. Wait for the update to complete before proceeding to the next steps
-   * 3. Set the active tab based on the user-defined 'activeIndex' or default to the first tab
-   * 4. Determine is the tabs have scrolling
+   * Show exactly one tab and its panel as active, from `activeIndex`.
+   * Idempotent: every path that changes the selection ends here.
+   * @internal
    */
-  async firstUpdated() {
-    this.syncTabWithPanel(); /* 1 */
-    await this.updateComplete; /* 2 */
-    this.activeIndex = this.activeIndex ? this.activeIndex : 0;
-    this.activeTab = this.tabItems[this.activeIndex] || this.tabItems[0]; /* 3 */
-    this.setIsScrollable(); /* 4 */
+  syncActiveState() {
+    const tabs = this.tabItems || [];
+    const panels = this.tabPanels || [];
+    const index = this.resolvedIndex();
+    this.activeTab = index === -1 ? undefined : tabs[index];
+    tabs.forEach((tab, i) => {
+      tab.isActive = i === index;
+    });
+    panels.forEach((panel, i) => {
+      panel.isActive = i === index;
+    });
+  }
+
+  /** `activeIndex` clamped to a real tab; -1 when there are no tabs. */
+  private resolvedIndex(): number {
+    const count = (this.tabItems || []).length;
+    if (!count) return -1;
+    const index = Number(this.activeIndex);
+    return Number.isInteger(index) && index >= 0 && index < count ? index : 0;
   }
 
   /**
-   * Updated lifecycle hook
-   * 1. Iterate through changed component properties and their old values
-   * 2. Check if 'activeIndex' has changed
-   * 3. Wait for the component update to complete before continuing
-   * 4. Deactivate the previously active tab and set the new active tab
+   * First updated lifecycle
+   * 1. Pair the slotted tabs with their panels
+   * 2. Default `activeIndex` to the first tab and show the matching panel
+   * 3. Determine whether the tab row overflows
    */
-  async updated(changedProperties: Map<string, unknown>) {
-    /* 1 */
-    for (const [propName, oldValue] of changedProperties) {
-      if (propName === 'activeIndex' && this.activeIndex !== oldValue) {
-        /* 2 */
-        await this.updateComplete; /* 3 */
-        if (this.activeTab) {
-          this.setInactiveTab(); /* 4 */
-        }
-        this.activeTab = this.tabItems[this.activeIndex];
-      }
+  async firstUpdated() {
+    this.syncTabWithPanel(); /* 1 */
+    await this.updateComplete;
+    /* 2 */
+    if (!Number.isInteger(Number(this.activeIndex)) || this.activeIndex === null || this.activeIndex === undefined) {
+      this.activeIndex = 0;
     }
-    if (this.activeTab) {
-      this.setActiveTab();
+    this.syncActiveState();
+    this.setIsScrollable(); /* 3 */
+  }
+
+  /**
+   * Updated lifecycle: a changed `activeIndex` (attribute, property or user
+   * selection) re-applies the selection to every tab and panel.
+   */
+  updated(changedProperties: Map<string, unknown>) {
+    if (changedProperties.has('activeIndex')) {
+      this.syncActiveState();
     }
+  }
+
+  /**
+   * Tabs or panels were added, removed or reordered: re-pair and re-apply.
+   * @internal
+   */
+  handleOnSlotChange() {
+    this.syncTabWithPanel();
+    this.syncActiveState();
+    this.setIsScrollable();
   }
 
   /**
    * Set active tab
    * 1. Mark the active tab as visually active
-   * 2. Find and mark the active tab panel as active based on the tab's index
+   * 2. Mark the panel at the same position as active
+   * @internal
    */
   setActiveTab() {
-    if (this.activeTab) {
-      this.activeTab.isActive = true;
-    }
-    const activePanel = this.tabPanels.find((tabPanel) => tabPanel.idx === this.activeIndex);
-    if (activePanel) {
-      activePanel.isActive = true;
-    }
+    this.syncActiveState();
   }
 
   /**
-   * Set inactive tab
-   * 1. Visually disable the currently active tab
-   * 2. Disable the currently active tab panel based on the active tab's index
+   * Set inactive tab: clears the active state of the current tab and its panel.
+   * @internal
    */
   setInactiveTab() {
-    this.activeTab.isActive = false;
-    const activePanel = this.tabPanels.find((tabPanel) => tabPanel.idx === this.activeIndex);
+    const index = (this.tabItems || []).indexOf(this.activeTab);
+    if (this.activeTab) {
+      this.activeTab.isActive = false;
+    }
+    const activePanel = (this.tabPanels || [])[index];
     if (activePanel) {
       activePanel.isActive = false;
     }
@@ -221,6 +264,7 @@ export class ALTabs extends ALElement {
   /**
    * Handle the scrolling behavior of the tab list
    * 1. Check if the tab list is overflowing
+   * @internal
    */
   handleOnScroll() {
     this.setIsScrollable(); /* 1 */
@@ -229,155 +273,140 @@ export class ALTabs extends ALElement {
   /**
    * Handle the resize behavior of the window
    * 1. Check if the tab list is overflowing
+   * @internal
    */
   handleOnResize() {
     this.setIsScrollable(); /* 1 */
   }
 
   /**
-   * Set the 'isScrollable' state based on whether the .al-c-tabs__list element is overflowing.
-   * 1. Check if the scroll width of the tab list is greater than its client width
-   * 2. If it's overflowing, set 'isScrollable' to true
-   * 3. If it's not overflowing, set 'isScrollable' to false
+   * Set `isScrollable` from whether the tab list overflows horizontally.
+   * @internal
    */
   setIsScrollable() {
-    /* 1 */
-    if (this.tabsList.scrollWidth > this.tabsList.clientWidth) {
-      this.isScrollable = true; /* 2 */
-    } else {
-      this.isScrollable = false; /* 3 */
-    }
+    if (!this.tabsList) return;
+    this.isScrollable = this.tabsList.scrollWidth > this.tabsList.clientWidth;
   }
 
   /**
-   * Handle on select of a tab
-   * 1. Remove preivously selected tab selected state
-   * 2. Make the selected tab active
-   * 3. Dispatch a custom event
+   * Select the tab at `index`, show its panel and report the user selection.
+   * 1. Update `activeIndex` and apply it synchronously, so the event detail
+   *    already names the new tab
+   * 2. Dispatch `onTabsChange`
+   */
+  private selectIndex(index: number) {
+    /* 1 */
+    this.activeIndex = index;
+    this.syncActiveState();
+    /* 2 */
+    this.dispatch({
+      eventName: 'onTabsChange',
+      detailObj: {
+        value: this.activeTab,
+        activeTabIdx: this.activeIndex
+      }
+    });
+  }
+
+  /**
+   * The next enabled tab index from `from`, stepping by `step` (+1 / -1) and
+   * wrapping at both ends. Returns `from` when every other tab is disabled.
+   */
+  private enabledIndexFrom(from: number, step: number): number {
+    const tabs = this.tabItems || [];
+    const count = tabs.length;
+    if (!count) return -1;
+    let index = from;
+    for (let i = 0; i < count; i++) {
+      index = (index + step + count) % count;
+      if (!tabs[index].isDisabled) return index;
+    }
+    return from;
+  }
+
+  /**
+   * Handle a click on a tab (its `onTabSelect` event).
+   * 1. Ignore events that did not come from one of this set's tabs
+   * 2. Select the clicked tab and report it
+   * @internal
    */
   handleOnTabSelect(e: CustomEvent<{ target: Event }>) {
-    if (this.activeTab) {
-      this.setInactiveTab(); /* 1 */
-    }
+    /* 1 */
+    const index = (this.tabItems || []).indexOf(e.target as ALTab);
+    if (index === -1 || this.tabItems[index].isDisabled) return;
     /* 2 */
-    this.activeTab = e.target as ALTab;
-    const activeIndex = this.tabItems.findIndex((tab) => tab === this.activeTab);
-    this.activeIndex = activeIndex;
-    this.setActiveTab();
-    /* 3 */
-    this.dispatch({
-      eventName: 'onTabsChange',
-      detailObj: {
-        value: this.activeTab,
-        activeTabIdx: this.activeIndex
-      }
-    });
+    this.selectIndex(index);
   }
 
   /**
-   * Handle on keydown
-   * 1. If arrowRight key is pressed, set the next tab to active
-   * 2. If arrowLeft key is pressed, set the previous tab to active
-   * 3. If home key is pressed, set the first tab to active
-   * 4. If end key is pressed, set the last tab to active
-   * @fires tabChange
+   * Handle keydown on the tab list (the tabs only; panels never reach it).
+   * 1. ArrowRight / ArrowLeft: next / previous enabled tab, wrapping
+   * 2. Home / End: first / last enabled tab
+   * @internal
    */
   handleOnTabKeydown(e: KeyboardEvent) {
-    const { target } = e as any;
-    const focused = document.activeElement as ALTab;
-    if (focused && focused instanceof ALTab || focused.tagName.match('al-TAB')) {
-      switch (e.key) {
-        case 'ArrowRight':
-          e.preventDefault();
-          this.setActiveAdjacentTab(target as ALTab, false, true, null);
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          this.setActiveAdjacentTab(target as ALTab, true, true, null);
-          break;
-        case 'Home':
-          e.preventDefault();
-          this.setActiveAdjacentTab(this.tabItems[this.tabItems.length - 1], false, true, null);
-          break;
-        case 'End':
-          e.preventDefault();
-          this.setActiveAdjacentTab(this.tabItems[0], true, true, null);
-          break;
-      }
+    const tabs = this.tabItems || [];
+    const current = tabs.indexOf(e.target as ALTab);
+    if (current === -1) return;
+    let next = -1;
+    switch (e.key) {
+      case 'ArrowRight':
+        next = this.enabledIndexFrom(current, 1); /* 1 */
+        break;
+      case 'ArrowLeft':
+        next = this.enabledIndexFrom(current, -1); /* 1 */
+        break;
+      case 'Home':
+        next = this.enabledIndexFrom(tabs.length - 1, 1); /* 2 */
+        break;
+      case 'End':
+        next = this.enabledIndexFrom(0, -1); /* 2 */
+        break;
+      default:
+        return;
     }
+    e.preventDefault();
+    if (next === -1) return;
+    this.selectIndex(next);
+    this.focusActiveTab();
+  }
+
+  /** Move focus to the selected tab's button once it has re-rendered. */
+  private async focusActiveTab() {
+    const tab = this.activeTab;
+    if (!tab) return;
+    await tab.updateComplete;
+    this.setTabFocus();
   }
 
   /**
-   * Focus the button element inside the active tab
-   * 1. Query the shadow DOM of the active tab for the button element with the class 'al-c-tab'
-   * 2. Set the focus on the found button element, making it the active element
+   * Focus the button element inside the active tab.
+   * @internal
    */
   setTabFocus() {
-    const buttonElement = this.activeTab.shadowRoot.querySelector<HTMLButtonElement>('.al-c-tab'); /* 1 */
-    buttonElement.focus(); /* 2 */
+    this.activeTab?.shadowRoot?.querySelector<HTMLButtonElement>('.al-c-tab')?.focus();
   }
 
   /**
-   * Set the selected tab to the previous or next tab based on the 'isPrevious' flag
-   * @param currentTab - The currently active tab
-   * @param isPrevious - A flag indicating whether to select the previous tab (true) or the next tab (false)
-   * @fires tabChange - Emits a 'tabChange' event with information about the newly selected tab
-   * 1. Get the index of the currently active tab
-   * 2. Calculate the total number of tabs in the list
-   * 3. Deactivate the currently active tab
-   * 4. Calculate the index of the new tab based on the 'isPrevious' flag
-   * 5. Handle boundary conditions by looping to the other end if necessary
-   * 6. Find the next valid tab that is not disabled
-   * 7. Handle boundary conditions again if necessary
-   * 8. Set the newly selected tab as the active one
-   * 9. Ensure the newly selected tab has completed its updates
-   * 10. Set focus to the newly selected tab, else only set focus on tab and back to the button
-   * 11. Emit a 'tabChange' event to indicate the change in the selected tab
+   * Select the tab before (`isPrevious`) or after `currentTab`, skipping
+   * disabled tabs and wrapping at both ends, then focus it. Used by the
+   * keyboard and by the Previous / Next scroll buttons; when `tabFocusOnly` is
+   * false (a scroll button click), focus is returned to the button pressed.
+   * Fires `onTabsChange`.
+   * @internal
    */
   async setActiveAdjacentTab(currentTab: ALTab, isPrevious: boolean, tabFocusOnly: boolean, e: Event) {
-    const activeIndex = currentTab.idx; /* 1 */
-    const tabListLength = this.tabItems.length - 1; /* 2 */
-    this.setInactiveTab(); /* 3 */
-    let newIndex = isPrevious ? activeIndex - 1 : activeIndex + 1; /* 4 */
-    /* 5 */
-    if (newIndex < 0) {
-      newIndex = tabListLength;
-    } else if (newIndex > tabListLength) {
-      newIndex = 0;
-    }
-    /* 6 */
-    while (this.tabItems[newIndex].isDisabled) {
-      newIndex = isPrevious ? newIndex - 1 : newIndex + 1;
-      /* 7 */
-      if (newIndex < 0) {
-        newIndex = tabListLength;
-      } else if (newIndex > tabListLength) {
-        newIndex = 0;
-      }
-    }
-    /* 8 */
-    this.activeIndex = newIndex;
-    this.activeTab = this.tabItems[newIndex];
-    this.setActiveTab();
-    await this.activeTab.updateComplete; /* 9 */
-    /* 10 */
-    if (tabFocusOnly) {
-      this.setTabFocus();
-    } else {
-      this.setTabFocus();
+    const tabs = this.tabItems || [];
+    const from = Math.max(0, tabs.indexOf(currentTab));
+    const next = this.enabledIndexFrom(from, isPrevious ? -1 : 1);
+    if (next === -1) return;
+    this.selectIndex(next);
+    await this.activeTab?.updateComplete;
+    this.setTabFocus();
+    if (!tabFocusOnly && e) {
       const target = e.target as ALButton;
-      if (target && target instanceof ALButton || target.tagName.match('al-BUTTON')) {
-        target.shadowRoot.querySelector<HTMLButtonElement>('.al-c-button').focus();
-      }
+      target?.shadowRoot?.querySelector<HTMLButtonElement>('.al-c-button')?.focus();
     }
-    /* 11 */
-    this.dispatch({
-      eventName: 'onTabsChange',
-      detailObj: {
-        value: this.activeTab,
-        activeTabIdx: this.activeIndex
-      }
-    });
   }
 
   render() {
@@ -410,7 +439,7 @@ export class ALTabs extends ALElement {
             @keydown=${this.handleOnTabKeydown}
             @onTabSelect=${this.handleOnTabSelect}
           >
-            <slot></slot>
+            <slot @slotchange=${this.handleOnSlotChange}></slot>
           </div>
           ${this.isScrollable
             ? html`
@@ -428,7 +457,7 @@ export class ALTabs extends ALElement {
             : null}
         </header>
         <div class="al-c-tabs__body">
-          <slot name="panel"></slot>
+          <slot name="panel" @slotchange=${this.handleOnSlotChange}></slot>
         </div>
       </div>
     ` as TemplateResult<1>;

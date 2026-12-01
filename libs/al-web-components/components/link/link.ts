@@ -1,18 +1,41 @@
-import { html, unsafeCSS } from 'lit';
+import { html, nothing, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { ALElement } from '../ALElement';
 import styles from './link.scss';
 
 /**
- * Component: al-link
- * @slot - The link text
- * @slot after - Content to display after the link text, typically an icon
- *   (an external-link or chevron affordance). The link is `inline-flex` with a
- *   `--al-theme-space-xs` gap, and each size variant re-binds `--al-icon-width` /
- *   `--al-icon-height`, so a slotted icon is sized by the variant automatically.
+ * An inline text link in the primary colour, underlined, with an optional
+ * trailing icon. It renders a native `a` when `href` is set and a native
+ * `button type="button"` styled as a link when it is not.
  *
- *     <al-link href="/docs">Read the docs<al-icon-chevron-right slot="after"></al-icon-chevron-right></al-link>
+ * Use it with `href` for navigation: in running text, in lists of links, in a
+ * header nav or a footer column. Use the no-`href` form only for an in-page
+ * action that must read as a link (an inline "Show details" toggle); for a
+ * standalone action, prefer `al-button` (`variant="bare"` for a quiet one).
+ * Do not use it for the brand mark (use `al-logo`) or for a link that must
+ * look like a button (use `al-button` with `href`).
+ *
+ * Behaviour and accessibility:
+ * - `target="_blank"` adds `rel="noopener"`. Say in the link text (or
+ *   `linkTitle`) that it opens a new tab.
+ * - `label` becomes `aria-label`, which REPLACES the visible text for
+ *   assistive technology. Use it only to add context to vague text ("Read
+ *   more" becomes "Read more about pricing"), and keep the visible words in it
+ *   (WCAG 2.5.3 Label in Name). Prefer descriptive visible text.
+ * - `isDisabled` makes the link inert: the `a` loses its `href` (so it is not
+ *   focusable and does not navigate) and is exposed as a disabled link; the
+ *   `button` form gets `aria-disabled="true"` and stays focusable. Clicks are
+ *   swallowed in both forms, so listeners on the element do not run.
+ * - The `hidden` attribute hides it, even though the host is
+ *   `display: contents`.
+ *
+ * @summary Inline text link (an `a` with href, a link-styled button without); optional trailing icon slot.
+ *
+ * @slot - The link text. Keep it descriptive on its own ("View all orders", not "Click here").
+ * @slot after - Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.
+ *
+ * @cssproperty --al-link-text-decoration - The link's `text-decoration`. Defaults to `underline`; set it to `none` only where the context already signals a link (a nav bar, a menu).
  */
 export class ALLink extends ALElement {
   static el = 'al-link';
@@ -22,60 +45,75 @@ export class ALLink extends ALElement {
   }
 
   /**
-   * The link URL
+   * The URL to navigate to.
+   * When set the link renders an `a`; when unset it renders a `button
+   * type="button"` styled as a link, for in-page actions.
    */
   @property()
   accessor href: string;
 
   /**
-   * Variant
-   * - **default** renders a link with the al-theme-typography-body-md preset
-   * - **xs** renders a link with the al-theme-typography-body-xs preset
-   * - **sm** renders a link with the al-theme-typography-body-sm preset
-   * - **lg** renders a link with the al-theme-typography-body-lg preset
+   * The text size. Unset renders body-md (16px).
+   * - **xs** body-xs (12px)
+   * - **sm** body-sm (14px)
+   * - **lg** body-lg (20px)
    */
   @property()
   accessor variant: 'xs' | 'sm' | 'lg';
 
   /**
-   * Target attribute for a link (i.e. set to _blank to open in new tab)
-   * - **_blank** yields a link that opens in a new tab
-   * - **_self** yields a link that loads the URL into the same browsing context as the current one. This is the default behavior
-   * - **_parent** yields a link that loads the URL into the parent browsing context of the current one. If there is no parent, this behaves the same way as _self
-   * - **_top** yields a link that loads the URL into the top-level browsing context. If there is no parent, this behaves the same way as _self.
+   * Where to open the URL. Only applies when `href` is set.
+   * - **_blank** a new tab or window; `rel="noopener"` is added for you
+   * - **_self** the current browsing context (the browser default)
+   * - **_parent** the parent browsing context, or `_self` when there is none
+   * - **_top** the top-level browsing context, or `_self` when there is none
    */
   @property()
   accessor target: '_blank' | '_self' | '_parent' | '_top';
 
   /**
-   * Aria label attribute
-   * - Optional aria-label for a11y
-   * - Most screen readers will read out loud the aria-label attribute in place of the link text. This is used for links that have text such as 'Learn more' or 'Read more'.
+   * An accessible name that REPLACES the visible text for assistive technology (rendered as `aria-label`).
+   * Use it only to add context to a vague visible text, and include the visible
+   * words in it: visible "Read more", label "Read more about pricing".
    */
   @property()
   accessor label: string;
 
   /**
-   * Aria Labelled By attribute
-   * - Optional aria-labelledby for a11y
-   * - There may be instances where a nearby headline can act is the perfect label for a general link.
+   * The id of an element whose text names this link (rendered as `aria-labelledby`), for example a nearby card heading.
+   * The id must be in the same DOM scope as the link: an id inside another
+   * component's shadow root cannot be referenced.
    */
   @property()
   accessor ariaLabelledBy: string;
 
   /**
-   * Title attribute
-   * - Optional title for a11y
-   * - If a link opens a new window or performs an action, use the title attribute to provide a tooltip with additional information.
+   * Tooltip text (rendered as the `title` attribute), for supplementary information such as "Opens in a new tab".
+   * Not a substitute for descriptive link text: many users never see it.
    */
   @property()
   accessor linkTitle: string;
 
   /**
-   * Disabled attribute
+   * Makes the link inert and dims it.
+   * With `href`, the `a` is rendered without its `href` (not focusable, no
+   * navigation) and exposed as a disabled link; without `href`, the button gets
+   * `aria-disabled="true"`. Clicks are swallowed in both cases.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
+
+  /**
+   * Swallow activation while disabled.
+   * `stopImmediatePropagation` keeps the click from reaching listeners on the
+   * host (it is composed, so it would otherwise bubble straight out of the
+   * shadow root).
+   */
+  private handleClick(e: MouseEvent) {
+    if (!this.isDisabled) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
 
   render() {
     const componentClassNames = this.componentClassNames('al-c-link', {
@@ -85,35 +123,49 @@ export class ALLink extends ALElement {
       'al-is-disabled': this.isDisabled
     });
 
+    const after = this.slotNotEmpty('after') && html`<span class="al-c-link__after"><slot name="after"></slot></span>`;
+
     if (this.href) {
+      /*
+       * Disabled: drop `href`, which is the only thing that makes an `a`
+       * focusable and navigable, and restore the link role it loses with it,
+       * so assistive technology still hears "link, dimmed". `aria-disabled`
+       * used to be missing on this branch entirely; the class alone styled it
+       * while the link stayed fully live.
+       */
       return html`
         <a
           class="${componentClassNames}"
-          href=${ifDefined(this.href)}
-          target=${ifDefined(this.target)}
+          href=${ifDefined(this.isDisabled ? undefined : this.href)}
+          role=${this.isDisabled ? 'link' : nothing}
+          aria-disabled=${this.isDisabled ? 'true' : nothing}
+          target=${ifDefined(this.isDisabled ? undefined : this.target)}
           aria-label=${ifDefined(this.label)}
           aria-labelledby=${ifDefined(this.ariaLabelledBy)}
           title=${ifDefined(this.linkTitle)}
-          rel=${ifDefined(this.target === '_blank' ? 'noopener' : null)}
+          rel=${ifDefined(this.target === '_blank' && !this.isDisabled ? 'noopener' : undefined)}
+          @click=${this.handleClick}
         >
           <slot></slot>
-          ${this.slotNotEmpty('after') && html`<span class="al-c-link__after"><slot name="after"></slot></span>`}
+          ${after}
         </a>
       `;
-    } else {
-      return html`
-        <button
-          class="${componentClassNames}"
-          aria-label=${ifDefined(this.label)}
-          aria-labelledby=${ifDefined(this.ariaLabelledBy)}
-          title=${ifDefined(this.linkTitle)}
-          aria-disabled=${ifDefined(this.isDisabled)}
-        >
-          <slot></slot>
-          ${this.slotNotEmpty('after') && html`<span class="al-c-link__after"><slot name="after"></slot></span>`}
-        </button>
-      `;
     }
+
+    return html`
+      <button
+        class="${componentClassNames}"
+        type="button"
+        aria-label=${ifDefined(this.label)}
+        aria-labelledby=${ifDefined(this.ariaLabelledBy)}
+        title=${ifDefined(this.linkTitle)}
+        aria-disabled=${this.isDisabled ? 'true' : nothing}
+        @click=${this.handleClick}
+      >
+        <slot></slot>
+        ${after}
+      </button>
+    `;
   }
 }
 

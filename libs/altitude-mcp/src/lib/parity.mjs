@@ -2,8 +2,8 @@
 //
 // MULTI-PROJECT. One component library (`@southleft/al-web-components`) backs more than
 // one design system — Altitude and Southleft today. They share every component;
-// what differs is the brand recipe, the Storybook identity, and WHICH FIGMA FILE
-// each is checked against. That per-design-system record lives in
+// what differs is the design system's stylesheet (project/<id>.css), its docs
+// site, and WHICH FIGMA FILE each is checked against. That per-design-system record lives in
 // `.altitude/ds-projects.json` and is resolved by `./ds-project.mjs`; every
 // entry point here takes an optional `project` (a resolved record, or an id
 // string, or nothing → the registry default).
@@ -27,7 +27,8 @@
 //   code-drift       component source changed since lastSync (code is ahead)
 //   figma-drift      Figma changed since lastSync (Figma is ahead)
 //   conflict         both drifted — needs a human/agent decision on direction
-//   missing-in-figma component exists in code, no Figma component set at all
+//   missing-in-figma component exists in code, no Figma component set at all — or
+//                    the mapped set was looked for and not found (`figmaSetAbsent`)
 //   missing-in-code  Figma set exists (manifest `figmaOnly`), no code component
 //   excluded         deliberately not represented in Figma
 //
@@ -61,6 +62,10 @@ function asProject(project) {
 // repo-wide); use `resolveProject(id).figma.{fileKey,fileName}` instead. Keeping
 // them as default-project aliases would also have made merely IMPORTING this
 // module throw when the registry is missing — resolution is deliberately lazy.
+
+/** The `figmaCurrentDigest` sentinel refresh-figma-digests.mjs writes for a mapped set it could not
+ * find live. Not a digest: see assessEntry(). */
+export const ABSENT_DIGEST = 'absent';
 
 export const STATUS = Object.freeze({
   IN_SYNC: 'in-sync',
@@ -488,7 +493,19 @@ export function assessEntry(entry, current, context = {}) {
   else if (recordedFileKey && currentFileKey) observationProvenance = 'verified';
   else observationProvenance = 'unrecorded';
 
-  const observed = staleObservation ? null : (entry?.figmaCurrentDigest ?? null);
+  /**
+   * THE SET WAS LOOKED FOR AND NOT FOUND. `refresh-figma-digests.mjs` writes the sentinel
+   * `figmaCurrentDigest: 'absent'` for a mapped set it cannot find live (deleted or renamed). It
+   * used to be read as just another digest: truthy, so the entry counted as OBSERVED, and unequal
+   * to `lastSync.figmaDigest`, so it read as Figma drift — "Figma ahead" / "both changed", with an
+   * aiPrompt telling an agent the CODE was behind a set that does not exist (the docs site showed
+   * exactly that for command-palette and ten southleft components). What was observed is that
+   * there is no set: `missing-in-figma`, unobserved, flagged `figmaSetAbsent` so a consumer can
+   * say "mapped to X, not found at the last refresh" rather than "never built".
+   */
+  const rawDigest = staleObservation ? null : (entry?.figmaCurrentDigest ?? null);
+  const figmaSetAbsent = rawDigest === ABSENT_DIGEST;
+  const observed = figmaSetAbsent ? null : rawDigest;
   const figmaObserved = observed !== null;
 
   if (entry?.excluded) {
@@ -496,6 +513,9 @@ export function assessEntry(entry, current, context = {}) {
   }
   if (!entry?.figma?.name) {
     return { status: STATUS.MISSING_IN_FIGMA, driftBasis: 'never-synced', figmaObserved, codeDrift: false, figmaDrift: false, contractMismatches: 0, observationProvenance, staleObservation };
+  }
+  if (figmaSetAbsent) {
+    return { status: STATUS.MISSING_IN_FIGMA, driftBasis: 'never-synced', figmaObserved: false, codeDrift: false, figmaDrift: false, contractMismatches: 0, observationProvenance, staleObservation, figmaSetAbsent: true };
   }
   if (staleObservation) {
     // The set may well exist in the new file, but nothing here has seen it.
@@ -612,9 +632,14 @@ export function resolveComponentRoster(p) {
 
 /**
  * Compute the full parity report for ONE design-system project: one entry per
- * roster component (see `resolveComponentRoster`, joined to its Storybook kind
- * id so the manager sidebar can key by nav item), plus `figmaOnly` sets that
- * have no code component.
+ * roster component (see `resolveComponentRoster`, joined to its story kind id —
+ * the `<kind>` of the story fixture's `<kind>--<story>` ids), plus `figmaOnly`
+ * sets that have no code component.
+ *
+ * `storyId` on each entry is DEPRECATED: it is the `<kind>--docs` id of a
+ * Storybook autodocs page, and Storybook was retired on 2026-08-25, so it
+ * resolves nowhere. It is still emitted because the response shape is
+ * additive-only; read `kindId` (story fixture) or the docs URL instead.
  *
  * @param {object|string} [project] resolved project, id, or omit for default
  */
@@ -636,7 +661,10 @@ export function computeParity(project) {
     const codeHash = hashComponentSource(c.modulePath, view);
     const contract = codeContract(c);
     const story = getStoryInfo(c.modulePath, view);
-    const contractDiff = diffFigmaContract(contract, entry?.figmaContract ?? null);
+    // A set the last refresh could not find has no observed contract to diff against; whatever
+    // `figmaContract` the manifest still holds was read from a set that is gone.
+    const setAbsent = entry?.figmaCurrentDigest === ABSENT_DIGEST;
+    const contractDiff = setAbsent ? null : diffFigmaContract(contract, entry?.figmaContract ?? null);
 
     // A config-level exclusion stands in for a manifest one, so a project whose
     // manifest has not been seeded yet still reports its known exclusions.
@@ -664,7 +692,9 @@ export function computeParity(project) {
     // (no canvas dump / no emitted contract on disk) contributes nothing
     // below; every field it adds is spread in conditionally so an entry with
     // no canvas dump is byte-identical to one computed before this existed.
-    const canvasDiff = canvasContractDiffFor(p, c.tag);
+    // Skipped for an absent set: a projection row describes a set that no longer exists, and an
+    // empty disagreement list there rendered as "1:1 on every property" for nothing.
+    const canvasDiff = assessed.figmaSetAbsent ? null : canvasContractDiffFor(p, c.tag);
 
     // T11 (spec 2026-08-25-contract-backed-figma-parity-and-generation):
     // OPTIONAL pass-through of the contract state `scripts/figma-parity/
@@ -710,6 +740,11 @@ export function computeParity(project) {
        * so its digests and pinned node id are ghosts and were discarded. */
       observationProvenance: assessed.observationProvenance,
       ...(assessed.staleObservation ? { staleObservation: true } : {}),
+      /** OPTIONAL — present (true) only when the manifest maps this tag to a Figma set that the
+       * last refresh looked for and did NOT find (deleted or renamed). The status is then
+       * `missing-in-figma`, and the `figma` mapping below is what the manifest still says, not
+       * something that was seen. See assessEntry(). */
+      ...(assessed.figmaSetAbsent ? { figmaSetAbsent: true } : {}),
       lastSync: entry?.lastSync ?? null,
       figmaCurrentDigest: entry?.figmaCurrentDigest ?? null,
       note: entry?.note ?? configExclusion ?? null,
@@ -997,7 +1032,9 @@ export function buildAiPrompt(item, project) {
       '4. Merge deliberately: apply the intended changes to whichever side should win, per property — record the decision as a Monday Morning note.',
     ],
     [STATUS.MISSING_IN_FIGMA]: [
-      `Status: MISSING IN FIGMA — this component exists in code but has no Figma component set in "${p.figma.fileName}".`,
+      item.figmaSetAbsent
+        ? `Status: MISSING IN FIGMA — the manifest maps this component to the set "${item.figma?.name}", but the last refresh of "${p.figma.fileName}" found no set by that name: it was deleted or renamed. If it was RENAMED, re-map the manifest entry's figma.name to the live set and refresh; do not rebuild it (a rebuild mints new node ids and orphans every instance). Only if it is really gone, build it:`
+        : `Status: MISSING IN FIGMA — this component exists in code but has no Figma component set in "${p.figma.fileName}".`,
       ...PIPELINE,
       `3. Regenerate ops: node ${atoms}/measure-components.mjs && node ${atoms}/build-component-ops.mjs`,
       `4. Build the page + set from ops: node ${atoms}/build-page.mjs (atoms) or build-molecules.mjs (molecules — placement comes from ${atoms}/tiers.mjs). Follow the library conventions: page "${pagePrefix}<Component>", Labels/Instances/COMPONENT SET, State axis, Title Case variant values.`,
@@ -1105,8 +1142,12 @@ export function publicParityReport(project) {
       observationProvenance: c.observationProvenance ?? 'unrecorded',
       figmaSetName: c.figma?.name ?? null,
       /** Node id — published so the docs can deep-link to THIS component's set
-       * rather than dropping the reader at the file root. See figmaFileUrl. */
-      figmaNodeId: c.figma?.nodeId ?? null,
+       * rather than dropping the reader at the file root. See figmaFileUrl.
+       * Null for a set the last refresh could not find: a deep link to it lands
+       * on nothing, which is worse than no link. */
+      figmaNodeId: c.figmaSetAbsent ? null : (c.figma?.nodeId ?? null),
+      /** True when the mapped set was looked for and not found (see assessEntry()). */
+      figmaSetAbsent: Boolean(c.figmaSetAbsent),
       lastSyncDate: c.lastSync?.date ?? null,
       contractShape: c.contractShape,
       contractDiff: c.contractDiff

@@ -1,11 +1,15 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
+import { registerIcons } from '../icon/registry';
+import question from '../icon/phosphor/question';
+import warningCircle from '../icon/phosphor/warning-circle';
 import '../field-note/field-note';
-import '../icon/icons/help';
-import '../icon/icons/warning-circle';
+import '../icon/icon';
 import '../radio/radio';
 import './radio-group';
-import '../layout/layout';
+
+// Explicit registration, the production pattern for <al-icon name="…">.
+registerIcons({ question, 'warning-circle': warningCircle });
 
 export default {
   title: 'Molecules/Form/Radio Group',
@@ -45,22 +49,24 @@ export default {
     ariaDescribedBy: {
       control: 'text'
     },
-    onRadioChange: {
-      control: 'text'
+    direction: {
+      options: ['column', 'row'],
+      control: { type: 'radio' }
     }
   },
   args: {
-    label: 'Radio group legend label',
-    fieldNote: 'This is a field note.'
+    label: 'Shipping speed',
+    fieldNote: 'Delivery estimates start when the order ships.'
   }
 };
 
+/* One question, four answers; one is unavailable. Read the answer from onRadioGroupChange. */
 const Template = (args) => html`
-  <al-radio-group ${spread(args)} data-testid="radio-group">
-    <al-radio data-testid="radio-1" name="radio-name" value="radio-value-1">Radio 1</al-radio>
-    <al-radio data-testid="radio-2" name="radio-name" value="radio-value-2">Radio 2</al-radio>
-    <al-radio data-testid="radio-3" name="radio-name" value="radio-value-3">Radio 3</al-radio>
-    <al-radio data-testid="radio-4" name="radio-name" value="radio-value-4" ?isDisabled=${true}>Radio 4</al-radio>
+  <al-radio-group ${spread(args)}>
+    <al-radio name="shipping" value="standard" ?isChecked=${!args.isError}>Standard (3 to 5 days)</al-radio>
+    <al-radio name="shipping" value="express">Express (1 to 2 days)</al-radio>
+    <al-radio name="shipping" value="overnight">Overnight</al-radio>
+    <al-radio name="shipping" value="same-day" ?isDisabled=${true}>Same day</al-radio>
   </al-radio-group>`;
 
 export const Default = Template.bind({});
@@ -71,7 +77,7 @@ Error.args = {
   isError: true,
   isRequired: true,
   fieldNote: false,
-  errorNote: 'This is an error note.'
+  errorNote: 'Choose a shipping speed.'
 };
 
 export const Disabled = Template.bind({});
@@ -85,29 +91,28 @@ HiddenLegend.args = {
 };
 
 /**
- * Arrangement belongs to `<al-layout>`. Nest the items in an
- * `<al-layout direction="row" wrap>`; the group owns only the fieldset
- * semantics, the field note, and the required/disabled cascade.
+ * A row is the group's `direction="row"`, which parameterises the al-layout the group already
+ * renders around its radios. Do not wrap the radios in a layout of your own.
  */
 const TemplateHorizontal = (args) =>
-  html` <al-radio-group ${spread(args)}>
-    <al-layout direction="row" wrap gap="md">
-      <al-radio name="radio-name" value="radio-value-1">Radio 1</al-radio>
-      <al-radio name="radio-name" value="radio-value-2">Radio 2</al-radio>
-      <al-radio name="radio-name" value="radio-value-3">Radio 3</al-radio>
-    </al-layout>
+  html` <al-radio-group ${spread(args)} direction="row">
+    <al-radio name="side" value="buy" ?isChecked=${true}>Buy</al-radio>
+    <al-radio name="side" value="sell">Sell</al-radio>
+    <al-radio name="side" value="short">Sell short</al-radio>
   </al-radio-group>`;
 
 export const Horizontal = TemplateHorizontal.bind({});
-Horizontal.args = {};
+Horizontal.args = {
+  label: 'Order side',
+  fieldNote: false
+};
 
 const TemplateSlottedFieldNote = (args) =>
   html` <al-radio-group ${spread(args)}>
-    <al-radio name="radio-name" value="radio-value-1">Radio 1</al-radio>
-    <al-radio name="radio-name" value="radio-value-2">Radio 2</al-radio>
-    <al-radio name="radio-name" value="radio-value-3">Radio 3</al-radio>
-    <al-radio name="radio-name" value="radio-value-4" ?isDisabled=${true}>Radio 4</al-radio>
-    <al-field-note slot="field-note"><al-icon-help></al-icon-help>This is a field note.</al-field-note>
+    <al-radio name="shipping" value="standard">Standard (3 to 5 days)</al-radio>
+    <al-radio name="shipping" value="express">Express (1 to 2 days)</al-radio>
+    <al-radio name="shipping" value="overnight">Overnight</al-radio>
+    <al-field-note slot="field-note"><al-icon name="question"></al-icon>Delivery estimates start when the order ships.</al-field-note>
   </al-radio-group>`;
 
 export const SlottedFieldNote = TemplateSlottedFieldNote.bind({});
@@ -115,11 +120,10 @@ SlottedFieldNote.args = {};
 
 const TemplateSlottedErrorNote = (args) =>
   html` <al-radio-group ${spread(args)}>
-    <al-radio name="radio-name" value="radio-value-1">Radio 1</al-radio>
-    <al-radio name="radio-name" value="radio-value-2">Radio 2</al-radio>
-    <al-radio name="radio-name" value="radio-value-3">Radio 3</al-radio>
-    <al-radio name="radio-name" value="radio-value-4" ?isDisabled=${true}>Radio 4</al-radio>
-    <al-field-note slot="error"><al-icon-warning-circle></al-icon-warning-circle>This is an error note.</al-field-note>
+    <al-radio name="shipping" value="standard">Standard (3 to 5 days)</al-radio>
+    <al-radio name="shipping" value="express">Express (1 to 2 days)</al-radio>
+    <al-radio name="shipping" value="overnight">Overnight</al-radio>
+    <al-field-note slot="error"><al-icon name="warning-circle"></al-icon>Choose a shipping speed.</al-field-note>
   </al-radio-group>`;
 
 export const SlottedErrorNote = TemplateSlottedErrorNote.bind({});
@@ -128,8 +132,3 @@ SlottedErrorNote.args = {
   isRequired: true,
   fieldNote: false
 };
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-

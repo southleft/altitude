@@ -1,0 +1,26 @@
+{
+  "$comment": "Per-component Figma-generation config (scripts/contracts/figma/component-config.mjs). Reviewed 2026-11-29. GENERATED 2026-11-29 (lane figma-build): set 'Spinner' on page '🛠 Spinner' (Atoms, from the story title 'Atoms/Spinner'), Size x Tone = 4 variants. Each variant draws the measured inline svg (anatomy node 'svg': viewBox 0 0 24 24, the 8 wedge paths of spinner.ts) as 8 vectors (build-set-code.mjs buildSvgVectors, G4), fills bound to theme/color/content/neutral-default (Tone=Default; spinner.scss path fill) or theme/color/background/neutral-default (Tone=Inverted; .al-c-spinner--inverted), and the root's width/height bound to theme/icon/lg (24) or theme/icon/@ (16) (bindRootSize). The fadeInOut opacity animation is a named degradation: the set draws the wedges static at full paint. anatomyCase: the code default (inverted unset, small = false; spinner.ts) is the measured case 'Tone=default,Size=default'. caseAxes: the measured dimensions Tone and Size (plan.mjs al-spinner: Tone = boolAxis('inverted', 'default', 'inverted'), Size = boolAxis('small', 'default', 'small')) are backed by the BOOLEAN props inverted and small, which the auto-mapper cannot pair by name. Each fans out as a VARIANT axis because it changes something a BOOLEAN component property cannot express: inverted swaps the wedge FILL token, small swaps the root's size token (--al-theme-icon-lg -> --al-theme-icon) (toggle-button Size <-> isSmall, badge Shape <-> isDot precedent). The axes keep the measured dimension names so every measured box joins (4/4). Do NOT add bindings.figma.pairWith 'Tone' to inverted without re-simulating: in the 2026-11-29 build prep it made inverted the enum axis and the build dropped the case trees for the label recipe. rootWidth/rootHeight: the size is the root's own width/height token, not content; true pins the measured box as a FIXED frame, which is also what lets the builder bind that token. The Inverted variants are invisible on a light canvas by design (their fill is the page background colour; the story pins a dark background).",
+  "anatomyCase": "Tone=default,Size=default",
+  "caseAxes": [
+    {
+      "dimension": "Tone",
+      "prop": "inverted",
+      "property": "Tone",
+      "valueMap": {
+        "default": "Default",
+        "inverted": "Inverted"
+      }
+    },
+    {
+      "dimension": "Size",
+      "prop": "small",
+      "property": "Size",
+      "valueMap": {
+        "default": "Default",
+        "small": "Small"
+      }
+    }
+  ],
+  "rootWidth": true,
+  "rootHeight": true
+}

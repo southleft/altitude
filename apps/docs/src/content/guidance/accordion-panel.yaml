@@ -1,0 +1,113 @@
+purpose: >-
+  One collapsible section: a full-width header button that shows or hides a
+  body region. Inside `<al-accordion>` it is numbered and bordered by its
+  parent; on its own it works as a simple show/hide disclosure. The panel owns
+  the open state (`isActive`), the disabled state and the
+  `onAccordionPanelOpen` / `onAccordionPanelClose` events.
+
+whenToUse:
+  - >-
+    One section of an `<al-accordion>`: the title in the `header` slot, the
+    content in the default slot.
+  - >-
+    A single "Show details" disclosure on its own, such as advanced options
+    under a form or the full specification under a product summary.
+  - >-
+    The section's content is expensive and should load when it is first
+    opened. `onAccordionPanelOpen` fires on a click, on Enter or Space, and on
+    `open()`.
+
+whenNotToUse:
+  - text: >-
+      The panels are peer views the user switches between. Tabs keep one view
+      visible and the others one click away; a stack of panels does not.
+    instead: tabs
+  - text: >-
+      The header should reveal a short list of actions attached to a control.
+      That is a menu in a popover, which floats over the page instead of
+      pushing content down.
+    instead: popover
+  - text: >-
+      The content is the main reading of the page. Collapsing it behind a
+      button makes everyone click to read what they came for; let it flow as
+      body copy.
+    instead: text-block
+
+dos:
+  - >-
+    Change the state from code with `open()`, `close()` or `toggleActive()`
+    when anything listens for the panel events. Assigning `isActive` changes
+    the panel silently.
+  - >-
+    Put only text or inline content in the `header` slot. It renders inside the
+    toggle button, so a link or a button there would be an interactive control
+    nested in another.
+  - >-
+    Load lazy content in an `onAccordionPanelOpen` handler. Its detail carries
+    the panel's `index` in its accordion (0 when standalone) and `expanded`.
+  - >-
+    Leave `isLast` to `<al-accordion>`, which sets it on its last panel and
+    clears it on the others. Set it yourself only on a standalone panel that
+    should have no bottom divider.
+
+donts:
+  - >-
+    Don't assign `isActive` and expect the rest of the accordion to react. No
+    event fires, so an `expandOneOnly` accordion does not close the other
+    panels; call `open()` instead.
+  - >-
+    Don't use `isDisabled` to hide a section. A disabled panel keeps whatever
+    state it had, open or closed; it only stops the header from toggling.
+  - >-
+    Don't hide content people will look for with the browser's find. A
+    collapsed body is `visibility: hidden`, which find-in-page does not search.
+
+accessibility:
+  - >-
+    The header is a native `<button>` with `aria-expanded` and `aria-controls`;
+    the body is a `role="region"` labelled by that button. Enter and Space
+    toggle it, as on any button.
+  - >-
+    A collapsed body is `visibility: hidden`: its content is out of the tab
+    order and the accessibility tree until the panel opens.
+  - >-
+    The header is not inside a heading element. When the section titles matter
+    to the page outline, put the panels after a real heading.
+
+content:
+  - >-
+    Name the header for what the body contains ("Return policy", "Technical
+    specifications"), never for the mechanism ("Click to expand", "More").
+  - >-
+    Do not put the only copy of something decisive, such as a price, a deadline
+    or a legal condition, in a collapsed body.
+
+sources:
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'assigning it directly fires nothing'
+    note: >-
+      `isActive` changes silently; `open()`, `close()` and `toggleActive()` fire
+      the events.
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'labelled by that button'
+    note: >-
+      The header button with `aria-expanded` and `aria-controls`, and the body
+      region labelled by it.
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'A collapsed body is'
+    note: >-
+      The collapsed body is `visibility: hidden`, out of the tab order and the
+      accessibility tree.
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'would be nested inside a button'
+    note: >-
+      The `header` slot takes text or inline content only.
+  - path: libs/al-web-components/components/accordion-panel/accordion-panel.ts
+    contains: 'cannot be toggled and keeps its current state'
+    note: >-
+      `isDisabled` disables the header and freezes the current state.
+  - path: libs/al-web-components/components/accordion/accordion.ts
+    contains: 'however it opened (click, keyboard, or'
+    note: >-
+      `expandOneOnly` reacts to the bubbling open event, which a direct
+      `isActive` assignment never fires.

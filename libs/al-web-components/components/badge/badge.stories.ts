@@ -1,7 +1,6 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../button/button';
-import '../icon/icons/emoji';
 import './badge';
 
 export default {
@@ -27,10 +26,16 @@ export default {
   }
 };
 
-const Template = ({ text, ...args }) => html`<al-badge ${spread(args)}>${text ?? 'Neutral'}</al-badge>`;
+const Template = ({ text, ...args }) => html`<al-badge ${spread(args)}>${text ?? 'Draft'}</al-badge>`;
 
 export const Default = Template.bind({});
 Default.args = {};
+
+export const DefaultNeutral = Template.bind({});
+DefaultNeutral.args = {
+  variant: 'neutral',
+  text: 'Archived'
+};
 
 export const DefaultInfo = Template.bind({});
 DefaultInfo.args = {
@@ -52,43 +57,59 @@ DefaultWarning.args = {
 
 export const DefaultDanger = Template.bind({});
 DefaultDanger.args = {
-  variant: 'danger'
+  variant: 'danger',
+  text: 'Overdue'
 };
 
+/*
+ * A dot keeps its text for screen readers (it is only visually hidden), so
+ * each dot story carries the label a reader would hear.
+ */
 export const Dot = Template.bind({});
 Dot.args = {
-  isDot: true
+  isDot: true,
+  text: 'Offline'
 };
 
 export const DotInfo = Template.bind({});
 DotInfo.args = {
   isDot: true,
-  variant: 'info'
+  variant: 'info',
+  text: 'New'
 };
 
 export const DotSuccess = Template.bind({});
 DotSuccess.args = {
   isDot: true,
-  variant: 'success'
+  variant: 'success',
+  text: 'Online'
 };
 
 export const DotWarning = Template.bind({});
 DotWarning.args = {
   isDot: true,
-  variant: 'warning'
+  variant: 'warning',
+  text: 'Away'
 };
 
 export const DotDanger = Template.bind({});
 DotDanger.args = {
   isDot: true,
-  variant: 'danger'
+  variant: 'danger',
+  text: 'Busy'
 };
 
+/*
+ * `position` pins the badge to a corner of its PARENT element (the badge sets
+ * position: relative on it), so the badge and the control it marks share a
+ * parent that hugs the control. A full-width block parent would put the dot
+ * at the far edge of the row instead.
+ */
 const TemplatePosition = (args) => html`
-  <div>
-    <al-badge ${spread(args)}>Notifications</al-badge>
-    <al-button>Label</al-button>
-  </div>
+  <span style="display: inline-flex">
+    <al-button variant="tertiary">Inbox</al-button>
+    <al-badge ${spread(args)}>3 unread</al-badge>
+  </span>
 `;
 
 export const PositionTopLeft = TemplatePosition.bind({});

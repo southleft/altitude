@@ -129,4 +129,16 @@ describe('al-menu-item', () => {
     const el = await mount(html`<al-menu-item href="/a" isHidden>A</al-menu-item>`);
     expect(el.shadowRoot!.querySelector('li')!.className).toContain('al-is-hidden');
   });
+
+  it('names the expand/collapse button after its group', async () => {
+    // The button said only "Expand"/"Collapse": with two groups, a screen-reader
+    // user could not tell which one it opens.
+    const el = await fixture<ALMenuItem>(html`<al-menu-item isHeader groupId="reports">Reports</al-menu-item>`);
+    await el.updateComplete;
+    expect(control(el).textContent!.replace(/\s+/g, ' ').trim()).toBe('Expand Reports');
+    el.isExpanded = true;
+    await el.updateComplete;
+    expect(control(el).textContent!.replace(/\s+/g, ' ').trim()).toBe('Collapse Reports');
+  });
 });
+

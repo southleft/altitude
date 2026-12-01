@@ -15,10 +15,14 @@
 // actionable belong in comments like this one. Response shapes are additive
 // only: fields have been ADDED (examples, guidance, react, a11y, per-token
 // cssType/cssProperties) and none removed, so existing callers keep working.
+// A field that stopped meaning anything is DEPRECATED, not removed: it keeps its
+// place and value, the tool description says so, and the object carrying it gains
+// a `deprecated` map naming the replacement (`story.storyId`, a project's
+// `storybook`) — the pattern a caller can detect without reading prose.
 
 import { z } from 'zod';
 
-import { loadComponents, getComponent } from './cem.mjs';
+import { loadComponents, getComponent, oneLineSummary } from './cem.mjs';
 import { getMigrationState } from './migration.mjs';
 import { loadSchema } from './schemas.mjs';
 import { getStoryInfo } from './stories.mjs';
@@ -33,6 +37,7 @@ import { loadComponentContract, loadComponentDoc } from './component-docs.mjs';
 import { examplesFor, guidanceFor, guidanceSummaryIndex } from './docs-artifacts.mjs';
 import { getReactWrapper, wrapperNamesByTag, reactTwin } from './react-wrappers.mjs';
 import { a11yFor } from './a11y.mjs';
+import { publishedName } from './published-packages.mjs';
 import { MissingArtifactError } from './paths.mjs';
 
 /** Uniform JSON tool response, with MissingArtifactError surfaced as structured data (not a thrown protocol error) so an agent can read `hint` and self-heal. */
@@ -126,7 +131,11 @@ export const TOOLS = [
         .map((c) => ({
           tag: c.tag,
           className: c.className,
-          summary: c.summary || c.description,
+          // ONE line, as the description promises: the CEM `summary`, else the first
+          // paragraph of the description with the old `Component: al-x` stub and any
+          // code fence stripped. It used to be the whole description verbatim —
+          // multi-paragraph blocks with ```html fences, or the bare stub.
+          summary: oneLineSummary(c),
           migration: getMigrationState(c.tag),
           guidance: summaries.ok ? (summaries.summaries.get(c.tag) ?? null) : null,
         }));
@@ -158,7 +167,9 @@ export const TOOLS = [
         'the measured axe result (or an explicit statement that it was never measured — a missing result ' +
         'is not a pass), and any accessibility obligation the consumer has to meet. ' +
         'Plus the generated API: `attributes`, `slots`, `events`, `cssParts`, `cssProperties`, the JSON ' +
-        'Schema, the migration state, and the documentation URL. ' +
+        'Schema, the migration state, and `story` — the story title, the docs URL (`story.docsUrl`) and ' +
+        'the stories file. `story.storyId` is DEPRECATED (a retired Storybook page id that resolves ' +
+        'nowhere); it is kept only so existing callers do not break. ' +
         '`contract` and `referenceDoc` describe the component as it exists in the resolved `project`\'s ' +
         'Figma library — variant axes, slots, states and token bindings — and are present only for a tag ' +
         'that has been mapped to a Figma set. ' +
@@ -259,10 +270,15 @@ export const TOOLS = [
       title: 'Validate Altitude usage',
       description:
         'Check <al-*> or @southleft/al-react code against the shipped component API before it ships — it ' +
-        'catches an element, attribute, enum value or type that does not exist. Pass inline `markup`, or ' +
-        'a `path` to a file or directory to scan. Each violation carries a stable code ' +
-        '(ERR_UNKNOWN_COMPONENT, ERR_UNKNOWN_ATTRIBUTE, ERR_INVALID_ENUM, ERR_TYPE_MISMATCH) and a fix. ' +
-        'Run this on anything you generated from an attribute table rather than from an example.',
+        'catches an element, attribute, slot, enum value, type or token that does not exist, an array/' +
+        'object attribute that is not valid JSON, a boolean attribute written ="false" (which most ' +
+        'components read as TRUE), and a deprecated element or attribute. On a whole page ' +
+        'it also checks the theming setup: an <al-theme> host, the design-system stylesheet ' +
+        '(project/<id>.css) and data-al-mode on <html>. Pass inline `markup`, or a `path` to a file or ' +
+        'directory to scan. Each violation carries a stable `code`, a `severity` and a concrete `fix`: ' +
+        'repair every ERR_* until `errorCount` is 0, then read the WARN_* entries — not a gate, but most ' +
+        'name a defect the browser will show. Run this on anything you generated from an attribute table ' +
+        'rather than from an example.',
       inputSchema: {
         markup: z.string().optional().describe('Inline HTML/JSX/markup to validate.'),
         path: z.string().optional().describe('A file or directory path to scan instead of inline markup.'),
@@ -288,9 +304,11 @@ export const TOOLS = [
         'against the build. If you know what you need but not which token it is, call ' +
         'altitude_resolve_token instead: this tool is a substring filter and will not choose between ' +
         'weak, default, strong and bold for you. ' +
-        'With no filters you get the resolved default build (altitude brand, light mode). Add `tier` ' +
-        '(1|2|3), `brand` or `mode` to query the source tree instead and see raw plus resolved values per ' +
-        'brand/mode — a token\'s custom-property NAME never changes across those, only its value. `name` ' +
+        'With no filters you get the resolved default build: the altitude system in DARK mode, because ' +
+        'dark is what every design system\'s stylesheet declares on :root (light is the [data-al-mode=' +
+        '"light"] block). Add `tier` (1|2|3), `brand` or `mode` to query the source tree instead and see ' +
+        'raw plus resolved values per brand/mode — pass mode: "light" for light values. A token\'s ' +
+        'custom-property NAME never changes across those, only its value. `name` ' +
         'is a substring filter in every case. Never write a --al-* name that does not appear here: CSS ' +
         'resolves an unknown custom property silently, so an invented token renders and is wrong.',
       inputSchema: {
@@ -407,8 +425,9 @@ export const TOOLS = [
       title: 'Search Altitude icons',
       description:
         'Find an icon by name, tag or category across the 1,512-glyph Phosphor catalog. Every result ' +
-        'comes with the exact import and registerIcons() snippet that makes it render — copy that ' +
-        'rather than guessing a glyph name, since an unregistered icon fails silently.',
+        'comes with the exact import and registerIcons() snippet that makes it render (package-export ' +
+        'specifiers, never a path into dist/) and the `markup` to write — copy those rather than ' +
+        'guessing a glyph name, since an unregistered icon renders an empty box.',
       inputSchema: {
         query: z.string().optional().describe('Substring match against icon name, tags, or categories.'),
         category: z.string().optional().describe('Exact category match, e.g. "weather", "arrows".'),
@@ -471,7 +490,10 @@ export const TOOLS = [
         'a property-level `disagreements[]` saying exactly which value differs on which side. ' +
         'One component library backs several design systems here, so pass `project` to check a system ' +
         'other than the default. Code drift is measured live from the component source; Figma drift is ' +
-        'as of the last recorded refresh, which the report timestamps so you can tell how fresh it is.',
+        'as of the last recorded refresh, which the report timestamps so you can tell how fresh it is. ' +
+        'An entry with `figmaSetAbsent: true` is mapped to a set the last refresh did NOT find (deleted ' +
+        'or renamed) — it reads missing-in-figma, and its `figma` block is the stale mapping, not ' +
+        'something observed. `storyId` on each entry is deprecated (a retired Storybook id); use `kindId`.',
       inputSchema: {
         tag: z.string().optional().describe('One custom element tag, e.g. "al-button". Omit for the full report.'),
         status: z
@@ -518,10 +540,12 @@ export const TOOLS = [
     config: {
       title: 'List design-system projects',
       description:
-        'Every design system built on this component library: id, display name, the brand its ' +
-        'components render under, its Figma file, and its documentation site. Call this to discover the ' +
-        '`project` argument that altitude_check_parity and altitude_get_component accept — the default ' +
-        'is flagged, and passing an unknown id returns the valid list.',
+        'Every design system built on this component library: id, display name, the brand id (also ' +
+        'the name of its stylesheet, project/<brand>.css), its Figma file, and its documentation site. ' +
+        'Call this to discover the `project` argument that altitude_check_parity and ' +
+        'altitude_get_component accept — the default is flagged, and passing an unknown id returns the ' +
+        'valid list. `storybook` is DEPRECATED and always null (Storybook was retired on 2026-08-25; ' +
+        '`docs` replaced it); it is kept only so existing callers do not break.',
       inputSchema: {},
     },
     handler: toolHandler(() => ({
@@ -534,11 +558,18 @@ export const TOOLS = [
           brand: p.brand,
           isDefault: p.isDefault,
           figma: { fileKey: p.figma.fileKey, fileName: p.figma.fileName, url: p.resolved.figmaUrlBase },
-          // null when a project has no Storybook (Southleft's was retired in
-          // favour of the docs site); `docs` is the surface that replaced it.
+          // The stylesheet that IS this design system (llms.txt rule 4) — named
+          // here so a caller never has to guess it from `brand`.
+          stylesheet: `${publishedName(p.library?.workspace ?? '@southleft/al-web-components')}/project/${p.brand}.css`,
+          // DEPRECATED, kept for callers that read it: both Storybooks were
+          // retired (Southleft 2026-08-23, Altitude 2026-08-25), so this is null
+          // for every project; `docs` is the surface that replaced it.
           storybook: p.storybook ? { port: p.storybook.port, brandTitle: p.storybook.brandTitle } : null,
           docs: p.docs?.productionBase ?? null,
           parityManifest: p.paths.parityManifest,
+          deprecated: {
+            storybook: 'Storybook was retired on 2026-08-25; always null. Use `docs`.',
+          },
         };
       }),
     })),

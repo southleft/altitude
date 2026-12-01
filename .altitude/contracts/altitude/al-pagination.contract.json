@@ -4,7 +4,7 @@
   "name": "Pagination",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-pagination",
+  "description": "Page navigation for a long, paged result set such as a table: previous and\nnext controls, page numbers with ellipsis menus for the pages in between, a\n\"Viewing 1 - 20 of 200\" range label and a page-size select.\n\nUse it below (or above) an `al-table` or a list whose rows you slice by page\nyourself: set `totalRecords` (and optionally `pageSize`, `pageSizeOptions`\nand `currentItem`), listen for `onPaginationChange` and render the rows for\n`e.detail.pageNumber` and `e.detail.pageSize`. It does not slice data.\n`variant=\"small\"` is the compact form (previous, range label, next) for a\ncard or a narrow panel.\n\nDo not use it for a step-by-step flow (use `al-stepper`), for switching views\nof one record (use `al-tabs`), or for a short list that fits on one page.\n\nBehaviour: pages are `ceil(totalRecords / pageSize)` (at least one). Changing\n`totalRecords` or `pageSize` after the first render returns to page 1 unless\n`currentItem` is set in the same update; `currentItem` is clamped to the page\ncount once `totalRecords` is known. The full pager switches to the compact\none on viewports 786px wide and narrower.\n\nAccessibility: a `<nav>` named by `ariaLabel` (default \"Pagination\"); the\ncurrent page carries `aria-current=\"page\"`; previous and next are named by\n`prevButtonText` and `nextButtonText` and work with Enter and Space.",
   "semantics": {
     "element": "nav",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaLabel",
-      "description": "Aria label attribute for accessibility\nProvides an accessible name for the navigation element",
+      "description": "The accessible name of the `<nav>` landmark. Defaults to \"Pagination\"; set it to tell several\npaginations on one page apart (for example \"Orders pages\").",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "currentItem",
-      "description": "Current page number being displayed",
+      "description": "The current page number, starting at 1. Defaults to 1. Set it to open on another page (it is\nkept on the first render and clamped to the page count); it updates as the user pages.",
       "type": "number",
       "rawType": "number",
       "default": "1",
@@ -41,7 +41,7 @@
     },
     {
       "name": "nextButtonText",
-      "description": "Text displayed on the next button",
+      "description": "The accessible name of the next-page control, which shows only an icon. Defaults to \"Next\";\nset it to localise.",
       "type": "string",
       "rawType": "string",
       "default": "'Next'",
@@ -56,7 +56,7 @@
     },
     {
       "name": "pageSize",
-      "description": "Number of records to display per page",
+      "description": "The number of records per page. Defaults to 10. Include it in `pageSizeOptions`.",
       "type": "number",
       "rawType": "number",
       "default": "10",
@@ -71,7 +71,7 @@
     },
     {
       "name": "pageSizeLabel",
-      "description": "Label text for the page size dropdown",
+      "description": "The label of the page-size select. Defaults to \"Show\".",
       "type": "string",
       "rawType": "string",
       "default": "'Show'",
@@ -86,7 +86,7 @@
     },
     {
       "name": "pageSizeOptions",
-      "description": "Dropdown options for choosing the number of items displayed per page.\nInclude the `pageSize` value in this list, or the page-size select renders\na value that matches none of its options. The default list includes the\ndefault `pageSize` of 10.",
+      "description": "The page sizes the page-size select offers. Defaults to `[10, 20, 40, 60, 80, 100]`. As an\nattribute, write a JSON array: `pageSizeOptions=\"[10, 25, 50]\"`. Include the `pageSize` value\nin this list, or the page-size select renders a value that matches none of its options.",
       "type": "string",
       "rawType": "Array<number>",
       "default": "[10, 20, 40, 60, 80, 100]",
@@ -101,7 +101,7 @@
     },
     {
       "name": "prevButtonText",
-      "description": "Text displayed on the previous button",
+      "description": "The accessible name of the previous-page control, which shows only an icon. Defaults to\n\"Previous\"; set it to localise.",
       "type": "string",
       "rawType": "string",
       "default": "'Previous'",
@@ -116,7 +116,7 @@
     },
     {
       "name": "totalRecords",
-      "description": "Total number of records\nRepresents the total size of the data set",
+      "description": "The total number of records in the data set, which with `pageSize` gives the page count.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -130,7 +130,7 @@
     },
     {
       "name": "variant",
-      "description": "Variant of pagination (e.g., 'small' for a compact view)",
+      "description": "Set to `small` for the compact pager at every width: previous, the range label and next, with\nno page numbers and no page-size select. Omit it for the full pager.",
       "type": "string",
       "rawType": "'small'",
       "bindings": {
@@ -151,25 +151,33 @@
   "events": [
     {
       "name": "onPaginationChange",
-      "description": "Fired when the page or page size changes. Detail: `{ pageNumber, pageSize, totalRecordSize }`."
+      "description": "Fired when the user picks a page (a number, previous, next or a page in an ellipsis menu) or a page size. `e.detail.pageNumber` is the new 1-based page, `e.detail.pageSize` the rows per page, `e.detail.totalRecordSize` the `totalRecords`. Not fired for programmatic changes (setting `currentItem`, `pageSize` or `totalRecords`)."
     }
   ],
   "slots": [
     {
       "name": "inpage-label",
-      "description": "Label for the in-page pagination controls."
+      "description": "Replaces the range label of the compact pager (`variant=\"small\"`, and the full pager on narrow viewports).",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the built-in compact range label (localisation); the set draws that label as text."
     },
     {
       "name": "label",
-      "description": "If content is slotted, it will override the default pagination label"
+      "description": "Replaces the \"Viewing 1 - 20 of 200\" range label of the full pager (use it to localise the text).",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the built-in \"Viewing 1 - 20 of 200\" label (localisation); the set draws that label as text."
     },
     {
       "name": "next",
-      "description": "If content is slotted, it will override the default \"next\" icon"
+      "description": "Replaces the next-page icon. Rendered by `variant=\"small\"` and the wide full pager; the narrow full pager keeps the icon.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Replaces the built-in next-page icon with custom content; the set draws the default icon."
     },
     {
       "name": "prev",
-      "description": "If content is slotted, it will override the default \"previous\" icon"
+      "description": "Replaces the previous-page icon. Rendered by `variant=\"small\"` and the wide full pager; the narrow full pager keeps the icon.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Replaces the built-in previous-page icon with custom content; the set draws the default icon."
     }
   ],
   "composition": {
@@ -226,7 +234,7 @@
       "tag": "nav",
       "cls": "al-c-pagination",
       "box": {
-        "w": 722.4,
+        "w": 716.3,
         "h": 68
       },
       "layout": {
@@ -251,7 +259,7 @@
           "tag": "div",
           "cls": "al-pagination-footer",
           "box": {
-            "w": 722.4,
+            "w": 716.3,
             "h": 68
           },
           "layout": {
@@ -1179,7 +1187,7 @@
                           "children": [
                             {
                               "tag": "button",
-                              "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                              "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                               "component": "al-button",
                               "box": {
                                 "w": 40,
@@ -1223,6 +1231,10 @@
                                 "column-gap": {
                                   "code": "--al-theme-space-xs",
                                   "figma": "theme/space/xs"
+                                },
+                                "font-size": {
+                                  "code": "--al-font-size-14",
+                                  "figma": "typography/font-size/14"
                                 },
                                 "font-weight": {
                                   "code": "--al-font-weight-semibold",
@@ -1595,7 +1607,7 @@
               "tag": "div",
               "cls": "al-c-pagination-dropdown",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 68
               },
               "layout": {
@@ -1611,7 +1623,7 @@
                   "cls": "al-c-select al-c-select--align-bottom",
                   "component": "al-select",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 68
                   },
                   "layout": {
@@ -1640,7 +1652,7 @@
                       "tag": "div",
                       "cls": "al-c-select__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 68
                       },
                       "layout": {
@@ -1656,7 +1668,7 @@
                           "cls": "al-c-input al-is-active",
                           "component": "al-input",
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 68
                           },
                           "layout": {
@@ -1690,7 +1702,7 @@
                               "ffCss": "Public Sans",
                               "fwCss": "400",
                               "box": {
-                                "w": 233,
+                                "w": 227,
                                 "h": 24
                               },
                               "layout": {
@@ -1731,7 +1743,7 @@
                               "tag": "div",
                               "cls": "al-c-input__container",
                               "box": {
-                                "w": 233,
+                                "w": 227,
                                 "h": 40
                               },
                               "layout": {
@@ -1762,7 +1774,7 @@
           "tag": "nav",
           "cls": "al-c-pagination",
           "box": {
-            "w": 722.4,
+            "w": 716.3,
             "h": 68
           },
           "layout": {
@@ -1787,7 +1799,7 @@
               "tag": "div",
               "cls": "al-pagination-footer",
               "box": {
-                "w": 722.4,
+                "w": 716.3,
                 "h": 68
               },
               "layout": {
@@ -2715,7 +2727,7 @@
                               "children": [
                                 {
                                   "tag": "button",
-                                  "cls": "al-c-button al-c-button--bare al-c-button--icon-only",
+                                  "cls": "al-c-button al-c-button--bare al-c-button--md al-c-button--icon-only",
                                   "component": "al-button",
                                   "box": {
                                     "w": 40,
@@ -2759,6 +2771,10 @@
                                     "column-gap": {
                                       "code": "--al-theme-space-xs",
                                       "figma": "theme/space/xs"
+                                    },
+                                    "font-size": {
+                                      "code": "--al-font-size-14",
+                                      "figma": "typography/font-size/14"
                                     },
                                     "font-weight": {
                                       "code": "--al-font-weight-semibold",
@@ -3131,7 +3147,7 @@
                   "tag": "div",
                   "cls": "al-c-pagination-dropdown",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 68
                   },
                   "layout": {
@@ -3147,7 +3163,7 @@
                       "cls": "al-c-select al-c-select--align-bottom",
                       "component": "al-select",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 68
                       },
                       "layout": {
@@ -3176,7 +3192,7 @@
                           "tag": "div",
                           "cls": "al-c-select__container",
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 68
                           },
                           "layout": {
@@ -3192,7 +3208,7 @@
                               "cls": "al-c-input al-is-active",
                               "component": "al-input",
                               "box": {
-                                "w": 233,
+                                "w": 227,
                                 "h": 68
                               },
                               "layout": {
@@ -3226,7 +3242,7 @@
                                   "ffCss": "Public Sans",
                                   "fwCss": "400",
                                   "box": {
-                                    "w": 233,
+                                    "w": 227,
                                     "h": 24
                                   },
                                   "layout": {
@@ -3267,7 +3283,7 @@
                                   "tag": "div",
                                   "cls": "al-c-input__container",
                                   "box": {
-                                    "w": 233,
+                                    "w": 227,
                                     "h": 40
                                   },
                                   "layout": {
@@ -3657,6 +3673,7 @@
     ]
   },
   "tokens": [
+    "--al-font-size-14",
     "--al-font-weight-semibold",
     "--al-icon-height",
     "--al-icon-width",

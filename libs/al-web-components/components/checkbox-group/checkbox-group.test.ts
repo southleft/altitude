@@ -3,6 +3,7 @@ import { userEvent } from '@vitest/browser/context';
 import { describe, expect, it } from 'vitest';
 import './checkbox-group';
 import '../checkbox/checkbox';
+import '../layout/layout';
 import type { ALCheckboxGroup } from './checkbox-group';
 import type { ALCheckbox } from '../checkbox/checkbox';
 
@@ -108,8 +109,7 @@ describe('al-checkbox-group', () => {
   });
 
   it('pushes isRequired and isDisabled down onto every slotted checkbox', async () => {
-    // checkbox-group.ts:162-173 — the group props are the only way a consumer
-    // can disable the whole set, and they are applied once in firstUpdated.
+    // The group props are the only way a consumer can disable the whole set.
     const el = await fixture<ALCheckboxGroup>(html`
       <al-checkbox-group label="Toppings" isRequired isDisabled>
         <al-checkbox value="a">A</al-checkbox>
@@ -136,13 +136,15 @@ describe('al-checkbox-group', () => {
     }
   });
 
-  it('contributes nothing to the owning form', async () => {
-    // FINDING, documented not endorsed — same gap as al-checkbox: no
-    // `formAssociated`, so a checked group is invisible to FormData.
+  it('lets each checkbox submit itself: the group adds semantics, not a second value', async () => {
+    // al-checkbox is form-associated, so a checked box inside the group lands in
+    // FormData under its own name. This pinned the gap ("current behavior — the
+    // group is not form-associated") until al-checkbox gained ElementInternals.
     const form = await fixture<HTMLFormElement>(html`
       <form>
         <al-checkbox-group label="Toppings">
           <al-checkbox name="topping" value="cheese">Cheese</al-checkbox>
+          <al-checkbox name="topping" value="basil">Basil</al-checkbox>
         </al-checkbox-group>
       </form>
     `);
@@ -153,6 +155,79 @@ describe('al-checkbox-group', () => {
     await el.updateComplete;
 
     expect(boxes(el)[0].isChecked).toBe(true);
-    expect(new FormData(form).getAll('topping'), 'current behavior — the group is not form-associated').toEqual([]);
+    expect(new FormData(form).getAll('topping')).toEqual(['cheese']);
+  });
+
+  it('finds checkboxes nested inside an <al-layout>, so checkedValues and the cascade still work', async () => {
+    // The assigned node of a nested recipe is the layout, not the checkboxes:
+    // checkedValues came back [] and isDisabled was set on the layout.
+    const el = await fixture<ALCheckboxGroup>(html`
+      <al-checkbox-group label="Toppings" isDisabled>
+        <al-layout direction="row" gap="md" wrap>
+          <al-checkbox value="cheese">Cheese</al-checkbox>
+          <al-checkbox value="basil">Basil</al-checkbox>
+        </al-layout>
+      </al-checkbox-group>
+    `);
+    await el.updateComplete;
+    expect(boxes(el).every((b) => b.isDisabled === true), 'the cascade reaches nested checkboxes').toBe(true);
+
+    el.isDisabled = false;
+    await el.updateComplete;
+    await Promise.all(boxes(el).map((b) => b.updateComplete));
+    const seen: any[] = [];
+    el.addEventListener('onCheckboxGroupChange', (e) => seen.push((e as CustomEvent).detail));
+    await userEvent.click(input(boxes(el)[1]));
+    await el.updateComplete;
+    expect(seen.at(-1)).toMatchObject({ checked: true, value: 'basil', checkedValues: ['basil'] });
+  });
+
+  it('cascades isDisabled reactively and undoes only what it set', async () => {
+    const el = await fixture<ALCheckboxGroup>(html`
+      <al-checkbox-group label="Toppings">
+        <al-checkbox value="cheese">Cheese</al-checkbox>
+        <al-checkbox value="olives" isDisabled>Olives (sold out)</al-checkbox>
+      </al-checkbox-group>
+    `);
+    await el.updateComplete;
+    const [cheese, olives] = boxes(el);
+
+    el.isDisabled = true;
+    await el.updateComplete;
+    expect([cheese.isDisabled, olives.isDisabled]).toEqual([true, true]);
+
+    el.isDisabled = false;
+    await el.updateComplete;
+    expect(cheese.isDisabled, 'the group re-enables the box it disabled').toBe(false);
+    expect(olives.isDisabled, 'a box disabled on its own stays disabled').toBe(true);
+  });
+
+  it('applies the group flags to a checkbox added after the first render', async () => {
+    const el = await fixture<ALCheckboxGroup>(html`
+      <al-checkbox-group label="Toppings" isRequired><al-checkbox value="a">A</al-checkbox></al-checkbox-group>
+    `);
+    await el.updateComplete;
+    const late = document.createElement('al-checkbox') as ALCheckbox;
+    late.value = 'b';
+    el.append(late);
+    await new Promise((r) => setTimeout(r, 0)); // slotchange
+    expect(late.isRequired).toBe(true);
+  });
+
+  it('describes the FIELDSET with its field note and, while in error, its error note', async () => {
+    // aria-describedby used to sit on the <legend>, where it describes nothing,
+    // and the error note had no id at all.
+    const el = await fixture<ALCheckboxGroup>(html`
+      <al-checkbox-group label="Toppings" fieldNote="Pick up to three." errorNote="Pick at least one." isError>
+        <al-checkbox value="a">A</al-checkbox>
+      </al-checkbox-group>
+    `);
+    await el.updateComplete;
+    const fieldset = el.shadowRoot!.querySelector('fieldset')!;
+    expect(el.shadowRoot!.querySelector('legend')!.hasAttribute('aria-describedby')).toBe(false);
+    const ids = (fieldset.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+    expect(ids).toHaveLength(2);
+    const texts = ids.map((id) => el.shadowRoot!.querySelector(`[id="${id}"]`)?.textContent?.trim());
+    expect(texts).toEqual(['Pick up to three.', 'Pick at least one.']);
   });
 });

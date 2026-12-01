@@ -4,7 +4,7 @@
   "name": "List",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-list",
+  "description": "A list of `<al-list-item>` rows: a stacked list by default, a wrapping row with\n`direction=\"row\"`, or a single horizontally scrolling row with\n`direction=\"row\" behavior=\"overflow\"`.\n\nUse it for a list of navigation rows, the options inside a dropdown surface\n(al-select, al-search and al-combobox render their options this way), a\nnested tree of expandable rows, or a short row of items. Nest a list in an\nitem's `items` slot to build expandable rows or, with the item's\n`behavior=\"flyout\"`, flyout submenus.\n\nDo not use it to arrange arbitrary content (use `al-layout`), for tabular\ndata (use `al-table`), for a menu of actions opened from a trigger (use\n`al-menu` inside `al-popover`), or for a form choice (use `al-select`,\n`al-radio-group` or `al-checkbox-group`). Its children should be\n`<al-list-item>` elements.\n\nBehaviour: on every update the list writes an inline\n`--al-list-item-link-padding-inline-start` on each slotted item, 8px at the\ntop level and 16px per level of nesting, so nested rows indent. It skips this\nwhen any item uses `behavior=\"flyout\"`.\n\nAccessibility: renders `<ul role=\"list\">`; each slotted item renders its own\nlist item.",
   "semantics": {
     "element": "ul",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "behavior",
-      "description": "Behavior\n- **overflow** turns the list into an overflow list",
+      "description": "Set to `overflow` to keep a `direction=\"row\"` list on one line that scrolls horizontally,\nwith fade gradients at whichever edge has hidden items. Omit it for the normal list.\nWithout `direction=\"row\"` it only makes the list scrollable.",
       "type": "string",
       "rawType": "'overflow'",
       "bindings": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "direction",
-      "description": "Orientation\n- default renders a stacked list\n- **horizontal** renders the list side-by-side and wraps unless overflow is turned on",
+      "description": "Set to `row` to lay the items out side by side, wrapping onto new lines unless\n`behavior=\"overflow\"` is set. Omit it for a stacked (column) list; `row` is the only value.",
       "type": "string",
       "rawType": "'row'",
       "bindings": {
@@ -46,7 +46,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The list items"
+      "description": "The `<al-list-item>` elements."
     }
   ],
   "composition": {

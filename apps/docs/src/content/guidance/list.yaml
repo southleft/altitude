@@ -1,0 +1,114 @@
+purpose: >-
+  A list of `al-list-item` rows: stacked by default, a wrapping row with
+  `direction="row"`, or one horizontally scrolling row with
+  `direction="row" behavior="overflow"`, which fades the edge that hides
+  items. It renders a `ul` with list semantics and indents nested rows for
+  you, and it is also how options are listed inside the dropdowns of
+  `al-select`, `al-search` and `al-combobox`.
+
+whenToUse:
+  - >-
+    A list of navigation rows, such as a settings section's sub-pages, with
+    `isCurrent` on the row of the current page.
+  - >-
+    An expandable tree: nest an `al-list` in a row's `items` slot and the row
+    toggles it; with the row's `behavior="flyout"` the nested list opens as a
+    flyout submenu instead.
+  - >-
+    A short row of items that should scroll sideways rather than wrap
+    (`direction="row" behavior="overflow"`).
+
+whenNotToUse:
+  - text: >-
+      Tabular data with columns, sorting or row selection.
+    instead: table
+  - text: >-
+      A menu of actions opened from a trigger, such as a kebab menu. A menu is
+      one tab stop with arrow-key navigation, and closes on selection inside
+      a popover.
+    instead: menu
+  - text: >-
+      A choice the form submits.
+    instead: select
+  - text: >-
+      Arranging arbitrary content, such as cards or buttons, in a row or a
+      column. The list expects list items as its children.
+    instead: layout
+  - text: >-
+      An application's primary sidebar navigation, with a collapsed rail and
+      an off-canvas panel on small screens.
+    instead: side-nav
+
+dos:
+  - >-
+    Fill it with `al-list-item` elements only. The list indents them by
+    nesting depth, and each item renders its list item inside the list's
+    `ul`.
+  - >-
+    Listen for the bubbling `select` event on the list; `e.detail` is the
+    activated row's `value` itself, not an object wrapping it. In React, bind
+    `onListItemSelect` on the items.
+  - >-
+    Use `behavior="overflow"` together with `direction="row"` for a row that
+    must stay on one line. Without `direction="row"` it only makes the list
+    scrollable.
+
+donts:
+  - >-
+    Don't set `--al-list-item-link-padding-inline-start` on the items from a
+    stylesheet. The list writes it inline on every item on every update (8px
+    at the top level, 16px per level of nesting), so only an inline style on
+    the item survives. It skips this when any item uses `behavior="flyout"`.
+  - >-
+    Don't expect one tab stop. Every interactive row is its own tab stop; the
+    arrow keys only move focus between sibling rows, as a convenience.
+  - >-
+    Don't put anything but `al-list-item` rows in it to get list spacing. The
+    indentation and the keyboard handling walk the items, and other children
+    break the list semantics.
+
+accessibility:
+  - >-
+    It renders a `ul` with an explicit list role, so the list semantics
+    survive the shadow boundary; each item renders a list item only once it
+    is inside the list.
+  - >-
+    The list has no accessible name of its own. When a page has several lists
+    of navigation, wrap each in a `nav` with an `aria-label`.
+  - >-
+    Up or Left and Down or Right move focus to the previous and next row,
+    wrapping at the ends and skipping disabled rows; Tab still visits every
+    interactive row.
+
+content:
+  - >-
+    Write rows as short labels with the distinguishing word first
+    ("Warehouse settings", "Billing"). Put counts and badges in each row's
+    `after` slot, not in the label.
+
+sources:
+  - path: libs/al-web-components/components/list/list.ts
+    contains: the list writes an inline
+    note: >-
+      The nesting indentation written inline on every item on every update,
+      and the flyout exception.
+  - path: libs/al-web-components/components/list/list.ts
+    contains: it only makes the list scrollable
+    note: >-
+      behavior overflow keeps a row on one line only together with
+      direction row.
+  - path: libs/al-web-components/components/list/list.ts
+    contains: Do not use it to arrange arbitrary content
+    note: >-
+      The class description's when-not-to-use: layout, table, menu and the
+      form choice components.
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: not an object wrapping it
+    note: >-
+      The select event's detail is the row's value, bubbles and is composed,
+      and is onListItemSelect in React.
+  - path: libs/al-web-components/components/list-item/list-item.ts
+    contains: Arrow keys move focus between sibling rows
+    note: >-
+      Each row keeps its own tab stop; the arrow keys are a convenience on
+      top.

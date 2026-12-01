@@ -2,12 +2,13 @@
  * Component guidance — the half of the docs that cannot be generated.
  *
  * Everything component-SHAPED on this site is generated from the CEM
- * (`src/lib/registry.mjs`). That covers the API: 528 of 532 attributes carry a
- * description, so the props tables are in good shape. What the manifest cannot
- * carry is the judgement — what a component is FOR, when reaching for it is
- * wrong, and which mistakes this library has already paid for. Only 11 of the
- * 68 components have a CEM description beyond the generated `Component: al-x`
- * stub, so most detail pages open with a stat line and nothing else.
+ * (`src/lib/registry.mjs`). That covers the API: nearly every attribute carries
+ * a description (`check-docs-coverage.mjs` prints the live ratio). What the
+ * manifest cannot carry is the judgement — what a component is FOR, when
+ * reaching for it is wrong, and which mistakes this library has already paid
+ * for. Many components still have no CEM description beyond the generated
+ * `Component: al-x` stub, so their pages lede with this collection's `purpose`
+ * when one is authored.
  *
  * This collection is where that judgement lives. Three rules shape it, and all
  * three exist because prose drifts and generated data does not:
@@ -28,8 +29,9 @@
  *   3. NO GUIDANCE FOR THINGS THAT ARE NOT COMPONENTS. The filename must be a
  *      slug the registry knows, and every `instead:` pointer must resolve to a
  *      live component. That is what stops a page recommending `al-button-group`
- *      (removed — AGENTS.md:244-249) or documenting `al-stat-card` / `al-tag`,
- *      which are AI-eval fixtures in
+ *      (removed — AGENTS.md § "Arrangement vs. semantics") or documenting
+ *      `al-stat-card` / `al-tag`, which are AI-eval fixtures (AGENTS.md § "`al-stat-card`
+ *      and `al-tag` are NOT components") in
  *      `scripts/ai-readiness/fixtures/canonical-contracts.md`, not elements the
  *      library ships.
  */
@@ -47,6 +49,8 @@ import { PROJECTS } from './lib/projects.mjs';
 import { MIGRATION_PATH } from './lib/migration.mjs';
 // @ts-expect-error — plain ESM module, as above.
 import { repoRoot } from './lib/repo-root.mjs';
+// @ts-expect-error — plain ESM module, as above. Same reason as MIGRATION_PATH.
+import { REGISTRATION_DIR, REGISTRATION_FILE } from './lib/registration.mjs';
 
 /** Live component slugs in the SHARED library, from the CEM. */
 const SLUGS: Set<string> = new Set(
@@ -215,5 +219,18 @@ const migration = defineCollection({
   loader: glob({ pattern: MIGRATION_PATH, base: pathToFileURL(`${repoRoot()}/`) }),
 });
 
-export const collections = { guidance, migration };
+/**
+ * THE REGISTRATION MODEL — `.altitude/REGISTRATION.md`, compiled for the Get
+ * started page the same way `migration` compiles MIGRATION.md.
+ *
+ * The base is the `.altitude/` DIRECTORY and the pattern a bare filename,
+ * rather than the repo root and `.altitude/REGISTRATION.md`: a glob segment
+ * that starts with a dot is the one case glob engines disagree about, and a
+ * plain filename inside a plain base cannot be read two ways.
+ */
+const registration = defineCollection({
+  loader: glob({ pattern: REGISTRATION_FILE, base: pathToFileURL(`${repoRoot()}/${REGISTRATION_DIR}/`) }),
+});
+
+export const collections = { guidance, migration, registration };
 export { assertPointsAtRealComponents, SLUGS };

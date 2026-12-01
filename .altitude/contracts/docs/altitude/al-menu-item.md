@@ -4,7 +4,27 @@
 
 **Status:** `source` · **Version:** `1.1.0` · **Element:** `<li>`
 
-Component: al-menu-item
+One entry of an `<al-menu>`: a link when it has `href`, otherwise a button,
+or a group header (`isHeader`) that can expand and collapse the items after
+it.
+
+Use it only as a direct child of `<al-menu>`, which owns keyboard
+navigation, the roving tab stop, grouping and single selection. Give each
+item a `value` so the `onMenuItemSelect` handler on the menu can tell items
+apart, and use the default slot for the visible label.
+
+Do not use it on its own (it is not a standalone button or link: use
+`al-button` or `al-link`), or as a row of a data list (use `al-list-item`).
+
+Collapsible groups: set `isHeader` and a `groupId` on the header; the
+non-header items that follow it, up to the next header, belong to that group,
+are shown while the header's `isExpanded` is set, and the header renders an
+expand/collapse button named after its text.
+
+Accessibility: the item renders an `<li>` holding an `al-link` (an `<a href>`
+or a `<button>`); a selected item's control carries `aria-current="true"`.
+`label` becomes the control's `aria-label`, so set it only for an icon-only
+item: the slotted text is already the accessible name.
 
 ## Figma
 
@@ -12,121 +32,82 @@ Component: al-menu-item
 - Node id: `3543:47347` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3543-47347)
 
-## Props (16)
+## Props (12)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaControls` | string | — | `''` | _not expressed in Figma (by design)_ |
 | `groupId` | string | — | — | _not expressed in Figma (by design)_ |
 | `href` | string | — | — | _not expressed in Figma (by design)_ |
-| `idx` | number | — | — | _not expressed in Figma (by design)_ |
-| `indentation` | number | — | `0` | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
-| `isExpandableHeader` | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
+| `isExpandableHeader` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated (menu-item.ts @deprecated: use groupId); the Role axis draws the header. |
 | `isExpanded` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `isFocused` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
+| `isFocused` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated with no effect (menu-item.ts @deprecated); the State axis draws focus. |
 | `isHeader` | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
-| `isHidden` | boolean | — | `false` | _not expressed in Figma (by design)_ |
 | `isSelected` | boolean | — | — | **Selected** (VARIANT): `No`, `Yes` |
-| `label` | string | — | — | — |
+| `label` | string | — | — | _not expressed in Figma (by design)_: Accessibility only: the aria-label of an icon-only item; nothing is drawn. |
 | `linkTitle` | string | — | — | _not expressed in Figma (by design)_ |
 | `target` | enum | `_blank`, `_parent`, `_self`, `_top` | — | _not expressed in Figma (by design)_ |
 | `value` | string | — | — | _not expressed in Figma (by design)_ |
 
-#### `ariaControls`
-
-Aria controls
-- Associates an Expandable Header's control with the items in that group
-- **Not rendered as an attribute.** The ids `<al-menu>` collects here belong
-  to `<al-menu-item>` hosts in the *document*, while the expand control
-  lives inside this component's shadow root, and an IDREF cannot cross a
-  shadow boundary — every value was reported invalid
-  (axe `aria-valid-attr-value`). The disclosure relationship is carried by
-  `aria-expanded` on the control, which needs no IDREF. The property is
-  kept because it is public API and records the grouping.
-- Defaults to `''`: it used to be `undefined`, and `undefined += ' id'`
-  produced the literal id list `"undefined group-x-item-1"`.
-
 #### `groupId`
 
-Group id property
-- Dynamically set by the Menu parent component
-- Used to associate menu group headers and group items
+The id of the collapsible group this item belongs to. Set it on a header (`isHeader`) to make
+that header collapsible: `<al-menu>` then assigns the same `groupId` to the non-header items
+that follow it, up to the next header. Any unique string works.
 
 #### `href`
 
-The optional menu link URL
-
-#### `idx`
-
-Index property
-- Dynamically set by the Menu parent component
-- Used to track and set focus with keyboard navigation
-
-#### `indentation`
-
-Indentation
-- Dynamically set by the menu parent component
-- Adds padding to a menu item to left-align its text with that of its Header
+The URL the item links to. With `href` the item renders a link; without it, a button.
 
 #### `isDisabled`
 
-Disabled attribute
-- Changes the component's treatment to represent a disabled state
+Whether the item is disabled: dimmed and not selectable. It stays reachable with the arrow
+keys, so it can still be discovered.
 
 #### `isExpandableHeader`
 
-Legacy compatibility property; it does not control the disclosure button.
+Marks a header (`isHeader`) as the header of a collapsible group, with a generated group id.
+`<al-menu>` still honours it.
 
 #### `isExpanded`
 
-isExpanded property
-- **true** Applies the expanded treatment to a Header item
-- **false** Applies the collapsed treatment to a Header item
+Whether a group header is expanded, showing the items of its group. Toggled by the header's
+expand/collapse button; set it to start expanded. Has no effect on an item that is not a group
+header.
 
 #### `isFocused`
 
-Current attribute
-- Changes the component's treatment to represent a focused state
+Has no effect: keyboard focus is real DOM focus, moved by `<al-menu>`'s roving tab stop.
+`<al-menu>` writes `false` here when focus moves on, and nothing reads it.
 
 #### `isHeader`
 
-isHeader property
-- **true** Applies the header treatment to the menu item
-
-#### `isHidden`
-
-Is hidden property
-- Is set on child menu items based on their Header's expanded state
-- **true** Hide the item
-- **false** Show the item
+Whether the item is a header: bolder text, spacing above it, and, with a `groupId`, the
+header of a collapsible group of the items that follow it.
 
 #### `isSelected`
 
-Selected attribute
-- Changes the component's treatment to represent a selected state
+Whether the item is the selected one: highlighted, with `aria-current="true"` on its control.
+Set when the user activates the item; `<al-menu>` clears it on the previously selected item.
 
 #### `label`
 
-Label attribute
-- Sets the ariaLabel for A11y
+The accessible name (`aria-label`) of the item's control. Set it only for an icon-only item;
+the slotted text already names a text item, and setting both duplicates the name.
 
 #### `linkTitle`
 
-Title attribute
-- Optional title for a11y
-- If a link opens a new window or performs an action, use the title attribute to provide a tooltip with additional information.
+A tooltip (`title`) for the item's link or button, for extra information such as
+"Opens in a new tab". It is not the accessible name.
 
 #### `target`
 
-Target attribute for the menu link (i.e. set to _blank to open in new tab)
+Where a link item opens its URL, as the native `target` (`_blank` opens a new tab).
 
 #### `value`
 
-Selection value surfaced via `e.detail.value` on the bubbled
-`onMenuItemSelect` event. Use this to give the consumer an opaque
-identifier for the item (e.g. `value="edit"`) so they don't have to
-pattern-match on label or DOM ref.
+The identifier reported as `e.detail.value` of `onMenuItemSelect`, such as `edit`, so the
+handler need not match on the label or the element.
 
 Note on labeling: the **default slot supplies the visible AND
 accessible name** for text items — `<al-menu-item value="edit">Edit profile</al-menu-item>`
@@ -135,21 +116,11 @@ icon-only menu items where there is no visible text. Setting both
 `label="Edit"` and the slot to "Edit" produces a duplicate
 accessible name.
 
-**Figma-expression opt-out (T27):** `ariaControls`, `groupId`, `href`, `idx`, `indentation`, `isExpanded`, `isHidden`, `linkTitle`, `target`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `groupId`, `href`, `isExpandableHeader`, `isExpanded`, `isFocused`, `label`, `linkTitle`, `target`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
 ### `isDisabled` (Figma property "State")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Disabled`, `Focus`
-
-### `isExpandableHeader` (Figma property "Role")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Expandable`, `Header`, `Item`
-
-### `isFocused` (Figma property "State")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Disabled`, `Focus`
@@ -172,19 +143,19 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The content to display in the menu item | — | — |
-| `before` | Optional prefix content to display in the menu item | — | — |
+| `(default)` | The item's visible label, which is also its accessible name. | — | — |
+| `before` | Optional leading content, such as an `<al-icon>`. | — | — |
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onMenuItemExpand` | Fired when an item with a submenu expands or collapses. Detail: `{ expanded, item }`. |
-| `onMenuItemSelect` | Fired when the item is selected. Detail: `{ value, selected, item }` — the item's value, its new selected state, and the element itself. |
+| `onMenuItemExpand` | Fired when a group header's expand/collapse button is activated. `e.detail.expanded` is the new `isExpanded`; `<al-menu>` listens for it to show or hide the group's items. |
+| `onMenuItemSelect` | Fired when an enabled, unselected item is activated (click, or Enter or Space on its control). Bubbles and is composed, so bind it on the `<al-menu>`. `e.detail.value` is the item's `value`, `e.detail.selected` its new selected state (always true), `e.detail.item` the element itself. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaControls`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings

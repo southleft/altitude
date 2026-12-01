@@ -4,11 +4,31 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<figure>`
 
-Component: al-testimonial
+A single quotation with its attribution: the quote, the person's name, their
+job title and company, and an optional headshot. Renders a `<figure>` with a
+`<blockquote>` and a `<figcaption>`, so the quote and its source stay
+associated for assistive technology.
 
-A single customer quote with attribution — for marketing pages (social
-proof rows, case-study pull-quotes). Composes `<al-avatar>` via the
-`avatar` slot for a headshot.
+Use it for social proof on marketing and case-study pages: a row of customer
+quotes, a pull-quote beside long-form copy, an endorsement in a hero. Put
+several side by side in an `<al-layout direction="row" wrap>` or a grid
+`<al-layout>`; the component owns no arrangement of its own.
+
+Do not use it for a quotation inside running prose (a plain `<blockquote>`
+slotted into `<al-text-block>` is styled for that), for a user comment or
+review feed (no rating, date or author link exists here), or for a stat with
+a caption (use `<al-stat>`).
+
+Set the job title with the `attribution-role` attribute (the `attributionRole`
+property). The camelCase attribute spelling `attributionRole="…"` is accepted
+as an alias. Never use `role`: that is the ARIA role attribute.
+
+```html
+<al-testimonial attribution="Jane Doe" attribution-role="VP of Engineering" company="Acme Corp">
+  We shipped the redesign in a week.
+  <al-avatar slot="avatar"><img src="/jane.jpg" alt="" /></al-avatar>
+</al-testimonial>
+```
 
 ## Figma
 
@@ -24,22 +44,24 @@ No Figma component set is mapped for `al-testimonial` in the **Altitude Design S
 
 #### `attribution`
 
-The name of the person being quoted.
+The name of the person being quoted, e.g. "Jane Doe". Rendered first in the caption.
 
 #### `attribution-role`
 
-Job title of the person being quoted, e.g. "VP of Engineering".
+The quoted person's job title, e.g. "VP of Engineering". Rendered after the
+name, joined to `company` with a comma.
 
-The attribute is `attribution-role`, **not** `role`. `role` is the ARIA
-role attribute: `<al-testimonial role="VP of Engineering">` put a job title
-where the accessibility tree expects a role name, and axe reported
-`aria-roles` ("role attribute must use a valid value") on every
-Testimonial story. `apps/southleft` had already worked around it by
-writing the *property* from a `data-testimonial-role` attribute.
+Set it with the `attribution-role` attribute. The camelCase spelling
+`attributionRole="…"` (which HTML lowercases to `attributionrole`) is also
+accepted, so markup written to the library's camelCase convention works.
+
+The attribute is deliberately not `role`: `role` is the ARIA role
+attribute, and a job title there is an invalid ARIA role (axe
+`aria-roles`).
 
 #### `company`
 
-Company/organization of the person being quoted.
+The quoted person's company or organization, e.g. "Acme Corp". Rendered after `attributionRole`.
 
 ## Variant axes
 
@@ -53,8 +75,8 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The quote text. | — | — |
-| `avatar` | Optional avatar (typically an `<al-avatar>`). | — | — |
+| `(default)` | The quotation text. Plain text or inline markup; it renders inside a `<blockquote>`. | — | — |
+| `avatar` | Optional headshot, typically an `<al-avatar>`. Give its image an empty `alt` when the name is already in `attribution`. | — | — |
 
 ## Events (0)
 

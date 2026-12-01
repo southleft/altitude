@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-bar-chart.schema.json",
+  "title": "ALBarChart (al-bar-chart)",
+  "description": "A bar chart: values compared across categories, or counted per period, as bars growing from\none baseline. Use it for stock value by category, units sold per month, or unrealized P/L per\nposition, either side of zero.\n\nGive it `data` (rows) and `series` (which row values to draw), as JSON attributes or JS\narrays, and name each row's category with `xKey`. One series draws one bar per row; several\ndraw a group of bars per row, side by side, or one stacked bar with `isStacked`.\n`orientation=\"horizontal\"` lays the bars out top to bottom with the category names down the\nleft, which suits ranked lists and long names. Values are written with `valueFormat` (Intl\noptions) in the page's language, and `hasValueLabels` writes each value at its bar's tip; when\nevery bar is labelled the value axis is left out. A series marked `isSigned` is drawn in the\npositive colour above zero and the negative colour below it, with signed values, for a gain or\na loss. Colours come from the data-visualization tokens, series 1 first.\n\nBars are at most 24px thick, with a rounded data end and a square base on the zero line, and\nthe value axis always includes zero: a bar is read from its baseline, so `valueMin` cannot be\nabove zero nor `valueMax` below it. Rows sit in equal bands, in data order for categories and\nsorted for dates and numbers.\n\nEvery chart carries the same furniture: a caption from `heading` and `description`, a legend\nfor two or more series, a highlight with a readout of every series at the point under the\npointer or the keys, and a \"View as table\" toggle that shows every value in an `al-table`.\n\nWhen not to use it:\n- A trend over many points, where the shape matters more than each value: use `al-line-chart`.\n- One whole split into a few parts, read at a glance: use `al-segmented-bar`.\n- One current value: use `al-stat`; one level against a limit: use `al-meter`.\n- Two measures on different scales: two charts, never a second axis.\n\nAccessibility: the chart is a `<figure>` named by `heading` and described by `description`,\nboth shown in its caption. The plot is a focusable `role=\"slider\"` over the rows: the arrow\nkeys (Down and Up in a horizontal chart), Home, End, Page Up and Page Down move the highlight,\nand its `aria-valuetext` reads the row and every series (\"AAPL: Unrealized P/L +$4,586.40\") as\nit moves. Colour is never the only cue: the legend and the readout name each series, a signed\nseries also reads by direction and sign, and the table view holds every value.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-bar-chart",
+    "className": "ALBarChart",
+    "module": "components/bar-chart/bar-chart.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "Controls for the chart, at the end of its header row: a range picker built from `al-button`s with `isPressed`, say. The \"View as table\" toggle always follows them.",
+        "name": "actions",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "Shown in place of the plot when there is nothing to draw. Defaults to \"No data\".",
+        "name": "empty",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ],
+    "events": [
+      {
+        "name": "onBarChartPointChange",
+        "description": "Fired when the highlight moves to another row, by pointer or keyboard, and when it hides. Detail: `{ index, row }`, the row's position in the drawn order and its entry of `data`, or `-1` and `null` once it hides."
+      }
+    ],
+    "cssParts": [
+      {
+        "description": "The `<figcaption>` holding the heading and description.",
+        "name": "caption",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The legend list.",
+        "name": "legend",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The plot box: the focusable slider that holds the SVG and the readout, or the empty state.",
+        "name": "plot",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The crosshair readout.",
+        "name": "readout",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ],
+    "cssProperties": [
+      {
+        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+        "name": "--al-chart-surface",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-bar-chart"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orientation": {
+          "description": "The direction the bars grow in.\n- **vertical** (default) columns rising from the baseline, categories along the bottom:\n  values per period, a handful of categories\n- **horizontal** bars growing from the left, categories down the left side: ranked lists,\n  long category names, many rows",
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "isStacked": {
+          "description": "Stacks the series of each row into one bar instead of setting them side by side, for parts\nthat add up to a total. Positive values stack away from zero on one side, negative values\non the other. Has no effect with one series.",
+          "type": "boolean"
+        },
+        "hasValueLabels": {
+          "description": "Writes each bar's value at its tip (each stack's total, when stacked), in text ink. A label\nthat does not fit beside its bar is left out, never clipped; the readout and the table view\nstill give every value. When every bar is labelled, the value axis and its gridlines are\nleft out, because the labels carry the values.",
+          "type": "boolean"
+        },
+        "xType": {
+          "description": "How the x values are read and ordered. Each row takes one equal band, whatever the type.\n- **category** (default) shown as written, in data order: \"Electronics\", \"AAPL\", \"Q1\"\n- **time** dates or instants, sorted and written with `xFormat`: ISO 8601 strings or epoch\n  milliseconds. A date-only string (\"2026-11-03\") is that calendar day in the reader's time zone.\n- **linear** numbers, sorted and written with `xFormat`",
+          "type": "string",
+          "enum": [
+            "category",
+            "time",
+            "linear"
+          ]
+        },
+        "data": {
+          "description": "typescript: Array<ALChartRow>",
+          "type": "string"
+        },
+        "series": {
+          "description": "typescript: Array<ALChartSeries>",
+          "type": "string"
+        },
+        "xKey": {
+          "description": "The row property that holds each row's x value. Defaults to \"x\".",
+          "type": "string"
+        },
+        "xLabel": {
+          "description": "The name of the x dimension, such as \"Week\" or \"Month\". It heads the first column of the\ntable view. Defaults to `xKey` with a capital letter.",
+          "type": "string"
+        },
+        "xFormat": {
+          "description": "typescript: Intl.DateTimeFormatOptions | Intl.NumberFormatOptions",
+          "type": "string"
+        },
+        "size": {
+          "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "valueMin": {
+          "description": "The lowest value the value axis shows. Without it the axis is fitted to the data and\nrounded to a clean number. Set the same `valueMin` and `valueMax` on charts that are\ncompared side by side, so equal heights mean equal values.",
+          "type": "number"
+        },
+        "valueMax": {
+          "description": "The highest value the value axis shows. Without it the axis is fitted to the data and\nrounded to a clean number.",
+          "type": "number"
+        },
+        "valueFormat": {
+          "description": "typescript: Intl.NumberFormatOptions",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The BCP 47 locale numbers and dates are written in, such as \"en-US\" or \"de-DE\".\n\nDefaults to the nearest `lang` attribute above the chart (across shadow roots), then to the\nbrowser's locale, so a page that sets `lang` needs nothing here.",
+          "type": "string"
+        },
+        "heading": {
+          "description": "The chart's title, shown first in its caption and used as its accessible name. Say what is\nmeasured: \"Stock movement\", \"Unrealized P/L by position\".\n\nIt renders as a styled paragraph unless `headingTagName` is set.",
+          "type": "string"
+        },
+        "headingTagName": {
+          "description": "Renders `heading` as a heading element of this level, so the chart is listed in the page\noutline and reachable by heading navigation. Pick the level the page's outline calls for.\nUnset, the heading is a styled paragraph inside the caption.",
+          "type": "string",
+          "enum": [
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "description": {
+          "description": "One line under the heading giving the unit, the period and the scope: \"Units per week,\nall warehouses\". Part of the figure's caption, so it is read with the chart.",
+          "type": "string"
+        },
+        "isTableVisible": {
+          "description": "Shows every value in a table in place of the plot. The \"View as table\" toggle sets it;\nset it yourself to open a chart in its table view.",
+          "type": "boolean"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

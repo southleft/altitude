@@ -7,39 +7,44 @@ import '../text-block/text-block';
 export default {
   title: 'Atoms/Divider',
   component: 'al-divider',
-  tags: [ 'autodocs' ],
+  tags: ['autodocs'],
   parameters: {
     status: { type: 'beta' },
     layout: 'centered'
   },
   argTypes: {
-    variant: {
+    orientation: {
       control: 'radio',
-      options: ['default', 'vertical'],
-    },
-  },
+      options: ['horizontal', 'vertical']
+    }
+  }
 };
 
-const Template = (args) => html`
-  <al-layout direction="column" gap="md">
-    <al-text-block>Tokens are grouped into three tiers.</al-text-block>
-    <al-divider ${spread(args)}></al-divider>
-    <al-text-block>Tier-3 is where a brand overrides a role.</al-text-block>
-  </al-layout>
-`;
+/** A horizontal rule between two blocks of related text. Horizontal is the default orientation. */
+export const Default = {
+  render: (args) => html`
+    <al-layout direction="column" gap="md">
+      <al-text-block>Tokens are grouped into three tiers.</al-text-block>
+      <al-divider ${spread(args)}></al-divider>
+      <al-text-block>Tier-3 is where a brand overrides a role.</al-text-block>
+    </al-layout>
+  `,
+  args: {}
+};
 
-export const Default = Template.bind({});
-Default.args = {};
-
-const TemplateVertical = (args) => html`
-  <al-layout direction="row" gap="md">
-    <al-text-block>Components</al-text-block>
-    <al-divider ${spread(args)}></al-divider>
-    <al-text-block>Tokens</al-text-block>
-  </al-layout>
-`;
-
-export const Vertical = TemplateVertical.bind({});
-Vertical.args = {
-  variant: 'vertical'
+/**
+ * A vertical rule between items in a row. It stretches to the height of the row
+ * `<al-layout>` it sits in and is announced with `aria-orientation="vertical"`.
+ */
+export const Vertical = {
+  render: (args) => html`
+    <al-layout direction="row" gap="md">
+      <al-text-block>Components</al-text-block>
+      <al-divider ${spread(args)}></al-divider>
+      <al-text-block>Tokens</al-text-block>
+    </al-layout>
+  `,
+  args: {
+    orientation: 'vertical'
+  }
 };

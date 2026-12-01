@@ -11,11 +11,11 @@
  *      a panel that renders all four the same way is claiming coverage it does
  *      not have. A manual row with no recorded pass reads NOT RECORDED.
  *
- *   2. COLOR CONTRAST — reported on its own, because
- *      `libs/al-web-components/.storybook/test-runner.ts:50` disables the
- *      `color-contrast` rule for the CI gate. That exclusion is the reason no
- *      one has seen this result; the docs are the wrong place to inherit it, so
- *      the measurement runs the rule and the panel names the exclusion.
+ *   2. COLOR CONTRAST — reported on its own, because the CI gate disables
+ *      the `color-contrast` rule (the report names where: `source.gateConfig`).
+ *      That exclusion is the reason no one has seen this result; the docs are
+ *      the wrong place to inherit it, so the measurement runs the rule and the
+ *      panel names the exclusion.
  *
  * Every rule id, node count and story id below comes from
  * `.altitude/a11y/report.json` via `../lib/a11y.mjs`. None is written here.
@@ -73,8 +73,8 @@ const STATE_TONE = {
   checks.measured && (
     <div class="checks" data-a11y-panel data-a11y-slug={slug} data-a11y-surface={checks.surface}>
       {/* Which run produced these numbers. Only shown when it is NOT the
-          Storybook run, because that is the assumed one everywhere else on the
-          site — an unannotated table would be read as full story coverage. */}
+          story-fixture run, because that is the assumed one everywhere else on
+          the site — an unannotated table would be read as full story coverage. */}
       {checks.surfaceNote && <p class="empty-note" data-a11y-surface-note>{checks.surfaceNote}</p>}
       <div class="spec-table spec-table--checks">
         <div class="spec-table__head">

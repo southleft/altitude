@@ -4,62 +4,94 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-toast
+A brief, non-blocking notification that confirms or reports the result of
+something the user just did: "Changes saved", "Export failed", "3 items
+moved". A one-line title (the default slot), an optional `description`, an
+optional status icon (`variant`), optional actions such as Undo, and
+optionally a close button and auto-dismissal.
+
+A toast is HIDDEN until it is shown: set `isActive` or call `open()`.
+`close()`, the close button, Escape and auto-close hide it again. It renders
+in normal flow at the full width of its container; it is not fixed to the
+viewport and does not stack itself. For a corner stack, put toasts in an
+`<al-layout direction="column" gap="sm">` inside a fixed-position region you
+own.
+
+Do not use it for a message that must stay until the user acts on it (use
+`<al-banner>` for page-level news, `<al-alert>` for a message tied to a
+section or form), or for a decision the user must make before continuing
+(use `<al-dialog>`). Do not rely on auto-close for anything the user must
+read: hovering or focusing the toast pauses it, but a user who looks away
+misses it.
+
+Accessibility: the container is `role="alert"`, an assertive live region,
+for every variant, so screen readers interrupt to announce it when it is
+shown. Escape closes a dismissible toast only while focus is inside it.
 
 ## Figma
 
-No Figma component set is mapped for `al-toast` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Toast**
+- Node id: `4166:20101` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-20101)
 
 ## Props (7)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `autoClose` | boolean | — | — | — |
-| `autoCloseDelay` | number | — | `3` | — |
+| `autoClose` | boolean | — | — | _not expressed in Figma (by design)_ |
+| `autoCloseDelay` | number | — | `3` | _not expressed in Figma (by design)_ |
 | `description` | string | — | `''` | — |
-| `isActive` | boolean | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDismissible` | boolean | — | — | — |
 | `showProgress` | boolean | — | — | — |
-| `variant` | enum | `danger`, `info`, `success`, `warning` | — | — |
+| `variant` | enum | `danger`, `info`, `success`, `warning` | — | **Variant** (VARIANT): `Danger`, `Default`, `Info`, `Success`, `Warning` |
 
 #### `autoClose`
 
-Auto close?
-- Set whether you want the toast to auto close. Adjust the autoCloseDelay if you want longer than 3 seconds
+Closes the toast `autoCloseDelay` seconds after it is shown. The countdown
+pauses while the pointer is over the toast or focus is inside it, and
+restarts from the full delay when they leave.
 
 #### `autoCloseDelay`
 
-Delay property
-1. Number of seconds to close the toast when autoClose is enabled
-2. Default amount is 3
+Seconds before an `autoClose` toast closes. Defaults to 3.
 
 #### `description`
 
-The toast description text
+Secondary text below the title, e.g. "Spring catalog is live on the storefront."
 
 #### `isActive`
 
-Is active?
-- **true** Displays the toast on the screen
-- **false** Hides the toast on the screen
+Shows the toast while true; hidden (`display: none`) otherwise, which is
+the initial state. `open()` and `close()` set it and also fire the
+open/close events; setting it directly fires nothing.
 
 #### `isDismissible`
 
-Is dismissible?
-- **false** If false, the toast will auto close after a delay
-- **true**  If true, this disables auto close and adds the ability for the user close the toast
+Adds a close button (accessible name "Close") and lets Escape close the
+toast while focus is inside it. It does not affect auto-close: that is
+`autoClose` alone.
+
+#### `showProgress`
+
+Shows a progress bar along the bottom that counts down the auto-close
+delay. Only renders while `autoClose` is set and the toast is shown.
 
 #### `variant`
 
-Variants
-- **default** renders a toast that represents an informative state
-- **success** renders a toast that represents a success state
-- **warning** renders a toast that represents a warning state
-- **danger** renders a toast that represents an danger state
+The status the toast reports, shown as a leading icon in that status's
+colour: `info` (info circle), `success` (check circle), `warning`
+(triangle) or `danger` (warning circle). The toast's surface does not
+change. Unset, there is no icon.
+
+**Figma-expression opt-out (T27):** `autoClose`, `autoCloseDelay`, `isActive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `variant` (Figma property "Variant")
+
+- Code values: `danger`, `info`, `success`, `warning`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Danger`, `Default`, `Info`, `Success`, `Warning`
 
 ## States
 
@@ -69,16 +101,18 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The toast title or primary text | — | — |
-| `actions` | Actions to optionally display in the toast | — | — |
-| `icon` | Slot in an icon to override the default one | — | — |
+| `(default)` | The toast's title: one short line, e.g. "Changes saved". | — | — |
+| `actions` | Optional actions, typically one or two small `<al-button>`s such as "Undo" or "View". | — | — |
+| `icon` | An icon that replaces the `variant` icon. Rendered in the icon position even when `variant` is unset. | — | not expressed (by design): Replaces the variant icon with custom content; the Variant axis draws each default icon. |
+
+**Figma-expression opt-out (T27):** `icon` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onToastClose` | Fired when the toast is dismissed. Detail: `{ active }`. |
-| `onToastOpen` | Fired when the toast becomes visible. Detail: `{ active }`. |
+| `onToastClose` | Fired whenever the toast closes through `close()`: the close button, Escape, auto-close, or your own call. Setting `isActive` directly does not fire it. |
+| `onToastOpen` | Fired by `open()`. Setting `isActive` directly does not fire it. |
 
 ## Accessibility
 
@@ -87,9 +121,9 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=danger,Dismissible=no` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Dismissible=no,Content=title` (source: `measured`)
 
-### Root — `<div class="al-c-toast al-c-toast--danger al-is-active">`
+### Root — `<div class="al-c-toast al-is-active">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
@@ -144,9 +178,9 @@ _None._
 - Tag: `al-toast`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (11)
+## Tokens referenced (9)
 
-`--al-font-size-12`, `--al-font-weight-medium`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius-md`, `--al-theme-box-shadow-md`, `--al-theme-color-background-neutral-default`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-xxs`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-font-size-12`, `--al-font-weight-medium`, `--al-theme-border-radius-md`, `--al-theme-box-shadow-md`, `--al-theme-color-background-neutral-default`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-xxs`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

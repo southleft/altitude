@@ -179,16 +179,32 @@ export function queryTokensDetailed(options = {}) {
   const result = queryTokens(options);
   const metadata = loadTokenMetadata();
   const derived = loadTokenDescriptions();
+  // The derived sentences quote ONE design system's values per mode (the digest's
+  // `palette.descriptionBrand`). Asked about another system, the sentence still
+  // reads "resolves to #2e5ce6 in light" — the default system's blue — beside a
+  // `resolvedValue` of #F05735. Say which system the sentence describes.
+  let descriptionBrand = null;
+  try {
+    descriptionBrand = loadTokenDigest()?.palette?.descriptionBrand ?? null;
+  } catch {
+    descriptionBrand = null;
+  }
+  const otherBrand = options.brand && descriptionBrand && options.brand !== descriptionBrand ? options.brand : null;
 
   return {
     ...result,
+    // Which system each `description` quotes values for (null when unknown).
+    descriptionBrand,
     // Named, not implied: without this a caller cannot tell "this token has no
     // description" from "no digest was built in this checkout".
     descriptionsNote:
-      derived.size > 0
-        ? null
-        : 'No derived token descriptions are available in this checkout — the AI-readiness token digest ' +
-          `is missing or predates them. Run: ${HINTS.aiReadinessTokensDigest}`,
+      derived.size === 0
+        ? 'No derived token descriptions are available in this checkout — the AI-readiness token digest ' +
+          `is missing or predates them. Run: ${HINTS.aiReadinessTokensDigest}`
+        : otherBrand
+          ? `Each \`description\` quotes the ${descriptionBrand} system's values in each mode, not ${otherBrand}'s: ` +
+            `read \`resolvedValue\` for ${otherBrand}, or call altitude_resolve_token with brand: "${otherBrand}".`
+          : null,
     tokens: result.tokens.map((token) => {
       const meta = metadata.get(token.name) ?? {};
       return {

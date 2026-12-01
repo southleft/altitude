@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-line-chart.schema.json",
+  "title": "ALLineChart (al-line-chart)",
+  "description": "A line chart: one to eight series over an ordered x dimension (time, an ordered category,\na number), for a trend over time or the change of several measures side by side. Use it for\nstock received against shipped, a portfolio's value through the day, or daily P/L either side\nof zero.\n\nGive it `data` (rows) and `series` (which row values to plot), as JSON attributes or JS arrays,\nname the x value with `xKey` and say how to read it with `xType`. Values and x labels are\nwritten with `Intl` options (`valueFormat`, `xFormat`) in the page's language. Colours come\nfrom the data-visualization tokens, series 1 first. `hasArea` adds a soft fill under each\nline and starts the axis at zero; a series marked `isSigned` is drawn in the positive colour\nabove zero and the negative colour below it, meeting on the zero line.\n\nEvery chart carries the same furniture: a caption from `heading` and `description`, a legend\nfor two or more series, labels at the line ends for up to four series (dropped when they would\ncollide), a crosshair with a readout of every series, and a \"View as table\" toggle that shows\nevery value in an `al-table`.\n\nWhen not to use it:\n- A trend that sits beside a number, in a KPI tile or a table cell: use `al-sparkline`.\n- One current value, with or without its change: use `al-stat`, or `al-delta` inline.\n- A level against a capacity or limit: use `al-meter`.\n- Comparing separate categories that have no order: a bar chart, not a line.\n- Two measures on different scales: two charts, never a second axis.\n\nAccessibility: the chart is a `<figure>` named by `heading` and described by `description`,\nboth shown in its caption. The plot is a focusable\n`role=\"slider\"` over the data points: arrow keys, Home, End, Page Up and Page Down move the\ncrosshair, and its `aria-valuetext` reads the point (\"Nov 3: Received 1,875, Shipped 2,231\")\nas it moves. Colour is never the only cue: the legend, the end labels and the readout name\neach series, and the table view holds every value. A signed series also reads by position:\ngains above the zero line, losses below it.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-line-chart",
+    "className": "ALLineChart",
+    "module": "components/line-chart/line-chart.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "Controls for the chart, at the end of its header row: a range picker built from `al-button`s with `isPressed`, say. The \"View as table\" toggle always follows them.",
+        "name": "actions",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "Shown in place of the plot when there is nothing to draw. Defaults to \"No data\".",
+        "name": "empty",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ],
+    "events": [
+      {
+        "name": "onLineChartPointChange",
+        "description": "Fired when the crosshair moves to another point, by pointer or keyboard, and when it hides. Detail: `{ index, row }`, the point's position in the plotted (sorted) data and its row from `data`, or `-1` and `null` once it hides. Use it to show the point's values elsewhere on the page."
+      }
+    ],
+    "cssParts": [
+      {
+        "description": "The `<figcaption>` holding the heading and description.",
+        "name": "caption",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The legend list.",
+        "name": "legend",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The plot box: the focusable slider that holds the SVG and the readout, or the empty state.",
+        "name": "plot",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      },
+      {
+        "description": "The crosshair readout.",
+        "name": "readout",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ],
+    "cssProperties": [
+      {
+        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+        "name": "--al-chart-surface",
+        "inheritedFrom": {
+          "name": "ALChartFrame",
+          "module": "components/chart/chart-element.ts"
+        }
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-line-chart"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hasArea": {
+          "description": "Fills the area between each line and zero with a wash of the series colour, and starts the\nvalue axis at zero, because a filled area is read from its baseline. Suits one series, or a\nfew that do not overlap much.",
+          "type": "boolean"
+        },
+        "hasMarkers": {
+          "description": "Draws a dot at every data point, not only at the line ends. For sparse data, where it\nmatters which points were measured and which are only drawn between them.",
+          "type": "boolean"
+        },
+        "data": {
+          "description": "typescript: Array<ALChartRow>",
+          "type": "string"
+        },
+        "series": {
+          "description": "typescript: Array<ALChartSeries>",
+          "type": "string"
+        },
+        "xKey": {
+          "description": "The row property that holds each row's x value. Defaults to \"x\".",
+          "type": "string"
+        },
+        "xType": {
+          "description": "How the x values are read and spaced.\n- **category** (default) labels in data order, evenly spaced: \"Q1\", \"North\", \"Electronics\"\n- **time** dates or instants, spaced by elapsed time and sorted: ISO 8601 strings or epoch\n  milliseconds. A date-only string (\"2026-11-03\") is that calendar day in the reader's time zone.\n- **linear** numbers, spaced proportionally and sorted",
+          "type": "string",
+          "enum": [
+            "category",
+            "time",
+            "linear"
+          ]
+        },
+        "xLabel": {
+          "description": "The name of the x dimension, such as \"Week\" or \"Month\". It heads the first column of the\ntable view. Defaults to `xKey` with a capital letter.",
+          "type": "string"
+        },
+        "xFormat": {
+          "description": "typescript: Intl.DateTimeFormatOptions | Intl.NumberFormatOptions",
+          "type": "string"
+        },
+        "size": {
+          "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "valueMin": {
+          "description": "The lowest value the value axis shows. Without it the axis is fitted to the data and\nrounded to a clean number. Set the same `valueMin` and `valueMax` on charts that are\ncompared side by side, so equal heights mean equal values.",
+          "type": "number"
+        },
+        "valueMax": {
+          "description": "The highest value the value axis shows. Without it the axis is fitted to the data and\nrounded to a clean number.",
+          "type": "number"
+        },
+        "valueFormat": {
+          "description": "typescript: Intl.NumberFormatOptions",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The BCP 47 locale numbers and dates are written in, such as \"en-US\" or \"de-DE\".\n\nDefaults to the nearest `lang` attribute above the chart (across shadow roots), then to the\nbrowser's locale, so a page that sets `lang` needs nothing here.",
+          "type": "string"
+        },
+        "heading": {
+          "description": "The chart's title, shown first in its caption and used as its accessible name. Say what is\nmeasured: \"Stock movement\", \"Unrealized P/L by position\".\n\nIt renders as a styled paragraph unless `headingTagName` is set.",
+          "type": "string"
+        },
+        "headingTagName": {
+          "description": "Renders `heading` as a heading element of this level, so the chart is listed in the page\noutline and reachable by heading navigation. Pick the level the page's outline calls for.\nUnset, the heading is a styled paragraph inside the caption.",
+          "type": "string",
+          "enum": [
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "description": {
+          "description": "One line under the heading giving the unit, the period and the scope: \"Units per week,\nall warehouses\". Part of the figure's caption, so it is read with the chart.",
+          "type": "string"
+        },
+        "isTableVisible": {
+          "description": "Shows every value in a table in place of the plot. The \"View as table\" toggle sets it;\nset it yourself to open a chart in its table view.",
+          "type": "boolean"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

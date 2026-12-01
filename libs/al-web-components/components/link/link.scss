@@ -9,6 +9,14 @@
   }
 
   /**
+   * `hidden` must still hide the element: the author-origin `:host` rule above
+   * beats the user-agent `[hidden] { display: none }`.
+   */
+  :host([hidden]) {
+    display: none;
+  }
+
+  /**
    * Link
    */
   .al-c-link {
@@ -19,13 +27,13 @@
     /**
      * Disabled state
      *
-     * `link.ts` has always put `al-is-disabled` on this element and set
-     * `aria-disabled`, but nothing here ever styled it — the class appeared
-     * only inside `:hover:not(…, .al-is-disabled)` guards, which suppress the
-     * hover and leave the resting state identical to an enabled link. So a
-     * disabled link announced itself to assistive tech and looked, to everyone
-     * else, exactly like one you could click. This is the same treatment every
-     * other disableable component uses (pagination-item, list-item, tab).
+     * `link.ts` puts `al-is-disabled` on this element (and, since the
+     * isDisabled fix, renders `aria-disabled` on both the `a` and the `button`
+     * branch and drops the `href`), but nothing here used to style it — the
+     * class appeared only inside `:hover:not(…, .al-is-disabled)` guards, which
+     * suppress the hover and leave the resting state identical to an enabled
+     * link. This is the same treatment every other disableable component uses
+     * (pagination-item, list-item, tab).
      */
     &.al-is-disabled {
       cursor: not-allowed;

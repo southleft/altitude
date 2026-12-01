@@ -4,32 +4,55 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-accordion
+A bordered, vertically stacked set of collapsible sections (`<al-accordion-panel>`), each with a
+header button that shows or hides its body. Use it for FAQs, settings groups and long details pages
+where people need only a few sections at a time.
+
+The accordion numbers its panels, marks the last one (which drops its divider) and, with
+`expandOneOnly`, keeps at most one open. Panel events (`onAccordionPanelOpen`,
+`onAccordionPanelClose`, detail `{ index, expanded }`) bubble, so one listener on the accordion
+observes every panel.
+
+When not to use it:
+- Switching between peer views of the same content: use `al-tabs`.
+- A list of actions or destinations: use `al-menu`.
+- Content everyone must read: do not hide it behind a toggle.
 
 ## Figma
 
-No Figma component set is mapped for `al-accordion` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Accordion**
+- Node id: `4159:30150` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4159-30150)
 
 ## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `expandAll` | boolean | — | — | — |
-| `expandOneOnly` | boolean | — | — | — |
+| `expandAll` | boolean | — | — | **Expand All** (VARIANT): `No`, `Yes` |
+| `expandOneOnly` | boolean | — | — | _not expressed in Figma (by design)_ |
 
 #### `expandAll`
 
-Expand all?
-- All panels will be in expand or open state when it's true
+Opens every enabled panel; setting it back to false closes them all.
+
+Applied on first render, whenever it changes, and to panels added later while it is true.
+It sets each panel's `isActive` directly, so it fires no panel events.
 
 #### `expandOneOnly`
 
-Single panel only?
-- Display only a single panel at a time
+Keeps at most one panel open: opening a panel closes the others.
+
+Each panel it closes fires `onAccordionPanelClose`. Panels that are already open when it is
+turned on stay open until another panel opens.
+
+**Figma-expression opt-out (T27):** `expandOneOnly` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `expandAll` (Figma property "Expand All")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
 
 ## States
 
@@ -39,7 +62,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The accordion content, a set of accordion panels | — | — |
+| `(default)` | One or more `<al-accordion-panel>` elements. | — | — |
 
 ## Events (0)
 

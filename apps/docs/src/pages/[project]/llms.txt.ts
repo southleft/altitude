@@ -8,7 +8,7 @@ export function getStaticPaths() {
   return projectPaths();
 }
 
-export const GET: APIRoute = ({ props }) =>
-  new Response(llmsTxt(contextFor((props as any).project)), {
+export const GET: APIRoute = async ({ props }) =>
+  new Response(await llmsTxt(contextFor((props as any).project)), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });

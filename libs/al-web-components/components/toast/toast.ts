@@ -23,13 +23,51 @@ import { ALProgress } from '../progress/progress';
 import styles from './toast.scss';
 
 /**
- * Component: al-toast
- * @slot - The toast title or primary text
- * @slot actions - Actions to optionally display in the toast
- * @slot icon - Slot in an icon to override the default one
+ * Boolean attribute parser: a bare attribute or any other value means true,
+ * `"false"` means false, and removing the attribute means false. Lit's own
+ * Boolean converter reads ANY value, `"false"` included, as true, so markup
+ * such as `isActive="false"` (which the usage validator accepts) did the
+ * opposite of what it says.
+ */
+const booleanAttribute = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value.trim().toLowerCase() !== 'false';
+  }
+};
+
+/**
+ * A brief, non-blocking notification that confirms or reports the result of
+ * something the user just did: "Changes saved", "Export failed", "3 items
+ * moved". A one-line title (the default slot), an optional `description`, an
+ * optional status icon (`variant`), optional actions such as Undo, and
+ * optionally a close button and auto-dismissal.
  *
- * @event onToastClose - Fired when the toast is dismissed. Detail: `{ active }`.
- * @event onToastOpen - Fired when the toast becomes visible. Detail: `{ active }`.
+ * A toast is HIDDEN until it is shown: set `isActive` or call `open()`.
+ * `close()`, the close button, Escape and auto-close hide it again. It renders
+ * in normal flow at the full width of its container; it is not fixed to the
+ * viewport and does not stack itself. For a corner stack, put toasts in an
+ * `<al-layout direction="column" gap="sm">` inside a fixed-position region you
+ * own.
+ *
+ * Do not use it for a message that must stay until the user acts on it (use
+ * `<al-banner>` for page-level news, `<al-alert>` for a message tied to a
+ * section or form), or for a decision the user must make before continuing
+ * (use `<al-dialog>`). Do not rely on auto-close for anything the user must
+ * read: hovering or focusing the toast pauses it, but a user who looks away
+ * misses it.
+ *
+ * Accessibility: the container is `role="alert"`, an assertive live region,
+ * for every variant, so screen readers interrupt to announce it when it is
+ * shown. Escape closes a dismissible toast only while focus is inside it.
+ *
+ * @summary Transient notification that reports the result of a user action, with optional actions and auto-close.
+ *
+ * @slot - The toast's title: one short line, e.g. "Changes saved".
+ * @slot actions - Optional actions, typically one or two small `<al-button>`s such as "Undo" or "View".
+ * @slot icon - An icon that replaces the `variant` icon. Rendered in the icon position even when `variant` is unset.
+ *
+ * @fires {CustomEvent<{ active: true }>} onToastOpen - Fired by `open()`. Setting `isActive` directly does not fire it.
+ * @fires {CustomEvent<{ active: false }>} onToastClose - Fired whenever the toast closes through `close()`: the close button, Escape, auto-close, or your own call. Setting `isActive` directly does not fire it.
  */
 export class ALToast extends ALElement {
   static el = 'al-toast';
@@ -60,53 +98,55 @@ export class ALToast extends ALElement {
   }
 
   /**
-   * Variants
-   * - **default** renders a toast that represents an informative state
-   * - **success** renders a toast that represents a success state
-   * - **warning** renders a toast that represents a warning state
-   * - **danger** renders a toast that represents an danger state
+   * The status the toast reports, shown as a leading icon in that status's
+   * colour: `info` (info circle), `success` (check circle), `warning`
+   * (triangle) or `danger` (warning circle). The toast's surface does not
+   * change. Unset, there is no icon.
    */
   @property()
   accessor variant: 'info' | 'success' | 'warning' | 'danger';
 
   /**
-   * The toast description text
+   * Secondary text below the title, e.g. "Spring catalog is live on the storefront."
    */
   @property()
   accessor description: string = '';
 
   /**
-   * Is active?
-   * - **true** Displays the toast on the screen
-   * - **false** Hides the toast on the screen
+   * Shows the toast while true; hidden (`display: none`) otherwise, which is
+   * the initial state. `open()` and `close()` set it and also fire the
+   * open/close events; setting it directly fires nothing.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor isActive: boolean;
 
   /**
-   * Is dismissible?
-   * - **false** If false, the toast will auto close after a delay
-   * - **true**  If true, this disables auto close and adds the ability for the user close the toast
+   * Adds a close button (accessible name "Close") and lets Escape close the
+   * toast while focus is inside it. It does not affect auto-close: that is
+   * `autoClose` alone.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor isDismissible: boolean;
 
   /**
-   * Auto close?
-   * - Set whether you want the toast to auto close. Adjust the autoCloseDelay if you want longer than 3 seconds
+   * Closes the toast `autoCloseDelay` seconds after it is shown. The countdown
+   * pauses while the pointer is over the toast or focus is inside it, and
+   * restarts from the full delay when they leave.
    */
-  @property({ type: Boolean })
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor autoClose: boolean;
 
   /**
-   * Delay property
-   * 1. Number of seconds to close the toast when autoClose is enabled
-   * 2. Default amount is 3
+   * Seconds before an `autoClose` toast closes. Defaults to 3.
    */
   @property({ type: Number })
-  accessor autoCloseDelay: number = 3; /* 2 */
+  accessor autoCloseDelay: number = 3;
 
-  @property({ type: Boolean })
+  /**
+   * Shows a progress bar along the bottom that counts down the auto-close
+   * delay. Only renders while `autoClose` is set and the toast is shown.
+   */
+  @property({ type: Boolean, converter: booleanAttribute })
   accessor showProgress: boolean;
 
   /**
@@ -115,36 +155,41 @@ export class ALToast extends ALElement {
   private _timer: ReturnType<typeof setTimeout>;
 
   /**
-   * First updated lifecycle
-   * - Initializes auto close
+   * Start or stop the auto-close countdown when the toast is shown or hidden.
+   *
+   * It used to start once, in `firstUpdated`, whether or not the toast was
+   * visible: a toast created hidden and opened later never auto-closed, and its
+   * hidden countdown fired a stray `onToastClose` before it was ever shown.
    */
-  firstUpdated() {
-    this.handleAutoClose();
-  }
-
-  /**
-   * Auto close handler
-   * 1. Automatically close the toast after delay time
-   */
-  handleAutoClose() {
-    if (this.autoClose) {
-      this._timer = setTimeout(() => {
-        this.close();
-        clearTimeout(this._timer);
-      }, this.autoCloseDelay * 1000);
+  updated(changed: Map<string, unknown>) {
+    super.updated(changed as never);
+    if (changed.has('isActive') || changed.has('autoClose') || changed.has('autoCloseDelay')) {
+      this.handleAutoClose();
     }
   }
 
-   /**
-   * Open toast
-   * 1. Set active to true to show the toast
-   * 2. Dispatch a custom event
-   */
-   public open() {
-    /* 1 */
-    this.isActive = true;
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._timer);
+  }
 
-    /* 2 */
+  /**
+   * (Re)start the countdown from the full delay while the toast is shown and
+   * `autoClose` is set; otherwise make sure none is running.
+   * @internal
+   */
+  handleAutoClose() {
+    clearTimeout(this._timer);
+    if (this.autoClose && this.isActive) {
+      this._timer = setTimeout(() => this.close(), this.autoCloseDelay * 1000);
+    }
+  }
+
+  /**
+   * Show the toast and fire `onToastOpen`. Starts the auto-close countdown when `autoClose` is set.
+   */
+  public open() {
+    this.isActive = true;
     this.dispatch({
       eventName: 'onToastOpen',
       detailObj: {
@@ -154,14 +199,10 @@ export class ALToast extends ALElement {
   }
 
   /**
-   * Close toast
-   * 1. Set active to false to hide the toast
-   * 2. Dispatch a custom event
+   * Hide the toast and fire `onToastClose`.
    */
   public close() {
-    this.isActive = false; /* 1 */
-
-    /* 2 */
+    this.isActive = false;
     this.dispatch({
       eventName: 'onToastClose',
       detailObj: {
@@ -173,6 +214,7 @@ export class ALToast extends ALElement {
   /**
    * Keydown event
    * 1. If escape key is struck when the toast is active, dismiss it
+   * @internal
    */
   handleKeyDown(e: KeyboardEvent) {
     if (this.isDismissible && e.code === 'Escape') {
@@ -183,6 +225,7 @@ export class ALToast extends ALElement {
   /**
    * Mouseover event
    * 1. On mouseover of the toast, clear the timer to pause auto close
+   * @internal
    */
   handleMouseOver() {
     if (this.autoClose) {
@@ -193,6 +236,7 @@ export class ALToast extends ALElement {
   /**
    * Mouseleave event
    * 1. Resume auto close with a new timeout
+   * @internal
    */
   handleMouseLeave() {
     this.handleAutoClose(); /* 1 */
@@ -211,7 +255,7 @@ export class ALToast extends ALElement {
     let toastIcon;
     if (this.variant === 'info') {
       toastIcon = html`<${this.iconInfoEl}></${this.iconInfoEl}>`;
-    } if (this.variant === 'success') {
+    } else if (this.variant === 'success') {
       toastIcon = html`<${this.iconDoneEl}></${this.iconDoneEl}>`;
     } else if (this.variant === 'warning') {
       toastIcon = html`<${this.iconWarningTriangleEl}></${this.iconWarningTriangleEl}>`;
@@ -250,7 +294,7 @@ export class ALToast extends ALElement {
               `
             : html``}
           </div>
-          ${this.autoClose && this.showProgress ? html`<${this.progressEl} duration=${this.autoCloseDelay} currentProgress="100" endProgress="0"></${this.progressEl}>` : html``}
+          ${this.autoClose && this.showProgress && this.isActive ? html`<${this.progressEl} duration=${this.autoCloseDelay} currentProgress="100" endProgress="0"></${this.progressEl}>` : html``}
       </div>
     ` as TemplateResult<1>;
   }

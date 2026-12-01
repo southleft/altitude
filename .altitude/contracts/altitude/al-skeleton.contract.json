@@ -2,9 +2,9 @@
   "$schema": "../contract.schema.json",
   "id": "al-skeleton",
   "name": "Skeleton",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-skeleton",
+  "description": "A pulsing grey placeholder that stands in for content while it loads, so\nthe page keeps its final layout instead of jumping when the data arrives.\nCompose several to sketch what is coming: bars for lines of text, a circle\nfor an avatar, a square for a thumbnail or chart.\n\nSizing: with no `width` the placeholder fills its container's width; with no\n`height` it is a single text-line bar (about 16px tall). `width` and\n`height` are numbers of PIXELS. `variant=\"circle\"` / `\"square\"` keep a 1:1\naspect ratio, so give them a `width` (their height follows it). For other\nunits, set `--al-skeleton-width` / `--al-skeleton-height` from CSS instead.\n\nAccessibility: it renders no text and no role, so screen readers ignore it.\nPut `aria-busy=\"true\"` on the region that is loading and announce the wait\nonce (for example with an `<al-spinner label=\"…\">` or visually hidden text);\nswap the skeletons for the real content and clear `aria-busy` when done.\n\nDo not use it for: a wait whose duration or layout you cannot predict\n(use `<al-spinner>`); measurable progress (use `<al-progress>`); an empty\nresult set (use `<al-empty-state>`).",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,19 +12,21 @@
   "props": [
     {
       "name": "height",
-      "description": "The height of the skeleton\n- If no value is entered, it defaults to auto",
+      "description": "Height in pixels, as a number (`height=\"80\"`). Unset is one text line\n(about 16px), or the `width` for `circle` / `square`.",
       "type": "number",
       "rawType": "number",
       "bindings": {
         "code": {
           "attribute": "height"
         },
-        "figma": null
+        "figma": {
+          "omit": true
+        }
       }
     },
     {
       "name": "variant",
-      "description": "Variant\n- **default** renders a rectangular skeleton\n- **circle** renders a round skeleton\n- **square** renders a sqaure skeleton",
+      "description": "Shape of the placeholder. Unset (the default) is a rounded rectangle —\na text-line bar.\n- **circle** a circle (1:1), e.g. for an avatar; set `width`\n- **square** a square (1:1) with rounded corners, e.g. for a thumbnail; set `width`",
       "type": "enum",
       "rawType": "'circle' | 'square'",
       "values": [
@@ -40,14 +42,16 @@
     },
     {
       "name": "width",
-      "description": "The width of the skeleton\n- If no value is entered, it defaults to 100%",
+      "description": "Width in pixels, as a number (`width=\"240\"`). Unset fills the\ncontainer's width (100%).",
       "type": "number",
       "rawType": "number",
       "bindings": {
         "code": {
           "attribute": "width"
         },
-        "figma": null
+        "figma": {
+          "omit": true
+        }
       }
     }
   ],
@@ -58,42 +62,71 @@
   },
   "states": [],
   "anatomySource": "measured",
-  "anatomyCase": "Shape=circle",
+  "anatomyCase": "Shape=default",
   "anatomy": {
     "root": {
       "tag": "div",
-      "cls": "al-c-skeleton al-c-skeleton--circle",
+      "cls": "al-c-skeleton",
       "box": {
-        "w": 32,
-        "h": 32
+        "w": 200,
+        "h": 16
       },
+      "gradients": [
+        {
+          "type": "linear-gradient",
+          "angle": 270,
+          "size": "400% 400%",
+          "stops": [
+            {
+              "pos": 0,
+              "token": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              }
+            },
+            {
+              "pos": 0.5,
+              "token": {
+                "code": "--al-theme-color-background-neutral-strong",
+                "figma": "theme/color/background/neutral-strong"
+              }
+            },
+            {
+              "pos": 1,
+              "token": {
+                "code": "--al-theme-color-background-neutral-default",
+                "figma": "theme/color/background/neutral-default"
+              }
+            }
+          ]
+        }
+      ],
       "layout": {
         "display": "block",
         "direction": "row",
         "align": "normal",
-        "justify": "normal",
-        "fillInline": true
+        "justify": "normal"
       },
       "tokens": {
         "border-bottom-left-radius": {
-          "code": "--al-theme-border-radius-round",
-          "figma": "theme/border/radius/round"
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
         },
         "border-bottom-right-radius": {
-          "code": "--al-theme-border-radius-round",
-          "figma": "theme/border/radius/round"
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
         },
         "border-radius": {
-          "code": "--al-theme-border-radius-round",
-          "figma": "theme/border/radius/round"
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
         },
         "border-top-left-radius": {
-          "code": "--al-theme-border-radius-round",
-          "figma": "theme/border/radius/round"
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
         },
         "border-top-right-radius": {
-          "code": "--al-theme-border-radius-round",
-          "figma": "theme/border/radius/round"
+          "code": "--al-theme-border-radius",
+          "figma": "theme/border/radius/@"
         },
         "padding": {
           "code": "--al-theme-space-xs",
@@ -114,6 +147,10 @@
         "padding-top": {
           "code": "--al-theme-space-xs",
           "figma": "theme/space/xs"
+        },
+        "width": {
+          "code": "--al-skeleton-width",
+          "figma": null
         }
       },
       "children": []
@@ -125,15 +162,44 @@
           "tag": "div",
           "cls": "al-c-skeleton al-c-skeleton--circle",
           "box": {
-            "w": 32,
-            "h": 32
+            "w": 100,
+            "h": 100
           },
+          "gradients": [
+            {
+              "type": "linear-gradient",
+              "angle": 270,
+              "size": "400% 400%",
+              "stops": [
+                {
+                  "pos": 0,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-default",
+                    "figma": "theme/color/background/neutral-default"
+                  }
+                },
+                {
+                  "pos": 0.5,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-strong",
+                    "figma": "theme/color/background/neutral-strong"
+                  }
+                },
+                {
+                  "pos": 1,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-default",
+                    "figma": "theme/color/background/neutral-default"
+                  }
+                }
+              ]
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
             "align": "normal",
-            "justify": "normal",
-            "fillInline": true
+            "justify": "normal"
           },
           "tokens": {
             "border-bottom-left-radius": {
@@ -175,6 +241,10 @@
             "padding-top": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
+            },
+            "width": {
+              "code": "--al-skeleton-width",
+              "figma": null
             }
           },
           "children": []
@@ -186,15 +256,44 @@
           "tag": "div",
           "cls": "al-c-skeleton",
           "box": {
-            "w": 32,
+            "w": 200,
             "h": 16
           },
+          "gradients": [
+            {
+              "type": "linear-gradient",
+              "angle": 270,
+              "size": "400% 400%",
+              "stops": [
+                {
+                  "pos": 0,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-default",
+                    "figma": "theme/color/background/neutral-default"
+                  }
+                },
+                {
+                  "pos": 0.5,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-strong",
+                    "figma": "theme/color/background/neutral-strong"
+                  }
+                },
+                {
+                  "pos": 1,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-default",
+                    "figma": "theme/color/background/neutral-default"
+                  }
+                }
+              ]
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
             "align": "normal",
-            "justify": "normal",
-            "fillInline": true
+            "justify": "normal"
           },
           "tokens": {
             "border-bottom-left-radius": {
@@ -236,6 +335,10 @@
             "padding-top": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
+            },
+            "width": {
+              "code": "--al-skeleton-width",
+              "figma": null
             }
           },
           "children": []
@@ -247,15 +350,44 @@
           "tag": "div",
           "cls": "al-c-skeleton al-c-skeleton--square",
           "box": {
-            "w": 32,
-            "h": 32
+            "w": 100,
+            "h": 100
           },
+          "gradients": [
+            {
+              "type": "linear-gradient",
+              "angle": 270,
+              "size": "400% 400%",
+              "stops": [
+                {
+                  "pos": 0,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-default",
+                    "figma": "theme/color/background/neutral-default"
+                  }
+                },
+                {
+                  "pos": 0.5,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-strong",
+                    "figma": "theme/color/background/neutral-strong"
+                  }
+                },
+                {
+                  "pos": 1,
+                  "token": {
+                    "code": "--al-theme-color-background-neutral-default",
+                    "figma": "theme/color/background/neutral-default"
+                  }
+                }
+              ]
+            }
+          ],
           "layout": {
             "display": "block",
             "direction": "row",
             "align": "normal",
-            "justify": "normal",
-            "fillInline": true
+            "justify": "normal"
           },
           "tokens": {
             "border-bottom-left-radius": {
@@ -297,6 +429,10 @@
             "padding-top": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
+            },
+            "width": {
+              "code": "--al-skeleton-width",
+              "figma": null
             }
           },
           "children": []
@@ -305,7 +441,10 @@
     ]
   },
   "tokens": [
-    "--al-theme-border-radius-round",
+    "--al-skeleton-width",
+    "--al-theme-border-radius",
+    "--al-theme-color-background-neutral-default",
+    "--al-theme-color-background-neutral-strong",
     "--al-theme-space",
     "--al-theme-space-xs"
   ],
@@ -331,9 +470,9 @@
     },
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
-      "componentSetName": null,
-      "nodeId": null,
-      "url": null
+      "componentSetName": "Skeleton",
+      "nodeId": "4156:18295",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4156-18295"
     }
   }
 }

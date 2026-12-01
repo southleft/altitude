@@ -4,29 +4,46 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A bounded surface that groups one subject — its media, its heading, its body and its actions — so a page can present many of them side by side and the user reads each as one thing. It is a container with named regions, not a layout: a card decides what goes where inside itself and nothing about how cards sit next to each other.
+A bordered surface that groups one subject (its media, heading, body, actions and footer) so a page
+can show many of them side by side, such as products, KPIs with a chart, articles or people. The
+card owns its regions (padding, dividers, the tinted footer); it decides nothing about how cards sit
+next to each other.
+
+Regions render only when their slot is filled, in this order: `image`, a header row (`header` plus
+`action-right`), the body (default slot), an actions row (`actions-start` / `actions-end`) and
+`footer`. Arrange content inside a region with `<al-layout>`.
+
+When not to use it:
+- Arranging boxes with spacing between them: use `al-layout` (its `grid` and `bento` variants lay out
+  a grid of cards).
+- A single number with a label and a trend: use `al-stat`.
+- Rows of comparable fields scanned down a column: use `al-table`.
+- Separating the whole page: one card around everything adds a border and no meaning.
+
+In a grid row, set `fill` so cards share the row height. The card clips overflow (`overflow: hidden`).
+The floating panels of al-popover, al-select, al-combobox, al-search, al-date-picker and al-tooltip
+render in the top layer, so a card does not cut them off. It still cuts off al-date-time-picker's panel.
 
 ## Figma
 
 - Component set: **Card**
-- Node id: `3702:12161` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3702-12161)
+- Node id: `4166:14448` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-14448)
 
 ## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `fill` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `layout` | string | `'inline'` | — | — |
-| `variant` | string | `'bare'` | — | **Variant** (VARIANT): `Bare`, `Default` |
+| `layout` | enum | `default`, `inline` | — | **Layout** (VARIANT): `Default`, `Inline` |
+| `variant` | enum | `bare`, `default` | — | **Variant** (VARIANT): `Bare`, `Default` |
 
 #### `fill`
 
-Fill the available block size instead of hugging the content.
+Fills the available block size instead of hugging the content.
 
 For a card in a grid or a stretched flex row, where a row of cards should
-share one height and their footers should line up. Reflected, so a page can
-also select `al-card[fill]`.
+share one height. Reflected, so a page can also select `al-card[fill]`.
 
 It has to be a property rather than something the page sets from outside:
 `:host` is `display: contents`, so `<al-card>` generates no box and a
@@ -37,23 +54,37 @@ files — that inline style is what this replaces.
 
 #### `layout`
 
-Layout
-- **default** Displays the slotted items stacked in a column
-- **row** Displays the slotted items inline in a row
+Arrangement of the regions: `default` stacks them, `inline` places them side by side in a row.
+
+- **default** stacks image, header, body, actions and footer top to bottom, each full width.
+  It is what an omitted `layout` renders, and is named so the axis is expressible in code
+  rather than living as the absence of a value
+- **inline** places the regions next to each other (wrapping when they run out of room), for
+  media beside text; the actions column moves to the end
 
 #### `variant`
 
-Variant
-- **default** Renders a card with a background color, box shadow, or border radius
-- **bare** Renders a card without a background color, box shadow, or border radius
+Surface treatment: `default` for the bordered card, `bare` to keep the regions without the surface.
+
+- **default** draws a hairline border, neutral background, surface radius and padded regions,
+  with no shadow. It is what an omitted `variant` renders, and is named so the axis is
+  expressible in code the way the Figma set names it (`Variant=Default`), rather than living
+  as the absence of a value
+- **bare** removes the border, background, radius and region padding, and the header and
+  footer dividers, so only the content and its arrangement remain
 
 **Figma-expression opt-out (T27):** `fill` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
+### `layout` (Figma property "Layout")
+
+- Code values: `default`, `inline`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Inline`
+
 ### `variant` (Figma property "Variant")
 
-- Code values: —
+- Code values: `bare`, `default`
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Bare`, `Default`
 
 ## States
@@ -65,12 +96,12 @@ _No interaction states recorded._
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The main content of the card (renders below the header). | — | — |
-| `action-right` | Top-right single control (kebab / overflow menu). | — | — |
+| `action-right` | Top-right single control (kebab / overflow menu), at the end of the header row. Renders the header row even when `header` is empty. | — | — |
 | `actions-end` | Trailing-action row, trailing edge (bottom-right). Use for the canonical bottom-right primary action. | — | — |
 | `actions-start` | Trailing-action row, leading edge (bottom-left). Use for a "View" / "Open" primary action. | — | — |
 | `footer` | Card footer row, below a hairline rule and on a tinted ground. Compose it with `<al-layout>` rather than relying on slot order. | — | — |
 | `header` | Card heading row. Rendered above a hairline rule. Compose the row itself with `<al-layout>` when it carries a title and a control. | — | — |
-| `image` | Media rendered above the header, INSIDE the card's padding. Takes the full content width; an `<al-avatar>` sits here too, which is the common case across the example apps. NOT flush to the card edge — this line previously claimed it was, and it never has been: `.al-c-card` carries a single outer `padding` and `.al-c-card__image` neither resets nor negates it (card.scss). The claim was wrong rather than the code: the slot is used for avatars in `apps/angular`, `apps/astro` and `apps/svelte`, and bleeding it to the edge would wreck all of them. A card that needs edge-to-edge media wants a card that owns its own padding, not a flag here — see the `article` / `work` variants on Southleft's `al-card` in `libs/sl-web-components`, which move the padding onto the content column. | — | — |
+| `image` | Media rendered above the header, inset by the image region's own padding and taking the full content width; an `<al-avatar>` sits here too, which is the common case across the example apps. NOT flush to the card edge: `.al-c-card__image` keeps a 16px inset on every side (card.scss), and bleeding it to the edge would wreck the avatar usages in `apps/angular`, `apps/astro` and `apps/svelte`. A card that needs edge-to-edge media wants a card that owns its own padding, not a flag here — see the `article` / `work` variants on Southleft's `al-card` in `libs/sl-web-components`, which move the padding onto the content column. | — | — |
 
 ## Events (0)
 
@@ -83,18 +114,44 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=bare` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Layout=default` (source: `measured`)
 
-### Root — `<div class="al-c-card al-c-card--bare">`
+### Root — `<div class="al-c-card">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
 | border | `--al-theme-border-width` | `theme/border/width/@` |
+| border-bottom-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-bottom-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-top-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-width | `--al-theme-border-width` | `theme/border/width/@` |
 | color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
-This component's `.scss` has no BEM modifier classes and no nested pseudo-class/attribute state rules that resolve to a single `--al-*` token — no conditional bindings to derive (T18; see `.altitude/contracts/README.md`).
+### Per-variant (`variant`)
+
+#### `default`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-width | `--al-theme-border-width` | `theme/border/width/@` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+
+### Per-`layout`
+
+#### `inline`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| gap | `--al-theme-space` | `theme/space/@` |
 
 ## Code
 
@@ -102,9 +159,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-card`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (4)
+## Tokens referenced (20)
 
-`--al-theme-border-width`, `--al-theme-color-content-neutral-default`, `--al-theme-space`, `--al-theme-space-xs`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-radius-lg`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-neutral-weak`, `--al-theme-color-background-primary-default`, `--al-theme-color-border-neutral-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-primary-default`, `--al-theme-color-content-primary-weak`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

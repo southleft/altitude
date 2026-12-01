@@ -58,9 +58,9 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { scope, projectArg } from '../figma-atoms/project-scope.mjs';
-import { loadComponentConfig } from './figma/component-config.mjs';
+import { loadComponentConfig, componentPageSection } from './figma/component-config.mjs';
 import { buildOps } from './figma/derive-ops.mjs';
-import { buildPluginCode } from './figma/build-set-code.mjs';
+import { buildPluginCode, looseVariantCleanupCode } from './figma/build-set-code.mjs';
 import { loadMeasuredIndex, measuredBoxFor } from './figma/measured-boxes.mjs';
 import { classifyAxes } from './figma/derive-ops.mjs';
 import { argOf } from '../lib/argv.mjs';
@@ -95,6 +95,17 @@ const CHECK_DETERMINISM = process.argv.includes('--check-determinism');
 // it asked for.
 if (process.argv.includes('--sheet')) {
   console.error('[generate-figma] --sheet is retired. The doc header is now generated above the set by the ordinary run; the variant break-out grid is not generated at all — expand variants with Propstar. Re-run without --sheet.');
+  process.exit(2);
+}
+// A LIVE run writes a component set into the Figma file, so it must NAME its
+// target: an allowlist-shaped guard, not a default. On 2026-11-29 a run that
+// meant to stay offline fell through both defaults (al-button, page "Contract
+// Pilot") and left a duplicate "Button" set in the library, which breaks every
+// by-name set lookup (repair trap 10) and shows AI readers two Buttons.
+// Offline modes (--ops-only, --check-determinism) still default to al-button.
+if (!OPS_ONLY && !CHECK_DETERMINISM && (!argOf('--component') || !argOf('--page'))) {
+  console.error('[generate-figma] refusing a LIVE run without an explicit --component <tag> AND --page "<page name>". '
+    + 'Use --ops-only or --check-determinism to stay offline.');
   process.exit(2);
 }
 
@@ -198,7 +209,7 @@ async function main() {
     const { enumAxis } = classifyAxes(ops.axes ?? []);
     let matched = 0;
     for (const v of ops.variants ?? []) {
-      const box = measuredBoxFor(byTag, ops.anatomyCase, v, enumAxis?.name ?? null);
+      const box = measuredBoxFor(byTag, ops.anatomyCase, v, enumAxis?.name ?? null, ops.axes ?? []);
       if (box) { v.expected = box; matched++; }
     }
     ops.measuredVariants = matched;
@@ -207,6 +218,10 @@ async function main() {
 
   const outPath = writeOps(SC, COMPONENT, ops);
   console.log(`[generate-figma] ${SC.id}/${COMPONENT}: wrote ${ops.variants.length} variant ops -> ${outPath}`);
+  // Coverage gaps are named in the ops degradations (derive-ops coverageMisses);
+  // say so here too, so a run never reads as complete while it is not.
+  const unrepresented = (ops.degradations ?? []).filter((d) => /^unrepresented-(prop|slot):/.test(d)).map((d) => d.split(' ')[0]);
+  if (unrepresented.length) console.log(`[generate-figma] coverage: ${unrepresented.length} prop/slot(s) the set does not represent (named in the ops degradations): ${unrepresented.join(', ')}`);
 
   // DEGENERATE-CONTRACT GUARD. A contract whose measured root box has no
   // width did not measure small — it measured NOTHING, which is what happens
@@ -254,7 +269,13 @@ async function main() {
     process.exit(1);
   }
 
-  const code = buildPluginCode(ops, SC, config);
+  // FIGMA-CLEANLINESS rule 3: a page this run CREATES is filed under its
+  // page-list section, which the code states (the story title's first
+  // segment). An existing page is never moved. null = no section fact, which
+  // the builder names as a miss if it has to create the page.
+  const pageSection = componentPageSection(REPO_ROOT, COMPONENT, configRoots);
+  console.log(`[generate-figma] page section (story title): ${pageSection ?? 'none'}`);
+  const code = buildPluginCode(ops, SC, config, { pageSection });
   // T28: CONFIRMED LIVE — the Desktop Bridge enforces a hard ~30s execution
   // ceiling per figma_execute call, completely independent of this timeout
   // value (an unbounded scan and, separately, a large fan-out set with
@@ -265,14 +286,52 @@ async function main() {
   // WORK per call (bounded scan budget, T21's icons-visible measurement
   // dance skipped entirely once every slot is axis-mode — see the comments
   // in build-set-code.mjs), not this number.
-  const text = await call(SHIM_PORT, 'figma_execute', { code, fileKey: SC.fileKey, timeout: 90000 });
-  let payload;
-  try { payload = JSON.parse(text); } catch { console.error(text); process.exit(1); }
-  if (payload.success === false || payload.error) {
-    console.error('[generate-figma] BUILD FAILED:', payload.error || payload);
-    process.exit(1);
+  // CHUNKED BUILD: a partial result carries the loose variant ids built so
+  // far; resume with them until a call combines the set. Report fields are
+  // merged across calls (arrays concatenated, counts summed). A failure
+  // removes the loose variants, which the name-scoped clear never reaches:
+  // the ids recorded from earlier rounds AND, by the loose-variant mark, the
+  // ones the failing call built and could not report (a call the bridge
+  // kills at its 30s ceiling never reaches the plugin's own catch). The
+  // cleanup code carries the file guard like every other mutating call.
+  // It runs on EVERY failure, round 1 included: an empty id list still
+  // sweeps by mark.
+  let prebuilt = [];
+  const carry = {};
+  const removeLoose = async () => {
+    const code = looseVariantCleanupCode(SC, { page: ops.page, setName: ops.componentSetName, ids: prebuilt });
+    try {
+      const out = parsePayload(await call(SHIM_PORT, 'figma_execute', { code, fileKey: SC.fileKey, timeout: 30000 }));
+      if (out && (out.success === false || out.error)) throw new Error(out.error || 'cleanup failed');
+      console.error(`[generate-figma] removed loose variants: ${out && Array.isArray(out.removed) ? out.removed.join(',') || 'none' : 'unknown'}`);
+    } catch (e) {
+      console.error(`[generate-figma] could not remove loose variants (${e.message}); recorded ids: ${prebuilt.join(',') || 'none'}. The next run of this set sweeps them by mark.`);
+    }
+  };
+  let result;
+  for (let round = 0; round < 20; round += 1) {
+    const roundCode = prebuilt.length ? buildPluginCode({ ...ops, prebuiltVariants: prebuilt }, SC, config, { pageSection }) : code;
+    const text = await call(SHIM_PORT, 'figma_execute', { code: roundCode, fileKey: SC.fileKey, timeout: 90000 });
+    let payload;
+    try { payload = JSON.parse(text); } catch { console.error(text); await removeLoose(); process.exit(1); }
+    if (payload.success === false || payload.error) {
+      console.error('[generate-figma] BUILD FAILED:', payload.error || payload);
+      await removeLoose();
+      process.exit(1);
+    }
+    result = typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+    for (const [k, v] of Object.entries(result)) {
+      if (k === 'partial' || k === 'built') continue;
+      if (!result.partial && !(k in carry)) continue;
+      if (Array.isArray(v)) carry[k] = [...(carry[k] || []), ...v];
+      else if (typeof v === 'number') carry[k] = (carry[k] || 0) + v;
+    }
+    if (!result.partial) break;
+    prebuilt = result.built;
+    console.log(`[generate-figma] chunked build: ${prebuilt.length}/${ops.variants.length} variants built, resuming`);
   }
-  const result = typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+  if (result.partial) { console.error('[generate-figma] BUILD FAILED: chunked build did not finish'); await removeLoose(); process.exit(1); }
+  for (const [k, v] of Object.entries(carry)) result[k] = Array.isArray(v) ? [...new Set(v)] : v;
   console.log(JSON.stringify(result, null, 2));
 
   /* ---------------------------------------------------------------------

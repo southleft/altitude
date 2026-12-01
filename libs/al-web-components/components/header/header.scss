@@ -9,6 +9,14 @@
   }
 
   /**
+   * `hidden` must still hide the element: the author-origin `:host` rule above
+   * beats the user-agent `[hidden] { display: none }`.
+   */
+  :host([hidden]) {
+    display: none;
+  }
+
+  /**
    * The header bar — chrome only: surface, padding, minimum height, stacking.
    * Arrangement belongs to the slotted `<al-layout>`.
    *
@@ -22,12 +30,18 @@
    *    `flex: 1` on the child, which is a rule about slotted content.
    * 2. `min-block-size`, not `height`: a fixed height clips a header that wraps
    *    to two rows on small screens.
-   * 3. `<al-input>` reads this to blend its floating label into the surface it
-   *    sits on. A search field in the header is common enough that dropping it
-   *    would be a visible regression.
+   * 3. `minmax(0, 1fr)`, not the implicit `auto` track: an auto track sizes to
+   *    its content's min-content width, so a wide child (a long nav list, a
+   *    table) made the bar WIDER than its container (measured: a 508px header
+   *    at a 390px viewport). A zero minimum clamps the track to the bar, and
+   *    the slotted layout's own `wrap` decides what happens inside it.
+   *
+   *    (This rule used to also set `--al-input-label-background`, for the
+   *    floating label `al-input` retired in v2. Nothing reads it any more.)
    */
   .al-c-header {
     display: grid; /* 1 */
+    grid-template-columns: minmax(0, 1fr); /* 3 */
     align-content: center; /* 1 */
     box-sizing: border-box;
     inline-size: 100%;
@@ -48,7 +62,6 @@
      */
     border-block-end: var(--al-header-border-block-end, none); /* 4 */
     backdrop-filter: var(--al-header-backdrop-filter, none); /* 4 */
-    --al-input-label-background: var(--al-header-background, var(--al-theme-color-background-neutral-default)); /* 3 */
   }
 
   .al-c-header.al-is-sticky {

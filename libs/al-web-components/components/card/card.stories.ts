@@ -7,12 +7,16 @@ import '../heading/heading';
 import '../text-block/text-block';
 import '../button/button';
 import '../layout/layout';
-import '../icon/icons/dots-horizontal';
+import '../icon/icon';
+import { registerIcons } from '../icon/registry';
+import { dotsThree } from '../icon/glyphs';
 import '../badge/badge';
 import '../avatar/avatar';
 import '../popover/popover';
 import '../menu/menu';
 import '../menu-item/menu-item';
+
+registerIcons({ 'dots-three': dotsThree });
 
 export default {
   title: 'Molecules/Card',
@@ -23,13 +27,17 @@ export default {
     layout: 'centered',
   },
   argTypes: {
+    // `default` (stacked, bordered) is also what an omitted prop renders.
     layout: {
       control: 'radio',
-      options: ['default', 'row']
+      options: ['default', 'inline']
     },
     variant: {
       control: 'radio',
       options: ['default', 'bare']
+    },
+    fill: {
+      control: 'boolean'
     },
   }
 };
@@ -66,7 +74,7 @@ const Template = (args) => html`
     </al-layout>
     <al-popover variant="menu">
       <al-button slot="trigger" variant="bare" size="sm" ?hideText=${true} label="Card actions">
-        <al-icon-dots-horizontal slot="before"></al-icon-dots-horizontal>
+        <al-icon name="dots-three" slot="before"></al-icon>
       </al-button>
       <al-menu id="card-actions">
         <al-menu-item>Duplicate</al-menu-item>
@@ -116,18 +124,16 @@ LayoutInline.args = {
 
 const TemplateWithContent = (args) => html`
 <al-card ${spread(args)}>
-  <al-chip slot="actions-start">Label</al-chip>
+  <al-chip slot="actions-start">Design</al-chip>
     <al-popover slot="actions-end" variant="menu">
       <al-button slot="trigger" variant="bare" ?hideText=${true} label="Card actions">
-        <al-icon-dots-horizontal slot="before"></al-icon-dots-horizontal>
+        <al-icon name="dots-three" slot="before"></al-icon>
       </al-button>
       <al-menu id="card-menu">
-        <al-menu-item>List Item 1</al-menu-item>
-        <al-menu-item>List Item 2</al-menu-item>
-        <al-menu-item>List Item 3</al-menu-item>
-        <al-menu-item>List Item 1</al-menu-item>
-        <al-menu-item>List Item 2</al-menu-item>
-        <al-menu-item>List Item 3</al-menu-item>
+        <al-menu-item>Edit</al-menu-item>
+        <al-menu-item>Duplicate</al-menu-item>
+        <al-menu-item>Move to…</al-menu-item>
+        <al-menu-item>Archive</al-menu-item>
       </al-menu>
     </al-popover>
   <img slot="image" alt="card image" src=${placeholderImages.card} />
@@ -141,11 +147,12 @@ WithContent.args = {};
 
 /**
  * `fill` makes the card take the available block size instead of hugging its
- * content, so a row of cards shares one height and their footers line up.
+ * content, so a row of cards shares one height.
  *
  * The left card is `fill`; the right one is not. Both sit in the same grid row
- * beside a taller sibling, which is the only situation where the difference is
- * visible — a card with nothing to stretch against looks identical either way.
+ * beside a taller sibling. A grid cell stretches its card either way; `fill`
+ * is what makes a card fill a stretched FLEX row too. The extra height stays
+ * below the content: the header keeps hugging its row.
  *
  * It has to be a property, not something the page writes from outside:
  * `:host` is `display: contents`, so `<al-card>` generates no box of its own

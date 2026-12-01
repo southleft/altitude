@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-search.schema.json",
   "title": "ALSearch (al-search)",
-  "description": "Component: al-search",
+  "description": "A search field: a labelled text input with a search icon, a clear (×)\nbutton while it has text, an optional Search button, and an optional\nsuggestions panel. Use it for free-text queries — searching a product\ncatalogue, filtering a table by name or SKU, finding a page.\n\nQuery → results is YOUR job: the component does not filter. Listen to\n`onSearchChange` (every keystroke, and `null` when cleared), then render the\nmatching results as `<al-list-item value=\"…\">` elements inside one\n`<al-list>` in the default slot (use `variant=\"static\"` items). The panel is\nshown while the field has text; with no results, set `isEmpty` and put a\nmessage in the `emptyMessage` slot. ArrowDown / ArrowUp highlight results,\nEnter or a click chooses one (the field takes its value, the panel closes\nand `onSearchSelect` fires). Enter with nothing highlighted, or the Search\nbutton (`buttonText`), fires `onSearchSubmit` with the query. Escape closes\nthe panel; Ctrl+Alt+Space opens it without typing.\n\nDo not use it for: choosing one value from a fixed list (use `<al-select>`,\nwhich has a `hasSearch` filter box); free text that must match one of a set\nof items (use `<al-combobox>`); an app-wide command or navigation search\n(use `<al-command-palette>`); any other text entry (use `<al-input>`).\n\nAccessibility limitation: highlighted results are marked `aria-selected`,\nbut the field cannot point `aria-activedescendant` at them across the\nshadow boundary, so screen readers do not announce the highlight while\narrowing; Enter still chooses it.\n\nThe open results panel renders in the top layer (the Popover API, anchored\nto the field), so a search is safe inside `<al-card>` (`overflow: hidden`) or\na scrolling region: no ancestor clips the panel. A closed panel takes no\nspace. In a browser without the Popover API it falls back to absolute\npositioning, which such a container clips.",
   "type": "object",
   "altitude": {
     "tagName": "al-search",
@@ -16,26 +16,34 @@
     },
     "slots": [
       {
-        "description": "Content displayed when there are no matching results.",
-        "name": "emptyMessage"
-      },
-      {
-        "description": "The search's dropdown content",
+        "description": "The results: one `<al-list>` of `<al-list-item value=\"…\" variant=\"static\">` elements, filtered by you.",
         "name": ""
       },
       {
-        "description": "If content is slotted, it will display in place of the fieldNote property",
+        "description": "Content shown in the panel instead of the results while `isEmpty` is set, e.g. \"No products match\".",
+        "name": "emptyMessage"
+      },
+      {
+        "description": "Replaces the `fieldNote` text with custom content (an `<al-field-note>`).",
         "name": "field-note"
       },
       {
-        "description": "If content is slotted, it will display in place of the errorNote property",
+        "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set.",
         "name": "error"
       }
     ],
     "events": [
       {
         "name": "onSearchChange",
-        "description": "Fired when the search query changes. Detail: `{ value }`."
+        "description": "Fired as the user types: `value` is the current query. Fired with `value: null` when the clear (×) button empties the field. Not fired when `value` is set programmatically or a result is chosen."
+      },
+      {
+        "name": "onSearchSubmit",
+        "description": "Fired when the user submits the query: the Search button (`buttonText`) is clicked, or Enter is pressed while no result is highlighted. `value` is the query text."
+      },
+      {
+        "name": "onSearchSelect",
+        "description": "Fired when the user chooses a result (click, or Enter on the highlighted one). `value` is the result's `value` (its text when it has none) and `label` its text; the field's `value` is set to it."
       }
     ],
     "cssParts": [],
@@ -49,72 +57,68 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "ariaControlsId": {
-          "description": "The unique id of the field",
-          "type": "string"
-        },
         "fieldId": {
-          "description": "The unique id of the field",
+          "description": "Id of the inner text field. Generated when unset; set it only when\nsomething outside must reference the field by id.",
           "type": "string"
         },
         "label": {
-          "description": "Label of the form field",
+          "description": "The field's visible label, which is also its accessible name (default\n`'Search'`). Say what is searched, e.g. `label=\"Search inventory\"`; add\n`hideLabel` to hide it visually while keeping it for screen readers.",
           "type": "string"
         },
         "fieldNote": {
-          "description": "Description for the field",
+          "description": "Helper text shown under the field.",
           "type": "string"
         },
         "errorNote": {
-          "description": "Error message for the field",
+          "description": "Error message shown under the field while `isError` is set.",
           "type": "string"
         },
         "hideLabel": {
-          "description": "Visually hide the label from the UI",
+          "description": "Hides the label visually while keeping it as the field's accessible name.",
           "type": "boolean"
         },
         "buttonText": {
-          "description": "Search button text",
+          "description": "Shows a primary Search button after the field, with this text (e.g.\n`buttonText=\"Search\"`). Clicking it fires `onSearchSubmit`. Unset (the\ndefault) renders no button; Enter still submits.",
           "type": "string"
         },
         "clearButtonText": {
-          "description": "Clear button text",
+          "description": "Accessible name of the clear (×) button shown while the field has text\n(default `'Clear text'`).",
           "type": "string"
         },
         "isDisabled": {
-          "description": "Disabled attribute",
+          "description": "Disables the field (and the Search button): it cannot be focused or typed into.",
           "type": "boolean"
         },
         "isActive": {
-          "description": "Active state",
+          "description": "Has no visible effect.",
           "type": "boolean"
         },
         "isActiveDropdown": {
-          "description": "Active state",
+          "description": "Whether the results panel is open. The search opens it while the field has\ntext and closes it on Escape, an outside click, Tab, a chosen result or a\nsubmit; set it to open or close the panel from code.",
           "type": "boolean"
         },
         "isError": {
-          "description": "Error state",
+          "description": "Shows the error styling, and `errorNote` (or the `error` slot) under the field.",
           "type": "boolean"
         },
         "placeholder": {
-          "description": "Placeholder text",
+          "description": "Hint shown in the empty field, e.g. `placeholder=\"Search products, SKUs, suppliers\"`.\nNo default.",
           "type": "string"
         },
         "value": {
-          "description": "Input value",
+          "description": "The query text the field shows. Updated as the user types and when a\nresult is chosen (to that result's value); clearing empties it. Setting it\nfills the field without firing any event.",
           "type": "string"
         },
         "ariaDescribedBy": {
-          "description": "Aria describedby\n1. Used to connect the field note and errorNote for accessibility",
+          "description": "Id given to the rendered field note.",
           "type": "string"
         },
         "isDynamic": {
-          "description": "is Dynamic",
+          "description": "Chooses `position` automatically each time the results panel opens: `top`\nwhen the panel would not fit between the field and the bottom of the page,\notherwise `bottom`. (It used to decide once, on first render, before any\nresults existed, so it nearly always chose `bottom`.)",
           "type": "boolean"
         },
         "position": {
-          "description": "Position property",
+          "description": "Which side of the field the results panel opens on (default `bottom`).\nWith `isDynamic` the component sets it itself each time the panel opens.\n- **bottom** the panel opens below the field\n- **top** the panel opens above the field",
           "type": "string",
           "enum": [
             "bottom",
@@ -122,20 +126,12 @@
           ]
         },
         "maxlength": {
-          "description": "Maxlength of characters for the search",
+          "description": "Maximum number of characters the field accepts.",
           "type": "number"
         },
-        "isFocusedIn": {
-          "description": "Focused in menu toggle",
-          "type": "boolean"
-        },
         "isEmpty": {
-          "description": "Use this Flag along with emptyMessage named slot to report error message",
+          "description": "Set while your results are empty: the open panel shows the `emptyMessage`\nslot instead of the results (or nothing when that slot is empty).",
           "type": "boolean"
-        },
-        "ariaActiveDescendantId": {
-          "description": "Active element in the dropdown panel\n1. This is used to read out the active value to the user",
-          "type": "string"
         }
       }
     },

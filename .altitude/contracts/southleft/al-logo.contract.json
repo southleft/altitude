@@ -4,7 +4,7 @@
   "name": "Logo",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-logo",
+  "description": "The product wordmark, drawn as inline SVG and always wrapped in a link.\n\nUse it once per surface, in the header or footer, to link back to the home\npage (`href`, default `/`). Omit `variant` for the Altitude wordmark; set\n`variant=\"southleft\"` for the Southleft wordmark. Text in the default slot\nrenders as a small tagline under the mark, inside the same link.\n\nDo not use it for a decorative illustration or for a third-party brand mark;\nuse an `<img>` with its own `alt` text. It is not an unlinked graphic: the\ncomponent always renders an `<a href>`.\n\nAccessibility: the SVG is `role=\"img\"` named by `label` (default \"Altitude\"\nor \"Southleft\"), which names the link. A slotted tagline is part of the link\ntext too, so the link reads as, for example, \"Altitude By Southleft\".",
   "semantics": {
     "element": "a",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "href",
-      "description": "The logo link URL",
+      "description": "The URL the logo links to. Defaults to `/` (the site root); the logo always renders as a link.",
       "type": "string",
       "rawType": "string",
       "default": "'/'",
@@ -25,7 +25,7 @@
     },
     {
       "name": "label",
-      "description": "A11y — the accessible name of the logo mark.\n\nThe logo renders an inline `<svg>` inside an `<a>`; an `<svg>` with no\n`role`/name contributes nothing to name-from-content, so the link was\nnameless (axe `link-name`). Defaults to the wordmark the variant draws.",
+      "description": "The accessible name of the wordmark, which also names the link. Defaults to the brand the\n`variant` draws (\"Altitude\" or \"Southleft\").\n\nThe logo renders an inline `<svg>` inside an `<a>`; an `<svg>` with no\n`role`/name contributes nothing to name-from-content, so the link was\nnameless (axe `link-name`). The SVG is therefore `role=\"img\"` with this\nlabel as its `aria-label`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -37,7 +37,7 @@
     },
     {
       "name": "variant",
-      "description": "The logo variant\n- **default** displays the Altitude logo\n- **southleft** displays the Southleft logo",
+      "description": "Which brand's wordmark to draw: omit it for the Altitude wordmark, or set `southleft` for the Southleft wordmark.",
       "type": "string",
       "rawType": "'southleft'",
       "bindings": {
@@ -52,7 +52,7 @@
   "slots": [
     {
       "name": "",
-      "description": "The component content"
+      "description": "Optional tagline text shown under the wordmark, inside the link (it becomes part of the link's accessible name)."
     }
   ],
   "composition": {

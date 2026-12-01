@@ -4,7 +4,7 @@
   "name": "Range",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-range",
+  "description": "A slider for picking a number in a range (`min` to `max`, in `step`s), or,\nwith `behavior=\"range\"`, a pair of thumbs for picking a lower and an upper\nbound (a price or date span). It can show the value in a tooltip above the\nthumb (`hasTooltip`) and a number field to type it (`hasOutput`).\n\nUse it when an approximate value along a continuum is easier to drag to than\nto type: a volume, a threshold, a price band for a filter.\n\nDo not use it when the exact number matters or the range is large (use\n`al-input` with `type=\"number\"`, or `al-input-stepper` for small\nincrements), for a choice between a few named options (use\n`al-radio-group`), or to display progress (use `al-progress`).\n\nKeyboard: the native slider keys (arrows step by `step`, Page Up/Down and\nHome/End). In dual mode each thumb is its own slider.\n\nAccessibility: the single slider is named by `label` through a real\n`<label for>` (or \"Range\" when there is no label) and described by the field\nnote; in dual mode the thumbs are named \"<label> minimum\" and\n\"<label> maximum\". Known limitation: dual mode stacks two 4px-tall range\ninputs on one track, so once the selected span is narrower than the track\naxe's target-size check (WCAG 2.5.8) fails on them; prefer single mode, or\ntwo single sliders, where that matters.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaDescribedBy",
-      "description": "Aria described by\n- Used to connect the field note in select to the select menu for accessibility",
+      "description": "The id given to the field note, which the single slider references with `aria-describedby`.\nGenerated when a `fieldNote` is set; it is not a reference to an element of yours.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "behavior",
-      "description": "Behavior property for slide",
+      "description": "Set to `range` for a dual-thumb slider that selects a lower and an upper value\n(`lowerRangeValue`, `upperRangeValue`); omit it for a single-value slider (`value`).",
       "type": "string",
       "rawType": "'range'",
       "bindings": {
@@ -45,7 +45,7 @@
     },
     {
       "name": "errorNote",
-      "description": "Error note text",
+      "description": "Error text shown below the slider (with the `error` slot as an alternative). In single mode it\nshows only while `isError` is set.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -59,7 +59,7 @@
     },
     {
       "name": "fieldId",
-      "description": "The unique id of the field",
+      "description": "The id of the single slider's input, which its `<label>` points at. A unique id is generated\nwhen omitted.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -73,7 +73,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "Field note text",
+      "description": "Helper text shown below the slider; the single slider references it with `aria-describedby`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -87,7 +87,7 @@
     },
     {
       "name": "handleLabelUnit",
-      "description": "Handle label unit attribute",
+      "description": "A unit appended to the value in the thumb tooltip (`hasTooltip`), such as `%` or ` kg`.\nSingle mode only. (It is the thumb, or handle, label's unit, not an event handler.)",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -101,7 +101,7 @@
     },
     {
       "name": "hasOutput",
-      "description": "Shows input value",
+      "description": "Whether to show a number field beside the slider (two in dual mode) for typing the value.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -121,19 +121,27 @@
     },
     {
       "name": "hasTooltip",
-      "description": "Displays value label above range",
+      "description": "Whether to show the current value in a tooltip above the thumb (single mode).",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
         "code": {
           "attribute": "hasTooltip"
         },
-        "figma": null
+        "figma": {
+          "kind": "VARIANT",
+          "property": "Tooltip",
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "pairWith": "Tooltip"
+        }
       }
     },
     {
       "name": "hideLabel",
-      "description": "Hide label?\n- If true, hides the label from displaying",
+      "description": "Whether the label is visually hidden. It stays the slider's accessible name.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -149,7 +157,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute",
+      "description": "Whether the slider (both thumbs and any number field) is disabled.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -173,7 +181,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state",
+      "description": "Whether the slider shows the error treatment. In single mode the error note only shows while\nthis is set.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -197,7 +205,7 @@
     },
     {
       "name": "label",
-      "description": "Slide Label",
+      "description": "The visible label, tied to the single slider with `<label for>` (and the prefix of the thumb\nnames in dual mode). Without it the slider is named \"Range\".",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -211,7 +219,7 @@
     },
     {
       "name": "lowerRangeValue",
-      "description": "Input value for lower range of range",
+      "description": "Dual mode: the current lower value. Set from `minSelected` (or `min`) on the first render and\nupdated as the user moves the lower thumb.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -225,7 +233,7 @@
     },
     {
       "name": "max",
-      "description": "Max property for range",
+      "description": "The highest selectable value. Defaults to 100.",
       "type": "number",
       "rawType": "number",
       "default": "100",
@@ -240,7 +248,7 @@
     },
     {
       "name": "maxSelected",
-      "description": "Maxselected property for range",
+      "description": "Dual mode: the starting upper value, read on the first render (ignored when outside\n`min`..`max`). The live upper value is `upperRangeValue`.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -254,7 +262,7 @@
     },
     {
       "name": "min",
-      "description": "Min property for range",
+      "description": "The lowest selectable value. Defaults to 0.",
       "type": "number",
       "rawType": "number",
       "default": "0",
@@ -269,7 +277,7 @@
     },
     {
       "name": "minSelected",
-      "description": "Minselected property for range",
+      "description": "Dual mode: the starting lower value, read on the first render (ignored when outside\n`min`..`max`). The live lower value is `lowerRangeValue`.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -283,7 +291,7 @@
     },
     {
       "name": "name",
-      "description": "Name attribute forwarded to the underlying `<input type=\"range\">`.\n- Previously hardcoded to `\"range\"`, which silently overrode whatever the\n  consumer submitted the field as.",
+      "description": "The `name` of the single slider's `<input type=\"range\">`.\n- Previously hardcoded to `\"range\"`, which silently overrode whatever the\n  consumer submitted the field as.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -297,7 +305,7 @@
     },
     {
       "name": "step",
-      "description": "Step for range",
+      "description": "The increment the value moves in. Defaults to 1.",
       "type": "number",
       "rawType": "number",
       "default": "1",
@@ -312,7 +320,7 @@
     },
     {
       "name": "upperRangeValue",
-      "description": "Input value for upper range of range",
+      "description": "Dual mode: the current upper value. Set from `maxSelected` (or `max`) on the first render and\nupdated as the user moves the upper thumb.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -326,7 +334,7 @@
     },
     {
       "name": "value",
-      "description": "Input value",
+      "description": "Single mode: the current value. Defaults to `min`; updates as the user drags or types.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -342,33 +350,39 @@
   "events": [
     {
       "name": "onRangeDrag",
-      "description": "Fired continuously while the thumb is dragged. Prefer `onRangeOutputValueChange` for committed values; this one fires on every move."
+      "description": "Fired once the value settles: debounced, 300ms after the last movement of a thumb (or typing in the number field). Single mode sends `{ value }`; dual mode (`behavior=\"range\"`) sends `{ minValue, maxValue }` (the current lower and upper values) plus the initial `minSelected` and `maxSelected`."
     },
     {
       "name": "onRangeOutputValueChange",
-      "description": "Fired when the range's output value changes. Detail: `{ value }`."
+      "description": "Fired on every keystroke in a number field (`hasOutput`), with the typed number as `e.detail.value` (before it is clamped to `min`/`max` or snapped to `step`)."
     }
   ],
   "slots": [
     {
       "name": "after",
-      "description": "If content is slotted, it will override the default range \"max\" label text"
+      "description": "Replaces the `max` value shown after the track."
     },
     {
       "name": "before",
-      "description": "If content is slotted, it will override the default range \"min\" label text"
+      "description": "Replaces the `min` value shown before the track."
     },
     {
       "name": "error",
-      "description": "Error text replacing the errorNote property."
+      "description": "Error text replacing the errorNote property.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
-      "description": "Helper text replacing the fieldNote property."
+      "description": "Helper text replacing the fieldNote property.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "label",
-      "description": "If content is slotted, it will override the default range label"
+      "description": "Replaces the visible label text (`label`). A slotted label cannot be tied to the input with `for`, so keep `label` set for the accessible name or the slider is named \"Range\".",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the label string (omitted); the set draws the label text."
     }
   ],
   "composition": {
@@ -421,6 +435,9 @@
         {
           "tag": "label",
           "cls": "al-c-range__label",
+          "renders": {
+            "prop": "label"
+          },
           "text": "Label",
           "fsPx": 16,
           "lhPx": 24,
@@ -729,6 +746,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1041,6 +1061,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1361,6 +1384,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -1732,7 +1758,7 @@
           "tag": "div",
           "cls": "al-c-range al-has-output",
           "box": {
-            "w": 292.8,
+            "w": 286.8,
             "h": 92
           },
           "layout": {
@@ -1759,13 +1785,16 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 24
               },
               "layout": {
@@ -1794,7 +1823,7 @@
               "tag": "div",
               "cls": "al-c-range__output-container",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 40
               },
               "layout": {
@@ -1949,14 +1978,18 @@
                     1
                   ],
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 40
                   },
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -1972,16 +2005,16 @@
                       "figma": "theme/border/radius/@"
                     },
                     "border-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-radius": {
                       "code": "--al-theme-border-radius",
                       "figma": "theme/border/radius/@"
                     },
                     "border-top-color": {
-                      "code": "--al-theme-color-border-neutral-default",
-                      "figma": "theme/color/border/neutral-default"
+                      "code": "--al-theme-color-border-neutral-strong",
+                      "figma": "theme/color/border/neutral-strong"
                     },
                     "border-top-left-radius": {
                       "code": "--al-theme-border-radius",
@@ -2029,7 +2062,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 20
               },
               "layout": {
@@ -2115,6 +2148,68 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              }
+            }
+          },
+          "focus": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "disabled": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -2123,7 +2218,7 @@
           "tag": "div",
           "cls": "al-c-range al-has-output al-is-disabled",
           "box": {
-            "w": 292.8,
+            "w": 286.8,
             "h": 92
           },
           "layout": {
@@ -2154,13 +2249,16 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 24
               },
               "layout": {
@@ -2193,7 +2291,7 @@
               "tag": "div",
               "cls": "al-c-range__output-container",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 40
               },
               "layout": {
@@ -2348,14 +2446,18 @@
                     1
                   ],
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 40
                   },
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -2432,7 +2534,7 @@
               "cls": "al-c-field-note al-is-disabled",
               "component": "al-field-note",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 20
               },
               "layout": {
@@ -2526,6 +2628,40 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          }
         }
       },
       {
@@ -2534,7 +2670,7 @@
           "tag": "div",
           "cls": "al-c-range al-has-output al-is-error",
           "box": {
-            "w": 292.8,
+            "w": 286.8,
             "h": 116
           },
           "layout": {
@@ -2561,13 +2697,16 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 24
               },
               "layout": {
@@ -2596,7 +2735,7 @@
               "tag": "div",
               "cls": "al-c-range__output-container",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 40
               },
               "layout": {
@@ -2751,14 +2890,18 @@
                     1
                   ],
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 40
                   },
                   "layout": {
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "clip",
+                      "clip"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -2835,7 +2978,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 20
               },
               "layout": {
@@ -2925,7 +3068,7 @@
               "cls": "al-c-field-note al-is-error",
               "component": "al-field-note",
               "box": {
-                "w": 292.8,
+                "w": 286.8,
                 "h": 20
               },
               "layout": {
@@ -3011,6 +3154,16 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "disabled": {
+            "0.1.3": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -3046,6 +3199,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3055,6 +3211,12 @@
                 "w": 119.9,
                 "h": 64
               },
+              "padPx": [
+                0,
+                0,
+                40,
+                0
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -3337,6 +3499,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -4.9,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -3460,6 +3627,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": 24.2,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -3740,6 +3912,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -3749,6 +3924,12 @@
                 "w": 119.9,
                 "h": 64
               },
+              "padPx": [
+                0,
+                0,
+                40,
+                0
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -4035,6 +4216,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -4.9,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -4158,6 +4344,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": 24.2,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -4434,6 +4625,9 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
@@ -4443,6 +4637,12 @@
                 "w": 130.8,
                 "h": 64
               },
+              "padPx": [
+                0,
+                0,
+                40,
+                0
+              ],
               "layout": {
                 "display": "block",
                 "direction": "row",
@@ -4725,6 +4925,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -4.8,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -4848,6 +5053,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": 35,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -5187,7 +5397,7 @@
           "tag": "div",
           "cls": "al-c-range al-c-range--range al-has-output",
           "box": {
-            "w": 251.8,
+            "w": 239.8,
             "h": 132
           },
           "layout": {
@@ -5214,13 +5424,16 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 40
               },
               "layout": {
@@ -5253,7 +5466,7 @@
               "tag": "div",
               "cls": "al-c-range__input-container",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 64
               },
               "layout": {
@@ -5509,6 +5722,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -5,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -5632,6 +5850,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": -27.7,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -5784,7 +6007,7 @@
                   "tag": "div",
                   "cls": "",
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 64
                   },
                   "layout": {
@@ -5805,14 +6028,18 @@
                         1
                       ],
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 40
                       },
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "clip",
+                          "clip"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -5828,16 +6055,16 @@
                           "figma": "theme/border/radius/@"
                         },
                         "border-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-radius": {
                           "code": "--al-theme-border-radius",
                           "figma": "theme/border/radius/@"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius",
@@ -5887,7 +6114,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 20
                       },
                       "layout": {
@@ -5918,7 +6145,7 @@
                   "tag": "div",
                   "cls": "",
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 64
                   },
                   "layout": {
@@ -5939,14 +6166,18 @@
                         1
                       ],
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 40
                       },
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "clip",
+                          "clip"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -5962,16 +6193,16 @@
                           "figma": "theme/border/radius/@"
                         },
                         "border-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-radius": {
                           "code": "--al-theme-border-radius",
                           "figma": "theme/border/radius/@"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius",
@@ -6021,7 +6252,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 20
                       },
                       "layout": {
@@ -6055,7 +6286,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 20
               },
               "layout": {
@@ -6141,6 +6372,132 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-neutral-bold",
+                "figma": "theme/color/border/neutral-bold"
+              }
+            }
+          },
+          "focus": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "disabled": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.3.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-content-neutral-default",
+                "figma": "theme/color/content/neutral-default"
+              },
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       },
       {
@@ -6149,7 +6506,7 @@
           "tag": "div",
           "cls": "al-c-range al-c-range--range al-has-output al-is-disabled",
           "box": {
-            "w": 251.8,
+            "w": 239.8,
             "h": 132
           },
           "layout": {
@@ -6180,13 +6537,16 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 40
               },
               "layout": {
@@ -6223,7 +6583,7 @@
               "tag": "div",
               "cls": "al-c-range__input-container",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 64
               },
               "layout": {
@@ -6479,6 +6839,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -5,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -6602,6 +6967,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": -27.7,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -6754,7 +7124,7 @@
                   "tag": "div",
                   "cls": "",
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 64
                   },
                   "layout": {
@@ -6775,14 +7145,18 @@
                         1
                       ],
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 40
                       },
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "clip",
+                          "clip"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -6861,7 +7235,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 20
                       },
                       "layout": {
@@ -6896,7 +7270,7 @@
                   "tag": "div",
                   "cls": "",
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 64
                   },
                   "layout": {
@@ -6917,14 +7291,18 @@
                         1
                       ],
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 40
                       },
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "clip",
+                          "clip"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -7003,7 +7381,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 20
                       },
                       "layout": {
@@ -7041,7 +7419,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 20
               },
               "layout": {
@@ -7127,6 +7505,68 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          },
+          "active": {
+            "0.1.3.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            },
+            "0.1.4.0": {
+              "border-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "border-top-color": {
+                "code": "--al-theme-color-border-primary-default",
+                "figma": "theme/color/border/primary-default"
+              },
+              "box-shadow": {
+                "code": "--al-theme-color-border-primary-weak",
+                "figma": "theme/color/border/primary-weak"
+              }
+            }
+          }
         }
       },
       {
@@ -7135,7 +7575,7 @@
           "tag": "div",
           "cls": "al-c-range al-c-range--range al-has-output al-is-error",
           "box": {
-            "w": 251.8,
+            "w": 239.8,
             "h": 156
           },
           "layout": {
@@ -7162,13 +7602,16 @@
             {
               "tag": "label",
               "cls": "al-c-range__label",
+              "renders": {
+                "prop": "label"
+              },
               "text": "Label",
               "fsPx": 16,
               "lhPx": 24,
               "ffCss": "Public Sans",
               "fwCss": "400",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 40
               },
               "layout": {
@@ -7201,7 +7644,7 @@
               "tag": "div",
               "cls": "al-c-range__input-container",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 64
               },
               "layout": {
@@ -7457,6 +7900,11 @@
                             "w": 30,
                             "h": 32
                           },
+                          "absPos": {
+                            "x": -5,
+                            "y": -52,
+                            "up": 1
+                          },
                           "layout": {
                             "display": "block",
                             "direction": "row",
@@ -7580,6 +8028,11 @@
                           "box": {
                             "w": 35.5,
                             "h": 32
+                          },
+                          "absPos": {
+                            "x": -27.7,
+                            "y": -52,
+                            "up": 1
                           },
                           "layout": {
                             "display": "block",
@@ -7732,7 +8185,7 @@
                   "tag": "div",
                   "cls": "",
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 64
                   },
                   "layout": {
@@ -7753,14 +8206,18 @@
                         1
                       ],
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 40
                       },
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "clip",
+                          "clip"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -7839,7 +8296,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 20
                       },
                       "layout": {
@@ -7870,7 +8327,7 @@
                   "tag": "div",
                   "cls": "",
                   "box": {
-                    "w": 76,
+                    "w": 70,
                     "h": 64
                   },
                   "layout": {
@@ -7891,14 +8348,18 @@
                         1
                       ],
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 40
                       },
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "clip",
+                          "clip"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -7977,7 +8438,7 @@
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 76,
+                        "w": 70,
                         "h": 20
                       },
                       "layout": {
@@ -8011,7 +8472,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 20
               },
               "layout": {
@@ -8101,7 +8562,7 @@
               "cls": "al-c-field-note al-is-error",
               "component": "al-field-note",
               "box": {
-                "w": 251.8,
+                "w": 239.8,
                 "h": 20
               },
               "layout": {
@@ -8187,6 +8648,34 @@
               ]
             }
           ]
+        },
+        "stateOverrides": {
+          "disabled": {
+            "0.1.3.0": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.3.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.0": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            },
+            "0.1.4.1": {
+              "opacity": {
+                "code": "--al-theme-opacity-disabled",
+                "figma": "theme/opacity/disabled"
+              }
+            }
+          }
         }
       }
     ]

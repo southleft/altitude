@@ -1,0 +1,112 @@
+purpose: >-
+  A pulsing grey placeholder that stands in for content while it loads, so the
+  region keeps its final layout instead of jumping when the data arrives.
+  Compose several to sketch what is coming: bars for lines of text, a circle
+  for an avatar, a square for a thumbnail or chart. It is purely visual. It
+  renders no text and no role, so the loading state has to be announced by
+  something else.
+
+whenToUse:
+  - >-
+    The first load of a region whose layout you already know: KPI tiles, table
+    rows, a list of cards, a profile header.
+  - >-
+    Layout shift would hurt: the placeholder holds the space the content will
+    take, so nothing below it moves when the data lands.
+  - >-
+    You want to preview the shape of a row, such as a circle beside two text
+    bars for an avatar list item, arranged with `<al-layout>` exactly like the
+    real content.
+
+whenNotToUse:
+  - text: >-
+      You cannot predict the layout or the duration, or you are refreshing
+      content that is already on screen. Swapping real numbers for grey bars
+      hides what the user was reading.
+    instead: spinner
+  - text: >-
+      The progress is measurable, such as an upload or an export that reports
+      a percentage.
+    instead: progress
+  - text: >-
+      The data has arrived and there is none. A skeleton that never resolves
+      reads as a page that is still loading.
+    instead: empty-state
+
+dos:
+  - >-
+    Size it with plain pixel numbers: `width="240"`, `height="80"`. For any
+    other unit, set `--al-skeleton-width` or `--al-skeleton-height` from CSS
+    instead.
+  - >-
+    Give `variant="circle"` and `variant="square"` a `width`. Both keep a 1:1
+    aspect ratio, so their height follows the width.
+  - >-
+    Arrange skeletons with `<al-layout>` the same way the real content will be
+    arranged, so the swap is a content change and not a layout change.
+  - >-
+    Put `aria-busy="true"` on the region that is loading, announce the wait
+    once (for example with `<al-spinner label="…">` or visually hidden text),
+    then swap the skeletons for the content and clear `aria-busy`.
+
+donts:
+  - >-
+    Don't pass CSS units to `width` or `height` (`width="50%"`). They are
+    Number properties, so the value parses as NaN, the size is dropped, and
+    the placeholder silently falls back to the full container width.
+  - >-
+    Don't leave skeletons as the only loading signal. They are invisible to
+    assistive technology, so a screen-reader user hears nothing at all.
+  - >-
+    Don't leave skeletons on screen after a request fails. Replace them with
+    an error message the user can act on.
+  - >-
+    Don't use a skeleton to show that a control is disabled or unavailable.
+    It means "content is on its way", and nothing else.
+
+accessibility:
+  - >-
+    It renders a single empty `<div>` with no role and no text, so screen
+    readers skip it entirely. The loading state must be carried by
+    `aria-busy` on the region and by an announcement you provide.
+  - >-
+    The pulse is a fixed 1.25-second infinite animation. It does not read the
+    `--al-theme-animation-duration` tokens, so neither `<al-theme
+    motion="reduced">` nor the operating system's reduced-motion setting stops
+    it. Keep skeletons short-lived.
+
+content:
+  - >-
+    Mirror the real content: the same number of text lines, with bar widths
+    that vary the way real text does, so the skeleton reads as text rather
+    than as a table of equal bars.
+  - >-
+    A skeleton takes no text. Any "Loading…" wording belongs in the
+    announcement, such as a spinner's `label` or visually hidden text, not
+    next to the bars.
+
+sources:
+  - path: libs/al-web-components/components/skeleton/skeleton.ts
+    contains: it renders no text and no role
+    note: >-
+      The accessibility contract stated on the class: no role, no text, mark the
+      loading region `aria-busy` and announce the wait yourself.
+  - path: libs/al-web-components/components/skeleton/skeleton.ts
+    contains: numbers of PIXELS
+    note: >-
+      `width` and `height` are pixel numbers; the custom properties are the
+      route for other units.
+  - path: libs/al-web-components/components/skeleton/skeleton.ts
+    contains: Number.isFinite(value)
+    note: >-
+      A non-numeric size is removed rather than applied, which is why
+      `width="50%"` falls back to full width.
+  - path: libs/al-web-components/components/skeleton/skeleton.scss
+    contains: 'animation: pulse 1.25s linear infinite'
+    note: >-
+      The hard-coded pulse, with no motion token and no reduced-motion rule.
+  - path: libs/al-web-components/components/skeleton/skeleton.stories.ts
+    contains: al-layout owns
+    note: >-
+      The reference composition: an avatar circle beside two text bars,
+      arranged by al-layout, with `aria-busy` on the loading region.

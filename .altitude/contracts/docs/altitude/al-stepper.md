@@ -4,27 +4,50 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<ul>`
 
-Component: al-stepper
+A read-only progress indicator for an ordered, multi-step task — checkout,
+onboarding, a setup wizard. It shows every step with its number, which steps
+are complete and which one is current.
+
+Put one `<al-stepper-item>` per step in the default slot, in order. The
+stepper numbers them (1, 2, 3 …), hides the connector after the last one and
+applies its orientation to every item; steps added or removed later are
+renumbered. YOU drive progress: as the user advances, set `isComplete` on
+finished steps and `isActive` on the current one (it gets
+`aria-current="step"`).
+
+It is display-only: it fires no events and its steps are not clickable or
+focusable, so put the Back / Next controls (`<al-button>`) in your own
+layout. Renders a `<ul role="list">` of steps.
+
+Do not use it for: switching between peer views (use `<al-tabs>`); progress
+of a single operation (use `<al-progress>`); showing where a page sits in a
+hierarchy (use `<al-breadcrumbs>`); paging through results (use `<al-pagination>`).
 
 ## Figma
 
-No Figma component set is mapped for `al-stepper` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Stepper**
+- Node id: `4161:17159` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4161-17159)
 
 ## Props (1)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `variant` | string | `'vertical'` | — | — |
+| `variant` | string | `'vertical'` | — | **Variant** (VARIANT): `Default`, `Vertical` |
 
 #### `variant`
 
-Variant
-- **default** renders a Stepper with a horizontal layout
-- **vertical** renders a Stepper with a vertical layout
+Orientation of the whole stepper; it is pushed to every `<al-stepper-item>`.
+Unset (the default) lays the steps out in a row with the labels under
+the numbers.
+- **vertical** stacks the steps in a column, labels beside the numbers
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `variant` (Figma property "Variant")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Vertical`
 
 ## States
 
@@ -34,7 +57,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The stepper content, a set of stepper items | — | — |
+| `(default)` | The `<al-stepper-item>` elements, one per step, in order. | — | — |
 
 ## Events (0)
 
@@ -67,9 +90,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-stepper`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (17)
+## Tokens referenced (18)
 
-`--al-font-weight-semibold`, `--al-theme-border-width`, `--al-theme-color-background-primary-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-border-primary-default`, `--al-theme-color-content-inverse-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-weak`, `--al-theme-icon`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md-semibold-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-border-radius-round`, `--al-theme-border-width`, `--al-theme-color-background-primary-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-border-primary-default`, `--al-theme-color-content-inverse-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-weak`, `--al-theme-icon`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md-semibold-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

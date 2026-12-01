@@ -23,7 +23,24 @@
     gap: 0;
     overflow: hidden;
     border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
-    flex-flow: row wrap;
+    /*
+     * The stacked (default) layout is a COLUMN, so a card taller than its
+     * content — `fill`, or a stretched grid item beside a taller sibling —
+     * gives the extra height to the body (`flex: 1` below) and keeps the
+     * actions row and the footer on its bottom edge. As wrapped rows the
+     * regions packed at the top instead, and a footer's tinted band floated
+     * mid-card above an empty strip (measured in the inventory dashboard
+     * pattern). Content-height cards are unchanged: every region was already
+     * a full-width row of its own. `layout="inline"` restores row wrap below.
+     */
+    flex-flow: column nowrap;
+    /*
+     * Pack the region rows at the top (inline layout, which wraps). With the
+     * initial `normal` (= stretch) a card taller than its content shared the
+     * extra height out between every wrapped row, so the header band grew to
+     * ~150px (dashboards gap card-stretch).
+     */
+    align-content: flex-start;
     border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-lg));
     color: var(--al-theme-color-content-neutral-default);
     background-color: var(--al-theme-color-background-neutral-default);
@@ -43,6 +60,7 @@
    * Card inline
    */
   .al-c-card--inline {
+    flex-flow: row wrap;
     gap: var(--al-theme-space);
 
     > * {

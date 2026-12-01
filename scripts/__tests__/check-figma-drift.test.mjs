@@ -12,6 +12,8 @@
  * that tree hasn't drifted. Run: node scripts/__tests__/check-figma-drift.test.mjs
  */
 import { spawnSync } from 'node:child_process';
+import { closeSync, mkdtempSync, openSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -118,10 +120,42 @@ console.log('\n4. Flat/unscoped export — v0-compatible fallback still works');
 {
   const res = run([FLAT_FIXTURE, '--json']);
   assert('exits 1 (rest of the real tree is unmirrored, so it reads as missing-in-figma)', res.status === 1);
-  const report = JSON.parse(res.stdout);
-  assert('flat mode: space.2 matched cleanly (no value-drift)', !report.valueDrift.some((d) => d.path === 'space.2'));
-  assert('flat mode: space.2 not reported missing', !report.missingInFigma.some((e) => e.path === 'space.2'));
-  assert('flat mode: everything else the fixture omits is missing-in-figma', report.missingInFigma.length > 0);
+  // A parse failure is a named NOT OK, not an uncaught throw: a throw here
+  // used to end the run before the summary line, hiding how much had passed.
+  let report = null;
+  try {
+    report = JSON.parse(res.stdout);
+  } catch (err) {
+    assert(`flat --json output parses (${err.message})`, false);
+  }
+  if (report) {
+    assert('flat mode: space.2 matched cleanly (no value-drift)', !report.valueDrift.some((d) => d.path === 'space.2'));
+    assert('flat mode: space.2 not reported missing', !report.missingInFigma.some((e) => e.path === 'space.2'));
+    assert('flat mode: everything else the fixture omits is missing-in-figma', report.missingInFigma.length > 0);
+  }
+}
+
+console.log('\n5. Piped stdout is complete — the CLI flushes before it exits');
+{
+  // 2026-11-29: the CLI called process.exit() straight after console.log-ing
+  // its ~145 KB --json report. A pipe is an asynchronous stdout on macOS, so
+  // a piped consumer received exactly one 64 KiB buffer and JSON.parse
+  // failed, while the same run redirected to a FILE was complete (Linux CI
+  // never saw it: Linux pipes are synchronous). Compare the two directly.
+  const piped = run([DRIFT_FIXTURE, '--json']);
+  const dir = mkdtempSync(join(tmpdir(), 'figma-drift-'));
+  const file = join(dir, 'report.json');
+  const fd = openSync(file, 'w');
+  spawnSync(process.execPath, [SCRIPT, DRIFT_FIXTURE, '--json'], { stdio: ['ignore', fd, 'ignore'] });
+  closeSync(fd);
+  const fileBytes = statSync(file).size;
+  const pipeBytes = Buffer.byteLength(piped.stdout ?? '');
+  rmSync(dir, { recursive: true, force: true });
+  assert(`a piped run delivers every byte a file-redirected run writes (pipe ${pipeBytes}, file ${fileBytes})`, fileBytes > 0 && pipeBytes === fileBytes);
+  if (fileBytes <= 65536) {
+    // Say so rather than pass vacuously: below one buffer a lost flush is invisible.
+    console.log(`  NOTE - the report (${fileBytes} B) fits in one 64 KiB pipe buffer, so this run cannot catch a lost flush.`);
+  }
 }
 
 console.log(`\n${PASS} passed, ${FAIL} failed`);

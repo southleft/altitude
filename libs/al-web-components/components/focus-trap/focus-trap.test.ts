@@ -137,4 +137,141 @@ describe('al-focus-trap', () => {
     expect(evt.defaultPrevented).toBe(false);
     expect(document.activeElement!.id).toBe('b');
   });
+
+  it('honours an initialFocusEl the consumer set before activation', async () => {
+    // initialFocusEl was documented as "the element to receive initial focus"
+    // but applyFocusTrap overwrote it before focusing, so setting it did nothing.
+    const el = await fixture<ALFocusTrap>(html`
+      <al-focus-trap transitionDelay="0">
+        <div><button id="a">A</button><button id="b">B</button><button id="c">C</button></div>
+      </al-focus-trap>
+    `);
+    el.initialFocusEl = el.querySelector('#c') as HTMLElement;
+    el.isActive = true;
+    await el.updateComplete;
+    await tick();
+    expect(document.activeElement!.id).toBe('c');
+  });
+
+  it('ignores an initialFocusEl that sits outside the trap', async () => {
+    const outside = document.createElement('button');
+    outside.id = 'outside';
+    document.body.append(outside);
+    try {
+      const el = await fixture<ALFocusTrap>(html`
+        <al-focus-trap transitionDelay="0">
+          <div><button id="a">A</button><button id="b">B</button></div>
+        </al-focus-trap>
+      `);
+      el.initialFocusEl = outside;
+      el.isActive = true;
+      await el.updateComplete;
+      await tick();
+      expect(document.activeElement!.id).toBe('a');
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('re-picks initial focus on re-activation instead of replaying its own earlier choice', async () => {
+    const el = await trapWith(html`
+      <al-focus-trap isActive transitionDelay="0">
+        <div><button id="a">A</button><button id="b">B</button></div>
+      </al-focus-trap>
+    `);
+    expect(document.activeElement!.id).toBe('a');
+
+    el.isActive = false;
+    await el.updateComplete;
+    el.querySelector('#a')!.remove();
+    el.isActive = true;
+    await el.updateComplete;
+    await tick();
+    expect(document.activeElement!.id).toBe('b');
+  });
+
+  it('traps every slotted element, not only the first', async () => {
+    // slottedContent[0] used to be the whole trap: with two sibling children,
+    // Tab from the second one escaped.
+    const el = await trapWith(html`
+      <al-focus-trap isActive transitionDelay="0">
+        <button id="a">A</button>
+        <button id="b">B</button>
+      </al-focus-trap>
+    `);
+    expect(document.activeElement!.id).toBe('a');
+
+    (el.querySelector('#b') as HTMLElement).focus();
+    await userEvent.tab();
+    expect(document.activeElement!.id).toBe('a');
+
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement!.id).toBe('b');
+  });
+
+  it('lets Tab move on from a control inside the trap that its list skips', async () => {
+    // al-file-upload's file input is opacity 0 over its drop zone: the browser
+    // tabs to it, the visibility check skips it. It used to read as "outside",
+    // so Tab from it wrapped to the first control and stranded the rest.
+    const el = await trapWith(html`
+      <al-focus-trap isActive transitionDelay="0">
+        <div>
+          <button id="a">A</button>
+          <input id="file" type="file" style="opacity:0" aria-label="Product image" />
+          <button id="b">B</button>
+        </div>
+      </al-focus-trap>
+    `);
+    (el.querySelector('#file') as HTMLElement).focus();
+    await userEvent.tab();
+    expect(document.activeElement!.id).toBe('b');
+
+    (el.querySelector('#file') as HTMLElement).focus();
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement!.id).toBe('a');
+  });
+
+  it('walks SLOTTED controls when the trap lives in a shadow root (drawer, dialog, popover)', async () => {
+    // The trap read focus from its own root node. Rendered inside a component's
+    // shadow root, it could not see focus on that component's slotted (light-DOM)
+    // content, so every Tab from a slotted field wrapped to the first control.
+    if (!customElements.get('al-trap-host-probe')) {
+      customElements.define(
+        'al-trap-host-probe',
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML =
+              '<al-focus-trap transitionDelay="0"><div><button id="close">Close</button><slot></slot></div></al-focus-trap>';
+          }
+        }
+      );
+    }
+    const host = await fixture<HTMLElement>(html`
+      <al-trap-host-probe>
+        <input id="first" aria-label="First" />
+        <input id="second" aria-label="Second" />
+        <button id="last">Save</button>
+      </al-trap-host-probe>
+    `);
+    const trap = host.shadowRoot!.querySelector('al-focus-trap') as ALFocusTrap;
+    trap.isActive = true;
+    await trap.updateComplete;
+    await tick();
+    const close = host.shadowRoot!.querySelector('#close') as HTMLElement;
+    expect(host.shadowRoot!.activeElement).toBe(close);
+
+    await userEvent.tab();
+    expect(document.activeElement!.id).toBe('first');
+    await userEvent.tab();
+    expect(document.activeElement!.id, 'Tab from a slotted field moves on, it does not wrap').toBe('second');
+    await userEvent.tab();
+    expect(document.activeElement!.id).toBe('last');
+    await userEvent.tab();
+    expect(host.shadowRoot!.activeElement, 'Tab from the last slotted control wraps to the first').toBe(close);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement!.id, 'Shift+Tab from the first wraps to the last').toBe('last');
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement!.id).toBe('second');
+  });
 });

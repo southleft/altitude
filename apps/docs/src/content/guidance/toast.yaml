@@ -1,0 +1,125 @@
+purpose: >-
+  A brief, non-blocking notification that confirms or reports the result of
+  something the user just did: "Changes saved", "Export failed", "3 items
+  moved". It has a one-line title (the default slot), an optional
+  `description`, an optional status icon (`variant`), optional actions such as
+  Undo, and optionally a close button and auto-close. It is hidden until shown,
+  and it renders in normal flow at the full width of its container: it is not
+  fixed to the viewport and it does not stack itself.
+
+whenToUse:
+  - >-
+    Confirming an action that completed without needing the user's attention:
+    saved, sent, archived, copied.
+  - >-
+    Reporting a background failure the user can retry from where they are,
+    with a "Retry" action and a close button.
+  - >-
+    Offering a short undo window after a reversible action, such as "3
+    products archived" with an Undo button.
+
+whenNotToUse:
+  - text: >-
+      The message must stay until the user acts on it and concerns the whole
+      page or product, such as an outage or an expiring trial.
+    instead: banner
+  - text: >-
+      The message belongs to one section or form, such as a validation summary
+      or a warning above a table.
+    instead: alert
+  - text: >-
+      The user must make a decision before they can continue.
+    instead: dialog
+
+dos:
+  - >-
+    Build the toast region yourself: a fixed-position container you own, for
+    example in the bottom-end corner, holding an `<al-layout direction="column"
+    gap="sm">` of toasts. Each toast fills the width of that container.
+  - >-
+    Show it with `open()` and hide it with `close()`. Both fire their events;
+    setting `isActive` directly shows or hides it silently.
+  - >-
+    Set `isDismissible` on every toast that does not auto-close, so the user
+    can remove it.
+  - >-
+    When you use `autoClose`, give `autoCloseDelay` (in seconds, default 3)
+    enough time to read the text, and add `showProgress` if the countdown
+    should be visible.
+  - >-
+    Remove closed toasts from your region. Closing only hides a toast; it
+    stays in the DOM.
+
+donts:
+  - >-
+    Don't put an action the user must be able to reach, such as Undo, in an
+    auto-closing toast. The toast never takes focus, so a keyboard or
+    screen-reader user may not get to the button before it closes.
+  - >-
+    Don't use `variant` to colour the toast. It only adds a leading status
+    icon in the status colour; the surface does not change.
+  - >-
+    Don't expect it to position or stack itself. Without your own fixed region
+    it appears in the page flow wherever it is placed.
+  - >-
+    Don't raise several toasts for one action. Each one is an assertive alert
+    that interrupts what a screen reader is saying.
+
+accessibility:
+  - >-
+    The container is `role="alert"`, an assertive live region, for every
+    variant, including `info` and `success`. Screen readers interrupt to
+    announce it when it is shown, so keep it short.
+  - >-
+    Escape closes the toast only while focus is inside it, and only when
+    `isDismissible` is set. The close button's accessible name is the fixed
+    English word "Close".
+  - >-
+    Auto-close pauses while the pointer is over the toast or focus is inside
+    it, and restarts from the full delay when they leave. A user who does
+    neither has `autoCloseDelay` seconds, which is why anything important must
+    not rely on auto-close.
+  - >-
+    It never moves focus. If the toast carries an action, the user has to
+    reach it from wherever focus already is.
+
+content:
+  - >-
+    Write the title as the outcome, in a few words and the past tense:
+    "Changes saved", "Export failed", "Invitation sent".
+  - >-
+    Use `description` for one sentence of specifics or the next step: "3
+    products moved to Archived."
+  - >-
+    Label actions with short verbs, at most two of them: "Undo", "View",
+    "Retry".
+  - >-
+    For a failure, say what failed and what to do: "Couldn't export the
+    report. Check your connection and try again."
+
+sources:
+  - path: libs/al-web-components/components/toast/toast.ts
+    contains: it is not fixed to the
+    note: >-
+      The toast renders in normal flow and does not stack; the class names the
+      al-layout recipe for a corner region.
+  - path: libs/al-web-components/components/toast/toast.ts
+    contains: an assertive live region
+    note: >-
+      `role="alert"` for every variant, announced when shown.
+  - path: libs/al-web-components/components/toast/toast.ts
+    contains: Escape closes a dismissible toast only while focus is inside it
+    note: >-
+      The Escape behaviour and its condition.
+  - path: libs/al-web-components/components/toast/toast.ts
+    contains: Setting `isActive` directly does not fire it
+    note: >-
+      `open()` and `close()` fire the events; the property alone does not.
+  - path: libs/al-web-components/components/toast/toast.ts
+    contains: shown as a leading icon in that status
+    note: >-
+      `variant` adds an icon only; the surface does not change.
+  - path: libs/al-web-components/components/toast/toast.ts
+    contains: restarts from the full delay when they leave
+    note: >-
+      The auto-close countdown and its pause on hover and focus.

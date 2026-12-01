@@ -235,4 +235,59 @@ describe('al-menu', () => {
     expect([g1.isHidden, g2.isHidden]).toEqual([false, false]);
     expect([g1.idx, g2.idx]).toEqual([2, 3]);
   });
+
+  it('groups the items after a header that has a groupId — the documented replacement for isExpandableHeader', async () => {
+    // isExpandableHeader is deprecated in favour of "isHeader with a groupId",
+    // but al-menu only grouped under headers that set the deprecated flag, so
+    // following the advice produced an expand button that hid nothing.
+    const el = await fixture<ALMenu>(html`
+      <al-menu label="Inventory">
+        <al-menu-item isHeader groupId="stock">Stock</al-menu-item>
+        <al-menu-item href="/a">A</al-menu-item>
+        <al-menu-item href="/b">B</al-menu-item>
+        <al-menu-item isHeader>Other</al-menu-item>
+        <al-menu-item href="/c">C</al-menu-item>
+      </al-menu>
+    `);
+    await el.updateComplete;
+    await tick();
+    const [header, a, b, , c] = [...el.querySelectorAll('al-menu-item')] as any[];
+    expect([a.groupId, b.groupId, c.groupId]).toEqual(['stock', 'stock', undefined]);
+    expect([a.isHidden, b.isHidden, c.isHidden]).toEqual([true, true, false]);
+
+    header.toggleExpanded();
+    await el.updateComplete;
+    await tick();
+    expect([a.isHidden, b.isHidden]).toEqual([false, false]);
+  });
+
+  it('writes its id to the DOM, including a generated one and one set as a property', async () => {
+    // `id` is a Lit property that shadows Element.id and was not reflected, so
+    // neither the generated id nor a React-set id ever reached the attribute.
+    const generated = await fixture<ALMenu>(html`<al-menu label="A"></al-menu>`);
+    await generated.updateComplete;
+    expect(generated.getAttribute('id')).toBeTruthy();
+    expect(generated.getAttribute('id')).toBe(generated.id);
+
+    const set = await fixture<ALMenu>(html`<al-menu label="B" .id=${'row-actions'}></al-menu>`);
+    await set.updateComplete;
+    expect(set.getAttribute('id')).toBe('row-actions');
+  });
+
+  it('applies width and height changed after the first render', async () => {
+    const el = await fixture<ALMenu>(html`<al-menu label="A" width="200"></al-menu>`);
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--al-menu-width')).toBe('200px');
+
+    el.width = 320;
+    el.height = 160;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--al-menu-width')).toBe('320px');
+    expect(el.style.getPropertyValue('--al-menu-height')).toBe('160px');
+
+    el.height = undefined as unknown as number;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--al-menu-height')).toBe('');
+  });
 });
+

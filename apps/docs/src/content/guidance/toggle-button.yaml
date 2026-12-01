@@ -1,0 +1,130 @@
+purpose: >-
+  A button with a selected (pressed) state: one segment of a view switch or a
+  range picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the
+  trigger of a popover. It renders `role="button"` with `aria-pressed`, takes
+  focus, and responds to click, Enter and Space. Activating it SELECTS it and a
+  second activation keeps it selected, unless `hasToggle` is set. Sibling
+  buttons do not coordinate: whatever owns the selection deselects the others.
+
+whenToUse:
+  - >-
+    A segmented control whose selection your page owns: a chart's range
+    (1D, 1W, 1M, 1Y), or Grid versus List for a product table.
+  - >-
+    A filter pill that stays on until the user turns it off, such as "In stock
+    only", with `hasToggle` so a second press clears it.
+  - >-
+    A toolbar or header button whose pressed state follows the popover it
+    opens.
+
+whenNotToUse:
+  - text: >-
+      The control performs a one-off command and has no state that stays
+      visible afterwards.
+    instead: button
+  - text: >-
+      It is an on/off setting that takes effect immediately, such as
+      notifications.
+    instead: toggle
+  - text: >-
+      It is one option inside a form that is submitted with the form.
+    instead: radio-group
+
+dos:
+  - >-
+    Build a segmented control as the component documents it: a `<div
+    role="group" aria-label="Chart range">` around an `<al-layout
+    direction="row" gap="none">` of buttons, and on `onToggleButtonSelect` set
+    `isSelected` on every sibling (`b.isSelected = b === e.detail.item`).
+  - >-
+    Set `hasToggle` on a filter that must turn off on a second press. Without
+    it, activating a selected button only selects it again.
+  - >-
+    Give an icon-only toggle button a `label` ("Grid view"). It replaces the
+    visible text as the button's name.
+  - >-
+    Clear the other buttons of a group by setting `isSelected = false`.
+    `deselectToggleButton()` also moves focus to the button it deselects and
+    fires an event.
+  - >-
+    Use `--al-toggle-button-content-width` to give every segment of a group
+    the same width.
+
+donts:
+  - >-
+    Don't expect siblings to deselect each other. Each button only knows its
+    own state, so a group needs the few lines of page code in the
+    segmented-control recipe.
+  - >-
+    Don't slot links, buttons or inputs into it. The whole button is one
+    `role="button"`, so a control inside it is an interactive element nested
+    in another; the `<al-popover>` or `<al-menu>` it is built to host is the
+    only documented exception.
+  - >-
+    Don't look for a disabled state. There is no `isDisabled`; leave an
+    unavailable option out, or use a control that can be disabled.
+  - >-
+    Don't slot a popover inside the button when the button can be the
+    popover's trigger instead. In the hosted form the popover renders its own
+    focusable trigger wrapper inside this `role="button"`, which is a nested
+    interactive control.
+
+accessibility:
+  - >-
+    The inner container is `role="button"` with `tabindex="0"`,
+    `aria-pressed` set to "true" or "false", and `aria-label` from `label`
+    when it is set. Enter and Space activate it once per press, ignoring
+    key-repeat.
+  - >-
+    In a segmented group every segment is its own Tab stop. There are no
+    arrow-key semantics, so name the group with `role="group"` and an
+    `aria-label`.
+  - >-
+    Only a button that controls a popup (one hosting an `<al-popover>` or
+    `<al-menu>`, or the trigger of an `<al-popover>`) deselects on Escape and
+    on a click outside. A plain button keeps its selection.
+
+content:
+  - >-
+    Keep segment labels short and parallel ("1D", "1W", "1M", "YTD"), and
+    let the group's `aria-label` name the dimension ("Chart range").
+  - >-
+    Label a filter with the state it applies ("In stock only"), not with an
+    action ("Show in-stock items").
+  - >-
+    For an icon-only button, the `label` names the view or the filter ("Grid
+    view"), never the icon ("Grid icon").
+
+sources:
+  - path: libs/al-web-components/components/toggle-button/toggle-button.ts
+    contains: Activating it SELECTS it
+    note: >-
+      The selection model: select on activation, toggle only with `hasToggle`.
+  - path: libs/al-web-components/components/toggle-button/toggle-button.ts
+    contains: Siblings do not coordinate
+    note: >-
+      Group selection is owned by the page.
+  - path: libs/al-web-components/components/toggle-button/toggle-button.ts
+    contains: Segmented control (single select)
+    note: >-
+      The documented segmented-control recipe with the page owning the
+      selection.
+  - path: libs/al-web-components/components/toggle-button/toggle-button.ts
+    contains: To clear the other buttons of
+    note: >-
+      `deselectToggleButton()` moves focus; setting `isSelected` does not.
+  - path: libs/al-web-components/components/toggle-button/toggle-button.ts
+    contains: the whole button is one
+    note: >-
+      The button is a single `role="button"` around its slotted content.
+  - path: libs/al-web-components/components/toggle-button/toggle-button.ts
+    contains: controlsPopup
+    note: >-
+      Only a popup-controlling button deselects on Escape and an outside
+      click.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: this.triggerHasOwnFocusable ? undefined
+    note: >-
+      The popover's trigger wrapper becomes a focusable `role="button"` when
+      its trigger has nothing focusable, which nests it inside a hosting toggle
+      button.

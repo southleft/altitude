@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-theme.schema.json",
   "title": "ALTheme (al-theme)",
-  "description": "Component: al-theme",
+  "description": "A theming host: wraps a subtree and sets its colour mode and four token axes\n(density, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Render\none design system per page: the stylesheets' `[data-al-mode]` blocks are not\nscoped by system, so with two loaded the later one supplies the mode values\nfor every subtree.\n\nWrap the app once at the root, `<al-theme mode=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set,\nincluding `mode`, except `contrast`, which resets to `normal` unless the\nnested host sets `contrast=\"more\"` too. The page's own background\nis not repainted by this element; set `data-al-mode` on `<html>` as well if\nthe body colour must follow the mode.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
   "type": "object",
   "altitude": {
     "tagName": "al-theme",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The content tree the theme applies to.",
+        "description": "The content the theme applies to.",
         "name": ""
       }
     ],
@@ -33,15 +33,11 @@
       "additionalProperties": false,
       "properties": {
         "mode": {
-          "description": "Color mode.\n\nThe VALUES no longer live in this component. They live in the design\nsystem's own stylesheet (`@southleft/al-web-components/project/<id>.css`),\nwhich carries `:root` for the default mode and `[data-al-mode='…']` for the\nothers — the same shape Figma uses, where one collection holds Light and\nDark as two modes of one system.\n\nThis property is mirrored onto the host as `data-al-mode` so that stylesheet\nmatches. A data attribute rather than reusing `[mode]` directly, for two\nreasons: the versioned registry renames the TAG (`al-theme-1-2-3`), so a\ntag-qualified selector would stop matching; and a bare `[mode='light']` in a\nglobal stylesheet would match unrelated elements. `data-al-mode` also means\na page can set a mode on `<html>` or any subtree with no component at all.",
-          "type": "string",
-          "enum": [
-            "light",
-            "dark"
-          ]
+          "description": "typescript: 'light' | 'dark' | undefined",
+          "type": "string"
         },
         "density": {
-          "description": "Density axis.",
+          "description": "Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
           "type": "string",
           "enum": [
             "compact",
@@ -50,7 +46,7 @@
           ]
         },
         "contrast": {
-          "description": "Contrast axis.",
+          "description": "Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
           "type": "string",
           "enum": [
             "normal",

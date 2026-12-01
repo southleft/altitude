@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-side-nav.schema.json",
+  "title": "ALSideNav (al-side-nav)",
+  "description": "The application's primary navigation: a `nav` landmark that is a sticky, full-height column at\nthe lg breakpoint (1024px) and up, and an off-canvas panel below it. Put `al-side-nav-item`\ndestinations in it, a brand mark in `header`, and secondary destinations in `footer`.\n\nUse it for the persistent navigation of an app or dashboard with roughly 3 to 10 top-level\ndestinations. Do not use it for a site's top bar (`al-header`), for page sections (`al-tabs`),\nfor a trail (`al-breadcrumbs`), for a panel of filters or details (`al-drawer`), or for an\naction menu (`al-menu` in `al-popover`).\n\nPlacement. It owns its own box: at lg and up it is `--al-side-nav-width` wide (256px) or, with\n`isCollapsed`, a rail `--al-side-nav-rail-width` wide (64px), as tall as the viewport, and it\nstays put while the page scrolls. Give it the first column of an app grid whose track is sized\nby the nav: `<al-layout variant=\"grid\" gap=\"none\" style=\"--al-layout-template: auto minmax(0, 1fr)\">`\nwith the nav and then the main content as its two children. Below 768px that grid collapses\nto one column, so the nav's menu button sits above the content. Do not span it with\n`col:N` classes: a fixed column cannot shrink to the rail.\n\nBelow lg the host shows only a menu button (the `trigger` slot, or a built-in one). It opens the\npanel as a modal dialog: the page behind is dimmed and inert, focus moves into the panel (to\nthe current item) and is trapped there, and page scroll is locked. Escape, the close (x)\nbutton, a click outside the panel, choosing an item, or growing the viewport to lg close it.\nFocus returns to the menu button (or, when the viewport grows to lg, stays where it was in the\nnow-docked nav). At lg and up the panel is never modal and `isActive` is reset to false.\n\nThe rail (`isCollapsed`, lg and up) shows each item as its icon, with its label as the\naccessible name and as a chip on hover and keyboard focus; the `header` slot is hidden there.\n`hasCollapseButton` adds a control at the foot of the nav that switches between the two.\n\nAccessibility: the `<nav>` is named by `label` (default \"Primary\"); the items render a\n`<ul role=\"list\">` of native links and buttons, the current one with `aria-current=\"page\"`.\nThe menu button carries `aria-expanded`. The open off-canvas panel is `role=\"dialog\"` with\n`aria-modal=\"true\"`, named by `label`.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-side-nav",
+    "className": "ALSideNav",
+    "module": "components/side-nav/side-nav.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The primary destinations: `<al-side-nav-item>` elements, as direct children.",
+        "name": ""
+      },
+      {
+        "description": "The brand at the top of the nav, usually an `<al-logo>` linking home. Hidden in the rail; inside the off-canvas panel it sits beside the close (x) button.",
+        "name": "header"
+      },
+      {
+        "description": "Secondary destinations pinned to the bottom of the nav, such as Settings and Help: `<al-side-nav-item slot=\"footer\">` elements.",
+        "name": "footer"
+      },
+      {
+        "description": "Replaces the built-in menu button that opens the panel below lg, such as an `<al-button>` with a visible \"Menu\" label. It receives `isExpanded` (or `aria-expanded`); a non-focusable element (an icon, a span) gets its own tab stop as a button, named by its text or, when it has none, by `openButtonText`.",
+        "name": "trigger"
+      }
+    ],
+    "events": [
+      {
+        "name": "onSideNavOpen",
+        "description": "Fired when the off-canvas panel opens (below lg), by the menu button, `open()` or setting `isActive`. `active` is always `true`."
+      },
+      {
+        "name": "onSideNavClose",
+        "description": "Fired when the off-canvas panel closes, by any means (Escape, the close button, an outside click, choosing an item, `close()`, clearing `isActive`, the viewport reaching lg, or the nav being removed or moved in the DOM while open). `active` is always `false`."
+      },
+      {
+        "name": "onSideNavCollapse",
+        "description": "Fired when the nav becomes the icon rail: the collapse button, or `isCollapsed` set to true after the first render. `collapsed` is always `true`."
+      },
+      {
+        "name": "onSideNavExpand",
+        "description": "Fired when the rail becomes the full nav again: the collapse button, or `isCollapsed` cleared after the first render. `collapsed` is always `false`."
+      },
+      {
+        "name": "onSideNavItemSelect",
+        "description": "Bubbled from `<al-side-nav-item>` (bubbles and is composed) when an item is activated. Bind it here rather than on each item; `e.detail.value` names the item. The open off-canvas panel closes after it."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "description": "Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-theme-space-super`).",
+        "name": "--al-side-nav-width"
+      },
+      {
+        "description": "Width of the collapsed rail. Defaults to the control height plus the nav's inline padding (64px at the default density).",
+        "name": "--al-side-nav-rail-width"
+      },
+      {
+        "description": "How far below the top of the viewport the sticky nav pins, for a page with a fixed bar above it; the nav's height shrinks by the same amount. Defaults to `0px`.",
+        "name": "--al-side-nav-inset-block-start"
+      },
+      {
+        "description": "The nav's surface, docked and off-canvas. Defaults to `--al-theme-color-background-neutral-default`.",
+        "name": "--al-side-nav-background"
+      },
+      {
+        "description": "The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-theme-color-border-neutral-default`; set `none` to drop it.",
+        "name": "--al-side-nav-border-inline-end"
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-side-nav"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "The accessible name of the `<nav>` landmark (and of the off-canvas dialog), which tells it\napart from other navigation on the page. Screen readers announce it as \"Primary navigation\".\nTranslate it with the rest of the page.",
+          "type": "string"
+        },
+        "isCollapsed": {
+          "description": "Shows the nav as an icon rail at lg and up: each item as its icon, labels as the accessible\nnames and as hover and focus chips, the `header` slot hidden. Has no effect below lg, where\nthe off-canvas panel always shows full labels. The collapse button toggles it; persisting the\nchoice (from `onSideNavCollapse` / `onSideNavExpand`) is up to the page.",
+          "type": "boolean"
+        },
+        "hasCollapseButton": {
+          "description": "Adds a control at the foot of the nav (lg and up) that switches between the full nav and the\nicon rail, named by `collapseButtonText` / `expandButtonText`.",
+          "type": "boolean"
+        },
+        "isActive": {
+          "description": "Below lg, whether the off-canvas panel is open. Setting it opens or closes the panel exactly\nas `open()` / `close()` do: the inert page, focus, scroll lock and the open and close events\nall follow. At lg and up the nav is always shown, so `isActive` is reset to false and\n`open()` does nothing.",
+          "type": "boolean"
+        },
+        "openButtonText": {
+          "description": "Accessible name of the built-in menu button that opens the panel below lg, and of the tab\nstop given to a non-focusable `trigger` that has no text of its own.",
+          "type": "string"
+        },
+        "closeButtonText": {
+          "description": "Accessible name of the close (x) button at the top of the off-canvas panel.",
+          "type": "string"
+        },
+        "collapseButtonText": {
+          "description": "Label of the collapse button (`hasCollapseButton`) while the nav is expanded.",
+          "type": "string"
+        },
+        "expandButtonText": {
+          "description": "Label of the collapse button (`hasCollapseButton`) while the nav is the rail.",
+          "type": "string"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

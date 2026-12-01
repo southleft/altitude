@@ -71,6 +71,22 @@
  *                     from (e.g. al-badge's "Variant=default,Shape=label" —
  *                     alphabetical-first sampled the dot form). Takes effect
  *                     on the next contracts --refresh, not at generation time.
+ *   absoluteOverlays— read by emit-contracts.mjs (NOT this loader), like
+ *                     anatomyCase: class tokens of measured position:absolute
+ *                     nodes that are TRUE overlays (FIGMA-CLEANLINESS rule 5),
+ *                     e.g. al-avatar's ["al-c-avatar__status"] (the status dot
+ *                     pinned to the circle's bottom-right corner). Each such
+ *                     node gets its measured offset as `absPos` in the
+ *                     contract and is built ABSOLUTE at it; every other
+ *                     absolute node stays in the auto-layout flow. A nested
+ *                     component positioned by its composite is named by its
+ *                     HOST's class (al-toast's ["al-c-toast__close-button"]
+ *                     on the close al-button), and the offset is measured from
+ *                     the containing block (the nearest positioned ancestor),
+ *                     anchored to the sides its insets name (absPos up /
+ *                     inset; emit-contracts.mjs overlayOffsetOf). A class
+ *                     that matches no measured absolute node is warned about
+ *                     at --refresh. Takes effect on the next --refresh.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
@@ -93,6 +109,12 @@ export const DEFAULT_COMPONENT_CONFIG = Object.freeze({
   glyphs: null,
   // nestedIconGlyphs: { "<component tag>": "<phosphor name>" } - which glyph
   // a nested al-icon instance swaps to (chip's ALIconClose import -> 'x').
+  // Three value forms: a name (every occurrence); an ordered array (per
+  // occurrence in document order - input-stepper's [-][+]); or a per-VARIANT
+  // map { "default": "<name>", "byAxis": { "<Axis>": { "<Option>": "<name>" } } }
+  // for an icon that changes with the case (al-alert's status icon is Info /
+  // CheckCircle / Warning / WarningCircle by Variant, alert.ts render()). An
+  // array element may itself be a per-variant map.
   nestedIconGlyphs: null,
   // nestedProps: { "<component tag>": { "<friendly property name>": value } }
   // - which PROPERTIES a nested non-icon instance is switched to after it is
@@ -112,6 +134,15 @@ export const DEFAULT_COMPONENT_CONFIG = Object.freeze({
   // occurrence in document order within a variant (input-stepper's [-][+]
   // pair), exactly like nestedIconGlyphs. The object form applies to every
   // occurrence.
+  //
+  // Reserved "$" keys are not properties: $when / $overrides gate or merge an
+  // entry by this variant's axis values, $glyphs swaps the icons inside the
+  // instance's own icon slots, and $stroke (2026-11-29) draws a ring the
+  // NESTING component's CSS switches on inside the nested one when the nested
+  // set has no property for it, as a stroke override on the instance:
+  // { "color": "<Figma colour variable>", "width": "<Figma number variable>",
+  // "align": "OUTSIDE" }. al-avatar's badge ring is the case (avatar.scss sets
+  // --al-badge-border-width md; badge.scss's dot ::after draws the border).
   nestedProps: null,
   // rootWidth: a FULL-BLEED component's width, which its content does not
   // imply. true -> use the measured root box width; a number -> that width.
@@ -153,6 +184,33 @@ export function componentConfigPath(repoRoot, tag, libRoots) {
     join(isAbsolute(String(root)) ? String(root) : join(repoRoot, String(root)), 'components', componentDirFor(tag), 'figma.gen.json'),
   );
   return candidates.find((p) => existsSync(p)) ?? candidates[candidates.length - 1];
+}
+
+/**
+ * The page-list SECTION a component's Figma page belongs to. This is a CODE
+ * fact, not curation: the first segment of the component's CSF story title
+ * ('Atoms/Spinner' -> 'Atoms'). FIGMA-CLEANLINESS rule 3 files every
+ * component page under one of the four page-list sections, alphabetized
+ * within it, and the code decides which section (reorder-pages.mjs moved
+ * Banner to MOLECULES because its story title said Molecules). The builder
+ * uses it only to place a page the run CREATES. Allowlist-shaped: a title
+ * outside the four sections, or no story file, returns null, and the builder
+ * names the miss instead of guessing.
+ */
+export const PAGE_SECTIONS = Object.freeze(['Atoms', 'Molecules', 'Organisms', 'Templates']);
+
+export function componentPageSection(repoRoot, tag, libRoots) {
+  const roots = Array.isArray(libRoots) && libRoots.length ? libRoots : ['libs/al-web-components'];
+  const name = componentDirFor(tag);
+  for (const root of roots) {
+    const dir = join(isAbsolute(String(root)) ? String(root) : join(repoRoot, String(root)), 'components', name);
+    const storyPath = join(dir, `${name}.stories.ts`);
+    if (!existsSync(storyPath)) continue;
+    const m = /\btitle\s*:\s*['"]([^'"/]+)\//.exec(readFileSync(storyPath, 'utf8'));
+    const section = m ? m[1].trim() : null;
+    return PAGE_SECTIONS.includes(section) ? section : null;
+  }
+  return null;
 }
 
 /**

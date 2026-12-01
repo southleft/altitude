@@ -1,0 +1,31 @@
+{
+  "$comment": "Per-component Figma-generation config (see altitude-figma-generate skill; reviewed 2026-11-29). anatomyCase: the code default is a CLOSED, NOT-LAST panel - accordion-panel.ts:41 `accessor isActive: boolean;` and :55 `accessor isLast: boolean;` have no initializer. Alphabetical-first sampled 'Expanded=No,Position=last', the borderless last form (accordion-panel.scss:15-17 `.al-is-last { border-color: transparent }`), so the contract root carried no border colour at all; this case restores border-top-color theme/color/border/neutral-default with bw4 [0,0,1,0] - the bottom-only 1px rule of scss:13 - and adds that token to the contract's tokens (takes effect on the next contracts --refresh). caseAxes: plan.mjs atom('al-accordion-panel') measures Expanded via isActive and Position via isLast; neither dimension name-pairs with its prop (derive-ops strips is/has: 'active' != 'expanded', 'last' != 'position'), so the uncurated ops had State only (3 variants); curated: State x Expanded x Position = 12, every combination built from its own measured case tree. Expanded keeps the harness's No/Yes spelling, so it needs no valueMap. Position's not-last option is 'Default', not 'Middle': case-axis options sort alphabetically (derive-ops.mjs:493) and the set grid puts the first option top-left (build-set-code.mjs:2364-2389), which is the set's defaultVariant - the variant every nested instance is created from (build-set-code.mjs:974). 'Middle' would make the BORDERLESS last panel the default for designers and for al-accordion; 'Default' keeps the code default first and is the library's unset-option spelling (committed: chip Shape, checkbox-group/radio-group Orientation, progress Size); Code Connect lists only the true option for a boolean (booleanTrueOption('isLast', [Default, Last]) -> 'Last' by name stem, build-code-connect.mjs:219), so 'Default' reads as attribute-absent. al-accordion's last panel switches to Position=Last from its measured al-is-last class (VARIANT-FROM-MODIFIER, build-set-code.mjs:981) - no positional curation. The harness's ', State=Disabled' dimension is deliberately NOT curated: isDisabled is already the State axis's Disabled value (measured stateOverride theme/opacity/disabled on the header button, path 0.0.0, exactly scss:45-48), and a second 'State' case axis would collide with it. nestedIconGlyphs: the chevron is ALIconChevronDown (accordion-panel.ts:7, rendered :160 with size=lg), which IS Phosphor caret-down (components/icon/icons/chevron-down.ts:4 imports '../phosphor/caret-down'; icon-aliases.ts:16 'chevron-down' -> 'caret-down'); declaring it also resizes the instance to its measured 24x24 (theme/icon/lg). rootWidth: `.al-c-accordion-panel { width: 100% }` (scss:12) is a full-bleed row; the measured root width (400: plan.mjs measures it full-bleed at fillWidth 400 since 2026-11-30; shrink-wrapped it was a 175px copy width) gives header/button/body a definite parent to FILL, so the space-between button (scss:29) right-aligns the chevron as in the shots, collapsed and expanded variants share one width, and al-accordion can stretch a nested instance to its own width. KNOWN GAPS, not curatable (reported, do not hand-fix): (1) Expanded=Yes rotates the chevron 180deg (scss:70-72; the shots show it pointing up) but no transform fact is measured, so expanded variants show caret-down; (2) Position=Default rows join no measured box because measured-boxes.mjs keys on Figma option names, not optionToRaw ('default' vs measured 'middle'); (3) the chevron recolor has no content-colour fallback when, as here, no node carries a color token (build-set-code.mjs:1329 vs the text leaf's fallback at :1473) - check the icon in dark mode; (4) after generation, isActive/isLast/isDisabled need contract pairWith Expanded/Position/State once parity:refresh observes the set (pairWith drops to null before then). UPDATE 2026-11-29 (figma-build lane, generator-gaps-build): the unrotated Expanded=Yes chevron is closed by the builder's per-VARIANT nestedIconGlyphs form (component-config.mjs): the open panel rotates the caret-down glyph -180deg (accordion-panel.scss:69-71, '.al-is-active & { transform: rotate(-180deg) }'), which renders exactly as Phosphor CaretUp, so Expanded=Yes swaps to CaretUp and every other row keeps caret-down. Gap (3) is closed too: the chevron's measured svg paint is currentColor with no token anywhere up the walk, so the icon now takes the content default (the text leaves' fallback) instead of keeping the Icon master's fill. CaretUp must resolve in-file (trap 8).",
+  "anatomyCase": "Expanded=No,Position=middle",
+  "caseAxes": [
+    {
+      "dimension": "Expanded",
+      "prop": "isActive",
+      "property": "Expanded"
+    },
+    {
+      "dimension": "Position",
+      "prop": "isLast",
+      "property": "Position",
+      "valueMap": {
+        "middle": "Default",
+        "last": "Last"
+      }
+    }
+  ],
+  "nestedIconGlyphs": {
+    "al-icon": {
+      "default": "caret-down",
+      "byAxis": {
+        "Expanded": {
+          "Yes": "CaretUp"
+        }
+      }
+    }
+  },
+  "rootWidth": true
+}

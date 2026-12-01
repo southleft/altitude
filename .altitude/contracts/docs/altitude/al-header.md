@@ -2,25 +2,32 @@
 
 # al-header — Header
 
-**Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
+**Status:** `source` · **Version:** `1.0.0` · **Element:** `<header>`
 
-Component: al-header
+The page header landmark: renders a `<header>` (the `banner` landmark when
+it is not nested inside an `article`, `aside`, `main`, `nav` or `section`)
+and owns only the bar's chrome: surface, padding, minimum height, the
+opt-in `sticky` and `elevated` behaviour, and the stacking context.
 
-The site header landmark and its chrome. Header owns the `<header>` element,
-the opt-in sticky/elevated behaviour and the stacking context. Arrangement is
-`<al-layout>`'s job — nest one and lay the bar out there.
+Use one per page, above the main content, for the brand mark, primary
+navigation and global actions (search, account). Arrangement is not the
+header's job: nest one `al-layout` and lay the bar out there. The single
+slotted child stretches to the full width of the bar and is centred
+vertically, so no `grow` is needed.
 
-```html
-<al-header sticky elevated>
-  <al-layout direction="row" align="center" justify="between">
-    <al-logo></al-logo>
-    <al-menu>...</al-menu>
-    <al-layout direction="row" gap="sm">...actions...</al-layout>
-  </al-layout>
-</al-header>
-```
+Compose for small screens with wrapping, not breakpoints: put the brand and
+the navigation in one `al-layout direction="row" wrap` cluster and the
+actions beside it, and the navigation drops under the brand when the bar is
+too narrow (see the Default story, which holds from 1440px to 350px). The
+bar's height is a minimum, so a header that wraps to two rows grows instead
+of clipping. Wide content (a long nav, a table) is clamped to the bar's
+width rather than stretching it.
 
-See "Arrangement vs. semantics" in AGENTS.md.
+Do not use it for the header of a card, dialog or drawer (those components
+have `header` slots or a `heading` property), or for a section title inside
+the page (use `al-heading`). Mark the navigation itself up as a `nav` with an
+accessible name; the header does not add one. See "Arrangement vs.
+semantics" in AGENTS.md.
 
 ## Figma
 
@@ -35,11 +42,16 @@ No Figma component set is mapped for `al-header` in the **Altitude Design System
 
 #### `elevated`
 
-Cast a shadow under the bar to separate it from the content it scrolls over.
+Casts a shadow under the bar to separate it from the content beneath.
+Uses `--al-theme-box-shadow-md`. Off by default; usually paired with
+`sticky`.
 
 #### `sticky`
 
-Stick the header to the top of its scroll container.
+Sticks the bar to the top of its nearest scroll container.
+Uses `position: sticky` and z-index 400. It sticks only while its parent
+element is taller than the bar, so place it directly in the page shell,
+not in a wrapper sized to the bar. Off by default.
 
 ## Variant axes
 
@@ -53,7 +65,7 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The header content. Wrap it in an `<al-layout>` to arrange it. | — | — |
+| `(default)` | The header content. Slot one `al-layout` and arrange the brand, navigation and actions inside it. | — | — |
 
 ## Events (0)
 
@@ -66,7 +78,18 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-Anatomy was not measured when this contract was authored (`anatomySource: "unavailable"`) — see `.altitude/contracts/README.md` § Anatomy availability is best-effort. No root-level token table to show.
+**Anatomy case measured:** `Breakpoint=Desktop,Elevated=no` (source: `measured`)
+
+### Root — `<header class="al-c-header">`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| padding | `--al-theme-space` | `theme/space/@` |
+| padding-bottom | `--al-theme-space` | `theme/space/@` |
+| padding-left | `--al-theme-space` | `theme/space/@` |
+| padding-right | `--al-theme-space` | `theme/space/@` |
+| padding-top | `--al-theme-space` | `theme/space/@` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
@@ -78,9 +101,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-header`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (0)
+## Tokens referenced (15)
 
-_None._
+`--al-font-weight-semibold`, `--al-theme-border-radius-round`, `--al-theme-border-radius-xs`, `--al-theme-color-background-neutral-bold`, `--al-theme-color-background-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-default`, `--al-theme-icon-xl`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`
 
 ---
 

@@ -26,7 +26,7 @@ deployment, which is what this directory is.
 | File | Purpose |
 | --- | --- |
 | `_headers` | Response headers for the whole site — chiefly forcing `text/plain` on the machine-readable docs artifacts. `scripts/check-llms-content-type.mjs <base-url>` asserts these against a running deployment. |
-| `_redirects` | Site-wide redirects. Currently one rule: `/` → `/docs/`. |
+| `_redirects` | Site-wide redirects: `/` → `/docs/`, the agent entry points `/llms.txt` and `/llms-full.txt` → their `/docs/` copies, and `/open-pencil` → `/open-pencil/`. |
 | `favicon.ico` | Root favicon. The docs site sets its own (`Shell.astro`); this covers the browser's default `/favicon.ico` request. |
 
 ## Adding to it

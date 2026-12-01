@@ -1,0 +1,125 @@
+purpose: >-
+  A scrollable list of time-slot buttons for one day, under a small heading
+  ("Time" by default). The slots are generated, not slotted: every
+  `timeIncrements` minutes (default 30) across the whole day, or only between
+  the whole hours `timeStart` and `timeEnd`, inclusive. Picking a slot
+  highlights it and fires `onTimeSelectorListChange` with the formatted time.
+  It is the time column of `<al-date-time-picker>` and also works on its own.
+
+whenToUse:
+  - >-
+    Picking an appointment, delivery or pickup slot from a fixed grid of times
+    within one day.
+  - >-
+    A business-hours window: `timeStart="9" timeEnd="17"` lists 9:00 AM to
+    5:00 PM inclusive, and `disabledMinTime` / `disabledMaxTime` grey out the
+    slots that cannot be booked.
+  - >-
+    An operations or logistics tool that works on a 24-hour clock:
+    `is24HourFormat` shows and reports `HH:mm`.
+
+whenNotToUse:
+  - text: >-
+      The user is picking a date, or a date and a time together.
+    instead: date-time-picker
+  - text: >-
+      The user needs an arbitrary time to the minute rather than one of a set
+      of slots.
+    instead: input
+  - text: >-
+      There are only a few named periods ("Morning", "Afternoon", "Evening")
+      rather than clock times.
+    instead: radio-group
+  - text: >-
+      The list would sit inside a form field's label or a heading. It renders
+      its own `<h4>`, whatever the surrounding outline.
+
+dos:
+  - >-
+    Preselect with `activeTime` as a 24-hour `HH:mm` string, for example
+    `activeTime="16:00"` for 4 PM. It is a starting highlight; the user's pick
+    replaces it.
+  - >-
+    Set `timeStart` and `timeEnd` together, as hours from 0 to 23. With either
+    one missing, the list covers the whole day.
+  - >-
+    Grey out unavailable slots with `disabledMinTime` and `disabledMaxTime`,
+    also 24-hour `HH:mm` strings. Disabled slots still render, so the user
+    sees what exists but cannot be booked.
+  - >-
+    Rename the heading with `timeSelectorLabel` to say what the time is for,
+    and use `direction="row"` for a single horizontal row on small screens.
+
+donts:
+  - >-
+    Don't feed the event's `value` straight back into `activeTime`. The event
+    reports the display format (default `h:mm a`, "9:30 AM") while
+    `activeTime` takes 24-hour `HH:mm`; only with `is24HourFormat` do the two
+    match.
+  - >-
+    Don't expect it to submit with a form. It is not form-associated and has
+    no `name`; keep the value from `onTimeSelectorListChange`.
+  - >-
+    Don't assign the slot list yourself. The slots are rebuilt from
+    `timeIncrements`, `timeStart` and `timeEnd`, and anything you assign is
+    overwritten.
+  - >-
+    Don't list a whole day at 15-minute steps when only business hours are
+    bookable. That is 96 buttons to scroll and Tab through; narrow the window
+    instead.
+
+accessibility:
+  - >-
+    Every slot is a native `<button>` with `aria-pressed` set to "true" or
+    "false" and an `aria-label` equal to its visible time. Disabled slots are
+    native `disabled`, so they are skipped.
+  - >-
+    There is no arrow-key navigation and no roving Tab stop: Tab moves through
+    every slot one by one, and Enter or Space picks one. Keep the window short
+    so the Tab sequence is short.
+  - >-
+    The heading is always an `<h4>` and is not programmatically tied to the
+    list, so the list itself has no accessible name. Make sure the heading
+    level fits where you place it.
+
+content:
+  - >-
+    Make the heading say what the time is for: "Pickup time", "Delivery
+    window", not "Time".
+  - >-
+    Keep the 12-hour default (`h:mm a`) for consumer audiences and use
+    `is24HourFormat` for operations teams or international audiences.
+  - >-
+    Match `timeIncrements` to the real slot length (15 for quarter-hour
+    bookings) and disable the slots you cannot honour rather than hiding them.
+
+sources:
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: The slots are generated, not slotted
+    note: >-
+      Slots are generated from the increment and the optional hour window.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: there is no arrow-key navigation
+    note: >-
+      The keyboard model: native buttons, one Tab stop each, disabled slots
+      skipped.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: otherwise `timeFormat` (default `h:mm a`
+    note: >-
+      The event value is formatted with the display format, not as `HH:mm`.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: Highlights the slot at this time as the current choice
+    note: >-
+      `activeTime` takes a 24-hour `HH:mm` string and is a starting highlight.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: Only applies together with `timeEnd`
+    note: >-
+      The window needs both bounds; either alone falls back to the whole day.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: so it does not fit inside a form field
+    note: >-
+      The list renders its own `<h4>` heading.
+  - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
+    contains: aria-pressed=
+    note: >-
+      Each slot reports its pressed state as `aria-pressed` true or false.

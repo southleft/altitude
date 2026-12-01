@@ -4,75 +4,96 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A floating panel anchored to a trigger for contextual information or actions.
-Supply its content through the body, header and footer slots; use position to select its placement.
+A floating panel anchored to a trigger, for contextual information or
+actions: a kebab or account menu (with `variant="menu"` and an `al-menu`
+inside), a small settings panel, or extra detail that needs interactive
+content. Supply the trigger in the `trigger` slot and the content in the
+body, `header` and `footer` slots; `position` picks the side it opens on.
+
+Do not use it for a short, non-interactive hint on hover or focus (use
+`al-tooltip`), for a task that must be completed or dismissed before the
+page can be used (use `al-dialog`, or `al-drawer` for a side panel), or for
+choosing a form value (use `al-select` or `al-combobox`).
+
+Behaviour: activating the trigger toggles the panel; Escape, a mousedown
+outside it, the close button (`isDismissible`) and, with `variant="menu"`,
+selecting an `al-menu-item` close it. While open, focus is trapped in the
+panel; on close it returns to the trigger. On viewports up to the small
+breakpoint the panel is centred full-screen instead of anchored.
+
+The open panel renders in the top layer (the Popover API, anchored to the
+trigger with CSS anchor positioning, or measured where that is missing), so
+it is safe inside `al-card` (`overflow: hidden`), in an `al-table` cell or in
+any scrolling region: no ancestor clips it, it paints above every stacking
+context, and it moves with the trigger when the page or a container scrolls.
+A closed panel takes no space. In a browser without the Popover API it falls
+back to absolute positioning inside the popover, which such an ancestor clips.
+
+Accessibility: the panel is `role="dialog"`, named by its heading or
+`header` slot when there is one, otherwise by the trigger's `label` or text
+(so give an icon-only trigger a `label`); the trigger's `isExpanded` (and so its
+`aria-expanded`) follows the open state. A trigger that is not focusable on
+its own (plain text) is given a tab stop and opens with Enter or Space.
 
 ## Figma
 
 - Component set: **Popover**
-- Node id: `3702:12374` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3702-12374)
+- Node id: `4166:15426` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-15426)
 
-## Props (7)
+## Props (6)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaLabelledBy` | string | — | — | _not expressed in Figma (by design)_ |
 | `heading` | string | — | — | _not expressed in Figma (by design)_ |
-| `isActive` | boolean | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_: The set draws the open panel; the closed state renders nothing to draw. |
 | `isDismissible` | boolean | — | — | — |
 | `position` | string | `\| 'bottom-center' \| 'bottom-right' \| 'bottom-left' \| 'top-center' \| 'top-right' \| 'top-left' \| 'left' \| 'left-top' \| 'right' \| 'right-top'` | `'bottom-left'` | **Position** (VARIANT): `Bottom-center`, `Default`, `Left`, `Right` |
 | `transitionDelay` | number | — | `400` | _not expressed in Figma (by design)_ |
-| `variant` | string | `'menu'` | — | — |
-
-#### `ariaLabelledBy`
-
-Aria Labelled By attribute
-- Dynamically set for A11y
+| `variant` | enum | `default`, `menu` | — | **Variant** (VARIANT): `Default`, `Menu` |
 
 #### `heading`
 
-Heading text that appears in the header region
+The panel's title, rendered as an `h2` at the top of the panel; it also names the panel
+(`aria-labelledby`). Omit it for a panel without a title.
 
 #### `isActive`
 
-Is active?
-- **true** Shows the popover container
-- **false** Hides the popover container
+Whether the panel is open. Setting it directly shows or hides the panel without firing
+`onPopoverOpen`/`onPopoverClose` or returning focus to the trigger; call `open()`, `close()`
+or `toggleActive()` for that.
 
 #### `isDismissible`
 
-Is dismissible?
-- **true** Shows the popover close button
-- **false** Hides the popover close button
+Whether the panel shows a close button in its header. Escape and an outside mousedown close it
+either way.
 
 #### `position`
 
-Positions the dropdown popover absolutely to the trigger.
-- **default** places the popover to the bottom left
-- **bottom-center** places the popover to the bottom center
-- **bottom-right** places the popover to the bottom right
-- **bottom-left** places the popover to the bottom left
-- **top-center** places the popover to the top center
-- **top-right** places the popover to the top right
-- **top-left** places the popover to the top left
-- **left** places the popover to the left
-- **left-top** places the popover to the left top
-- **right** places the popover to the right
-- **right-top** places the popover to the right top
+Where the panel opens: the first word is the side of the trigger, the second the direction the
+panel extends from it (measured; left-to-right layout). Defaults to `bottom-left`. A trigger at
+the right edge of its container (a kebab in a card's top-right corner) wants `bottom-left`,
+which opens inward; a trigger at the left edge wants `bottom-right`.
+- **bottom-left** (default) below; right edges aligned, extends to the left
+- **bottom-right** below; left edges aligned, extends to the right
+- **bottom-center** below, centred on the trigger
+- **top-left** / **top-right** / **top-center** the same, above the trigger
+- **left** / **right** beside the trigger on that side; top edges aligned, extends down
+- **left-top** / **right-top** beside the trigger on that side; bottom edges aligned, extends up
 
 #### `transitionDelay`
 
-Number of ms of the dialog's open/close css transition delay
-- Used to delay focus trap activation
+How many milliseconds after opening the focus trap activates and moves focus into the panel,
+so focus does not land before the fade-in transition has made the panel visible. Defaults to 400.
 
 #### `variant`
 
-Variants
-- **default** Displays the popover panel with padding
-- **menu** Displays the popover panel without padding
+The panel style.
+- **default** (or omitted) is a padded content panel
+- **menu** removes the padding and the trigger offset, so an `al-menu` sits flush, and
+  selecting an `al-menu-item` inside closes the popover
 
-**Figma-expression opt-out (T27):** `ariaLabelledBy`, `heading`, `transitionDelay` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `heading`, `isActive`, `transitionDelay` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -80,6 +101,11 @@ Variants
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Bottom-center`, `Default`, `Left`, `Right`
+
+### `variant` (Figma property "Variant")
+
+- Code values: `default`, `menu`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Menu`
 
 ## States
 
@@ -89,27 +115,29 @@ Variants
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The main body of the popover | — | — |
-| `footer` | The footer of the popover that appears below the main slot | — | — |
-| `header` | The header of the popover that appears above the main slot | — | — |
-| `trigger` | The trigger that opens/closes the popover | — | — |
+| `(default)` | The body of the panel. | — | — |
+| `footer` | Footer content below the body, such as actions (put several in an `<al-layout direction="row" justify="end" grow>`). | — | — |
+| `header` | Header content shown beside the heading, above the body. | — | not expressed (by design): Rich content in the header row beside the heading string; the set draws the header with its heading text. |
+| `trigger` | The control that opens and closes the panel, usually an `<al-button>` (an icon-only one needs `hideText` and `label`). | — | not expressed (by design): The trigger is a separate control (its own set), composed beside the panel this set draws. |
+
+**Figma-expression opt-out (T27):** `header`, `trigger` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onPopoverClose` | Fired when the popover closes by any means. Detail: `{ active }`. |
-| `onPopoverCloseButton` | Fired only when the popover's close button is activated. Detail: `{ active }`. Use `onPopoverClose` to catch every close path. |
-| `onPopoverOpen` | Fired when the popover opens. Detail: `{ active }` — the new open state. |
+| `onPopoverClose` | Fired when the popover closes by any path (trigger, Escape, outside mousedown, close button, menu selection, `close()`). `e.detail.active` is `false`. Not fired when `isActive` is set directly. |
+| `onPopoverCloseButton` | Fired only when the close button (`isDismissible`) is activated, after `onPopoverClose`. `e.detail.active` is `false`. Use `onPopoverClose` to catch every close path. |
+| `onPopoverOpen` | Fired when the popover opens through the trigger, `open()` or `toggleActive()`. `e.detail.active` is `true`. Not fired when `isActive` is set directly. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaLabelledBy`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Position=bottom-center` (source: `measured`)
+**Anatomy case measured:** `Position=default,Variant=default,Dismissible=no` (source: `measured`)
 
 ### Root — `<div class="al-c-popover__container">`
 
@@ -122,9 +150,9 @@ Variants
 | border-top-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
 | border-top-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
 | box-shadow | `--al-theme-box-shadow-lg` | `theme/box-shadow/lg` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 | column-gap | `--al-theme-space` | `theme/space/@` |
 | gap | `--al-theme-space` | `theme/space/@` |
-| padding | `--al-theme-space` | `theme/space/@` |
 | padding-bottom | `--al-theme-space` | `theme/space/@` |
 | padding-left | `--al-theme-space` | `theme/space/@` |
 | padding-right | `--al-theme-space` | `theme/space/@` |
@@ -133,7 +161,18 @@ Variants
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
-This component's `.scss` has no BEM modifier classes and no nested pseudo-class/attribute state rules that resolve to a single `--al-*` token — no conditional bindings to derive (T18; see `.altitude/contracts/README.md`).
+### Per-variant (`variant`)
+
+#### `menu`
+
+_None._
+
+**Sub-element `container`** (this variant's own override of that part — T25, a reversed-nesting BEM rule):
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| border-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
+| box-shadow | `--al-theme-box-shadow-lg` | `theme/box-shadow/lg` |
 
 ## Code
 

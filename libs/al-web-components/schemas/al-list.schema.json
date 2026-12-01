@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-list.schema.json",
   "title": "ALList (al-list)",
-  "description": "Component: al-list",
+  "description": "A list of `<al-list-item>` rows: a stacked list by default, a wrapping row with\n`direction=\"row\"`, or a single horizontally scrolling row with\n`direction=\"row\" behavior=\"overflow\"`.\n\nUse it for a list of navigation rows, the options inside a dropdown surface\n(al-select, al-search and al-combobox render their options this way), a\nnested tree of expandable rows, or a short row of items. Nest a list in an\nitem's `items` slot to build expandable rows or, with the item's\n`behavior=\"flyout\"`, flyout submenus.\n\nDo not use it to arrange arbitrary content (use `al-layout`), for tabular\ndata (use `al-table`), for a menu of actions opened from a trigger (use\n`al-menu` inside `al-popover`), or for a form choice (use `al-select`,\n`al-radio-group` or `al-checkbox-group`). Its children should be\n`<al-list-item>` elements.\n\nBehaviour: on every update the list writes an inline\n`--al-list-item-link-padding-inline-start` on each slotted item, 8px at the\ntop level and 16px per level of nesting, so nested rows indent. It skips this\nwhen any item uses `behavior=\"flyout\"`.\n\nAccessibility: renders `<ul role=\"list\">`; each slotted item renders its own\nlist item.",
   "type": "object",
   "altitude": {
     "tagName": "al-list",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The list items",
+        "description": "The `<al-list-item>` elements.",
         "name": ""
       }
     ],

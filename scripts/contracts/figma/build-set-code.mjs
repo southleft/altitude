@@ -27,7 +27,9 @@
  * 2,800-line monolith.
  */
 import {
+  EFFECT_STYLE_NAMES_BY_TOKEN,
   FOCUS_RING_WEIGHT,
+  ICON_ONLY_AXIS_NAMES,
   ICON_WRAPPER_COMPONENT_NAME,
   PHOSPHOR_FORMAT_OPTIONS,
   PHOSPHOR_KEY_BY_NAME,
@@ -41,15 +43,86 @@ import {
   THEME_MODE_COLLECTION_NAME,
 } from './conventions.mjs';
 import { DEFAULT_COMPONENT_CONFIG } from './component-config.mjs';
+import { usesAnatomyWalk } from './derive-ops.mjs';
 import { docHeaderSnippet, fileGuardSnippet, textStyleLinkSnippet, variableHelpersSnippet } from './plugin-snippets.mjs';
 
-export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
+/**
+ * opts.pageSection — the page-list section a page CREATED by this run is filed
+ * under (FIGMA-CLEANLINESS rule 3), as generate-figma.mjs reads it from the
+ * story title: 'Atoms' | 'Molecules' | 'Organisms' | 'Templates', or null when
+ * the code states none (named as a miss if the page has to be created).
+ * Omitted (undefined) by callers that do not file pages (the snippet lane):
+ * no placement and no miss, exactly the behaviour before this option existed.
+ */
+/**
+ * LOOSE-VARIANT MARK (2026-11-30, review finding gen-chunk-cleanup-misses-
+ * failing-call). Every variant is built as a page-level COMPONENT and only
+ * becomes a set child at combineAsVariants. Until then it is "loose", and the
+ * name-scoped clear (the "— Generated" frame) never reaches it. A call that
+ * fails or is killed by the bridge's 30s ceiling part-way through a chunk
+ * returns no ids, so an id list alone cannot clean up after it. Each loose
+ * variant therefore carries this plugin-data key, valued with its set name;
+ * the mark is cleared once the variant is combined into the set. Cleanup
+ * (the plugin's own catch, the CLI's failure path, and a fresh run's clear)
+ * removes page-level COMPONENTs carrying the mark for this set.
+ */
+export const LOOSE_VARIANT_MARK = 'altitude-gen-loose';
+
+/**
+ * The CLI's failure-path cleanup: a figma_execute code string that removes
+ * the loose variants of one set from its page, by the ids the CLI recorded
+ * AND by the loose mark (which also catches the variants a failing call
+ * built and could not report). It opens with the file guard, like every
+ * other mutating call the generator sends: node ids are per-file, so an
+ * unguarded delete would hit a colliding id in whatever file the Desktop
+ * Bridge happens to be focused on.
+ *
+ * @param {{fileKey: string, fileName: string}} SC the project scope
+ * @param {{page: string, setName: string, ids?: string[]}} target
+ * @returns {string}
+ */
+export function looseVariantCleanupCode(SC, { page, setName, ids = [] }) {
+  return `${fileGuardSnippet(SC)}
+    const MARK = ${JSON.stringify(LOOSE_VARIANT_MARK)};
+    const SET_NAME = ${JSON.stringify(setName)};
+    const removed = [];
+    const isLoose = (n) => n && n.type === 'COMPONENT' && n.parent && n.parent.type === 'PAGE';
+    for (const id of ${JSON.stringify(ids)}) {
+      const n = await figma.getNodeByIdAsync(id);
+      if (isLoose(n)) { removed.push(n.id); n.remove(); }
+    }
+    const pg = figma.root.children.find((p) => p.name === ${JSON.stringify(page)});
+    if (pg) {
+      await pg.loadAsync();
+      for (const c of [...pg.children]) {
+        if (isLoose(c) && c.getPluginData(MARK) === SET_NAME) { removed.push(c.id); c.remove(); }
+      }
+    }
+    return JSON.stringify({ removed: removed });
+  `;
+}
+
+export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts = {}) {
+  // The build path is decided ONCE, by the same predicate derive-ops used to
+  // decide whether this set gets a Text property — so the property and the
+  // nodes it must be wired to can never come from two different answers.
+  const useAnatomyWalk = usesAnatomyWalk({
+    root: ops.root,
+    caseRoots: ops.caseRoots || [],
+    axes: ops.axes || [],
+    literalClasses: new Set(Object.keys(config.textContent || {})),
+  });
   return String.raw`
     // GUARD — refuse to write into any file but the one this project names.
     ${fileGuardSnippet(SC)}
     ${docHeaderSnippet()}
     const OPS = ${JSON.stringify(ops)};
     const PAGE_NAME = ${JSON.stringify(ops.page)};
+    // Loose-variant mark (see LOOSE_VARIANT_MARK in build-set-code.mjs).
+    const LOOSE_MARK = ${JSON.stringify(LOOSE_VARIANT_MARK)};
+    // FIGMA-CLEANLINESS rule 3: the section a NEW page is filed under (see
+    // placeNewPage). undefined = the caller does not file pages.
+    const PAGE_SECTION = ${opts.pageSection === undefined ? 'undefined' : JSON.stringify(opts.pageSection)};
     // Spec 2026-08-26-contract-coverage…: nested-component resolution facts.
     // NESTED_SETS lists {tag, setName} for every component annotated in this
     // anatomy; COMPONENT_PAGE_PREFIX is the project's per-component page
@@ -367,7 +440,16 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       const tint = (paints) => paints.map(p => p.visible === false || p.opacity === 0 ? p : ({...paint, opacity:p.opacity, visible:p.visible}));
       if (Array.isArray(node.fills) && node.fills.length) { try { node.fills = tint(node.fills); } catch (e) { /* mixed/locked node */ } }
       if (Array.isArray(node.strokes) && node.strokes.length) { try { node.strokes = tint(node.strokes); } catch (e) { /* mixed/locked node */ } }
-      if ('children' in node) for (const child of node.children) recolorIconTree(child, paint);
+      // The instance-boundary rule (T28/T29 pitfall 4) holds at EVERY depth:
+      // the current Icon master nests its glyph instance inside a native SLOT,
+      // so the glyph is a grandchild of the wrapper, reached through this
+      // function rather than recolorIconChildren. Recoloring it like an
+      // ordinary descendant would tint its own root fill too and fill in the
+      // negative space of a checkmark-in-circle glyph.
+      if ('children' in node) for (const child of node.children) {
+        if (child.type === 'INSTANCE') recolorIconChildren(child, paint);
+        else recolorIconTree(child, paint);
+      }
     }
 
     /**
@@ -414,6 +496,856 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       if (layout.display === 'grid') return true;
       return layout.wrap === 'wrap' || layout.wrap === 'wrap-reverse';
     }
+    // CLIP FROM CODE (2026-11-30, rules lane). A box clips its content only
+    // when its measured overflow (layout.overflow: computed overflow-x and
+    // overflow-y, recorded by measure-lib.js only when not visible) is
+    // hidden, clip, auto or scroll on either axis. Every other generated frame
+    // paints its overflow, as CSS does: focus halos and error rings on nested
+    // fields were cut at plain wrapper edges because createFrame clips by
+    // default (repair-input). The decision is made once, in the closing pass
+    // after combineAsVariants, from a plugin-data mark set where the frame is
+    // created (a mark survives a chunked build; an in-memory id set would
+    // not).
+    const CLIP_MARK = 'al.clipByCode';
+    const RING_MARK = 'al.outlineRingHost';
+    function overflowClips(layout) {
+      const o = layout && layout.overflow;
+      if (!Array.isArray(o)) return false;
+      return o.some(function (v) { return v === 'hidden' || v === 'clip' || v === 'auto' || v === 'scroll'; });
+    }
+    // An <svg> computes overflow hidden from the UA sheet, but its host frame
+    // stays unclipped (the documented exception, as buildSvgVectors does):
+    // its vectors are drawn inside its box, so a frame reached through the
+    // container or leaf branch is not clipped for the svg tag either.
+    function markClip(node, child) {
+      if (!child || String(child.tag || '').toLowerCase() === 'svg' || !overflowClips(child.layout)) return;
+      try { node.setPluginData(CLIP_MARK, '1'); } catch (e) { misses.add('clip-mark-failed:' + node.name); }
+    }
+    /** The documented exception (repair-input, probe-ring-render): Figma
+     *  draws a DROP_SHADOW's spread only on a frame that clips its content;
+     *  on a non-clipping frame a spread-only ring renders nothing at all. A
+     *  frame carrying a spread drop shadow therefore keeps clipping even where
+     *  its code does not clip, which is faithful while its content fits. */
+    function hasSpreadDropShadow(node) {
+      const effects = node && Array.isArray(node.effects) ? node.effects : [];
+      return effects.some(function (e) { return e && e.type === 'DROP_SHADOW' && e.visible !== false && Number(e.spread) !== 0 && isFinite(Number(e.spread)); });
+    }
+
+    // ── STRUCTURED PAINT FACTS (2026-11-29) ────────────────────────────────
+    // The measurement records them (measure-lib.js), the contract and ops
+    // carry them (spacer / gradients / shadow / svg); these helpers are where
+    // they finally reach the canvas. Every gap they cannot close is a NAMED
+    // miss — silence is the one failure this pipeline forbids.
+    // NOTE: no backticks anywhere in this template (trap 3).
+
+    /** A CSS colour string -> {r,g,b,a} in 0..1, or null. Handles the comma and
+     *  space/slash rgb() forms, color(srgb ...) and #hex. */
+    function cssRgba(css) {
+      const s = String(css || '').trim();
+      const num = (v, scale) => { const x = String(v).trim(); return /%$/.test(x) ? parseFloat(x) / 100 : parseFloat(x) / scale; };
+      const cm = /color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.%]+))?\)/.exec(s);
+      if (cm) return { r: +cm[1], g: +cm[2], b: +cm[3], a: cm[4] !== undefined ? num(cm[4], 1) : 1 };
+      const rm = /rgba?\(([^)]+)\)/.exec(s);
+      if (rm) {
+        const p = rm[1].split(/[\s,\/]+/).filter(Boolean);
+        if (p.length < 3) return null;
+        const r = num(p[0], 255), g = num(p[1], 255), b = num(p[2], 255);
+        const a = p.length > 3 ? num(p[3], 1) : 1;
+        if ([r, g, b, a].some((x) => !isFinite(x))) return null;
+        return { r: r, g: g, b: b, a: a };
+      }
+      const hm = /^#([0-9a-f]{3,8})$/i.exec(s);
+      if (hm) {
+        let h = hm[1];
+        if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
+        if (h.length !== 6 && h.length !== 8) return null;
+        const v = (i) => parseInt(h.slice(i, i + 2), 16) / 255;
+        return { r: v(0), g: v(2), b: v(4), a: h.length === 8 ? v(6) : 1 };
+      }
+      return null;
+    }
+
+    // G2 — BOX-SHADOW. A box-shadow token is an EFFECT STYLE (Figma variables
+    // cannot hold one); the allowlist in conventions.mjs maps the contract's
+    // theme/box-shadow/<role> to the names the file actually uses. Anything
+    // else under box-shadow is a COLOUR token (a ring drawn with box-shadow),
+    // so the measured geometry is drawn with that variable bound to the effect
+    // colour. The geometry alone is the honest fallback for an absent style.
+    const EFFECT_STYLE_NAMES_BY_TOKEN = ${JSON.stringify(EFFECT_STYLE_NAMES_BY_TOKEN)};
+    const EFFECT_STYLE_BY_NAME = new Map();
+    let effectStylesUnreadable = false;
+    try {
+      for (const es of await figma.getLocalEffectStylesAsync()) if (!EFFECT_STYLE_BY_NAME.has(es.name)) EFFECT_STYLE_BY_NAME.set(es.name, es);
+    } catch (e) { effectStylesUnreadable = true; }
+    function shadowEffectsFrom(layers, colorVar) {
+      const out = [];
+      for (const L of layers || []) {
+        const c = cssRgba(L.color);
+        if (!c) { misses.add('shadow-colour-unparsed:' + String(L.color)); continue; }
+        let eff = {
+          type: L.inset ? 'INNER_SHADOW' : 'DROP_SHADOW',
+          color: { r: c.r, g: c.g, b: c.b, a: c.a },
+          offset: { x: Number(L.x) || 0, y: Number(L.y) || 0 },
+          radius: Math.max(0, Number(L.blur) || 0),
+          spread: Number(L.spread) || 0,
+          visible: true,
+          blendMode: 'NORMAL',
+        };
+        if (!L.inset) eff.showShadowBehindNode = false;
+        if (colorVar) {
+          // setBoundVariableForEffect returns the effect with spread reset to
+          // 0 (read back live, repair-input 2026-11-30); put it back.
+          const spread0 = eff.spread;
+          try { eff = figma.variables.setBoundVariableForEffect(eff, 'color', colorVar); eff = Object.assign({}, eff, { spread: spread0 }); }
+          catch (e) { misses.add('shadow-colour-bind-failed:' + colorVar.name); }
+        }
+        out.push(eff);
+      }
+      return out;
+    }
+    async function applyShadow(node, token, layers, label) {
+      const hasLayers = Array.isArray(layers) && layers.length > 0;
+      if (!token && !hasLayers) return;
+      if (token && EFFECT_STYLE_NAMES_BY_TOKEN[token]) {
+        let style = null;
+        for (const nm of EFFECT_STYLE_NAMES_BY_TOKEN[token]) {
+          if (EFFECT_STYLE_BY_NAME.has(nm)) { style = EFFECT_STYLE_BY_NAME.get(nm); break; }
+        }
+        if (style) {
+          try { await node.setEffectStyleIdAsync(style.id); return; }
+          catch (e) { misses.add('effect-style-apply-failed:' + token); }
+        } else {
+          misses.add((effectStylesUnreadable ? 'effect-styles-unreadable:' : 'effect-style-not-found:') + token);
+        }
+        if (hasLayers) {
+          try { node.effects = shadowEffectsFrom(layers, null); } catch (e) { misses.add('shadow-effects-failed:' + label); }
+        }
+        return;
+      }
+      const colorVar = token ? V[token] : null;
+      if (token && !colorVar) misses.add(token);
+      const boundColour = colorVar && colorVar.resolvedType === 'COLOR' ? colorVar : null;
+      if (colorVar && !boundColour) misses.add('box-shadow-token-not-a-colour:' + token);
+      if (!hasLayers) {
+        // A colour token with no measured geometry: the paint facts are taken in
+        // the DEFAULT state only, so a focus/error ring is named, not guessed.
+        if (boundColour) misses.add('box-shadow-geometry-unmeasured:' + token + '@' + label);
+        return;
+      }
+      try { node.effects = shadowEffectsFrom(layers, boundColour); }
+      catch (e) { misses.add('shadow-effects-failed:' + label); }
+    }
+
+    // G3 — GRADIENT FILLS. One GRADIENT_* paint per measured gradient layer,
+    // each stop bound to its colour variable. Figma paints its fills bottom to
+    // top while CSS lists background layers top first, and background-color
+    // sits under every image layer — so the order is [solid, last .. first].
+    function bgSizeScale(size, W, H) {
+      const parts = String(size || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length || parts[0] === 'cover' || parts[0] === 'contain') return [1, 1];
+      const one = (p, box) => {
+        if (!p || p === 'auto') return null;
+        if (/%$/.test(p)) return parseFloat(p) / 100;
+        if (/px$/.test(p) && box > 0) return parseFloat(p) / box;
+        return null;
+      };
+      let sx = one(parts[0], W);
+      let sy = one(parts[1], H);
+      // A gradient has no intrinsic size, so an "auto" dimension is 100%.
+      if (!(sx > 0)) sx = 1;
+      if (!(sy > 0)) sy = 1;
+      return [sx, sy];
+    }
+    function cssGradientAngle(g, W, H) {
+      if (typeof g.angle === 'number') return g.angle;
+      const d = String(g.direction || '').replace(/^to\s+/, '').trim().split(/\s+/).sort().join(' ');
+      const corner = Math.atan2(H, W) * 180 / Math.PI; // "to top right" in a W x H box
+      if (d === 'top') return 0;
+      if (d === 'right') return 90;
+      if (d === 'bottom') return 180;
+      if (d === 'left') return 270;
+      if (d === 'right top') return corner;
+      if (d === 'bottom right') return 180 - corner;
+      if (d === 'bottom left') return 180 + corner;
+      if (d === 'left top') return 360 - corner;
+      return 180; // CSS default direction: to bottom
+    }
+    /** CSS angle (0 = to top, clockwise) over an image of sx*W x sy*H placed at
+     *  the box origin (background-position 0 0) -> Figma's gradientTransform,
+     *  which maps the node's normalized space onto gradient space (the gradient
+     *  runs along x from 0 to 1). The second row only keeps it invertible. */
+    function linearGradientTransform(angleDeg, W, H, sx, sy) {
+      const r = angleDeg * Math.PI / 180;
+      const s = Math.sin(r), c = Math.cos(r);
+      const Wi = W * sx, Hi = H * sy;
+      const L = Math.abs(Wi * s) + Math.abs(Hi * c) || 1;
+      const a = W * s / L, b = -H * c / L;
+      const tx = 0.5 - (Wi * s / 2 - Hi * c / 2) / L;
+      return { transform: [[a, b, tx], [-b, a, 0.5 - (a - b) / 2]], lengthPx: L };
+    }
+    async function gradientPaintOf(g, W, H, label) {
+      const type = String(g.type || '');
+      const base = type.replace(/^repeating-/, '');
+      if (base !== type) misses.add('gradient-repeat-drawn-once:' + label);
+      const sc = bgSizeScale(g.size, W, H);
+      const sx = sc[0], sy = sc[1];
+      if (sx < 1 || sy < 1) misses.add('gradient-tile-repeats:' + label);
+      let gradientType = null;
+      let transform = null;
+      let lengthPx = 0;
+      if (base === 'linear-gradient') {
+        gradientType = 'GRADIENT_LINEAR';
+        const lt = linearGradientTransform(cssGradientAngle(g, W, H), W, H, sx, sy);
+        transform = lt.transform;
+        lengthPx = lt.lengthPx;
+      } else if (base === 'radial-gradient') {
+        gradientType = 'GRADIENT_RADIAL';
+        const shape = String(g.shape || '').trim();
+        if (shape && !/^(ellipse)?\s*(farthest-corner)?\s*(at\s+(center|50%\s+50%))?$/.test(shape)) misses.add('gradient-radial-shape-approximated:' + label + ':' + shape);
+        // ellipse farthest-corner at center: radii sqrt(2) * half the image box.
+        const k = Math.SQRT1_2;
+        transform = [[k / sx, 0, 0.5 - k / 2], [0, k / sy, 0.5 - k / 2]];
+        lengthPx = Math.SQRT2 * Math.max(W * sx, H * sy) / 2;
+      } else {
+        misses.add('gradient-type-unsupported:' + type + ':' + label);
+        return null;
+      }
+      const raw = g.stops || [];
+      const pos = raw.map((st) => (typeof st.pos === 'number' ? st.pos
+        : (st.posCss && /px$/.test(st.posCss) && lengthPx > 0 ? parseFloat(st.posCss) / lengthPx : null)));
+      if (pos.length && pos[0] === null) pos[0] = 0;
+      if (pos.length > 1 && pos[pos.length - 1] === null) pos[pos.length - 1] = 1;
+      for (let i = 1; i < pos.length - 1; i++) {
+        if (pos[i] !== null) continue;
+        let j = i;
+        while (pos[j] === null) j++;
+        for (let k2 = i; k2 < j; k2++) pos[k2] = pos[i - 1] + (pos[j] - pos[i - 1]) * (k2 - i + 1) / (j - i + 1);
+        i = j;
+      }
+      for (let i = 1; i < pos.length; i++) if (pos[i] < pos[i - 1]) pos[i] = pos[i - 1];
+      const stops = [];
+      for (let i = 0; i < raw.length; i++) {
+        const st = raw[i];
+        let color = null;
+        let alias = null;
+        if (st.figma) {
+          const vv = V[st.figma];
+          if (vv) {
+            const val = await rawOf(vv);
+            if (val && val.r !== undefined) {
+              color = { r: val.r, g: val.g, b: val.b, a: val.a === undefined ? 1 : val.a };
+              alias = figma.variables.createVariableAlias(vv);
+            }
+          } else misses.add(st.figma);
+        }
+        if (!color && st.color) color = cssRgba(st.color);
+        if (!color) { misses.add('gradient-stop-unresolved:' + label + ':' + i); return null; }
+        const stop = { position: Math.min(1, Math.max(0, pos[i])), color: color };
+        if (alias) stop.boundVariables = { color: alias };
+        stops.push(stop);
+      }
+      if (stops.length < 2) { misses.add('gradient-too-few-stops:' + label); return null; }
+      return { type: gradientType, gradientTransform: transform, gradientStops: stops, visible: true, opacity: 1, blendMode: 'NORMAL' };
+    }
+    async function applyGradients(node, grads, box, label) {
+      if (!Array.isArray(grads) || !grads.length) return false;
+      const W = box && box.w >= 1 ? box.w : Math.max(node.width || 1, 1);
+      const H = box && box.h >= 1 ? box.h : Math.max(node.height || 1, 1);
+      const ordered = grads.map((g, i) => ({ g: g, i: i }))
+        .sort((x, y) => (typeof y.g.layer === 'number' ? y.g.layer : y.i) - (typeof x.g.layer === 'number' ? x.g.layer : x.i));
+      const paints = [];
+      for (const o of ordered) { const p = await gradientPaintOf(o.g, W, H, label); if (p) paints.push(p); }
+      if (!paints.length) return false;
+      const below = Array.isArray(node.fills) ? node.fills.filter((p) => p.type === 'SOLID') : [];
+      try { node.fills = below.concat(paints); }
+      catch (e) {
+        // A plugin API without gradient-stop variable binding refuses the
+        // boundVariables key: draw the resolved colours and NAME the gap.
+        try {
+          node.fills = below.concat(paints.map((p) => ({ ...p, gradientStops: p.gradientStops.map((s) => ({ position: s.position, color: s.color })) })));
+          misses.add('gradient-stop-binding-unsupported:' + label);
+        } catch (e2) { misses.add('gradient-fill-failed:' + label); return false; }
+      }
+      // Read the binding back: a binding the API silently drops must never pass
+      // as bound (plugin-snippets.mjs records the same trap for bindNum).
+      try {
+        const back = (node.fills || []).filter((p) => String(p.type).indexOf('GRADIENT') === 0);
+        let wanted = 0, got = 0;
+        paints.forEach((p, pi) => p.gradientStops.forEach((s, si) => {
+          if (!s.boundVariables) return;
+          wanted++;
+          const bs = back[pi] && back[pi].gradientStops && back[pi].gradientStops[si];
+          if (bs && bs.boundVariables && bs.boundVariables.color) got++;
+        }));
+        if (wanted && got < wanted) misses.add('gradient-stop-binding-dropped:' + label + ':' + got + '/' + wanted);
+      } catch (e) { /* read-back is best-effort */ }
+      return true;
+    }
+
+    // G8 — PER-CORNER RADIUS. Each corner binds its own longhand token (the
+    // dropdown header row is r r 0 0); only a node that names no longhand at
+    // all takes the shorthand on every corner.
+    var CORNER_FIELDS = [['topLeftRadius', 'border-top-left-radius'], ['topRightRadius', 'border-top-right-radius'], ['bottomRightRadius', 'border-bottom-right-radius'], ['bottomLeftRadius', 'border-bottom-left-radius']];
+    function bindCorners(node, t2) {
+      const perCorner = CORNER_FIELDS.some((cf) => t2[cf[1]]);
+      let any = false;
+      for (const cf of CORNER_FIELDS) {
+        const name = perCorner ? t2[cf[1]] : t2['border-radius'];
+        if (name) { bindNum(node, cf[0], name); any = true; }
+      }
+      return any;
+    }
+
+    // STROKE WEIGHT TOKENS (2026-11-29, gen-al-dropdown-panel). The measurement
+    // folds every per-side and logical border onto ONE representative width
+    // (measure-lib expand(): the border-width shorthand, else border-top-width)
+    // and records the drawn width of each side as bw4. The stroke sites set
+    // those widths as literals, and assigning a literal clears a binding, so a
+    // 1px border read as a bare 1, never as theme/border/width/@ (the older
+    // strokeWeight bind reads only border-width, which most bordered nodes do
+    // not carry). Each DRAWN side binds the representative width variable when
+    // that variable resolves to the side's measured width, so the bind never
+    // moves geometry. A drawn side of another width keeps its literal (no token
+    // was measured for that side): the drawing is exact and only the reference
+    // is unknown, so it is LISTED in the run result rather than failing the run.
+    // A bind that does not stick is named. Call AFTER the literal side weights.
+    var STROKE_SIDE_FIELDS = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+    var STROKE_WEIGHT_LITERAL_SIDES = [];
+    async function bindStrokeWeights(node, t2, bw4, label) {
+      const name = t2['border-width'] || t2['border-top-width'];
+      if (!name || !Array.isArray(bw4)) return;
+      const vv = V[name];
+      if (!vv) { misses.add(name); return; }
+      const val = vv.resolvedType === 'FLOAT' ? await rawOf(vv) : null;
+      for (let i = 0; i < 4; i++) {
+        const w = Number(bw4[i]) || 0;
+        if (w <= 0) continue;
+        const field = STROKE_SIDE_FIELDS[i];
+        if (typeof val !== 'number' || Math.abs(val - w) > 0.01) {
+          STROKE_WEIGHT_LITERAL_SIDES.push(label + ':' + field + '=' + w + ':' + name + '=' + val);
+          continue;
+        }
+        try { node.setBoundVariable(field, vv); } catch (e) { /* read back below */ }
+        const bv = node.boundVariables && node.boundVariables[field];
+        if (!bv || bv.id !== vv.id) misses.add('stroke-weight-binding-dropped:' + label + ':' + field + ':' + name);
+      }
+    }
+    // TRANSPARENT BORDER (2026-11-30, gen-al-accordion-panel). A drawn border
+    // width (bw4) with a width token and NO colour token is CSS's space-
+    // reserving transparent border (accordion-panel scss '.al-is-last {
+    // border-color: transparent }'; chip secondary): every such node in
+    // spec-light measures bc rgba(0,0,0,0). Without a stroke the border's
+    // pixels vanish from layout (the last panel drew 56 against a measured
+    // 57). Keep the weights on a zero-opacity, unbound stroke; LISTED in the
+    // run result, never silent.
+    var TRANSPARENT_STROKE_NODES = [];
+    async function applyTransparentBorder(node, t2, bw4, label) {
+      if (!Array.isArray(bw4) || !bw4.some((w) => w > 0)) return false;
+      if (t2['border-color'] || t2['border-top-color']) return false;
+      if (!(t2['border-width'] || t2['border-top-width'])) return false;
+      node.strokes = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 0 }];
+      node.strokeAlign = 'INSIDE';
+      [node.strokeTopWeight, node.strokeRightWeight, node.strokeBottomWeight, node.strokeLeftWeight] = bw4;
+      node.strokesIncludedInLayout = true;
+      await bindStrokeWeights(node, t2, bw4, label);
+      TRANSPARENT_STROKE_NODES.push(label + ':' + bw4.join('/'));
+      return true;
+    }
+
+    // ROOT SIZE TOKEN (FIGMA-CLEANLINESS rule 8). pinned must be exactly
+    // true (rootWidth/rootHeight: the MEASURED box); a curated number is not
+    // the token's size. Read back, because bindNum's catch swallows a bind
+    // that throws (plugin-snippets.mjs KNOWN GAP).
+    async function bindRootSize(node, field, pinned, tokenName, measured, variantName) {
+      if (pinned !== true || !tokenName || !(measured >= 1)) return;
+      const vv = V[tokenName];
+      if (!vv) { misses.add(tokenName); return; }
+      const val = vv.resolvedType === 'FLOAT' ? await rawOf(vv) : null;
+      if (typeof val !== 'number' || Math.abs(val - measured) > 0.5) {
+        misses.add('root-size-token-mismatch:' + field + ':' + tokenName + '=' + val + ':measured=' + measured + ':' + variantName);
+        return;
+      }
+      try { node.setBoundVariable(field, vv); } catch (e) { /* read back below */ }
+      const bv = node.boundVariables && node.boundVariables[field];
+      if (!bv || bv.id !== vv.id) misses.add('root-size-binding-dropped:' + field + ':' + tokenName + ':' + variantName);
+    }
+
+    // G4 — INLINE SVG AS VECTORS (FIGMA-CLEANLINESS rule 11: an SVG in code is
+    // a shape in Figma, never a screenshot). Each measured shape is imported on
+    // its own through figma.createNodeFromSvg, so the shape-to-vector mapping
+    // is exact, and its vectors move into one host frame of the measured box
+    // (every import shares the viewBox, so their positions agree). Each
+    // vector's fill/stroke then binds the token variable the shape's paint
+    // resolved to; a measured colour is only the fallback when none maps.
+    const SVG_VECTOR_TYPES = ['VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'LINE', 'ELLIPSE', 'POLYGON', 'RECTANGLE'];
+    function svgAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function shapeSvgMarkup(fact, shape, w, h) {
+      const attrs = ['d="' + svgAttr(shape.d) + '"', 'fill="' + (shape.fill ? '#000000' : 'none') + '"'];
+      if (shape.fillRule) attrs.push('fill-rule="' + svgAttr(shape.fillRule) + '"');
+      if (shape.stroke) {
+        attrs.push('stroke="#000000"');
+        if (typeof shape.strokeWidth === 'number') attrs.push('stroke-width="' + shape.strokeWidth + '"');
+        if (shape.linecap) attrs.push('stroke-linecap="' + svgAttr(shape.linecap) + '"');
+        if (shape.linejoin) attrs.push('stroke-linejoin="' + svgAttr(shape.linejoin) + '"');
+      }
+      if (Array.isArray(shape.matrix) && shape.matrix.length === 6) attrs.push('transform="matrix(' + shape.matrix.join(' ') + ')"');
+      const vb = fact.viewBox ? ' viewBox="' + svgAttr(fact.viewBox) + '"' : '';
+      const par = fact.preserveAspectRatio ? ' preserveAspectRatio="' + svgAttr(fact.preserveAspectRatio) + '"' : '';
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"' + vb + par + '><path ' + attrs.join(' ') + '/></svg>';
+    }
+    async function svgPaint(p) {
+      if (!p) return null;
+      if (p.figma) return await boundSolid(p.figma);
+      if (p.color) return cssSolid(p.color);
+      return null;
+    }
+    async function buildSvgVectors(child, parent) {
+      const fact = child.svg || {};
+      const w = child.box ? child.box.w : 0;
+      const h = child.box ? child.box.h : 0;
+      const label = child.cls ? String(child.cls).split(/\s+/)[0] : (child.tag || 'svg');
+      if (!(w >= 1 && h >= 1)) return null; // nothing measured to draw into
+      for (const u of fact.unsupported || []) misses.add('svg-element-unsupported:' + label + ':' + u);
+      const host = figma.createFrame();
+      host.name = label;
+      parent.appendChild(host);
+      host.fills = [];
+      host.clipsContent = false;
+      host.resize(w, h);
+      const shapes = fact.shapes || [];
+      let drawn = 0;
+      for (let si = 0; si < shapes.length; si++) {
+        const shape = shapes[si];
+        let sv = null;
+        try { sv = figma.createNodeFromSvg(shapeSvgMarkup(fact, shape, w, h)); }
+        catch (e) { misses.add('svg-shape-import-failed:' + label + ':' + si); continue; }
+        // The import wrapper carries its own fill (trap 6); it is discarded
+        // below, but clear it first so nothing of it can leak.
+        try { sv.fills = []; } catch (e) { /* not a frame */ }
+        let fillPaint = await svgPaint(shape.fill);
+        const strokePaint = await svgPaint(shape.stroke);
+        if (shape.fill && !fillPaint) misses.add('svg-fill-unresolved:' + label + ':' + si);
+        if (shape.stroke && !strokePaint) misses.add('svg-stroke-unresolved:' + label + ':' + si);
+        if (fillPaint && typeof shape.fillOpacity === 'number') fillPaint = { ...fillPaint, opacity: (fillPaint.opacity === undefined ? 1 : fillPaint.opacity) * shape.fillOpacity };
+        const vecs = sv.findAll((n) => SVG_VECTOR_TYPES.indexOf(n.type) !== -1);
+        for (const vn of vecs) {
+          try {
+            vn.fills = fillPaint ? [fillPaint] : [];
+            if (shape.stroke) vn.strokes = strokePaint ? [strokePaint] : [];
+            // An ANIMATED shape's opacity is a moment of the animation and was
+            // never recorded; a static one keeps its measured opacity.
+            if (typeof shape.opacity === 'number' && !shape.animation) vn.opacity = shape.opacity;
+            vn.name = shapes.length > 1 ? shape.tag + ' ' + (si + 1) : shape.tag;
+          } catch (e) { misses.add('svg-shape-paint-failed:' + label + ':' + si); }
+        }
+        if (!vecs.length) misses.add('svg-shape-empty:' + label + ':' + si);
+        // Every import shares the host's size and viewBox, so a vector's LOCAL
+        // position inside its import is its position inside the host. Pinned
+        // explicitly, so the result never depends on how reparenting treats
+        // coordinates.
+        for (const kid of [...sv.children]) {
+          const kx = kid.x;
+          const ky = kid.y;
+          host.appendChild(kid);
+          try { kid.x = kx; kid.y = ky; } catch (e) { /* locked geometry */ }
+        }
+        sv.remove();
+        drawn += vecs.length;
+      }
+      if (!drawn) { host.remove(); misses.add('svg-nothing-drawn:' + label); return null; }
+      return host;
+    }
+
+    // G1 — A PAINTED TEXT BOX. A shadow-templated text leaf whose OWN node
+    // carries box facts (fill, a visible border, radius, padding, size,
+    // gradient, shadow) is a box with text in it — the stepper counter, a
+    // table cell, the time list's heading and slots, a kbd hint. Drawn as bare
+    // TEXT it lost its whole box. It is PROMOTED here into a container holding
+    // one synthetic text child, so the ordinary container path draws the box
+    // (paint, padding, sizing rules) and the ordinary text path draws the text.
+    // A synthetic SLOTTED copy (measure-lib describes slotted text with its
+    // parent's own tag, class and tokens) is never promoted: its box facts are
+    // the parent's, which the parent frame already draws. Box facts are read
+    // across every state's overrides for that path, so all variants share one
+    // structure (a hover-only fill still makes a box in Default).
+    // The page lane keeps its own padding-wrapper rule: verify-figma pairs its
+    // nodes positionally and was tuned against it.
+    const BOX_FACT_KEYS = ['background-color', 'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'box-shadow', 'width', 'height', 'min-width', 'min-height', 'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left'];
+    const TEXT_TOKEN_KEYS = ['color', 'font-weight', 'font-size', 'font-family', 'line-height', 'letter-spacing', 'text-transform'];
+    const STATE_TOKENS_BY_PATH = {};
+    for (const stName of Object.keys(OPS.stateOverrides || {})) {
+      for (const pth of Object.keys(OPS.stateOverrides[stName] || {})) {
+        STATE_TOKENS_BY_PATH[pth] = Object.assign(STATE_TOKENS_BY_PATH[pth] || {}, OPS.stateOverrides[stName][pth]);
+      }
+    }
+    function hasOwnBoxFacts(n, t2) {
+      if (BOX_FACT_KEYS.some((k) => t2[k])) return true;
+      if ((t2['border-color'] || t2['border-top-color']) && Array.isArray(n.bw4) && n.bw4.some((bw) => bw > 0)) return true;
+      return !!((n.gradients && n.gradients.length) || (n.shadow && n.shadow.length));
+    }
+    /** TEXT LAYER NAME (2026-11-30, gen-fixes): what the text IS in code, so a
+     *  designer or an AI reading the layers sees value / label / delta, never
+     *  'Label' on every text. First match wins: the prop it renders (contract
+     *  renders.prop), the named slot it fills (renders.slot), its own BEM element
+     *  (al-c-stat__value: 'value') or block (al-c-range-prefix-text, al-c-badge),
+     *  then its parent's (a classless span takes its container's name), the tag.
+     *  The Text property is wired by copy, never by layer name, so this changes
+     *  no wiring. */
+    function textLayerName(n, parentNode) {
+      if (n.renders && n.renders.prop) return n.renders.prop;
+      if (n.renders && n.renders.slot) return n.renders.slot;
+      const bem = function (x, elementOnly) {
+        const toks = String((x && x.cls) || '').split(/\s+/);
+        for (const c of toks) { const m = /^al-c-[a-z0-9-]+__([a-z0-9-]+)$/.exec(c); if (m) return m[1]; }
+        if (elementOnly) return null;
+        for (const c of toks) { const m = /^al-c-([a-z0-9-]+)$/.exec(c); if (m) return m[1]; }
+        return null;
+      };
+      return bem(n, true) || bem(n, false) || bem(parentNode, true) || bem(parentNode, false) || String(n.tag || 'text');
+    }
+    function promoteTextBox(n, t2) {
+      const textTokens = {};
+      for (const k of TEXT_TOKEN_KEYS) if (t2[k]) textTokens[k] = t2[k];
+      const textChild = { tag: n.tag, cls: n.cls || null, text: n.text, layout: null, tokens: textTokens, children: [] };
+      for (const k of ['fsPx', 'lhPx', 'ffCss', 'fwCss', 'runs', 'renders', 'textCase']) if (n[k] !== undefined) textChild[k] = n[k];
+      if (n.layout && n.layout.textAlign) textChild.textAlign = n.layout.textAlign;
+      const promoted = Object.assign({}, n, { children: [textChild], __textBox: true });
+      delete promoted.text;
+      return promoted;
+    }
+    /** TEXT FACTS (2026-11-30, gen-al-calendar): the contract's inherited
+     *  text-align and text-transform on a text node. textCase is applied
+     *  AFTER the style link pass: the link matches case too, and the file has
+     *  no uppercase styles, so a cased node stayed unlinked. */
+    const TEXT_CASED = [];
+    function applyTextFacts(tn, n) {
+      const ta = n.textAlign || (n.layout && n.layout.textAlign);
+      try { if (ta) tn.textAlignHorizontal = ta === 'center' ? 'CENTER' : 'RIGHT'; } catch (e) { misses.add('text-align-failed:' + tn.name); }
+      if (n.textCase) TEXT_CASED.push([tn, n.textCase]);
+    }
+    /** Container side: inline-level children follow text-align along the
+     *  inline axis; a button centres them on the block axis. Flex and grid
+     *  boxes never carry these facts. */
+    function applyFlowAlign(f, layout) {
+      if (!layout || !f.layoutMode || f.layoutMode === 'NONE') return;
+      const v = f.layoutMode === 'VERTICAL';
+      if (layout.textAlign) {
+        const al = layout.textAlign === 'center' ? 'CENTER' : 'MAX';
+        if (v) f.counterAxisAlignItems = al; else f.primaryAxisAlignItems = al;
+      }
+      if (layout.blockCenter) {
+        if (v) f.primaryAxisAlignItems = 'CENTER'; else f.counterAxisAlignItems = 'CENTER';
+      }
+    }
+    /** Never smaller than the measured box: a box sized by CSS (the 32px
+     *  counter, a table column's width) outgrows its content in the browser,
+     *  and hug alone would shrink it to the content. A dimension the frame
+     *  already FILLs is left alone, and so is one within font-metric noise of
+     *  the box (2px, or 10% of the hugged size): a box that merely hugs its
+     *  text in CSS must KEEP hug (FIGMA-CLEANLINESS rule 7) even where
+     *  Figma's text metrics come out a pixel short of Chromium's. A box this
+     *  fixes stops clipping (rule 6: heights are never clipped; CSS overflow
+     *  is visible by default). */
+    function growToBox(f, box) {
+      if (!box) return;
+      try {
+        const hz = f.layoutSizingHorizontal;
+        const vt = f.layoutSizingVertical;
+        const w0 = f.width;
+        const h0 = f.height;
+        const needW = hz !== 'FILL' && box.w >= 1 && box.w - w0 > Math.max(2, 0.1 * w0);
+        const needH = vt !== 'FILL' && box.h >= 1 && box.h - h0 > Math.max(2, 0.1 * h0);
+        if (!needW && !needH) return;
+        f.resize(needW ? box.w : w0, needH ? box.h : h0);
+        // resize() fixes BOTH axes; put back the one that did not need to grow.
+        f.layoutSizingHorizontal = needW ? 'FIXED' : hz;
+        f.layoutSizingVertical = needH ? 'FIXED' : vt;
+        f.clipsContent = false;
+      } catch (e) { misses.add('box-size-failed:' + f.name); }
+    }
+    /** Visible paint of a node's OWN box: a fill, a border that has width, or
+     *  a gradient (the same facts the container path paints). */
+    function hasVisibleBoxPaint(n, t2) {
+      if (t2['background-color'] || (n.gradients && n.gradients.length)) return true;
+      return !!((t2['border-color'] || t2['border-top-color']) && Array.isArray(n.bw4) && n.bw4.some((bw) => bw > 0));
+    }
+
+    // ── CSS MARGINS -> AUTO LAYOUT (2026-11-29, margin-rule) ──────────────
+    // The contract carries each in-flow box's MEASURED margin (layout.margin,
+    // [top, right, bottom, left] px; measure-lib.js marginFacts) and its token
+    // per side (tokens 'margin-top' ...). Auto layout has no margins, so a
+    // parent's margins are translated once, before its children are built:
+    //   1. SPACING. Equal spacing between every pair of in-flow siblings on the
+    //      parent's main axis (the previous box's trailing margin plus this
+    //      one's leading margin, or the two COLLAPSED in block flow) becomes the
+    //      parent's itemSpacing, when the parent has no spacing of its own;
+    //      bound to the token when one side with that token carries every pair.
+    //   2. EDGES. A first child's leading / last child's trailing main-axis
+    //      margin, and a cross-axis margin every in-flow child shares, become
+    //      the parent's padding on that side when it has none. That is exact in
+    //      auto layout: padding and margin both sit inside the parent's box.
+    //   3. THE REST become the child's own padding when it is an auto-layout
+    //      frame that paints nothing in any state, is not FIXED on that axis
+    //      and has no padding there; otherwise the padding of a transparent
+    //      '<name> margin' wrapper frame that takes the child's place (the CSS
+    //      margin box, exactly). Never absolute positioning.
+    // A bound token is read back: one whose Figma value is not the measured px
+    // is unbound and the px kept (named). Auto on both cross-axis sides is CSS
+    // cross-axis centring: the wrapper fills the cross axis and centres the
+    // child. A one-sided auto margin (free space, not a spacing value), a
+    // negative margin (no padding equivalent) and a block child's edge margin
+    // that may collapse THROUGH its parent are NAMED. A
+    // derived layout.insetStart / insetBlockStart (emit-contracts reads it off
+    // the geometry) that this parent's margins explain exactly is superseded,
+    // so the space is drawn once; one they do not explain keeps the geometry
+    // path and the mismatch is named. The page lane recovers its own spacing.
+    // NOTE: no backticks anywhere in this template (trap 3).
+    const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'];
+    const PAD_OF_SIDE = { top: 'paddingTop', right: 'paddingRight', bottom: 'paddingBottom', left: 'paddingLeft' };
+    // Block flow, where vertical margins between siblings collapse (CSS 2.2
+    // 8.3.1); flex, grid and table-cell parents never collapse them.
+    const COLLAPSING_DISPLAYS = ['block', 'list-item'];
+    function marginNameOf(k) {
+      return k.component || (k.cls ? String(k.cls).split(/\s+/)[0] : k.tag);
+    }
+    function marginSidesOf(k) {
+      const m = k && k.layout && k.layout.margin;
+      if (!Array.isArray(m) || m.length !== 4) return null;
+      const auto = k.layout.marginAuto || [];
+      const toks = k.tokens || {};
+      const out = {};
+      for (let i = 0; i < 4; i++) {
+        const s = MARGIN_SIDES[i];
+        const px = Number(m[i]) || 0;
+        out[s] = { side: s, px: px, v: toks['margin-' + s] || null, auto: auto.indexOf(s) !== -1, done: px === 0, name: marginNameOf(k) };
+      }
+      return out;
+    }
+    function collapseMargins(a, b) {
+      if (a >= 0 && b >= 0) return Math.max(a, b);
+      if (a <= 0 && b <= 0) return Math.min(a, b);
+      return a + b;
+    }
+    function padFree(n, s) {
+      const f = PAD_OF_SIDE[s];
+      try { return !(n.boundVariables && n.boundVariables[f]) && Math.abs(n[f] || 0) < 0.01; } catch (e) { return false; }
+    }
+    /** Bind a numeric field to a margin's token when the field is free (the
+     *  value IS the token), checking the bound value is the measured px;
+     *  otherwise add the px. Returns true when the token is bound. */
+    function bindMarginPx(n, field, ms, free) {
+      if (ms.v && free && bindNum(n, field, ms.v)) {
+        if (Math.abs((n[field] || 0) - ms.px) <= 0.5) return true;
+        try { n.setBoundVariable(field, null); } catch (e) { /* leave the literal below */ }
+        misses.add('margin-token-value-mismatch:' + ms.name + ':' + ms.side + ':' + ms.v);
+        n[field] = ms.px;
+        return false;
+      }
+      n[field] = (free ? 0 : (n[field] || 0)) + ms.px;
+      return false;
+    }
+    /** The margin plan of one parent (see the block comment above): applies
+     *  SPACING and EDGES to the parent now, returns the per-child residuals for
+     *  applyMarginResiduals and the derived insets the margins supersede. */
+    function planMargins(node, parent, kids) {
+      const plan = { residual: {}, supersede: {}, center: {} };
+      if (OPS.anatomySource === 'measured-page') return plan;
+      const flow = [];
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i];
+        if (!k || k.absPos || (k.box && k.box.w <= 2 && k.box.h <= 2)) continue;
+        flow.push({ i: i, k: k, m: marginSidesOf(k), name: marginNameOf(k) });
+      }
+      if (!flow.some((f) => f.m)) return plan;
+      const axis = parent.layoutMode;
+      if (axis !== 'HORIZONTAL' && axis !== 'VERTICAL') {
+        for (const f of flow) if (f.m) misses.add('margin-unexpressed:' + f.name + ':parent-has-no-auto-layout');
+        return plan;
+      }
+      const H = axis === 'HORIZONTAL';
+      const S = H ? 'left' : 'top';
+      const E = H ? 'right' : 'bottom';
+      const CROSS = H ? ['top', 'bottom'] : ['left', 'right'];
+      const display = node && node.layout ? node.layout.display : null;
+      const collapses = !H && COLLAPSING_DISPLAYS.indexOf(display) !== -1;
+      const NONE = { side: '', px: 0, v: null, auto: false, done: true, name: '' };
+      const sideOf = (f, s) => (f && f.m ? f.m[s] : NONE);
+      const pairPx = (a, b) => (collapses ? collapseMargins(a.px, b.px) : a.px + b.px);
+      // 0. Derived insets (geometry) these margins explain are superseded.
+      let topInside = false;
+      for (let j = 0; j < flow.length; j++) {
+        const f = flow[j];
+        const prev = j > 0 ? flow[j - 1] : null;
+        const L = f.k.layout || {};
+        const checks = [];
+        if (L.insetStart) checks.push(['insetStart', L.insetStart, H && prev ? [sideOf(prev, 'right'), sideOf(f, 'left')] : [sideOf(f, 'left')]]);
+        if (L.insetBlockStart) checks.push(['insetBlockStart', L.insetBlockStart, !H && prev ? [sideOf(prev, 'bottom'), sideOf(f, 'top')] : [sideOf(f, 'top')]]);
+        for (const c of checks) {
+          const sides = c[2];
+          const expected = sides.length === 2 ? pairPx(sides[0], sides[1]) : sides[0].px;
+          const plain = sides.every((x) => !x.auto && x.px >= 0);
+          if (plain && Math.abs(expected - c[1]) <= 0.5) {
+            plan.supersede[f.i + ':' + c[0]] = true;
+            if (j === 0 && c[0] === 'insetBlockStart') topInside = true;
+          } else {
+            // The geometry path draws this space: the margin sides it covers
+            // are consumed so nothing is drawn twice.
+            for (const x of sides) x.done = true;
+            if (plain) misses.add('margin-inset-mismatch:' + f.name + ':' + c[0] + ':' + c[1] + 'vs' + Math.round(expected * 10) / 10);
+          }
+        }
+      }
+      // 1. SPACING: every sibling pair equal -> the parent's itemSpacing.
+      let spaced = true;
+      try { spaced = !!(parent.boundVariables && parent.boundVariables.itemSpacing) || Math.abs(parent.itemSpacing || 0) > 0.01; } catch (e) { spaced = true; }
+      // (Figma ignores itemSpacing under SPACE_BETWEEN; a wrapping row's
+      // margins also space its lines: both keep the per-child path.)
+      if (!spaced && parent.layoutWrap !== 'WRAP' && parent.primaryAxisAlignItems !== 'SPACE_BETWEEN' && flow.length >= 2) {
+        const pairs = [];
+        let ok = true;
+        for (let j = 1; j < flow.length; j++) {
+          const a = sideOf(flow[j - 1], E);
+          const b = sideOf(flow[j], S);
+          if (a.auto || b.auto || (a.done && a.px !== 0) || (b.done && b.px !== 0)) { ok = false; break; }
+          let carrier = null;
+          if (collapses && a.px >= 0 && b.px >= 0) carrier = b.px >= a.px ? b : a;
+          else if (a.px === 0) carrier = b;
+          else if (b.px === 0) carrier = a;
+          pairs.push({ px: pairPx(a, b), carrier: carrier, a: a, b: b });
+        }
+        const s0 = ok && pairs.length ? pairs[0].px : 0;
+        if (ok && Math.abs(s0) >= 0.5 && pairs.every((p) => Math.abs(p.px - s0) < 0.05)) {
+          const v0 = pairs[0].carrier ? pairs[0].carrier.v : null;
+          const shared = !!v0 && pairs.every((p) => p.carrier && p.carrier.v === v0);
+          bindMarginPx(parent, 'itemSpacing', { side: 'spacing', px: s0, v: shared ? v0 : null, name: flow[0].name }, true);
+          for (const p of pairs) { p.a.done = true; p.b.done = true; }
+        }
+      }
+      // Block flow: of two positive margins that meet, the larger is the
+      // space; the smaller collapses into it.
+      if (collapses) {
+        for (let j = 1; j < flow.length; j++) {
+          const a = sideOf(flow[j - 1], 'bottom');
+          const b = sideOf(flow[j], 'top');
+          if (a.done || b.done || a.auto || b.auto || !(a.px > 0 && b.px > 0)) continue;
+          if (b.px >= a.px) a.done = true; else b.done = true;
+        }
+      }
+      // A block child's first top / last bottom margin collapses THROUGH a
+      // parent with no border or padding on that side (out of its box).
+      // Only a border there, or the geometry (topInside), proves it stays in.
+      const staysInside = (s) => {
+        if (!collapses || (s !== 'top' && s !== 'bottom')) return true;
+        const bw = node && Array.isArray(node.bw4) ? node.bw4[s === 'top' ? 0 : 2] : 0;
+        return bw > 0 || (s === 'top' && topInside);
+      };
+      // 2. EDGES -> the parent's padding where it has none.
+      const toParent = (s, sides) => {
+        const m0 = sides[0];
+        if (m0.done || m0.auto || !(m0.px > 0) || !padFree(parent, s) || !staysInside(s)) return;
+        bindMarginPx(parent, PAD_OF_SIDE[s], m0, true);
+        for (const x of sides) x.done = true;
+      };
+      const first = flow[0];
+      const last = flow[flow.length - 1];
+      if (first.m) toParent(S, [first.m[S]]);
+      if (last.m) toParent(E, [last.m[E]]);
+      for (const s of CROSS) {
+        const sides = flow.map((f) => sideOf(f, s));
+        const m0 = sides[0];
+        if (m0.done || !(m0.px > 0)) continue;
+        if (sides.every((x) => !x.done && !x.auto && Math.abs(x.px - m0.px) < 0.05 && x.v === m0.v)) toParent(s, sides);
+      }
+      // 3. THE REST, per child (applied after the child is built). Auto on
+      // BOTH cross-axis sides is CSS cross-axis centring (al-stepper-item's
+      // connector line, margin-block: auto in its row): the child's wrapper
+      // fills the parent's cross axis and centres it. One-sided auto (a push
+      // to the end) has no auto-layout equivalent per child and is named.
+      for (let j = 0; j < flow.length; j++) {
+        const f = flow[j];
+        if (!f.m) continue;
+        const res = {};
+        let any = false;
+        const c0 = f.m[CROSS[0]];
+        const c1 = f.m[CROSS[1]];
+        if (c0.auto && c1.auto && !c0.done && !c1.done) {
+          c0.done = true;
+          c1.done = true;
+          plan.center[f.i] = true;
+          any = true;
+        }
+        for (const s of MARGIN_SIDES) {
+          const x = f.m[s];
+          if (x.done) continue;
+          x.done = true;
+          if (x.auto) { misses.add('margin-auto-unexpressed:' + f.name + ':' + s); continue; }
+          if (x.px < 0) { misses.add('margin-negative-unexpressed:' + f.name + ':' + s + ':' + x.px); continue; }
+          const edge = (s === 'top' && j === 0) || (s === 'bottom' && j === flow.length - 1);
+          if (edge && padFree(parent, s) && !staysInside(s)) { misses.add('margin-may-collapse-through:' + f.name + ':' + s + ':' + x.px); continue; }
+          res[s] = x;
+          any = true;
+        }
+        if (any) plan.residual[f.i] = res;
+      }
+      return plan;
+    }
+    /** Step 3 of the margin plan, once the parent's children are built:
+     *  builtFrom[ci] is the parent's child count before child ci was built. */
+    function applyMarginResiduals(plan, parent, kids, path, builtFrom, builtEnd) {
+      for (const key of Object.keys(plan.residual)) {
+        const ci = Number(key);
+        const res = plan.residual[ci];
+        const child = kids[ci];
+        const name = marginNameOf(child);
+        let end = builtEnd;
+        for (let x = ci + 1; x < kids.length; x++) if (typeof builtFrom[x] === 'number') { end = builtFrom[x]; break; }
+        const built = [];
+        for (let x = builtFrom[ci]; x < end; x++) {
+          const n0 = parent.children[x];
+          if (n0 && n0.layoutPositioning !== 'ABSOLUTE') built.push(n0);
+        }
+        if (built.length !== 1) { misses.add('margin-unexpressed:' + name + ':' + (built.length ? 'built-as-' + built.length + '-nodes' : 'not-built')); continue; }
+        const n = built[0];
+        const sides = Object.keys(res);
+        const center = !!plan.center[ci];
+        const tAll = Object.assign({}, child.tokens || {}, STATE_TOKENS_BY_PATH[(path || '0') + '.' + ci] || {});
+        const paints = hasVisibleBoxPaint(child, tAll) || !!(tAll['box-shadow'] || tAll['outline-color']
+          || (child.shadow && child.shadow.length) || child.imgB64 || child.imgRef || child.bgCss || child.bcCss);
+        let notFixed = true;
+        for (const s of sides) {
+          try { if (n[s === 'left' || s === 'right' ? 'layoutSizingHorizontal' : 'layoutSizingVertical'] === 'FIXED') notFixed = false; } catch (e) { notFixed = false; }
+        }
+        if (!center && n.type === 'FRAME' && (n.layoutMode === 'HORIZONTAL' || n.layoutMode === 'VERTICAL') && !paints && !child.spacer
+          && notFixed && sides.every((s) => padFree(n, s))) {
+          for (const s of sides) bindMarginPx(n, PAD_OF_SIDE[s], res[s], true);
+          continue;
+        }
+        try {
+          const w = figma.createFrame();
+          w.name = name + ' margin';
+          w.fills = [];
+          w.clipsContent = false;
+          w.layoutMode = parent.layoutMode === 'HORIZONTAL' ? 'HORIZONTAL' : 'VERTICAL';
+          w.primaryAxisSizingMode = 'AUTO';
+          w.counterAxisSizingMode = 'AUTO';
+          let hz = 'HUG';
+          let vt = 'HUG';
+          try { hz = n.layoutSizingHorizontal; vt = n.layoutSizingVertical; } catch (e) { /* not an auto-layout child */ }
+          parent.insertChild(parent.children.indexOf(n), w);
+          w.appendChild(n);
+          if (hz === 'FILL') { w.layoutSizingHorizontal = 'FILL'; n.layoutSizingHorizontal = 'FILL'; }
+          if (vt === 'FILL') { w.layoutSizingVertical = 'FILL'; n.layoutSizingVertical = 'FILL'; }
+          if (center) {
+            // Auto cross-axis margins: the wrapper spans the parent's cross
+            // axis and centres the child on it (the child keeps its size).
+            if (parent.layoutMode === 'HORIZONTAL') { w.layoutSizingVertical = 'FILL'; if (vt === 'FILL') n.layoutSizingVertical = 'HUG'; }
+            else { w.layoutSizingHorizontal = 'FILL'; if (hz === 'FILL') n.layoutSizingHorizontal = 'HUG'; }
+            w.counterAxisAlignItems = 'CENTER';
+          }
+          for (const s of sides) bindMarginPx(w, PAD_OF_SIDE[s], res[s], true);
+        } catch (e) { misses.add('margin-wrap-failed:' + name + ':' + e.message); }
+      }
+    }
 
     // Fonts — a contract typically has no font-size/family token (they are
     // inherited, not custom-property-bound, so anatomy never captured one);
@@ -447,6 +1379,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
     // button. Object form applies to every occurrence; ordered array form
     // applies per occurrence in document order (input-stepper's [-][+]).
     const NESTED_PROPS = ${JSON.stringify(config.nestedProps || {})};
+    // The icon-only VARIANT axis names (conventions.mjs ICON_ONLY_AXIS_NAMES) —
+    // see the BOOLEAN-AXIS / NO-VISIBLE-TEXT rules on nested instances.
+    const ICON_ONLY_AXIS_NAMES = ${JSON.stringify(ICON_ONLY_AXIS_NAMES)};
     // Full-bleed root width — see the ROOT_WIDTH block in buildVariant.
     const ROOT_WIDTH = ${JSON.stringify(config.rootWidth === undefined ? null : config.rootWidth)};
     const ROOT_HEIGHT = ${JSON.stringify(config.rootHeight ?? null)};
@@ -637,11 +1572,59 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
     // component sweep must not delete sibling components' generated sets
     // (and nested-instance resolution may need them as fallbacks for a
     // sub-component with no real set of its own).
+    // FIGMA-CLEANLINESS rule 3: one component per page, filed under its
+    // page-list SECTION (the empty divider page '----- ATOMS -----' up to the
+    // next divider) and alphabetized within it. createPage() appends at the
+    // very END of the list, below '----- TEMPLATES -----', so a page this run
+    // creates is moved into its slot. Only a page THIS run created is ever
+    // moved: an existing page keeps the place its owner gave it. The section
+    // is the code's own fact (the story title); a page that cannot be filed
+    // is named, never left at the bottom silently.
+    function isSectionDivider(p) { return /^\s*-{3,}[^-]+-{3,}\s*$/.test(p.name); }
+    function pageSortKey(name) { return String(name).replace(/^[^A-Za-z0-9]+/, '').toLowerCase(); }
+    function placeNewPage(pg) {
+      if (PAGE_SECTION === undefined) return;
+      if (!PAGE_SECTION) { misses.add('page-section-unknown:' + PAGE_NAME); return; }
+      const list = figma.root.children;
+      const want = String(PAGE_SECTION).toUpperCase();
+      const dIdx = list.findIndex((p) => isSectionDivider(p) && p.name.replace(/-/g, ' ').trim().toUpperCase() === want);
+      if (dIdx === -1) { misses.add('page-section-divider-not-found:' + PAGE_SECTION); return; }
+      let end = list.length;
+      for (let i = dIdx + 1; i < list.length; i++) if (isSectionDivider(list[i])) { end = i; break; }
+      // FEWEST-INVERSIONS slot (2026-11-29, gen-al-logo). A section can
+      // already hold a page out of order (live: '🛠 Menu Item' sits between
+      // 'Field Note' and 'File Upload'), and 'before the first page that sorts
+      // after it' then files the new page beside that stray instead of among
+      // its real neighbours ('Logo' would have landed ahead of File Upload ..
+      // List Item). Take the slot that leaves the fewest pages on the wrong
+      // side of the new one: on a sorted section that is exactly the old
+      // answer, and ties keep the earliest slot. Existing pages never move.
+      const key = pageSortKey(pg.name);
+      const peers = [];
+      for (let i = dIdx + 1; i < end; i++) if (list[i] !== pg) peers.push({ i: i, k: pageSortKey(list[i].name) });
+      let bestSlot = 0;
+      let bestCost = Infinity;
+      for (let s = 0; s <= peers.length; s++) {
+        let cost = 0;
+        for (let j = 0; j < peers.length; j++) {
+          if (j < s && peers[j].k > key) cost++;
+          if (j >= s && peers[j].k < key) cost++;
+        }
+        if (cost < bestCost) { bestCost = cost; bestSlot = s; }
+      }
+      const at = bestSlot < peers.length ? peers[bestSlot].i : end;
+      const cur = list.indexOf(pg);
+      // The index counts the list WITH the moving page still in it, so a
+      // move DOWN the list needs one less (reorder-pages.mjs, trap 26).
+      try { figma.root.insertChild(at > cur ? at - 1 : at, pg); }
+      catch (e) { misses.add('page-section-placement-failed:' + PAGE_SECTION); }
+    }
     let page = figma.root.children.find((p) => p.name === PAGE_NAME);
     const reusedPage = !!page;
     if (!page) {
       page = figma.createPage();
       page.name = PAGE_NAME;
+      placeNewPage(page);
     } else {
       await page.loadAsync();
       // Owner direction (walkthrough, 2026-08-26): generated sets may land
@@ -669,6 +1652,14 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         OPS.componentSetName + ' — Prop Sheet',
       ]);
       for (const c of [...page.children]) if (OWN_ARTIFACT_NAMES.has(c.name)) c.remove();
+      // Loose variants an earlier FAILED run of this set left on the page
+      // (a call killed mid-chunk reports no ids). Only on a fresh build: a
+      // resuming call's own prebuilt variants carry the same mark.
+      if (!(OPS.prebuiltVariants || []).length) {
+        for (const c of [...page.children]) {
+          if (c.type === 'COMPONENT' && c.getPluginData(LOOSE_MARK) === OPS.componentSetName) c.remove();
+        }
+      }
     }
     await figma.setCurrentPageAsync(page);
 
@@ -744,7 +1735,28 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         for (const g of ((one && one.$glyphs) || [])) glyphsFromNestedProps.push(g);
       }
     }
-    for (const gname of [...new Set([...Object.values(NESTED_ICON_GLYPHS).flat(), ...glyphsFromNestedProps])]) {
+    // A glyph spec is a name, an ordered per-occurrence array, or (2026-11-29)
+    // a per-VARIANT map { default, byAxis: { <Axis>: { <Option>: <glyph> } } }
+    // for icons that differ by case (an alert's status icon: Info / CheckCircle
+    // / Warning / WarningCircle). Every name any form mentions resolves here,
+    // once, through the same verified-Phosphor scan.
+    function glyphNamesOf(spec) {
+      if (!spec) return [];
+      if (typeof spec === 'string') return [spec];
+      if (Array.isArray(spec)) return spec.flatMap(glyphNamesOf);
+      const names = spec.default ? [spec.default] : [];
+      for (const ax of Object.keys(spec.byAxis || {})) for (const g of Object.values(spec.byAxis[ax] || {})) names.push(g);
+      return names;
+    }
+    function glyphForVariant(spec, av) {
+      if (!spec || typeof spec === 'string') return spec || null;
+      for (const ax of Object.keys(spec.byAxis || {}).sort()) {
+        const v = (av || {})[ax];
+        if (v !== undefined && spec.byAxis[ax] && spec.byAxis[ax][v]) return spec.byAxis[ax][v];
+      }
+      return spec.default || null;
+    }
+    for (const gname of [...new Set([...Object.values(NESTED_ICON_GLYPHS).flatMap(glyphNamesOf), ...glyphsFromNestedProps])]) {
       const comp = await findPhosphorComponentByName(gname);
       if (comp) nestedGlyphByName[gname] = comp;
       else misses.add('phosphor-component-not-found:' + gname);
@@ -843,6 +1855,36 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         : root;
     }
     const textNodes = [];
+    // Text node -> its MEASURED line height (px), component lane only: the
+    // end-of-run style link puts it back where the linked style would move
+    // the text box past the verify tolerance (plugin-snippets.mjs
+    // linkTextStyles, MEASURED LINE HEIGHT OUTRANKS THE STYLE LINK).
+    const measuredLineHeight = new Map();
+    // Frames whose SPACE_BETWEEN had no free space to distribute and now pack
+    // at their gap (see packSpaceBetween). Reported in the run's result.
+    const spaceBetweenPacked = [];
+    // Interior frames of conformed nested instances switched to FILL (see
+    // CONFORMED INTERIOR FILL). Reported in the run's result as tag:frame.
+    const NESTED_INTERIOR_FILLED = [];
+    const NESTED_ICON_OVERFLOW = []; // glyphs drawn larger than their wrapper (named, not a missing var)
+    // ONE-LINE TEXT NEVER WRAPS (2026-11-30, gen-al-stepper-item): a text
+    // leaf the browser measured on ONE line, filling a parent pinned to that
+    // measured width, wraps in Figma when Figma's own text width rounds past
+    // it (stepper-item's 'Supporting text': 102.4 measured, 103 in Figma,
+    // drawn on two lines and 20px taller). Checked after the style link pass,
+    // which can change the glyph metrics; a wrapped leaf goes back to hug.
+    const ONE_LINE_FILL = [];
+    const ONE_LINE_UNWRAPPED = [];
+    // CONTAINING BLOCKS (2026-11-29, repair-al-toast): the frame of every
+    // anatomy node whose children are being built, outermost first, so the
+    // last entry is the 'parent' of the running buildAnatomyChildren call and
+    // a contract absPos.up of k names the entry k above it (see
+    // placeOverlay). OVERLAYS holds this variant's anchored overlays until
+    // its layout is final (anchorOverlays); OVERLAYS_PLACED reports every
+    // overlay moved to an ancestor or anchored, as name:up:constraints.
+    const CB_STACK = [];
+    const OVERLAYS = [];
+    const OVERLAYS_PLACED = [];
     // DEFERRED IMAGE FILLS (2026-08-29 — the work section's card rebuilds +
     // three embedded rasters pushed the single build call over the Desktop
     // Bridge's hard ~30s ceiling, deterministically): a node whose imgB64
@@ -852,8 +1894,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
     const IMAGE_TARGETS = [];
     const BUILD_T0 = Date.now();
 
+    // The building variant's state diffs: its case's own when the contract
+    // carries one (anatomy.cases[].stateOverrides), else the sampled case's.
+    let CUR_STATE_OVERRIDES = OPS.stateOverrides || {};
     function overrideFor(state, path, cssProp) {
-      const st = OPS.stateOverrides[state.toLowerCase()];
+      const st = CUR_STATE_OVERRIDES[state.toLowerCase()];
       if (!st) return null;
       const at = st[path];
       return at ? at[cssProp] || null : null;
@@ -890,8 +1935,10 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
     // Separator=Yes; a label whose own color shifts when Current=Yes), so
     // root-level token painting cannot express them. Everything else keeps
     // the pilot icon–label–icon recipe unchanged.
-    const HAS_CASE_AXES = OPS.axes.some((a) => a.kind === 'case');
-    const USE_ANATOMY_WALK = IS_COMPOSITE || HAS_CASE_AXES;
+    // Decided Node-side by derive-ops.mjs's usesAnatomyWalk (composites, case
+    // axes, and since 2026-11-29 any anatomy with more than one own text leaf —
+    // the pilot recipe draws exactly one label).
+    const USE_ANATOMY_WALK = ${JSON.stringify(useAnatomyWalk)};
 
     /** Shared child-frame construction for the composite walk: flex facts +
      * token binds only — no pixel geometry exists in a contract, so HUG both
@@ -915,14 +1962,29 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       // ring wrapper: padding bound to outline-offset, stroke to
       // outline-color — all the same tokens the CSS binds.
       let pendingOutline = null;
+      // LEADING INSETS (contract layout.insetStart, 2026-11-29): one record per
+      // built child that carries one; the container path below consumes it,
+      // and any record still open after the walk is NAMED (see the loop end).
+      const insetRecs = [];
+      // ROW STRETCH INTO A HUGGING ROW (2026-11-29, gen-al-alert): frames
+      // that stretch on a HORIZONTAL flex row whose height HUGS. Decided
+      // after the whole row is built (see the pass after this loop).
+      const rowStretch = [];
+      // CSS MARGINS (2026-11-29, margin-rule): this parent's spacing and edge
+      // margins are applied now; the rest after its children are built, from
+      // the range of the parent's children each one produced (builtFrom).
+      const marginPlan = planMargins(node, parent, kids);
+      const builtFrom = [];
       for (let ci = 0; ci < kids.length; ci++) {
-        const child = kids[ci];
+        builtFrom[ci] = parent.children.length;
+        // let, not const: a painted text leaf is PROMOTED to a box below (G1).
+        let child = kids[ci];
         const childPath = (path || '0') + '.' + ci;
         // Per-path measured state overrides (anatomy.stateOverrides diffs
         // every node path against Default) — the walk applies them so a
         // Hover/Active column actually differs where the CSS says it does.
         const stateKey = state ? String(state).toLowerCase() : null;
-        const overrides = (stateKey && stateKey !== 'default' && OPS.stateOverrides && OPS.stateOverrides[stateKey] && OPS.stateOverrides[stateKey][childPath]) || null;
+        const overrides = (stateKey && stateKey !== 'default' && CUR_STATE_OVERRIDES[stateKey] && CUR_STATE_OVERRIDES[stateKey][childPath]) || null;
         const t = { ...(child.tokens || {}), ...(overrides || {}) };
         // Visually-hidden subtree (sr-only pattern): a measured box of ~1px
         // clips its full-size content — present for screen readers, not for
@@ -934,6 +1996,27 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // message tells us where the time went.
         if (Date.now() - BUILD_T0 > 20000) throw new Error('build-budget-exceeded at ' + childPath + ' (' + (child.cls || child.tag || child.component || '?') + ')');
         if (OPS.dbgPath && childPath.indexOf(OPS.dbgPath) === 0) misses.add('dbg:' + childPath + ':' + (child.cls || child.tag || '?').slice(0, 20)); // TEMP walk trace
+        // LEADING INSET: the measured margin-inline-start of an in-flow box
+        // (emit-contracts derives it from the x geometry; al-logo's tagline
+        // sits 28px in, under the wordmark rather than the mark). Auto layout
+        // has no margins, so only the container path below can express it.
+        // A margin this parent's plan expresses supersedes the derived inset.
+        const insetPx = (!marginPlan.supersede[ci + ':insetStart'] && child.layout && child.layout.insetStart) || 0;
+        const insetRec = insetPx > 0
+          ? { px: insetPx, name: child.component || (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag), done: false }
+          : null;
+        if (insetRec) insetRecs.push(insetRec);
+        // LEADING BLOCK INSET (contract layout.insetBlockStart, 2026-11-29):
+        // the space above an in-flow box beyond its parent's gap (its own
+        // margin-block-start or the previous sibling's margin-block-end),
+        // derived from the y geometry. Same discipline as the inline inset:
+        // the container path (or a spacer's height) consumes it, and the
+        // check after the walk NAMES any record still open.
+        const blockInsetPx = (!marginPlan.supersede[ci + ':insetBlockStart'] && child.layout && child.layout.insetBlockStart) || 0;
+        const blockInsetRec = blockInsetPx > 0
+          ? { px: blockInsetPx, name: child.component || (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag), done: false, miss: 'block-inset-unexpressed' }
+          : null;
+        if (blockInsetRec) insetRecs.push(blockInsetRec);
         // RASTER-PREFERRED (footer round 3): an annotated subtree whose
         // truth is a RASTER (the logo's svg wordmark) resolved to a set
         // whose only face is a Text property — the instance rendered the
@@ -987,28 +2070,108 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           //   2. TEXT-FROM-ANATOMY - the subtree's measured copy fills the
           //      instance's TEXT property; the placeholder default only stands
           //      when measurement captured no text.
+          //   3. BOOLEAN-AXIS-FROM-MODIFIER (2026-11-29, decision #17) - a
+          //      modifier whose Title Case NAMES a two-option yes/no VARIANT
+          //      axis switches that axis on: al-c-button--icon-only (hideText)
+          //      -> Icon Only = Yes. The set's own options decide the spelling
+          //      (Yes/No, On/Off, True/False).
+          //   4. NO-VISIBLE-TEXT (same decision) - a subtree that shows an icon
+          //      and NO visible copy (every measured text sits inside a 1x1
+          //      sr-only clip, or there is none) takes the set's icon-only face
+          //      (conventions.mjs ICON_ONLY_AXIS_NAMES) even when no modifier
+          //      names it. Its measured Size still comes from rule 1.
+          //      Applied in a SEPARATE setProperties, so a combination the set
+          //      does not carry (a sparse matrix) degrades to a NAMED miss
+          //      without losing rules 1-2.
           // Applied BEFORE curation (NESTED_PROPS below), so explicit curation
           // still wins on any key both speak to.
+          const measTexts = [];
+          (function collectMT(n, owner, hidden) {
+            const clipped = hidden || !!(n.box && n.box.w <= 1 && n.box.h <= 1);
+            const own = n.cls ? String(n.cls).split(/\s+/)[0] : owner;
+            if (n.text && String(n.text).trim() && !clipped) measTexts.push({ cls: own, text: String(n.text) });
+            for (const c of (n.children || [])) collectMT(c, own, clipped);
+          })(child, null, false);
+          const textByClass = (tn) => {
+            const keys = [tn.parent && tn.parent.name, tn.name].filter(Boolean);
+            for (const k of keys) { const m = measTexts.find((x) => x.cls === k); if (m) return m.text; }
+            return null;
+          };
+          let iconOnlyFace = false;
+          let glyphsCurated = false;
           if (set.type === 'COMPONENT_SET') {
             const derived = {};
+            const derivedAxisOn = {};
             const defs = set.componentPropertyDefinitions || {};
             const toTitle = (s) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            const normAxis = (s) => String(s || '').split('#')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+            const truthyOption = (opts) => {
+              const o = (opts || []).map(String);
+              if (o.length !== 2) return null;
+              for (const pair of [['Yes', 'No'], ['On', 'Off'], ['True', 'False']]) {
+                if (o.indexOf(pair[0]) !== -1 && o.indexOf(pair[1]) !== -1) return pair[0];
+              }
+              return null;
+            };
             const mods = String(child.cls || '').split(/\s+/)
               .map((c) => { const m = c.match(/^al-c-[a-z0-9-]+--([a-z0-9-]+)$/) || c.match(/^al-is-([a-z0-9-]+)$/) || c.match(/^sl-c-[a-z0-9-]+--([a-z0-9-]+)$/); return m ? m[1] : null; })
               .filter(Boolean);
             for (const mod of mods) {
               const want = toTitle(mod);
+              let hit = false;
               for (const pname of Object.keys(defs)) {
                 const def = defs[pname];
-                if (def && def.type === 'VARIANT' && (def.variantOptions || []).includes(want)) { derived[pname.split('#')[0]] = want; break; }
+                if (def && def.type === 'VARIANT' && (def.variantOptions || []).includes(want)) { derived[pname.split('#')[0]] = want; hit = true; break; }
               }
+              if (hit) continue;
+              for (const pname of Object.keys(defs)) {
+                const def = defs[pname];
+                if (!def || def.type !== 'VARIANT' || normAxis(pname) !== normAxis(want)) continue;
+                const on = truthyOption(def.variantOptions);
+                if (on) derivedAxisOn[pname.split('#')[0]] = on;
+                break;
+              }
+            }
+            const iconOnlyAxis = Object.keys(defs).find((k) => defs[k] && defs[k].type === 'VARIANT'
+              && ICON_ONLY_AXIS_NAMES.indexOf(k.split('#')[0]) !== -1 && truthyOption(defs[k].variantOptions));
+            if (iconOnlyAxis && !derivedAxisOn[iconOnlyAxis.split('#')[0]]) {
+              const showsIcon = (function hasIcon(n) {
+                if (n.component && /^al-icon/.test(n.component)) return true;
+                for (const c of (n.children || [])) { if (hasIcon(c)) return true; }
+                return false;
+              })(child);
+              const showsText = (function visText(n, hidden) {
+                const clipped = hidden || !!(n.box && n.box.w <= 1 && n.box.h <= 1);
+                if (n.text && String(n.text).trim() && !clipped) return true;
+                for (const c of (n.children || [])) { if (visText(c, clipped)) return true; }
+                return false;
+              })(child, false);
+              if (showsIcon && !showsText) derivedAxisOn[iconOnlyAxis.split('#')[0]] = truthyOption(defs[iconOnlyAxis].variantOptions);
             }
             const firstText = (function findText(n) {
               if (n.text) return n.text;
               for (const c of (n.children || [])) { const t = findText(c); if (t) return t; }
               return null;
             })(child);
-            if (firstText) {
+            // MEASURED COPY BY CLASS (2026-11-30, gen-al-stepper). A set with
+            // several TEXT properties got the FIRST measured text on its FIRST
+            // property: a Stepper's active item put its counter "2" in Body
+            // and kept the "1" placeholder in its counter. Each TEXT property
+            // now takes the measured text whose nearest classed element names
+            // the wired node's parent frame (its BEM class, FIGMA-CLEANLINESS
+            // rule 4) or the node itself. Only when no property pairs by class
+            // does the first-text rule stand (single-label atoms: button,
+            // chip). Unwired master literals pair the same way after the
+            // curated swap below (NESTED MEASURED LITERALS).
+            let pairedText = 0;
+            const instTextNodes = inst.findAll((n) => n.type === 'TEXT');
+            for (const k of Object.keys(defs)) {
+              if (!defs[k] || defs[k].type !== 'TEXT') continue;
+              const wiredNode = instTextNodes.find((tn) => (tn.componentPropertyReferences || {}).characters === k);
+              const mt = wiredNode ? textByClass(wiredNode) : null;
+              if (mt !== null) { derived[k.split('#')[0]] = mt; pairedText += 1; }
+            }
+            if (firstText && !pairedText) {
               const textDef = Object.keys(defs).find((k) => defs[k] && defs[k].type === 'TEXT');
               if (textDef) derived[textDef.split('#')[0]] = firstText;
             }
@@ -1020,6 +2183,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             if (Object.keys(appliedDerived).length) {
               try { inst.setProperties(appliedDerived); }
               catch (e) { misses.add('derived-prop-set-failed:' + child.component + ':' + e.message); }
+            }
+            const appliedAxisOn = {};
+            for (const friendly of Object.keys(derivedAxisOn)) {
+              const key = resolveNestedPropKey(inst, friendly);
+              if (key) appliedAxisOn[key] = derivedAxisOn[friendly];
+            }
+            if (Object.keys(appliedAxisOn).length) {
+              try {
+                inst.setProperties(appliedAxisOn);
+                iconOnlyFace = Object.keys(derivedAxisOn).some((k) => ICON_ONLY_AXIS_NAMES.indexOf(k) !== -1);
+              }
+              catch (e) { misses.add('derived-axis-variant-missing:' + child.component + ':' + Object.keys(derivedAxisOn).map((k) => k + '=' + derivedAxisOn[k]).join(',') + ':' + e.message); }
             }
           }
           // Switch the instance to its curated properties BEFORE anything else
@@ -1046,9 +2221,16 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             //   "$when"      gates the whole entry (no match -> nothing applied)
             //   "$overrides" merges extra props on top of the base ones, first
             //                match onward, so the common props stay written once
+            // The interaction State is not a case axis, so it is absent from
+            // axisValues: a State condition falls back to this variant's own
+            // state (al-calendar's nav buttons follow its Disabled row).
             const matches = (cond) => {
               const av = axisValues || {};
               for (const k of Object.keys(cond || {})) {
+                if (k === 'State' && !(k in av) && state) {
+                  if (String(state).toLowerCase() !== String(cond[k]).toLowerCase()) return false;
+                  continue;
+                }
                 if (String(av[k]) !== String(cond[k])) return false;
               }
               return true;
@@ -1065,7 +2247,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             }
             const applied = {};
             for (const friendly of Object.keys(wanted || {})) {
-              if (friendly === '$glyphs' || friendly === '$when' || friendly === '$overrides') continue; // not properties
+              if (friendly === '$glyphs' || friendly === '$when' || friendly === '$overrides' || friendly === '$stroke' || friendly === '$expose') continue; // not properties
               const key = resolveNestedPropKey(inst, friendly);
               // A curated property the target set does not expose is a real
               // disagreement between curation and the live set (a renamed axis,
@@ -1084,7 +2266,17 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             // through the nested instance's override tree, in document order.
             // Runs AFTER setProperties, which would otherwise discard it.
             const wantGlyphs = (wanted && wanted.$glyphs) || null;
+            // $expose (2026-11-30, fix2-al-date-picker): the composite's copy
+            // lives on the nested set's own properties (Input Text/Placeholder,
+            // Field Note Text). Exposing the instance surfaces them on the
+            // composite's instances, so a designer edits the copy without
+            // drilling in. The listed contract props count as represented.
+            if (wanted && Array.isArray(wanted.$expose)) {
+              try { inst.isExposedInstance = true; }
+              catch (e) { misses.add('nested-expose-failed:' + child.component + ':' + e.message); }
+            }
             if (wantGlyphs && wantGlyphs.length) {
+              glyphsCurated = true;
               const wrappers = [];
               (function collectWrappers(n) {
                 if (!('children' in n)) return;
@@ -1112,6 +2304,121 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
                   if (glyphPaint) recolorIconChildren(inner, glyphPaint);
                 }
                 catch (e) { misses.add('nested-prop-glyph-swap-failed:' + child.component + ':' + gname); }
+              }
+            }
+            // $stroke (2026-11-29, gen-al-avatar): a ring the NESTING
+            // component's CSS switches on inside the nested one, for which the
+            // nested set has no property. al-avatar sets --al-badge-border-width
+            // to the theme border width md on its badge, and the dot's ::after
+            // then draws a ring of --al-badge-outline-color (fallback: the theme
+            // background neutral-default) around the dot. Pseudo-elements are
+            // not measured, so the ring is curated from both stylesheets as
+            // { color, width, align } Figma variable names and drawn as a
+            // STROKE OVERRIDE on the instance, both values bound to their
+            // variables and the width read back. Runs after setProperties,
+            // which would otherwise discard it. A ring outside the instance's
+            // box must not be clipped by the frames this build wrapped it in
+            // (createFrame clips by default; the CSS boxes they stand for are
+            // overflow visible, and the ring paints outside the dot in the
+            // browser): live run 2 drew only the ring's corners inside the
+            // 8px status frame, a dark square behind the dot. So every
+            // generated FRAME up to the variant root stops clipping; the root
+            // keeps its own curated clipping (rootClip).
+            const wantStroke = (wanted && wanted.$stroke) || null;
+            if (wantStroke) {
+              const strokePaint = await boundSolid(wantStroke.color);
+              if (!strokePaint) misses.add('nested-prop-stroke-unresolved:' + child.component + ':' + wantStroke.color);
+              else {
+                try {
+                  inst.strokes = [strokePaint];
+                  inst.strokeAlign = wantStroke.align || 'OUTSIDE';
+                  bindNum(inst, 'strokeWeight', wantStroke.width);
+                  const sbv = inst.boundVariables || {};
+                  if (!(sbv.strokeWeight || sbv.strokeTopWeight)) misses.add('nested-prop-stroke-width-unbound:' + child.component + ':' + wantStroke.width);
+                  if (inst.strokeAlign !== 'INSIDE') {
+                    for (let up = inst.parent; up && up.type === 'FRAME'; up = up.parent) up.clipsContent = false;
+                  }
+                } catch (e) { misses.add('nested-prop-stroke-failed:' + child.component + ':' + e.message); }
+              }
+            }
+          }
+          // NESTED MEASURED LITERALS (2026-11-30, gen-al-stepper). A visible
+          // TEXT node no property controls (a master literal, the Stepper
+          // Item counter "1") takes the measured copy its class pairs with
+          // (textByClass above) as a direct instance override, so the steps
+          // read 2 and 3 as in the browser. Runs AFTER the curated swap, which
+          // discards child edits. A failed write is named, never silent.
+          for (const tn of inst.findAll((n) => n.type === 'TEXT')) {
+            if (!tn.visible || (tn.componentPropertyReferences || {}).characters) continue;
+            const mt = textByClass(tn);
+            if (mt === null || mt === tn.characters) continue;
+            try {
+              const fnts = tn.getRangeAllFontNames(0, tn.characters.length);
+              let ok = true;
+              for (const fnt of fnts) { if (!(await loadFontPair(fnt))) ok = false; }
+              if (ok) tn.characters = mt;
+              else misses.add('nested-literal-font:' + child.component + ':' + tn.name);
+            } catch (e) { misses.add('nested-literal-failed:' + child.component + ':' + tn.name + ':' + e.message); }
+          }
+          // NESTED ICON SIZE (2026-11-29, decision #17). A composite may resize
+          // the icon INSIDE a nested component: alert.scss and toast.scss set
+          // --al-icon-width/height to theme/icon/@ (16px) on their close
+          // button's al-icon, so the browser draws a 16px glyph where the
+          // Button set's icon wrapper is bound to its own size token (24px on
+          // the Icon Only rows). A nested instance's WRAPPER ignores resize()
+          // (probed live twice), but the glyph inside the wrapper's SLOT is
+          // instance-owned: when a visible wrapper's MEASURED icon box (the
+          // nested node's al-icon descendants, paired in document order) is
+          // smaller, the glyph is sized FIXED to the measured box and the slot
+          // centres it - the wrapper keeps its bound size. Runs AFTER the
+          // curated glyph swap above (a swap re-materialises the glyph).
+          // Pairing needs equal counts; a measured icon LARGER than its
+          // wrapper cannot be drawn and is named. SCOPED to instances switched
+          // to the icon-only face above, where the icon IS the content: other
+          // nested sets' wrappers (al-input's, 20px against measured 24px in
+          // date-picker/select) are a separate, unaudited follow-up and keep
+          // today's behaviour.
+          // Also runs for CURATED glyphs ($glyphs, 2026-11-30): a composite
+          // that picks the icon also sizes it (date-picker's caret is
+          // al-c-icon--lg, 24px, in al-input's 20px Icon After). A wrapper
+          // ignores resize AND a rebound size variable (probed live), so a
+          // LARGER measured icon is drawn as the glyph at its measured size,
+          // centred in the wrapper's slot (the wrapper does not clip), and named.
+          if (iconOnlyFace || glyphsCurated) {
+            const measuredIcons = [];
+            (function collectIcons(n) {
+              if (n.component && /^al-icon/.test(n.component) && n.box && n.box.w >= 1 && n.box.h >= 1) { measuredIcons.push(n.box); return; }
+              for (const c of (n.children || [])) collectIcons(c);
+            })(child);
+            const shownWrappers = [];
+            (function collectShown(n) {
+              if (!('children' in n)) return;
+              for (const c of n.children) {
+                if (c.type === 'INSTANCE' && c.visible && (c.name === 'Icon Before' || c.name === 'Icon After')) shownWrappers.push(c);
+                else if (c.visible) collectShown(c);
+              }
+            })(inst);
+            if (measuredIcons.length && measuredIcons.length === shownWrappers.length) {
+              for (let wi = 0; wi < shownWrappers.length; wi += 1) {
+                const wrap = shownWrappers[wi];
+                const mb = measuredIcons[wi];
+                if (mb.w > wrap.width + 0.5 || mb.h > wrap.height + 0.5) {
+                  NESTED_ICON_OVERFLOW.push(child.component + ':' + wrap.name + ':' + Math.round(mb.w) + 'x' + Math.round(mb.h) + '>' + Math.round(wrap.width) + 'x' + Math.round(wrap.height));
+                }
+                if (Math.abs(mb.w - wrap.width) <= 0.5 && Math.abs(mb.h - wrap.height) <= 0.5) continue;
+                const glyph = wrap.findOne((g) => g.type === 'INSTANCE');
+                if (!glyph) { misses.add('nested-icon-size-glyph-missing:' + child.component); continue; }
+                try {
+                  glyph.layoutSizingHorizontal = 'FIXED';
+                  glyph.layoutSizingVertical = 'FIXED';
+                  glyph.resize(mb.w, mb.h);
+                  const holder = glyph.parent;
+                  if (holder && holder !== wrap && (holder.layoutMode === 'HORIZONTAL' || holder.layoutMode === 'VERTICAL')) {
+                    holder.primaryAxisAlignItems = 'CENTER';
+                    holder.counterAxisAlignItems = 'CENTER';
+                  }
+                  if (Math.abs(glyph.width - mb.w) > 0.5 || Math.abs(glyph.height - mb.h) > 0.5) misses.add('nested-icon-size-ignored:' + child.component + ':' + Math.round(mb.w) + 'x' + Math.round(mb.h));
+                } catch (e) { misses.add('nested-icon-size-failed:' + child.component + ':' + e.message); }
               }
             }
           }
@@ -1193,11 +2500,16 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
                 // width broke one word late. Its measured HEIGHT also tells
                 // us the line count — a single-line label (button, chip)
                 // must never wrap at all.
-                const innerMeas = (function fT(n) {
-                  if (n.text && n.box) return n;
-                  for (const c of (n.children || [])) { const r = fT(c); if (r) return r; }
+                // Copy inside a 1x1 sr-only clip (hideText's label) is never
+                // drawn, so it is never the wrap authority (2026-11-29): it
+                // measures as a one-glyph-wide column (al-dialog's close label
+                // 10x72) and conformed the icon-only close button to 10px.
+                const innerMeas = (function fT(n, hidden) {
+                  const clipped = hidden || !!(n.box && n.box.w <= 1 && n.box.h <= 1);
+                  if (n.text && n.box && !clipped) return n;
+                  for (const c of (n.children || [])) { const r = fT(c, clipped); if (r) return r; }
                   return null;
-                })(child);
+                })(child, false);
                 for (const tnode of instTexts) {
                   if (!tnode.visible || !tnode.characters.length) continue;
                   const fnts = tnode.getRangeAllFontNames(0, tnode.characters.length);
@@ -1246,6 +2558,81 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
                   ? Math.min(innerMeas.box.w, child.box.w)
                   : child.box.w;
                 inst.resize(wantInstW, inst.height);
+                // CONFORMED INTERIOR FILL (2026-11-29, gen-al-list). The conform
+                // above makes the instance FIXED at its measured width, which is
+                // often wider than the master's natural (hug) width. A master
+                // frame that HUGs keeps its natural width, and the MASTER's own
+                // alignment then decides where the spare width goes: the List
+                // Item master centres its link, so a List's rows drew their copy
+                // 14px right of the browser, past the List's own edge, and the
+                // Row case's gaps went uneven (ink gaps 39 / 21 px where the
+                // browser has 30 / 29). The measured subtree says what the browser did with
+                // that width: an interior box whose measured width spans the
+                // nested root (the SPANS-PARENT gate the instance itself answers
+                // to, 95%) fills it (the list item link is width calc(100% -
+                // xxs)). The conformed width is definite, so FILL is not
+                // circular. Paired by NAME - the frame carries its element's
+                // first BEM class (FIGMA-CLEANLINESS rule 4) - so a frame named
+                // anything else is never touched (a positive guard). Scope: the
+                // instance's own direct FRAME children, horizontal sizing only,
+                // and only when the instance took its OWN measured box (not the
+                // multi-line text-width conform). TEXT keeps the REWRAP policy
+                // above; nested instances keep their own size. A FILL that does
+                // not stick is named.
+                // DESCENDING (2026-11-29, gen-al-search): the same pairing, one
+                // level at a time, below every paired frame whose width is now
+                // definite (FILL or FIXED). The Input master's bordered box
+                // (al-c-input__input) HUGs inside its FILL al-c-input__container,
+                // so the direct-children pass widened the container and left the
+                // box at its natural 104-128px while the browser draws it the full
+                // width (input.al-c-input__input measures 223 of 223): Search,
+                // Select, Combobox and both date pickers showed a short field.
+                // Each level answers to the same gate against its OWN measured
+                // parent, and the descent stops at anything unpaired, at a HUG
+                // frame (a FILL child of a hug frame would shrink it) and at
+                // nested instances.
+                if (wantInstW === child.box.w && (inst.layoutMode === 'HORIZONTAL' || inst.layoutMode === 'VERTICAL')) {
+                  const firstClassOf = (m) => String((m && m.cls) || '').split(/\s+/)[0];
+                  const fillInterior = (frame, measured) => {
+                    const measuredKids = (measured.children || []).filter((m) => m && !m.spacer && m.box && m.box.w > 2 && m.box.h > 2);
+                    const contentW = frame.width - (frame.paddingLeft || 0) - (frame.paddingRight || 0);
+                    for (const k of frame.children) {
+                      if (k.type !== 'FRAME' || !k.visible || k.layoutPositioning === 'ABSOLUTE') continue;
+                      const twins = measuredKids.filter((m) => firstClassOf(m) === k.name);
+                      if (twins.length !== 1 || !(twins[0].box.w >= measured.box.w * 0.95)) continue;
+                      // Wider than the content box too (2026-11-30, regen-al-toast): the
+                      // Progress master's FIXED 240px track overhung the toast's 172px bar,
+                      // although the browser's track spans its host exactly. Spanning is
+                      // the fact; FILL is right whichever way the master's width is off.
+                      if (k.layoutSizingHorizontal !== 'FILL' && Math.abs(k.width - contentW) > 0.5) {
+                        try { k.layoutSizingHorizontal = 'FILL'; } catch (e) { /* named below */ }
+                        if (k.layoutSizingHorizontal === 'FILL') NESTED_INTERIOR_FILLED.push(child.component + ':' + k.name);
+                        else { misses.add('nested-interior-fill-ignored:' + child.component + ':' + k.name); continue; }
+                      }
+                      const definite = k.layoutSizingHorizontal === 'FILL' || k.layoutSizingHorizontal === 'FIXED';
+                      if (definite && (k.layoutMode === 'HORIZONTAL' || k.layoutMode === 'VERTICAL')) fillInterior(k, twins[0]);
+                    }
+                    // REPLACED-LEAF TEXT FILL (2026-11-30, gen-al-date-picker). A paired
+                    // frame whose measured twin is a childless box with no measured text (or only its placeholder)
+                    // is a replaced element (input.al-c-input__input): its copy is the
+                    // value/placeholder the measurement cannot see, drawn across its whole
+                    // content box. Its one TEXT child stands in for that box, so it fills
+                    // (one line, clipped, as an input renders). Without this the HUG
+                    // placeholder pulled Icon After next to the copy (Date Picker
+                    // Label=Shown) while the browser pins it to the right edge.
+                    const defW = frame.layoutSizingHorizontal === 'FILL' || frame.layoutSizingHorizontal === 'FIXED';
+                    if (frame !== inst && defW && frame.layoutMode === 'HORIZONTAL' && !(measured.children || []).length && (!measured.text || measured.placeholder)) {
+                      const texts = frame.children.filter((c) => c.type === 'TEXT' && c.visible);
+                      if (texts.length === 1) {
+                        const t = texts[0];
+                        try { t.layoutSizingHorizontal = 'FILL'; t.textAutoResize = 'HEIGHT'; t.textTruncation = 'ENDING'; t.maxLines = 1; } catch (e) { /* named below */ }
+                        if (t.layoutSizingHorizontal === 'FILL') NESTED_INTERIOR_FILLED.push(child.component + ':' + frame.name + '/' + t.name);
+                        else misses.add('nested-leaf-text-fill-ignored:' + child.component + ':' + frame.name);
+                      }
+                    }
+                  };
+                  fillInterior(inst, child);
+                }
               } catch (e) { misses.add('nested-text-rewrap-failed:' + child.component + ':' + e.message); }
             }
           }
@@ -1297,6 +2684,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             glyphName = glyphSpec[Math.min(i, glyphSpec.length - 1)];
             cur[child.component] = i + 1;
           }
+          // Per-variant form: this row's own axis values pick the glyph (the
+          // interaction State included, as State).
+          glyphName = glyphForVariant(glyphName, Object.assign({}, axisValues || {}, state ? { State: state } : {}));
           // SIZE / SWAP / RECOLOR ARE THREE INDEPENDENT STEPS (fixed 2026-08-27).
           // They used to share one "if (glyphName && nestedGlyphByName[glyphName])"
           // guard, so an UNRESOLVED Phosphor glyph skipped the recolor too — the
@@ -1313,10 +2703,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
               try { inst.resize(child.box.w, child.box.h); } catch (e) { /* keep natural size */ }
             }
             if (glyphName && nestedGlyphByName[glyphName]) {
+              // The glyph is a DESCENDANT, not a direct child: the current Icon
+              // master nests it inside a native SLOT ('icon Container'). The
+              // direct-children lookup found nothing, swapped nothing and said
+              // nothing, so every set kept the master's bootstrap glyph (Banner
+              // 3570:1351 shows ArrowArcLeft where 'Info' was curated). The
+              // $glyphs path below already searched this way.
               let nestedIconInst = null;
-              try { nestedIconInst = inst.children.find((c) => c.type === 'INSTANCE'); } catch (e) { nestedIconInst = null; }
+              try { nestedIconInst = inst.findOne((c) => c.type === 'INSTANCE'); } catch (e) { nestedIconInst = null; }
               if (nestedIconInst) {
                 try { nestedIconInst.swapComponent(nestedGlyphByName[glyphName]); } catch (e) { misses.add('nested-icon-swap-failed:' + child.component); }
+              } else {
+                misses.add('nested-icon-has-no-glyph-instance:' + child.component + ':' + glyphName);
               }
             } else if (glyphName) {
               // Named but unresolvable — a new glyph needs a human to bootstrap one
@@ -1326,9 +2724,69 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             // Recolor regardless: an icon inherits "currentColor" in the browser, so
             // it must follow this row's resolved content color even when the glyph
             // itself could not be swapped.
-            const ip = await boundSolid(nodeColor);
+            //
+            // The MEASURED svg paint wins when it names its own token (2026-11-29):
+            // measure-lib resolves each shape's fill through the component hooks
+            // (--al-icon-fill), so an alert's status icon is the alert's TONE
+            // (content/success-default ...), not the ink colour around it — the
+            // tone is what the icon means. A fill token that merely equals the
+            // case root's colour was inherited and follows the ROW instead (trap
+            // 9, the same rule as text), and a currentColor fill with no token
+            // anywhere up the walk takes the content default, like a text leaf —
+            // never the measured light-mode literal.
+            const svgFill = (function firstSvgFill(n) {
+              if (n.svg) for (const s of (n.svg.shapes || [])) if (s.fill) return s.fill;
+              for (const c of (n.children || [])) { const r = firstSvgFill(c); if (r) return r; }
+              return null;
+            })(child);
+            const ownIconFill = svgFill && svgFill.figma && svgFill.figma !== caseRootColor ? svgFill.figma : null;
+            const iconPaintVar = ownIconFill || nodeColor || (svgFill && svgFill.figma) || (svgFill && svgFill.currentColor ? 'theme/color/content/neutral-default' : null);
+            const ip = await boundSolid(iconPaintVar);
             if (ip) recolorIconChildren(inst, ip);
           }
+          // ABSOLUTE NESTED INSTANCE (2026-11-29, repair-al-toast): a nested
+          // component its composite positions out of flow (a curated overlay
+          // whose HOST is absolute: al-toast's close button) leaves the flow
+          // only now, after every step above sized and dressed it, and moves to
+          // its containing block (placeOverlay). In flow it made every
+          // dismissible toast 72px tall instead of 44/56.
+          if (child.absPos) placeOverlay(inst, child, parent, 'overlay-place-failed:' + child.component);
+          continue;
+        }
+        // SPACER (measured 2026-11-29): an in-flow visibility:hidden node paints
+        // nothing but keeps its box (the last stepper item's connector). It
+        // used to fall through as content-less and vanish, so every variant
+        // that has one hugged smaller than the browser. Reserved as an
+        // unpainted frame of the measured box. A zero-area spacer contributes
+        // nothing in CSS except the parent's gap around it, so it is kept only
+        // where the parent has one (al-accordion-panel's collapsed body is
+        // 175x0 under a display:block parent: dropped).
+        if (child.spacer && !(child.children || []).length) {
+          if (insetRec) insetRec.done = true; // an unpainted reservation: its inline offset shows nothing
+          const sw = child.box ? child.box.w : 0;
+          const sh = child.box ? child.box.h : 0;
+          const nt = (node && node.tokens) || {};
+          const parentHasGap = !!(nt['gap'] || nt['column-gap'] || nt['row-gap'] || (node && node.gapPx));
+          if ((sw >= 1 && sh >= 1) || parentHasGap) {
+            const sp = figma.createFrame();
+            sp.name = child.cls ? String(child.cls).split(/\s+/)[0] : child.tag;
+            parent.appendChild(sp);
+            sp.fills = [];
+            // A leading block inset above an unpainted reservation is the
+            // same empty space as a taller reservation.
+            if (blockInsetRec) blockInsetRec.done = true;
+            sp.resize(Math.max(sw, 0.01), Math.max(sh + (blockInsetRec ? blockInsetRec.px : 0), 0.01));
+          }
+          continue;
+        }
+        // INLINE SVG (G4): vectors from the measured svg fact, each shape's
+        // paint bound to its token variable — never the paint-less path
+        // leaves, which used to miss as leaf-no-paint:path (al-spinner,
+        // al-logo). A page-lane raster of the same element keeps the raster
+        // path below, unchanged.
+        if (child.svg && !child.imgB64 && !child.imgRef) {
+          const host = await buildSvgVectors(child, parent);
+          if (host) bindNum(host, 'opacity', t['opacity']);
           continue;
         }
         // TEXT-BEARING LEAF: a childless node carrying its OWN color token
@@ -1399,7 +2857,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
          *
          * NOTE: no backticks in comments here - trap 3.
          */
-        const isFormControl = ['input', 'textarea', 'select'].indexOf(String(child.tag)) !== -1;
+        // An empty control's measured PLACEHOLDER (child.placeholder) is its text, so it
+        // is drawn as one (al-command-palette's search input, 2026-11-30).
+        const isFormControl = ['input', 'textarea', 'select'].indexOf(String(child.tag)) !== -1 && !child.placeholder;
+        // G1: a painted text leaf becomes a box holding its text (see
+        // promoteTextBox). Promoted, it has a child, so it is no longer a text
+        // leaf and the container path below draws it.
+        if (OPS.anatomySource !== 'measured-page' && !isFormControl && !(child.children || []).length && !child.component
+          && (child.text || t['color'])
+          && !(node && child.tag === node.tag && (child.cls || null) === (node.cls || null))
+          && hasOwnBoxFacts(child, STATE_TOKENS_BY_PATH[childPath] ? { ...STATE_TOKENS_BY_PATH[childPath], ...t } : t)) {
+          child = promoteTextBox(child, t);
+        }
         const isTextLeaf = !isFormControl && !(child.children || []).length && !child.component && (child.text || t['color']);
         if (isTextLeaf) {
           const tn = figma.createText();
@@ -1407,8 +2876,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // parameterized component, and the Text-property wiring stamps its
           // default over whichever 'Label' it picks (it took the footer's
           // quote, then the cite, in successive rounds). Literal: names are
-          // never wired (trap 7's convention).
-          tn.name = 'Label';
+          // never wired (trap 7's convention). A component text is named for
+          // what it is in code (textLayerName).
+          tn.name = textLayerName(child, node);
           // Weight: token first, then the page-lane measured font-weight
           // literal (the lead rendered Bold when the site says 400 — hero
           // round 4). Family: the measured per-node family (round 6 — the
@@ -1427,6 +2897,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // clamped used size). Absent on library contracts: no-op there.
           if (child.fsPx) tn.fontSize = child.fsPx;
           if (child.lhPx) tn.lineHeight = { unit: 'PIXELS', value: child.lhPx };
+          if (child.lhPx && OPS.anatomySource !== 'measured-page') measuredLineHeight.set(tn, child.lhPx);
+          applyTextFacts(tn, child);
           // PADDING WRAPPER (round 8 — the terminal body's 20/24 padding):
           // a text leaf emitted as bare TEXT loses its padding box. Real
           // measured padding gets a transparent auto-layout wrapper that
@@ -1460,11 +2932,41 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // that width rather than dictate it. Left auto-sizing, a sentence
           // renders as one very long line and overflows every ancestor - the
           // banner's message did exactly that at 581px inside a 528px row.
+          // SPANS-PARENT gate for text (2026-11-29, gen-al-avatar; the same
+          // 95% test the nested-instance gate above uses, FIGMA-CLEANLINESS
+          // rule 7): a ONE-line leaf whose MEASURED box is narrower than its
+          // parent's measured box never filled that parent in the browser -
+          // the parent's flex alignment placed it (al-avatar's initials:
+          // 21.9px wide, centred in the 40px circle by justify-content and
+          // align-items center). Filled, it renders LEFT-aligned (Figma's
+          // default; no text-align fact is measured). So when the parent's
+          // auto-layout alignment along the text's inline axis is CENTER or
+          // MAX, the leaf keeps hug and that alignment places it, as the
+          // browser did. Where the alignment is MIN, hug and fill draw the
+          // text in the same place, so the leaf keeps FILL and the
+          // wrap-at-the-container behaviour CSS gives longer copy. A
+          // multi-line leaf (taller than 1.9 font sizes, the rewrap rule's
+          // line test) and a growing leaf always fill and wrap - the banner
+          // case above. Component lane only, like G1: the page lane pairs its
+          // nodes positionally.
+          let textKeepsHug = false;
+          if (OPS.anatomySource !== 'measured-page' && holder === parent
+            && !(child.layout && child.layout.grow)
+            && child.box && node && node.box && node.box.w >= 1
+            && child.box.w < node.box.w * 0.95
+            && child.box.h <= (child.fsPx ? child.fsPx * 1.9 : 40)) {
+            try {
+              const inlineAlign = parent.layoutMode === 'HORIZONTAL' ? parent.primaryAxisAlignItems : parent.counterAxisAlignItems;
+              textKeepsHug = inlineAlign === 'CENTER' || inlineAlign === 'MAX';
+            } catch (e) { /* not an auto-layout frame */ }
+          }
           try {
             const ps = holder.layoutSizingHorizontal;
-            if (ps === 'FIXED' || ps === 'FILL' || (holder !== parent && holder.layoutMode === 'VERTICAL' && holder.layoutSizingHorizontal === 'FILL')) {
+            if (textKeepsHug) { /* hug: the parent's alignment places it */ }
+            else if (ps === 'FIXED' || ps === 'FILL' || (holder !== parent && holder.layoutMode === 'VERTICAL' && holder.layoutSizingHorizontal === 'FILL')) {
               tn.textAutoResize = 'HEIGHT';
               tn.layoutSizingHorizontal = 'FILL';
+              if (child.box && child.box.h <= (child.fsPx ? child.fsPx * 1.9 : 40)) ONE_LINE_FILL.push(tn);
             }
           } catch (e) { /* not an auto-layout child */ }
           const ownColor = t['color'] && t['color'] !== caseRootColor ? t['color'] : null;
@@ -1492,11 +2994,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             }
           }
           // MARGIN-AUTO child (round 7 — the terminal title at the bar's far
-          // end): expressed as an absolute child at its measured offset.
-          if (child.absPos) {
-            try { tn.layoutPositioning = 'ABSOLUTE'; tn.x = child.absPos.x; tn.y = child.absPos.y; }
-            catch (e4) { misses.add('snippet-abs-pos-failed:Label'); }
-          }
+          // end): expressed as an absolute child at its measured offset
+          // (placeOverlay: its containing block and anchors when measured).
+          if (child.absPos) placeOverlay(tn, child, parent, 'snippet-abs-pos-failed:Label');
           bindNum(tn, 'opacity', t['opacity']);
           textNodes.push(tn);
           continue;
@@ -1518,9 +3018,26 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // (found by walk-trace instrumentation; nothing downstream ever
           // saw them). NOTE: no backticks in comments here — trap 3.
           const hasPaint = t['background-color'] || glyphBorderColor
-            || child.imgB64 || child.imgRef || child.gridTex || child.bgCss || (child.bcCss && child.bwPx > 0);
+            || child.imgB64 || child.imgRef || child.gridTex || child.bgCss || (child.bcCss && child.bwPx > 0)
+            // A gradient-only fill (al-skeleton's bar) or a shadow-only box is
+            // visible paint too — it used to be skipped as paint-less.
+            || (child.gradients && child.gradients.length) || (child.shadow && child.shadow.length);
           const bw = child.box ? child.box.w : 0;
           const bh = child.box ? child.box.h : 0;
+          // An EMPTY TABLE CELL is a column slot, not nothing: table cells are
+          // always in flow, so its measured box is space the row really
+          // reserves (al-calendar's leading blanks; skipped, day 1 moved under
+          // Sunday). Reserved unpainted, like a spacer. Other paint-less
+          // leaves may be overlays (a native input under a custom control),
+          // which no component-lane fact can tell apart, so they still skip.
+          if (!hasPaint && bw >= 1 && bh >= 1 && child.layout && child.layout.display === 'table-cell') {
+            const cellBox = figma.createFrame();
+            cellBox.name = child.cls ? String(child.cls).split(/\s+/)[0] : child.tag;
+            parent.appendChild(cellBox);
+            cellBox.fills = [];
+            cellBox.resize(bw, bh);
+            continue;
+          }
           if (!hasPaint || bw < 1 || bh < 1) {
             if (t['outline-color']) pendingOutline = { color: t['outline-color'], width: t['outline-width'], offset: t['outline-offset'] };
             /**
@@ -1534,19 +3051,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
              * debugging round; a named miss costs nothing.
              */
             if (bw >= 1 && bh >= 1) misses.add('leaf-no-paint:' + (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag));
+            if (insetRec) insetRec.done = true; // nothing drawn, so no inset to place
             continue;
           }
           const g = figma.createFrame();
           g.name = child.cls ? String(child.cls).split(/\s+/)[0] : child.tag;
           parent.appendChild(g);
           g.fills = [];
+          markClip(g, child);
           g.resize(bw, bh);
           // ABSOLUTE OVERLAY (texture/murmur — same rule as the container
           // branch): measured offset, document order preserves z-order.
-          if (child.absPos) {
-            try { g.layoutPositioning = 'ABSOLUTE'; g.x = child.absPos.x; g.y = child.absPos.y; }
-            catch (e) { misses.add('snippet-abs-pos-failed:' + g.name); }
-          }
+          if (child.absPos) placeOverlay(g, child, parent, 'snippet-abs-pos-failed:' + g.name);
           { const p2 = await boundSolid(t['background-color']); if (p2) g.fills = [p2]; }
           if (!t['background-color'] && child.bgCss) { const lp = cssSolid(child.bgCss); if (lp) g.fills = [lp]; }
           // NATIVE GRID TEXTURE (round 6, owner principle: CSS-described
@@ -1588,8 +3104,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
               g.fills = [{ type: 'IMAGE', scaleMode: 'FILL', imageHash: img.hash }];
             } catch (e) { misses.add('snippet-image-fill-failed:' + g.name); }
           }
-          const radiusVar2 = t['border-radius'] || t['border-top-left-radius'];
-          if (radiusVar2) for (const fld of ['topLeftRadius', 'topRightRadius', 'bottomRightRadius', 'bottomLeftRadius']) bindNum(g, fld, radiusVar2);
+          if (!child.gridTex && !child.imgRef && !child.imgB64) await applyGradients(g, child.gradients, child.box, g.name);
+          await applyShadow(g, t['box-shadow'], child.shadow, g.name);
+          if (bindCorners(g, t)) { /* token-bound, per corner (G8) */ }
           else if (child.radPx) {
             g.topLeftRadius = child.radPx[0]; g.topRightRadius = child.radPx[1];
             g.bottomRightRadius = child.radPx[2]; g.bottomLeftRadius = child.radPx[3];
@@ -1662,7 +3179,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // (texture/murmur) or a literal-styled surface has no token yet
           // absolutely must build (hero round 4).
           || child.imgB64 || child.imgRef || child.bgCss || child.bcCss;
-        if (!hasContent) continue; // bare structural leaf (ripple spans etc.) — nothing canvas-expressible to build
+        if (!hasContent) { if (insetRec) insetRec.done = true; continue; } // bare structural leaf (ripple spans etc.) — nothing canvas-expressible to build, so no inset to place
         const f = figma.createFrame();
         // An annotated child whose set did not resolve renders as a coarse
         // frame NAMED for the missing component, so the gap is visible on
@@ -1670,6 +3187,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         f.name = child.component ? child.component + ' (set unresolved)' : (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag);
         parent.appendChild(f);
         f.fills = [];
+        markClip(f, child);
         // ABSOLUTE OVERLAY (page lane; hero round 4): the hero's texture and
         // murmur layers are position:absolute stacked BEHIND the content.
         // Auto layout would stack them as flow siblings; layoutPositioning
@@ -1677,12 +3195,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // their measured box (resize's both-axes-FIXED side effect is exactly
         // right for an overlay). Document order preserves z-order.
         if (child.absPos && child.box) {
-          try {
-            f.layoutPositioning = 'ABSOLUTE';
-            f.x = child.absPos.x;
-            f.y = child.absPos.y;
-            f.resize(Math.max(child.box.w, 1), Math.max(child.box.h, 1));
-          } catch (e) { misses.add('snippet-abs-pos-failed:' + f.name); }
+          placeOverlay(f, child, parent, 'snippet-abs-pos-failed:' + f.name);
+          if (f.layoutPositioning === 'ABSOLUTE') {
+            try { f.resize(Math.max(child.box.w, 1), Math.max(child.box.h, 1)); }
+            catch (e) { misses.add('snippet-abs-pos-failed:' + f.name); }
+          }
         }
         const isFlex = !!(child.layout && (child.layout.display === 'flex' || child.layout.display === 'inline-flex'));
         // Axis comes from 'display', NOT from 'direction' — see layoutAxisFor.
@@ -1705,10 +3222,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // align-items/justify-content are real facts for GRID too (round 8
         // — the hero's two-column grid uses align-items flex-end, which is
         // what bottom-aligns the terminal aside). No backticks here: trap 3.
-        if (isFlex || child.layout.display === 'grid') {
+        if (isFlex || (child.layout && child.layout.display === 'grid')) {
           f.counterAxisAlignItems = child.layout.align === 'center' ? 'CENTER' : child.layout.align === 'flex-end' ? 'MAX' : 'MIN';
           f.primaryAxisAlignItems = child.layout.justify === 'center' ? 'CENTER' : child.layout.justify === 'flex-end' ? 'MAX' : child.layout.justify === 'space-between' ? 'SPACE_BETWEEN' : 'MIN';
         }
+        if (!isFlex && !(child.layout && /grid/.test(String(child.layout.display)))) applyFlowAlign(f, child.layout);
         f.primaryAxisSizingMode = 'AUTO';
         f.counterAxisSizingMode = 'AUTO';
         if (child.layout?.fillInline) {
@@ -1745,8 +3263,16 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // max-content width and overflow its own container.
         if (child.layout && child.layout.grow) {
           try {
-            if (parent.layoutMode === 'HORIZONTAL' && ['FIXED','FILL'].includes(parent.layoutSizingHorizontal) && !(child.layout.fillInline && parent.layoutWrap === 'WRAP')) f.layoutSizingHorizontal = 'FILL';
-            else if (parent.layoutMode === 'VERTICAL' && ['FIXED','FILL'].includes(parent.layoutSizingVertical)) f.layoutSizingVertical = 'FILL';
+            if (parent.layoutMode === 'HORIZONTAL' && ['FIXED','FILL'].includes(parent.layoutSizingHorizontal) && !(child.layout.fillInline && parent.layoutWrap === 'WRAP')) {
+              f.layoutSizingHorizontal = 'FILL';
+              // A FILL item in a WRAPPING row has no width of its own, so Figma
+              // packs every sibling onto the first line and squeezes it to
+              // nothing (al-card layout=inline: its body broke into one word
+              // per line and the actions row never wrapped). Its MEASURED used
+              // width is the floor the browser laid the line out with
+              // (2026-11-30, regen-al-card).
+              if (parent.layoutWrap === 'WRAP' && child.box && child.box.w > 2) f.minWidth = child.box.w;
+            } else if (parent.layoutMode === 'VERTICAL' && ['FIXED','FILL'].includes(parent.layoutSizingVertical)) f.layoutSizingVertical = 'FILL';
           } catch (e) { /* parent is not an auto-layout frame */ }
         }
         // CROSS-AXIS STRETCH. In CSS a block-level child fills its
@@ -1784,6 +3310,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             try {
               const ps = parent.layoutSizingVertical;
               if (ps === 'FIXED' || ps === 'FILL') f.layoutSizingVertical = 'FILL';
+              // A HUGGING row is not a dead end: its height is its tallest
+              // child's, so the stretch is decided once the row is built.
+              else if (child.box && parent.layoutWrap !== 'WRAP') rowStretch.push({ node: f, box: child.box });
             } catch (e) { /* parent is not an auto-layout frame */ }
           }
         }
@@ -1800,7 +3329,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             const img = figma.createImage(figma.base64Decode(child.imgB64));
             f.fills = [{ type: 'IMAGE', scaleMode: 'FILL', imageHash: img.hash }];
           } catch (e) { misses.add('snippet-image-fill-failed:' + f.name); }
+        } else {
+          await applyGradients(f, child.gradients, child.box, f.name);
         }
+        await applyShadow(f, t['box-shadow'], child.shadow, f.name);
+        if (t['outline-color']) OWN_OUTLINES.push({ f: f, color: t['outline-color'], width: t['outline-width'], offset: t['outline-offset'] });
         bindNum(f, 'itemSpacing', t['column-gap'] || t['gap']);
         bindNum(f, 'paddingTop', t['padding-top'] || t['padding']);
         bindNum(f, 'paddingBottom', t['padding-bottom'] || t['padding']);
@@ -1822,6 +3355,34 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // visually identical to the margin it recovers).
         if (child.mbPx) f.paddingBottom = (f.paddingBottom || 0) + child.mbPx;
         if (child.mrPx) f.paddingRight = (f.paddingRight || 0) + child.mrPx;
+        // The LEADING INSET becomes the frame's own leading padding, the same
+        // recovery as the trailing margins above: on a box with no paint of its
+        // own in ANY state that is pixel-identical to the margin. A box that
+        // paints (fill, border, shadow, gradient, image, outline) or binds its
+        // own left padding would draw its paint, or lose its token, under the
+        // inset; that needs a wrapper this builder does not make, so it is
+        // named rather than drawn wrong. Decided per PATH across states, so
+        // every variant of the set keeps one structure.
+        if (insetRec) {
+          insetRec.done = true;
+          const tAll = Object.assign({}, child.tokens || {}, STATE_TOKENS_BY_PATH[childPath] || {}, t);
+          const paintsOwnBox = hasVisibleBoxPaint(child, tAll) || !!(tAll['box-shadow'] || tAll['outline-color']
+            || (child.shadow && child.shadow.length) || child.imgB64 || child.imgRef || child.bgCss || child.bcCss);
+          if (paintsOwnBox || tAll['padding-left'] || tAll['padding']) misses.add('inset-unexpressed:' + insetRec.name + ':' + insetRec.px);
+          else f.paddingLeft = (f.paddingLeft || 0) + insetRec.px;
+        }
+        // The LEADING BLOCK INSET is recovered the same way, as top padding:
+        // on a box that paints nothing in any state and binds no top padding
+        // it is pixel-identical to the margin (al-stat's change line, 12px
+        // below the label). Anything else is named, never drawn wrong.
+        if (blockInsetRec) {
+          blockInsetRec.done = true;
+          const tAllB = Object.assign({}, child.tokens || {}, STATE_TOKENS_BY_PATH[childPath] || {}, t);
+          const paintsOwnBoxB = hasVisibleBoxPaint(child, tAllB) || !!(tAllB['box-shadow'] || tAllB['outline-color']
+            || (child.shadow && child.shadow.length) || child.imgB64 || child.imgRef || child.bgCss || child.bcCss);
+          if (paintsOwnBoxB || tAllB['padding-top'] || tAllB['padding']) misses.add('block-inset-unexpressed:' + blockInsetRec.name + ':' + blockInsetRec.px);
+          else f.paddingTop = (f.paddingTop || 0) + blockInsetRec.px;
+        }
         // WRAP ROW GAP (round 8 - the chip rows touched): CSS gap sets
         // BOTH axes; Figma's cross-axis wrap spacing is its own property.
         if (f.layoutMode === 'HORIZONTAL' && layoutWrapsFor(child.layout)) {
@@ -1850,6 +3411,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             else if (f.layoutMode === 'HORIZONTAL') { f.primaryAxisSizingMode = 'FIXED'; f.counterAxisSizingMode = 'AUTO'; }
           } catch (e) { /* keep hug */ }
         }
+        // TABLE CELLS own their measured COLUMN width, exactly as grid children
+        // own their track (above): a table's column widths are definite by
+        // table layout, so a cell that hugged its content (al-calendar's
+        // day-button cells, al-table's text cells) broke column alignment
+        // from row to row. Height keeps hugging (FIGMA-CLEANLINESS rule 6).
+        if (child.layout && child.layout.display === 'table-cell' && child.box && child.box.w >= 1) {
+          try {
+            f.resize(child.box.w, Math.max(f.height, 1));
+            if (f.layoutMode === 'VERTICAL') { f.counterAxisSizingMode = 'FIXED'; f.primaryAxisSizingMode = 'AUTO'; }
+            else { f.primaryAxisSizingMode = 'FIXED'; f.counterAxisSizingMode = 'AUTO'; }
+          } catch (e) { /* keep hug */ }
+        }
         // GRID GUTTER CENTERING — v1 of the grid-track gap (fill-facts spec
         // T10; hero learnings note 2026-08-28). grid→HORIZONTAL carries no
         // track sizes, so a constrained layout's fluid outer gutters vanish
@@ -1864,8 +3437,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             if (gpad > 1) { f.paddingLeft = gpad; f.paddingRight = gpad; }
           }
         }
-        const radiusVar = t['border-radius'] || t['border-top-left-radius'];
-        if (radiusVar) for (const fld of ['topLeftRadius', 'topRightRadius', 'bottomRightRadius', 'bottomLeftRadius']) bindNum(f, fld, radiusVar);
+        if (bindCorners(f, t)) { /* token-bound, per corner (G8) */ }
         else if (child.radPx) {
           // Page-lane literal radii [tl,tr,br,bl] when no token matched.
           f.topLeftRadius = child.radPx[0]; f.topRightRadius = child.radPx[1];
@@ -1880,6 +3452,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             if(child.bw4) {
               [f.strokeTopWeight,f.strokeRightWeight,f.strokeBottomWeight,f.strokeLeftWeight]=child.bw4;
               f.strokesIncludedInLayout=true;
+              await bindStrokeWeights(f, t, child.bw4, f.name);
             }
           }
         } else if (child.bcCss && child.bwPx > 0) {
@@ -1897,6 +3470,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
               } catch (e) { f.strokeWeight = child.bwPx; }
             } else f.strokeWeight = child.bwPx;
           }
+        } else if (child.bw4) {
+          await applyTransparentBorder(f, t, child.bw4, f.name);
         }
         bindNum(f, 'opacity', t['opacity']);
         // MIXED CONTENT (footer round 3): a frame node carries its OWN text
@@ -1914,6 +3489,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           tn2.name = 'Literal: ' + String(mixedText).slice(0, 24);
           tn2.fontName = await fontFam(child.ffCss, styleFromWeightVar(t['font-weight']) || weightStyleFromCss(child.fwCss) || 'Regular');
           tn2.characters = mixedText;
+          applyTextFacts(tn2, { textCase: child.textCase });
           tn2.fontSize = LABEL_FONT_SIZE;
           if (child.fsPx) tn2.fontSize = child.fsPx;
           if (child.lhPx) tn2.lineHeight = { unit: 'PIXELS', value: child.lhPx };
@@ -1922,7 +3498,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             const psm = f.layoutSizingHorizontal;
             if (f.layoutMode === 'VERTICAL' && (psm === 'FIXED' || psm === 'FILL')) { tn2.textAutoResize = 'HEIGHT'; tn2.layoutSizingHorizontal = 'FILL'; }
           } catch (e) { /* not sizable */ }
-          const p3 = await boundSolid(t['color'] || null);
+          // No own colour token: inherit, as CSS does (the palette footer's hint
+          // text drew black, 2026-11-30). The page lane keeps its literal fcCss.
+          const p3 = await boundSolid(t['color'] || (child.fcCss ? null : (nodeColor || 'theme/color/content/neutral-default')));
           if (p3) tn2.fills = [p3];
           else if (child.fcCss) { const lp3 = cssSolid(child.fcCss); if (lp3) tn2.fills = [lp3]; }
           textNodes.push(tn2);
@@ -1932,9 +3510,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // A leading dash/em-dash means the text CONTINUES its sibling
         // ("<span>Jessi Hall</span> — Producer") — emit it after (T24: the
         // testimonial attribution rendered role-then-name).
-        const textTrails = tinyFirstKid || /^[\s–—-]/.test(String(mixedText || ''));
+        const textTrails = tinyFirstKid || child.ownTextAfter || /^[\s–—-]/.test(String(mixedText || ''));
         if (!textTrails) await emitOwnText();
-        await buildAnatomyChildren(child, f, state, childPath, nodeColor, axisValues, caseRootColor, iconCursor, propsCursor);
+        CB_STACK.push(f);
+        try { await buildAnatomyChildren(child, f, state, childPath, nodeColor, axisValues, caseRootColor, iconCursor, propsCursor); }
+        finally { CB_STACK.pop(); }
         if (textTrails) await emitOwnText();
         // A container whose children ALL got skipped (paintless inputs,
         // CSS-drawn thumbs, 0-box ripples) is really a glyph: a childless
@@ -1944,15 +3524,251 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         if (!f.children.length) {
           if (child.box && child.box.w >= 1 && child.box.h >= 1) f.resize(child.box.w, child.box.h);
           else f.remove();
+        } else if (child.__textBox) {
+          // G1: a promoted text box is never smaller than its measured box.
+          growToBox(f, child.box);
+        } else if (child.box && hasVisibleBoxPaint(child, t) && !f.findOne((n) => n.type === 'TEXT')) {
+          // The same rule for a PAINTED box that holds no text (an icon in a
+          // 32px status circle — the stepper's Complete counter hugged its
+          // 16px glyph): nothing in it has font metrics, so a shortfall is a
+          // CSS-imposed size, not noise. Boxes holding text keep hug.
+          growToBox(f, child.box);
         }
+        // RELATIVE OFFSET (contract layout.relInsetStart, 2026-11-30,
+        // fix-al-stepper-item). A position:relative box paints its content
+        // dx px right of the slot it occupies; the slot keeps its measured
+        // size. Auto layout form: the frame keeps the measured width (FIXED,
+        // height still hugs), dx becomes leading padding, content packs at the
+        // start and is not clipped, so it overflows the trailing edge exactly
+        // as in CSS (the stepper's connector runs on toward the next step).
+        // Exact only when the built content fills the measured width and the
+        // box paints nothing of its own; anything else is NAMED.
+        const relPx = (child.layout && child.layout.relInsetStart) || 0;
+        if (relPx && f && !f.removed) {
+          const relName = child.component || (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag);
+          const tAllR = Object.assign({}, child.tokens || {}, STATE_TOKENS_BY_PATH[childPath] || {}, t);
+          const paintsR = hasVisibleBoxPaint(child, tAllR) || !!(tAllR['box-shadow'] || tAllR['outline-color']
+            || (child.shadow && child.shadow.length) || child.imgB64 || child.imgRef || child.bgCss || child.bcCss);
+          const fits = child.box && Math.abs(f.width - child.box.w) <= 1.5;
+          if (relPx > 0 && fits && !paintsR && !tAllR['padding-left'] && !tAllR['padding']
+            && f.layoutMode === 'HORIZONTAL' && f.layoutPositioning !== 'ABSOLUTE') {
+            try {
+              f.paddingLeft = (f.paddingLeft || 0) + relPx;
+              f.primaryAxisAlignItems = 'MIN';
+              f.primaryAxisSizingMode = 'FIXED';
+              f.resize(child.box.w, Math.max(f.height, 0.01));
+              f.counterAxisSizingMode = 'AUTO';
+              f.clipsContent = false;
+            } catch (e) { misses.add('rel-inset-unexpressed:' + relName + ':' + relPx); }
+          } else misses.add('rel-inset-unexpressed:' + relName + ':' + relPx);
+        }
+      }
+      // ROW STRETCH INTO A HUGGING ROW (2026-11-29, gen-al-alert). In CSS a
+      // flex row's line is as tall as its tallest item, and every item whose
+      // effective align-self is normal/stretch is stretched to it, whether or
+      // not the row's own height is definite. The stretch rule above only
+      // fired under a FIXED/FILL row ("fill-inside-hug is circular"), which is
+      // circular only when EVERY child fills. Probed live: a FILL child of a
+      // HUG row takes the height of its tallest non-filling sibling, the row
+      // keeps hugging, and the child follows when that sibling grows. So a
+      // frame recorded above FILLs when (a) its MEASURED box spans the row
+      // line (its height equals the tallest measured sibling's: the browser
+      // stretched it), and (b) it built SHORTER than the tallest built child;
+      // the tallest child(ren) keep hugging, so the row's height stays
+      // defined. al-alert's dismissible rows are the case that found it: the
+      // status icon's 24px holder measures 40 tall beside the 40px close
+      // button and centers the glyph in it; hugging, it sat 8px high.
+      // Frames only: a nested INSTANCE keeps its own set's size (rule 7) and
+      // the definite-parent rule above. A stretched frame's own descendants
+      // are not re-stretched (no measured case needs it yet).
+      if (rowStretch.length) {
+        try {
+          const inFlowKids = parent.children.filter((n) => n.visible !== false && n.layoutPositioning !== 'ABSOLUTE');
+          const builtMax = Math.max(0, ...inFlowKids.map((n) => n.height));
+          const measuredMax = Math.max(0, ...kids.filter((k) => k && k.box && !k.absPos && !(k.box.w <= 2 && k.box.h <= 2)).map((k) => k.box.h));
+          for (const rs of rowStretch) {
+            if (!rs.node || rs.node.removed || rs.node.parent !== parent) continue;
+            if (rs.box.h >= measuredMax - 0.5 && rs.node.height < builtMax - 0.5) rs.node.layoutSizingVertical = 'FILL';
+          }
+        } catch (e) { misses.add('row-stretch-failed:' + (parent.name || '?') + ':' + e.message); }
+      }
+      // CSS MARGINS step 3: the margins the parent could not absorb become each
+      // child's own padding or a transparent margin wrapper (after the row
+      // stretch above, so a stretched frame keeps its FILL inside a wrapper).
+      applyMarginResiduals(marginPlan, parent, kids, path, builtFrom, parent.children.length);
+      // FLEX ORDER (2026-11-30, regen-al-card): a measured non-zero 'order'
+      // moves an item in the painted sequence while the anatomy keeps DOM
+      // order (its child indices are the state-override paths). Once every
+      // child is built (margin wrappers replace 1:1), each child's built range
+      // is regrouped by a STABLE sort on its order, flex and grid parents only.
+      if (kids.some((k) => k && k.layout && typeof k.layout.order === 'number')
+        && /flex|grid/.test(String((node.layout && node.layout.display) || ''))) {
+        try {
+          const groups = [];
+          const endAll = parent.children.length;
+          for (let ci = 0; ci < kids.length; ci++) {
+            if (typeof builtFrom[ci] !== 'number') continue;
+            let end = endAll;
+            for (let x = ci + 1; x < kids.length; x++) if (typeof builtFrom[x] === 'number') { end = builtFrom[x]; break; }
+            groups.push({ ci, order: (kids[ci].layout && kids[ci].layout.order) || 0, nodes: parent.children.slice(builtFrom[ci], end) });
+          }
+          const sorted = groups.map((g, i) => ({ g, i })).sort((a, b) => (a.g.order - b.g.order) || (a.i - b.i)).map((x) => x.g);
+          let at = groups.length ? builtFrom[groups[0].ci] : 0;
+          for (const g of sorted) for (const n of g.nodes) parent.insertChild(at++, n);
+        } catch (e) { misses.add('flex-order-unexpressed:' + (parent.name || '?') + ':' + e.message); }
+      }
+      // An inset no path expressed (a nested instance, a text, glyph or svg
+      // leaf, a spacer) is NAMED: silence is the one forbidden failure.
+      for (const r of insetRecs) if (!r.done) misses.add((r.miss || 'inset-unexpressed') + ':' + r.name + ':' + r.px);
+    }
+
+    // ABSOLUTE OVERLAY PLACEMENT (2026-11-29, repair-al-toast). A contract
+    // absPos (emit-contracts.mjs overlayOffsetOf, selected by the curated
+    // absoluteOverlays) is the box's offset from its CSS CONTAINING BLOCK, the
+    // nearest positioned ancestor, absPos.up anatomy levels above its parent.
+    // Figma places an absolute child against its PARENT frame, so the node
+    // moves into that ancestor's frame (CB_STACK): al-toast's close button is
+    // a child of the static .al-c-toast__wrapper in the DOM but is positioned
+    // against the relative toast root (toast.scss .al-c-toast__close-button);
+    // left in the 172px wrapper at x 180 it would hang outside it, and stay
+    // behind when a toast instance is stretched. With no up and no inset this
+    // is exactly the earlier behaviour (the parent, at x/y). The caller's own
+    // miss key names a failure; document order still sets the z-order.
+    function placeOverlay(n, child, parent, missKey) {
+      const ap = child.absPos;
+      const up = ap.up || 0;
+      let cb = parent;
+      if (up) {
+        cb = CB_STACK[CB_STACK.length - 1 - up] || null;
+        if (!cb) { misses.add('overlay-containing-block-missing:' + (n.name || '?') + ':' + up); cb = parent; }
+      }
+      try {
+        if (cb !== n.parent) cb.appendChild(n);
+        n.layoutPositioning = 'ABSOLUTE';
+        n.x = ap.x;
+        n.y = ap.y;
+      } catch (e) { misses.add(missKey); return; }
+      if (ap.inset) OVERLAYS.push({ n: n, cb: cb, ap: ap });
+      else if (up) OVERLAYS_PLACED.push((n.name || '?') + ':up' + up);
+    }
+
+    // ANCHORED OVERLAYS (same lane): CSS holds an absolute box to the edges
+    // its insets name, absPos.inset carrying the measured distance from each,
+    // so the box follows its containing block's right or bottom edge as that
+    // grows. Placed once the variant's layout is final, from the containing
+    // block's size and the node's own, then held by Figma constraints (MAX
+    // for an end edge, STRETCH for both, MIN otherwise), so later resizes (the
+    // end-of-run text-style link, an instance a designer stretches) keep it
+    // there. A placement that does not stick within half a pixel is named.
+    // OWN OUTLINE (2026-11-30, fix-al-calendar). A box whose own CSS draws an
+    // outline (the measured state carries outline-color: al-focus on a
+    // calendar day) gets a 'Focus Ring': an ABSOLUTE, unfilled child grown
+    // by offset + width on every side, its stroke bound to the outline
+    // colour and width, its corners the box's plus that distance. An outline
+    // takes no layout space in CSS, so an overlay is exact where a wrapper
+    // would shift the grid. Drawn once every size in the variant is final.
+    const OWN_OUTLINES = [];
+    async function numOf(name) {
+      if (!name || !V[name]) return 0;
+      const v0 = await rawOf(V[name]);
+      return typeof v0 === 'number' ? v0 : 0;
+    }
+    async function drawOwnOutlines() {
+      for (const o of OWN_OUTLINES) {
+        const f = o.f;
+        try {
+          const w0 = await numOf(o.width);
+          const off0 = await numOf(o.offset);
+          if (!(w0 > 0)) { misses.add('outline-width-unresolved:' + f.name); continue; }
+          const d0 = w0 + off0;
+          const ring = figma.createFrame();
+          ring.name = 'Focus Ring';
+          ring.fills = [];
+          f.appendChild(ring);
+          if (f.layoutMode && f.layoutMode !== 'NONE') ring.layoutPositioning = 'ABSOLUTE';
+          ring.resize(f.width + 2 * d0, f.height + 2 * d0);
+          ring.x = -d0; ring.y = -d0;
+          const rp = await boundSolid(o.color);
+          if (rp) { ring.strokes = [rp]; ring.strokeAlign = 'INSIDE'; ring.strokeWeight = w0; bindNum(ring, 'strokeWeight', o.width); }
+          const rad = [f.topLeftRadius, f.topRightRadius, f.bottomRightRadius, f.bottomLeftRadius].map(function (r0) { return (r0 || 0) > 0 ? r0 + d0 : 0; });
+          ring.topLeftRadius = rad[0]; ring.topRightRadius = rad[1]; ring.bottomRightRadius = rad[2]; ring.bottomLeftRadius = rad[3];
+          // A CSS outline is painted outside the box and its own overflow
+          // never clips it, so the host stays unclipped even where its code
+          // clips (the closing clip pass reads this mark).
+          f.clipsContent = false;
+          try { f.setPluginData(RING_MARK, '1'); } catch (e) { misses.add('clip-mark-failed:' + f.name); }
+        } catch (e) { misses.add('outline-ring-failed:' + f.name + ':' + e.message); }
+      }
+      OWN_OUTLINES.length = 0;
+    }
+
+    function anchorOverlays() {
+      for (const o of OVERLAYS) {
+        const n = o.n;
+        const cb = o.cb;
+        const ins = o.ap.inset;
+        try {
+          const hz = ('left' in ins && 'right' in ins) ? 'STRETCH' : ('right' in ins) ? 'MAX' : 'MIN';
+          const vt = ('top' in ins && 'bottom' in ins) ? 'STRETCH' : ('bottom' in ins) ? 'MAX' : 'MIN';
+          const wantX = hz === 'MAX' ? cb.width - ins.right - n.width : ('left' in ins ? ins.left : n.x);
+          const wantY = vt === 'MAX' ? cb.height - ins.bottom - n.height : ('top' in ins ? ins.top : n.y);
+          n.x = wantX;
+          n.y = wantY;
+          n.constraints = { horizontal: hz, vertical: vt };
+          if (Math.abs(n.x - wantX) > 0.5 || Math.abs(n.y - wantY) > 0.5) misses.add('overlay-anchor-ignored:' + n.name);
+          OVERLAYS_PLACED.push(n.name + ':' + (o.ap.up ? 'up' + o.ap.up + ':' : '') + hz + '/' + vt);
+        } catch (e) { misses.add('overlay-anchor-failed:' + n.name + ':' + e.message); }
+      }
+      OVERLAYS.length = 0;
+    }
+
+    // SPACE-BETWEEN WITHOUT FREE SPACE (2026-11-29, gen-al-toast). CSS
+    // justify-content: space-between distributes FREE space and keeps the gap
+    // as the minimum between items; Figma's SPACE_BETWEEN replaces
+    // itemSpacing outright. Probed live: a hugging SPACE_BETWEEN row laid its
+    // items edge to edge - al-toast's status icon touched the message where
+    // the browser leaves its 16px gap (toast.scss .al-c-toast__wrapper gap +
+    // space-between). A frame with no free space on its primary axis - it
+    // hugs that axis, or a child FILLs it (flex-grow) - has nothing to
+    // distribute in CSS either, so the browser's used layout is the items
+    // packed at the gap: MIN with the (bound) itemSpacing. A frame with a
+    // definite primary size and no filling child keeps SPACE_BETWEEN (the
+    // distribution is real there; the minimum gap is not expressible). Only a
+    // frame with a non-zero gap changes - with no gap the two render the same,
+    // and SPACE_BETWEEN keeps the intent for an instance a designer
+    // stretches. Wrapping rows are left alone (per-line distribution). Runs
+    // once the variant is fully built, so every sizing decision is final;
+    // never descends into an INSTANCE (another set's own layout).
+    function packSpaceBetween(rootNode) {
+      const stack = [rootNode];
+      while (stack.length) {
+        const n = stack.pop();
+        if (!n || n.type === 'INSTANCE') continue;
+        const axis = n.layoutMode;
+        if ((axis === 'HORIZONTAL' || axis === 'VERTICAL') && n.primaryAxisAlignItems === 'SPACE_BETWEEN'
+          && n.itemSpacing > 0 && n.layoutWrap !== 'WRAP') {
+          try {
+            const flow = (n.children || []).filter((k) => k.visible !== false && k.layoutPositioning !== 'ABSOLUTE');
+            const hugs = n.primaryAxisSizingMode === 'AUTO';
+            const fills = flow.some((k) => (axis === 'HORIZONTAL' ? k.layoutSizingHorizontal : k.layoutSizingVertical) === 'FILL');
+            if (hugs || fills) { n.primaryAxisAlignItems = 'MIN'; spaceBetweenPacked.push(n.name); }
+          } catch (e) { misses.add('space-between-pack-failed:' + n.name); }
+        }
+        for (const k of n.children || []) stack.push(k);
       }
     }
 
     async function buildVariant(state, variant, axisValues, tokens, variantName, vroot) {
+      const ownCase = CASE_ROOTS ? CASE_ROOTS.find((c) => c.root === vroot && c.stateOverrides) : null;
+      CUR_STATE_OVERRIDES = (ownCase && ownCase.stateOverrides) || OPS.stateOverrides || {};
       const comp = figma.createComponent();
-      comp.clipsContent = ${JSON.stringify(Boolean(config.rootClip))};
+      // The root clips where its code clips (measured overflow) or where the
+      // curation says so (rootClip, kept for roots measured before overflow
+      // was); a spread shadow keeps it clipping in the closing pass.
+      comp.clipsContent = ${JSON.stringify(Boolean(config.rootClip))} || overflowClips(vroot && vroot.layout);
       comp.name = variantName;
       page.appendChild(comp); // combineAsVariants requires siblings already on the target page
+      comp.setPluginData(LOOSE_MARK, OPS.componentSetName);
       comp.fills = [];
 
       // vroot: this variant's OWN anatomy tree (its measured case when case
@@ -1994,6 +3810,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         comp.counterAxisAlignItems = vroot.layout.align === 'center' ? 'CENTER' : vroot.layout.align === 'flex-end' ? 'MAX' : 'MIN';
         comp.primaryAxisAlignItems = vroot.layout.justify === 'center' ? 'CENTER' : vroot.layout.justify === 'flex-end' ? 'MAX' : vroot.layout.justify === 'space-between' ? 'SPACE_BETWEEN' : 'MIN';
       }
+      else if (vroot && !/grid/.test(String(vroot.layout && vroot.layout.display))) applyFlowAlign(comp, vroot.layout);
       // HUG both axes — no pixel geometry exists to target a FIXED size
       // against, and resize() is never called (Sizing Modes ref trap). These
       // must be set for EVERY root, not just flex ones: hug is what replaces
@@ -2034,6 +3851,15 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           else comp.counterAxisSizingMode = 'FIXED';
         } else misses.add('root-height-missing:' + variantName);
       }
+      // FIGMA-CLEANLINESS rule 8 (follow the code's token structure for
+      // container sizing): a root pinned to its MEASURED box above whose
+      // width/height is its own size token binds that variable, so the size
+      // reads as the token and not a bare number (al-spinner's 24 is
+      // theme/icon/lg, its Small 16 is theme/icon/@). Bound only when the
+      // variable resolves to the measured size, so the bind can never move
+      // geometry; a disagreement or a bind that does not stick is named.
+      await bindRootSize(comp, 'width', ROOT_WIDTH, tokens['width'] || vrootTokens['width'], vroot && vroot.box && vroot.box.w, variantName);
+      await bindRootSize(comp, 'height', ROOT_HEIGHT, tokens['height'] || vrootTokens['height'], vroot && vroot.box && vroot.box.h, variantName);
       // Padding and gap are box-model facts, not flex facts — a block
       // container has padding too, and bindNum is a no-op when the token is
       // absent, so binding unconditionally cannot invent one.
@@ -2060,10 +3886,13 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       // buildOps(). Falls back to rootTokens only for facts conditionalBindings
       // never carries (border-radius, gap, padding — shared, not variant/state-conditional).
       { const p = await boundSolid(tokens['background-color']); if (p) comp.fills = [p]; }
-      const radiusVar = tokens['border-radius'] || tokens['border-top-left-radius'] || vrootTokens['border-radius'] || vrootTokens['border-top-left-radius'];
-      if (radiusVar) {
-        for (const f of ['topLeftRadius', 'topRightRadius', 'bottomRightRadius', 'bottomLeftRadius']) bindNum(comp, f, radiusVar);
-      }
+      // G3/G2: the root's own gradient layers and shadow (al-skeleton's bar,
+      // al-dropdown-panel's / al-toast's elevation, al-header's Elevated row).
+      if (vroot && vroot.gradients) await applyGradients(comp, vroot.gradients, vroot.box, variantName);
+      await applyShadow(comp, tokens['box-shadow'] || vrootTokens['box-shadow'], vroot && vroot.shadow, variantName);
+      // G8: per corner. The row's resolved tokens win over the case tree's,
+      // corner by corner (derive-ops expands an SCSS layer's shorthand).
+      bindCorners(comp, { ...vrootTokens, ...tokens });
       if (tokens['border-color'] || (vroot?.bw4 && tokens['border-top-color'])) {
         const strokePaint = await boundSolid(tokens['border-color'] || tokens['border-top-color']);
         if (strokePaint) {
@@ -2073,8 +3902,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           if(vroot?.bw4) {
             [comp.strokeTopWeight,comp.strokeRightWeight,comp.strokeBottomWeight,comp.strokeLeftWeight]=vroot.bw4;
             comp.strokesIncludedInLayout=true;
+            await bindStrokeWeights(comp, { ...vrootTokens, ...tokens }, vroot.bw4, variantName);
           }
         }
+      } else if (vroot && vroot.bw4) {
+        await applyTransparentBorder(comp, { ...vrootTokens, ...tokens }, vroot.bw4, variantName);
       }
 
       if (USE_ANATOMY_WALK) {
@@ -2083,8 +3915,32 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
         // per-path state overrides), the rest as coarse frames. The
         // icon/label recipe below is the NON-walk pilot path and is skipped
         // entirely.
-        await buildAnatomyChildren(vroot, comp, state, '0', tokens['color'] || ((vroot && vroot.tokens) ? vroot.tokens['color'] : null) || null, axisValues, (vroot && vroot.tokens) ? (vroot.tokens["color"] || null) : null, {}, {});
+        CB_STACK.push(comp);
+        // ENUM AXIS IN THE WALK'S AXIS VALUES (2026-11-30, regen-al-alert): a
+        // variant's axisValues carry only the case and boolean axes; the enum
+        // axis value travels separately as 'variant'. Per-variant curation
+        // keyed by that axis (nestedIconGlyphs byAxis Variant, nestedProps
+        // $when Variant) therefore never matched, and al-alert drew the Info
+        // glyph on every tone. The walk sees the enum axis too; the variant's
+        // own axisValues (names, slot and full-width axes) are untouched.
+        const enumAxisDef = OPS.axes.find((a) => !a.kind && a.name !== 'State' && (a.values || []).indexOf(variant) !== -1);
+        const walkAxisValues = (enumAxisDef && !(enumAxisDef.name in (axisValues || {})))
+          ? Object.assign({}, axisValues || {}, { [enumAxisDef.name]: variant })
+          : axisValues;
+        try { await buildAnatomyChildren(vroot, comp, state, '0', tokens['color'] || ((vroot && vroot.tokens) ? vroot.tokens['color'] : null) || null, walkAxisValues, (vroot && vroot.tokens) ? (vroot.tokens["color"] || null) : null, {}, {}); }
+        finally { CB_STACK.pop(); }
       } else {
+      // CSS MARGINS: the pilot recipe never walks the anatomy, so a measured
+      // margin below the root has no path to the canvas here: NAMED.
+      {
+        let marginNodes = 0;
+        (function countMargins(n, isRoot) {
+          if (!n) return;
+          if (!isRoot && n.layout && Array.isArray(n.layout.margin)) marginNodes++;
+          for (const c of n.children || []) countMargins(c, false);
+        })(vroot, true);
+        if (marginNodes) misses.add('margin-unexpressed-pilot-path:' + marginNodes);
+      }
       // T19: this row's content-color paint, resolved ONCE and shared by the
       // label text AND both slot icons — confirmed live against the real set
       // (icon fill and label fill are always the SAME bound variable, every
@@ -2143,7 +3999,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // the honest outcome is reported below instead of assuming
           // success. The WRAPPER's own size (bound above) is unaffected and
           // correct either way.
-          const nested = inst.children.find((c) => c.type === 'INSTANCE');
+          // A descendant, not a direct child: the Icon master's glyph sits in a SLOT.
+          const nested = inst.findOne((c) => c.type === 'INSTANCE');
           if (nested) {
             try {
               nested.swapComponent(beforeGlyphComp);
@@ -2192,7 +4049,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           // T29: see the matching comment on Icon Before above — nested-
           // instance-within-an-instance resize is CONFIRMED not writable
           // through this plugin API; attempted anyway, reported honestly.
-          const nested = inst.children.find((c) => c.type === 'INSTANCE');
+          // A descendant, not a direct child: the Icon master's glyph sits in a SLOT.
+          const nested = inst.findOne((c) => c.type === 'INSTANCE');
           if (nested) {
             try {
               nested.swapComponent(afterGlyphComp);
@@ -2292,11 +4150,102 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
           }
         }
       }
+      packSpaceBetween(comp);
+      // Last: every size in this variant is final (see anchorOverlays).
+      anchorOverlays();
+      await drawOwnOutlines();
       return comp;
     }
 
+    // CHUNKED BUILD (2026-11-30): a set too big for one bridge call (al-time-
+    // selector-list: 12 variants x 149 nodes) returns partial after CHUNK_MS
+    // with its loose variant ids; the CLI calls again with them as
+    // OPS.prebuiltVariants. A call that resumes and builds anything also
+    // returns partial, so the finishing call only combines. Text post-work
+    // runs per call on that call's own text nodes; the CLI merges the
+    // per-call report fields.
+    function finishText() {
+      return linkTextStyles(textNodes, measuredLineHeight).then(function (linked0) {
+        for (const pair of TEXT_CASED) { try { pair[0].textCase = pair[1]; } catch (e) { misses.add('text-case-failed:' + pair[0].name); } }
+        for (const t1 of ONE_LINE_FILL) {
+          try {
+            const lh1 = (t1.lineHeight && t1.lineHeight.unit === 'PIXELS') ? t1.lineHeight.value : t1.fontSize * 1.4;
+            if (t1.height > lh1 * 1.5) {
+              t1.layoutSizingHorizontal = 'HUG';
+              t1.textAutoResize = 'WIDTH_AND_HEIGHT';
+              ONE_LINE_UNWRAPPED.push(t1.name + ':' + t1.characters.slice(0, 24));
+            }
+          } catch (e) { misses.add('one-line-unwrap-failed:' + t1.name); }
+        }
+        if (OPS.anatomySource === 'measured-page') {
+          for (const t2 of textNodes) {
+            try {
+              if (!t2.textStyleId && t2.fontName !== figma.mixed) {
+                misses.add('text-style-unlinked:' + t2.fontName.family + '/' + t2.fontName.style + '/' + Math.round(t2.fontSize));
+              }
+            } catch (e) { /* mixed-font node */ }
+          }
+        }
+        return linked0;
+      });
+    }
+    const PREBUILT = OPS.prebuiltVariants || [];
+    const CHUNK_MS = 12000;
     const comps = [];
-    for (const v of OPS.variants) comps.push(await buildVariant(v.state, v.variant, v.axisValues || {}, v.tokens || {}, v.name, rootForVariant(v)));
+    let builtThisCall = 0;
+    // A throw part-way through (build-budget-exceeded, chunk-prebuilt-
+    // missing) removes every loose variant THIS call created before it
+    // propagates: the failure payload carries no ids, so nothing else could
+    // name them. buildVariant appends its component to the page first thing,
+    // so a variant that threw mid-build is found by the mark sweep here too.
+    const builtNow = [];
+    try {
+      for (let vi = 0; vi < OPS.variants.length; vi++) {
+        const v = OPS.variants[vi];
+        if (vi < PREBUILT.length) {
+          const pc = await figma.getNodeByIdAsync(PREBUILT[vi]);
+          if (!pc || pc.type !== 'COMPONENT') throw new Error('chunk-prebuilt-missing:' + PREBUILT[vi]);
+          comps.push(pc);
+          continue;
+        }
+        if (builtThisCall > 0 && Date.now() - BUILD_T0 > CHUNK_MS) break;
+        const built = await buildVariant(v.state, v.variant, v.axisValues || {}, v.tokens || {}, v.name, rootForVariant(v));
+        builtNow.push(built);
+        comps.push(built);
+        builtThisCall += 1;
+      }
+    } catch (buildErr) {
+      // Nothing in the sweep may mask the original error.
+      const prior = new Set(PREBUILT);
+      let swept = 0;
+      try {
+        for (const c of [...page.children]) {
+          if (c.type === 'COMPONENT' && !prior.has(c.id) && c.getPluginData(LOOSE_MARK) === OPS.componentSetName) {
+            try { c.remove(); swept += 1; } catch (e) { /* already gone */ }
+          }
+        }
+        for (const c of builtNow) { try { if (!c.removed) { c.remove(); swept += 1; } } catch (e) { /* already gone */ } }
+      } catch (e) { /* sweep failed: the CLI's cleanup sweeps by mark again */ }
+      throw new Error(String((buildErr && buildErr.message) || buildErr) + ' (removed ' + swept + ' loose variant(s) built in this call)');
+    }
+    if (comps.length < OPS.variants.length || (PREBUILT.length > 0 && builtThisCall > 0)) {
+      const linkedChunk = await finishText();
+      return JSON.stringify({
+        partial: true,
+        built: comps.map((c) => c.id),
+        imageTargets: IMAGE_TARGETS,
+        missingVars: [...misses],
+        textStylesLinked: linkedChunk,
+        textNodesTotal: textNodes.length,
+        textLineHeightRestored: [...new Set(LINE_HEIGHT_RESTORED)],
+        spaceBetweenPacked: [...new Set(spaceBetweenPacked)],
+        nestedInteriorFilled: [...new Set(NESTED_INTERIOR_FILLED)], nestedIconOverflow: [...new Set(NESTED_ICON_OVERFLOW)],
+        overlaysPlaced: [...new Set(OVERLAYS_PLACED)],
+        strokeWeightLiteralSides: STROKE_WEIGHT_LITERAL_SIDES,
+        transparentBorderStrokes: TRANSPARENT_STROKE_NODES,
+        oneLineUnwrapped: [...new Set(ONE_LINE_UNWRAPPED)],
+      });
+    }
 
     // T21/T23/T28: pitch must reserve room for the WIDEST a variant can
     // ever render. Axis-mode slots/full-width already bake each variant's
@@ -2380,6 +4329,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
 
     const pitchX = Math.ceil((maxW + 40) / 2) * 2;
     const pitchY = Math.ceil((maxH + 40) / 2) * 2;
+    const gridOrder = [];
     for (let i = 0; i < OPS.variants.length; i++) {
       const v = OPS.variants[i];
       const comp = comps[i];
@@ -2387,11 +4337,65 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       const gy = rowKeyOrder.indexOf(rowKeyFor(v));
       comp.x = 40 + Math.max(gx, 0) * pitchX;
       comp.y = 40 + Math.max(gy, 0) * pitchY;
+      gridOrder.push({ comp: comp, gx: Math.max(gx, 0), gy: Math.max(gy, 0), i: i });
     }
 
-    const set = figma.combineAsVariants(comps, page);
+    // G5: every axis is ordered default-first (derive-ops), so the top-left
+    // cell is the code default and Figma makes it the set's defaultVariant
+    // (the defaultValue an AI reads in componentPropertyDefinitions). The
+    // variants are handed over in that same reading order, but that does NOT
+    // reorder the property panel: read back live on al-avatar 2026-11-29,
+    // Badge's variantOptions stayed Danger, None, Success, Warning (defaultValue
+    // None) both with the set's children in page order and after re-inserting
+    // them in reading order. The offline mock appends in the order given,
+    // which is why it suggested otherwise.
+    gridOrder.sort((a, b) => (a.gy - b.gy) || (a.gx - b.gx) || (a.i - b.i));
+    const set = figma.combineAsVariants(gridOrder.map((o) => o.comp), page);
     set.name = OPS.componentSetName;
+    // Combined: no longer loose, so no cleanup sweep may ever match them.
+    for (const o of gridOrder) { try { o.comp.setPluginData(LOOSE_MARK, ''); } catch (e) { misses.add('loose-mark-clear-failed:' + o.comp.name); } }
     set.x = 0; set.y = 0;
+
+    // CLIP FROM CODE, closing pass (2026-11-30, rules lane; replaces the
+    // fix2-al-date-picker "unclip unless rounded" guess). createFrame clips by
+    // default, but a CSS box paints its overflow unless its computed overflow
+    // says otherwise: Date Picker's Error ring (a 1px spread shadow on the
+    // nested Input) lost its bottom row to the plain __body wrapper, and the
+    // rounded Select / Combobox / Pagination / Search containers cut their
+    // rings too. Every generated FRAME inside each variant (never an instance
+    // interior) now clips exactly when (a) its measured overflow clips
+    // (CLIP_MARK) and it hosts no drawn outline ring (RING_MARK: CSS never
+    // clips an element's own outline), or (b) it carries a spread drop shadow
+    // (the documented exception, see hasSpreadDropShadow). The variant root
+    // was decided at creation from rootClip and its own overflow; (b) applies
+    // to it too. The marks are cleared so no plugin data is left in the file.
+    // The set itself stops clipping, since its variants sit flush at 0,0 and a
+    // ring outside the first row/column would be cut.
+    {
+      const stack = [];
+      for (const v of set.children) {
+        if (v.type === 'COMPONENT' && !v.clipsContent && hasSpreadDropShadow(v)) v.clipsContent = true;
+        if ('children' in v) stack.push(...v.children);
+      }
+      while (stack.length) {
+        const n = stack.pop();
+        if (n.type === 'INSTANCE') continue;
+        if (n.type === 'FRAME') {
+          let byCode = false;
+          let ringHost = false;
+          try {
+            byCode = n.getPluginData(CLIP_MARK) === '1';
+            ringHost = n.getPluginData(RING_MARK) === '1';
+            if (byCode) n.setPluginData(CLIP_MARK, '');
+            if (ringHost) n.setPluginData(RING_MARK, '');
+          } catch (e) { misses.add('clip-mark-unreadable:' + n.name); }
+          const want = (byCode && !ringHost) || hasSpreadDropShadow(n);
+          if (n.clipsContent !== want) n.clipsContent = want;
+        }
+        if ('children' in n) stack.push(...n.children);
+      }
+      try { set.clipsContent = false; } catch (e) { misses.add('set-unclip-failed:' + e.message); }
+    }
 
     // T21: combineAsVariants sizes the resulting COMPONENT_SET (layoutMode
     // NONE — a static bounding box, not a HUG frame) from its children's
@@ -2487,11 +4491,24 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       return null;
     }
 
+    // G7 — NO ORPHAN PROPERTIES. A component property wired to no node
+    // controls nothing, and a designer or an AI reader takes it at its word
+    // (an accordion "Text" that edits nothing; a "Slot Before" that toggles no
+    // layer because the anatomy walk never draws slot icons). derive-ops emits
+    // Text only where the walk draws own text, so reaching this is a real
+    // disagreement between the ops and the build: the property is REMOVED
+    // and the removal is NAMED, never left behind silently.
+    function dropUnwired(propRef, prop) {
+      try { set.deleteComponentProperty(propRef); }
+      catch (e) { misses.add('component-property-unwired-kept:' + prop.name); return; }
+      misses.add('component-property-unwired-removed:' + prop.name);
+    }
     const addedProps = [];
     for (const prop of OPS.componentProperties) {
       try {
         if (prop.type === 'TEXT') {
           const propRef = set.addComponentProperty(prop.name, 'TEXT', prop.default || '');
+          let wired = 0;
           for (const variant of set.children) {
             // Never wire the Text property onto a curated literal glyph (the
             // breadcrumbs '/'): the property's default would overwrite it.
@@ -2499,16 +4516,19 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             // body is shallower than its nested heading; wiring that body
             // replaced its copy with a second heading.
             const tn = findOwnNode(variant, (n) => n.type === 'TEXT' && !String(n.name).startsWith('Literal: ') && n.characters === prop.default);
-            if (tn) tn.componentPropertyReferences = { characters: propRef };
+            if (tn) { tn.componentPropertyReferences = { characters: propRef }; wired++; }
           }
+          if (!wired) { dropUnwired(propRef, prop); continue; }
           addedProps.push(prop.name);
         } else if (prop.type === 'BOOLEAN') {
           const propRef = set.addComponentProperty(prop.name, 'BOOLEAN', !!prop.default);
           if (prop.layerName) {
+            let wired = 0;
             for (const variant of set.children) {
               const layer = findOwnNode(variant, (n) => n.type === 'INSTANCE' && n.name === prop.layerName);
-              if (layer) layer.componentPropertyReferences = { ...(layer.componentPropertyReferences || {}), visible: propRef };
+              if (layer) { layer.componentPropertyReferences = { ...(layer.componentPropertyReferences || {}), visible: propRef }; wired++; }
             }
+            if (!wired) { dropUnwired(propRef, prop); continue; }
           }
           addedProps.push(prop.name);
         } else if (prop.type === 'INSTANCE_SWAP') {
@@ -2545,10 +4565,12 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
             propRef = set.addComponentProperty(prop.name, 'INSTANCE_SWAP', ICON_WRAPPER_MASTER.id);
             misses.add('instance-swap-preferred-values-unsupported:' + prop.name);
           }
+          let wiredSwap = 0;
           for (const variant of set.children) {
             const layer = findOwnNode(variant, (n) => n.type === 'INSTANCE' && n.name === prop.layerName);
-            if (layer) layer.componentPropertyReferences = { ...(layer.componentPropertyReferences || {}), mainComponent: propRef };
+            if (layer) { layer.componentPropertyReferences = { ...(layer.componentPropertyReferences || {}), mainComponent: propRef }; wiredSwap++; }
           }
+          if (!wiredSwap) { dropUnwired(propRef, prop); continue; }
           addedProps.push(prop.name);
         }
       } catch (e) { misses.add('component-property:' + prop.name); }
@@ -2556,19 +4578,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
 
     // Best-effort text-style linkage — scoped to just the text nodes THIS
     // run created (see plugin-snippets.mjs's linkTextStyles).
-    const linked = await linkTextStyles(textNodes);
     // Page-lane runs REPORT every text node that ends the run with no style
-    // binding (owner catch, round 10): what the eye caught on the heading
-    // becomes a named miss on every run.
-    if (OPS.anatomySource === 'measured-page') {
-      for (const t2 of textNodes) {
-        try {
-          if (!t2.textStyleId && t2.fontName !== figma.mixed) {
-            misses.add('text-style-unlinked:' + t2.fontName.family + '/' + t2.fontName.style + '/' + Math.round(t2.fontSize));
-          }
-        } catch (e) { /* mixed-font node */ }
-      }
-    }
+    // binding (owner catch, round 10): finishText names it as a miss.
+    const linked = await finishText();
 
     return JSON.stringify({
       imageTargets: IMAGE_TARGETS,
@@ -2580,10 +4592,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG) {
       componentProperties: addedProps,
       iconWrapperComponent: ICON_WRAPPER_MASTER ? { id: ICON_WRAPPER_MASTER.id, key: ICON_WRAPPER_MASTER.key, name: ICON_WRAPPER_MASTER.name } : null,
       composite: IS_COMPOSITE,
+      anatomyWalk: USE_ANATOMY_WALK,
       nestedSets: NESTED_SETS.map((e) => ({ tag: e.tag, setName: e.setName, resolved: !!nestedSetByTag[e.tag] })),
       missingVars: [...misses],
       textStylesLinked: linked,
       textNodesTotal: textNodes.length,
+      textLineHeightRestored: [...new Set(LINE_HEIGHT_RESTORED)],
+      spaceBetweenPacked: [...new Set(spaceBetweenPacked)],
+      nestedInteriorFilled: [...new Set(NESTED_INTERIOR_FILLED)], nestedIconOverflow: [...new Set(NESTED_ICON_OVERFLOW)],
+      overlaysPlaced: [...new Set(OVERLAYS_PLACED)],
+      strokeWeightLiteralSides: STROKE_WEIGHT_LITERAL_SIDES,
+      transparentBorderStrokes: TRANSPARENT_STROKE_NODES,
+      oneLineUnwrapped: [...new Set(ONE_LINE_UNWRAPPED)],
       presentationFrame: presentationFrame.id,
       presentationFrameFill: SITE_BG_FIGMA_VAR,
       presentationFramePadding: FRAME_PADDING_FIGMA_VAR,

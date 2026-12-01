@@ -10,7 +10,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -38,7 +38,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -66,7 +66,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -94,7 +94,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -122,7 +122,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -150,7 +150,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -178,7 +178,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -206,7 +206,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Content-measure scale (xs…xxl), aliasing tier-1 layout.max-width.*. Legal CSS surface: max-width. layout.scss reads this tier directly as of this session (previously bypassed it — see spec Findings \"tier bypass\")."
+              "usage": "Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant=\"constrained\"> for its size steps. Legal CSS surface: max-width."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -236,7 +236,7 @@
               "cssType": "sizing"
             },
             "org.primer.llm": {
-              "usage": "Single member (header) — a hand-authored 80px, not aliased to any tier-1 primitive. Legal CSS surface: height, min-height."
+              "usage": "Fixed shell height. header: the app-header bar, read by <al-header> as the fallback of its min-block-size. Chart plot heights live one level down, in theme.layout.height.chart, and sparkline heights in theme.layout.height.sparkline. Legal CSS surface: height, min-height, block-size."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -253,6 +253,135 @@
             },
             "com.adobe.id": {
               "uuid": "2f533b2d-c739-4a9f-a175-46c20278cd33"
+            }
+          }
+        },
+        "chart": {
+          "sm": {
+            "$value": "160px",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "sizing"
+              },
+              "org.primer.llm": {
+                "usage": "Plot height for charts at their sm / md / lg sizes: the drawing area (marks plus axes and tick labels), not the heading, legend or data-table view around it. sm suits compact cards and side panels, md is the default card chart, lg a hero chart such as a price chart with a volume pane. Legal CSS surface: height, block-size, min-height."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "width",
+                  "height",
+                  "min-width",
+                  "min-height",
+                  "max-width",
+                  "max-height"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "1474ee95-d2ca-4519-b566-6c507357dcbe"
+              }
+            }
+          },
+          "md": {
+            "$value": "240px",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "sizing"
+              },
+              "org.primer.llm": {
+                "usage": "Plot height for charts at their sm / md / lg sizes: the drawing area (marks plus axes and tick labels), not the heading, legend or data-table view around it. sm suits compact cards and side panels, md is the default card chart, lg a hero chart such as a price chart with a volume pane. Legal CSS surface: height, block-size, min-height."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "width",
+                  "height",
+                  "min-width",
+                  "min-height",
+                  "max-width",
+                  "max-height"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "2f167a60-b78a-4909-85e7-31ff7bfd296d"
+              }
+            }
+          },
+          "lg": {
+            "$value": "360px",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "sizing"
+              },
+              "org.primer.llm": {
+                "usage": "Plot height for charts at their sm / md / lg sizes: the drawing area (marks plus axes and tick labels), not the heading, legend or data-table view around it. sm suits compact cards and side panels, md is the default card chart, lg a hero chart such as a price chart with a volume pane. Legal CSS surface: height, block-size, min-height."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "width",
+                  "height",
+                  "min-width",
+                  "min-height",
+                  "max-width",
+                  "max-height"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "670201cd-5978-4701-ad9a-a7f9bf556e9a"
+              }
+            }
+          }
+        },
+        "sparkline": {
+          "sm": {
+            "$value": "24px",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "sizing"
+              },
+              "org.primer.llm": {
+                "usage": "Height of the word-sized trend line drawn by <al-sparkline> at its sm / md sizes: sm (24px) sits inside a table row or beside a value in running text, md (40px) under a stat value or in a KPI tile. The whole box is the line, so there is no axis or label area inside it. Never a chart plot height (that is theme.layout.height.chart). Legal CSS surface: height, block-size, min-height."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "width",
+                  "height",
+                  "min-width",
+                  "min-height",
+                  "max-width",
+                  "max-height"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "921ebbcf-dfd9-4007-934f-8625192234fb"
+              }
+            }
+          },
+          "md": {
+            "$value": "40px",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "sizing"
+              },
+              "org.primer.llm": {
+                "usage": "Height of the word-sized trend line drawn by <al-sparkline> at its sm / md sizes: sm (24px) sits inside a table row or beside a value in running text, md (40px) under a stat value or in a KPI tile. The whole box is the line, so there is no axis or label area inside it. Never a chart plot height (that is theme.layout.height.chart). Legal CSS surface: height, block-size, min-height."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "width",
+                  "height",
+                  "min-width",
+                  "min-height",
+                  "max-width",
+                  "max-height"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "2ad13b11-2774-475d-810c-014e1f96db3b"
+              }
             }
           }
         }

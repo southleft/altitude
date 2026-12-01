@@ -58,7 +58,41 @@ async function loadProjectIds(engineDir) {
   const path = await import('node:path');
   const { pathToFileURL } = await import('node:url');
   const mod = await import(pathToFileURL(path.join(engineDir, 'ds-project.mjs')).href);
-  return mod.listProjectIds();
+  let internalNames = [];
+  try {
+    internalNames = Object.values(mod.loadRegistry().projects ?? {}).map((p) => p?.prompts?.skillName);
+  } catch {
+    /* no registry names to scrub; the status-panels gate still scans the output */
+  }
+  return { ids: mod.listProjectIds(), internalNames: internalNames.filter(Boolean) };
+}
+
+/**
+ * A manifest row's free-text `note`, as published.
+ *
+ * The notes are written by the Figma tooling for the Figma tooling, and some
+ * carry its own vocabulary in brackets: "Known missing in Figma
+ * (altitude-figma-sync MISSING_IN_FIGMA) — needs a bespoke build." A skill
+ * NAME is internal (check-status-panels.mjs fails the build on it) and tells a
+ * reader nothing, so any parenthetical naming one is dropped, and a bare
+ * mention outside brackets is removed too. Everything else is kept verbatim.
+ * Applied here, where the rows are built, so the panel, the `.md` twin and
+ * every llms artifact publish the same sentence.
+ *
+ * @param {string|null|undefined} note
+ * @param {string[]} internalNames  `prompts.skillName` of every project
+ * @returns {string|null|undefined}
+ */
+export function publicNote(note, internalNames = []) {
+  if (typeof note !== 'string' || !internalNames.length) return note;
+  let out = note;
+  for (const name of internalNames) {
+    const escaped = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out
+      .replace(new RegExp(`\\s*\\([^()]*${escaped}[^()]*\\)`, 'g'), '')
+      .replace(new RegExp(`\\s*${escaped}:?`, 'g'), '');
+  }
+  return out.replace(/\s+([.,;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
 /* --------------------------------------------------------------- the load */
@@ -78,10 +112,11 @@ const PARITY = await (async () => {
   }
 
   let ids;
+  let internalNames = [];
   try {
     const { repoRoot } = await import('./repo-root.mjs');
     const path = await import('node:path');
-    ids = await loadProjectIds(path.join(repoRoot(), 'libs', 'altitude-mcp', 'src', 'lib'));
+    ({ ids, internalNames } = await loadProjectIds(path.join(repoRoot(), 'libs', 'altitude-mcp', 'src', 'lib')));
   } catch (error) {
     failures.push({ scope: 'registry', reason: `.altitude/ds-projects.json unreadable: ${error.message}` });
     return { projects, byTag, failures };
@@ -95,10 +130,55 @@ const PARITY = await (async () => {
       failures.push({ scope: id, reason: `report failed: ${error.message}` });
       continue;
     }
+    /*
+     * THREE FACTS THE PUBLIC PROJECTION DROPS, each of which a panel needs to
+     * avoid saying something false. Read from the full report and reduced to a
+     * boolean, a count and a list of set NAMES — no file key, node id, digest
+     * or path leaves this block, so the public projection's allowlist still
+     * decides everything that is published.
+     *
+     *   figmaSetAbsent  The refresh looked for the mapped set in the Figma file
+     *                   and did not find it (`figmaCurrentDigest: 'absent'`).
+     *                   The engine reads that string as an observation, so the
+     *                   row arrives "observed" and often "Figma ahead" — for a
+     *                   set that does not exist. An agent told "the code is
+     *                   behind" would edit code toward nothing.
+     *   canvasCompared  How many property facts the canvas comparison actually
+     *                   compared. Zero with an empty disagreement list is "not
+     *                   compared", not "1:1 on every property" (al-skeleton and
+     *                   al-command-palette's projection entries have
+     *                   `anatomySource: "unavailable"`).
+     *   figmaOnly       Set names in this project's Figma file with no code
+     *                   component in its scope — what lets the "not tracked"
+     *                   note say the file DOES contain a same-named set.
+     */
+    let full = null;
+    try {
+      full = engine.computeParity(id);
+    } catch {
+      /* the public report above already succeeded; these facts degrade to unknown */
+    }
+    const fullByTag = new Map((full?.components ?? []).map((c) => [c.tag, c]));
+    report.figmaOnlySetNames = (full?.figmaOnly ?? [])
+      .map((item) => (typeof item === 'string' ? item : item?.name ?? item?.figma?.name ?? null))
+      .filter(Boolean);
+    for (const entry of report.components ?? []) {
+      if (entry.note) entry.note = publicNote(entry.note, internalNames);
+    }
     projects.push(report);
     for (const entry of report.components) {
+      const detail = fullByTag.get(entry.tag);
+      const compared = detail?.canvasContractDiff?.compared;
       if (!byTag.has(entry.tag)) byTag.set(entry.tag, []);
-      byTag.get(entry.tag).push({ ...entry, project: report.project, projectName: report.projectName, figmaFileUrl: report.figmaFileUrl ?? null });
+      byTag.get(entry.tag).push({
+        ...entry,
+        project: report.project,
+        projectName: report.projectName,
+        figmaFileName: report.figmaFileName ?? null,
+        figmaFileUrl: report.figmaFileUrl ?? null,
+        figmaSetAbsent: detail ? detail.figmaCurrentDigest === 'absent' : false,
+        canvasCompared: compared ? Object.values(compared).reduce((n, v) => n + (Number(v) || 0), 0) : null,
+      });
     }
   }
 
@@ -165,6 +245,107 @@ export function parityFor(tag) {
 }
 
 /**
+ * WHAT A ROW MAY HONESTLY CLAIM — the display state, which is not always the
+ * engine's status.
+ *
+ * The engine decides `status` from digests. Two of its readings say something
+ * the evidence does not support, and a reader (or an agent) acts on the label:
+ *
+ *   `set-absent`   A Figma set is named in the manifest, and the last refresh
+ *                  of the file did not find it. "Figma ahead" / "both changed"
+ *                  would tell a reader the CODE is behind a set that does not
+ *                  exist; this is a set to build or re-map, nothing more.
+ *   `unverified`   Drift reported with `driftBasis: 'never-synced'`: there is
+ *                  no confirmed sync to be ahead OF, so "code ahead" asserts a
+ *                  baseline that never existed (card, dialog, drawer, …).
+ *
+ * The engine's own id stays on the row (`data-parity-status`), so the gate can
+ * still prove the page renders what the engine computed; this decides only the
+ * badge and the sentence beside it.
+ *
+ * @returns {{ id: string, label: string, tone: string, blurb: string }}
+ */
+export function parityDisplay(row) {
+  if (row.figmaSetAbsent && row.status !== 'excluded') {
+    return {
+      id: 'set-absent',
+      label: 'SET NOT FOUND',
+      tone: 'gap',
+      blurb:
+        `The parity manifest names a Figma set “${row.figmaSetName}” for this component, but the last read of ` +
+        `${row.figmaFileName ? `“${row.figmaFileName}”` : 'the Figma file'} did not find it. Treat it as not in Figma: ` +
+        'there is no set for the code to be ahead of or behind.',
+    };
+  }
+  const drifting = ['code-drift', 'figma-drift', 'conflict'].includes(row.status);
+  if (drifting && row.driftBasis === 'never-synced') {
+    return {
+      id: 'unverified',
+      label: 'UNVERIFIED',
+      tone: 'mute',
+      blurb:
+        'A Figma set is mapped, but code and Figma have never been confirmed equal, so there is no baseline: ' +
+        'neither side is known to be ahead. A property-level comparison below, when present, is the only evidence.',
+    };
+  }
+  const status = PARITY_STATUS[row.status] ?? { label: String(row.status).toUpperCase(), tone: 'mute', blurb: '' };
+  return { id: row.status, ...status };
+}
+
+/**
+ * The property-comparison claim a row may make: `compared` (N disagreements, or
+ * genuinely 1:1), `not-compared` (a comparison ran over zero facts), or `none`.
+ */
+export function propertyComparison(row) {
+  if (!row.disagreements) return { state: 'none', count: null };
+  if (row.disagreements.length > 0) return { state: 'compared', count: row.disagreements.length };
+  if (row.canvasCompared === 0) return { state: 'not-compared', count: 0 };
+  return { state: 'compared', count: 0 };
+}
+
+/** One project's parity report (or null), for the per-scope "not tracked" note. */
+export function parityReportFor(project) {
+  return PARITY.projects.find((report) => report.project === project.id) ?? null;
+}
+
+/**
+ * WHY A COMPONENT HAS NO PARITY ROW on one project's site — said precisely,
+ * because the reasons call for different actions. The sentence this replaces
+ * ("no design-system project tracks this component") was false on every site
+ * that documents more than its parity scope: Southleft's docs show the whole
+ * shared library, its parity list is the subset southleft.com ships, and
+ * Altitude tracks al-badge all the while. Shared by the panel and the `.md`
+ * twin so the two say the same thing.
+ *
+ * @returns {{ kind: 'outside-scope'|'not-seeded', text: string }}
+ */
+export function untrackedNoteFor(component, project) {
+  const report = parityReportFor(project);
+  const fromBrandLayer = Boolean(
+    component && project.brandLayer && component.libraryWorkspace === project.brandLayer.workspace,
+  );
+  const outsideScope = Boolean(report?.scope?.allowlisted) && !fromBrandLayer;
+  if (!outsideScope) {
+    return {
+      kind: 'not-seeded',
+      text: `${project.name} has not seeded this component into its parity manifest yet, so its Figma side has never been compared.`,
+    };
+  }
+  const sameNamed = component
+    ? (report?.figmaOnlySetNames ?? []).find((name) => name.toLowerCase() === String(component.name).toLowerCase())
+    : null;
+  return {
+    kind: 'outside-scope',
+    text:
+      `${project.name} does not compare this component against its Figma file` +
+      `${report?.figmaFileName ? ` (“${report.figmaFileName}”)` : ''}: its parity list is the declared subset of ` +
+      'the library it ships (`library.components` in .altitude/ds-projects.json), and this component is not in it.' +
+      (sameNamed ? ` The file does contain a set named “${sameNamed}”, which is therefore not compared with this code.` : '') +
+      ' This page documents the component because the system’s docs show the whole shared library.',
+  };
+}
+
+/**
  * Site-wide roll-up for the overview screen. Derived from the same reports the
  * per-component panels render, so the total can never disagree with the parts.
  */
@@ -214,7 +395,9 @@ export function parityForProject(tag, project) {
  * Node ids are `1:23` in the API and `1-23` in a URL.
  */
 export function figmaLinkFor(tag, project) {
-  const row = parityForProject(tag, project).find((r) => r.figmaFileUrl && r.figmaNodeId);
+  // A set the last refresh could not find is not linked: its pinned node id
+  // addresses something that is no longer there.
+  const row = parityForProject(tag, project).find((r) => r.figmaFileUrl && r.figmaNodeId && !r.figmaSetAbsent);
   if (!row) return null;
   const base = String(row.figmaFileUrl).replace(/\/+$/, '');
   return {

@@ -4,7 +4,7 @@
   "name": "Link",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-link",
+  "description": "An inline text link in the primary colour, underlined, with an optional\ntrailing icon. It renders a native `a` when `href` is set and a native\n`button type=\"button\"` styled as a link when it is not.\n\nUse it with `href` for navigation: in running text, in lists of links, in a\nheader nav or a footer column. Use the no-`href` form only for an in-page\naction that must read as a link (an inline \"Show details\" toggle); for a\nstandalone action, prefer `al-button` (`variant=\"bare\"` for a quiet one).\nDo not use it for the brand mark (use `al-logo`) or for a link that must\nlook like a button (use `al-button` with `href`).\n\nBehaviour and accessibility:\n- `target=\"_blank\"` adds `rel=\"noopener\"`. Say in the link text (or\n  `linkTitle`) that it opens a new tab.\n- `label` becomes `aria-label`, which REPLACES the visible text for\n  assistive technology. Use it only to add context to vague text (\"Read\n  more\" becomes \"Read more about pricing\"), and keep the visible words in it\n  (WCAG 2.5.3 Label in Name). Prefer descriptive visible text.\n- `isDisabled` makes the link inert: the `a` loses its `href` (so it is not\n  focusable and does not navigate) and is exposed as a disabled link; the\n  `button` form gets `aria-disabled=\"true\"` and stays focusable. Clicks are\n  swallowed in both forms, so listeners on the element do not run.\n- The `hidden` attribute hides it, even though the host is\n  `display: contents`.",
   "semantics": {
     "element": "a",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "ariaLabelledBy",
-      "description": "Aria Labelled By attribute\n- Optional aria-labelledby for a11y\n- There may be instances where a nearby headline can act is the perfect label for a general link.",
+      "description": "The id of an element whose text names this link (rendered as `aria-labelledby`), for example a nearby card heading.\nThe id must be in the same DOM scope as the link: an id inside another\ncomponent's shadow root cannot be referenced.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -26,7 +26,7 @@
     },
     {
       "name": "href",
-      "description": "The link URL",
+      "description": "The URL to navigate to.\nWhen set the link renders an `a`; when unset it renders a `button\ntype=\"button\"` styled as a link, for in-page actions.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -40,7 +40,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "Disabled attribute",
+      "description": "Makes the link inert and dims it.\nWith `href`, the `a` is rendered without its `href` (not focusable, no\nnavigation) and exposed as a disabled link; without `href`, the button gets\n`aria-disabled=\"true\"`. Clicks are swallowed in both cases.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -62,7 +62,7 @@
     },
     {
       "name": "label",
-      "description": "Aria label attribute\n- Optional aria-label for a11y\n- Most screen readers will read out loud the aria-label attribute in place of the link text. This is used for links that have text such as 'Learn more' or 'Read more'.",
+      "description": "An accessible name that REPLACES the visible text for assistive technology (rendered as `aria-label`).\nUse it only to add context to a vague visible text, and include the visible\nwords in it: visible \"Read more\", label \"Read more about pricing\".",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -76,7 +76,7 @@
     },
     {
       "name": "linkTitle",
-      "description": "Title attribute\n- Optional title for a11y\n- If a link opens a new window or performs an action, use the title attribute to provide a tooltip with additional information.",
+      "description": "Tooltip text (rendered as the `title` attribute), for supplementary information such as \"Opens in a new tab\".\nNot a substitute for descriptive link text: many users never see it.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -90,7 +90,7 @@
     },
     {
       "name": "target",
-      "description": "Target attribute for a link (i.e. set to _blank to open in new tab)\n- **_blank** yields a link that opens in a new tab\n- **_self** yields a link that loads the URL into the same browsing context as the current one. This is the default behavior\n- **_parent** yields a link that loads the URL into the parent browsing context of the current one. If there is no parent, this behaves the same way as _self\n- **_top** yields a link that loads the URL into the top-level browsing context. If there is no parent, this behaves the same way as _self.",
+      "description": "Where to open the URL. Only applies when `href` is set.\n- **_blank** a new tab or window; `rel=\"noopener\"` is added for you\n- **_self** the current browsing context (the browser default)\n- **_parent** the parent browsing context, or `_self` when there is none\n- **_top** the top-level browsing context, or `_self` when there is none",
       "type": "enum",
       "rawType": "'_blank' | '_self' | '_parent' | '_top'",
       "values": [
@@ -110,7 +110,7 @@
     },
     {
       "name": "variant",
-      "description": "Variant\n- **default** renders a link with the al-theme-typography-body-md preset\n- **xs** renders a link with the al-theme-typography-body-xs preset\n- **sm** renders a link with the al-theme-typography-body-sm preset\n- **lg** renders a link with the al-theme-typography-body-lg preset",
+      "description": "The text size. Unset renders body-md (16px).\n- **xs** body-xs (12px)\n- **sm** body-sm (14px)\n- **lg** body-lg (20px)",
       "type": "enum",
       "rawType": "'xs' | 'sm' | 'lg'",
       "values": [
@@ -130,23 +130,16 @@
   "slots": [
     {
       "name": "",
-      "description": "The link text"
+      "description": "The link text. Keep it descriptive on its own (\"View all orders\", not \"Click here\")."
     },
     {
       "name": "after",
-      "description": "Content to display after the link text, typically an icon (an external-link or chevron affordance). The link is `inline-flex` with a `--al-theme-space-xs` gap, and each size variant re-binds `--al-icon-width` / `--al-icon-height`, so a slotted icon is sized by the variant automatically. <al-link href=\"/docs\">Read the docs<al-icon-chevron-right slot=\"after\"></al-icon-chevron-right></al-link>",
+      "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
       "figmaPlaceholder": "paper-plane"
     }
   ],
   "composition": {
-    "renders": [
-      {
-        "tag": "al-icon-chevron-right",
-        "evidence": [
-          "template"
-        ]
-      }
-    ]
+    "renders": []
   },
   "states": [
     "hover",
@@ -219,6 +212,9 @@
         {
           "tag": "a",
           "cls": "al-c-link",
+          "renders": {
+            "slot": ""
+          },
           "text": "Link text",
           "fsPx": 16,
           "lhPx": 24,
@@ -350,6 +346,9 @@
             {
               "tag": "a",
               "cls": "al-c-link",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 16,
               "lhPx": 24,
@@ -485,6 +484,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 16,
               "lhPx": 24,
@@ -553,6 +555,46 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -620,6 +662,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-c-link--lg",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 20,
               "lhPx": 28,
@@ -755,6 +800,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-c-link--lg al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 20,
               "lhPx": 28,
@@ -823,6 +871,46 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -890,6 +978,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-c-link--sm",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 14,
               "lhPx": 20,
@@ -1025,6 +1116,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-c-link--sm al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 14,
               "lhPx": 20,
@@ -1093,6 +1187,46 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       },
       {
@@ -1160,6 +1294,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-c-link--xs",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 12,
               "lhPx": 20,
@@ -1295,6 +1432,9 @@
             {
               "tag": "a",
               "cls": "al-c-link al-c-link--xs al-is-disabled",
+              "renders": {
+                "slot": ""
+              },
               "text": "Link text",
               "fsPx": 12,
               "lhPx": 20,
@@ -1363,6 +1503,46 @@
               "children": []
             }
           ]
+        },
+        "stateOverrides": {
+          "focus": {
+            "0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            },
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
         }
       }
     ],

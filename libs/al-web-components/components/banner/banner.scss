@@ -69,10 +69,15 @@
     flex: 0 0 auto;
   }
 
+  /**
+   * Dismiss control
+   * 1. No icon size here. The control is an al-button, which sizes the icon it
+   *    slots at icon-lg (24px) from inside its own shadow root, so a size set
+   *    on this host never reaches the glyph. 24px is also the design's dismiss
+   *    mark (the reference frame's is 24x24, matching the leading icon), so the
+   *    16px override that used to sit here was dead and contradicted the design.
+   */
   .al-c-banner__close {
-    flex: 0 0 auto;
-
-    --al-icon-width: #{var(--al-theme-icon)};
-    --al-icon-height: #{var(--al-theme-icon)};
+    flex: 0 0 auto; /* 1 */
   }
 }

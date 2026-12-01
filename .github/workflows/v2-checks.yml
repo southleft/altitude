@@ -856,6 +856,12 @@ jobs:
         run: pnpm run check:ds-projects
       - name: Brands are distinguishable
         run: pnpm run test:brands
+      # The chart palette is a SET (slot order + colour-vision simulation), and
+      # categorical slot 1 is each brand's primary, so a brand retune can break
+      # it without touching a dataviz token. Reads the brand bundles the
+      # build:tokens step above wrote. See scripts/check-dataviz-palette.mjs.
+      - name: Chart palette is legible for every brand and mode
+        run: pnpm run check:dataviz-palette
       - name: No phantom tokens (read via var(), never emitted)
         run: pnpm run gate:token-usage
       # generate:token-metadata MUTATES the tracked DTCG source, writing a

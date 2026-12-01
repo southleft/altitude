@@ -1,0 +1,420 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #CHART (shared by every chart built on ALChartElement)
+\*------------------------------------*/
+
+/**
+ * Chart
+ *
+ * The figure is the box: caption and toolbar share the first row, the legend
+ * and the plot (or the table view) each take a full row below. Only the
+ * chart's own parts are arranged here; the `actions` slot is placed as one
+ * block, and whatever it holds arranges itself (an `al-layout` row).
+ *
+ * The geometry tokens below are also read by the chart's script at layout
+ * time (`measure()` in chart-element.ts), so the SVG is drawn from the same
+ * values as the CSS.
+ */
+@layer al.component {
+  :host {
+    display: contents;
+  }
+
+  .al-c-chart {
+    --al-chart-plot-height: var(--al-theme-layout-height-chart-md);
+    --al-chart-gap: var(--al-theme-space-xs);
+    --al-chart-dot-radius: var(--al-theme-space-xxs);
+    --al-chart-ring: var(--al-theme-border-width-md);
+    /*
+     * Filled marks (bars, candle bodies, segments): at most 24px thick, with
+     * 4px rounded data ends. No chart-mark size token exists yet; the icon
+     * scale carries 24px exactly and does not move with density.
+     */
+    --al-chart-bar-size: var(--al-theme-icon-lg);
+    --al-chart-radius: var(--al-theme-border-radius-xs);
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--al-theme-space-sm) var(--al-theme-space);
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--al-theme-color-content-neutral-default);
+  }
+
+  .al-c-chart--sm {
+    --al-chart-plot-height: var(--al-theme-layout-height-chart-sm);
+  }
+
+  .al-c-chart--lg {
+    --al-chart-plot-height: var(--al-theme-layout-height-chart-lg);
+  }
+
+  /**
+   * Caption: the heading, then the description. The heading keeps the
+   * typography of `<al-heading variant="sm">` whatever its tag.
+   */
+  .al-c-chart__caption {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .al-c-chart__heading {
+    @include al-theme-typography-heading-sm;
+    margin: 0;
+    color: var(--al-theme-color-content-neutral-default);
+  }
+
+  .al-c-chart__description {
+    @include al-theme-typography-body-sm;
+    margin: var(--al-theme-space-xxs) 0 0;
+    color: var(--al-theme-color-content-neutral-weak);
+  }
+
+  /**
+   * Toolbar: the `actions` slot, then the table toggle, at the end of the
+   * first row. It wraps under the caption when the row is too narrow, and
+   * when it is still wider than the chart (a range picker and the toggle in a
+   * phone-width card) its own items wrap, end-aligned, instead of running out
+   * of the chart and being clipped by the card (measured at 350px: the toggle
+   * ended 39px past the card edge, out of sight and out of reach).
+   */
+  .al-c-chart__toolbar {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--al-theme-space-xs);
+    min-inline-size: 0;
+    margin-inline-start: auto;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /**
+   * Legend: one item per series, its key mirroring the mark. The key is a
+   * short line here (line charts); a chart drawing filled marks restyles
+   * `.al-c-chart__key` as a swatch. Legend text stays in text ink.
+   */
+  .al-c-chart__legend {
+    @include al-theme-typography-body-xs;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: var(--al-theme-space-xxs) var(--al-theme-space);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--al-theme-color-content-neutral-weak);
+  }
+
+  .al-c-chart__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--al-theme-space-xs);
+  }
+
+  .al-c-chart__key {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--al-theme-space);
+    block-size: var(--al-theme-border-width-md);
+    border-radius: var(--al-theme-border-radius-pill);
+    background-color: var(--al-chart-series-color);
+  }
+
+  .al-c-chart__series--signed.al-c-chart__key {
+    background-image: linear-gradient(
+      to right,
+      var(--al-theme-color-dataviz-positive) 50%,
+      var(--al-theme-color-dataviz-negative) 50%
+    );
+  }
+
+  /*
+   * A chart of filled marks (bars, segments) keys its legend with a swatch,
+   * so the key mirrors the mark. The readout keeps line keys at every chart:
+   * at that density a filled box would be data ink doing a label's job.
+   */
+  .al-c-chart--swatch-keys .al-c-chart__legend .al-c-chart__key,
+  .al-c-chart__legend .al-c-chart__key--swatch {
+    inline-size: var(--al-theme-icon-sm);
+    block-size: var(--al-theme-icon-sm);
+    border-radius: var(--al-theme-border-radius-xs);
+  }
+
+  /*
+   * A figure after a legend label, such as a part's share: text ink, tabular
+   * figures. The legend item's gap sets it apart on screen; the space its
+   * text starts with keeps the two words apart when read aloud.
+   */
+  .al-c-chart__legend-detail {
+    @include al-tabular-nums;
+    color: var(--al-theme-color-content-neutral-default);
+  }
+
+  /* A figure the plot already prints: read by assistive technology, not repeated on screen. */
+  .al-c-chart__legend-detail--hidden {
+    @include al-visually-hidden;
+  }
+
+  /**
+   * Series colours. Slots are assigned in order and never cycled; muted is
+   * for comparison, target and "Other" series; positive and negative are the
+   * two sides of a signed series. Text never takes these colours.
+   */
+  .al-c-chart__series--slot-1 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-1);
+  }
+
+  .al-c-chart__series--slot-2 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-2);
+  }
+
+  .al-c-chart__series--slot-3 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-3);
+  }
+
+  .al-c-chart__series--slot-4 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-4);
+  }
+
+  .al-c-chart__series--slot-5 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-5);
+  }
+
+  .al-c-chart__series--slot-6 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-6);
+  }
+
+  .al-c-chart__series--slot-7 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-7);
+  }
+
+  .al-c-chart__series--slot-8 {
+    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-8);
+  }
+
+  .al-c-chart__series--muted {
+    --al-chart-series-color: var(--al-theme-color-dataviz-muted);
+  }
+
+  .al-c-chart__series--positive {
+    --al-chart-series-color: var(--al-theme-color-dataviz-positive);
+  }
+
+  .al-c-chart__series--negative {
+    --al-chart-series-color: var(--al-theme-color-dataviz-negative);
+  }
+
+  /**
+   * Plot: the focusable slider over the data points. Its height is the size
+   * token, axes included. Vertical page panning stays with the browser, so a
+   * horizontal drag on a touch screen moves the crosshair instead of the page.
+   */
+  .al-c-chart__plot {
+    position: relative;
+    flex: 1 0 100%;
+    min-inline-size: 0;
+    block-size: var(--al-chart-plot-height);
+    border-radius: var(--al-theme-border-radius-sm);
+    touch-action: pan-y;
+
+    &:focus-visible {
+      @include al-focus;
+    }
+  }
+
+  .al-c-chart__plot--empty {
+    @include al-theme-typography-body-sm;
+    display: grid;
+    place-items: center;
+    color: var(--al-theme-color-content-neutral-weak);
+  }
+
+  .al-c-chart__svg {
+    display: block;
+    overflow: visible;
+  }
+
+  /**
+   * Readout: every series at the crosshair, value first. Positioned in the
+   * plot's physical (left-to-right) coordinates, like the SVG it annotates,
+   * on whichever side of the crosshair has more room. The transparent
+   * border is invisible until forced colours paint it, so the box keeps an
+   * edge where its background is dropped.
+   */
+  .al-c-chart__readout {
+    @include al-theme-typography-body-xs;
+    @include al-motion-transition(transform, hover);
+    position: absolute;
+    top: var(--al-chart-readout-y, 0);
+    left: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: var(--al-theme-space-xxxs) var(--al-theme-space-xs);
+    max-inline-size: 50%;
+    padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
+    border: var(--al-theme-border-width) solid transparent;
+    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
+    background-color: var(--al-theme-color-background-neutral-strong);
+    box-shadow: var(--al-theme-box-shadow-lg);
+    color: var(--al-theme-color-content-neutral-weak);
+    pointer-events: none;
+    transform: translateX(calc(var(--al-chart-readout-x, 0px) + var(--al-chart-gap)));
+  }
+
+  .al-c-chart__readout--end {
+    transform: translateX(calc(var(--al-chart-readout-x, 0px) - 100% - var(--al-chart-gap)));
+  }
+
+  /* Rows that name values rather than series (Open, High, Low, Close) carry no key. */
+  .al-c-chart__readout--keyless {
+    grid-template-columns: auto 1fr;
+  }
+
+  .al-c-chart__readout-label {
+    grid-column: 1 / -1;
+    color: var(--al-theme-color-content-neutral-weak);
+  }
+
+  .al-c-chart__readout-value {
+    @include al-theme-typography-body-xs-bold;
+    @include al-tabular-nums;
+    justify-self: end;
+    color: var(--al-theme-color-content-neutral-default);
+  }
+
+  .al-c-chart__readout-name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /**
+   * Table view: the plot's accessible twin, in tabular figures so the
+   * columns line up on their digits.
+   */
+  .al-c-chart__table {
+    flex: 1 0 100%;
+    min-inline-size: 0;
+  }
+
+  .al-c-chart__table-view::part(table) {
+    @include al-tabular-nums;
+  }
+
+  /*
+   * A long series (a year of days) would push the page down by hundreds of
+   * rows: the table scrolls inside a box about the plot's height instead,
+   * never shorter than the md plot, and its header sticks while it scrolls.
+   */
+  .al-c-chart__table-view::part(scroll) {
+    max-block-size: max(var(--al-chart-plot-height), var(--al-theme-layout-height-chart-md));
+  }
+
+  /**
+   * Shared SVG furniture: gridlines one step off the surface, the zero line
+   * and the crosshair one step stronger, axis labels in weak ink with
+   * tabular figures, dots ringed in the surface colour.
+   */
+  .al-c-chart__grid {
+    stroke: var(--al-theme-color-border-neutral-weak);
+    stroke-width: var(--al-theme-border-width);
+    shape-rendering: crispEdges;
+  }
+
+  .al-c-chart__zero {
+    stroke: var(--al-theme-color-border-neutral-strong);
+    stroke-width: var(--al-theme-border-width);
+    shape-rendering: crispEdges;
+  }
+
+  .al-c-chart__tick {
+    @include al-theme-typography-body-xs;
+    @include al-tabular-nums;
+    fill: var(--al-theme-color-content-neutral-weak);
+  }
+
+  /*
+   * The crosshair glides between points: the group moves along x and each
+   * dot along y, on the same duration and easing, so a dot travels the
+   * straight segment between two points and stays on its line. A zero
+   * duration (reduced motion) is an instant jump.
+   */
+  .al-c-chart__crosshair,
+  .al-c-chart__crosshair-dot {
+    @include al-motion-transition(transform, hover);
+  }
+
+  .al-c-chart__crosshair-line {
+    stroke: var(--al-theme-color-border-neutral-strong);
+    stroke-width: var(--al-theme-border-width);
+    shape-rendering: crispEdges;
+  }
+
+  .al-c-chart__dot {
+    fill: var(--al-chart-series-color);
+  }
+
+  .al-c-chart__ring {
+    fill: var(--al-chart-surface, var(--al-theme-color-background-neutral-default));
+  }
+
+  /**
+   * Font probe: carries the axis label type so the script can measure label
+   * widths before drawing them. Never visible, never in the layout.
+   */
+  .al-c-chart__measure {
+    @include al-theme-typography-body-xs;
+    @include al-tabular-nums;
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /**
+   * Forced colours (Windows High Contrast). Backgrounds are dropped and text
+   * is forced to the system text colour, but SVG paint keeps the author's
+   * colours, so the lines keep their series colours. Keep the legend and
+   * readout keys in those same colours, so the key still maps to its line,
+   * and draw the chart's own text and furniture in the forced text colour
+   * (`currentColor`, which follows the system palette).
+   */
+  @media (forced-colors: active) {
+    .al-c-chart__key {
+      forced-color-adjust: none;
+    }
+
+    .al-c-chart__tick,
+    .al-c-chart__grid,
+    .al-c-chart__zero,
+    .al-c-chart__crosshair-line {
+      fill: currentColor;
+      stroke: currentColor;
+    }
+
+    .al-c-chart__tick {
+      stroke: none;
+    }
+
+    .al-c-chart__ring {
+      fill: transparent;
+    }
+  }
+
+  /* The label probe: a hidden SVG text whose class is set to the label's own before measuring. */
+  .al-c-chart__probe {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

@@ -27,8 +27,9 @@ data.
 
 **Strictly Altitude-scoped.** No Monday Morning / `.mm/` awareness of any kind.
 
-**Never calls an LLM.** `altitude_generate_theme` runs the same deterministic, WCAG-AA-enforcing
-OKLCH solver Storybook's token console uses. It does not call the Anthropic API
+**Never calls an LLM.** `altitude_generate_theme` runs the deterministic, WCAG-AA-enforcing OKLCH
+solver the library ships as `@southleft/al-web-components/theme-engine` (the same one
+`apps/southleft`'s AI direction panel uses). It does not call the Anthropic API
 (`functions/api/theme.js` is a separate, optional layer that this server does not touch).
 
 ## Runtime
@@ -59,12 +60,25 @@ node --experimental-strip-types --no-warnings libs/altitude-mcp/src/server.mjs
 the only thing in this package that calls `buildServer()` and connects a transport; importing
 `@southleft/altitude-mcp` itself never does either.
 
-Registered in the repo's `.mcp.json` as `altitude`, alongside `monday-morning` and `playwright`.
+**Registering it with a client.** `.mcp.json` is gitignored (it holds each developer's local
+servers), so a fresh clone has none. Copy the tracked
+[`.mcp.example.json`](../../.mcp.example.json) to `.mcp.json` at the repo root, or merge its
+`altitude` entry into yours:
+
+```json
+{ "mcpServers": { "altitude": { "command": "node", "args": ["libs/altitude-mcp/src/server.mjs"] } } }
+```
+
+The entry deliberately passes no `--experimental-strip-types`: that flag is fatal on Node 20
+(`bad option`), and the server itself runs on Node 20 and 22 without it. The repo pins Node
+22.22.3 (`.nvmrc`), where TypeScript stripping is on by default; it only matters for
+`altitude_generate_theme` on an unbuilt checkout, which falls back to the engine's TypeScript
+source.
 
 **HTTP mode:** `pnpm --filter @southleft/al-web-components start` runs this server with
-`--http 6017` alongside the WC Storybook — stateless streamable HTTP at `POST /mcp`, plus
-`GET /parity.json[?project=<id>]`, `GET /ds-projects.json`, and `GET /healthz`. Binds loopback
-only (`ALTITUDE_MCP_HOST` to override), with Host-header and CORS guards.
+`--http 6017` — stateless streamable HTTP at `POST /mcp`, plus `GET /parity.json[?project=<id>]`,
+`GET /ds-projects.json`, and `GET /healthz`. Binds loopback only (`ALTITUDE_MCP_HOST` to
+override), with Host-header and CORS guards.
 
 ## Extending
 
@@ -287,11 +301,18 @@ shape. No mocking.
   "schema": { /* full JSON Schema from schemas/al-button.schema.json, or null if none exists */ },
   "story": {
     "title": "Atoms/Button",
+    "kindId": "atoms-button",
     "storyId": "atoms-button--docs",
-    "docsUrl": "https://altitude.pages.dev/storybook/web-components/?path=/docs/atoms-button--docs"
+    "docsUrl": "https://altitude.pages.dev/docs/components/button",
+    "storiesFile": "<repo>/libs/al-web-components/components/button/button.stories.ts",
+    "deprecated": { "storyId": "A retired Storybook autodocs id (Storybook was retired on 2026-08-25); resolves nowhere. Use docsUrl, or kindId for the story fixture." }
   }
 }
 ```
+
+`story.storyId` is **deprecated** — a Storybook autodocs id from before Storybook's retirement. It
+is still returned because responses are additive-only; `kindId` is what the story fixture keys
+its stories by (`iframe.html?id=atoms-button--default`).
 
 ### `altitude_validate`
 
@@ -303,20 +324,30 @@ shape. No mocking.
   "apiVersion": 1,
   "type": "validation.result",
   "data": {
+    "errorCount": 1,
+    "warningCount": 0,
     "violations": [
-      { "component": "al-button", "rule": "unknown-attribute", "code": "ERR_UNKNOWN_ATTRIBUTE", "fix": "..." }
+      { "component": "al-button", "rule": "unknown-attribute", "code": "ERR_UNKNOWN_ATTRIBUTE", "severity": "error", "fix": "..." }
     ]
   }
 }
 ```
 
+Repair every `ERR_*` until `errorCount` is 0, then read the `WARN_*` entries: they do not fail a
+run, but most name a defect the browser shows — a deprecated element, a light page on the dark
+default root (`WARN_ROOT_MODE`), a page with no design-system stylesheet. Every code's recipe is in
+`libs/al-web-components/cli/REPAIR.md` and `repair-map.json`.
+
 ### `altitude_get_tokens`
 
-With no `tier`/`brand`/`mode`, queries the flat resolved `dist/css/tokens.json` (the default
-altitude/light build). Add `tier` (`1`|`2`|`3`), `brand`, or `mode` to query the DTCG source
-tree instead — a token's CSS custom-property **name** is stable across brand/mode, only its
-**value** changes, so scoped results carry both the raw (possibly-aliased) value and a
-best-effort resolved value.
+With no `tier`/`brand`/`mode`, queries the flat resolved `dist/css/tokens.json` — the default
+altitude build in **dark** mode, because dark is what every design system's stylesheet declares
+on `:root` (light is its `[data-al-mode='light']` block). Add `tier` (`1`|`2`|`3`), `brand`, or
+`mode` to query the DTCG source tree instead — a token's CSS custom-property **name** is stable
+across brand/mode, only its **value** changes, so scoped results carry both the raw
+(possibly-aliased) value and a best-effort resolved value. Each token's derived `description`
+quotes the values of the system named in `descriptionBrand`; asked about another brand, the
+response's `descriptionsNote` says so.
 
 `brand` is an enum of the two brands this repo ships — `altitude` and `southleft` — matching
 `styles/tokens-dtcg/tier-2/brand/*` and `.altitude/ds-projects.json`.
@@ -330,8 +361,11 @@ best-effort resolved value.
   "totalMatched": 1,
   "tokens": [
     { "name": "al-theme-color-background-primary-default", "tier": 2, "brand": "southleft", "mode": null,
-      "rawValue": "{color.brand.red.500}", "resolvedValue": "#F05735", "type": "color" }
-  ]
+      "rawValue": "{color.primary.500}", "resolvedValue": "#F05735", "type": "color",
+      "cssType": "color", "cssProperties": ["color", "background-color", "..."], "description": "..." }
+  ],
+  "descriptionBrand": "altitude",
+  "descriptionsNote": "Each `description` quotes the altitude system's values in each mode, not southleft's: ..."
 }
 ```
 
@@ -346,10 +380,15 @@ best-effort resolved value.
   "icons": [
     { "name": "trash", "pascalName": "Trash", "categories": ["office", "system"], "tags": ["garbage", "delete", "..."],
       "exportName": "trash",
-      "snippet": "import { trash } from '@southleft/al-web-components/dist/components/icon/glyphs.js';\nimport { registerIcons } from '@southleft/al-web-components/dist/components/icon/registry.js';\nregisterIcons({ 'trash': trash });" }
+      "snippet": "import { trash } from '@southleft/al-web-components/components/icon/glyphs';\nimport { registerIcons } from '@southleft/al-web-components/components/icon/registry';\nregisterIcons({ 'trash': trash });",
+      "markup": "<al-icon name=\"trash\"></al-icon>" }
   ]
 }
 ```
+
+The specifiers are package **exports** (`./components/icon/*`). A path into `dist/`
+(`…/dist/components/icon/glyphs.js`) is not exported, and fails resolution with
+`ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 ### `altitude_generate_theme`
 
@@ -363,8 +402,8 @@ best-effort resolved value.
   "name": "ocean sunset",
   "mode": "dark",
   "personality": "editorial",
-  "palette": { "--al-color-brand-blue-500": "#...", "...": "..." },
-  "receipts": [ { "label": "content/default", "ratio": 7.2, "target": 4.5 } ],
+  "palette": { "--al-color-neutral-100": "#ffffff", "--al-color-primary-500": "#...", "...": "..." },
+  "receipts": [ { "label": "content/default", "hex": "#f1efef", "vs": "#1d1d1c", "ratio": 14.73, "target": 12 } ],
   "source": "prompt-seed"
 }
 ```
@@ -377,7 +416,10 @@ Figma ↔ code parity per component: `in-sync`, `code-drift`, `figma-drift`, `co
 is computed live by hashing component source; Figma drift is as of the manifest's
 `figmaLastRefreshed` (updated by `scripts/figma-parity/refresh-figma-digests.mjs`). Each entry
 carries an `aiPrompt` — a ready-to-run reconciliation prompt naming that project's Figma file.
-Same data the Storybook sidebar badges and docs-site parity panels render from.
+Same data the docs site's parity panels render from. An entry with `figmaSetAbsent: true` is mapped
+to a set the last refresh looked for and did not find (deleted or renamed): it reads
+`missing-in-figma` and unobserved, never "Figma ahead". `storyId` on each entry is deprecated (a
+retired Storybook id); `kindId` is the story fixture's.
 
 ```jsonc
 // request — one tag, a status filter, or nothing for the full report
@@ -387,9 +429,12 @@ Same data the Storybook sidebar badges and docs-site parity panels render from.
 ### `altitude_list_ds_projects`
 
 Every design system this repo drives, from `.altitude/ds-projects.json`: id, display name,
-brand, Figma file key/name/URL, Storybook port (or `null` where the docs site replaced it),
-docs base, and parity-manifest path. Use it to discover the `project` argument accepted by
-`altitude_check_parity`.
+brand, its `stylesheet` (`@southleft/al-web-components/project/<brand>.css` — the file that IS
+that design system; there is no `brand` attribute), Figma file key/name/URL, docs base, and
+parity-manifest path. Use it to discover the `project` argument accepted by
+`altitude_check_parity`. `storybook` is **deprecated** and always `null` — both Storybooks are
+retired and `docs` replaced them; it stays in the response (additive-only), and each project's
+`deprecated` map says so.
 
 ```jsonc
 // request
@@ -435,9 +480,9 @@ Four reusable message templates, each grounded in a real engine/skill/gate this 
 
 | Prompt | Grounded in |
 |---|---|
-| `audit_component_parity` | the Figma <-> code parity engine (`altitude_check_parity`) + the `altitude-figma-sync` skill |
+| `audit_component_parity` | the Figma <-> code parity engine (`altitude_check_parity`) + the Figma skill for the status: `altitude-figma-repair` (one wrong fact), `altitude-figma-generate` (a missing set), `altitude-figma-sync` (token audits) |
 | `generate_brand_theme` | the deterministic OKLCH solver (`altitude_generate_theme`) |
-| `check_snippet_convention` | the usage validator (`altitude_validate`) + `cli/REPAIR.md`'s self-heal loop |
+| `check_snippet_convention` | the usage validator (`altitude_validate`) + `cli/REPAIR.md`'s self-heal loop (errors to zero, then the warnings) |
 | `scaffold_component` | the `altitude-component-authoring` skill + plop's `LAYOUT_SUSPECT` gate |
 
 Argument validation matches the tools' discipline: the zod `argsSchema` rejects a missing/mistyped
@@ -449,8 +494,8 @@ rather than a thrown exception.
 ## Capability matrix
 
 [`CAPABILITY-MATRIX.md`](./CAPABILITY-MATRIX.md) — intent → tool/resource/prompt → required
-filters → expected result fields → common failure mode, for all 8 tools, 6 fixed resources + 1
-templated resource, and 4 prompts (Carbon's tool-docs format). **Generated**, not hand-written:
+filters → expected result fields → common failure mode, for every tool, resource and prompt the
+server registers (Carbon's tool-docs format). **Generated**, not hand-written:
 `scripts/build-capability-matrix.mjs` performs a real MCP handshake against the running server for
 the name/required-argument columns, so it cannot list something the server does not register or
 omit something it does; only the prose (intent, expected fields, failure mode) is authored, and
@@ -472,27 +517,38 @@ libs/altitude-mcp/
 ├── scripts/
 │   └── build-capability-matrix.mjs  # real MCP handshake -> CAPABILITY-MATRIX.md; --check mode
 ├── src/
-│   ├── server.mjs              # MCP server entry (stdio + Node HTTP) — tool/resource/prompt registration
+│   ├── index.mjs               # LIBRARY entry — registerAltitudeTools() / buildServer(): tool, resource and prompt registration
+│   ├── server.mjs              # CLI bin — argv parsing + the two transports (stdio, Node HTTP); calls buildServer()
 │   ├── worker.mjs              # Fetch-standard entry (R9) — smaller "altitude-hosted" server, Workers-safe
 │   └── lib/
+│       ├── tools.mjs           # the TOOLS array: every tool's name, description, input schema and handler
+│       ├── resources.mjs       # MCP resource definitions + altitude:// URI scheme
+│       ├── prompts.mjs         # MCP prompt definitions
 │       ├── paths.mjs           # generated-artifact locations + MissingArtifactError (fs-based; Node only)
 │       ├── cem.mjs             # custom-elements.json reader (fs-based; Node only)
-│       ├── cem-parse.mjs       # pure CEM parsing, ZERO imports — shared by cem.mjs AND worker.mjs
+│       ├── cem-parse.mjs       # pure CEM parsing + one-line summaries, ZERO imports — shared by cem.mjs AND worker.mjs
 │       ├── registry-data.mjs   # static JSON imports for worker.mjs (no fs) — CEM/migration/digests/ds-projects/a11y
 │       ├── migration.mjs       # .altitude/migration.json reader
 │       ├── schemas.mjs         # schemas/*.schema.json reader
-│       ├── stories.mjs         # *.stories.ts title -> Storybook docs URL
+│       ├── stories.mjs         # *.stories.ts title -> story kind id + docs-site URL
+│       ├── component-docs.mjs  # per-project contract + reference-doc readers (altitude_get_component)
+│       ├── docs-artifacts.mjs  # the docs build's examples.json / guidance.json readers
+│       ├── react-wrappers.mjs  # @southleft/al-react wrapper lookup + event-prop map + React twins of examples
+│       ├── a11y.mjs            # the a11y block of altitude_get_component (axe report + obligations)
 │       ├── validate.mjs        # wraps cli/validate.mjs --json (child_process — Node only, never portable)
 │       ├── tokens.mjs          # tokens.json/aliases.json + DTCG tier/brand/mode index
+│       ├── token-detail.mjs    # cssType / cssProperties / derived descriptions on every token result
+│       ├── token-resolve.mjs   # altitude_resolve_token: intent -> one token, ladder walk, collapse report
 │       ├── icons.mjs           # catalog.ts reader + import-guidance snippets
 │       ├── theme.mjs           # deterministic OKLCH engine wrapper
 │       ├── parity.mjs          # Figma <-> code parity engine (manifest + live hashing)
+│       ├── contract-diff.mjs   # property-level code <-> canvas contract diff
 │       ├── ds-project.mjs      # .altitude/ds-projects.json resolution (multi-project)
-│       ├── resources.mjs       # MCP resource definitions + altitude:// URI scheme
-│       ├── prompts.mjs         # MCP prompt definitions
 │       └── ts-loader-hook.mjs  # extensionless-.ts-import resolve hook
 └── test/
     ├── smoke.mjs                # spawns server.mjs, real MCP handshake over stdio, calls every tool/resource/prompt
+    ├── parity-status.mjs        # assessEntry() status rules, manifest io, computeParity() smoke
+    ├── mark-synced.mjs          # the mark-synced receipt gate
     └── worker-smoke.mjs         # calls worker.mjs's handleMcpRequest() directly with real Request/Response
 
 ../hosted/api-mcp.js             # PARKED Cloudflare Pages Function adapter (auth + delegates to worker.mjs).

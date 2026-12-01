@@ -31,13 +31,19 @@
  *
  * WHAT THE DESCRIPTION CONTAINS
  *
- * Assembled from the contract, never stored redundantly: purpose, the tag,
- * props, slots, the accessibility contract, and the docs URL. Each of those has
- * exactly one source of truth elsewhere, so regenerating after a contract
- * change is how this stays honest. Sections with nothing to say are OMITTED
- * rather than emitted empty — a heading with nothing under it reads as
- * "documented" to a person skimming, which is the failure mode this whole
- * exercise exists to remove.
+ * Assembled from the contract and the authored guidance, never stored
+ * redundantly: summary, the tag, the docs URL, props, slots, when to use, when
+ * not to use, and the accessibility contract (see `buildDescription()` for the
+ * schema and why its order matters). Each of those has exactly one source of
+ * truth elsewhere, so regenerating after a contract change is how this stays
+ * honest. Sections with nothing to say are OMITTED rather than emitted empty —
+ * a heading with nothing under it reads as "documented" to a person skimming,
+ * which is the failure mode this whole exercise exists to remove.
+ *
+ * The set description schema is SHARED: `build-annotation-ops.mjs` imports
+ * `buildDescription()` and `docsUrlFor()` from here and writes the same string,
+ * alongside the set's categorized annotations and dev resources (which this
+ * payload does not write).
  *
  * AND FOR EACH VARIANT
  *
@@ -59,6 +65,7 @@ import { normKey } from '../../../libs/altitude-mcp/src/lib/contract-diff.mjs';
 import { booleanTrueOption, codeValuesOf } from '../build-code-connect.mjs';
 import { fileGuardSnippet } from './plugin-snippets.mjs';
 import { loadComponentConfig } from './component-config.mjs';
+import { loadGuidance, firstSentence } from './guidance-source.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -73,13 +80,35 @@ const OUT = resolve(ROOT, arg('--out', `.altitude/figma-sync/${PROJECT}-metadata
 
 /** The docs site publishes one page per component, slugged by the tag minus its
  *  prefix — `apps/docs/src/pages/components/[slug].astro` builds them from the
- *  registry, whose slug IS the component directory name. */
-const DOCS_BASE = `${resolveProject(PROJECT).docs.productionBase}/components`;
-const slugFor = (tag) => tag.replace(/^[a-z]{2}-/, '');
+ *  registry, whose slug IS the component directory name.
+ *
+ *  EXPORTED so every Figma metadata payload links the same page:
+ *  `build-annotation-ops.mjs` imports this rule rather than re-deriving it. */
+export const slugFor = (tag) => tag.replace(/^[a-z]{2}-/, '');
+export const docsUrlFor = (tag, project = PROJECT) =>
+  `${resolveProject(project).docs.productionBase}/components/${slugFor(tag)}/`;
+/** The same rule read backwards: a guidance `instead:` slug -> the tag a reader
+ *  writes, in the contract's own tag family (`link` -> `al-link`). */
+export const tagForSlug = (slug, contract) => `${/^[a-z]{2}-/.exec(contract.id)?.[0] ?? 'al-'}${slug}`;
 
-/** A description the CEM never filled in. Not worth shipping to Figma: it says
- *  strictly less than the set's own name already does. */
-const BOILERPLATE = /^Component:\s*[a-z]{2}-[a-z0-9-]+$/;
+/** The `Component: al-x` stub the CEM carries where no class prose was written.
+ *  Not worth shipping to Figma: it says strictly less than the set's own name.
+ *  Matched as a LEADING stub by shape, the same as the docs page lede
+ *  (apps/docs/src/lib/registry.mjs summarize()): a whole-string match let
+ *  "Component: al-banner\n\n<real prose>" ship its stub line verbatim, and a
+ *  tag-shaped match missed al-spinner's "Component: el-spinner" typo. */
+const STUB = /^Component:\s*[a-z][a-z0-9]*(?:-[a-z0-9]+)+\s*/;
+
+/** The lead paragraph a set description opens with: the stub stripped, the
+ *  FIRST paragraph kept, whitespace collapsed — the docs page lede. When the
+ *  CEM has nothing past the stub, the authored guidance `purpose` leads
+ *  instead, as it does on the docs page. The rest of a long class description
+ *  stays on the docs page the description links to. */
+export function summaryOf(contract, guidance = null) {
+  const lead = (text) =>
+    String(text ?? '').replace(STUB, '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
+  return lead(contract.description) || lead(guidance?.purpose);
+}
 
 /** The lead line of a prop's docs, as one line.
  *
@@ -108,7 +137,14 @@ function oneLine(text) {
 function valueList(prop) {
   const raw = (prop.rawType ?? '').trim();
   if (raw.includes('|') && /'/.test(raw)) {
-    return raw.split('|').map((v) => v.trim().replace(/^'|'$/g, '')).join(' | ');
+    // `undefined` / `null` members of the TS union mean "unset" (the omitted
+    // case), not a value anyone types: al-theme's `mode` read
+    // "light | dark | undefined" in Figma.
+    return raw
+      .split('|')
+      .map((v) => v.trim().replace(/^'|'$/g, ''))
+      .filter((v) => v && v !== 'undefined' && v !== 'null')
+      .join(' | ');
   }
   if (Array.isArray(prop.values) && prop.values.length) return prop.values.join(' | ');
   return prop.type && prop.type !== 'string' ? prop.type : '';
@@ -183,12 +219,36 @@ function describeA11y(contract) {
   return lines.length ? lines : null;
 }
 
-function buildDescription(contract, docsUrl) {
+/**
+ * The set description, in ONE schema shared by every Figma metadata payload
+ * (this file, and build-annotation-ops.mjs, which imports it):
+ *
+ *   summary · Tag · Docs · Props · Slots · When to use · When not to use · Accessibility
+ *
+ * Plain text: a Figma description box renders no markup. Headings are bare
+ * lines, and their ORDER is load-bearing for machine readers. figma-console's
+ * description parser (parseComponentDescription, behind
+ * figma_generate_component_doc) recognises "When to use", "When not to use"
+ * and "Accessibility" as headings and files every unrecognised line under the
+ * section before it, so the recognised three come LAST — props and slots
+ * placed after them would be read back as "when not to use" advice. The a11y
+ * audit's annotation score greps the description for accessibility keywords;
+ * the Accessibility heading is what it finds.
+ *
+ * Guidance lines are cut to their first sentence here (`instead:` slugs become
+ * tags); the full text is the Content annotation (build-annotation-ops.mjs) and
+ * the docs page. Sections with nothing to say are OMITTED, never emitted empty.
+ *
+ * @param {object} contract
+ * @param {string} docsUrl     docsUrlFor(contract.id, project)
+ * @param {object|null} guidance  loadGuidance(project, contract).data
+ */
+export function buildDescription(contract, docsUrl, guidance = null) {
   const out = [];
-  const purpose = (contract.description ?? '').trim();
-  if (purpose && !BOILERPLATE.test(purpose)) out.push(purpose, '');
+  const summary = summaryOf(contract, guidance);
+  if (summary) out.push(summary, '');
 
-  out.push(`Tag: ${contract.id}`);
+  out.push(`Tag: ${contract.id}`, `Docs: ${docsUrl}`);
 
   const props = describeProps(contract);
   if (props) out.push('', 'Props', ...props);
@@ -196,10 +256,18 @@ function buildDescription(contract, docsUrl) {
   const slots = describeSlots(contract);
   if (slots) out.push('', 'Slots', ...slots);
 
+  const use = (guidance?.whenToUse ?? []).map(firstSentence).filter(Boolean);
+  if (use.length) out.push('', 'When to use', ...use.map((line) => `- ${line}`));
+
+  const avoid = (guidance?.whenNotToUse ?? []).map((row) => {
+    const instead = row.instead ? ` Use ${tagForSlug(row.instead, contract)} instead.` : '';
+    return `- ${firstSentence(row.text)}${instead}`;
+  });
+  if (avoid.length) out.push('', 'When not to use', ...avoid);
+
   const a11y = describeA11y(contract);
   if (a11y) out.push('', 'Accessibility', ...a11y);
 
-  out.push('', `Docs: ${docsUrl}`);
   return out.join('\n');
 }
 
@@ -240,8 +308,11 @@ const attrOf = (prop) => prop.bindings?.code?.attribute ?? prop.name;
  * attribute at all, like `State=Hover`. Guessing between them silently is how
  * a description ends up asserting an attribute that does not exist, so the
  * ambiguous case degrades to a NAMED miss rather than a plausible sentence.
+ *
+ * Exported for build-annotation-ops.mjs, whose Development annotation renders
+ * the same option -> attribute table for the whole set.
  */
-function axisPlansOf(contract) {
+export function axisPlansOf(contract) {
   const byAxis = new Map();
   for (const p of contract.props ?? []) {
     const f = p.bindings?.figma;
@@ -258,19 +329,42 @@ function axisPlansOf(contract) {
     const leftovers = [];
     for (const option of options) {
       let hit = null;
+      const unset = [];
       for (const p of props) {
         if (p.type === 'boolean') {
           const trueOption = booleanTrueOption(p.name, [...options]);
           if (trueOption && normKey(option) === normKey(trueOption)) {
             hit = { attr: { name: attrOf(p), value: 'true' } };
           } else if (trueOption && (options.size === 2 || ['off','no','false'].includes(normKey(option)))) {
-            hit = { note: `the ${p.name} attribute is omitted (false)` };
+            if (String(p.default ?? '').trim() === 'true') {
+              /* Defaults to TRUE (al-tooltip hasArrow): this option is reached by
+               * turning the prop OFF — leaving it off renders the opposite. The
+               * attribute spelling is claimed only where the prop's own docs give
+               * it: a plain Boolean attribute cannot be set to false at all. */
+              const attr = attrOf(p);
+              hit = String(p.description ?? '').includes(`${attr}="false"`)
+                ? { attr: { name: attr, value: 'false' } }
+                : { note: `the ${p.name} property set to false (it defaults to true)` };
+            } else {
+              unset.push(p.name);
+            }
           }
         } else {
           const v = settableValues(p).find((x) => normKey(x) === normKey(option));
           if (v) hit = { attr: { name: attrOf(p), value: v } };
         }
         if (hit?.attr) break;
+      }
+      /* The FALSE side of every boolean sharing the axis is reached by leaving
+       * ALL of them off (al-checkbox Checked=Off: neither isChecked nor
+       * isIndeterminate). Naming only the last prop walked, as this used to,
+       * said something narrower than the truth. */
+      if (!hit && unset.length) {
+        hit = {
+          note: unset.length === 1
+            ? `the ${unset[0]} attribute is omitted (false)`
+            : `the ${unset.join(' / ')} attributes are omitted (false)`,
+        };
       }
       if (hit) plan.set(normKey(option), hit);
       else if (normKey(option) !== 'default') leftovers.push(option);
@@ -329,10 +423,12 @@ export function buildVariantDescription(contract, setName, variantName, docsUrl)
       notes.push(`- ${axis}=${value} — composed from the documented component properties${recipe.groupId?'; groupId must match the intended menu group':''}`);
       continue;
     }
-    const slotAxis=(config.caseAxes||[]).find(a=>a.property===axis&&a.slot&&(contract.slots||[]).some(s=>s.name===a.slot));
+    // `slot: ""` is the DEFAULT slot (al-logo's tagline): its content is unnamed
+    // light DOM, not a slot="" element, and a truthiness test used to skip it.
+    const slotAxis=(config.caseAxes||[]).find(a=>a.property===axis&&typeof a.slot==='string'&&(contract.slots||[]).some(s=>s.name===a.slot));
     if(slotAxis&&['yes','no'].includes(normKey(value))){
-      if(normKey(value)==='yes')slotMarkup.push(`<div slot="${slotAxis.slot}">${axis} content</div>`);
-      else notes.push(`- ${axis}=${value} — the ${slotAxis.slot} slot is empty`);
+      if(normKey(value)==='yes')slotMarkup.push(slotAxis.slot?`<div slot="${slotAxis.slot}">${axis} content</div>`:`${axis} content`);
+      else notes.push(`- ${axis}=${value} — the ${slotAxis.slot||'default'} slot is empty`);
       continue;
     }
     const hit = plans.get(axis)?.get(normKey(value));
@@ -389,16 +485,19 @@ function main() {
       continue;
     }
     fileKey ??= figma.fileKey ?? null;
-    const docsUrl = `${DOCS_BASE}/${slugFor(contract.id)}/`;
+    const docsUrl = docsUrlFor(contract.id, PROJECT);
     const setName = figma.componentSetName ?? contract.name;
     const observed = manifest?.components?.[contract.id]?.figmaContract?.variants ?? [];
+    /* No `annotations` here any more. Set annotations are owned by
+     * build-annotation-ops.mjs (four categorized notes, replaced per category);
+     * the single UNcategorized a11y note this payload used to write is exactly
+     * what that generator now recognises as legacy and replaces — and this
+     * apply's `node.annotations = …` would have wiped all four. */
     sets.push({
       tag: contract.id,
       nodeId: figma.nodeId,
       componentSetName: setName,
-      description: buildDescription(contract, docsUrl),
-      annotations: (contract.a11y?.keyboard?.length || contract.a11y?.focus || contract.a11y?.screenReader)
-        ? [{ label: describeA11y(contract).join('\n') }] : [],
+      description: buildDescription(contract, docsUrl, loadGuidance(resolveProject(PROJECT), contract).data),
       documentationLinks: [{ uri: docsUrl }],
       variants: observed.map((name) => ({
         name,
@@ -471,7 +570,9 @@ function main() {
     '  if (!isLive(node)) { detached.push(set.tag); continue; }',
     '  node.description = set.description;',
     '  node.documentationLinks = set.documentationLinks;',
-    '  if (set.annotations.length) node.annotations = set.annotations;',
+    '  // Annotations are NOT written here: build-annotation-ops.mjs owns them',
+    '  // (categorized, replaced per category). Assigning node.annotations from',
+    '  // this payload would erase those notes.',
     '  applied.push(set.tag);',
     '',
     '  // Variants resolve BY NAME inside their own set, never by id: a set',

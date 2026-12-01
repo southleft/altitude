@@ -5,7 +5,7 @@
  * knows nothing about them, and they carry no token names of their own, so
  * `tokens.json` knows nothing about them either. The only statement of what
  * exists is `libs/al-web-components/styles/core/utilities/*.scss` — which is
- * why this module reads those four files rather than restating them.
+ * why this module reads those files rather than restating them.
  *
  * That choice is not just tidiness. The Storybook pages this replaces listed
  * their rows by hand, and the lists had already drifted: `visibility.scss` had
@@ -174,6 +174,9 @@ export function gridPatterns() {
   const source = uncomment(read('grid.scss'));
   const columns = Number(/\$grid-cols:\s*(\d+)/.exec(source)?.[1] ?? 12);
   const suffixes = breakpoints().map((breakpoint) => breakpoint.id);
+  // `cols:N` is only a whole number of columns when N divides the track count,
+  // and grid.scss emits it for exactly those N (`$grid-cols % $i == 0`).
+  const divisors = Array.from({ length: columns }, (_, i) => i + 1).filter((n) => columns % n === 0);
 
   return {
     columns,
@@ -185,7 +188,7 @@ export function gridPatterns() {
         emits: 'grid-template-columns',
         summary:
           `Implicit uniform columns: every child takes N of the ${columns} tracks, so \`cols:${columns / 2}\` ` +
-          'is two-up. No per-item class, and no row wrapper element.',
+          `is two-up. No per-item class, and no row wrapper element. N divides ${columns}: ${divisors.join(', ')}.`,
       },
       {
         pattern: 'col:N',
@@ -236,6 +239,35 @@ export function visibilityClasses() {
   });
 }
 
+/* ----------------------------------------------------------------- numeric */
+
+/**
+ * The numeric utilities (`numeric.scss`) — tabular figures for numbers that are
+ * compared down a column. Same shape as the visibility rows: a class that
+ * expands a mixin is followed one level, into `mixins/typography.scss`, so the
+ * row shows the declaration it actually sets.
+ */
+export function numericClasses() {
+  const source = uncomment(read('numeric.scss'));
+  // The mixin file documents its mixins in `///` comments, examples included;
+  // drop line comments first so a commented example is never read as a body.
+  const mixins = fs
+    .readFileSync(path.join(STYLES, 'mixins', 'typography.scss'), 'utf8')
+    .replace(/^\s*\/\/.*$/gm, '');
+
+  return [...source.matchAll(/^\.(al-u-[a-z-]+)\s*\{([^}]*)\}/gm)].map((match) => {
+    const body = match[2];
+    const include = /@include\s+([a-z0-9-]+)/.exec(body);
+    if (!include) return { className: match[1], declarations: declarationsOf(body), via: null };
+    const mixin = new RegExp(`@mixin\\s+${include[1]}\\s*\\{([\\s\\S]*?)\\n\\}`).exec(mixins);
+    return {
+      className: match[1],
+      declarations: mixin ? declarationsOf(uncomment(mixin[1])) : [],
+      via: include[1],
+    };
+  });
+}
+
 /* ------------------------------------------------------------ the headline */
 
 /** Every utility class this system publishes — the number the page leads with. */
@@ -245,6 +277,7 @@ export function utilityCount() {
     gapModifiers().length +
     typographyClasses().length +
     gridAlignmentClasses().length +
-    visibilityClasses().length
+    visibilityClasses().length +
+    numericClasses().length
   );
 }

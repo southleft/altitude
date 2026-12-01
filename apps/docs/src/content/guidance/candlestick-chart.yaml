@@ -1,0 +1,122 @@
+purpose: >-
+  A candlestick chart for a price over time where each period's range and
+  direction matter, not only its close: an instrument's 30-minute bars through
+  a session, or its daily bars over a month. Give it rows of open, high, low
+  and close prices (`data`), and it draws a candle per period in equal bands,
+  hollow when the period closed up and filled when it closed down, with an
+  optional volume pane on its own axis, lines such as moving averages over the
+  candles, a keyboard readout of every price, and a "View as table" toggle.
+
+whenToUse:
+  - >-
+    The main price chart of a trading view, where readers judge each period's
+    open, high, low and close.
+  - >-
+    A price with its traded volume: set `hasVolume` to add a pane below the
+    prices, with its own axis, never a second axis on the price pane.
+  - >-
+    A price with an indicator drawn over it, such as a moving average or VWAP,
+    given as `series` read from the same rows.
+
+whenNotToUse:
+  - text: >-
+      A single price or value over time where only the close matters, or
+      several instruments compared.
+    instead: line-chart
+  - text: >-
+      A price trend beside a number, in a watchlist row or a KPI tile.
+    instead: sparkline
+  - text: >-
+      The latest price and its change on their own.
+    instead: stat
+  - text: >-
+      Gains and losses per position or per day, as amounts.
+    instead: bar-chart
+
+dos:
+  - >-
+    Name the price keys of your rows with `openKey`, `highKey`, `lowKey`,
+    `closeKey` and `volumeKey`, and the time with `xKey`; the defaults are
+    time, open, high, low, close and volume.
+  - >-
+    Give times as ISO 8601 instants and set `xFormat` with the market's
+    `timeZone`, such as `{"hour":"numeric","minute":"2-digit","timeZone":"America/New_York"}`.
+  - >-
+    Write prices with `valueFormat` (`{"style":"currency","currency":"USD"}`)
+    and volumes with `volumeFormat` (`{"notation":"compact"}`).
+  - >-
+    Put a range picker (1D, 1W, 1M) in the `actions` slot as pressed `al-button`s
+    in an `al-layout` row, and swap `data` when it changes.
+
+donts:
+  - >-
+    Don't draw candles by hand in SVG or with a third-party chart library inside
+    an Altitude page; this element is the adherent rendering.
+  - >-
+    Don't put volume on a second axis of the price pane. `hasVolume` gives it a
+    pane and an axis of its own.
+  - >-
+    Don't colour candles yourself: up and down take the positive and negative
+    tokens, and the hollow and filled shapes carry the direction too.
+  - >-
+    Don't send rows with a high below the open or close; the candle is stretched
+    to cover all four prices and the console warns.
+
+accessibility:
+  - >-
+    The chart is a `<figure>` named by `heading` and described by `description`,
+    both shown in its caption.
+  - >-
+    The plot is one tab stop, a `role="slider"` over the periods. The arrow
+    keys, Home, End, Page Up and Page Down move the highlight, and its
+    aria-valuetext reads the period's open, high, low, close, change and volume
+    as it moves.
+  - >-
+    Direction never rests on colour: up periods are hollow and down periods
+    filled, and the readout and the table state each change with its sign and
+    percentage.
+  - >-
+    The "View as table" toggle (aria-pressed) swaps the plot for an `al-table`
+    with every period's time, prices, change and volume.
+  - >-
+    The words Open, High, Low, Close, Change and Volume in the readout, the
+    legend and the table headers are English; there is no library-wide way to
+    translate them yet.
+
+content:
+  - >-
+    Heading: the instrument, ticker first ("AAPL · Apple Inc."); description:
+    the bar period, the date or range and the time zone ("30-minute bars, Nov
+    30, Eastern Time").
+  - >-
+    Overlay labels name the indicator and its window ("20-day average", "VWAP").
+
+sources:
+  - path: libs/al-web-components/components/candlestick-chart/candlestick-chart.scss
+    contains: .al-c-candlestick-chart__candle--up .al-c-candlestick-chart__body
+    note: >-
+      Up periods are hollow: filled with the chart surface and outlined in the
+      positive colour.
+  - path: libs/al-web-components/components/candlestick-chart/candlestick-chart.ts
+    contains: const VOLUME_SHARE = 0.25;
+    note: >-
+      The volume pane takes a quarter of the plot below the prices, on its own
+      axis.
+  - path: libs/al-web-components/components/candlestick-chart/candlestick-chart.ts
+    contains: fittedDomain(lo, hi, priceTarget)
+    note: >-
+      The price axis is fitted to the prices with clean ticks inside, never
+      rounded out to zero.
+  - path: libs/al-web-components/components/candlestick-chart/candlestick-chart.ts
+    contains: the candle is stretched to cover all four
+    note: >-
+      Inconsistent rows are drawn to cover their prices and reported.
+  - path: libs/al-web-components/components/chart/chart-element.ts
+    contains: private renderTable()
+    note: >-
+      The table view, built from the same formatted values as the readout.
+  - path: libs/al-web-components/components/candlestick-chart/candlestick-chart.test.ts
+    contains: puts volume in a pane of its own below the prices
+    note: >-
+      The separate volume pane and the hollow and filled candles, tested in
+      Chromium.

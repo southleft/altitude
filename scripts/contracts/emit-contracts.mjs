@@ -53,6 +53,8 @@ import { resolveProject, figmaNodeUrlFor } from '../../libs/altitude-mcp/src/lib
 import { readManifest, resolveComponentRoster, unionValues } from '../../libs/altitude-mcp/src/lib/parity.mjs';
 import { normKey } from '../../libs/altitude-mcp/src/lib/contract-diff.mjs';
 import { CSS_TO_TOKEN } from '../figma-atoms/token-map.mjs';
+import { PLAN } from '../figma-atoms/plan.mjs';
+import { ARRANGEMENT_PRIMITIVES } from './figma/conventions.mjs';
 import { argOf } from '../lib/argv.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -164,6 +166,10 @@ function buildProps(component, manifestEntry) {
         rawType,
         ...(values ? { values } : {}),
         ...(a.default !== undefined ? { default: a.default } : {}),
+        // The CEM's @deprecated flag, verbatim (its message, or true). It used to
+        // be dropped, so a deprecated alias (al-stat's invertPolarity) read to AI
+        // readers as a live prop beside its replacement.
+        ...(a.deprecated !== undefined && a.deprecated !== false ? { deprecated: a.deprecated } : {}),
         bindings: {
           code: {
             attribute: a.name,
@@ -626,13 +632,30 @@ function knownComponentNames(project) {
  *     evidence even when no literal tag appears.
  * Excludes the component itself; entries sorted by tag; returns null (never
  * a fabricated empty result) when the source file cannot be read.
+ *
+ * COMMENTS ARE NOT EVIDENCE (2026-11-29). The scan used to read the raw file,
+ * so prose mentioning another component counted as a render: once the JSDoc
+ * gained usage guidance ("Do not use it for: a wait you cannot predict (use
+ * `<al-spinner>`) …") a re-derivation claimed al-skeleton renders al-spinner,
+ * al-progress and al-empty-state, al-tooltip renders al-table, and 33 contracts
+ * drifted toward false nesting facts that reach the ops artifact (`composition`)
+ * and every AI reader. Block comments (JSDoc included), whole-line `//`
+ * comments and HTML comments are removed before scanning; a template literal
+ * or an import is code and still counts.
  */
+export function stripSourceComments(src) {
+  return String(src)
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/^[ \t]*\/\/.*$/gm, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+}
+
 function buildComposition({ tag, component, origin, project }) {
   const root = origin === 'brand' ? project.resolved.brandLibrary?.root : project.resolved.libraryRoot;
   if (!root) return null;
   const srcPath = join(root, component.modulePath);
   if (!existsSync(srcPath)) return null;
-  const src = readFileSync(srcPath, 'utf8');
+  const src = stripSourceComments(readFileSync(srcPath, 'utf8'));
   const selfBase = tag.replace(/^al-/, '');
 
   const evidence = new Map(); // base name (or 'name-*') -> Set<'template'|'import'>
@@ -656,12 +679,595 @@ function buildComposition({ tag, component, origin, project }) {
   return { renders };
 }
 
+// ── structured paint facts (measure-lib.js STRUCTURED PAINT FACTS, 2026-11-29) ──
+// Carried only on nodes the measurement found them on, so every other node
+// serializes exactly as before. Token provenance follows the file's one rule:
+// a token binding when the authored CSS names one, and the measured colour
+// ONLY as a fallback when no Figma variable maps — a contract references
+// tokens, it never restates their values.
+
+/** A measured custom-property chain (outermost first: component hook, then the
+ * design token it aliases, then that token's primitive) -> the first name the
+ * token table knows; the outermost hook when none does (binding.figma null). */
+function chainTokenName(chain) {
+  if (!Array.isArray(chain) || !chain.length) return null;
+  return chain.find((name) => CSS_TO_TOKEN[name]) ?? chain[0];
+}
+
+/** Measured SVG paint ({ css, chain, currentColor }) -> contract paint. */
+function paintFact(p) {
+  const name = chainTokenName(p.chain);
+  const token = name ? tokenBindingFor(name) : null;
+  return {
+    ...(token ? { token } : {}),
+    ...(!token?.figma && p.css ? { color: p.css } : {}),
+    ...(p.currentColor ? { currentColor: true } : {}),
+  };
+}
+
+/** Measured background gradient -> contract gradient (stops carry tokens). */
+function gradientFact(g) {
+  return {
+    type: g.type,
+    ...(g.layer !== undefined ? { layer: g.layer } : {}),
+    ...(g.angle !== undefined ? { angle: g.angle } : {}),
+    ...(g.direction ? { direction: g.direction } : {}),
+    ...(g.shape ? { shape: g.shape } : {}),
+    ...(g.size ? { size: g.size } : {}),
+    stops: (g.stops ?? []).map((s) => {
+      const token = s.token ? tokenBindingFor(s.token) : null;
+      return {
+        ...(s.pos !== undefined ? { pos: s.pos } : {}),
+        ...(s.posCss ? { posCss: s.posCss } : {}),
+        ...(token ? { token } : {}),
+        ...(!token?.figma && s.color ? { color: s.color } : {}),
+      };
+    }),
+  };
+}
+
+/** Measured inline <svg> -> contract vector fact: viewBox + one path per shape. */
+function svgFact(svg) {
+  return {
+    viewBox: svg.viewBox ?? null,
+    ...(svg.preserveAspectRatio ? { preserveAspectRatio: svg.preserveAspectRatio } : {}),
+    shapes: (svg.shapes ?? []).map((s) => ({
+      tag: s.tag,
+      d: s.d,
+      ...(s.fill ? { fill: paintFact(s.fill) } : {}),
+      ...(s.stroke ? { stroke: paintFact(s.stroke), strokeWidth: s.strokeWidth } : {}),
+      ...(s.linecap ? { linecap: s.linecap } : {}),
+      ...(s.linejoin ? { linejoin: s.linejoin } : {}),
+      ...(s.fillRule ? { fillRule: s.fillRule } : {}),
+      ...(s.matrix ? { matrix: s.matrix } : {}),
+      ...(s.animation ? { animation: s.animation } : {}),
+      ...(s.opacity !== undefined ? { opacity: s.opacity } : {}),
+      ...(s.fillOpacity !== undefined ? { fillOpacity: s.fillOpacity } : {}),
+    })),
+    ...(svg.unsupported?.length ? { unsupported: svg.unsupported } : {}),
+  };
+}
+
+/** Cross-axis alignments that leave a flex-column child at the start edge
+ * ('normal' and 'stretch' fill from it; 'baseline' falls back to start in a
+ * column). Anything else (center, end) moves the child for reasons that are
+ * not its margin. */
+const START_EDGE_ALIGN = new Set(['normal', 'stretch', 'flex-start', 'start', 'self-start', 'left', 'baseline', 'first baseline']);
+const BLOCK_LEVEL_DISPLAY = new Set(['block', 'flex', 'grid', 'table', 'flow-root', 'list-item']);
+
+/**
+ * DERIVED leading inset (2026-11-29, gen-al-logo): how far an in-flow box
+ * sits from the start edge of its parent's content box, i.e. its
+ * margin-inline-start (the harness renders LTR). measure-lib records every
+ * node's x relative to the case root, so this is the child's x minus the
+ * parent's x, left border and left padding.
+ *
+ * Recorded ONLY where that offset can mean nothing but a margin: the child is
+ * position:static, and the parent stacks its children at the start edge —
+ * block flow (block-level children only; inline content is placed by line
+ * layout and text-align), or a flex column whose effective cross alignment
+ * starts or stretches. Over 1px only, so sub-pixel rounding never becomes a
+ * fact. Before this the fact was measured and dropped, so al-logo's tagline
+ * (margin-inline-start 28px, under the wordmark rather than the mark) built
+ * flush left. Figma auto layout has no margins: build-set-code.mjs expresses
+ * it as leading padding on an unpainted frame and names it otherwise.
+ *
+ * In a flex ROW the same fact lies on the MAIN axis (2026-11-29,
+ * gen-al-alert): see rowInsetStartOf.
+ */
+function insetStartOf(raw, parentRaw) {
+  if (!parentRaw || typeof raw.x !== 'number' || typeof parentRaw.x !== 'number') return undefined;
+  const c = raw.computed ?? {};
+  const pc = parentRaw.computed ?? {};
+  if ((posOf(raw) ?? 'static') !== 'static') return undefined;
+  if ((pc.display === 'flex' || pc.display === 'inline-flex') && pc.dir === 'row' && !pc.wrap
+    && START_ROW_JUSTIFY.has(pc.justify ?? 'normal')) return rowInsetStartOf(raw, parentRaw);
+  const flexColumn = (pc.display === 'flex' || pc.display === 'inline-flex') && /^column/.test(String(pc.dir ?? ''));
+  const blockFlow = pc.display === 'block' || pc.display === 'flow-root' || pc.display === 'list-item';
+  if (flexColumn) {
+    if (!START_EDGE_ALIGN.has(c.alignSelf ?? pc.align ?? 'normal')) return undefined;
+  } else if (!blockFlow || !BLOCK_LEVEL_DISPLAY.has(c.display)) {
+    return undefined;
+  }
+  const inset = raw.x - parentRaw.x - (pc.bw4?.[3] ?? 0) - (pc.pad?.[3] ?? 0);
+  return inset > 1 ? Math.round(inset * 10) / 10 : undefined;
+}
+
+/** Main-axis alignments that leave a flex ROW's items packed at the start
+ * edge (the harness renders LTR; 'normal' and 'stretch' behave as
+ * flex-start in flexbox), so an item's x is decided by the items, gaps and
+ * margins before it alone. */
+const START_ROW_JUSTIFY = new Set(['normal', 'flex-start', 'start', 'left', 'stretch']);
+
+/**
+ * DERIVED leading inset on a flex ROW's main axis (2026-11-29,
+ * gen-al-alert): the inline sibling of insetBlockStartOf. How much further
+ * an in-flow box sits from what precedes it in its row than the row's
+ * column gap accounts for: measured from the previous in-flow sibling's
+ * right edge, or, for the first one, from the row's content-box left edge.
+ * In CSS that space can be nothing but margin (this box's
+ * margin-inline-start, the previous sibling's margin-inline-end, or both);
+ * which side authored it does not change the canvas.
+ *
+ * Recorded ONLY where the x geometry can mean nothing else: the row is a
+ * non-wrapping flex 'row' (not row-reverse) packed at the start; every
+ * in-flow sibling is position:static (a relative offset would read as
+ * margin), not display:contents, with a measured box; and the row has no
+ * text of its own: no own text, no mixed-content text run (ownText: an
+ * anonymous flex item beside the element children takes main-axis space no
+ * kid box accounts for; al-calendar's month button puts "June 2026" before
+ * its chevron) and no synthetic slotted-text child. Over 1px only.
+ * Library survey (spec-light and spec-dark): fires on al-alert only, the
+ * message body 16px after the status icon (alert.scss .al-c-alert__icon
+ * margin-inline-end: var(--al-theme-space)); before this the icon abutted
+ * the message on canvas. build-set-code.mjs consumes it exactly like the
+ * flex-column inset: leading padding on a box that paints nothing in any
+ * state and binds no left padding, named everywhere else.
+ */
+function rowInsetStartOf(raw, parentRaw) {
+  const pc = parentRaw.computed ?? {};
+  if (parentRaw.text || parentRaw.ownText) return undefined;
+  const kids = (parentRaw.kids ?? []).filter(Boolean);
+  if (kids.some((k) => k.slotted && k.text && !(k.kids ?? []).length)) return undefined;
+  const inFlow = kids.filter((k) => !OUT_OF_FLOW_POS.has(posOf(k)));
+  if (inFlow.some((k) => (posOf(k) ?? 'static') !== 'static' || k.computed?.display === 'contents'
+    || typeof k.x !== 'number' || typeof k.w !== 'number')) return undefined;
+  const i = inFlow.indexOf(raw);
+  if (i === -1) return undefined;
+  const before = i === 0
+    ? parentRaw.x + (pc.bw4?.[3] ?? 0) + (pc.pad?.[3] ?? 0)
+    : inFlow[i - 1].x + inFlow[i - 1].w + (Number(pc.gap) || 0);
+  const inset = raw.x - before;
+  return inset > 1 ? Math.round(inset * 10) / 10 : undefined;
+}
+
+/**
+ * DERIVED RELATIVE OFFSET (2026-11-30, fix-al-stepper-item): how far a
+ * position:relative box is PAINTED from the slot its parent lays it out in,
+ * along the inline axis (inset-inline-start / left; LTR). The layout slot
+ * keeps its size and place, so siblings and the parent's size ignore it.
+ * measure-lib records painted geometry, so the slot is predicted from the
+ * parent: a flex column places the box by its effective cross alignment
+ * (start/stretch: content-box left plus margin-left; center: centred in the
+ * content box; end: flush right), block flow at the content-box left plus
+ * margin-left (block-level boxes only). Recorded only where that prediction
+ * is exact (no auto or centred-with-margin ambiguity) and over 1px; may be
+ * negative. al-stepper-item's step row (stepper-item.scss
+ * inset-inline-start: 52px) is the case: the counter paints 52px right of
+ * its slot and the connector runs past the item's edge. build-set-code.mjs
+ * expresses it as leading padding on a fixed-width frame that does not clip.
+ */
+function relInsetStartOf(raw, parentRaw) {
+  if (!parentRaw || typeof raw.x !== 'number' || typeof parentRaw.x !== 'number' || typeof raw.w !== 'number') return undefined;
+  if (posOf(raw) !== 'relative') return undefined;
+  const c = raw.computed ?? {};
+  const pc = parentRaw.computed ?? {};
+  const bwL = pc.bw4?.[3] ?? 0, bwR = pc.bw4?.[1] ?? 0, padL = pc.pad?.[3] ?? 0, padR = pc.pad?.[1] ?? 0;
+  const left = parentRaw.x + bwL + padL;
+  const innerW = (parentRaw.w ?? 0) - bwL - bwR - padL - padR;
+  const m = Array.isArray(c.margin) && c.margin.length === 4 ? c.margin.map((v) => Number(v) || 0) : [0, 0, 0, 0];
+  if ((c.marginAuto ?? []).some((s) => s === 'left' || s === 'right')) return undefined;
+  const flexColumn = (pc.display === 'flex' || pc.display === 'inline-flex') && /^column$/.test(String(pc.dir ?? '')) && !pc.wrap;
+  const blockFlow = pc.display === 'block' || pc.display === 'flow-root' || pc.display === 'list-item';
+  let slot;
+  if (flexColumn) {
+    const a = c.alignSelf ?? pc.align ?? 'normal';
+    if (START_EDGE_ALIGN.has(a)) slot = left + m[3];
+    else if (a === 'center' && !m[1] && !m[3]) slot = left + (innerW - raw.w) / 2;
+    else if ((a === 'flex-end' || a === 'end' || a === 'self-end') && !m[1]) slot = left + innerW - raw.w;
+    else return undefined;
+  } else if (blockFlow && BLOCK_LEVEL_DISPLAY.has(c.display)) {
+    slot = left + m[3];
+  } else return undefined;
+  const dx = raw.x - slot;
+  return Math.abs(dx) > 1 ? Math.round(dx * 10) / 10 : undefined;
+}
+
+/** Main-axis alignments that leave a flex column's items packed at the start
+ * (free space, if any, sits after the last item), so an item's y is decided
+ * by the items, gaps and margins before it alone. */
+const START_MAIN_JUSTIFY = new Set(['normal', 'flex-start', 'start', 'stretch']);
+const OUT_OF_FLOW_POS = new Set(['absolute', 'fixed']);
+
+/** A measured node's EFFECTIVE position (2026-11-29, repair-al-toast). A nested
+ * component's node is its INNER root, but the box its parent lays out is the HOST:
+ * when the host is out of flow, measure-lib boundary() records it as `hostPos`, and
+ * that wins over the inner root's own `pos` (al-toast's close al-button is
+ * position:absolute; its inner <button> measures position:relative). Every in-flow
+ * test below reads this, never `computed.pos` directly. Rows measured before the
+ * fact existed carry no hostPos, so they read exactly as before. */
+function posOf(raw) {
+  return OUT_OF_FLOW_POS.has(raw?.hostPos) ? raw.hostPos : raw?.computed?.pos;
+}
+
+/**
+ * DERIVED leading BLOCK inset (2026-11-29, gen-al-stat): the block-axis
+ * sibling of insetStartOf. How much further an in-flow box sits from what
+ * precedes it in its parent than the parent's own gap accounts for: measured
+ * from the previous in-flow sibling's bottom edge, or, for the first one,
+ * from the parent's content-box top (y plus border-top and padding-top).
+ * In CSS that space can be nothing but margin: this box's
+ * margin-block-start, the previous sibling's margin-block-end, or the two
+ * collapsed in block flow. Which side authored it does not change the
+ * canvas; the space between the two boxes is the fact.
+ *
+ * Recorded ONLY where the y geometry can mean nothing else: the box is
+ * position:static; the parent stacks its children top-down from the start
+ * edge, i.e. a non-wrapping flex `column` (not column-reverse) whose
+ * justify-content packs items at the start, or block flow whose in-flow
+ * children are ALL block-level (inline content is placed by line boxes, not
+ * margins); every in-flow sibling is static with a measured box (a relative
+ * offset would read as margin); and the parent has no text of its own and
+ * no synthetic slotted-text child (measure-lib boxes slotted text by its
+ * Range, the glyph extent inside the line box, so that y is half-leading,
+ * not a box edge: 2px on every heading and label). A flex parent's gap is
+ * subtracted only when its authored row and column gaps agree (measure-lib
+ * records the column gap). Over 1px only. Before this the fact was measured
+ * and dropped, so al-stat's change line (margin-block-start:
+ * var(--al-theme-space-sm), stat.scss) built 12px tight under the label and
+ * every variant 12px short. build-set-code.mjs adds it to the frame's top
+ * padding when the box paints nothing in any state and binds no top padding,
+ * and names `block-inset-unexpressed:<name>:<px>` everywhere else.
+ */
+function insetBlockStartOf(raw, parentRaw) {
+  if (!parentRaw || typeof raw.y !== 'number' || typeof parentRaw.y !== 'number') return undefined;
+  const c = raw.computed ?? {};
+  const pc = parentRaw.computed ?? {};
+  if ((posOf(raw) ?? 'static') !== 'static' || parentRaw.text) return undefined;
+  const flexColumn = (pc.display === 'flex' || pc.display === 'inline-flex') && pc.dir === 'column' && !pc.wrap
+    && START_MAIN_JUSTIFY.has(pc.justify ?? 'normal');
+  const blockFlow = pc.display === 'block' || pc.display === 'flow-root' || pc.display === 'list-item';
+  if (!flexColumn && !blockFlow) return undefined;
+  const kids = (parentRaw.kids ?? []).filter(Boolean);
+  if (kids.some((k) => k.slotted && k.text && !(k.kids ?? []).length)) return undefined;
+  const inFlow = kids.filter((k) => !OUT_OF_FLOW_POS.has(posOf(k)));
+  if (inFlow.some((k) => (posOf(k) ?? 'static') !== 'static' || k.computed?.display === 'contents'
+    || typeof k.y !== 'number' || typeof k.h !== 'number')) return undefined;
+  if (blockFlow && inFlow.some((k) => !BLOCK_LEVEL_DISPLAY.has(k.computed?.display))) return undefined;
+  let gap = 0;
+  if (flexColumn) {
+    const a = parentRaw.authored ?? {};
+    if ((a['row-gap'] ?? null) !== (a['column-gap'] ?? null)) return undefined;
+    gap = Number(pc.gap) || 0;
+  }
+  const i = inFlow.indexOf(raw);
+  if (i === -1) return undefined;
+  const before = i === 0
+    ? parentRaw.y + (pc.bw4?.[0] ?? 0) + (pc.pad?.[0] ?? 0)
+    : inFlow[i - 1].y + inFlow[i - 1].h + gap;
+  const inset = raw.y - before;
+  return inset > 1 ? Math.round(inset * 10) / 10 : undefined;
+}
+
+/**
+ * MEASURED MARGIN (2026-11-29, margin-rule): the box's used margins in CSS px,
+ * [top, right, bottom, left], as measure-lib.js marginFacts records them (logical
+ * margin-block / margin-inline longhands and shorthands folded onto physical sides,
+ * LTR; a nested component's node carries its HOST's margin). Their tokens ride in the
+ * node's `tokens` map under the physical longhand (margin-top, ...), recorded only
+ * where the winning declaration is a single var() that resolves to the used px.
+ *
+ * Carried ONLY for an in-flow box below the anatomy root, in component contracts
+ * (ctx.insets, the same opt-in as the derived insets): an absolute/fixed box's margin
+ * only offsets it from its inset position (every sr-only label's -1px clip margin,
+ * the checkbox mark's auto centring), the root's margin lies outside the component's
+ * own set, and the page lane recovers its spacing from geometry. Rounded to 0.1px
+ * like box; absent when all four sides round to 0.
+ *
+ * Before this the margin was never measured, so it never reached Figma: al-alert's
+ * status icon (margin-inline-end: var(--al-theme-space)) abutted its message, and
+ * al-stat's change line (margin-block-start: var(--al-theme-space-sm)) sat 12px tight.
+ * The geometry-derived insets above recovered the px but not the token, and only on
+ * a leading edge. build-set-code.mjs translates the margins to auto layout.
+ */
+function marginOf(raw, ctx, isRoot) {
+  if (!ctx?.insets || isRoot) return undefined;
+  const c = raw.computed ?? {};
+  if (OUT_OF_FLOW_POS.has(posOf(raw))) return undefined;
+  const m = c.margin;
+  if (!Array.isArray(m) || m.length !== 4) return undefined;
+  const px = m.map((v) => Math.round(Number(v) * 10) / 10 || 0);
+  return px.some((v) => v !== 0) ? px : undefined;
+}
+
+/**
+ * CURATED ABSOLUTE OVERLAY (2026-11-29, gen-al-avatar): the measured offset of
+ * a position:absolute (or fixed) node from its parent's box, recorded ONLY
+ * for a node whose class list carries a token the component's figma.gen.json
+ * `absoluteOverlays` curation names. FIGMA-CLEANLINESS rule 5 allows absolute
+ * positioning for TRUE overlays only, and whether a measured absolute node is
+ * one is a judgment the facts cannot make (an input's icon slots and a
+ * checkbox's custom box are absolute in CSS too, yet sit in flow on canvas),
+ * so the curation selects and the measurement supplies the number:
+ * measure-lib records every node's x/y relative to the case root, so the
+ * offset is the child's x/y minus the parent's. derive-ops passes `absPos`
+ * through and build-set-code.mjs places the node with layoutPositioning
+ * ABSOLUTE at it. al-avatar's status dot (bottom:0; right:0) is the case: in
+ * flow it sat beside the initials instead of on the circle's corner.
+ *
+ * CONTAINING BLOCK, HOSTS, ANCHORS (2026-11-29, repair-al-toast). Three facts
+ * the parent-relative offset could not carry, found on al-toast's close button
+ * (toast.scss .al-c-toast__close-button: position absolute, inset-inline-end and
+ * inset-block-start var(--al-theme-space-xxs); toast.ts renders it inside
+ * .al-c-toast__wrapper, but the wrapper is static and the toast root is
+ * position:relative):
+ *   1. The offset is measured from the CONTAINING BLOCK, the nearest positioned
+ *      ancestor in `chain` (a fixed box: the outermost measured box, standing in
+ *      for the viewport; nothing positioned: the anatomy root). `up` says how many
+ *      anatomy levels above the parent that is (absent: the parent itself), and
+ *      build-set-code.mjs places the node in that ancestor's frame, where Figma's
+ *      constraints then hold it the way CSS does. Before, the X would have sat in
+ *      the 172px wrapper at x 180, outside it, and stayed there when a toast
+ *      instance was stretched.
+ *   2. A nested component positioned by its composite is its out-of-flow HOST
+ *      (measure-lib hostPos), selected by the host's class (hostAttrs.class) and
+ *      placed at the host's box: the inner root carries neither.
+ *   3. `inset`: the sides the box's insets anchor (measure-lib computed.inset /
+ *      hostInset), each as the measured distance from that edge of the containing
+ *      block's box (geometry, so a border is included the way Figma counts it).
+ *      Absent when nothing anchors it or it was measured before the fact existed;
+ *      the box then keeps its offset from the top-left, as before.
+ * al-avatar's dot sits directly in its relative root, so its offset is unchanged.
+ */
+function overlayOffsetOf(raw, parentRaw, ctx, isRoot, chain) {
+  if (isRoot || !parentRaw || !ctx?.overlays?.size) return undefined;
+  const pos = posOf(raw);
+  if (pos !== 'absolute' && pos !== 'fixed') return undefined;
+  const host = OUT_OF_FLOW_POS.has(raw.hostPos);
+  const classes = String(raw.cls ?? '').split(/\s+/)
+    .concat(host ? String(raw.hostAttrs?.class ?? '').split(/\s+/) : []);
+  const hit = classes.find((c) => c && ctx.overlays.has(c));
+  if (!hit) return undefined;
+  const box = host && raw.hostBox ? raw.hostBox : raw;
+  const anc = chain?.length ? chain : [parentRaw];
+  let ci = anc.length - 1;
+  if (pos === 'fixed') ci = 0;
+  else while (ci > 0 && (posOf(anc[ci]) ?? 'static') === 'static') ci--;
+  const cb = anc[ci];
+  if (![box.x, box.y, cb.x, cb.y].every((n) => typeof n === 'number')) return undefined;
+  ctx.overlaysMatched?.add(hit);
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const x = r1(box.x - cb.x);
+  const y = r1(box.y - cb.y);
+  const sides = host ? raw.hostInset : raw.computed?.inset;
+  let inset;
+  if (Array.isArray(sides) && sides.length && [box.w, box.h, cb.w, cb.h].every((n) => typeof n === 'number')) {
+    const dist = { top: y, right: r1(cb.x + cb.w - (box.x + box.w)), bottom: r1(cb.y + cb.h - (box.y + box.h)), left: x };
+    inset = {};
+    for (const s of ['top', 'right', 'bottom', 'left']) if (sides.includes(s)) inset[s] = dist[s];
+  }
+  const up = anc.length - 1 - ci;
+  return { x, y, ...(up ? { up } : {}), ...(inset ? { inset } : {}) };
+}
+
+/**
+ * LITERAL PADDING (2026-11-29, repair-al-toast): the box's used padding in CSS
+ * px, [top, right, bottom, left] rounded to 0.1, recorded on a box of a
+ * component contract (ctx.insets) when a non-zero side has no padding token that
+ * names a Figma variable: a literal length (al-toast's dismissible root,
+ * `padding-inline-end: 44px`, the room its absolute close button takes,
+ * toast.scss .al-c-toast.al-is-dismissible) or anything else no variable can
+ * bind. Padding was carried only as tokens, so such a side never reached Figma:
+ * the dismissible toast lost the 44px and its X had nowhere to go but the flow.
+ * build-set-code.mjs applies padPx per side only where no token binds that side
+ * (the same rule the page lane's padPx has always had). Sides a token covers are
+ * recorded too, as the used px, so the array is the whole box fact.
+ */
+/**
+ * TEXT FACTS (2026-11-30, gen-al-calendar). text-align and text-transform
+ * inherit, so the value is the nearest authored one up the chain; a th or
+ * button with none takes the UA's center. textAlignOf is recorded only where
+ * it moves something: on a non-flex, non-grid box that holds text or only
+ * inline-level children (the calendar's day numbers and weekday labels sat
+ * top-left of their cells). blockCenterOf: a non-flex button centres its
+ * content vertically (UA). literalRadiusOf: used corner radii in px where no
+ * radius token binds a Figma variable ('50%' resolves against the box: the
+ * day circles drew square).
+ */
+const UA_CENTER_TAGS = new Set(['th', 'button']);
+const INLINE_LEVEL = new Set(['inline', 'inline-block', 'inline-flex', 'inline-grid', 'inline-table']);
+const NON_FLOW_DISPLAY = /^(inline-)?(flex|grid)$/;
+function inheritedTextFact(raw, ancestors, prop) {
+  const chain = [...ancestors, raw];
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const v = chain[i].authored?.[prop];
+    if (v && !['inherit', 'unset', 'initial', 'revert'].includes(v)) return v;
+    if (prop === 'text-align' && UA_CENTER_TAGS.has(chain[i].tag)) return 'center';
+  }
+  return null;
+}
+function textAlignOf(raw, ctx, ancestors) {
+  if (!ctx?.insets || ctx.inComponent || NON_FLOW_DISPLAY.test(raw.computed?.display ?? '')) return undefined;
+  const v = inheritedTextFact(raw, ancestors, 'text-align');
+  const out = v === 'center' ? 'center' : (v === 'right' || v === 'end') ? 'end' : undefined;
+  if (raw.text || raw.ownText) return out;
+  const inFlow = (raw.kids ?? []).filter((k) => k && !OUT_OF_FLOW_POS.has(posOf(k)));
+  if (!inFlow.length || !inFlow.every((k) => INLINE_LEVEL.has(k.computed?.display))) return undefined;
+  if (out) return out;
+  // text-align is not in measure-lib's authored list, so an inherited value
+  // (calendar.scss sets it on the table container) is read off the geometry:
+  // the inline line's free space split evenly (center) or all leading (end).
+  const pc = raw.computed ?? {};
+  if (![raw.x, raw.w, ...inFlow.flatMap((k) => [k.x, k.w])].every((n) => typeof n === 'number')) return undefined;
+  const left = Math.min(...inFlow.map((k) => k.x)) - raw.x - (pc.bw4?.[3] ?? 0) - (pc.pad?.[3] ?? 0);
+  const right = raw.x + raw.w - (pc.bw4?.[1] ?? 0) - (pc.pad?.[1] ?? 0) - Math.max(...inFlow.map((k) => k.x + k.w));
+  if (left > 1 && right > 1 && Math.abs(left - right) <= 1) return 'center';
+  if (left > 1 && right <= 1 && right >= -0.5) return 'end';
+  return undefined;
+}
+/**
+ * INLINE FLOW (2026-11-30, gen-al-command-palette): a non-flex, non-grid box on ONE
+ * line whose in-flow children are all inline-level, with own text or 2+ children,
+ * lays them out in a row (the palette footer's "<kbd>Esc</kbd> to close" stacked
+ * kbd over text). ownTextAfter: its own text follows the children (the first child
+ * starts at the content edge of a start-aligned line).
+ */
+function inlineFlowOf(raw, ctx, ancestors) {
+  if (!ctx?.insets || ctx.inComponent || NON_FLOW_DISPLAY.test(raw.computed?.display ?? '')) return undefined;
+  // SVG children are placed by their geometry, not by inline flow.
+  if (raw.svg || ['svg', 'g'].includes(raw.tag)) return undefined;
+  const inFlow = (raw.kids ?? []).filter((k) => k && !OUT_OF_FLOW_POS.has(posOf(k)));
+  if (!inFlow.length || !inFlow.every((k) => INLINE_LEVEL.has(k.computed?.display))) return undefined;
+  if (!raw.ownText && inFlow.length < 2) return undefined;
+  const lh = raw.computed?.lh;
+  if (typeof lh !== 'number' || typeof raw.h !== 'number' || raw.h >= lh * 1.5) return undefined;
+  const pc = raw.computed ?? {};
+  const contentLeft = raw.x + (pc.bw4?.[3] ?? 0) + (pc.pad?.[3] ?? 0);
+  const after = !!raw.ownText && !textAlignOf(raw, ctx, ancestors)
+    && Math.abs(Math.min(...inFlow.map((k) => k.x)) - contentLeft) <= 1;
+  return { ownTextAfter: after };
+}
+function blockCenterOf(raw, ctx) {
+  if (!ctx?.insets || ctx.inComponent || raw.tag !== 'button' || NON_FLOW_DISPLAY.test(raw.computed?.display ?? '')) return undefined;
+  return (raw.text || raw.ownText || (raw.kids ?? []).length) ? true : undefined;
+}
+const TEXT_CASES = { uppercase: 'UPPER', lowercase: 'LOWER', capitalize: 'TITLE' };
+function textCaseOf(raw, ctx, ancestors) {
+  if (!ctx?.insets || ctx.inComponent || !(raw.text || raw.ownText)) return undefined;
+  return TEXT_CASES[inheritedTextFact(raw, ancestors, 'text-transform')] ?? undefined;
+}
+function literalRadiusOf(raw, ctx, tokens) {
+  if (!ctx?.insets || ctx.inComponent) return undefined;
+  const r = raw.computed?.r;
+  if (!Array.isArray(r) || r.length !== 4) return undefined;
+  if (Object.keys(tokens).some((k) => /radius/.test(k) && tokens[k]?.figma)) return undefined;
+  const side = Math.min(Number(raw.w) || 0, Number(raw.h) || 0);
+  const px = r.map((v) => {
+    const s = String(v);
+    const n = parseFloat(s) || 0;
+    return Math.round(Math.min(/%$/.test(s.trim()) ? (n / 100) * side : n, side / 2) * 10) / 10;
+  });
+  return px.some((v) => v > 0) ? px : undefined;
+}
+
+function literalPaddingOf(raw, ctx, tokens) {
+  if (!ctx?.insets) return undefined;
+  const pad = raw.computed?.pad;
+  if (!Array.isArray(pad) || pad.length !== 4) return undefined;
+  const px = pad.map((v) => Math.round(Number(v) * 10) / 10 || 0);
+  const bound = (side) => !!(tokens[`padding-${side}`]?.figma || tokens.padding?.figma);
+  return ['top', 'right', 'bottom', 'left'].some((side, i) => px[i] > 0 && !bound(side)) ? px : undefined;
+}
+
+/**
+ * RENDERS (2026-11-30, gen-fixes): which public API a measured node draws.
+ * The measurement plan (scripts/figma-atoms/plan.mjs, committed) records what
+ * each case set: its attributes and its slotted content. A text leaf whose copy
+ * equals exactly ONE string prop's attribute value in that case shows that prop
+ * (al-stat's "12%" is `delta`); a node measured as slotted content (measure-lib
+ * `slotted`) is that slot's when the plan put exactly that content there (a
+ * text leaf by its copy; a component by its slot attribute, or by the default
+ * slot's markup naming its tag, since fallback content also arrives slotted).
+ * Only outside nested components (their copy is their own API), and only for
+ * declared props and slots. Anything ambiguous carries no key. Before this the
+ * contract could not say which node is which prop, so every generated text
+ * layer was named 'Label' and an unrepresented prop or slot was invisible.
+ */
+const squash = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+/** tag -> Map(case id -> plan case) for one project, scoped like project-scope.mjs
+ * scopePlan (a brand-only entry needs the brand layer; a base-only entry yields to
+ * a brand tag that supersedes it). Plan cases that disagree on attrs or slots for
+ * one case id map to null: ambiguous, so nothing is claimed. */
+const planCasesCache = new Map();
+function planCasesFor(tag, project) {
+  const brand = project?.resolved?.brandLibrary ?? null;
+  const key = project?.id ?? '';
+  if (!planCasesCache.has(key)) {
+    const byTag = new Map();
+    for (const entry of PLAN) {
+      if (entry.skip || (entry.brandOnly && !brand) || (entry.baseOnly && brand?.supersedes?.[entry.tag])) continue;
+      const byId = byTag.get(entry.key) ?? new Map();
+      for (const c of entry.cases ?? []) {
+        const facts = { attrs: c.attrs ?? {}, slots: c.slots ?? [] };
+        const prev = byId.get(c.id);
+        byId.set(c.id, prev === undefined || JSON.stringify(prev) === JSON.stringify(facts) ? facts : null);
+      }
+      byTag.set(entry.key, byId);
+    }
+    planCasesCache.set(key, byTag);
+  }
+  return planCasesCache.get(key).get(tag) ?? new Map();
+}
+
+/** One case's lookup tables for rendersOf, or null when the plan has no such case. */
+function rendersIndexFor(planCase, props, slots) {
+  if (!planCase) return null;
+  const add = (map, k, v) => { if (k) map.set(k, [...(map.get(k) ?? []), v]); };
+  const stringProps = new Map(props.filter((p) => p.type === 'string')
+    .map((p) => [String(p.bindings?.code?.attribute ?? p.name).toLowerCase(), p.name]));
+  const byValue = new Map();
+  for (const [attr, value] of Object.entries(planCase.attrs)) {
+    const name = typeof value === 'string' ? stringProps.get(attr.toLowerCase()) : null;
+    if (name) add(byValue, squash(value), name);
+  }
+  const declared = new Set(slots.map((s) => s.name));
+  const slotText = new Map();
+  const defaultTags = new Set();
+  for (const s of planCase.slots) {
+    const name = s.name ?? '';
+    const html = String(s.html ?? '');
+    if (!declared.has(name)) continue;
+    if (!s.el && !/[<>]/.test(html)) add(slotText, squash(html), name);
+    if (!name) for (const m of html.matchAll(/<(al-[a-z0-9-]+)/g)) defaultTags.add(m[1]);
+  }
+  return { byValue, slotText, defaultTags, declared };
+}
+
+function rendersOf(raw, ctx, isRoot, component) {
+  const idx = ctx?.renders;
+  if (isRoot || !idx || ctx.inComponent) return undefined;
+  if (component) {
+    if (!raw.slotted) return undefined;
+    const slot = raw.hostAttrs?.slot;
+    if (typeof slot === 'string') return idx.declared.has(slot) ? { slot } : undefined;
+    return idx.declared.has('') && idx.defaultTags.has(raw.host) ? { slot: '' } : undefined;
+  }
+  if (!raw.text || (raw.kids ?? []).length) return undefined;
+  const props = idx.byValue.get(squash(raw.text));
+  if (props?.length === 1) return { prop: props[0] };
+  const slots = raw.slotted ? idx.slotText.get(squash(raw.text)) : null;
+  if (slots?.length === 1) return { slot: slots[0] };
+  return undefined;
+}
+
 /** Raw measured `root` node -> the contract's anatomyNode shape
  * (tag/cls/component?/layout/tokens/children). `ctx` carries the component's
  * own base name plus the project's known component names; `isRoot` guards the
- * anatomy root (path "0" IS this contract's component — never annotated). */
-export function buildAnatomyNode(raw, ctx, isRoot = false) {
+ * anatomy root (path "0" IS this contract's component — never annotated).
+ * `parentRaw` is the raw parent, for facts a box has only relative to it
+ * (`layout.insetStart`, derived only when `ctx.insets` opts in: the
+ * component contracts do; the page lane recovers its own margins). `chain` is
+ * every raw ancestor, root first and `parentRaw` last (an absolute overlay's
+ * containing block, see overlayOffsetOf); a caller that passes only
+ * `parentRaw` gets [parentRaw]. */
+export function buildAnatomyNode(raw, ctx, isRoot = false, parentRaw = null, chain = null) {
+  const ancestors = chain ?? (parentRaw ? [parentRaw] : []);
   const computed = raw.computed ?? {};
+  // Present only on an in-flow, non-root box of a component contract (see marginOf).
+  const margin = marginOf(raw, ctx, isRoot);
+  const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'];
+  const marginAuto = margin ? MARGIN_SIDES.filter((s, i) => margin[i] !== 0 && (computed.marginAuto ?? []).includes(s)) : [];
   const layoutEntries = Object.entries({
     display: computed.display,
     // `direction` is flex-direction and is ONLY meaningful when `display` is
@@ -678,11 +1284,41 @@ export function buildAnatomyNode(raw, ctx, isRoot = false) {
     // Present only when the child overrides its parent's cross-axis
     // alignment (measure-lib nulls 'auto'/'normal').
     alignSelf: computed.alignSelf,
+    // Present only on a flex/grid item with a non-zero `order` (measure-lib
+    // nulls 0). The children stay in DOM order; build-set-code.mjs reorders
+    // the built frames of a flex parent by it.
+    order: computed.order ?? undefined,
+    // Present only when the box clips: computed [overflow-x, overflow-y],
+    // measure-lib nulls visible/visible. build-set-code.mjs sets clipsContent
+    // from it (hidden/clip/auto/scroll on either axis) and nowhere else.
+    overflow: computed.overflow ?? undefined,
     fillInline: raw.authored?.width === '100%' || raw.authored?.['inline-size'] === '100%' || undefined,
+    // Present only on an in-flow box measured >1px in from its parent's
+    // start edge (see insetStartOf).
+    insetStart: ctx?.insets && !isRoot ? insetStartOf(raw, parentRaw) : undefined,
+    // Present only on an in-flow box measured >1px further from what precedes
+    // it than its parent's gap (see insetBlockStartOf).
+    insetBlockStart: ctx?.insets && !isRoot ? insetBlockStartOf(raw, parentRaw) : undefined,
+    // Present only on a position:relative box painted >1px off its layout
+    // slot along the inline axis (see relInsetStartOf).
+    relInsetStart: ctx?.insets && !isRoot ? relInsetStartOf(raw, parentRaw) : undefined,
+    // The box's measured margins, [top, right, bottom, left] px (see marginOf),
+    // and the sides whose declaration is `auto` (absorbed free space, not a
+    // spacing value).
+    margin,
+    marginAuto: marginAuto.length ? marginAuto : undefined,
+    // Present only where inherited/UA text-align or a button's UA vertical
+    // centring moves something (see textAlignOf, blockCenterOf).
+    textAlign: textAlignOf(raw, ctx, ancestors),
+    blockCenter: blockCenterOf(raw, ctx),
   }).filter(([, v]) => v);
   const layout = layoutEntries.length ? Object.fromEntries(layoutEntries) : null;
 
-  const tokenEntries = Object.entries(raw.tokens ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  // A margin token is kept only beside the margin it binds (an out-of-flow box,
+  // the root and the page lane carry neither).
+  const tokenEntries = Object.entries(raw.tokens ?? {})
+    .filter(([cssProp]) => !cssProp.startsWith('margin-') || (margin && margin[MARGIN_SIDES.indexOf(cssProp.slice(7))]))
+    .sort(([a], [b]) => a.localeCompare(b));
   const tokens = Object.fromEntries(tokenEntries.map(([cssProp, suffix]) => [cssProp, tokenBindingFor(suffix)]));
 
   // Nested-component annotation (spec 2026-08-26-contract-coverage…):
@@ -713,18 +1349,48 @@ export function buildAnatomyNode(raw, ctx, isRoot = false) {
   // token, but that token does not apply to all four sides. Expanded
   // longhands retain the real bindings; zero sides must stay zero.
   if (computed.pad?.some(value => value === 0)) delete tokens.padding;
+  // Present only on a curated overlay (see overlayOffsetOf).
+  const absPos = overlayOffsetOf(raw, parentRaw, ctx, isRoot, ancestors);
+  // Present only where a non-zero padding side has no Figma-bound token (see literalPaddingOf).
+  const padPx = literalPaddingOf(raw, ctx, tokens);
+  const radPx = literalRadiusOf(raw, ctx, tokens);
+  const textCase = textCaseOf(raw, ctx, ancestors);
+  const inlineFlow = inlineFlowOf(raw, ctx, ancestors);
+  const nodeText = raw.text || (ctx?.insets && !ctx.inComponent ? raw.ownText : null);
+  // Present only where the node positively draws a prop or a slot (see rendersOf).
+  const renders = rendersOf(raw, ctx, isRoot, component);
+  // A nested component's internals render ITS API, never this contract's (the
+  // arrangement primitive excepted: it has no set, so its content is ours).
+  const kidCtx = component && ctx && !ctx.inComponent && !ARRANGEMENT_PRIMITIVES.includes(component)
+    ? { ...ctx, inComponent: true } : ctx;
 
   return {
     tag: raw.tag,
     cls: raw.cls ?? null,
     ...(component ? { component } : {}),
-    ...(raw.text ? { text: String(raw.text).slice(0, 300) } : {}),
-    ...(raw.text && computed.fs ? { fsPx: computed.fs, lhPx: computed.lh, ffCss: computed.ff, fwCss: String(computed.fw) } : {}),
-    ...(!raw.slotted && computed.bw4?.some(w => w > 0) ? { bw4: computed.bw4 } : {}),
+    ...(renders ? { renders } : {}),
+    // visibility:hidden but in flow: the box is reserved, nothing is painted
+    // (measure-lib records no tokens or text for it, and no border here).
+    ...(raw.spacer ? { spacer: true } : {}),
+    // A mixed-content node's own text run (measure-lib ownText: "June 2026"
+    // beside the month chevron) is its text too; it was measured and dropped.
+    ...(nodeText ? { text: String(nodeText).slice(0, 300) } : {}),
+    // The text is an empty input's placeholder (measure-lib placeholderFact).
+    ...(nodeText && raw.placeholder ? { placeholder: true } : {}),
+    ...(nodeText && computed.fs ? { fsPx: computed.fs, lhPx: computed.lh, ffCss: computed.ff, fwCss: String(computed.fw) } : {}),
+    ...(textCase ? { textCase } : {}),
+    ...(inlineFlow ? { inlineFlow: true, ...(inlineFlow.ownTextAfter ? { ownTextAfter: true } : {}) } : {}),
+    ...(radPx ? { radPx } : {}),
+    ...(!raw.slotted && !raw.spacer && computed.bw4?.some(w => w > 0) ? { bw4: computed.bw4 } : {}),
     ...(raw.w !== undefined && raw.h !== undefined ? { box: { w: round1(raw.w), h: round1(raw.h) } } : {}),
+    ...(absPos ? { absPos } : {}),
+    ...(padPx ? { padPx } : {}),
+    ...(raw.gradients?.length ? { gradients: raw.gradients.map(gradientFact) } : {}),
+    ...(raw.shadow?.length ? { shadow: raw.shadow } : {}),
+    ...(raw.svg ? { svg: svgFact(raw.svg) } : {}),
     layout,
     tokens,
-    children: (raw.kids ?? []).map((kid) => buildAnatomyNode(kid, ctx, false)),
+    children: (raw.kids ?? []).map((kid) => buildAnatomyNode(kid, kidCtx, false, raw, [...ancestors, raw])),
   };
 }
 
@@ -751,6 +1417,23 @@ function preferredAnatomyCase({ component, origin, project }) {
   }
 }
 
+/** The component's own figma.gen.json `absoluteOverlays` curation
+ * (2026-11-29): the class tokens of measured position:absolute nodes that are
+ * TRUE overlays (see overlayOffsetOf). Read the same way as anatomyCase;
+ * absent file/key -> an empty set (every absolute node stays in flow). */
+function curatedOverlayClasses({ component, origin, project }) {
+  const root = origin === 'brand' ? project.resolved.brandLibrary?.root : project.resolved.libraryRoot;
+  if (!root) return new Set();
+  const p = join(root, dirname(component.modulePath), 'figma.gen.json');
+  if (!existsSync(p)) return new Set();
+  try {
+    const list = JSON.parse(readFileSync(p, 'utf8')).absoluteOverlays;
+    return new Set(Array.isArray(list) ? list.filter((c) => typeof c === 'string' && c) : []);
+  } catch {
+    return new Set();
+  }
+}
+
 /**
  * Best-effort anatomy for one tag: sample the alphabetically-first `case` in
  * the default-state array (or the case the component's figma.gen.json
@@ -772,7 +1455,18 @@ function buildAnatomy(measuredSpec, tag, ctx) {
   // and --check-drift-safe); otherwise the old alphabetical-first rule holds.
   const sortedEntries = defaultEntries.slice().sort((a, b) => a.case.localeCompare(b.case));
   const sampled = (ctx?.preferredCase && sortedEntries.find((e) => e.case === ctx.preferredCase)) || sortedEntries[0];
-  const root = buildAnatomyNode(sampled.root, ctx, true);
+  // A curated anatomyCase that names no measured case (a plan edit renamed the
+  // case ids) used to fall back to alphabetical-first without a word.
+  if (ctx?.preferredCase && sampled.case !== ctx.preferredCase) {
+    console.warn(`[contracts] ${tag}: figma.gen.json anatomyCase "${ctx.preferredCase}" names no measured case; sampled "${sampled.case}" (alphabetical-first) instead.`);
+  }
+  // The plan case behind each measured case: what it set, for rendersOf.
+  const planCases = ctx?.contractProps ? planCasesFor(tag, ctx.project) : new Map();
+  const withRenders = (e) => {
+    if (ctx?.contractProps) ctx.renders = rendersIndexFor(planCases.get(e.case), ctx.contractProps, ctx.contractSlots);
+    return e;
+  };
+  const root = buildAnatomyNode(withRenders(sampled).root, ctx, true);
 
   // Spec 2026-08-26-contract-coverage… (Breadcrumbs Item walkthrough): keep
   // EVERY measured default-state case's full tree, so a generator can fan a
@@ -780,28 +1474,55 @@ function buildAnatomy(measuredSpec, tag, ctx) {
   // with each combination built from its own true structure — differences
   // between cases are structural (a separator child that only exists when
   // Separator=yes), not just token deltas, so full trees, not diffs.
-  const cases = sortedEntries.map((e) => ({ case: e.case, root: buildAnatomyNode(e.root, ctx, true) }));
+  //
+  // A case measured in a PINNED browser viewport (plan.mjs atom() `viewport` —
+  // the organism breakpoints; measure-components.mjs stamps it on the row)
+  // keeps that viewport: it is the fact derive-ops.mjs fans out as the
+  // Breakpoint axis. Cases measured on the ordinary page carry no key, so
+  // every other contract serializes exactly as before.
+  const cases = sortedEntries.map((e) => ({ case: e.case, ...(e.viewport ? { viewport: e.viewport } : {}), root: buildAnatomyNode(withRenders(e).root, ctx, true) }));
+  if (ctx) ctx.renders = null;
 
-  const defaultFlat = new Map();
-  flattenRawTokens(sampled.root, '0', defaultFlat);
+  // Per-state token diff of ONE measured case against its own default tree.
+  // null = no state of that case was measured at all.
+  const stateDiffFor = (entry) => {
+    const defaultFlat = new Map();
+    flattenRawTokens(entry.root, '0', defaultFlat);
 
-  const stateOverrides = {};
-  for (const state of STATES) {
-    const stateEntry = (measuredSpec[state] ?? []).find((e) => e.tag === tag && e.case === sampled.case && e.root);
-    if (!stateEntry) continue;
-    const stateFlat = new Map();
-    flattenRawTokens(stateEntry.root, '0', stateFlat);
+    const stateOverrides = {};
+    let measuredAny = false;
+    for (const state of STATES) {
+      const stateEntry = (measuredSpec[state] ?? []).find((e) => e.tag === tag && e.case === entry.case && e.root);
+      if (!stateEntry) continue;
+      measuredAny = true;
+      const stateFlat = new Map();
+      flattenRawTokens(stateEntry.root, '0', stateFlat);
 
-    const diffForState = {};
-    for (const [path, stateTokens] of stateFlat) {
-      const defaultTokens = defaultFlat.get(path) ?? {};
-      const diff = {};
-      for (const [cssProp, suffix] of Object.entries(stateTokens).sort(([a], [b]) => a.localeCompare(b))) {
-        if (defaultTokens[cssProp] !== suffix) diff[cssProp] = tokenBindingFor(suffix);
+      const diffForState = {};
+      for (const [path, stateTokens] of stateFlat) {
+        const defaultTokens = defaultFlat.get(path) ?? {};
+        const diff = {};
+        for (const [cssProp, suffix] of Object.entries(stateTokens).sort(([a], [b]) => a.localeCompare(b))) {
+          if (defaultTokens[cssProp] !== suffix) diff[cssProp] = tokenBindingFor(suffix);
+        }
+        if (Object.keys(diff).length) diffForState[path] = diff;
       }
-      if (Object.keys(diff).length) diffForState[path] = diff;
+      if (Object.keys(diffForState).length) stateOverrides[state] = diffForState;
     }
-    if (Object.keys(diffForState).length) stateOverrides[state] = diffForState;
+    return measuredAny ? stateOverrides : null;
+  };
+  const stateOverrides = stateDiffFor(sampled) ?? {};
+  // PER-CASE STATE DIFFS (2026-11-30, gen-al-time-selector-list): a case whose
+  // own measured state diff differs from the sampled case's carries it, so a
+  // state row is not the base case's diff pasted onto a case that restyled
+  // the node (the active slot keeps its primary fill on Hover, since its
+  // hover rule excludes .al-is-active).
+  const baseDiffJson = JSON.stringify(stateOverrides);
+  for (const c of cases) {
+    if (c.case === sampled.case) continue;
+    const entry = sortedEntries.find((e) => e.case === c.case);
+    const own = entry ? stateDiffFor(entry) : null;
+    if (own && JSON.stringify(own) !== baseDiffJson) c.stateOverrides = own;
   }
 
   return {
@@ -821,6 +1542,9 @@ function collectTokens(anatomy) {
   const out = new Set();
   const walkNode = (node) => {
     for (const binding of Object.values(node.tokens ?? {})) out.add(binding.code);
+    // Tokens named inside the structured paint facts are referenced too.
+    for (const g of node.gradients ?? []) for (const s of g.stops ?? []) if (s.token) out.add(s.token.code);
+    for (const s of node.svg?.shapes ?? []) for (const p of [s.fill, s.stroke]) if (p?.token) out.add(p.token.code);
     for (const child of node.children ?? []) walkNode(child);
   };
   walkNode(anatomy.root);
@@ -863,13 +1587,30 @@ function buildSemantics(anatomy) {
 // ── contract assembly for one component ────────────────────────────────────
 
 function buildContract({ tag, component, origin, project, manifestEntry, measuredSpec }) {
+  const props = buildProps(component, manifestEntry);
+  const slots = buildSlots(component);
   const ctx = {
+    // The public API the anatomy's `renders` facts may name (see rendersOf).
+    contractProps: props,
+    contractSlots: slots,
+    project,
     selfBase: tag.replace(/^al-/, ''),
     knownNames: knownComponentNames(project),
     preferredCase: preferredAnatomyCase({ component, origin, project }),
+    // Component contracts carry the derived leading inset (layout.insetStart).
+    insets: true,
+    // Curated true overlays carry their measured offset (absPos).
+    overlays: curatedOverlayClasses({ component, origin, project }),
+    overlaysMatched: new Set(),
   };
   const { anatomy, anatomySource, anatomyCase, measuredStates } = buildAnatomy(measuredSpec, tag, ctx);
-  const props = buildProps(component, manifestEntry);
+  // A curated overlay class that matched no measured absolute node places
+  // nothing: say so, rather than let the curation sit there as a silent no-op.
+  for (const cls of ctx.overlays) {
+    if (!ctx.overlaysMatched.has(cls)) {
+      console.warn(`[contracts] ${tag}: figma.gen.json absoluteOverlays names "${cls}", but no measured position:absolute node carries that class; nothing is placed absolutely for it.`);
+    }
+  }
   const conditionalBindings = buildConditionalBindings({ tag, props, component, origin, project });
 
   /**
@@ -918,7 +1659,7 @@ function buildContract({ tag, component, origin, project, manifestEntry, measure
     semantics: buildSemantics(anatomy),
     props,
     events: buildEvents(component),
-    slots: buildSlots(component),
+    slots,
     composition: buildComposition({ tag, component, origin, project }),
     states,
     anatomySource,
@@ -1109,6 +1850,8 @@ function carryForwardSlotExtensions(disk, derived) {
     // be expressed in Figma AT ALL is an opt-out decision, not a derivable
     // fact.
     if (diskSlot?.figmaOmit) slot.figmaOmit = diskSlot.figmaOmit;
+    // ...and why (2026-11-30): curated prose, carried with the omit it explains.
+    if (diskSlot?.figmaOmit && diskSlot.figmaOmitReason) slot.figmaOmitReason = diskSlot.figmaOmitReason;
   }
   return derived;
 }

@@ -12,16 +12,44 @@ import { ALRadio } from '../radio/radio';
 import styles from './radio-group.scss';
 
 /**
- * Component: al-radio-group
- * @slot - The radio content, a set of radio items. Items stack in a column
- *         by default; for a row, nest them in `<al-layout direction="row" wrap>`.
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * A set of radios that are one question with exactly one answer. It renders a
+ * real `<fieldset>` and `<legend>` (from `label`) with one shared field note
+ * and error note, and it owns the selection: checking a radio unchecks the
+ * previous one, the arrow keys move the checked item (wrapping at both ends and
+ * skipping disabled radios), and the group is a single tab stop (the checked
+ * radio, or the first enabled one).
  *
- * @event onRadioGroupChange - Fired when the group's selection changes. Detail: `{ checked, name, value }` — taken from the newly checked radio.
+ * Use it when the options are mutually exclusive, there are roughly two to
+ * seven of them, and seeing them all at once helps the user compare: a
+ * shipping speed, a plan, an order side (buy or sell).
+ *
+ * Do not use it when the user may pick several options or none (use
+ * `al-checkbox-group`), for a long list (use `al-select`), or for one on/off
+ * setting that applies immediately (use `al-toggle`).
+ *
+ * Arrangement: the radios stack in a column; `direction="row"` lays them out
+ * in a wrapping row. The group renders that arrangement with its own nested
+ * `<al-layout>`, so do not wrap the radios in a layout of your own.
+ *
+ * Note: the group is not form-associated; read the answer from
+ * `onRadioGroupChange` (or the checked radio's `value`).
+ *
+ * @summary A fieldset of radios with one answer, a legend, one tab stop and arrow-key selection.
+ *
+ * @slot - The `<al-radio>` options, in order. Give them a shared `name` and their own `value`.
+ * @slot field-note - Replaces the `fieldNote` text with custom content.
+ * @slot error - Replaces the `errorNote` text with custom content.
+ *
+ * @fires {CustomEvent<{ checked: boolean; name: string; value: string }>} onRadioGroupChange - Fired when the user changes the group's selection: a click, Space or Enter on a radio, or an arrow key. `e.detail` is taken from the newly checked radio (`checked` is true). Not fired when `isChecked` is set directly.
  */
 export class ALRadioGroup extends ALElement {
   static el = 'al-radio-group';
+
+  /**
+   * Lets al-radio recognise its owning group by class, whatever tag the group is registered under.
+   * @internal
+   */
+  static readonly isRadioGroup = true;
 
   private elementMap = register({
     elements: [
@@ -41,37 +69,34 @@ export class ALRadioGroup extends ALElement {
   }
 
   /**
-   * Error state
-   * - Changes the component's treatment to represent an error state
+   * Whether the group shows the error treatment. Pair it with an `errorNote`.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
 
   /**
-   * Disabled attribute
-   * - Changes the component's treatment to represent a disabled state
+   * Whether the whole group is disabled. Passed to every radio when the group first renders.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Required attribute
-   * - Sets the radio to be required for validation
+   * Whether an answer is required. Passed to every radio (as `required` on its input) when the
+   * group first renders.
    */
   @property({ type: Boolean })
   accessor isRequired: boolean;
 
   /**
-   * Hide legend?
-   * - If true, hides the legend from displaying
+   * Whether the legend is visually hidden, for when the surrounding UI already asks the question.
+   * It stays the group's accessible name.
    */
   @property({ type: Boolean })
   accessor hideLegend: boolean;
 
   /**
-   * Direction
-   * - **column** (default) stacks the radios
-   * - **row** lays them out inline, wrapping when they run out of room
+   * How the radios are laid out: `column` (the default) stacks them, `row` lays them out inline,
+   * wrapping when they run out of room.
    *
    * This does NOT re-introduce a hand-rolled arrangement prop. The group
    * already renders an `<al-layout>` around its slotted items; this
@@ -85,51 +110,69 @@ export class ALRadioGroup extends ALElement {
   accessor direction: 'row' | 'column';
 
   /**
-   * Label
-   * - Displays inside the legend
+   * The question, rendered as the `<legend>` that names the group. Always set it; use
+   * `hideLegend` to hide it visually.
    */
   @property()
   accessor label: string;
 
   /**
-   *  Error message
-   * - An error field note that displays below the radio input
+   * Error text shown below the radios (with the `error` slot as an alternative). Pair it with `isError`.
    */
   @property()
   accessor errorNote: string;
 
   /**
-   * Field note
-   * - The helper text that displays below the radio input
+   * Helper text shown below the radios; the legend references it with `aria-describedby`.
    */
   @property()
   accessor fieldNote: string;
 
   /**
-   * Id attribute
-   * - The ID used for A11y and to associate the label with the input
+   * An id for the group. A unique one is generated when omitted.
    */
   @property()
   accessor fieldId: string;
 
   /**
-   * aria-describedby attribute
-   * - Applied to the field note or error note for A11y
+   * The id given to the field note, which the legend references with `aria-describedby`.
+   * Generated when a `fieldNote` is set; it is not a reference to an element of yours.
    */
   @property()
   accessor ariaDescribedBy: string;
 
   /**
    * The currently checked radio in the radio group
+   * @internal
    */
   @state()
   accessor checkedItem: ALRadio;
 
   /**
-   * Query all the radio's
+   * The elements assigned to the default slot.
    */
   @queryAssignedElements({ flatten: true, slot: '' })
   private accessor radioItems: Array<ALRadio>;
+
+  /**
+   * The group's radios, in order: the slotted al-radio elements, including radios nested one
+   * level down in a wrapper (the slot documentation used to say to wrap them in an `<al-layout>`,
+   * which left the group with no radios to manage).
+   * @internal
+   */
+  get radios(): ALRadio[] {
+    const tag = this.elementMap.get(ALRadio.el);
+    const isRadio = (el: Element) => el instanceof ALRadio || el.localName === tag || el.localName === ALRadio.el;
+    const out: ALRadio[] = [];
+    for (const el of this.radioItems ?? []) {
+      if (isRadio(el)) {
+        out.push(el as ALRadio);
+      } else {
+        out.push(...(Array.from(el.querySelectorAll('*')).filter(isRadio) as ALRadio[]));
+      }
+    }
+    return out;
+  }
 
   /**
    * Initialize functions
@@ -159,9 +202,10 @@ export class ALRadioGroup extends ALElement {
    * First updated lifecycle
    * 1. If isRequired is true, set isRequired on all the radio items
    * 2. If isDisabled is true, set isDisabled on all the radio items
+   * 3. Pick up an initially checked radio and give the group its single tab stop
    */
   firstUpdated() {
-    this.radioItems.forEach((radioItems) => {
+    this.radios.forEach((radioItems) => {
       /* 1 */
       if (this.isRequired) {
         radioItems.isRequired = this.isRequired;
@@ -171,39 +215,94 @@ export class ALRadioGroup extends ALElement {
         radioItems.isDisabled = this.isDisabled;
       }
     });
+    this.syncTabStops(); /* 3 */
   }
 
   /**
-   * When a new item is checked:
-   * 1. Set the previously checked item's isChecked state to false
-   * 2. Store the newly checked item on the radio's state
+   * Keep the radios in step when the slotted options change.
+   */
+  private handleSlotChange() {
+    this.syncTabStops();
+  }
+
+  /**
+   * Make the group a single tab stop — the checked radio, else the first enabled one — and record
+   * the checked radio. Each radio's input sits in its own shadow root, where the browser's
+   * one-tab-stop-per-group rule cannot reach, so without this Tab visited every radio (while the
+   * group's documentation already promised one tab stop). Radios call this when their checked or
+   * disabled state changes.
+   * @internal
+   */
+  syncTabStops() {
+    const radios = this.radios;
+    radios.forEach((radio) => {
+      radio._group = this;
+    });
+    const checked = radios.find((radio) => radio.isChecked);
+    this.checkedItem = checked;
+    const stop = (checked && !checked.isDisabled ? checked : undefined) ?? radios.find((radio) => !radio.isDisabled);
+    radios.forEach((radio) => {
+      radio._isTabStop = radio === stop;
+    });
+  }
+
+  /**
+   * When a radio becomes checked by the user (its `onRadioChange`):
+   * 1. Uncheck every other radio of the group
+   * 2. Store the newly checked item on the group's state and move the tab stop to it
+   * 3. Fire `onRadioGroupChange` when the selection actually changed. It used to fire only for
+   *    the arrow keys, so a click changed the answer without the documented group event.
+   * @internal
    */
   handleOnRadioChange(item: ALRadio) {
-    if (this.checkedItem) {
-      this.checkedItem.isChecked = false; /* 1 */
+    if (!item) {
+      return;
     }
-    this.checkedItem = item; /* 2 */
+    const previous = this.checkedItem;
+    /* 1 */
+    for (const radio of this.radios) {
+      if (radio !== item && radio.isChecked) {
+        radio.isChecked = false;
+      }
+    }
+    /* 2 */
+    this.checkedItem = item;
+    this.syncTabStops();
+    /* 3 */
+    if (previous !== item) {
+      this.dispatch({
+        eventName: 'onRadioGroupChange',
+        detailObj: {
+          checked: item.isChecked,
+          name: item.name,
+          value: item.value
+        }
+      });
+    }
   }
 
   /**
-   * Set the checked radio to the previous or next radio based on the 'isPrevious' flag
-   * @param checkedItem - The currently active radio
-   * @param isPrevious - A flag indicating whether to select the previous radio (true) or the next radio (false)
-   * @fires radioChange - Emits a 'radioChange' event with information about the newly selected radio
-   * 1. Get the index of the currently active radio
+   * Check the radio before or after `fromItem` (skipping disabled radios, wrapping at both ends)
+   * and focus it. The newly checked radio fires `onRadioChange`, which this group turns into
+   * `onRadioGroupChange` through handleOnRadioChange.
+   * @param fromItem - The radio the move starts from (the focused or checked one)
+   * @param isPrevious - Whether to move to the previous radio (true) or the next one (false)
+   * 1. Get the index of the radio the move starts from
    * 2. Calculate the total number of radio's in the list
-   * 3. Deactivate the currently active radio
    * 4. Calculate the index of the new radio based on the 'isPrevious' flag
    * 5. Handle boundary conditions by looping to the other end if necessary
    * 6. Find the next valid radio that is not disabled
    * 7. Handle boundary conditions again if necessary
-   * 8. Set the newly selected radio as the active one
-   * 9. Emit a 'radioChange' event to indicate the change in the selected radio
+   * 8. Check the new radio and move focus to it
+   * @internal
    */
-  setCheckedAdjacentItem(checkedItem: ALRadio, isPrevious: boolean) {
-    const activeIndex = this.radioItems.indexOf(checkedItem); /* 1 */
-    const radioListLength = this.radioItems.length - 1; /* 2 */
-    this.handleOnRadioChange(checkedItem);
+  setCheckedAdjacentItem(fromItem: ALRadio, isPrevious: boolean) {
+    const radios = this.radios;
+    if (!radios.length) {
+      return;
+    }
+    const activeIndex = radios.indexOf(fromItem); /* 1 */
+    const radioListLength = radios.length - 1; /* 2 */
     let newIndex = isPrevious ? activeIndex - 1 : activeIndex + 1; /* 4 */
     /* 5 */
     if (newIndex < 0) {
@@ -224,7 +323,7 @@ export class ALRadioGroup extends ALElement {
      * `radioListLength` as a valid index rather than the length.
      */
     let stepsRemaining = radioListLength + 1;
-    while (this.radioItems[newIndex].isDisabled && stepsRemaining > 0) {
+    while (radios[newIndex].isDisabled && stepsRemaining > 0) {
       newIndex = isPrevious ? newIndex - 1 : newIndex + 1;
       stepsRemaining -= 1;
       /* 7 */
@@ -236,49 +335,36 @@ export class ALRadioGroup extends ALElement {
     }
     /*
      * Every item disabled: there is no legal target, so leave selection and
-     * focus exactly where they are. Returning beats landing on a disabled item
-     * — step 8 would set `isChecked` on it and then call `.focus()` on a
-     * `:not(:disabled)` selector that matches nothing, throwing on null.
+     * focus exactly where they are.
      */
-    if (this.radioItems[newIndex].isDisabled) return;
+    if (radios[newIndex].isDisabled) return;
     /* 8 */
-    this.checkedItem = this.radioItems[newIndex];
-    this.checkedItem.isChecked = true;
-    if (this.checkedItem) {
-      this.checkedItem.shadowRoot?.querySelector<HTMLInputElement>('.al-c-radio__input:not(:disabled)').focus();
+    const next = radios[newIndex];
+    if (!next.isChecked) {
+      next.toggleChecked();
     }
-    /* 9 */
-    this.dispatch({
-      eventName: 'onRadioGroupChange',
-      detailObj: {
-        checked: this.checkedItem.isChecked,
-        name: this.checkedItem.name,
-        value: this.checkedItem.value
-      }
-    });
+    next.focusInput();
   }
 
   /**
    * Handle on keydown events
-   * 1. Check if a radio is already checked, else use the target
-   * 2. If the enter key is pressed, then check the radio and dispatch the custom event
-   * 3. If arrow left or arrow up is pressed, set previous radio as checked
-   * 4. If arrow right or arrow down is pressed, set next radio as checked
+   * 1. Start from the focused radio (the event target), falling back to the checked one
+   * 2. If arrow left or arrow up is pressed, set previous radio as checked
+   * 3. If arrow right or arrow down is pressed, set next radio as checked
+   * The arrows are prevented from scrolling the page. Enter is the radio's own (it checks an
+   * unchecked radio); handling it here as well used to UNcheck the radio Enter had just checked.
+   * @internal
    */
   handleOnKeydown(e: KeyboardEvent) {
     /* 1 */
-    let target;
-    if (this.checkedItem) {
-      target = this.checkedItem;
-    } else {
-      target = e.target;
-    }
-    if (e.code === 'Enter') {
-      this.handleOnRadioChange(target as ALRadio); /* 2 */
-    } else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') {
-      this.setCheckedAdjacentItem(target as ALRadio, true); /* 3 */
+    const radios = this.radios;
+    const target = radios.includes(e.target as ALRadio) ? (e.target as ALRadio) : this.checkedItem ?? radios[0];
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      this.setCheckedAdjacentItem(target, true); /* 2 */
     } else if (e.code === 'ArrowRight' || e.code === 'ArrowDown') {
-      this.setCheckedAdjacentItem(target as ALRadio, false); /* 4 */
+      e.preventDefault();
+      this.setCheckedAdjacentItem(target, false); /* 3 */
     }
   }
 
@@ -297,7 +383,7 @@ export class ALRadioGroup extends ALElement {
           gap=${this.direction === 'row' ? 'md' : 'none'}
           ?wrap=${this.direction === 'row'}
         >
-          <slot></slot>
+          <slot @slotchange=${this.handleSlotChange}></slot>
         </${this.layoutEl}>
         ${(this.fieldNote || this.slotNotEmpty('field-note')) &&
         html`

@@ -210,9 +210,18 @@
   }
 
   /**
-   * disabled state styling for range
+   * Disabled: the WHOLE control dims ONCE, as a group, at the root.
+   *
+   * Group opacity composites the track, thumb, bubble, label, number field
+   * and note together, so the thumb still covers the track the way it does
+   * enabled. The parts that dim themselves elsewhere are reset to 1 under a
+   * disabled root, or the dims multiplied: al-label on the label, al-input's
+   * `:disabled` (and its `~ *` caption rule) on the number fields, and
+   * al-field-note's `isDisabled`, which range.ts no longer passes. Measured
+   * before: the label, number fields, their captions and the field note at
+   * 0.16, every other part at 0.4.
    */
-  .al-is-disabled {
+  .al-c-range.al-is-disabled {
     opacity: var(--al-theme-opacity-disabled);
     cursor: not-allowed;
   }
@@ -222,6 +231,18 @@
     @include al-input;
     min-width: 56px;
     width: max-content;
+  }
+
+  /* See the disabled root rule: these already sit inside the dimmed root. */
+  .al-c-range.al-is-disabled {
+    .al-c-range__label,
+    .al-c-range__output,
+    .al-c-range__output-range-one,
+    .al-c-range__output-range-two,
+    .al-c-range__output-range-one ~ *,
+    .al-c-range__output-range-two ~ * {
+      opacity: 1;
+    }
   }
 
   /**
@@ -243,8 +264,21 @@
     color: var(--al-theme-color-content-neutral-default);
     box-shadow: var(--al-theme-box-shadow);
     margin-block-end: var(--al-theme-space-xs);
-    font-size: var(--al-theme-space-sm);
-    line-height: var(--al-theme-space);
+    /*
+     * The value is TEXT, so its size comes from the typography role, never
+     * from a spacing token. It read `font-size: var(--al-theme-space-sm)` and
+     * `line-height: var(--al-theme-space)`; space-sm is DENSITY-owned, so the
+     * number rendered at 4px under density="compact" and 8px under "cozy"
+     * (measured). body-xs is the role's 12px face at every density.
+     *
+     * The line box stays 16px, not the role's 20px: the bubble is anchored by
+     * its bottom edge, so a taller line grows it upward into the label, which
+     * the 40px label padding below leaves only 4px (single) / 2px (dual) of
+     * room for. There is no tier-2 line-height alias, so the tier-1 step is
+     * read directly, as al-textarea does for its 20px line.
+     */
+    @include al-theme-typography-body-xs;
+    line-height: var(--al-line-height-16);
 
     &:after {
       content: '';

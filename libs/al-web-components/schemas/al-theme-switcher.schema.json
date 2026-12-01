@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-theme-switcher.schema.json",
   "title": "ALThemeSwitcher (al-theme-switcher)",
-  "description": "Component: al-theme-switcher",
+  "description": "A \"Settings\" menu (a gear icon button that opens a popover menu) that\nswitches the colour MODE of the page or of the enclosing `<al-theme>`. It\noffers three fixed entries: \"Theme: Dark\", \"Theme: Light\" and\n\"Brand: Southleft\".\n\nWhat a choice does:\n\n- Inside an `<al-theme>` (the scoped path): it sets `mode` on the nearest\n  ancestor whose tag is exactly `al-theme`, and nothing else on the page.\n  It also writes a `brand` attribute there, which nothing reads any more\n  (the brand axis was removed in 2.x), so \"Brand: Southleft\" only switches\n  the subtree to dark. It cannot change the design system: that is the\n  `project/<id>.css` stylesheet the page loads.\n- With no `<al-theme>` ancestor (DEPRECATED, removal target 3.0.0): it\n  replaces a document-level `<style id=\"al-tokens-sheet\">` with a\n  precompiled token sheet for the chosen entry, unless `scopedOnly` is set.\n\nThe ancestor lookup matches the plain `al-theme` tag only. Under versioned\nregistration (`al-theme-2-0-0`, which the React wrappers use), it finds no\nhost and takes the deprecated global path.\n\nUse it for a quick light/dark toggle in a demo, prototype or internal tool.\nDo not use it as a product theme picker: the entries, their English labels\nand the trigger's accessible name (\"Settings\") are fixed. Build that from\n`<al-popover>` + `<al-menu>` and set `mode` on your own `<al-theme>`.",
   "type": "object",
   "altitude": {
     "tagName": "al-theme-switcher",
@@ -18,7 +18,7 @@
     "events": [
       {
         "name": "onThemeSwitcherChange",
-        "description": "Fired when the theme changes. Detail: `{ currentTheme, currentLogo, scoped }` — `scoped` is `true` when an ancestor `<al-theme>` was found and updated, `false` when the deprecated global swap was used."
+        "description": "Fired after an entry is applied. `currentTheme` is the entry key, `currentLogo` is `'southleft'` for the Southleft entry and otherwise undefined, and `scoped` is `true` when an ancestor `<al-theme>` was updated, `false` when the deprecated global swap was used (or suppressed by `scopedOnly`)."
       }
     ],
     "cssParts": [],

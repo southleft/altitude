@@ -130,12 +130,21 @@
 
   /**
    * Disabled state
+   *
+   * The edge is the RESTING control boundary (border-neutral-strong), dimmed by
+   * the disabled opacity like the rest of the field. A control edge takes a
+   * border token, never a content (text) token: content-neutral-default here
+   * drew the disabled edge in the text colour, which in dark mode (near-white
+   * at 40%) composited to almost the brightness of an ENABLED edge, so a
+   * disabled field's outline did not read as disabled. Decision 2026-11-29 #14;
+   * ADJUDICATION 2026-11-25 §1. Stated explicitly rather than inherited from
+   * the resting rule, so `:active` cannot repaint it.
    */
   &:disabled {
     cursor: not-allowed;
     opacity: var(--al-theme-opacity-disabled);
     color: var(--al-theme-color-content-neutral-default);
-    border-color: var(--al-theme-color-content-neutral-default);
+    border-color: var(--al-theme-color-border-neutral-strong);
 
     ~ * {
       color: var(--al-theme-color-content-neutral-default);

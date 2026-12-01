@@ -8,10 +8,20 @@
  * new project in `.altitude/ds-projects.json` gets both without a serializer
  * being written for it.
  */
-import { TOKEN_COUNT, TOKENS, resolve } from './tokens.mjs';
-import { parityForProject, totalsForProject, PARITY_FAILURES } from './parity.mjs';
+import { TOKEN_COUNT, tokenValuesFor } from './tokens.mjs';
+import {
+  parityForProject,
+  parityDisplay,
+  propertyComparison,
+  figmaLinkFor,
+  totalsForProject,
+  PARITY_FAILURES,
+} from './parity.mjs';
 import { A11Y_REPORT, a11yFor } from './a11y.mjs';
-import { TOKEN_CONVENTIONS, TOKENS_DIGEST, DO_NOT_INVENT, allDoNotFlag } from './digests.mjs';
+import { TOKEN_CONVENTIONS, TOKENS_DIGEST, DO_NOT_INVENT, allDoNotFlag, evalFixtureTags } from './digests.mjs';
+import { codeConnectFor } from './contracts.mjs';
+import { patternsFor } from './patterns.mjs';
+import { REACT_PACKAGE } from './registration.mjs';
 import {
   overviewMarkdown,
   foundationsMarkdown,
@@ -22,12 +32,58 @@ import {
   componentMarkdown,
   maturityMarkdown,
   migrationMarkdown,
+  getStartedMarkdown,
+  patternsIndexMarkdown,
+  patternMarkdown,
+  patternLine,
 } from './markdown.mjs';
 import { CHOREOGRAPHY_COUNT, MOTION_TOKEN_COUNT, PRESET_COUNT } from './motion.mjs';
 import { ICON_COUNT } from './icons.mjs';
 import { utilityCount } from './utilities.mjs';
+import { BASE_TAG_NAMES } from './registry.mjs';
 
 /* ------------------------------------------------------- prescriptive rules */
+
+/**
+ * The chart elements rule 8 of the root `llms.txt` names
+ * (`CHART_TAGS` in `scripts/build-root-llms.mjs`), in the same order.
+ */
+const CHART_TAGS = ['al-line-chart', 'al-bar-chart', 'al-candlestick-chart', 'al-segmented-bar', 'al-sparkline'];
+
+/**
+ * THE CHART RULE — rule 8 of the root `llms.txt`, in the same words, made
+ * project-aware in two places. The page it speaks of is this system's: where
+ * the root file says "an Altitude page", the name here is the project's
+ * `shortName`, read from the registry like every other name in this app (a
+ * typed system name fails check-third-project G4). And a system that documents
+ * a declared subset names only the chart elements in its own list; one that
+ * documents none gets no rule, which "You must not use a component absent from
+ * this system's list" would otherwise contradict. For the default system the
+ * rendered sentence is byte-identical to the root file's.
+ *
+ * Every named tag must still be a component of the shared library. The root
+ * builder asserts the same against the CEM; here a renamed or removed chart
+ * element throws, rather than quietly dropping out of the sentence through the
+ * scope filter.
+ */
+function chartRule(registry, project) {
+  const unknown = CHART_TAGS.filter((tag) => !BASE_TAG_NAMES.has(tag));
+  if (unknown.length) {
+    throw new Error(
+      `The llms chart rule names ${unknown.map((tag) => `<${tag}>`).join(', ')}, which the base library's ` +
+        'custom-elements.json does not declare. Update CHART_TAGS in apps/docs/src/lib/artifacts.mjs ' +
+        'and rule 8 of scripts/build-root-llms.mjs together.',
+    );
+  }
+  const documented = new Set(registry.components.map((component) => component.tag));
+  const tags = CHART_TAGS.filter((tag) => documented.has(tag));
+  if (!tags.length) return null;
+  const system = `${/^[aeiou]/i.test(project.shortName) ? 'an' : 'a'} ${project.shortName}`;
+  return `You must draw data with the chart elements: ${tags.map((tag) => `\`${tag}\``).join(', ')}.
+   Never a hand-rolled SVG chart or a third-party chart library in ${system}
+   page: the elements carry the data-visualisation tokens, the keyboard readout,
+   the table view and forced-colours support, and an SVG of your own carries none.`;
+}
 
 /**
  * THE RULES BLOCK — the same text at the head of every machine artifact.
@@ -48,6 +104,14 @@ import { utilityCount } from './utilities.mjs';
 function rulesBlock(context, { self }) {
   const { site, project, registry } = context;
   const url = site.url;
+  const tokenSet = tokenValuesFor(project);
+  const doNotFlag = allDoNotFlag(registry);
+  const fixtures = evalFixtureTags();
+  const superseded = Object.keys(project.brandLayer?.supersedes ?? {});
+  // Rules 1–7 are fixed; the chart rule is 8 when this system documents a chart
+  // element, and the scope and brand-layer rules number on from there.
+  const charts = chartRule(registry, project);
+  const scopeRule = charts ? 9 : 8;
   return `## Rules
 
 You MUST follow these when generating code that uses this design system. They
@@ -62,16 +126,23 @@ code, and each is machine-checkable.
 2. You must ONLY use CSS custom property names that appear in that same file.
    An unknown \`--al-*\` name is NOT an error: CSS resolves it to the inherited
    value or to the declaration's fallback, so an invented token produces a page
-   that renders and is silently wrong. There are ${TOKEN_COUNT} real ones.
+   that renders and is silently wrong. There are ${tokenSet.customProperties} real ones${
+     tokenSet.valueOnly.length
+       ? `, plus ${tokenSet.valueOnly.length} names that are values only and NOT
+   custom properties (${tokenSet.valueOnly.map((name) => `\`${name}\``).join(', ')})`
+       : ''
+   }.
 3. You must not invent an element, attribute, slot, event, CSS part or method.
    Every one this system has is listed in ${url}/llms-components.txt, generated
-   from \`libs/al-web-components/custom-elements.json\`. If it is not there, it
-   does not exist.
-4. You must load this system's stylesheet, \`project/${project.id}.css\`, and
-   render components inside \`<al-theme>\`. There is NO \`brand\` attribute — a
-   design system is the bundle the page loads, one file carrying both modes.
-   Without that stylesheet the page falls back to the base bundle, and no
-   attribute can correct it afterwards.
+   from \`libs/al-web-components/custom-elements.json\`${
+     project.brandLayer ? ` and \`${project.brandLayer.root}/custom-elements.json\`` : ''
+   }. If it is not there, it does not exist.
+4. You must load \`${project.npmPackage}/css/main.css\` and then this system's
+   stylesheet, \`${project.npmPackage}/project/${project.id}.css\`, and render
+   components inside \`<al-theme mode="light|dark">\`. There is NO \`brand\`
+   attribute — a design system is the bundle the page loads, one file carrying
+   both modes. Without that stylesheet the page falls back to the base bundle,
+   and no attribute can correct it afterwards.
 5. You must set the arrangement of sibling components with \`<al-layout>\` and
    its props, not with hand-rolled flex or grid on a wrapper of your own, and
    not by inventing a \`*-group\` wrapper. The groups that exist
@@ -82,20 +153,36 @@ code, and each is machine-checkable.
    building, and must not mix two paths in one document:
    plain HTML / Astro / Svelte / Angular — set \`window.alAutoRegistry = true\`
    in an inline \`<script>\` in \`<head>\`, BEFORE any module script (ESM imports
-   hoist, so setting it from application JS is too late);
-   React — import the wrappers from the React package and set no flag;
-   micro-frontends — call \`registerAltitude({ mode: 'versioned', suffix })\`.
+   hoist, so setting it from application JS is too late), then import each
+   component (\`import '${project.npmPackage}/components/button'\`);
+   React — import the wrappers from \`${REACT_PACKAGE ?? 'the React package'}\` and set no flag;
+   micro-frontends — \`import { registerAltitude } from '${project.npmPackage}/directives/register'\`
+   and call it with a suffix AND the elements:
+   \`registerAltitude({ mode: 'versioned', suffix: '1-0-0' }, [[ALButton.el, ALButton]])\`.
+   Without a suffix it throws in development and defines nothing in production.
+   ${url}/get-started has all three in full.
 7. You must not treat a missing accessibility result as a pass.
    ${url}/llms-a11y.txt states, per component, which rows were machine-measured
    and which were never recorded.
-${
+${charts ? `8. ${charts}\n` : ''}${
   registry.scope.scoped
-    ? `8. You must not use a component absent from this system's list. ${site.fullName}
+    ? `${scopeRule}. You must not use a component absent from this system's list. ${site.fullName}
    documents a DECLARED SUBSET (${registry.count} components) of a larger shared
    library. A component missing from ${url}/llms-components.txt exists in the
    library but is not part of this system.`
-    : `8. Other design systems are built on this same component library under their
-   own brands and document a subset of it. This one documents the whole library.`
+    : `${scopeRule}. Other design systems are built on this same component library under their
+   own brands. This site documents the whole library${
+     registry.layer ? `, plus ${project.shortName}'s own brand layer` : ''
+   }.`
+}${
+  superseded.length
+    ? `
+${scopeRule + 1}. You must evaluate ${project.brandLayer.workspace}'s modules BEFORE any base
+   module that defines ${superseded.map((tag) => `\`<${tag}>\``).join(', ')}. The brand
+   layer replaces those under the SAME tag, and \`customElements.define\` is
+   first-come and cannot be undone: import the brand module for them, never the
+   base one as well, or the brand implementation silently never upgrades.`
+    : ''
 }
 
 ### Names that do not exist — do not write these
@@ -112,8 +199,8 @@ ${DO_NOT_INVENT.map((name) => `- \`${name}\``).join('\n')}`
 ### Do not "fix" these — they are correct
 
 ${
-  allDoNotFlag().length
-    ? allDoNotFlag()
+  doNotFlag.length
+    ? doNotFlag
         .map(
           ({ tag, rules }) =>
             `- \`<${tag}>\` — ${rules
@@ -121,31 +208,51 @@ ${
               .join(' ')}`,
         )
         .join('\n')
-    : '_The CEM digest declares no sanctioned patterns in this checkout._'
+    : '_The CEM digest declares no sanctioned patterns for the components this site documents._'
+}${
+  fixtures.length
+    ? `
+
+${fixtures.map((tag) => `\`${tag}\``).join(' and ')} appear in the agent digest as AI-evaluation
+fixtures. They are NOT elements of this library: do not write them.`
+    : ''
 }
 
 ## The machine artifacts
 
 - [Map](${url}/llms.txt): the rules, the counts, and the component index.
-- [Tokens](${url}/llms-tokens.txt): every token name and its resolved value.
-- [Components](${url}/llms-components.txt): every element's full API.
+- [Tokens](${url}/llms-tokens.txt): every token name, with its light and dark value under this system's stylesheet.
+- [Components](${url}/llms-components.txt): every element's full API, its Figma mapping, its accessibility position and an example.
 - [Accessibility](${url}/llms-a11y.txt): the measured axe results, per component.
-- [Everything](${url}/llms-full.txt): all of the above, concatenated.
+- [Everything](${url}/llms-full.txt): all of the above, concatenated, plus every page.
+- [Status](${url}/status.json): per-component Figma parity and accessibility, as JSON.
+- [Examples](${url}/examples.json): every component's rendered example markup, as JSON.
 
 Every page of this site is also served as Markdown at the same URL plus \`.md\`
 (e.g. ${url}/components/button.md).${self ? `\n\nYou are reading ${self}.` : ''}`;
 }
 
-/** https://llmstxt.org — the structured map of one project's site. */
-export function llmsTxt(context) {
+/**
+ * https://llmstxt.org — the structured map of one project's site.
+ *
+ * `rules: false` omits the rules block, for `llms-full.txt`, which carries it
+ * once at the top instead of four times (it is ~5 KB, and an agent that reads
+ * the whole file has read it after the first copy).
+ */
+export async function llmsTxt(context, { rules = true } = {}) {
   const { site, registry, project } = context;
   const url = site.url;
+  const { patterns } = await patternsFor(context);
+  const layerCount = registry.layer?.count ?? 0;
+  const supersededCount = Object.keys(registry.layer?.supersedes ?? {}).length;
+  const sharedCount = registry.count - layerCount;
 
   const line = (component) =>
     `- [${component.name}](${url}/components/${component.slug}): \`<${component.tag}>\`` +
     `${component.react ? ` / \`<${component.react}>\`` : ''} — ` +
     `${component.props.length} props, ${component.slots.length} slots, ${component.events.length} events` +
-    `${component.summary ? `. ${component.summary}` : ''}`;
+    `${component.summary ? `. ${component.summary}` : ''}` +
+    `${component.unreleased ? ` (Not in ${component.unreleased.package}@${component.unreleased.version}; available from the next release.)` : ''}`;
 
   // Three cases, not two. A site is scoped, or it is the default whole-library
   // site, or — since `docs.components: "all"` split docs scope from library
@@ -165,10 +272,17 @@ on the whole-library site; it is not part of this system.`
       ? `This site documents the whole shared library. Other design systems are built
 on the same components, each under its own brand.`
       : `This site documents the whole shared library under the ${project.shortName}
-brand: the same ${registry.count} components, rendered with this system's tokens.
-Where ${project.shortName} ships its own implementation of a component, that is
-the one documented here — the brand layer supersedes the base component rather
-than sitting alongside it.`;
+brand, rendered with this system's tokens: ${sharedCount} components of the shared
+library${
+          layerCount
+            ? `, plus the ${layerCount} of ${project.shortName}'s own brand layer${
+                supersededCount
+                  ? ` (${supersededCount} of which replace a base component under the same tag — the
+brand implementation is the one documented here, not alongside the base one)`
+                  : ''
+              }`
+            : ''
+        }, ${registry.count} in all.`;
 
   return `# ${site.title}
 
@@ -176,33 +290,38 @@ than sitting alongside it.`;
 
 This documentation site is generated from the library itself: the component
 list, the atomic taxonomy, the counts and every props table are read at build
-time from \`libs/al-web-components/custom-elements.json\`, and the Foundations
-page is read from the published token layer. Nothing component-shaped on this
-site is hand-maintained, so it cannot drift from the code.
+time from \`libs/al-web-components/custom-elements.json\`${
+    project.brandLayer ? ` (and \`${project.brandLayer.root}/custom-elements.json\` for the brand layer)` : ''
+  }, and the token values from this system's published stylesheet. Nothing
+component-shaped on this site is hand-maintained, so it cannot drift from the code.
 
 ${scopeNote}
 
-${rulesBlock(context, { self: `${url}/llms.txt` })}
+${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at the top of this file._`}
 
 ## Facts
 
 - Components documented: ${registry.count}
+- Install: \`pnpm add ${project.npmPackage}\`; then load \`css/main.css\` and \`project/${project.id}.css\` (${url}/get-started)
 - Design system stylesheet: \`project/${project.id}.css\`
 - Icon glyphs (payloads of \`<al-icon>\`, not components): ${registry.stats.icons}
-- Custom elements declared in the manifest: ${registry.stats.cemTags}
+- Custom elements declared in the manifest${registry.layer ? 's (shared library + brand layer)' : ''}: ${registry.stats.cemTags}
 - Documented properties: ${registry.stats.documentedProps} of ${registry.stats.totalProps}
 - Components with a React wrapper: ${registry.stats.withReact}
 - Design tokens: ${TOKEN_COUNT}
+- Patterns: ${patterns.length}
 - Runtime: Lit 3.3 web components; React 19 wrappers via @lit/react
 
 ## Pages
 
 - [Overview](${url}/): what this design system is, in numbers
-- [Foundations](${url}/foundations): color ramps, type presets, spacing, radius, elevation — read from the token layer, plus what this brand redeclares
+- [Get started](${url}/get-started): install, the two stylesheets, the three registration paths, the theme host — and the full registration model
+- [Foundations](${url}/foundations): color ramps, type presets, spacing, radius, elevation — read from the token layer, plus what this system changes from the reference one
 - [Motion](${url}/motion): the ${MOTION_TOKEN_COUNT} motion tokens, the \`<al-theme motion>\` axis matrix, and the ${CHOREOGRAPHY_COUNT} choreography tokens over ${PRESET_COUNT} keyframe presets
 - [Icons](${url}/icons): the ${ICON_COUNT} glyph names \`<al-icon name>\` accepts — a closed set, and the payload of one component rather than components of their own
 - [Utilities](${url}/utilities): the ${utilityCount()} CSS utility classes for light-DOM markup — the grid, the gap scale, the type ramp
 - [Components](${url}/components): the full index, filterable
+- [Patterns](${url}/patterns): whole compositions (dashboards, pages) built only from these components, rendered from the library's pattern stories and checked against the manifest
 - [Maturity](${url}/maturity): every component against its lifecycle phase, its v2 migration state and whether accessibility has been measured — joined from \`.altitude/migration.json\` and the axe report
 - [Migration](${url}/migration): the 1.x → 2.x guide, rendered from the repository's own \`MIGRATION.md\`
 
@@ -213,6 +332,10 @@ ${registry.tiers
 ${tier.components.map(line).join('\n')}`,
   )
   .join('\n\n')}
+
+## Patterns (${patterns.length})
+
+${patterns.length ? patterns.map((pattern) => `- ${patternLine(pattern, context)}`).join('\n') : '_No patterns have been authored yet._'}
 `;
 }
 
@@ -222,29 +345,34 @@ ${tier.components.map(line).join('\n')}`,
  * `llms-tokens.txt` — the closed set of token names, with resolved values.
  *
  * Atlassian's llms.txt carries 172 token rows under a "do not make up values"
- * instruction; this carries every name the pipeline emits, read from the built
- * token layer (`tokens.mjs` → the published `tokens.json`) rather than
- * transcribed. The naming CONVENTIONS above the table come from the committed
- * token digest, the only place the role/suffix matrix and the do-not-invent list
- * are written down.
+ * instruction; this carries every name the pipeline emits, with BOTH mode
+ * values as THIS design system's stylesheet resolves them (`tokens.mjs`
+ * `tokenValuesFor` → `project/<id>.css`). It used to print one column read
+ * from the base bundle's `:root`, which carries the dark values — so every
+ * site published dark-mode colours for the mode a page starts in, and
+ * Southleft's table was byte-identical to Altitude's.
  *
- * Families are DERIVED by splitting names, never listed — a new token family
- * appears here the build after it is emitted.
+ * The naming CONVENTIONS above the table come from the committed token digest,
+ * the only place the role/suffix matrix and the do-not-invent list are written
+ * down. Families are DERIVED by splitting names, never listed.
+ *
+ * `rules: false` omits the rules block (for `llms-full.txt`, which carries it once).
  */
-export function llmsTokens(context) {
-  const { site } = context;
+export function llmsTokens(context, { rules = true } = {}) {
+  const { site, project } = context;
   const url = site.url;
+  const values = tokenValuesFor(project);
 
   const families = new Map();
-  for (const [key, raw] of Object.entries(TOKENS)) {
+  for (const row of values.rows) {
     // `al-theme-color-content-primary-strong` → `al-theme-color-content`. Four
     // segments is the level at which groups read the way a designer names them
     // (one group per role ramp), and it degrades correctly for the short names
     // (`al-space-4` → `al-space`).
-    const parts = key.split('-');
+    const parts = row.name.split('-');
     const family = parts.slice(0, Math.min(4, Math.max(2, parts.length - 1))).join('-');
     if (!families.has(family)) families.set(family, []);
-    families.get(family).push({ key, raw, value: resolve(raw) });
+    families.get(family).push(row);
   }
 
   const matrix = (label, byRole) =>
@@ -261,21 +389,47 @@ export function llmsTokens(context) {
         ]
       : [];
 
+  const cell = (text) => String(text ?? '—').replace(/\|/g, '\\|');
+  const declared = (row) => {
+    const light = row.light.raw === row.light.value ? null : row.light.raw;
+    const dark = row.dark.raw === row.dark.value ? null : row.dark.raw;
+    if (!light && !dark) return '—';
+    if (light === dark || !dark) return `\`${light ?? dark}\``;
+    if (!light) return `dark: \`${dark}\``;
+    return `light: \`${light}\`; dark: \`${dark}\``;
+  };
+
   return [
     `# ${site.title} — design tokens`,
     '',
-    `The COMPLETE set: ${TOKEN_COUNT} tokens in ${families.size} families, read at build`,
-    'time from the token layer this design system publishes (emitted by Style',
-    'Dictionary v5 from the DTCG sources in `styles/tokens-dtcg/`). Nothing below is',
-    'transcribed by hand.',
+    `The COMPLETE set: ${values.count} token names in ${families.size} families (grouped by their first four name ` +
+      `segments), with the value each resolves to under \`${values.file}\` in LIGHT and in DARK mode. Read at build ` +
+      'time from the stylesheet this design system publishes (emitted by Style Dictionary v5 from the DTCG sources ' +
+      'in `styles/tokens-dtcg/`). Nothing below is transcribed by hand.',
+    '',
+    ...(values.available
+      ? []
+      : [`NOTE: ${values.reason} Both columns therefore show the base bundle's single \`:root\` value.`, '']),
+    `- Light is what a page gets inside \`<al-theme mode="light">\` — and inside an \`<al-theme>\` with no mode set anywhere, which renders light.`,
+    `- Dark is \`<al-theme mode="dark">\` (or \`data-al-mode="dark"\` on any ancestor).${
+      values.rootMode
+        ? ` The stylesheet's own \`:root\` block carries the ${values.rootMode.toUpperCase()} values, so a page with no theme host and no \`data-al-mode\` at all renders ${values.rootMode}.`
+        : ''
+    }`,
+    ...(values.valueOnly.length
+      ? [
+          `- ${values.valueOnly.length} names are VALUES ONLY — not CSS custom properties (marked "value only" below): ` +
+            'a custom property cannot be read inside a media query, so these exist in tokens.json and as SCSS variables, ' +
+            'and `var(--…)` with them resolves to nothing.',
+        ]
+      : []),
     '',
     'You must ONLY use tokens listed in this document. Do not make up values, and do',
     'not invent names that merely follow the pattern — the set is closed. Write them',
-    'as `var(--al-…)`; the value column is for choosing between tokens, never for',
+    'as `var(--al-…)`; the value columns are for choosing between tokens, never for',
     'pasting.',
     '',
-    rulesBlock(context, { self: `${url}/llms-tokens.txt` }),
-    '',
+    ...(rules ? [rulesBlock(context, { self: `${url}/llms-tokens.txt` }), ''] : []),
     '## Naming conventions',
     '',
     ...(TOKEN_CONVENTIONS
@@ -311,11 +465,16 @@ export function llmsTokens(context) {
       .flatMap(([family, tokens]) => [
         `### \`--${family}-*\` (${tokens.length})`,
         '',
-        '| Token | Value | Declared as |',
-        '| --- | --- | --- |',
+        '| Token | Light | Dark | Declared as |',
+        '| --- | --- | --- | --- |',
         ...tokens
-          .sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }))
-          .map((t) => `| \`--${t.key}\` | ${t.value} | ${t.raw === t.value ? '—' : `\`${t.raw}\``} |`),
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+          .map(
+            (t) =>
+              `| \`--${t.name}\`${t.cssProperty ? '' : ' (value only)'} | ${cell(t.light.value)} | ${
+                t.dark.value === t.light.value ? '= light' : cell(t.dark.value)
+              } | ${cell(declared(t))} |`,
+          ),
         '',
       ]),
   ].join('\n');
@@ -327,27 +486,29 @@ export function llmsTokens(context) {
  * The bodies are `componentMarkdown()`, the exact renderer behind each component
  * page and each `.md` URL, so this file cannot say something a page does not.
  */
-export function llmsComponents(context, guidanceEntries = []) {
+export async function llmsComponents(context, guidanceEntries = [], { rules = true } = {}) {
   const { site, registry } = context;
+  const bodies = await Promise.all(
+    registry.components.map((component) => componentMarkdown(component, context, guidanceEntries)),
+  );
   return [
     `# ${site.title} — components`,
     '',
-    `The COMPLETE API of all ${registry.count} components, generated from`,
-    '`libs/al-web-components/custom-elements.json`. Every attribute, slot, event, CSS',
-    'part, CSS custom property and public method this system has is below.',
+    `The COMPLETE API of all ${registry.count} components, generated from the custom elements`,
+    `manifest${registry.layer ? 's (`libs/al-web-components/custom-elements.json` and the brand layer\'s own)' : ' (`libs/al-web-components/custom-elements.json`)'}.`,
+    'Every attribute, JS-only property, slot, event, CSS part, CSS custom property and public',
+    'method this system has is below — with how each property maps onto the Figma set, the',
+    'measured accessibility position, and an example rendered from the component\'s own story.',
     '',
     'You must ONLY use the elements, attributes, slots and events listed here. An',
     "attribute missing from a component's table is not a typo away from working — it",
     'does nothing, and an unknown element renders as an inert unknown tag rather than',
     'failing loudly.',
     '',
-    rulesBlock(context, { self: `${site.url}/llms-components.txt` }),
-    '',
+    ...(rules ? [rulesBlock(context, { self: `${site.url}/llms-components.txt` }), ''] : []),
     componentsIndexMarkdown(context),
     '',
-    ...registry.components.map(
-      (component) => `${componentMarkdown(component, context, guidanceEntries)}\n---\n`
-    ),
+    ...bodies.map((body) => `${body}\n---\n`),
   ].join('\n');
 }
 
@@ -359,21 +520,21 @@ export function llmsComponents(context, guidanceEntries = []) {
  * screen-reader pass says so, and an absent report is reported as absent rather
  * than as a clean bill of health.
  */
-export function llmsA11y(context) {
+export function llmsA11y(context, { rules = true } = {}) {
   const { site, registry } = context;
   const lines = [
     `# ${site.title} — accessibility`,
     '',
     'What has actually been MEASURED, and what has not. Two of the four rows per',
-    'component come from axe-core run against a static Storybook build; two need a',
-    'human, and read NOT RECORDED when no human has recorded one.',
+    'component come from axe-core run against the static story-fixture build',
+    '(`libs/al-web-components/story-fixture`, every component story rendered with',
+    'real Lit); two need a human, and read NOT RECORDED when no human has recorded one.',
     '',
     'You must not read a missing result as a pass, and you must not generate a claim',
     'that a component is accessible from this file — it reports the state of the',
     'measurements, not a certification.',
     '',
-    rulesBlock(context, { self: `${site.url}/llms-a11y.txt` }),
-    '',
+    ...(rules ? [rulesBlock(context, { self: `${site.url}/llms-a11y.txt` }), ''] : []),
   ];
 
   if (!A11Y_REPORT.available) {
@@ -398,7 +559,9 @@ export function llmsA11y(context) {
   );
 
   for (const component of registry.components) {
-    const checks = a11yFor(component.slug);
+    // The full record, never `component.slug`: a bare slug cannot say which
+    // library was measured, and it published 65 of 67 as NOT MEASURED.
+    const checks = a11yFor(component);
     lines.push(`### \`<${component.tag}>\``, '');
     if (!checks.measured) {
       lines.push(`NOT MEASURED — ${checks.reason}`, '');
@@ -434,12 +597,18 @@ export function llmsA11y(context) {
  * an agent that fetched only `llms-tokens.txt` must still be told not to invent
  * names.
  */
-export function llmsFull(context, guidanceEntries = []) {
+export async function llmsFull(context, guidanceEntries = []) {
+  // The rules block once, at the top (inside llms.txt); every later section
+  // omits its copy. It used to appear four times, ~5 KB each.
+  const { patterns } = await patternsFor(context);
   return [
-    llmsTxt(context),
-    llmsTokens(context),
-    llmsComponents(context, guidanceEntries),
-    llmsA11y(context),
+    await llmsTxt(context),
+    getStartedMarkdown(context),
+    llmsTokens(context, { rules: false }),
+    await llmsComponents(context, guidanceEntries, { rules: false }),
+    llmsA11y(context, { rules: false }),
+    await patternsIndexMarkdown(context),
+    ...patterns.map((pattern) => patternMarkdown(pattern, context)),
     overviewMarkdown(context),
     foundationsMarkdown(context),
     motionMarkdown(context),
@@ -495,22 +664,68 @@ export function statusJson(context) {
         }
       : { available: false, reason: A11Y_REPORT.reason },
     components: registry.components.map((component) => {
-      const checks = a11yFor(component.slug);
+      // The full record — see llmsA11y. The page passes it too, so the two agree.
+      const checks = a11yFor(component);
+      const codeConnect = codeConnectFor(project.id, component.tag);
+      const link = figmaLinkFor(component.tag, project);
       return {
         tag: component.tag,
         slug: component.slug,
         tier: component.tier,
         status: component.status ?? null,
         docs: `${site.url}/components/${component.slug}`,
-        parity: parityForProject(component.tag, project).map((row) => ({
-          project: row.project,
-          status: row.status,
-          driftBasis: row.driftBasis,
-          figmaObserved: row.figmaObserved,
-          figmaSetName: row.figmaSetName,
-          lastSyncDate: row.lastSyncDate,
-          contractMismatches: row.contractDiff?.mismatches.length ?? null,
-        })),
+        markdown: `${site.url}/components/${component.slug}.md`,
+        parity: parityForProject(component.tag, project).map((row) => {
+          const display = parityDisplay(row);
+          const comparison = propertyComparison(row);
+          return {
+            project: row.project,
+            /** The engine's status id — what the parity tooling computed. */
+            status: row.status,
+            /**
+             * What the evidence supports, which can be narrower than `status`:
+             * `set-absent` (the mapped set was not found in the file) or
+             * `unverified` (drift reported with no confirmed sync to drift from).
+             * Otherwise equal to `status`. The docs badge shows this one.
+             */
+            displayStatus: display.id,
+            driftBasis: row.driftBasis,
+            figmaObserved: row.figmaObserved && !row.figmaSetAbsent,
+            figmaSetName: row.figmaSetName,
+            figmaSetFound: row.figmaSetName ? !row.figmaSetAbsent : null,
+            figmaNodeId: link ? row.figmaNodeId : null,
+            figmaUrl: link?.href ?? null,
+            lastSyncDate: row.lastSyncDate,
+            contractMismatches: row.contractDiff?.mismatches.length ?? null,
+            /**
+             * Property-level disagreements against the canvas — the count the
+             * page's "N PROPERTY DIFFS" chip shows. `null` = no comparison was
+             * possible; `compared: false` = one ran over zero facts, which is
+             * NOT a 1:1 result.
+             */
+            propertyDisagreements:
+              comparison.state === 'none'
+                ? null
+                : {
+                    compared: comparison.state === 'compared',
+                    count: comparison.count,
+                    source: row.disagreementSource,
+                    items: (row.disagreements ?? []).map((d) => ({
+                      dimension: d.dimension,
+                      key: d.key,
+                      kind: d.kind,
+                      code: d.code ?? null,
+                      canvas: d.canvas ?? null,
+                    })),
+                  },
+          };
+        }),
+        codeConnect: {
+          state: codeConnect.state,
+          surfaces: codeConnect.surfaces,
+          files: codeConnect.files,
+          note: codeConnect.reason,
+        },
         accessibility: checks.measured
           ? {
               measured: true,

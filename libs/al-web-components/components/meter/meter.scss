@@ -1,0 +1,102 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #METER
+\*------------------------------------*/
+
+/**
+ * Meter
+ *
+ * The host is transparent; the inner box fills the width it is given, so a
+ * meter takes the width of its table cell, card or layout column. The flex
+ * row in the header only places this component's own label and value text;
+ * nothing slotted is arranged here.
+ */
+@layer al.component {
+  :host {
+    display: contents;
+  }
+
+  .al-c-meter {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /**
+   * Label row: what is measured at the start, the value as read at the end.
+   */
+  .al-c-meter__header {
+    @include al-theme-typography-body-sm;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--al-theme-space-xs);
+    margin-block-end: var(--al-theme-space-xxs);
+    color: var(--al-theme-color-content-neutral-default);
+
+    .al-c-meter--sm & {
+      @include al-theme-typography-body-xs;
+    }
+
+    .al-c-meter--label-hidden & {
+      @include al-visually-hidden;
+    }
+  }
+
+  .al-c-meter__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .al-c-meter__value {
+    @include al-tabular-nums;
+    flex: none;
+    color: var(--al-theme-color-content-neutral-weak);
+  }
+
+  /**
+   * Track — the whole range. The transparent outline draws nothing until a
+   * forced-colors mode paints it, which keeps the range visible there: forced
+   * colors drop backgrounds, and a meter is nothing but backgrounds.
+   */
+  .al-c-meter__track {
+    block-size: var(--al-theme-space-xs);
+    overflow: hidden;
+    border-radius: var(--al-theme-border-radius-pill);
+    background-color: var(--al-theme-color-border-neutral-weak);
+    outline: var(--al-theme-border-width) solid transparent;
+
+    .al-c-meter--sm & {
+      block-size: var(--al-theme-space-xxs);
+    }
+  }
+
+  /**
+   * Fill — the value. Its height IS its top border, transparent, with the
+   * status colour painted underneath (backgrounds paint under borders). Same
+   * pixels in normal rendering; under forced colors the border becomes the
+   * system text colour and the fill stays visible.
+   */
+  .al-c-meter__fill {
+    block-size: 100%;
+    border-block-start: var(--al-theme-space-xs) solid transparent;
+    border-radius: inherit;
+    background-color: var(--al-theme-color-content-info-default);
+
+    .al-c-meter--sm & {
+      border-block-start-width: var(--al-theme-space-xxs);
+    }
+
+    .al-c-meter--success & {
+      background-color: var(--al-theme-color-content-success-default);
+    }
+
+    .al-c-meter--warning & {
+      background-color: var(--al-theme-color-content-warning-default);
+    }
+
+    .al-c-meter--danger & {
+      background-color: var(--al-theme-color-content-danger-default);
+    }
+  }
+}

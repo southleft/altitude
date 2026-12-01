@@ -1,0 +1,117 @@
+purpose: >-
+  Page navigation for a long, paged result set such as an `al-table`:
+  previous and next controls, page numbers with ellipsis menus for the pages
+  in between, a "Viewing 1 - 20 of 200" range label and a page-size select. It
+  does not slice data. You set `totalRecords` (and `pageSize`), listen for
+  `onPaginationChange`, and render the rows for `e.detail.pageNumber` and
+  `e.detail.pageSize` yourself.
+
+whenToUse:
+  - >-
+    Below or above a table whose rows you page on the client, or fetch page by
+    page from a server.
+  - >-
+    A compact pager in a card or a narrow panel: `variant="small"` shows only
+    previous, the range label and next, at every width.
+
+whenNotToUse:
+  - text: >-
+      A step-by-step flow through a task.
+    instead: stepper
+  - text: >-
+      Switching between views of one record.
+    instead: tabs
+  - text: >-
+      Showing where the current page sits in a hierarchy.
+    instead: breadcrumbs
+  - text: >-
+      A short list that fits on one page, or a feed people scroll through. A
+      pager there adds clicks for nothing.
+
+dos:
+  - >-
+    Set `totalRecords` from your data and render the rows in
+    `onPaginationChange`, which fires for a page number, previous or next, a
+    page picked from an ellipsis menu, and a page-size change.
+  - >-
+    Keep `pageSize` one of the `pageSizeOptions`. Write the options as a JSON
+    attribute (`pageSizeOptions="[25, 50, 100]"`) or set the array as a
+    property.
+  - >-
+    Set `currentItem` to open on a page other than the first. It is kept on
+    the first render and clamped to the page count once `totalRecords` is
+    known.
+  - >-
+    Set `ariaLabel` when a page carries more than one pagination ("Orders
+    pages"), and `prevButtonText`, `nextButtonText` and `pageSizeLabel` to
+    localise the control names.
+  - >-
+    Replace the English range text through the `label` slot, and
+    `inpage-label` for the compact pager, when you localise.
+
+donts:
+  - >-
+    Don't expect events for your own changes. Setting `currentItem`,
+    `pageSize` or `totalRecords` fires nothing; only the user's picks do.
+  - >-
+    Don't change `totalRecords` or `pageSize` after the first render without
+    also setting `currentItem` in the same update, unless returning to page 1
+    is what you want: the pager goes back to page 1 on its own.
+  - >-
+    Don't build a pager from `al-pagination-item` elements when this
+    component fits. It builds them, keeps the current page, disables the ends
+    and fires the event.
+
+accessibility:
+  - >-
+    A `nav` landmark named by `ariaLabel` (default "Pagination"), with the
+    current page marked `aria-current="page"`.
+  - >-
+    Previous and next are named by `prevButtonText` and `nextButtonText`
+    (default "Previous" and "Next") and work with Enter and Space. Each page
+    number is named by its bare number.
+  - >-
+    The ellipsis trigger is named "More Items", in fixed English, and opens a
+    list of the hidden pages.
+  - >-
+    At viewports 786px wide and narrower the full pager switches to the
+    compact one: previous, the range label and next.
+
+content:
+  - >-
+    The strings to localise are `prevButtonText`, `nextButtonText`,
+    `pageSizeLabel` ("Show"), `ariaLabel` and the range text in the `label`
+    and `inpage-label` slots. The "More Items" name cannot be changed.
+  - >-
+    Name the landmark after what it pages when there are several on one page:
+    "Orders pages", "Activity pages".
+
+sources:
+  - path: libs/al-web-components/components/pagination/pagination.ts
+    contains: It does not slice data
+    note: >-
+      The consumer renders the rows for the page and page size the event
+      reports.
+  - path: libs/al-web-components/components/pagination/pagination.ts
+    contains: Not fired for programmatic changes
+    note: >-
+      onPaginationChange fires only for user picks, with pageNumber, pageSize
+      and totalRecordSize.
+  - path: libs/al-web-components/components/pagination/pagination.ts
+    contains: after the first render returns to page 1 unless
+    note: >-
+      The page math, the reset to page 1, the kept initial currentItem and the
+      clamp.
+  - path: libs/al-web-components/components/pagination/pagination.ts
+    contains: write a JSON array
+    note: >-
+      pageSizeOptions as a JSON attribute, and keeping pageSize among the
+      options.
+  - path: libs/al-web-components/components/pagination/pagination.ts
+    contains: More Items
+    note: >-
+      The ellipsis trigger's fixed English name.
+  - path: libs/al-web-components/components/pagination/pagination.scss
+    contains: 786px
+    note: >-
+      The breakpoint where the full pager becomes the compact one.

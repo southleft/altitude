@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-divider.schema.json",
   "title": "ALDivider (al-divider)",
-  "description": "Component: al-divider",
+  "description": "A one-pixel rule that separates two groups of content, drawn horizontally (the default) or\nvertically. It renders a native `<hr>`, so assistive technology announces it as a separator.\n\nUse it where a visible line carries meaning: between unrelated sections of a panel or card\nbody, between a toolbar's groups (`orientation=\"vertical\"`), or above a list's footer.\n\nDo not use it to make space: spacing between siblings is `<al-layout gap=\"…\">`, and a border\nthat belongs to a surface is that surface's own (`al-card`, `al-dropdown-panel`). A vertical\ndivider stretches to the height of the flex row it sits in (a row `<al-layout>`); outside a\nflex row it needs a parent with a height.",
   "type": "object",
   "altitude": {
     "tagName": "al-divider",
@@ -27,6 +27,14 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "orientation": {
+          "description": "The axis the rule is drawn along. `horizontal` spans the container's full width; `vertical`\nspans its full height and sets `aria-orientation=\"vertical\"` on the `<hr>`, so it is announced\nas a vertical separator. A vertical divider stretches to the height of the row it sits in.",
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
         "variant": {
           "description": "typescript: 'vertical'",
           "type": "string"

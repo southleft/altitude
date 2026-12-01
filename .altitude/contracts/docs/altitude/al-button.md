@@ -4,7 +4,39 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<button>`
 
-The system's action control. It renders a real `<button>` — or an `<a role="button">` when `href` is set — so the element the user actually gets, and the keyboard behaviour that comes with it, follows the props rather than the styling. Everything else about a button is ranking: `variant` says how much weight this action carries against the others on screen.
+The system's action control: a real `<button>` that runs an action in the current view, such as
+saving, submitting or resetting a form, opening a dialog or applying a filter. Setting `href` swaps it
+for an `<a role="button">`, for the rare navigation that should look and announce like a button.
+
+Rank actions with `variant` (emphasis, strongest first: primary, secondary, tertiary, neutral, bare)
+and size them with `size`. Give each view one primary action. Status is not a button treatment:
+a destructive confirm is a primary button with destructive copy, and status colour belongs to
+`al-badge` and `al-alert`.
+
+When not to use it:
+- Navigation that reads as text, in a sentence or a list of destinations: use `al-link`.
+- A filter pill or view switch that stays selected: use `al-toggle-button`, or set `isPressed` on
+  a button for a simple toggle (the pressed button gets a selected treatment).
+- Spacing a row of buttons: there is no button group; nest them in
+  `<al-layout direction="row" gap="sm">`.
+
+Icon-only button pattern: set `hideText` + provide an accessible name via `label`,
+then place the icon in the `before` slot. Do NOT also include a visible text node —
+the slot's default text content is hidden but still present in the layout, and a
+duplicate label produces a redundant accessible name. Example:
+
+    <al-button hideText label="More actions">
+      <al-icon name="dots-three-vertical" slot="before"></al-icon>
+    </al-button>
+
+Toggle pattern: `isPressed="true"` / `isPressed="false"` makes the button a toggle
+(`aria-pressed`) and the pressed one renders the selected treatment, so a row of
+same-variant buttons can act as a range picker. Keep the state yourself and wrap the
+row in an element with `role="group"` and an `aria-label`.
+
+Forms: `type="submit"` and `type="reset"` act on the closest ancestor `<form>` (or the
+form whose id is in the host's `form` attribute). Because the real `<button>` lives in
+shadow DOM, the button's own `name`/`value` are not added to the submitted form data.
 
 ## Figma
 
@@ -18,14 +50,14 @@ The system's action control. It renders a real `<button>` — or an `<a role="bu
 | --- | --- | --- | --- | --- |
 | `ariaControls` | string | — | — | _not expressed in Figma (by design)_ |
 | `fullWidth` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `hideText` | boolean | — | — | _not expressed in Figma (by design)_ |
+| `hideText` | boolean | — | — | **Icon Only** (VARIANT): `No`, `Yes` |
 | `href` | string | — | — | _not expressed in Figma (by design)_ |
 | `isAriaDisabled` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus`, `Hover` |
 | `isExpanded` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isPill` | boolean | — | — | **Shape** (VARIANT): `Default`, `Pill` |
 | `isPressed` | string | `boolean \| 'mixed'` | — | _not expressed in Figma (by design)_ |
-| `label` | string | — | — | — |
+| `label` | string | — | — | _not expressed in Figma (by design)_: Accessibility only: the aria-label of an icon-only button; nothing is drawn. |
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
 | `size` | enum | `lg`, `md`, `sm` | — | **Size** (VARIANT): `Lg`, `Md`, `Sm` |
 | `target` | enum | `_blank`, `_parent`, `_self`, `_top` | — | _not expressed in Figma (by design)_ |
@@ -35,59 +67,87 @@ The system's action control. It renders a real `<button>` — or an `<a role="bu
 
 #### `ariaControls`
 
-aria-controls attribute on the button
-1. Used for items like the buttons attached drawers
+Id of the element this button controls, rendered as `aria-controls` in link mode only.
+
+It reaches the DOM only on the `href` branch; the plain `<button>` branch does not render
+it. ARIA id references also cannot cross the shadow boundary, so assistive technology does
+not resolve an id that lives in the page. Prefer `isExpanded` to report disclosure state.
 
 #### `fullWidth`
 
-Full width button
+Stretches the button to the full width of its container.
 
 #### `hideText`
 
-Visually hide button text (but text is still accessible to assistive technology)
-1. Use this for icon-only buttons for accessibility
+Visually hides the button text while keeping it in the accessibility tree.
+
+Use it for icon-only buttons, together with `label` and an icon in the `before` slot.
 
 #### `href`
 
-URL if this is an <a> element - this swaps <button> for <a>
+URL to navigate to; setting it renders an `<a role="button">` instead of a `<button>`.
+
+URL if this is an <a> element - this swaps <button> for <a>. Use it only for navigation
+that should look and announce like a button; ordinary navigation belongs to `al-link`.
 
 #### `isAriaDisabled`
 
-Aria-disabled attribute
+Marks the button disabled for assistive technology while keeping it focusable.
+
 - **true** marks the button disabled to assistive tech while leaving it
   focusable and clickable — use when the button must stay reachable to
-  explain why it is unavailable
+  explain why it is unavailable; the component cancels its click, form
+  submit/reset and link navigation
 - prefer `isDisabled` (native `disabled`) unless focusability is required
 
 #### `isDisabled`
 
-Disabled attribute
+Disables the button: sets native `disabled`, so it leaves the tab order and cannot be clicked.
+
+In link mode (`href` set), where an `<a>` has no native `disabled`, it renders
+`aria-disabled="true"` and the component cancels the navigation.
 
 #### `isExpanded`
 
-Indicates this button is a toggle button and whether it is pressed or not.
+Marks the button as a disclosure trigger and reports whether what it controls is open.
+
+Rendered as `aria-expanded` (`true` or `false`); leave it unset on a button that discloses
+nothing. Drive it from the open state of the menu, panel or dialog the button controls.
 
 #### `isPill`
 
-Pill shape
-- **true** renders the button with a fully rounded (pill) radius
-- **false** renders the button with the default action radius
+Gives the button a fully rounded (pill) radius instead of the default action radius.
 
 #### `isPressed`
 
-Indicates this button is a toggle button and whether it is pressed or not.
+Makes the button a toggle and says whether it is pressed: `true`, `false` or `mixed`.
+
+Rendered as `aria-pressed`. Leave it unset for an ordinary button. As an attribute, a bare
+`isPressed` or `isPressed="true"` means pressed, `isPressed="false"` means not pressed and
+`isPressed="mixed"` is the tri-state value. A pressed (or mixed) button renders the selected
+treatment whatever its `variant`. It is state you keep in sync; the button does not toggle
+itself when clicked.
 
 #### `label`
 
-Indicates the aria label to apply to the button.
+Accessible name (`aria-label`) of the control, required for an icon-only button.
+
+When omitted, the button copies its first non-empty slotted text node into `label` shortly
+after connecting, and keeps that copy in step when the text changes. A label you set yourself
+is never overwritten.
 
 #### `name`
 
-Indicates the name when submitted with form data.
+Name rendered on the inner `<button>`; it is not added to submitted form data.
+
+The inner `<button>` lives in shadow DOM, so it can never be a form's submitter and its
+`name`/`value` pair does not reach `FormData`. Put the value in a hidden input inside the
+form when the server needs to know which button was used.
 
 #### `size`
 
-Size variant
+Height and text size of the button; omitted renders `md`.
+
 - **sm** renders a 32px control with 13px text
 - **md** renders the 40px control with 14px text, and is what an omitted
   `size` renders — named for the same reason `primary` is, so the axis is
@@ -96,7 +156,8 @@ Size variant
 
 #### `target`
 
-Target attribute for a link (i.e. set to _blank to open in new tab)
+Where a link-mode button (`href` set) opens its URL; ignored without `href`.
+
 - **_blank** yields a link that opens in a new tab
 - **_self** yields a link that loads the URL into the same browsing context as the current one. This is the default behavior
 - **_parent** yields a link that loads the URL into the parent browsing context of the current one. If there is no parent, this behaves the same way as _self
@@ -104,16 +165,21 @@ Target attribute for a link (i.e. set to _blank to open in new tab)
 
 #### `type`
 
-Type of button
+What the button does in a form: `submit` submits it, `reset` resets it, `button` does neither.
+
+Acts on the closest ancestor `<form>`, or on the form whose id is in the host's `form`
+attribute. Omitted, the button only fires its click: unlike a native `<button>`, it never
+submits a form on its own.
 
 #### `value`
 
-Indicates the value associated with the name when submitted with form data.
+Value rendered on the inner `<button>`; like `name`, it is not added to submitted form data.
 
 #### `variant`
 
-Style variant — an EMPHASIS axis, strongest to weakest. Status is not on
-this axis: `al-badge` and `al-alert` carry info/success/warning/danger.
+Visual emphasis of the button, from strongest (primary) to weakest (bare).
+
+Status is not on this axis: `al-badge` and `al-alert` carry info/success/warning/danger.
 - **primary** renders the strongest emphasis, and is what an omitted
   `variant` renders — it is named here so the axis is expressible in code
   the way `Primary` is on the Figma canvas, rather than living as the
@@ -123,9 +189,14 @@ this axis: `al-badge` and `al-alert` carry info/success/warning/danger.
 - **neutral** renders a low-emphasis filled button
 - **bare** renders the button with no fill and no border
 
-**Figma-expression opt-out (T27):** `ariaControls`, `fullWidth`, `hideText`, `href`, `isAriaDisabled`, `isExpanded`, `isPressed`, `name`, `target`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaControls`, `fullWidth`, `href`, `isAriaDisabled`, `isExpanded`, `isPressed`, `label`, `name`, `target`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
+
+### `hideText` (Figma property "Icon Only")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
 
 ### `isDisabled` (Figma property "State")
 
@@ -155,9 +226,9 @@ this axis: `al-badge` and `al-alert` carry info/success/warning/danger.
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The button text content. Omit when rendering an icon-only button (set `hideText` + `label` instead). | — | — |
-| `after` | Content to display after the button text, typically an icon. Icon-only button pattern: set `hideText` + provide an accessible name via `label`, then place the icon in the `before` slot. Do NOT also include a visible text node — the slot's default text content is hidden but still present in the layout, and a duplicate label produces a redundant accessible name. Example: <al-button hideText label="Open actions menu" ariaControls="menu-id"> <al-icon-dots-vertical slot="before" iconTitle="Actions"></al-icon-dots-vertical> </al-button> | `paper-plane` | — |
-| `before` | Content to display before the button text, typically an icon. | `check-circle` | — |
+| `(default)` | The button text. Leave it out of an icon-only button and set `hideText` + `label` instead. | — | — |
+| `after` | Content after the text, typically an `<al-icon>`. | `paper-plane` | — |
+| `before` | Content before the text, typically an `<al-icon>`. | `check-circle` | — |
 
 **Figma placeholder convention (T19):** a `before`/`after` slot with a `figmaPlaceholder` value names the real Figma set's own icon-instance placeholder this slot resolves to when generating or reconciling a set — matched by **name**, never a node id (icon libraries re-mint ids on republish). See `.altitude/contracts/README.md` § Slot placeholder instances (T19) and the Icon Recoloring reference in `altitude-figma-sync`'s `SKILL.md`.
 
@@ -174,7 +245,7 @@ _No events declared._
 
 **Anatomy case measured:** `Variant=bare,Size=default,Shape=default,Width=fill` (source: `measured`)
 
-### Root — `<button class="al-c-button al-c-button--bare al-c-button--full-width">`
+### Root — `<button class="al-c-button al-c-button--bare al-c-button--md al-c-button--full-width">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
@@ -186,6 +257,7 @@ _No events declared._
 | border-top-right-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
 | color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 | column-gap | `--al-theme-space-xs` | `theme/space/xs` |
+| font-size | `--al-font-size-14` | `typography/font-size/14` |
 | font-weight | `--al-font-weight-semibold` | `typography/font-weight/semibold` |
 | gap | `--al-theme-space-xs` | `theme/space/xs` |
 | letter-spacing | `--al-theme-typography-body-sm-semibold-letter-spacing` | — |
@@ -328,9 +400,9 @@ _No events declared._
 - Tag: `al-button`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (12)
+## Tokens referenced (13)
 
-`--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-width-md`, `--al-theme-color-background-transparent-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-focus-ring`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-typography-body-sm-semibold-letter-spacing`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-width-md`, `--al-theme-color-background-transparent-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-focus-ring`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-xs`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

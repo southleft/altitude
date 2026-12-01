@@ -14,10 +14,12 @@ import styles from './banner.scss';
 registerIcons({ info, x });
 
 /**
- * Component: al-banner
+ * A page-level, full-width announcement bar for news that concerns the whole page or product, such as
+ * a planned outage, a new feature or an expiring trial, with an optional trailing link and dismiss
+ * control. Place it at the top of the page, outside the content layout.
  *
- * A page-level, full-width announcement bar — distinct from `<al-alert>`
- * (which is a card-surfaced, contextual message).
+ * It differs from `<al-alert>`, which sits inside the content it is about: the banner spans the page
+ * edge to edge on a neutral surface, with a hairline rule below it.
  *
  * The banner carries no tone `variant`. A banner is a single structural
  * shape whose only behavioural prop is `isDismissible`; its leading icon and
@@ -25,15 +27,25 @@ registerIcons({ info, x });
  * else — the message, the trailing CTA — is slotted content. Override the
  * glyph via the `icon` slot and its color via `--al-banner-icon-fill`.
  *
+ * When not to use it:
+ * - A message about one section or form on the page: use `al-alert` inside it.
+ * - Feedback on an action that should vanish by itself: use `al-toast`.
+ * - Anything that must block the user until they respond: use `al-dialog`.
+ *
+ * Accessibility: the bar is `role="status"`, a polite live region, so a screen reader announces its
+ * text without interrupting. The dismiss control is a real button named by `dismissLabel`.
+ *
+ * @summary Full-width, page-level announcement bar with optional link and dismiss button.
+ *
  * @slot - The banner's message content.
  * @slot link - Optional trailing link/CTA (typically an `<al-link>`).
  * @slot icon - Slot in an icon to override the default one.
  *
- * @cssprop --al-banner-icon-fill - Fill of the leading icon. Defaults to the
+ * @cssproperty --al-banner-icon-fill - Fill of the leading icon. Defaults to the
  *          informational content color; set it to any content token to retone
  *          the banner (e.g. `var(--al-theme-color-content-danger-default)`).
  *
- * @event onBannerClose - Fired when the banner is dismissed. Detail: `{ isDismissed }`.
+ * @fires {CustomEvent<{ isDismissed: boolean }>} onBannerClose - Fired when the banner is dismissed by its close button or `close()`. `detail.isDismissed` is `true`.
  */
 export class ALBanner extends ALElement {
   static el = 'al-banner';
@@ -56,19 +68,28 @@ export class ALBanner extends ALElement {
   }
 
   /**
-   * Whether the banner shows a dismiss control.
+   * Shows a dismiss button at the end of the bar; activating it hides the banner.
    */
   @property({ type: Boolean })
   accessor isDismissible: boolean;
 
   /**
-   * Whether the banner has been dismissed. Owned state, toggled by `close()`.
+   * Whether the banner has been dismissed and is hidden.
+   *
+   * Set to true by `close()` and the dismiss button. Set it back to false to show the banner again;
+   * the banner does not remember a dismissal across page loads.
    */
   @property({ type: Boolean })
   accessor isDismissed: boolean;
 
   /**
-   * Dismiss the banner.
+   * Accessible name of the dismiss button shown by `isDismissible`.
+   */
+  @property()
+  accessor dismissLabel: string = 'Dismiss';
+
+  /**
+   * Hides the banner (sets `isDismissed`) and fires `onBannerClose` with `{ isDismissed: true }`.
    * 1. Set isDismissed to true so the `.al-is-dismissed` rule hides it.
    * 2. Dispatch onBannerClose.
    */
@@ -120,7 +141,7 @@ export class ALBanner extends ALElement {
                   class="al-c-banner__close"
                   variant="bare"
                   hideText="true"
-                  label="Dismiss"
+                  label=${this.dismissLabel || 'Dismiss'}
                   @click=${this.close}
                 >
                   <${this.iconEl} name="x" slot="before"></${this.iconEl}>

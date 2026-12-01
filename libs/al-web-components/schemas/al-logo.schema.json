@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-logo.schema.json",
   "title": "ALLogo (al-logo)",
-  "description": "Component: al-logo",
+  "description": "The product wordmark, drawn as inline SVG and always wrapped in a link.\n\nUse it once per surface, in the header or footer, to link back to the home\npage (`href`, default `/`). Omit `variant` for the Altitude wordmark; set\n`variant=\"southleft\"` for the Southleft wordmark. Text in the default slot\nrenders as a small tagline under the mark, inside the same link.\n\nDo not use it for a decorative illustration or for a third-party brand mark;\nuse an `<img>` with its own `alt` text. It is not an unlinked graphic: the\ncomponent always renders an `<a href>`.\n\nAccessibility: the SVG is `role=\"img\"` named by `label` (default \"Altitude\"\nor \"Southleft\"), which names the link. A slotted tagline is part of the link\ntext too, so the link reads as, for example, \"Altitude By Southleft\".",
   "type": "object",
   "altitude": {
     "tagName": "al-logo",
@@ -16,13 +16,26 @@
     },
     "slots": [
       {
-        "description": "The component content",
+        "description": "Optional tagline text shown under the wordmark, inside the link (it becomes part of the link's accessible name).",
         "name": ""
       }
     ],
     "events": [],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Maximum width of the wordmark SVG. Defaults to `fit-content`.",
+        "name": "--al-logo-max-width"
+      },
+      {
+        "description": "Maximum height of the wordmark SVG; the width follows the aspect ratio. Defaults to `24px`.",
+        "name": "--al-logo-max-height"
+      },
+      {
+        "description": "Inline-start offset of the tagline, which lines it up with the wordmark text after the Altitude mark. Defaults to `28px`; the Southleft wordmark uses 0.",
+        "name": "--al-logo-tagline-margin-inline-start"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -37,11 +50,11 @@
           "type": "string"
         },
         "href": {
-          "description": "The logo link URL",
+          "description": "The URL the logo links to. Defaults to `/` (the site root); the logo always renders as a link.",
           "type": "string"
         },
         "label": {
-          "description": "A11y — the accessible name of the logo mark.\n\nThe logo renders an inline `<svg>` inside an `<a>`; an `<svg>` with no\n`role`/name contributes nothing to name-from-content, so the link was\nnameless (axe `link-name`). Defaults to the wordmark the variant draws.",
+          "description": "The accessible name of the wordmark, which also names the link. Defaults to the brand the\n`variant` draws (\"Altitude\" or \"Southleft\").\n\nThe logo renders an inline `<svg>` inside an `<a>`; an `<svg>` with no\n`role`/name contributes nothing to name-from-content, so the link was\nnameless (axe `link-name`). The SVG is therefore `role=\"img\"` with this\nlabel as its `aria-label`.",
           "type": "string"
         }
       }

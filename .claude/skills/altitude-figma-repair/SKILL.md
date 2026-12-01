@@ -99,6 +99,36 @@ Default | Error | Disabled`. That records "this prop is expressed on the State a
 honest, and strictly better than `null`. It does **not** record which value maps to which
 prop; no contract field carries that today.
 
+## Adding a VARIANT axis in place (worked example)
+
+Decision #17, 2026-11-29: the live Button set (3538:36730, 120 variants, 36 instances)
+gained `Icon Only = No | Yes` without losing an id. What it took, in order:
+
+- Rename every existing child to append `, Icon Only=No` (trap 3). The axis appears with
+  that single option, the default variant does not move (trap 15), and every existing
+  instance reads `Icon Only: No` against its UNCHANGED main component id.
+- Build the new rows by `clone()`-ing the matching No variant, then applying MEASURED facts
+  only. `clone()` drops the component-property references of the clone's layers (the label
+  came back `{}`), so re-attach each reference from the SOURCE variant, and read it back.
+- Facts the plan did not measure (here Sm/Lg, `neutral`, pill) are measured first, not
+  inferred: inject the missing cases into the harness page and call `window.__spec(state)`
+  — the same instrument as spec-*.json, nothing in the repo changes. It overturned the
+  brief: icon-only Sm renders 40x40 and Lg 40x48 (24px icon + 8px padding beat the 32px
+  min-height), not 32/48 squares.
+- A page whose set sits ABSOLUTE inside a `❖ <Name>` GRID frame grows only through grid
+  TRACKS: the page frame clips, so new rows outside the tracks export clipped (40x4 for a
+  40x40 variant). Add rows (`gridRowCount`, then `gridRowSizes`), cells and labels. A
+  `clone()` lands on its prototype's grid area: track it before moving it, collapse its
+  span to 1x1, `setGridChildPosition`, then re-span.
+- Verify by fingerprint, not by eye alone: ids, structure, bindings and geometry of every
+  pre-existing variant, every instance's main id and props, plus byte-identical PNG
+  exports of a few untouched variants.
+- Then pair the code prop (`pairWith`), refresh the manifest entry, `--refresh` (it must
+  report `refreshed 0` — disk already equals derivation), regenerate the docs.
+- A nested instance's icon WRAPPER ignores `resize()`, but the glyph inside the wrapper's
+  SLOT is instance-owned: it can be set FIXED, resized, and centred via the slot's
+  alignment, and that override survives a variant switch (probed live).
+
 ## Hard-won traps
 
 One rule each. Dated incident narrative for every trap below lives in
@@ -158,7 +188,7 @@ c.name = 'State=Default, Orientation=Vertical';   // adds/renames the Orientatio
 
 Every child must carry the same axis set, or Figma reports the set as having conflicting
 properties. This is also how you fix a typo'd value (`Verical` → `Vertical`) without
-touching anything else.
+touching anything else. Never toggle `visible` on a property-bound layer in the default variant: it rewrites the BOOLEAN default for every instance still on it (2026-11-30).
 
 ### 4. An unbound fill that happens to be the right colour is still broken
 
@@ -167,7 +197,7 @@ match its token exactly and still be wrong, because it does not follow mode/bran
 
 When you bind, pass the variable's **own resolved RGBA** as the literal — resolve the alias
 chain yourself, since a Tier-2 variable usually aliases down to Tier 1. Why the literal
-you pass matters at all: `altitude-figma-sync` § 4, plugin-API trap 4.
+you pass matters at all: `altitude-figma-sync` § 4, plugin-API trap 4. Effects: `setBoundVariableForEffect` returns the shadow with `spread` reset to 0, and a spread-only ring renders only on a frame with `clipsContent` on; restore `spread`, then look at the PNG (2026-11-30).
 
 ### 5. Recolour must not be gated behind glyph resolution
 
@@ -317,6 +347,14 @@ default" rule `build-metadata-ops.mjs` uses.
 
 Worth checking after any generation: a fresh set defaults to its first axis value, which
 gave al-badge `Variant=Danger` and al-checkbox `Checked=Indeterminate`.
+
+### 16. A letter-spacing VARIABLE is always pixels
+
+Binding a FLOAT variable to `letterSpacing` forces `unit: PIXELS` (probed 2026-11-30:
+PERCENT 1 became PIXELS 1). So `typography/letter-spacing/1` (code: 1%) renders 1px, and
+the 20 text styles that bind it track visibly wide. Repair a set by setting
+`{unit:'PERCENT', value:1}` on its text: that detaches the style but keeps the size, style,
+line-height and fill bindings (al-stepper-item). The library-wide fix belongs in those styles.
 
 ## Verification
 

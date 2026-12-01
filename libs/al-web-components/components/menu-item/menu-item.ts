@@ -11,12 +11,37 @@ import { ALLink } from '../link/link';
 import styles from './menu-item.scss';
 
 /**
- * Component: al-menu-item
- * @slot - The content to display in the menu item
- * @slot before - Optional prefix content to display in the menu item
+ * One entry of an `<al-menu>`: a link when it has `href`, otherwise a button,
+ * or a group header (`isHeader`) that can expand and collapse the items after
+ * it.
  *
- * @event onMenuItemSelect - Fired when the item is selected. Detail: `{ value, selected, item }` — the item's value, its new selected state, and the element itself.
- * @event onMenuItemExpand - Fired when an item with a submenu expands or collapses. Detail: `{ expanded, item }`.
+ * Use it only as a direct child of `<al-menu>`, which owns keyboard
+ * navigation, the roving tab stop, grouping and single selection. Give each
+ * item a `value` so the `onMenuItemSelect` handler on the menu can tell items
+ * apart, and use the default slot for the visible label.
+ *
+ * Do not use it on its own (it is not a standalone button or link: use
+ * `al-button` or `al-link`), or as a row of a data list (use `al-list-item`).
+ *
+ * Collapsible groups: set `isHeader` and a `groupId` on the header; the
+ * non-header items that follow it, up to the next header, belong to that group,
+ * are shown while the header's `isExpanded` is set, and the header renders an
+ * expand/collapse button named after its text.
+ *
+ * Accessibility: the item renders an `<li>` holding an `al-link` (an `<a href>`
+ * or a `<button>`); a selected item's control carries `aria-current="true"`.
+ * `label` becomes the control's `aria-label`, so set it only for an icon-only
+ * item: the slotted text is already the accessible name.
+ *
+ * @summary An item of al-menu: link, button or collapsible group header.
+ *
+ * @slot - The item's visible label, which is also its accessible name.
+ * @slot before - Optional leading content, such as an `<al-icon>`.
+ *
+ * @fires {CustomEvent<{ value: string; selected: boolean; item: HTMLElement }>} onMenuItemSelect - Fired when an enabled, unselected item is activated (click, or Enter or Space on its control). Bubbles and is composed, so bind it on the `<al-menu>`. `e.detail.value` is the item's `value`, `e.detail.selected` its new selected state (always true), `e.detail.item` the element itself.
+ * @fires {CustomEvent<{ expanded: boolean; item: HTMLElement }>} onMenuItemExpand - Fired when a group header's expand/collapse button is activated. `e.detail.expanded` is the new `isExpanded`; `<al-menu>` listens for it to show or hide the group's items.
+ *
+ * @cssproperty --al-menu-item-height - Height of the item. Defaults to `var(--al-theme-size-control-sm)`.
  */
 export class ALMenuItem extends ALElement {
   static el = 'al-menu-item';
@@ -38,10 +63,8 @@ export class ALMenuItem extends ALElement {
   }
 
   /**
-   * Selection value surfaced via `e.detail.value` on the bubbled
-   * `onMenuItemSelect` event. Use this to give the consumer an opaque
-   * identifier for the item (e.g. `value="edit"`) so they don't have to
-   * pattern-match on label or DOM ref.
+   * The identifier reported as `e.detail.value` of `onMenuItemSelect`, such as `edit`, so the
+   * handler need not match on the label or the element.
    *
    * Note on labeling: the **default slot supplies the visible AND
    * accessible name** for text items — `<al-menu-item value="edit">Edit profile</al-menu-item>`
@@ -54,104 +77,102 @@ export class ALMenuItem extends ALElement {
   accessor value: string;
 
   /**
-   * The optional menu link URL
+   * The URL the item links to. With `href` the item renders a link; without it, a button.
    */
   @property()
   accessor href: string;
 
   /**
-   * Target attribute for the menu link (i.e. set to _blank to open in new tab)
+   * Where a link item opens its URL, as the native `target` (`_blank` opens a new tab).
    */
   @property()
   accessor target: '_blank' | '_self' | '_parent' | '_top';
 
   /**
-   * Title attribute
-   * - Optional title for a11y
-   * - If a link opens a new window or performs an action, use the title attribute to provide a tooltip with additional information.
+   * A tooltip (`title`) for the item's link or button, for extra information such as
+   * "Opens in a new tab". It is not the accessible name.
    */
   @property()
   accessor linkTitle: string;
 
   /**
-   * isHeader property
-   * - **true** Applies the header treatment to the menu item
+   * Whether the item is a header: bolder text, spacing above it, and, with a `groupId`, the
+   * header of a collapsible group of the items that follow it.
    */
   @property({ type: Boolean })
   accessor isHeader: boolean;
 
   /**
-   * Legacy compatibility property; it does not control the disclosure button.
-   * @deprecated Use isHeader with a groupId to render an expandable group header.
+   * Marks a header (`isHeader`) as the header of a collapsible group, with a generated group id.
+   * `<al-menu>` still honours it.
+   * @deprecated Give the header a `groupId` instead (`<al-menu-item isHeader groupId="reports">`).
    */
   @property({ type: Boolean })
   accessor isExpandableHeader: boolean;
 
   /**
-   * isExpanded property
-   * - **true** Applies the expanded treatment to a Header item
-   * - **false** Applies the collapsed treatment to a Header item
+   * Whether a group header is expanded, showing the items of its group. Toggled by the header's
+   * expand/collapse button; set it to start expanded. Has no effect on an item that is not a group
+   * header.
    */
   @property({ type: Boolean })
   accessor isExpanded: boolean;
 
   /**
-   * Selected attribute
-   * - Changes the component's treatment to represent a selected state
+   * Whether the item is the selected one: highlighted, with `aria-current="true"` on its control.
+   * Set when the user activates the item; `<al-menu>` clears it on the previously selected item.
    */
   @property({ type: Boolean })
   accessor isSelected: boolean;
 
   /**
-   * Current attribute
-   * - Changes the component's treatment to represent a focused state
+   * Has no effect: keyboard focus is real DOM focus, moved by `<al-menu>`'s roving tab stop.
+   * `<al-menu>` writes `false` here when focus moves on, and nothing reads it.
+   * @deprecated Has no effect and will be removed; there is nothing to replace it with.
    */
   @property({ type: Boolean })
   accessor isFocused: boolean;
 
   /**
-   * Disabled attribute
-   * - Changes the component's treatment to represent a disabled state
+   * Whether the item is disabled: dimmed and not selectable. It stays reachable with the arrow
+   * keys, so it can still be discovered.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Is hidden property
-   * - Is set on child menu items based on their Header's expanded state
-   * - **true** Hide the item
-   * - **false** Show the item
+   * Whether the item is hidden because its group is collapsed. Set by `<al-menu>`.
+   * @internal
    */
   @property( { type: Boolean })
   accessor isHidden: boolean = false;
 
   /**
-   * Group id property
-   * - Dynamically set by the Menu parent component
-   * - Used to associate menu group headers and group items
+   * The id of the collapsible group this item belongs to. Set it on a header (`isHeader`) to make
+   * that header collapsible: `<al-menu>` then assigns the same `groupId` to the non-header items
+   * that follow it, up to the next header. Any unique string works.
    */
   @property()
   accessor groupId: string;
 
   /**
-   * Index property
-   * - Dynamically set by the Menu parent component
-   * - Used to track and set focus with keyboard navigation
+   * The item's position among the keyboard-reachable items, or `null` when hidden. Set by `<al-menu>`.
+   * @internal
    */
   @property({ type: Number })
   accessor idx: number;
 
   /**
-   * Indentation
-   * - Dynamically set by the menu parent component
-   * - Adds padding to a menu item to left-align its text with that of its Header
+   * Leading padding in pixels that lines the item's text up with its group header. Set by
+   * `<al-menu indentGroupItems>`.
+   * @internal
    */
   @property({ type: Number })
   accessor indentation: number = 0;
 
   /**
-   * Label attribute
-   * - Sets the ariaLabel for A11y
+   * The accessible name (`aria-label`) of the item's control. Set it only for an icon-only item;
+   * the slotted text already names a text item, and setting both duplicates the name.
    */
   @property()
   accessor label: string;
@@ -168,6 +189,7 @@ export class ALMenuItem extends ALElement {
    *   kept because it is public API and records the grouping.
    * - Defaults to `''`: it used to be `undefined`, and `undefined += ' id'`
    *   produced the literal id list `"undefined group-x-item-1"`.
+   * @internal
    */
   @property()
   accessor ariaControls: string = '';
@@ -180,18 +202,21 @@ export class ALMenuItem extends ALElement {
    * slot. A bare `<li>` outside a list is not semantic (axe `listitem`), and a
    * hardcoded `role="listitem"` on an orphan has no required parent
    * (`aria-required-parent`). `none` is the honest answer for a standalone item.
+   * @internal
    */
   @state()
   accessor _listRole: 'listitem' | 'none' = 'none';
 
   /**
    * Query the al-LINK element inside the component
+   * @internal
    */
   @query('.al-c-menu-item__link')
   accessor menuItemLink: ALLink;
 
   /**
    * Query the al-BUTTON element inside the component
+   * @internal
    */
   @query('.al-c-menu-item__control')
   accessor menuItemControl: ALButton;
@@ -199,6 +224,7 @@ export class ALMenuItem extends ALElement {
   /**
    * Query the link element inside the ALLink
    * - This will be either an `a` tag or `button`
+   * @internal
    */
   get menuItemLinkEl(): HTMLAnchorElement | HTMLButtonElement {
     if (this.menuItemLink) {
@@ -215,6 +241,7 @@ export class ALMenuItem extends ALElement {
    * arrow-key navigation had nothing to focus. The div now carries
    * `tabindex="-1"` and this getter falls back to it, so Home/End/arrows can
    * land on a group header like every other item.
+   * @internal
    */
   get menuItemFocusable(): HTMLElement | undefined {
     return (this.menuItemLinkEl as HTMLElement) ?? (this.menuItemLink as unknown as HTMLElement) ?? undefined;
@@ -222,6 +249,7 @@ export class ALMenuItem extends ALElement {
 
   /**
    * Query the button element inside the ALButton
+   * @internal
    */
   get menuItemControlEl(): HTMLButtonElement {
     if (this.menuItemControl) {
@@ -266,6 +294,7 @@ export class ALMenuItem extends ALElement {
    * 1. Add classes once the element loads
    * 2. Add class if the menu item is a header
    * 3. Toggle selected class based on isSelected property
+   * @internal
    */
   setLinkClasses() {
     if (this.menuItemLinkEl) {
@@ -302,6 +331,7 @@ export class ALMenuItem extends ALElement {
    * Set the appropriate classes for the control button
    * 1. Add classes once the element loads
    * 2. Toggle selected class based on isSelected property
+   * @internal
    */
   setControlClasses() {
     if (this.menuItemControlEl) {
@@ -319,6 +349,7 @@ export class ALMenuItem extends ALElement {
   /**
    * Set indentation
    * 1. Set the indentation on the menu item link to align with header items
+   * @internal
    */
   setIndentation() {
     if (this.indentation) {
@@ -330,6 +361,7 @@ export class ALMenuItem extends ALElement {
    * Set selected item
    * 1. If the item is not disabled or already selected, set its selected state to true
    * 2. Dispatch the custom event
+   * @internal
    */
   setSelected() {
     /* 1 */
@@ -351,6 +383,7 @@ export class ALMenuItem extends ALElement {
    * Toggle the item's expanded state
    * 1. If the item is a group header, toggle its expanded state
    * 2. Dispatch the custom event
+   * @internal
    */
   toggleExpanded() {
     /* 1 */
@@ -371,6 +404,7 @@ export class ALMenuItem extends ALElement {
   /**
    * Handle on click of the menu item control button
    * - Expand the item
+   * @internal
    */
   handleOnControlClick() {
     this.toggleExpanded();
@@ -379,9 +413,32 @@ export class ALMenuItem extends ALElement {
   /**
    * Handle on click of a menu item
    * - Select the item on click
+   * @internal
    */
   handleOnLinkClick() {
     this.setSelected();
+  }
+
+  /**
+   * Enter and Space on a header without `href`, which renders a focusable `<div>` rather than a
+   * link or button: select it, as a click does. It used to take focus (al-menu's roving tab stop
+   * lands on it) and then ignore the keyboard.
+   * @internal
+   */
+  handleOnHeaderKeydown(e: KeyboardEvent) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      this.setSelected();
+    }
+  }
+
+  /**
+   * The group's name for the expand/collapse button: the header's `label`, else its visible text.
+   * The button used to say only "Expand"/"Collapse", which does not tell a screen-reader user
+   * which group it opens when a menu has several.
+   */
+  private get groupName(): string {
+    return (this.label || this.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   render() {
@@ -389,6 +446,7 @@ export class ALMenuItem extends ALElement {
       'al-c-menu-item--header': this.isHeader,
       'al-is-hidden': this.isHidden
     });
+    const groupName = this.groupName;
 
     return html`
       <li
@@ -399,7 +457,8 @@ export class ALMenuItem extends ALElement {
         html`<div
           class="al-c-menu-item__link al-c-menu-item--no-href"
           tabindex="-1"
-          @click=${this.handleOnLinkClick}>
+          @click=${this.handleOnLinkClick}
+          @keydown=${this.handleOnHeaderKeydown}>
             ${
               this.slotNotEmpty('before') &&
               html`
@@ -440,7 +499,7 @@ export class ALMenuItem extends ALElement {
             ?isDisabled=${this.isDisabled}
           >
             <${this.iconChevronDownEl} size="lg" slot="before"></${this.iconChevronDownEl}>
-            ${this.isExpanded ? 'Collapse' : 'Expand'}
+            ${this.isExpanded ? 'Collapse' : 'Expand'}${groupName ? ` ${groupName}` : ''}
           </${this.buttonEl}>
         `
             : html``

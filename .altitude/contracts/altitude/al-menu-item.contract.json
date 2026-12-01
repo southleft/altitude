@@ -4,30 +4,15 @@
   "name": "Menu Item",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-menu-item",
+  "description": "One entry of an `<al-menu>`: a link when it has `href`, otherwise a button,\nor a group header (`isHeader`) that can expand and collapse the items after\nit.\n\nUse it only as a direct child of `<al-menu>`, which owns keyboard\nnavigation, the roving tab stop, grouping and single selection. Give each\nitem a `value` so the `onMenuItemSelect` handler on the menu can tell items\napart, and use the default slot for the visible label.\n\nDo not use it on its own (it is not a standalone button or link: use\n`al-button` or `al-link`), or as a row of a data list (use `al-list-item`).\n\nCollapsible groups: set `isHeader` and a `groupId` on the header; the\nnon-header items that follow it, up to the next header, belong to that group,\nare shown while the header's `isExpanded` is set, and the header renders an\nexpand/collapse button named after its text.\n\nAccessibility: the item renders an `<li>` holding an `al-link` (an `<a href>`\nor a `<button>`); a selected item's control carries `aria-current=\"true\"`.\n`label` becomes the control's `aria-label`, so set it only for an icon-only\nitem: the slotted text is already the accessible name.",
   "semantics": {
     "element": "li",
     "role": null
   },
   "props": [
     {
-      "name": "ariaControls",
-      "description": "Aria controls\n- Associates an Expandable Header's control with the items in that group\n- **Not rendered as an attribute.** The ids `<al-menu>` collects here belong\n  to `<al-menu-item>` hosts in the *document*, while the expand control\n  lives inside this component's shadow root, and an IDREF cannot cross a\n  shadow boundary — every value was reported invalid\n  (axe `aria-valid-attr-value`). The disclosure relationship is carried by\n  `aria-expanded` on the control, which needs no IDREF. The property is\n  kept because it is public API and records the grouping.\n- Defaults to `''`: it used to be `undefined`, and `undefined += ' id'`\n  produced the literal id list `\"undefined group-x-item-1\"`.",
-      "type": "string",
-      "rawType": "string",
-      "default": "''",
-      "bindings": {
-        "code": {
-          "attribute": "ariaControls"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "groupId",
-      "description": "Group id property\n- Dynamically set by the Menu parent component\n- Used to associate menu group headers and group items",
+      "description": "The id of the collapsible group this item belongs to. Set it on a header (`isHeader`) to make\nthat header collapsible: `<al-menu>` then assigns the same `groupId` to the non-header items\nthat follow it, up to the next header. Any unique string works.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -41,7 +26,7 @@
     },
     {
       "name": "href",
-      "description": "The optional menu link URL",
+      "description": "The URL the item links to. With `href` the item renders a link; without it, a button.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -54,37 +39,8 @@
       }
     },
     {
-      "name": "idx",
-      "description": "Index property\n- Dynamically set by the Menu parent component\n- Used to track and set focus with keyboard navigation",
-      "type": "number",
-      "rawType": "number",
-      "bindings": {
-        "code": {
-          "attribute": "idx"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
-      "name": "indentation",
-      "description": "Indentation\n- Dynamically set by the menu parent component\n- Adds padding to a menu item to left-align its text with that of its Header",
-      "type": "number",
-      "rawType": "number",
-      "default": "0",
-      "bindings": {
-        "code": {
-          "attribute": "indentation"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "isDisabled",
-      "description": "Disabled attribute\n- Changes the component's treatment to represent a disabled state",
+      "description": "Whether the item is disabled: dimmed and not selectable. It stays reachable with the arrow\nkeys, so it can still be discovered.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -105,28 +61,23 @@
     },
     {
       "name": "isExpandableHeader",
-      "description": "Legacy compatibility property; it does not control the disclosure button.",
+      "description": "Marks a header (`isHeader`) as the header of a collapsible group, with a generated group id.\n`<al-menu>` still honours it.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Give the header a `groupId` instead (`<al-menu-item isHeader groupId=\"reports\">`).",
       "bindings": {
         "code": {
           "attribute": "isExpandableHeader"
         },
         "figma": {
-          "kind": "VARIANT",
-          "property": "Role",
-          "options": [
-            "Expandable",
-            "Header",
-            "Item"
-          ],
-          "pairWith": "Role"
+          "omit": true,
+          "omitReason": "Deprecated (menu-item.ts @deprecated: use groupId); the Role axis draws the header."
         }
       }
     },
     {
       "name": "isExpanded",
-      "description": "isExpanded property\n- **true** Applies the expanded treatment to a Header item\n- **false** Applies the collapsed treatment to a Header item",
+      "description": "Whether a group header is expanded, showing the items of its group. Toggled by the header's\nexpand/collapse button; set it to start expanded. Has no effect on an item that is not a group\nheader.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -140,28 +91,23 @@
     },
     {
       "name": "isFocused",
-      "description": "Current attribute\n- Changes the component's treatment to represent a focused state",
+      "description": "Has no effect: keyboard focus is real DOM focus, moved by `<al-menu>`'s roving tab stop.\n`<al-menu>` writes `false` here when focus moves on, and nothing reads it.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Has no effect and will be removed; there is nothing to replace it with.",
       "bindings": {
         "code": {
           "attribute": "isFocused"
         },
         "figma": {
-          "kind": "VARIANT",
-          "property": "State",
-          "options": [
-            "Default",
-            "Disabled",
-            "Focus"
-          ],
-          "pairWith": "State"
+          "omit": true,
+          "omitReason": "Deprecated with no effect (menu-item.ts @deprecated); the State axis draws focus."
         }
       }
     },
     {
       "name": "isHeader",
-      "description": "isHeader property\n- **true** Applies the header treatment to the menu item",
+      "description": "Whether the item is a header: bolder text, spacing above it, and, with a `groupId`, the\nheader of a collapsible group of the items that follow it.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -181,23 +127,8 @@
       }
     },
     {
-      "name": "isHidden",
-      "description": "Is hidden property\n- Is set on child menu items based on their Header's expanded state\n- **true** Hide the item\n- **false** Show the item",
-      "type": "boolean",
-      "rawType": "boolean",
-      "default": "false",
-      "bindings": {
-        "code": {
-          "attribute": "isHidden"
-        },
-        "figma": {
-          "omit": true
-        }
-      }
-    },
-    {
       "name": "isSelected",
-      "description": "Selected attribute\n- Changes the component's treatment to represent a selected state",
+      "description": "Whether the item is the selected one: highlighted, with `aria-current=\"true\"` on its control.\nSet when the user activates the item; `<al-menu>` clears it on the previously selected item.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -217,19 +148,22 @@
     },
     {
       "name": "label",
-      "description": "Label attribute\n- Sets the ariaLabel for A11y",
+      "description": "The accessible name (`aria-label`) of the item's control. Set it only for an icon-only item;\nthe slotted text already names a text item, and setting both duplicates the name.",
       "type": "string",
       "rawType": "string",
       "bindings": {
         "code": {
           "attribute": "label"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility only: the aria-label of an icon-only item; nothing is drawn."
+        }
       }
     },
     {
       "name": "linkTitle",
-      "description": "Title attribute\n- Optional title for a11y\n- If a link opens a new window or performs an action, use the title attribute to provide a tooltip with additional information.",
+      "description": "A tooltip (`title`) for the item's link or button, for extra information such as\n\"Opens in a new tab\". It is not the accessible name.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -243,7 +177,7 @@
     },
     {
       "name": "target",
-      "description": "Target attribute for the menu link (i.e. set to _blank to open in new tab)",
+      "description": "Where a link item opens its URL, as the native `target` (`_blank` opens a new tab).",
       "type": "enum",
       "rawType": "'_blank' | '_self' | '_parent' | '_top'",
       "values": [
@@ -263,7 +197,7 @@
     },
     {
       "name": "value",
-      "description": "Selection value surfaced via `e.detail.value` on the bubbled\n`onMenuItemSelect` event. Use this to give the consumer an opaque\nidentifier for the item (e.g. `value=\"edit\"`) so they don't have to\npattern-match on label or DOM ref.\n\nNote on labeling: the **default slot supplies the visible AND\naccessible name** for text items — `<al-menu-item value=\"edit\">Edit profile</al-menu-item>`\nis sufficient. The `label` attribute is only required for\nicon-only menu items where there is no visible text. Setting both\n`label=\"Edit\"` and the slot to \"Edit\" produces a duplicate\naccessible name.",
+      "description": "The identifier reported as `e.detail.value` of `onMenuItemSelect`, such as `edit`, so the\nhandler need not match on the label or the element.\n\nNote on labeling: the **default slot supplies the visible AND\naccessible name** for text items — `<al-menu-item value=\"edit\">Edit profile</al-menu-item>`\nis sufficient. The `label` attribute is only required for\nicon-only menu items where there is no visible text. Setting both\n`label=\"Edit\"` and the slot to \"Edit\" produces a duplicate\naccessible name.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -279,21 +213,21 @@
   "events": [
     {
       "name": "onMenuItemExpand",
-      "description": "Fired when an item with a submenu expands or collapses. Detail: `{ expanded, item }`."
+      "description": "Fired when a group header's expand/collapse button is activated. `e.detail.expanded` is the new `isExpanded`; `<al-menu>` listens for it to show or hide the group's items."
     },
     {
       "name": "onMenuItemSelect",
-      "description": "Fired when the item is selected. Detail: `{ value, selected, item }` — the item's value, its new selected state, and the element itself."
+      "description": "Fired when an enabled, unselected item is activated (click, or Enter or Space on its control). Bubbles and is composed, so bind it on the `<al-menu>`. `e.detail.value` is the item's `value`, `e.detail.selected` its new selected state (always true), `e.detail.item` the element itself."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The content to display in the menu item"
+      "description": "The item's visible label, which is also its accessible name."
     },
     {
       "name": "before",
-      "description": "Optional prefix content to display in the menu item"
+      "description": "Optional leading content, such as an `<al-icon>`."
     }
   ],
   "composition": {
@@ -313,14 +247,7 @@
       {
         "tag": "al-link",
         "evidence": [
-          "template",
           "import"
-        ]
-      },
-      {
-        "tag": "al-menu",
-        "evidence": [
-          "template"
         ]
       }
     ]
@@ -1357,6 +1284,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -1552,6 +1482,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -1747,6 +1680,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -3332,6 +3268,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -3527,6 +3466,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -3722,6 +3664,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-menu-item__link al-c-menu-item--no-href",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Menu item",
                   "fsPx": 12,
                   "lhPx": 12,
@@ -4521,9 +4466,7 @@
     "--al-theme-typography-body-sm-letter-spacing"
   ],
   "a11y": {
-    "ariaAttributes": [
-      "ariaControls"
-    ],
+    "ariaAttributes": [],
     "cssParts": []
   },
   "bindings": {

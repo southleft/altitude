@@ -8,3 +8,22 @@
 *::after {
   box-sizing: border-box;
 }
+
+// `hidden` hides the component. Most hosts declare a `display`
+// (`:host { display: contents }` and friends), and any author `display` beats
+// the UA's `[hidden] { display: none }`, so `<al-empty-state hidden>` used to
+// render in full. Unlayered, this already beats the host's own
+// `@layer al.component` rule; `!important` makes it beat page CSS on the host
+// as well (important declarations from inside a shadow tree win over the
+// page's). `hidden="until-found"` is excluded, as in the UA rule: it has to
+// keep its box for find-in-page to reveal it.
+//
+// Host only, deliberately: elements inside the shadow root are the
+// component's own business and keep the UA behaviour. The page-level twin is
+// in `core/base.scss`.
+//
+// SILENT comments on purpose: this file is compiled into every component's
+// stylesheet, and the built bundles keep loud comments.
+:host([hidden]:not([hidden='until-found' i])) {
+  display: none !important;
+}

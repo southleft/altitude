@@ -19,13 +19,16 @@ const ALThemeBase = createComponent({
 });
 
 /**
- * The seven axes (spec 2026-08-20-token-axes-expansion added `shape`;
- * `motion` was already listed here even before any preset wrote it).
- * `components/theme/theme.scss` and the generated
- * `styles/dist-v5/scss/host/*.scss` partials select on them with ATTRIBUTE
- * selectors — `:host([brand='southleft'])`, `:host([mode='dark'])`, and so on.
+ * The axes `<al-theme>` exposes: `mode` plus the four token axes. There is no
+ * `brand` axis (removed 2026-09-10): a design system is its stylesheet,
+ * `@southleft/al-web-components/project/<id>.css`, imported once by the app.
+ * The generated `styles/dist-v5/scss/host/axis/*.scss` partials select on the
+ * four token axes with ATTRIBUTE selectors (`:host([density='compact'])` and
+ * so on), which is why they are mirrored below. `mode` reaches the stylesheet
+ * through the element's own `data-al-mode` mirror; it is listed here so the
+ * attribute and the property never disagree.
  */
-const AXES = ['brand', 'mode', 'density', 'contrast', 'motion', 'shape'] as const;
+const AXES = ['mode', 'density', 'contrast', 'motion', 'shape'] as const;
 
 export type ALThemeProps = React.ComponentPropsWithoutRef<typeof ALThemeBase>;
 
@@ -39,20 +42,15 @@ export type ALThemeProps = React.ComponentPropsWithoutRef<typeof ALThemeBase>;
  * elementClass.prototype` through `setProperty`, which does `node[name] =
  * value` (`@lit/react/development/create-component.js`). All five axes are
  * `@property accessor`s on `ALTheme.prototype`, and none declares
- * `reflect: true` — deliberately, because reflecting would put `mode="light"`
- * on every bare `<al-theme>` and silently re-light dark pages
- * (2026-07-28-scoped-token-emission-brand-wiring §1). So a React prop set the
- * property and produced no attribute, and the `:host([...])` rules that
- * actually carry the tokens matched nothing.
+ * `reflect: true` — deliberately, because reflecting would stamp every bare
+ * `<al-theme>` with its declared defaults and stop a nested host from
+ * inheriting. So a React prop set the property and produced no attribute, and
+ * the `:host([...])` rules that actually carry the axis tokens matched nothing.
  *
- * Measured in the running React Storybook against the plop-generated wrapper,
- * on `<ALTheme brand="southleft" mode="dark">`:
- *
- *   element properties   brand='southleft', mode='dark'    correct
- *   element attributes   data-al-preset only               NO axes
- *   --al-theme-color-background-primary-default
- *                        #4375ff (altitude blue)           WRONG
- *                        southleft resolves to #f05735
+ * Measured (2026-07-28, in the since-retired React Storybook) against the
+ * plop-generated wrapper: the element's properties held the requested axes
+ * while its attributes held none, so no `:host([…])` axis rule matched and the
+ * subtree rendered with the defaults.
  *
  * So the axes are mirrored to attributes here, in a layout effect that runs
  * after `createComponent`'s own (child effects flush before parent effects).

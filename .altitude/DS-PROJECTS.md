@@ -12,7 +12,7 @@ is the single place that answers "what's what". One entry per design system:
 
 | Field | What it decides |
 | --- | --- |
-| `id` / `name` / `brand` | identity; `brand` is the `<al-theme brand>` value it renders under |
+| `id` / `name` / `brand` | identity; `brand` names the system's token set (`tokens-dtcg/tier-2/brand/<brand>/`, required by `check:ds-projects` R9), which the token build turns into the stylesheet `project/<brand>.css`. There is no `brand` attribute (removed 2026-09-10). The docs site links `project/<id>.css` by `id`, so keep `id` equal to `brand`, as both shipped projects do |
 | `figma.fileKey` / `fileName` | the Figma library file — asserted before any write |
 | `figma.urlBase` | deep links in the report and the docs-page banner |
 | `figma.componentPagePrefix` | which Figma pages the digest snapshot reads (`🛠 `) |
@@ -23,7 +23,7 @@ is the single place that answers "what's what". One entry per design system:
 | `paths.instanceMap` | pinned tag → Figma node ids, **or `null`** |
 | `library.*` | workspace, root, tag prefix, `excludeTitlePrefixes` (e.g. `Foundations/`) — the SHARED library, and optionally the subset of it this system ships |
 | `brandLibrary.*` | optional SECOND library belonging to this system alone, built on `library`; `supersedes` names the base components it stands in for |
-| `docs.*` | docs-site identity: `route` (`""` for the default project, `/southleft` otherwise), `productionBase`, for southleft a `components` docs-scope (deliberately NOT `library.components` — ships vs. shows; see the registry's own comment), and an optional `theme` block (`defaultMode`, `contrast`) so a project's docs boot on the axes its own site ships — southleft's site boots ink with `contrast="more"`, so its docs do too (2026-08-28, spec southleft-docs-parity-with-example-site). Replaced the removed `storybook.*` block when both Storybooks were retired (2026-08-23/25). |
+| `docs.*` | docs-site identity: `route` (`""` for the default project, `/southleft` otherwise), `productionBase`, for southleft a `components` docs-scope (deliberately NOT `library.components` — ships vs. shows; see the registry's own comment), and an optional `theme` block (`defaultMode`, `contrast`) so a project's docs boot on the axes its own site ships — southleft's site boots ink with `contrast="more"`, and its docs set the same attributes (2026-08-28, spec southleft-docs-parity-with-example-site). Measured 2026-11-29: the docs' `contrast="more"` does not take effect, because it sits on the shell's `<al-theme>`, which also carries `data-al-project`, and that block's `--al-theme-opacity-disabled` beats the host's own axis rule (`AXES.md` §2). Replaced the removed `storybook.*` block when both Storybooks were retired (2026-08-23/25). |
 | `prompts.*` | skill, script dirs and docs spliced into the copy-paste AI prompt |
 | `excluded` | tag → why it is deliberately absent from Figma |
 

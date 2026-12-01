@@ -9,55 +9,128 @@
  * that did not exist at all) — a parser can compare two strings, it cannot
  * prove a callback runs.
  *
- * Every wrapper is discovered from disk, so a newly generated component is
- * covered the moment it lands; nothing here is a hand-maintained list.
+ * WHICH WRAPPERS: exactly the ones the package SHIPS. That is every
+ * `export * from './components/<Name>/index.js'` line in `src/index.ts`, the
+ * file tsc compiles from (`tsconfig.json` `include`) and the one plop's
+ * `append` action extends for every new wrapper. So a generated wrapper is
+ * covered the moment it lands, and nothing here is a hand-maintained list.
+ *
+ * It used to be `import.meta.glob('./*\/*.tsx', { eager: true })`, i.e. every
+ * module ON DISK. That swept in an untracked pre-v2 work-in-progress directory
+ * whose imports do not resolve, with two effects (2026-11-29):
+ *   - one unloadable module failed the import of this WHOLE file, so 0 of ~118
+ *     tests ran and only the min-count reporter noticed;
+ *   - Vite's dependency scanner follows a module glob, so the same file crashed
+ *     the scan ("Failed to run dependency scan. Skipping dependency
+ *     pre-bundling"). Every dependency was then discovered mid-run, Vite
+ *     reloaded the page ("optimized dependencies changed. reloading"), and on a
+ *     cold cache the Calendar and CheckboxGroup suites failed with it. That was
+ *     the "flaky Calendar test".
+ * The wrappers are now imported through the package entry, which is what a
+ * consumer imports. Their SOURCES are read with `?raw`: never resolved, and
+ * externalized by the scanner, so a module nothing ships is never crawled.
+ * Do not reintroduce a module glob here.
+ *
+ * The icon glyph wrappers (`Icons/<Glyph>/`) are a generated set with no
+ * events. They are out of scope here, as they always were.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentType } from 'react';
 import { cleanup, flush, render } from '../__harness__/render';
+import * as shipped from '../index';
 
-type WrapperModule = Record<string, unknown>;
-
+const entrySource = Object.values(
+  import.meta.glob('../index.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+)[0];
 const sources = import.meta.glob('./*/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const modules = import.meta.glob('./*/*.tsx', { eager: true }) as Record<string, WrapperModule>;
 
-const isWrapperPath = (p: string) => !p.endsWith('.stories.tsx') && !p.endsWith('.test.tsx') && !p.endsWith('/index.tsx');
+/** `export * from './components/Accordion/index.js';` gives `Accordion`. One level only: see the header. */
+const SHIPPED_DIRS = [...(entrySource ?? '').matchAll(/^export \* from '\.\/components\/([A-Za-z0-9]+)\/index\.js';?\s*$/gm)].map(
+  (m) => m[1]
+);
+
+/**
+ * `// …` comments removed first: Calendar and CheckboxGroup explain their old
+ * dead mapping in a comment inside the block. Same rule as
+ * scripts/check-react-wrapper-contract.js `stripLineComments`.
+ */
+const stripLineComments = (src: string) => src.replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+/**
+ * The body of `events: { … }` with every NESTED `{ … }` blanked out, so only
+ * the map's own keys remain. Found by brace depth, not by a lazy regex:
+ * `events: {}` must read as empty (a lazy `\{([\s\S]*?)\n\s*\}` runs on to
+ * the `});` that closes createComponent), and the `value:` inside an inline
+ * `CustomEvent<{ value: string }>` cast is not a mapping.
+ */
+function eventsBlock(src: string): string | null {
+  const code = stripLineComments(src);
+  const at = code.search(/events:\s*\{/);
+  if (at === -1) return null;
+  let depth = 0;
+  let body = '';
+  for (let i = code.indexOf('{', at); i < code.length; i += 1) {
+    const ch = code[i];
+    if (ch === '{') {
+      depth += 1;
+      if (depth > 1) body += ' ';
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return body;
+      body += ' ';
+    } else {
+      body += depth === 1 ? ch : ' ';
+    }
+  }
+  return null;
+}
+
+/** `reactProp: 'domEvent'` (any quote style, as in the static check). */
+const MAPPING = /(?:^|[\s,])([A-Za-z0-9_]+)\s*:\s*(['"`])([^'"`]+)\2/g;
+/** Every key of the map, whatever its value. */
+const KEY = /(?:^|[\s,])([A-Za-z0-9_]+)\s*:/g;
 
 /** Pull `events: { reactProp: 'domEvent', ... }` out of a wrapper's source. */
 function parseEvents(src: string): Record<string, string> {
-  const block = src.match(/events:\s*\{([\s\S]*?)\n\s*\}/);
-  if (!block) return {};
   const out: Record<string, string> = {};
-  for (const [, prop, dom] of block[1].matchAll(/(?:^|\s)([A-Za-z0-9_]+)\s*:\s*'([^']+)'/g)) {
-    out[prop] = dom;
-  }
+  for (const [, prop, , domEvent] of (eventsBlock(src) ?? '').matchAll(MAPPING)) out[prop] = domEvent;
   return out;
+}
+
+/** Keys of the events map that `parseEvents` did not read as a string mapping. */
+function unreadKeys(src: string): string[] {
+  const parsed = parseEvents(src);
+  return [...(eventsBlock(src) ?? '').matchAll(KEY)].map((m) => m[1]).filter((key) => !(key in parsed));
 }
 
 interface Wrapper {
   name: string;
   file: string;
+  src: string;
+  /** Undefined only when discovery is broken; the first test below names it. */
   Component: ComponentType<any>;
   events: Record<string, string>;
 }
 
-const wrappers: Wrapper[] = Object.keys(sources)
-  .filter(isWrapperPath)
-  .sort()
-  .map((file) => {
-    const mod = modules[file];
-    const [name, Component] = Object.entries(mod).find(([key]) => key.startsWith('AL')) as [string, ComponentType<any>];
-    return { name, file, Component, events: parseEvents(sources[file]) };
-  });
+const wrappers: Wrapper[] = SHIPPED_DIRS.map((dir) => {
+  const file = `./${dir}/${dir}.tsx`;
+  const src = sources[file] ?? '';
+  const name = src.match(/export const (AL[A-Za-z0-9]+)\s*=\s*createComponent\b/)?.[1] ?? `AL${dir}`;
+  const Component = (shipped as Record<string, unknown>)[name] as ComponentType<any>;
+  return { name, file, src, Component, events: parseEvents(src) };
+});
 
 afterEach(cleanup);
 
 describe('@southleft/al-react wrapper runtime contract', () => {
-  it('discovers every wrapper on disk', () => {
-    // A guard against this whole suite silently covering nothing — the exact
+  it('discovers every wrapper the package entry exports', () => {
+    // A guard against this whole suite silently covering nothing: the exact
     // failure mode the spec's Findings section is about.
     expect(wrappers.length).toBeGreaterThanOrEqual(60);
-    expect(wrappers.every((w) => typeof w.Component !== 'undefined')).toBe(true);
+    const unresolved = wrappers
+      .filter((w) => !w.src || typeof w.Component === 'undefined')
+      .map((w) => `${w.file}${w.src ? ` does not export ${w.name} from src/index.ts` : ' is missing'}`);
+    expect(unresolved, 'src/index.ts exports a wrapper directory this suite cannot bind').toEqual([]);
   });
 
   it.each(wrappers.map((w) => [w.name, w] as const))(
@@ -81,14 +154,18 @@ describe('@southleft/al-react wrapper runtime contract', () => {
 
   const withEvents = wrappers.filter((w) => Object.keys(w.events).length > 0);
 
-  it('parses the same number of event mappings the static contract check counts', () => {
-    // scripts/check-react-wrapper-contract.js independently reports 63 mappings
-    // across 68 wrappers. If this parser ever silently stops matching, the
-    // per-wrapper suite below would shrink to nothing and still be green — the
-    // exact failure mode this spec exists to eliminate.
-    const total = withEvents.reduce((n, w) => n + Object.keys(w.events).length, 0);
-    expect(withEvents.length).toBe(36);
-    expect(total).toBe(63);
+  it('reads every key of every events map (the parser misses nothing)', () => {
+    // This used to pin `36 wrappers / 63 mappings`, numbers copied from
+    // scripts/check-react-wrapper-contract.js. That was right for one tree and
+    // wrong for the next PR that legitimately added an event. What it guarded
+    // against is a parser that silently stops matching, which would shrink the
+    // per-wrapper suite below to nothing and leave it green. This asserts that
+    // directly, per wrapper, with no number to maintain: every key of an
+    // `events: { … }` map must have been read as a `prop: 'domEvent'` mapping.
+    const misses = wrappers.flatMap((w) => unreadKeys(w.src).map((key) => `${w.file}: ${key}`));
+    expect(misses, 'events-map keys the parser could not read').toEqual([]);
+    // ...and the per-wrapper suite below is not vacuous.
+    expect(withEvents.length).toBeGreaterThanOrEqual(30);
   });
 
   it.each(withEvents.map((w) => [w.name, w] as const))(

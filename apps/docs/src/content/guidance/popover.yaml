@@ -1,0 +1,142 @@
+purpose: >-
+  A floating panel anchored to a trigger, for contextual detail or actions: a
+  kebab or account menu (`variant="menu"` with an `al-menu` inside), a small
+  settings panel, or extra detail that needs interactive content. The trigger
+  goes in the `trigger` slot. Activating it toggles the panel, which traps
+  focus while open and closes on Escape, an outside press, the close button
+  or, with `variant="menu"`, a menu selection, returning focus to an
+  `al-button` trigger.
+
+whenToUse:
+  - >-
+    A row-actions or account menu: an icon-only `al-button` trigger
+    (`hideText` with a `label`) and an `al-menu` in a `variant="menu"`
+    popover, which closes when an item is selected.
+  - >-
+    A small panel of detail or settings anchored to the control it explains,
+    where the content may be interactive, such as a link or a toggle.
+  - >-
+    Row actions inside an `al-card` or an `al-table` cell. The open panel
+    renders in the top layer, so an `overflow: hidden` or scrolling ancestor
+    does not clip it, and it moves with the trigger when the page scrolls.
+
+whenNotToUse:
+  - text: >-
+      A short, non-interactive hint shown on hover or focus.
+    instead: tooltip
+  - text: >-
+      A task the user must finish or dismiss before going on, or the
+      confirmation of a destructive action.
+    instead: dialog
+  - text: >-
+      A larger panel of filters or details that sits beside the page.
+    instead: drawer
+  - text: >-
+      Choosing a form value from a list of options.
+    instead: select
+  - text: >-
+      A keyboard-first search across commands or destinations.
+    instead: command-palette
+
+dos:
+  - >-
+    Use an `al-button` as the trigger. The popover sets the button's
+    `isExpanded`, so the trigger reports `aria-expanded`, and on close it
+    returns focus into the button. A native `button` gets `aria-expanded` but
+    not the focus return.
+  - >-
+    Give an icon-only trigger a `label`. Without a `heading`, the panel is
+    named after the trigger's `label` or text.
+  - >-
+    Pick `position` from where the trigger sits: the first word is the side,
+    the second the direction the panel extends. A trigger at the right edge,
+    such as a kebab in a card's top-right corner, wants `bottom-left` (the
+    default), which opens inward; a trigger at the left edge wants
+    `bottom-right`.
+  - >-
+    Open and close it from code with `open()`, `close()` or `toggleActive()`;
+    they fire `onPopoverOpen` and `onPopoverClose` and run the focus return.
+    Listen for `onPopoverClose` to catch every close path.
+  - >-
+    Put footer actions in an `al-layout direction="row" justify="end" grow` in
+    the `footer` slot.
+
+donts:
+  - >-
+    Don't set `isActive` to open or close it. It shows or hides the panel
+    without the events and without returning focus.
+  - >-
+    Don't give `--al-popover-container-width` a percentage. The open panel
+    renders in the top layer, where a percentage is of the viewport; give a
+    length.
+  - >-
+    Don't use `onPopoverCloseButton` to react to closing. It fires only for
+    the close button, after `onPopoverClose`.
+  - >-
+    Don't shorten `transitionDelay` (400ms by default) below the panel's
+    fade-in. Focus moves into the panel after that delay, and an element that
+    is not visible yet cannot take it.
+
+accessibility:
+  - >-
+    The panel is `role="dialog"`, named by its `heading` (rendered as an
+    `h2`) or its `header` slot, and otherwise by the trigger's `label` or
+    text.
+  - >-
+    While open, Tab is trapped in the panel, but the page behind is not made
+    inert and there is no `aria-modal`: it is a non-modal panel that holds the
+    keyboard.
+  - >-
+    A trigger that is not focusable on its own, such as plain text, gets a
+    `role="button"` tab stop with `aria-expanded`, and opens with Enter or
+    Space.
+  - >-
+    The close button of an `isDismissible` popover is named "Close", in fixed
+    English. On viewports up to the small breakpoint the panel is centred
+    full-screen instead of anchored.
+
+content:
+  - >-
+    Give a content popover a `heading` that names what it explains, such as
+    "Reorder point", and keep the body to a few sentences; anything longer
+    belongs on the page or in a drawer.
+  - >-
+    Label a menu trigger for what the menu acts on ("Row actions", "Account
+    menu"), not "More".
+
+sources:
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: it is safe inside `al-card`
+    note: >-
+      The open panel renders in the top layer, so overflow hidden and scrolling
+      ancestors do not clip it; without the Popover API it falls back to
+      absolute positioning.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: where a percentage is of the viewport
+    note: >-
+      The panel width hook takes a length, because the top layer resolves a
+      percentage against the viewport.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: panel extends from it (measured
+    note: >-
+      position semantics measured in a left-to-right layout, with the kebab
+      case spelled out.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: Not fired when `isActive` is set directly
+    note: >-
+      Only open, close and toggleActive fire the events; setting isActive does
+      not.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: popoverTriggerButton.focus
+    note: >-
+      Focus returns into the trigger's shadow root, which is why an al-button
+      trigger gets it back and a native button does not.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: The panel is named by its title when one renders
+    note: >-
+      The dialog is named by its title, or else by the trigger's label or
+      text.
+  - path: libs/al-web-components/components/popover/popover.ts
+    contains: Defaults to 400
+    note: >-
+      The delay before the focus trap moves focus into the panel.

@@ -49,17 +49,17 @@
     },
     {
       "anchor": "libs/al-web-components/styles/tokens",
-      "reason": "TOMBSTONE. The legacy Tokens Studio tree (value/type shape), deleted 2026-08-25 in favour of styles/tokens-dtcg/. Named in TOKENS.md's changelog so a reader coming from an old branch knows where it went.",
+      "reason": "TOMBSTONE. The Tokens Studio tree, deleted 2026-08-25 when tokens-dtcg/ became the source; TOKENS.md's changelog states it was deleted. A machine that built before then keeps an untracked leftover directory, which is why the gate passed locally and failed on CI.",
+      "expires": "2027-03-01"
+    },
+    {
+      "anchor": "apps/knapsack",
+      "reason": "TOMBSTONE. Retired 2026-08-24; CLAUDE.md's project overview names it only to say it was retired (see .mm/notes/). An untracked node_modules leftover keeps the directory alive on older checkouts, which is why the gate passed locally and failed on CI.",
       "expires": "2027-03-01"
     },
     {
       "anchor": "scripts/contracts/figma/sheet-style.mjs",
       "reason": "TOMBSTONE. Deleted 2026-08-29 with the prop sheet, when generation moved to one frame per component (a doc header above the set). DECISIONS.md is the decision log and correctly records what was removed.",
-      "expires": "2027-03-01"
-    },
-    {
-      "anchor": "apps/knapsack",
-      "reason": "TOMBSTONE. The Knapsack fixture was retired 2026-08-24; CLAUDE.md names it once, in a parenthetical that says so and points at the .mm note. Keeping the name helps anyone reading an older commit.",
       "expires": "2027-03-01"
     },
     {

@@ -1,6 +1,6 @@
 'use client';
 
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import { ALProgress as ALWebProgress } from '@southleft/al-web-components/components/progress';
 import register from '@southleft/al-web-components/directives/register';
 import React from 'react';
@@ -11,11 +11,13 @@ const elementMap = register({
   suffix: PackageJson.version
 });
 
+export type ALProgressChangeEvent = CustomEvent<{ label: string }>;
+
 export const ALProgress = createComponent({
   react: React,
   tagName: elementMap.get(ALWebProgress.el),
   elementClass: ALWebProgress,
   events: {
-    onProgressChange: 'onProgressChange'
+    onProgressChange: 'onProgressChange' as EventName<ALProgressChangeEvent>
   }
 });

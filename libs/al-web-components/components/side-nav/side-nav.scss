@@ -1,0 +1,330 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #SIDE-NAV
+\*------------------------------------*/
+
+/**
+ * Side nav — the app's primary navigation.
+ *
+ * Two modes, switched at the lg breakpoint by the media queries below and,
+ * for the semantics, by side-nav.ts (which reads `--_al-side-nav-breakpoint`
+ * so both use the one compiled value):
+ *   - below lg: the host's in-flow box is only the menu button (the BAR);
+ *     the PANEL is a fixed, off-canvas dialog with a backdrop.
+ *   - lg and up: the host's box IS the nav, a sticky full-height column; the
+ *     bar, the backdrop and the close button are gone.
+ *
+ * Everything here styles the component's own shadow structure. Slotted items
+ * stack in normal flow (each item owns its own margin); nothing slotted is
+ * arranged with flex or grid.
+ */
+@layer al.component {
+  /**
+   * 1. Transparent host: the inner `.al-c-side-nav` box takes part directly in
+   *    the parent grid or flex row, so it can be the sticky item itself.
+   * 2. PRIVATE, read by side-nav.ts to build its matchMedia query. Not an
+   *    override hook: the media queries below are compiled from the same
+   *    `$al-breakpoint-lg`, and changing only this would split them.
+   */
+  :host {
+    display: contents; /* 1 */
+    --_al-side-nav-breakpoint: #{$al-breakpoint-lg}; /* 2 */
+  }
+
+  /**
+   * The component box
+   * 1. 256px: four steps of the largest space token, until a layout token
+   *    names it.
+   * 2. 64px at the default density: a 40px item square plus the body's inline
+   *    padding on both sides.
+   */
+  .al-c-side-nav {
+    --_al-side-nav-width: var(--al-side-nav-width, calc(var(--al-theme-space-super) * 4)); /* 1 */
+    --_al-side-nav-rail-width: var(--al-side-nav-rail-width, calc(var(--al-theme-size-control) + var(--al-theme-space-sm) * 2)); /* 2 */
+    --_al-side-nav-inset: var(--al-side-nav-inset-block-start, 0px);
+    --_al-side-nav-surface: var(--al-side-nav-background, var(--al-theme-color-background-neutral-default));
+    --_al-side-nav-duration: var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long));
+    --_al-side-nav-easing: var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    --_al-side-nav-direction: 1;
+    box-sizing: border-box;
+  }
+
+  /**
+   * Right-to-left: the panel slides in from the right.
+   */
+  :host(:dir(rtl)) .al-c-side-nav {
+    --_al-side-nav-direction: -1;
+  }
+
+  /*------------------------------------*\
+    #BAR (below lg)
+  \*------------------------------------*/
+
+  /**
+   * The menu button's row. When the slotted trigger has no control of its
+   * own, side-nav.ts makes this element the button, so it gets a focus ring.
+   */
+  .al-c-side-nav__bar {
+    display: flex;
+    align-items: center;
+    padding: var(--al-theme-space-sm);
+    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
+
+    &[role='button'] {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      @include al-focus;
+    }
+  }
+
+  /*------------------------------------*\
+    #PANEL
+  \*------------------------------------*/
+
+  /**
+   * Below lg: the off-canvas dialog, parked outside the viewport.
+   * 1. Never wider than the viewport minus 64px, so a strip of the dimmed page
+   *    stays visible to tap.
+   * 2. `visibility` switches with no delay on open (focus can move in at
+   *    once) and only after the slide on close.
+   * 3. Above the sticky al-header (`--al-z-index-400`); after the backdrop in
+   *    the DOM, so it paints over it at the same index.
+   */
+  .al-c-side-nav__panel {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--al-z-index-500); /* 3 */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--_al-side-nav-width);
+    max-inline-size: calc(100vw - var(--al-theme-space-super)); /* 1 */
+    block-size: 100vh;
+    block-size: 100dvh;
+    background-color: var(--_al-side-nav-surface);
+    box-shadow: var(--al-theme-box-shadow-xl);
+    transform: translateX(calc(-100% * var(--_al-side-nav-direction)));
+    visibility: hidden;
+    transition: transform var(--_al-side-nav-duration) var(--_al-side-nav-easing), visibility 0s linear var(--_al-side-nav-duration); /* 2 */
+
+    .al-is-active & {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--_al-side-nav-duration) var(--_al-side-nav-easing), visibility 0s; /* 2 */
+    }
+  }
+
+  /**
+   * The dimmed page behind the open panel. A press on it closes the panel;
+   * side-nav.ts listens on the document for that, so this element is only
+   * paint.
+   * 1) While it fades out it stays visible (the visibility change waits for
+   *    the fade), and a visible box takes presses: for the whole fade a press
+   *    on the menu button, or anywhere on the page, landed on the backdrop and
+   *    did nothing. Only the open backdrop takes pointer input.
+   */
+  .al-c-side-nav__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--al-z-index-500);
+    background-color: var(--al-theme-color-background-transparent-strong);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none; /* 1 */
+    transition: opacity var(--_al-side-nav-duration) var(--_al-side-nav-easing), visibility 0s linear var(--_al-side-nav-duration);
+
+    .al-is-active & {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto; /* 1 */
+      transition: opacity var(--_al-side-nav-duration) var(--_al-side-nav-easing), visibility 0s;
+    }
+  }
+
+  /**
+   * The focus trap wraps the off-canvas panel; the panel is fixed, so the
+   * trap's own box must not take part in the layout.
+   */
+  .al-c-side-nav__trap {
+    display: contents;
+  }
+
+  /**
+   * The landmark fills the panel: header, scrolling body, footer.
+   */
+  .al-c-side-nav__nav {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  /**
+   * Header — the brand (and, off-canvas, the close button).
+   * 1. As tall as al-header's bar, so a brand here lines up with a top bar in
+   *    the main column.
+   * 2. The brand's inline start lines up with the items' icons (the body's
+   *    padding plus the item's own).
+   */
+  .al-c-side-nav__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--al-theme-space-sm);
+    box-sizing: border-box;
+    min-block-size: var(--al-theme-layout-height-header); /* 1 */
+    padding-block: var(--al-theme-space-xs);
+    padding-inline: calc(var(--al-theme-space-sm) * 2) var(--al-theme-space-sm); /* 2 */
+  }
+
+  .al-c-side-nav__brand {
+    min-inline-size: 0;
+  }
+
+  /**
+   * Body — the primary destinations. It scrolls on its own when they outgrow
+   * the viewport. The inline padding is also the room the items' focus ring
+   * needs inside the scroll box.
+   */
+  .al-c-side-nav__body {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    padding-block: var(--al-theme-space-xs);
+    padding-inline: var(--al-theme-space-sm);
+  }
+
+  /**
+   * Footer — secondary destinations and the collapse button, pinned under a
+   * hairline.
+   */
+  .al-c-side-nav__footer {
+    display: none;
+    flex: none;
+    padding-block: var(--al-theme-space-xs);
+    padding-inline: var(--al-theme-space-sm);
+    border-block-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+
+    .al-has-footer & {
+      display: block;
+    }
+  }
+
+  .al-c-side-nav__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /**
+   * The collapse button's caret points the way the nav will move, so it
+   * mirrors in right-to-left.
+   */
+  :host(:dir(rtl)) .al-c-side-nav__collapse-icon {
+    scale: -1 1;
+  }
+
+  /*------------------------------------*\
+    #DOCKED (lg and up)
+  \*------------------------------------*/
+
+  @media all and (min-width: $al-breakpoint-lg) {
+    /**
+     * The nav column
+     * 1. Sticky against the viewport while the page scrolls, inside whatever
+     *    grid cell or flex row holds it; `align-self: start` stops a grid or
+     *    flex parent stretching it to the row, which would leave it nowhere
+     *    to stick.
+     * 2. Never wider than its column.
+     */
+    .al-c-side-nav {
+      position: sticky; /* 1 */
+      inset-block-start: var(--_al-side-nav-inset);
+      align-self: start; /* 1 */
+      display: flex;
+      flex-direction: column;
+      inline-size: var(--_al-side-nav-width);
+      max-inline-size: 100%; /* 2 */
+      block-size: calc(100vh - var(--_al-side-nav-inset));
+      block-size: calc(100dvh - var(--_al-side-nav-inset));
+      background-color: var(--_al-side-nav-surface);
+      border-inline-end: var(--al-side-nav-border-inline-end, var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default));
+
+      &.al-is-collapsed {
+        inline-size: var(--_al-side-nav-rail-width);
+      }
+    }
+
+    .al-c-side-nav__bar,
+    .al-c-side-nav__backdrop {
+      display: none;
+    }
+
+    /**
+     * The panel is just the column's content: in flow, always shown, never a
+     * dialog (side-nav.ts drops the role and the trap at the same width).
+     */
+    .al-c-side-nav__panel,
+    .al-is-active .al-c-side-nav__panel {
+      position: static;
+      z-index: auto;
+      flex: 1;
+      min-block-size: 0;
+      inline-size: auto;
+      max-inline-size: none;
+      block-size: auto;
+      background-color: var(--al-theme-color-background-transparent-default);
+      box-shadow: none;
+      transform: none;
+      visibility: visible;
+      transition: none;
+    }
+
+    /**
+     * No brand, no header row.
+     * Specificity 0,3,0 (two classes plus :not() with one): inside the budget.
+     * It is in .altitude/css-specificity-allowlist.json only because the
+     * css-layers lint counts the class inside :not() twice.
+     */
+    .al-c-side-nav:not(.al-has-header) .al-c-side-nav__header {
+      display: none;
+    }
+
+    /**
+     * In the rail there is no room for the brand, so it goes (its link with
+     * it, out of the tab order). The row itself stays, so the items do not
+     * jump when the nav collapses and still start under the top bar's line.
+     */
+    .al-c-side-nav.al-is-collapsed .al-c-side-nav__brand {
+      display: none;
+    }
+
+    /**
+     * The rail never scrolls sideways (an item's label is visually hidden,
+     * not gone).
+     */
+    .al-c-side-nav.al-is-collapsed .al-c-side-nav__body {
+      overflow-x: hidden;
+    }
+  }
+
+  /**
+   * Reduced motion: the panel appears and leaves without sliding.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .al-c-side-nav__panel,
+    .al-c-side-nav__backdrop {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+
+    .al-is-active .al-c-side-nav__panel,
+    .al-is-active .al-c-side-nav__backdrop {
+      transition-duration: 0s;
+    }
+  }
+}

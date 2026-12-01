@@ -1,14 +1,52 @@
 {
-  "$comment": "Select owns its field note outside the nested Input. hideLabel drives the nested label visibility.",
+  "$comment": "Select owns its field note outside the nested Input. hideLabel drives the nested label visibility. | 2026-11-30 (input-select lane): caseAxes added, the same Label x State curation as search/figma.gen.json. Without it the measured Error/Disabled rows were dropped (uncurated ops: 2 variants) and the live set's State axis existed only as an in-place canvas edit. State is COMPOUND (plan.mjs stateCases Error = iserror + errornote, Disabled = isdisabled); implicitDefault makes a case with no State key State=Default. Error adds the second al-field-note row ('This is an error note.') that the old canvas lacked. anatomyCase Label=shown: the code default renders the label. rootWidth keeps the measured 227px (.al-c-select is width:100%). omitValues Readonly: the measured Readonly case (plan.mjs stateCases, isreadonly) renders byte-identical to Default in both modes (shots al-select--Label_*_State_Readonly.png vs Label_*.png, empty PIL difference bbox), and the contract omits isReadonly, so it earns no variant.",
+  "anatomyCase": "Label=shown",
+  "caseAxes": [
+    {
+      "dimension": "Label",
+      "prop": "hideLabel",
+      "property": "Label",
+      "valueMap": {
+        "hidden": "Hidden",
+        "shown": "Shown"
+      }
+    },
+    {
+      "dimension": "State",
+      "props": [
+        "isError",
+        "isDisabled"
+      ],
+      "property": "State",
+      "implicitDefault": "Default",
+      "valueMap": {
+        "Default": "Default",
+        "Error": "Error",
+        "Disabled": "Disabled"
+      },
+      "omitValues": [
+        "Readonly"
+      ]
+    }
+  ],
   "rootWidth": true,
   "nestedProps": {
     "al-input": {
       "Show Label": true,
       "Show Helper": false,
-      "Value": "Placeholder",
+      "Placeholder": "Placeholder",
       "Slot After": true,
-      "$glyphs": ["CaretDown"],
-      "$overrides": [{ "$when": { "Label": "Hidden" }, "Show Label": false }]
+      "$glyphs": [
+        "CaretDown"
+      ],
+      "$overrides": [
+        {
+          "$when": {
+            "Label": "Hidden"
+          },
+          "Show Label": false
+        }
+      ]
     }
   }
 }

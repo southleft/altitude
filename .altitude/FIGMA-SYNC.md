@@ -23,8 +23,9 @@
 
 ## Prerequisites
 
-1. **Figma Console MCP** registered in `.mcp.json` (entry `figma-console`,
-   opt-in). NPX mode needs Node 18+, a Figma Personal Access Token with scopes
+1. **Figma Console MCP** registered in your local `.mcp.json` (entry
+   `figma-console`, opt-in). That file is gitignored and absent from a fresh
+   clone, so add the entry yourself. NPX mode needs Node 18+, a Figma Personal Access Token with scopes
    *File content*, *File versions*, *Variables*, *Comments*, and the Desktop
    Bridge plugin for write operations. Cloud/SSE modes exist for read-only
    exploration.
@@ -100,22 +101,39 @@ brand, state its recipe explicitly.
 
 ## The sync loop
 
-1. **Read** — `figma_export_tokens` (DTCG format) / `figma_get_variables`
-   against the live file. Save the export to
-   `.altitude/figma-sync/last-export.json` (gitignored).
+1. **Read** — `figma_export_tokens` (format `dtcg`, ONE file: no
+   `splitByMode` / `splitByCollection`) / `figma_get_variables` against the
+   live file. Save the export to `.altitude/figma-sync/last-export.json`
+   (gitignored). Through the repo shim (:9401) the export runs only BY NAME,
+   after `figma_enable_toolsets({ toolsets: ["variables"] })` (`figma_call`
+   refuses it); pass a `configPath` whose `figmaFile` pins the target and an
+   `outputPath` ending in `.json`.
 2. **Diff** — run `pnpm run parity:tokens-drift -- .altitude/figma-sync/last-export.json`
    (v1: value comparison with color/dimension/shadow canonicalization,
    brand/mode-aware bucketing, rename detection; `--project <id>` scopes the
    brand data symmetrically; `--json` for machine output; exit 1 on drift).
+   A figma-console-mcp 2.x export is read by `scripts/lib/figma-export-adapter.mjs`:
+   variables are matched to tokens BY PATH (the live collections do not follow
+   the code's tiers) and compared in Figma units (opacity %, ms, one font
+   family), so a Figma value reads as drift only when it differs from what the
+   code converts to.
 3. **Reconcile** — direction depends on which side moved:
    - *Design change (Figma → code):* **hand-edit** `styles/tokens-dtcg/**` to
      match the export (respecting fidelity rules) — there is no importer
      script; then
      `pnpm --filter @southleft/al-web-components build:tokens` and the token contract
      tests (`test:tokens`, root `test:brands` / `test:preset-parity`).
-   - *Token change (code → Figma):* push variables with
-     `figma_batch_create_variables` / import-with-apply, preserving the
-     collection/mode layout above.
+   - *Token change (code → Figma):* `pnpm run parity:tokens-plan` writes the
+     tracked plan (`.altitude/token-sync/variable-sync-plan.json`: every
+     variable's collection in the LIVE layout, values in Figma units,
+     `codeSyntax.WEB` verified against the built CSS, scopes, description) and
+     the apply artifacts; then `pnpm run parity:tokens-plan -- --exec` (dry
+     run) and `-- --exec --write` apply it through the figma-console shim —
+     guarded, idempotent, read back after writing. It deletes only the plan's
+     reviewed `FIGMA_ONLY` allowlist, and only with `--write --delete-figma-only`
+     after a full node scan (`--scan-figma-only`) finds nothing bound. Read the
+     script header before reaching for `figma_import_tokens` /
+     `figma_batch_*`: they cannot carry an empty scope list or descriptions.
 4. **Verify** — re-export, re-run the drift check, expect zero findings.
    Commit the token JSON changes (never the export file).
 

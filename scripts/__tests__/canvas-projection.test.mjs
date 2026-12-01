@@ -16,7 +16,10 @@
  * as check-cem-render.test.mjs and check-doc-anchors.test.mjs. The one
  * REAL-repo case (the 36-pair count parity) is guarded on the gitignored
  * dumps being present, so it pins the finding on a maintainer's machine and
- * announces itself as skipped in CI rather than passing vacuously.
+ * announces itself as skipped in CI rather than passing vacuously. It
+ * measures a projection REBUILT IN MEMORY from those dumps: whether the
+ * TRACKED projection is fresh against them is `parity:projection:check`'s
+ * verdict, and section 10 reports it by name rather than failing on it.
  *
  * Run: node scripts/__tests__/canvas-projection.test.mjs
  */
@@ -27,7 +30,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { diffContracts, projectionToCanvasContract } from '../../libs/altitude-mcp/src/lib/contract-diff.mjs';
-import { assertScrubbed, projectCanvasContract } from '../figma-parity/build-canvas-projection.mjs';
+import { resolveProject } from '../../libs/altitude-mcp/src/lib/ds-project.mjs';
+import { assertScrubbed, buildProjection, projectCanvasContract } from '../figma-parity/build-canvas-projection.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -378,46 +382,89 @@ console.log('\n9. projectionToCanvasContract materializes a canvas-contract shap
 }
 
 // ── 10. THE REAL LIBRARY. Guarded — the dumps are gitignored observations.
-console.log('\n10. Real library: the projection reproduces the live totals');
+//
+// Two questions, answered by two different surfaces on purpose:
+//   (a) Does PROJECTING lose a disagreement on real data? A fact about the
+//       mechanism, asserted below against a projection rebuilt in memory from
+//       the dumps on disk, so it holds whatever state the tracked file is in.
+//   (b) Is the TRACKED projection fresh against those dumps? A fact about
+//       data, and the verdict of its own gate, `parity:projection:check`.
+//       This section used to assert it as well, so test:scripts went red
+//       whenever Figma was re-extracted before the projection was
+//       regenerated (2026-11-29: live 148 vs tracked 161 on 10 components),
+//       for a reason no change to a script could fix. It is now REPORTED
+//       below, by name, never dropped silently.
+console.log('\n10. Real library: projecting the live dumps loses no disagreement');
 {
   const dumpDir = join(ROOT, '.altitude/figma-sync/canvas-contracts');
   const projPath = join(ROOT, '.altitude/figma-sync/canvas-projection.json');
   const files = existsSync(dumpDir)
     ? readdirSync(dumpDir).filter((f) => f.endsWith('.canvas.json') && f.split('.').length === 3).sort()
     : [];
+  const tracked = existsSync(projPath) ? JSON.parse(readFileSync(projPath, 'utf8')) : null;
 
-  if (!existsSync(projPath)) {
+  // The tracked file's own invariants hold with or without dumps on disk.
+  if (!tracked) {
     console.log('  SKIP - no tracked projection at .altitude/figma-sync/canvas-projection.json');
-  } else if (files.length === 0) {
+  } else {
+    assert('the tracked projection is still non-empty and stamped', Object.keys(tracked.components ?? {}).length > 0 && typeof tracked.source?.newestMtime === 'string');
+    assert('the tracked projection carries no file key or node id', !JSON.stringify(tracked).includes('fileKey"') && !/"\d{2,8}:\d{2,8}"/.test(JSON.stringify(tracked.components)));
+  }
+
+  if (files.length === 0) {
     // The expected state on a clone and in CI. Say so; do not pass silently.
     console.log('  SKIP - no canvas dumps on disk (gitignored live observations).');
     console.log('         The count-parity assertion needs a machine that has run `contracts:canvas`.');
-    const doc = JSON.parse(readFileSync(projPath, 'utf8'));
-    assert('the tracked projection is still non-empty and stamped', Object.keys(doc.components ?? {}).length > 0 && typeof doc.source?.newestMtime === 'string');
-    assert('the tracked projection carries no file key or node id', !JSON.stringify(doc).includes('fileKey"') && !/"\d{2,8}:\d{2,8}"/.test(JSON.stringify(doc.components)));
   } else {
-    const doc = JSON.parse(readFileSync(projPath, 'utf8'));
-    let pairs = 0;
-    let liveTotal = 0;
-    let projTotal = 0;
-    const differing = [];
-    for (const f of files) {
-      const tag = f.replace(/\.canvas\.json$/, '');
-      const codePath = join(ROOT, '.altitude/contracts/altitude', `${tag}.contract.json`);
-      if (!existsSync(codePath)) continue;
-      const codeContract = JSON.parse(readFileSync(codePath, 'utf8'));
-      const canvasContract = JSON.parse(readFileSync(join(dumpDir, f), 'utf8'));
-      const a = diffContracts({ codeContract, canvasContract });
-      const b = diffContracts({ codeContract, canvasProjection: doc });
-      pairs += 1;
-      liveTotal += a.disagreements.length;
-      projTotal += b.disagreements.length;
-      if (JSON.stringify(a.disagreements) !== JSON.stringify(b.disagreements)) differing.push(tag);
+    // (a) Rebuild with the generator's own exported builder, so the scrub
+    // assertion it runs is exercised on real dumps too.
+    let fresh = null;
+    try {
+      fresh = buildProjection(resolveProject('altitude'), { commit: null });
+    } catch (e) {
+      assert(`the real dumps project cleanly (${e.message})`, false);
     }
-    console.log(`  (${pairs} pairs; live ${liveTotal} disagreements, projected ${projTotal})`);
-    assert('every pair the live dumps compare, the projection compares too', pairs > 0);
-    assert(`the projected total equals the live total (${liveTotal})`, projTotal === liveTotal, `live ${liveTotal} vs projected ${projTotal}`);
-    assert('no component disagrees between the two sources', differing.length === 0, differing.join(', '));
+    if (fresh) {
+      let pairs = 0;
+      let liveTotal = 0;
+      let projTotal = 0;
+      const differing = [];
+      for (const f of files) {
+        const tag = f.replace(/\.canvas\.json$/, '');
+        const codePath = join(ROOT, '.altitude/contracts/altitude', `${tag}.contract.json`);
+        if (!existsSync(codePath)) continue;
+        const codeContract = JSON.parse(readFileSync(codePath, 'utf8'));
+        const canvasContract = JSON.parse(readFileSync(join(dumpDir, f), 'utf8'));
+        const a = diffContracts({ codeContract, canvasContract });
+        const b = diffContracts({ codeContract, canvasProjection: fresh });
+        pairs += 1;
+        liveTotal += a.disagreements.length;
+        projTotal += b.disagreements.length;
+        if (JSON.stringify(a.disagreements) !== JSON.stringify(b.disagreements)) differing.push(tag);
+      }
+      console.log(`  (${pairs} pairs; live ${liveTotal} disagreements, projected ${projTotal})`);
+      assert('every pair the live dumps compare, the projection compares too', pairs > 0);
+      assert(`the projected total equals the live total (${liveTotal})`, projTotal === liveTotal, `live ${liveTotal} vs projected ${projTotal}`);
+      assert('no component disagrees between the two sources', differing.length === 0, differing.join(', '));
+
+      // (b) Freshness of the TRACKED file: reported, never asserted here.
+      if (tracked) {
+        const a = tracked.components ?? {};
+        const b = fresh.components;
+        const moved = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort().flatMap((tag) => {
+          if (!(tag in a)) return [`+${tag}`];
+          if (!(tag in b)) return [`-${tag}`];
+          return JSON.stringify(a[tag]) === JSON.stringify(b[tag]) ? [] : [`~${tag}`];
+        });
+        if (moved.length === 0 && tracked.source?.digest === fresh.source.digest) {
+          console.log('  (the tracked projection is fresh against these dumps)');
+        } else {
+          console.log(`  NOTE - the TRACKED projection (${tracked.generatedAt}) is stale against these dumps: ${moved.length} component(s) moved`);
+          console.log(`         (${moved.join(' ')}). That is parity:projection:check's verdict to give;`);
+          console.log('         regenerate with node scripts/figma-parity/build-canvas-projection.mjs.');
+        }
+      }
+    }
   }
 }
 

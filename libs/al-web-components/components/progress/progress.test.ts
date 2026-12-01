@@ -59,6 +59,24 @@ describe('al-progress', () => {
     expect(bar(el).getAttribute('aria-valuenow')).toBe('25');
   });
 
+  it('publishes the range the fill is drawn against, so AT computes the same percentage', async () => {
+    // Only aria-valuenow was rendered, which assistive technology reads against
+    // an implied 0-100: 3 of 10 was announced as 3%.
+    const el = await fixture<ALProgress>(html`<al-progress labelType="ratio" .currentProgress=${3} .endProgress=${10}></al-progress>`);
+    await el.updateComplete;
+    expect(bar(el).getAttribute('aria-valuemin')).toBe('0');
+    expect(bar(el).getAttribute('aria-valuemax')).toBe('10');
+    expect(bar(el).getAttribute('aria-valuenow')).toBe('3');
+    expect(bar(el).getAttribute('aria-valuetext')).toBe('3 / 10');
+  });
+
+  it('fills a countdown against its starting value', async () => {
+    const el = await fixture<ALProgress>(html`<al-progress .currentProgress=${60} .endProgress=${0}></al-progress>`);
+    await el.updateComplete;
+    expect(bar(el).getAttribute('aria-valuemax')).toBe('60');
+    expect(bar(el).getAttribute('aria-valuetext')).toBe('100%');
+  });
+
   it('renders the percentage label by default and a ratio when labelType is set', async () => {
     const pct = await fixture<ALProgress>(html`<al-progress showLabel .currentProgress=${0} .endProgress=${200}></al-progress>`);
     await pct.updateComplete;
@@ -164,5 +182,43 @@ describe('al-progress', () => {
       expect(fill(el).getAttribute('style')).toContain('width: 100%');
       expect(label(el).textContent!.trim()).toBe('100%');
     });
+  });
+
+  it('sets its label in body-sm, whatever text surrounds the bar', async () => {
+    // The component owns its readout (triage decision #2). The label set only a
+    // colour, so it inherited the page's body-md (16/24), or whatever its
+    // container used, while the Figma set draws it in body-sm (14/20).
+    const probe = await fixture<HTMLElement>(html`
+      <span style="font: var(--al-theme-typography-body-sm); letter-spacing: var(--al-theme-typography-body-sm-letter-spacing)">45%</span>
+    `);
+    const want = getComputedStyle(probe);
+    const typeOf = (cs: CSSStyleDeclaration) => [cs.fontFamily, cs.fontSize, cs.lineHeight, cs.fontWeight, cs.letterSpacing];
+    expect(want.fontSize, 'body-sm resolves').toBe('14px');
+
+    for (const context of ['font: 700 22px/40px serif; letter-spacing: 3px', '']) {
+      const host = await fixture<HTMLElement>(html`
+        <div style=${context}><al-progress showLabel .currentProgress=${45} .endProgress=${100}></al-progress></div>
+      `);
+      const el = host.querySelector('al-progress') as ALProgress;
+      await el.updateComplete;
+      expect(typeOf(getComputedStyle(label(el))), context || 'page default').toEqual(typeOf(want));
+    }
+  });
+
+  it('keeps the circular fill exactly on its track beside a label, at every size', async () => {
+    // The fill svg is absolutely positioned from the top of the row while the
+    // track is centred in it, so the row's height (the label's line-height when
+    // it is taller than the circle) decides where the track lands. The small
+    // circle's offset was a fixed space token that assumed a 24px label row.
+    const misses: string[] = [];
+    for (const size of ['sm', 'md', 'lg', 'xl']) {
+      const el = await fixture<ALProgress>(html`<al-progress isCircle showLabel circleSize=${size} currentProgress="50"></al-progress>`);
+      await el.updateComplete;
+      const track = el.shadowRoot!.querySelector('.al-c-progress__track--circle')!.getBoundingClientRect();
+      const ring = el.shadowRoot!.querySelector('.al-c-progress__fill--circle')!.getBoundingClientRect();
+      const off = [ring.top - track.top, ring.left - track.left, ring.width - track.width, ring.height - track.height];
+      if (off.some((d) => Math.abs(d) > 0.5)) misses.push(`${size}: top/left/width/height off by ${off.map((d) => d.toFixed(1)).join('/')}`);
+    }
+    expect(misses).toEqual([]);
   });
 });

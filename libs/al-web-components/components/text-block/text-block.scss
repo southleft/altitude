@@ -24,8 +24,12 @@
      * Takes a full `font` shorthand, the same shape the typography tokens
      * already have (`var(--al-theme-typography-body-lg)`), so a consumer
      * normally passes a token rather than hand-rolling one.
+     *
+     * The default reads the tier-2 body-md ROLE, as base.scss does for the
+     * page, never the tier-1 preset behind it: a brand or theme re-points the
+     * role, and the preset is reserved for the role aliases.
      */
-    font: var(--al-text-block-font, var(--al-typography-preset-body-md));
+    font: var(--al-text-block-font, var(--al-theme-typography-body-md));
 
     /**
      * Reset paragraph margins

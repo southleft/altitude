@@ -10,9 +10,9 @@
 
 import { readFileSync } from 'node:fs';
 import { PATHS, HINTS, requireFile } from './paths.mjs';
-import { parseCem } from './cem-parse.mjs';
+import { parseCem, oneLineSummary } from './cem-parse.mjs';
 
-export { parseCem };
+export { parseCem, oneLineSummary };
 
 const cacheByPath = new Map();
 

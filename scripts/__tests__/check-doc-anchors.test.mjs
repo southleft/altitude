@@ -294,6 +294,20 @@ console.log('\n13. Fenced code blocks are scanned too');
   assert('catches the node invocation inside the fence', /vanished\.mjs/.test(res.out));
 }
 
+console.log('\n13b. A quoted command bin (a JSON fence) is not misread as a package-manager command');
+{
+  // 2026-11-29: an MCP client-config example in a README,
+  //   { "mcpServers": { "x": { "command": "node", "args": ["..."] } } }
+  // failed the gate as `MISSING ROOT SCRIPTS: "node", args":`. The bin was
+  // matched CLEANED but parsed RAW, so `"node",` took the pnpm/npm branch.
+  const root = makeRepo({
+    'DOC.md': '```json\n{ "mcpServers": { "x": { "command": "node", "args": ["scripts/real.mjs"] } } }\n```\n',
+  });
+  const res = run(root, 'DOC.md');
+  assert('exits 0', res.status === 0);
+  assert('reports no missing root script', !/MISSING ROOT SCRIPTS/.test(res.out));
+}
+
 console.log('\n14. The real repo can be scanned without crashing');
 {
   const res = spawnSync(process.execPath, [SCRIPT, '--json'], { encoding: 'utf8' });

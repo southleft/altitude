@@ -10,12 +10,27 @@ import { nanoid } from 'nanoid';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 /**
- * Component: al-accordion-panel
- * @slot header - The panel heading content inside the disclosure button.
- * @slot - The accordion panel content
+ * One collapsible section: a full-width header button that shows or hides a body region. Place panels
+ * inside `<al-accordion>`, which numbers them, marks the last one and can keep only one open; a lone
+ * panel also works as a simple show/hide disclosure.
  *
- * @event onAccordionPanelOpen - Fired when the panel expands. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state.
- * @event onAccordionPanelClose - Fired when the panel collapses. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state.
+ * When not to use it:
+ * - Switching between peer views: use `al-tabs` with `al-tab-panel`.
+ * - Revealing a list of actions: use `al-menu` in an `al-popover`.
+ * - Content everyone must read: do not hide it.
+ *
+ * Accessibility: the header is a native `<button>` with `aria-expanded` and `aria-controls`; the body
+ * is a `role="region"` labelled by that button. A collapsed body is `visibility: hidden`, so its
+ * content leaves the tab order and the accessibility tree. The header is not wrapped in a heading
+ * element; put the panels after a real heading when the section titles matter to the outline.
+ *
+ * @summary One collapsible section (header button plus body region); use inside al-accordion.
+ *
+ * @slot header - The panel title, rendered inside the toggle button. Use text or inline content only: an interactive element here would be nested inside a button.
+ * @slot - The panel body, shown while the panel is open.
+ *
+ * @fires {CustomEvent<{ index: number; expanded: boolean }>} onAccordionPanelOpen - Fired when the panel opens, by click, keyboard or `open()`. `index` is the panel's position in its accordion (0 when standalone) and `expanded` is `true`. Bubbles, so it can be handled on the accordion.
+ * @fires {CustomEvent<{ index: number; expanded: boolean }>} onAccordionPanelClose - Fired when the panel closes, by click, keyboard, `close()` or a sibling opening under `expandOneOnly`. `expanded` is `false`. Bubbles.
  */
 export class ALAccordionPanel extends ALElement {
   static el = 'al-accordion-panel';
@@ -34,43 +49,49 @@ export class ALAccordionPanel extends ALElement {
   }
 
   /**
-   * Active property
-   * 1. Panel is open when set to true. Close when set to false
+   * Whether the panel is open; set it to open or close the panel without firing events.
+   *
+   * Clicking the header (or `open()`, `close()`, `toggleActive()`) updates it and fires
+   * `onAccordionPanelOpen` / `onAccordionPanelClose`; assigning it directly fires nothing.
    */
   @property({ type: Boolean })
   accessor isActive: boolean;
 
   /**
-   * Disabled property
+   * Disables the header button, so the panel cannot be toggled and keeps its current state.
    */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Is last?
-   * - Dynamically set by the ALAccordion
-   * - Removes the bottom border if it is the last item
+   * Marks the last panel of an accordion, which drops its bottom divider.
+   *
+   * Set automatically by `<al-accordion>` on its last panel (and cleared on the others); set it
+   * yourself only on a standalone panel that should have no divider.
    */
   @property({ type: Boolean })
   accessor isLast: boolean;
 
   /**
-   * Index of the panel
-   * - Dynamically set by the ALAccordion
+   * Position of the panel in its accordion, reported as `index` in event detail.
+   * Set by `<al-accordion>`.
+   * @internal
    */
   @property({ type: Number })
   accessor idx: number = 0;
 
   /**
-   * Aria Controls attribute
-   * - Dynamically set for A11y
+   * Id given to the panel's body region (the button's `aria-controls` target).
+   * Generated when unset; not an IDREF to an element of yours.
+   * @internal
    */
   @property()
   accessor ariaControls: string;
 
   /**
-   * Aria Labelled By attribute
-   * - Dynamically set for A11y
+   * Id given to the panel's header button (the region's `aria-labelledby` target).
+   * Generated when unset; not an IDREF to an element of yours.
+   * @internal
    */
   @property()
   accessor ariaLabelledBy: string;
@@ -87,13 +108,10 @@ export class ALAccordionPanel extends ALElement {
   }
 
   /**
-   * Set accordion panel active state
-   * 1. Toggle the active state between true and false
-   * 2. Open/close the panel based on isActive
+   * Opens a closed panel or closes an open one, firing the matching event.
    */
   public toggleActive() {
-    this.isActive = !this.isActive; /* 1 */
-    /* 2 */
+    this.isActive = !this.isActive;
     if (this.isActive) {
       this.open();
     } else {
@@ -102,13 +120,10 @@ export class ALAccordionPanel extends ALElement {
   }
 
   /**
-   * Open accordion panel
-   * 1. Set isActive to true to show the panel
-   * 2. Dispatch a custom event on close
+   * Opens the panel and fires `onAccordionPanelOpen` with `{ index, expanded: true }`.
    */
   public open() {
-    this.isActive = true; /* 1 */
-    /* 2 */
+    this.isActive = true;
     this.dispatch({
       eventName: 'onAccordionPanelOpen',
       detailObj: {
@@ -119,13 +134,10 @@ export class ALAccordionPanel extends ALElement {
   }
 
   /**
-   * Close accordion panel
-   * 1. Set isActive to false to hide the panel
-   * 2. Dispatch a custom event on close
+   * Closes the panel and fires `onAccordionPanelClose` with `{ index, expanded: false }`.
    */
   public close() {
-    this.isActive = false; /* 1 */
-    /* 2 */
+    this.isActive = false;
     this.dispatch({
       eventName: 'onAccordionPanelClose',
       detailObj: {

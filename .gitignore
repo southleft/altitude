@@ -99,9 +99,11 @@ playwright-report
 /.claude/.mm-manifest.json
 .mcp.json
 
-# Secrets. The AI Theme addon (.storybook/ai-theme) reads ANTHROPIC_API_KEY
-# from a local .env during `storybook dev`; production reads it from the
-# Cloudflare Pages environment. Never commit either.
+# Secrets. The AI theme endpoint's dev-server plugin
+# (libs/al-web-components/vite-plugins/theme-api.mjs, mounted by apps/southleft)
+# reads ANTHROPIC_API_KEY from a local .env; in production the Pages Function
+# functions/api/theme.js reads it from the Cloudflare Pages environment.
+# Never commit either.
 .env
 .env.*
 !.env.example

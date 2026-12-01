@@ -2,169 +2,207 @@
 
 # al-date-picker — Date Picker
 
-**Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
+**Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-date-picker
+A read-only date field that opens a calendar popup: the user picks one day, and the field shows
+it in `dateFormat` (for example `Nov 29, 2026`). Use it for a single date in a form or a filter
+bar: a ship date, a due date, "orders placed on".
+
+The field opens and closes the calendar on click, Enter or Space; picking a day sets `value`,
+fires `onDatePickerChange`, closes the calendar and returns focus to the field; Escape or a
+click outside closes it without a change. Inside a `<form>` it is form-associated: `name` is
+submitted with the displayed `value`.
+
+The open calendar renders in the top layer (the Popover API, anchored to the field), so a date
+picker is safe inside `al-card` (`overflow: hidden`) or a scrolling region: no ancestor clips
+the calendar. Up to the small breakpoint it is a full-screen overlay instead. In a browser
+without the Popover API it falls back to absolute positioning, which such a container clips.
+
+Do not use it for a date range or a period such as "last 30 days" (there is no range picker:
+offer presets in an `al-select`), for a date and a time together (`al-date-time-picker`), or
+when a calendar should stay visible on the page (`al-calendar`).
 
 ## Figma
 
-No Figma component set is mapped for `al-date-picker` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Date Picker**
+- Node id: `4162:18779` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4162-18779)
 
 ## Props (25)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaDescribedBy` | string | — | — | — |
-| `dateFormat` | enum | `MM/dd/yyyy`, `MMM dd yyyy`, `MMM dd, yyyy`, `dd MMM yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd` | `'MMM dd, yyyy'` | — |
-| `disabledMaxDate` | string | `any` | — | — |
-| `disabledMinDate` | string | `any` | — | — |
+| `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_: Accessibility wiring (aria-describedby); no visual face. |
+| `dateFormat` | enum | `MM/dd/yyyy`, `MMM dd yyyy`, `MMM dd, yyyy`, `dd MMM yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd` | `'MMM dd, yyyy'` | _not expressed in Figma (by design)_: Formats the selected date's text only; the field draws whatever string it holds, which a designer types into the exposed Input Text/Placeholder. Six format values would be six identical variants. |
+| `disabledMaxDate` | string | `string \| Date` | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
+| `disabledMinDate` | string | `string \| Date` | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
 | `errorNote` | string | — | — | — |
-| `fieldId` | string | — | — | — |
+| `fieldId` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
 | `fieldNote` | string | — | — | — |
 | `hideLabel` | boolean | — | — | — |
-| `isActive` | boolean | — | — | — |
-| `isDayShortHand` | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated; the open popup is internal state (isActiveCalendar), and the open face is the Calendar set. |
+| `isDayShortHand` | boolean | — | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
 | `isDisabled` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
-| `isoFormat` | string | — | `'yyyy-MM-dd'` | — |
-| `isOptional` | boolean | — | — | — |
-| `isRequired` | boolean | — | — | — |
-| `label` | string | — | `'Date and Time'` | — |
-| `multiYear` | number | — | `3` | — |
-| `name` | string | — | — | — |
-| `nextButtonText` | string | — | `'Next Month'` | — |
+| `isoFormat` (deprecated) | string | — | `'yyyy-MM-dd'` | _not expressed in Figma (by design)_: Deprecated; output format of value only, no visual face. |
+| `isOptional` | boolean | — | — | _not expressed in Figma (by design)_: Adds ' (Optional)' to the label inside the nested Input. The Input set has no Optional property to pass through, so a designer types the marker into the exposed label Text; a real toggle needs that property on the Input set first. |
+| `isRequired` | boolean | — | — | _not expressed in Figma (by design)_: Adds ' *' to the label inside the nested Input. The Input set has no Required property to pass through, so a designer types the marker into the exposed label Text; a real toggle needs that property on the Input set first. |
+| `label` | string | — | `'Date'` | **Label** (VARIANT): `Hidden`, `Shown` |
+| `multiYear` | number | — | `3` | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
+| `name` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
+| `nextButtonText` | string | — | `'Next Month'` | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. (accessible name of the month nav button). |
 | `placeholder` | string | — | — | — |
-| `previousButtonText` | string | — | `'Previous Month'` | — |
-| `selectedDate` | string | `any` | — | — |
-| `setActiveDate` | string | `any` | — | — |
-| `startOnMonday` | boolean | — | — | — |
-| `value` | string | — | — | — |
+| `previousButtonText` | string | — | `'Previous Month'` | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. (accessible name of the month nav button). |
+| `selectedDate` | string | — | — | _not expressed in Figma (by design)_: The chosen date; it appears as the field text, which a designer types into the exposed Input. Data or form wiring with no visual face in the closed field. |
+| `setActiveDate` | string | `string \| Date` | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. (sets the month the popup opens on). |
+| `startOnMonday` | boolean | — | — | _not expressed in Figma (by design)_: Popup-only: it changes the calendar panel, which is the Calendar set; the closed field this set draws is unchanged. |
+| `value` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
 
 #### `ariaDescribedBy`
 
-Aria describedby
-- Used to connect the field note in the field to the input for accessibility
+The id given to the rendered field note, referenced by the field's `aria-describedby`.
+Generated when omitted. It is not a reference to an element of yours.
 
 #### `dateFormat`
 
-Specify date format for UI display
+How the picked date is written in the field, in `value` and in `onDatePickerChange`
+(date-fns tokens): `MMM dd, yyyy` (the default, `Nov 29, 2026`), `MM/dd/yyyy`, `dd/MM/yyyy`,
+`yyyy/MM/dd`, `MMM dd yyyy` or `dd MMM yyyy`.
 
 #### `disabledMaxDate`
 
-Maximum date for disabled dates (format: yyyy/mm/dd)
+The latest day that can be picked, such as `2026/12/31` (or a `Date`); later days are
+disabled. Without it the limit is the end of the year `multiYear` years ahead.
 
 #### `disabledMinDate`
 
-Minimum date for disabled dates (format: yyyy/mm/dd)
+The earliest day that can be picked, such as `2026/01/01` (or a `Date`); earlier days are
+disabled. Without it the limit is the start of the year `multiYear` years ago.
 
 #### `errorNote`
 
-Error note displayed beneath the field when in an error state
+Error message shown below the field while `isError` is set.
 
 #### `fieldId`
 
-The unique id of the field
+The id given to the field. Generated when omitted.
 
 #### `fieldNote`
 
-The field note displayed beneath the field
+Helper text shown below the field.
 
 #### `hideLabel`
 
-Hide label?
+Hides the label visually while keeping it as the field's accessible name. Use it only where a
+visible heading already says what the date is for.
 
 #### `isActive`
 
-Indicates whether a date has been selected
+Set to `true` once the user picks a date (it does NOT mean the calendar is open). Nothing in
+the library styles it any more; it remains, with its `al-is-active` class, only for consumer
+CSS that keyed on it.
 
 #### `isDayShortHand`
 
-Show the day of the week as a short hand, e.g. "M" for Monday
+Shows the weekday headings as one letter ("M") instead of the short name ("Mon").
 
 #### `isDisabled`
 
-The field's disabled attribute
+Disables the field: it cannot open the calendar, renders dimmed, and is left out of form
+submission.
 
 #### `isError`
 
-Error state indicating an issue with the field
+Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+field.
 
 #### `isoFormat`
 
-ISO Format for date
+Has no effect on al-date-picker: the field and the form value both use `dateFormat`.
 
 #### `isOptional`
 
-Optional state
-- Specifies that a field is optional and adds the text 'optional' to the label
+Adds "(Optional)" after the label.
 
 #### `isRequired`
 
-The field's required attribute
+Marks the field required: an asterisk is added to the label and the input is `required`.
 
 #### `label`
 
-The field's label
+The visible label of the field, also the accessible name of the calendar popup. Always set it
+to what the date is for ("Ship date"); the default is a placeholder.
 
 #### `multiYear`
 
-Amount of years to go before and after the current date
+How many years before and after the current year the calendar offers when no
+`disabledMinDate` / `disabledMaxDate` is set.
 
 #### `name`
 
-The field's name attribute
+The name `value` is submitted under when the picker sits in a `<form>`. Reflected to the host
+attribute, which is what form association reads.
 
 #### `nextButtonText`
 
-Next month button text
+Accessible name of the calendar's next-month button. Translate it with the page.
 
 #### `placeholder`
 
-Placeholder attribute
-- Specifies a short hint that describes the expected value of an input element
+Hint text shown in the empty field, such as the expected format. It is not a label.
 
 #### `previousButtonText`
 
-Previous month button text
+Accessible name of the calendar's previous-month button. Translate it with the page.
 
 #### `selectedDate`
 
-Holds the selected date value
+The last date the user picked, formatted with `dateFormat` (the same string as `value`).
 
 #### `setActiveDate`
 
-Set a specific date to be active
+A date to highlight as selected in the calendar, such as `2026/11/29` (or a `Date`). Set it
+with `value` to show an initial selection.
 
 #### `startOnMonday`
 
-Start the day of the week on Monday
+Starts each calendar week on Monday instead of Sunday.
 
 #### `value`
 
-The field's value attribute
+The date shown in the field, formatted with `dateFormat` (for example `Nov 29, 2026`). Picking
+a day sets it. Setting it fills the field's text only: use `setActiveDate` to also highlight
+that day in the calendar.
+
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `dateFormat`, `disabledMaxDate`, `disabledMinDate`, `fieldId`, `isActive`, `isDayShortHand`, `isoFormat`, `isOptional`, `isRequired`, `multiYear`, `name`, `nextButtonText`, `previousButtonText`, `selectedDate`, `setActiveDate`, `startOnMonday`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `label` (Figma property "Label")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Hidden`, `Shown`
 
 ## States
 
-_No interaction states recorded._
+`disabled`
 
 ## Slots (2)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the exposed Field Note instance, whose Text a designer edits. |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | not expressed (by design): Rich content in place of the fieldNote string; the field note is the exposed Field Note instance, whose Text a designer edits. |
+
+**Figma-expression opt-out (T27):** `error`, `field-note` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onDatePickerChange` | Fired when the selected date changes. Detail: `{ value }` — the formatted date string. |
-| `onDatePickerClose` | Fired when the calendar overlay closes. Detail: `{ activeCalendar }` — the new open state. |
-| `onDatePickerOpen` | Fired when the calendar overlay opens. Detail: `{ activeCalendar }` — the new open state. |
+| `onDatePickerChange` | Fired when the user picks a day. `value` is the date formatted with `dateFormat`. |
+| `onDatePickerClose` | Fired when the calendar popup closes (the field toggled, Escape, or a click outside). `activeCalendar` is always `false`. |
+| `onDatePickerOpen` | Fired when the calendar popup opens. `activeCalendar` is always `true`. |
 
 ## Accessibility
 
@@ -173,7 +211,15 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-Anatomy was not measured when this contract was authored (`anatomySource: "unavailable"`) — see `.altitude/contracts/README.md` § Anatomy availability is best-effort. No root-level token table to show.
+**Anatomy case measured:** `Label=shown` (source: `measured`)
+
+### Root — `<div class="al-c-date-picker">`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| column-gap | `--al-theme-space-xxs` | `theme/space/xxs` |
+| gap | `--al-theme-space-xxs` | `theme/space/xxs` |
+| row-gap | `--al-theme-space-xxs` | `theme/space/xxs` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
@@ -185,9 +231,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-date-picker`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (0)
+## Tokens referenced (18)
 
-_None._
+`--al-icon-height`, `--al-icon-width`, `--al-input-padding-end`, `--al-input-padding-start`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon-lg`, `--al-theme-size-control`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

@@ -92,9 +92,10 @@ below for the two paths this splits into.
 `pnpm --filter @southleft/al-web-components start` runs the altitude MCP in
 streamable-HTTP mode on **:6017** (Storybook, which used to share this dev
 command, was retired 2026-08-25). Endpoints: `POST /mcp` (stateless MCP — any
-client can attach), `GET /parity.json`, `GET /healthz`. Stdio mode (what
-`.mcp.json` launches for an agent session) is unchanged and remains the
-default when `--http` is absent.
+client can attach), `GET /parity.json`, `GET /healthz`. Stdio mode (what a
+local `.mcp.json` entry launches for an agent session — the file is
+gitignored; AGENTS.md § "MCP server" has the entry) is unchanged and remains
+the default when `--http` is absent.
 
 **`altitude_check_parity`** (MCP tool) — the full report, filterable by
 `tag`, `status`, or **`project`**; each entry carries the `aiPrompt` string an

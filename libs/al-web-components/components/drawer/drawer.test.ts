@@ -135,4 +135,152 @@ describe('al-drawer', () => {
     const trigger = el.shadowRoot!.querySelector('.al-c-drawer__trigger') as HTMLElement;
     expect(trigger.hasAttribute('tabindex'), 'the slotted button is the tab stop').toBe(false);
   });
+
+  it('honours disableBackdropClick: an outside press no longer closes it', async () => {
+    // The flag used to be a phantom: handleOnClickOutside closed the drawer regardless.
+    const sticky = await fixture<ALDrawer>(html`<al-drawer hasBackdrop disableBackdropClick><p>Body</p></al-drawer>`);
+    sticky.open();
+    await sticky.updateComplete;
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true }));
+    await sticky.updateComplete;
+    expect(sticky.isActive).toBe(true);
+    sticky.close();
+    await sticky.updateComplete;
+
+    const plain = await fixture<ALDrawer>(html`<al-drawer hasBackdrop><p>Body</p></al-drawer>`);
+    plain.open();
+    await plain.updateComplete;
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true }));
+    await plain.updateComplete;
+    expect(plain.isActive).toBe(false);
+  });
+
+  it('runs the full open/close contract when isActive is set directly', async () => {
+    const outside = document.createElement('div');
+    document.body.append(outside);
+    try {
+      const el = await fixture<ALDrawer>(html`<al-drawer hasBackdrop><p>Body</p></al-drawer>`);
+      const seen: string[] = [];
+      el.addEventListener('onDrawerOpen', () => seen.push('open'));
+      el.addEventListener('onDrawerClose', () => seen.push('close'));
+
+      el.isActive = true;
+      await el.updateComplete;
+      expect(outside.hasAttribute('inert')).toBe(true);
+
+      el.isActive = false;
+      await el.updateComplete;
+      expect(outside.hasAttribute('inert')).toBe(false);
+      expect(seen).toEqual(['open', 'close']);
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('sets aria-expanded on the trigger: isExpanded on an al-button, the attribute on a native button', async () => {
+    // setAria() wrote `isExpanded` onto the element INSIDE the trigger's shadow
+    // root, which does nothing, so aria-expanded was never set at all.
+    const alButton = await fixture<ALDrawer>(html`
+      <al-drawer><al-button slot="trigger">Filters</al-button><p>Body</p></al-drawer>
+    `);
+    await tick();
+    const inner = alButton.querySelector('al-button')!.shadowRoot!.querySelector('button')!;
+    alButton.open();
+    await alButton.updateComplete;
+    await (alButton.querySelector('al-button') as any).updateComplete;
+    expect(inner.getAttribute('aria-expanded')).toBe('true');
+    alButton.close();
+    await alButton.updateComplete;
+    await (alButton.querySelector('al-button') as any).updateComplete;
+    expect(inner.getAttribute('aria-expanded')).toBe('false');
+
+    const native = await fixture<ALDrawer>(html`
+      <al-drawer><button slot="trigger">Filters</button><p>Body</p></al-drawer>
+    `);
+    await tick();
+    native.open();
+    await native.updateComplete;
+    expect(native.querySelector('button')!.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('gives a NON-focusable trigger wrapper the button role and aria-expanded', async () => {
+    const el = await fixture<ALDrawer>(html`<al-drawer><span slot="trigger">Filters</span><p>Body</p></al-drawer>`);
+    await el.updateComplete;
+    await tick();
+    const wrapper = el.shadowRoot!.querySelector('.al-c-drawer__trigger') as HTMLElement;
+    expect(wrapper.getAttribute('role')).toBe('button');
+    expect(wrapper.getAttribute('aria-expanded')).toBe('false');
+    el.open();
+    await el.updateComplete;
+    expect(wrapper.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('returns focus to a plain <button> trigger after closing from inside', async () => {
+    // The dialog fixed this for plain triggers; the drawer still looked only
+    // inside the trigger's shadow root, which a <button> does not have.
+    const el = await fixture<ALDrawer>(html`
+      <al-drawer hasBackdrop>
+        <button slot="trigger">Filters</button>
+        <span slot="header">Filters</span>
+        <p>Body</p>
+      </al-drawer>
+    `);
+    await tick();
+    const trigger = el.querySelector('button')!;
+    await userEvent.click(trigger);
+    await el.updateComplete;
+    await tick(60);
+    expect(el.isActive).toBe(true);
+
+    const closeBtn = el.shadowRoot!.querySelector('.al-c-drawer__close-button')!.shadowRoot!.querySelector('button') as HTMLButtonElement;
+    closeBtn.focus();
+    closeBtn.click();
+    await el.updateComplete;
+    await tick();
+    expect(el.isActive).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('opens from the right with position="right", and still honours the deprecated alignment', async () => {
+    const el = await fixture<ALDrawer>(html`<al-drawer position="right"><p>Body</p></al-drawer>`);
+    expect(el.shadowRoot!.querySelector('.al-c-drawer')!.classList.contains('al-c-drawer--right')).toBe(true);
+
+    const legacy = await fixture<ALDrawer>(html`<al-drawer alignment="right"><p>Body</p></al-drawer>`);
+    expect(legacy.shadowRoot!.querySelector('.al-c-drawer')!.classList.contains('al-c-drawer--right')).toBe(true);
+
+    const both = await fixture<ALDrawer>(html`<al-drawer alignment="right" position="left"><p>Body</p></al-drawer>`);
+    expect(both.shadowRoot!.querySelector('.al-c-drawer')!.classList.contains('al-c-drawer--right')).toBe(false);
+  });
+
+  it('applies width when it changes after the first render', async () => {
+    const el = await fixture<ALDrawer>(html`<al-drawer><p>Body</p></al-drawer>`);
+    el.width = 480;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--al-drawer-container-width')).toBe('480px');
+  });
+
+  it('lets Tab reach every slotted field of a modal drawer form, then wraps', async () => {
+    // The trap could not see focus on slotted content, so Tab from the first
+    // field wrapped to the close button and every later field was out of reach
+    // (inventory dashboard pattern: "Add product").
+    const el = await fixture<ALDrawer>(html`
+      <al-drawer hasBackdrop>
+        <span slot="header">Add product</span>
+        <div><input id="name" aria-label="Product name" /><input id="sku" aria-label="SKU" /></div>
+        <al-button slot="footer" id="save">Save product</al-button>
+      </al-drawer>
+    `);
+    el.open();
+    await el.updateComplete;
+    await tick(500);
+    (el.querySelector('#name') as HTMLElement).focus();
+
+    await userEvent.tab();
+    expect(document.activeElement!.id).toBe('sku');
+    await userEvent.tab();
+    expect(document.activeElement!.id, 'the footer action is reachable').toBe('save');
+    await userEvent.tab();
+    const close = el.shadowRoot!.querySelector('.al-c-drawer__close-button') as HTMLElement;
+    expect(el.shadowRoot!.activeElement, 'Tab from the last control wraps to the close button').toBe(close);
+  });
 });

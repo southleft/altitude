@@ -10,6 +10,7 @@
  * retuning a ramp in the DTCG sources changes this page with no edit here.
  */
 import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   TOKEN_COUNT,
   colorRamps,
@@ -23,7 +24,9 @@ import {
   zIndexScale,
   typeScale,
   brandOverrides,
+  tokenValuesFor,
 } from '../../lib/tokens.mjs';
+import { DEFAULT_PROJECT } from '../../lib/projects.mjs';
 
 interface Props {
   context: any;
@@ -33,12 +36,14 @@ const { context } = Astro.props;
 const { project, site } = context;
 
 /**
- * What THIS design system changes about the token layer. The ramps, the scale
- * and the presets below are the base bundle; this table is the delta its own
- * stylesheet (`project/<id>.css`) declares. A system that overrides nothing is
- * the neutral reference, and says so rather than showing an empty table.
+ * What THIS design system changes about the token layer: the tokens whose
+ * value under its stylesheet (`project/<id>.css`) differs from the reference
+ * system's, in light, dark or both — only the differing rows (tokens.mjs). The
+ * reference system says so rather than showing an empty table.
  */
-const overrides = brandOverrides(project.brand);
+const overrides = brandOverrides(project, DEFAULT_PROJECT);
+/** Names in tokens.json that no stylesheet emits as a custom property. */
+const valueOnly = new Set(tokenValuesFor(project).valueOnly);
 
 const ramps = colorRamps();
 const spacing = spacingScale();
@@ -81,7 +86,7 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
   active="foundations"
 >
   <div class="page">
-    <div class="micro">INDEX / 01</div>
+    <div class="micro">{indexEyebrow('foundations')}</div>
     <h1 class="t-page-title">Foundations</h1>
     <p class="t-body-md foundations-lede">
       Tier-1 primitives, resolved through tier-2 theme aliases. Every value below is read at build
@@ -91,13 +96,13 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
     <div class="section-rule">
       <span>BRAND — {project.brand.toUpperCase()}</span>
       <span data-brand-overrides={overrides.properties.length}>
-        {overrides.properties.length} PROPERTIES REDECLARED
+        {overrides.isReference ? 'REFERENCE SYSTEM' : `${overrides.properties.length} OF ${overrides.compared} TOKENS DIFFER`}
       </span>
     </div>
     <p class="t-body-md foundations-lede">
       {
         overrides.reason ??
-          `Everything below is the base token bundle. This system's own stylesheet, project/${project.id}.css, gives these ${overrides.properties.length} properties a different value; every other token is shared.`
+          `Everything below is the base token bundle. This system's own stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other token to the same one. Only the differing rows are listed. The light and dark value of every token is in llms-tokens.txt.`
       }
     </p>
     {
@@ -105,12 +110,15 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
         <div class="spec-table spec-table--props">
           <div class="spec-table__head">
             <span>PROPERTY</span>
-            <span>THIS BRAND</span>
-            <span>BASE</span>
+            <span>THIS SYSTEM (LIGHT / DARK)</span>
+            <span>REFERENCE (LIGHT / DARK)</span>
           </div>
           {overrides.properties.map((property) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{property.name}</span>
+            <div class="spec-table__row" data-differs-in={property.modes.join(' ')}>
+              <span class="spec-table__name">
+                {property.name}
+                <span class="spec-table__desc">differs in {property.modes.join(' + ')}</span>
+              </span>
               <span class="spec-table__type">{property.value}</span>
               <span class="spec-table__default">{property.base ?? '—'}</span>
             </div>
@@ -261,8 +269,21 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
             <div>
               <div class="section-rule">
                 <span>{group.label}</span>
-                <span>{group.rows.length}</span>
+                <span>
+                  {group.rows.length}
+                  {group.rows.length > 0 && group.rows.every((row) => valueOnly.has(row.key)) ? ' · VALUES ONLY' : ''}
+                </span>
               </div>
+              {/* A name the stylesheets do not emit as a custom property (the
+                  breakpoints: a custom property cannot be read in a media
+                  query) is said to be one, so nobody writes var(--…) with it. */}
+              {group.rows.length > 0 && group.rows.every((row) => valueOnly.has(row.key)) && (
+                <p class="t-body-sm foundations-note" data-value-only>
+                  Not CSS custom properties — tokens.json and the SCSS variables of the same
+                  name only. Use the value directly (in a media query, for instance);{' '}
+                  <code class="mono">var(--{group.rows[0].key})</code> resolves to nothing.
+                </p>
+              )}
               {/* spec-table is TABULAR data (spec 2026-08-28..., R4 exemption) — stays CSS grid. */}
               <div class="spec-table spec-table--pair">
                 <div class="spec-table__head">
@@ -285,6 +306,11 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
 </Shell>
 
 <style>
+  .foundations-note {
+    margin: 0 0 12px;
+    color: var(--fg-weak);
+  }
+
   .border-cell {
     min-width: 96px;
   }

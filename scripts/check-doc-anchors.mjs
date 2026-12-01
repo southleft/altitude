@@ -457,7 +457,11 @@ const VALUE_FLAGS = new Set(['--filter', '-F', '--dir', '-C', '--workspace', '-w
  * skipping a command is safe, mis-parsing one is not.
  */
 function parseCommand(tokens, startIdx) {
-  const bin = tokens[startIdx];
+  // CLEANED, exactly as `anchorsInChunk` matched it against COMMAND_BINS. The
+  // raw token made a JSON fence's `"command": "node", "args": [...]` miss the
+  // `bin === 'node'` branch below (`"node",` !== 'node'), fall through to the
+  // package-manager parse, and fail as a missing root script named `args":`.
+  const bin = cleanToken(tokens[startIdx]);
   const rest = tokens.slice(startIdx + 1).map(cleanToken).filter(Boolean);
   const out = [];
 
@@ -865,10 +869,10 @@ if (failures.length || blocking.length) {
       `.altitude/doc-anchors-allowlist.json:\n` +
       `  { "anchor": "<exact anchor>" | "pattern": "<regex>", "reason": "...", "expires": "YYYY-MM-DD" }\n`,
   );
-  process.exit(1);
-}
-
-if (!QUIET && !JSON_OUT) {
+  // exitCode, not process.exit(): exiting while stdout is a pipe drops whatever has not
+  // been flushed, and the --json report passed 8 KiB once the allowlisted rows grew — a
+  // consumer got truncated, unparseable JSON (scripts/__tests__/check-doc-anchors.test.mjs §14).
+  process.exitCode = 1;
+} else if (!QUIET && !JSON_OUT) {
   console.log('check-doc-anchors: PASS — every checkable anchor resolves.');
 }
-process.exit(0);

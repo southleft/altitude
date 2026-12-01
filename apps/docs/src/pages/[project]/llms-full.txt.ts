@@ -11,7 +11,7 @@ export function getStaticPaths() {
 
 export const GET: APIRoute = async ({ props }) => {
   const guidance = await getCollection('guidance');
-  return new Response(llmsFull(contextFor((props as any).project), guidance), {
+  return new Response(await llmsFull(contextFor((props as any).project), guidance), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 };

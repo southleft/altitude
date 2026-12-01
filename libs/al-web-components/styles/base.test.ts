@@ -47,3 +47,59 @@ describe('global base styles (css/main.css)', () => {
     expect(getComputedStyle(doc.body).marginTop).toBe('3px');
   });
 });
+
+describe('the hidden attribute (css/main.css)', () => {
+  /** A page whose body holds `markup`, styled by main.css plus `extraCss`. */
+  async function hiddenPage(css: string, markup: string, extraCss = '') {
+    const doc = await pageWith(css, extraCss);
+    doc.body.innerHTML = markup;
+    return doc;
+  }
+  const display = (doc: Document, id: string) => getComputedStyle(doc.getElementById(id)!).display;
+
+  it('a bare page lets any author display beat [hidden] (control)', async () => {
+    // The bug this rule exists for: the UA's `[hidden] { display: none }` loses
+    // to every author `display`, so a hidden element with one keeps rendering.
+    const doc = await hiddenPage('', '<div id="h" hidden></div>', '#h { display: flex; }');
+    expect(display(doc, 'h')).toBe('flex');
+  });
+
+  it('hides elements whose classes set a display — including the grid utilities', async () => {
+    // `.al-u-grid` declares `display: grid !important` and `.al-u-grid__item`
+    // `display: grid`; neither may un-hide an element.
+    const doc = await hiddenPage(
+      mainCss.toString(),
+      `<div id="grid" class="al-u-grid" hidden></div>
+       <div id="item" class="al-u-grid__item col:6" hidden></div>
+       <div id="gap" class="al-u-gap-lg" hidden></div>
+       <div id="inline" style="display: flex" hidden></div>`,
+    );
+    for (const id of ['grid', 'item', 'gap', 'inline']) expect(display(doc, id)).toBe('none');
+  });
+
+  it('beats consumer CSS, layered or not, even with !important', async () => {
+    // Important declarations in the FIRST layer outrank every later layer and
+    // all unlayered importants, so no stylesheet can un-hide by accident.
+    const doc = await hiddenPage(
+      mainCss.toString(),
+      '<div id="a" class="card" hidden></div><div id="b" class="tile" hidden></div>',
+      '.card { display: block !important; } @layer app { .tile { display: grid !important; } }',
+    );
+    expect(display(doc, 'a')).toBe('none');
+    expect(display(doc, 'b')).toBe('none');
+  });
+
+  it('leaves hidden="until-found" its box so find-in-page can reveal it', async () => {
+    const doc = await hiddenPage(
+      mainCss.toString(),
+      '<div id="found" class="panel" hidden="until-found">Searchable</div>',
+      '.panel { display: flex; }',
+    );
+    expect(display(doc, 'found')).toBe('flex');
+  });
+
+  it('does not touch elements without the attribute', async () => {
+    const doc = await hiddenPage(mainCss.toString(), '<div id="shown" class="al-u-grid"></div>');
+    expect(display(doc, 'shown')).toBe('grid');
+  });
+});

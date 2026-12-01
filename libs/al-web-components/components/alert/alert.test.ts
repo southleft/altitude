@@ -41,7 +41,8 @@ describe('al-alert', () => {
     // Ported from alert.stories.ts WithOpenButton. The class is what the CSS
     // reads; a component that flipped `isActive` but never re-rendered would
     // pass a property-only assertion and still be invisible.
-    const el = await fixture<ALAlert>(html`<al-alert isDismissible>Saved</al-alert>`);
+    // Starts hidden through the PROPERTY: an unset isActive now shows the alert.
+    const el = await fixture<ALAlert>(html`<al-alert isDismissible .isActive=${false}>Saved</al-alert>`);
     await el.updateComplete;
     expect(box(el).className).not.toContain('al-is-active');
 
@@ -164,6 +165,77 @@ describe('al-alert', () => {
     expect(box(el).getAttribute('role')).toBe('alert');
   });
 
+  it('shows an alert whose isActive was never set', async () => {
+    // GAP alert-hidden-default: `<al-alert variant="success">Saved</al-alert>`
+    // rendered nothing (display:none until isActive). Unset now means shown.
+    const el = await fixture<ALAlert>(html`<al-alert variant="success">Saved</al-alert>`);
+    await el.updateComplete;
+    expect(el.isActive).toBeUndefined();
+    expect(box(el).className).toContain('al-is-active');
+    expect(getComputedStyle(box(el)).display).not.toBe('none');
+  });
+
+  it('hides for isActive="false" and for the property set to false', async () => {
+    // The plain Boolean converter read any attribute value, "false" included, as true.
+    const attr = await fixture<ALAlert>(html`<al-alert isActive="false">Saved</al-alert>`);
+    await attr.updateComplete;
+    expect(attr.isActive).toBe(false);
+    expect(getComputedStyle(box(attr)).display).toBe('none');
+
+    const prop = await fixture<ALAlert>(html`<al-alert .isActive=${false}>Saved</al-alert>`);
+    await prop.updateComplete;
+    expect(getComputedStyle(box(prop)).display).toBe('none');
+  });
+
+  it('hides again when a previously set isActive attribute is removed', async () => {
+    // A Lit `?isActive=${open}` binding removes the attribute when open flips to false.
+    const el = await fixture<ALAlert>(html`<al-alert isActive>Saved</al-alert>`);
+    el.removeAttribute('isActive');
+    await el.updateComplete;
+    expect(el.isActive).toBe(false);
+    expect(box(el).className).not.toContain('al-is-active');
+  });
+
+  it('starts the auto-close countdown when open() shows an initially hidden alert', async () => {
+    // The timer used to start only in firstUpdated: a hidden auto-close alert
+    // fired `close` while still hidden, and once opened it never closed.
+    await userEvent.hover(document.body);
+    const el = await fixture<ALAlert>(html`<al-alert autoClose .autoCloseDelay=${0.05} .isActive=${false}>Saved</al-alert>`);
+    const closes: boolean[] = [];
+    el.addEventListener('close', (e) => closes.push((e as CustomEvent).detail.active));
+    await tick(150);
+    expect(closes, 'a hidden alert must not auto-close').toEqual([]);
+
+    el.open();
+    await waitUntil(() => el.isActive === false, 'the opened alert to auto-close');
+    expect(closes).toEqual([false]);
+  });
+
+  it('renders heading, and still renders the deprecated title when heading is unset', async () => {
+    const el = await fixture<ALAlert>(html`<al-alert heading="Low stock">3 items</al-alert>`);
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.al-c-alert__title')!.textContent).toBe('Low stock');
+    expect(box(el).className).toContain('al-has-title');
+
+    const legacy = await fixture<ALAlert>(html`<al-alert .title=${'Heads up.'}>x</al-alert>`);
+    await legacy.updateComplete;
+    expect(legacy.shadowRoot!.querySelector('.al-c-alert__title')!.textContent).toBe('Heads up.');
+  });
+
+  it('renders variant="info" exactly like an omitted variant', async () => {
+    const info = await fixture<ALAlert>(html`<al-alert variant="info">x</al-alert>`);
+    const plain = await fixture<ALAlert>(html`<al-alert>x</al-alert>`);
+    await info.updateComplete;
+    await plain.updateComplete;
+    expect(box(info).className).toBe(box(plain).className);
+  });
+
+  it('names the close button from closeLabel', async () => {
+    const el = await fixture<ALAlert>(html`<al-alert isDismissible closeLabel="Fermer">x</al-alert>`);
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.al-c-alert__close')!.getAttribute('label')).toBe('Fermer');
+  });
+
   it('maps each variant to its own modifier class and nothing else', async () => {
     for (const variant of ['success', 'warning', 'danger'] as const) {
       const el = await fixture<ALAlert>(html`<al-alert variant=${variant}>x</al-alert>`);
@@ -174,5 +246,37 @@ describe('al-alert', () => {
         expect(className, `${variant} must not carry --${other}`).not.toContain(`al-c-alert--${other}`);
       }
     }
+  });
+});
+
+describe('al-alert message and actions at different widths', () => {
+  const alertAt = async (width: number) => {
+    const wrap = await fixture<HTMLElement>(html`
+      <div style="inline-size:${width}px">
+        <al-alert variant="warning" heading="8 products will run out before their next delivery" isDismissible>
+          USB-C docks and Bluetooth speakers are short in Austin and Newark, and 6 more products are close behind.
+          <button slot="action">Review low stock</button>
+        </al-alert>
+      </div>
+    `);
+    const el = wrap.querySelector('al-alert') as ALAlert;
+    await el.updateComplete;
+    const content = el.shadowRoot!.querySelector('.al-c-alert__content')!.getBoundingClientRect();
+    const actions = el.shadowRoot!.querySelector('.al-c-alert__actions')!.getBoundingClientRect();
+    const action = (wrap.querySelector('button[slot="action"]') as HTMLElement).getBoundingClientRect();
+    return { content, actions, action };
+  };
+
+  it('keeps the actions beside the message when there is room, never squeezing the button label', async () => {
+    // Both used to shrink together: at 768px the action read "Review / low / stock".
+    const { content, actions, action } = await alertAt(560);
+    expect(actions.top, 'the actions share the message row').toBeLessThan(content.bottom);
+    expect(action.height, 'the action label stays on one line').toBeLessThan(32);
+  });
+
+  it('drops the actions below the message on a narrow alert', async () => {
+    const { content, actions, action } = await alertAt(300);
+    expect(actions.top, 'the actions wrap onto their own line').toBeGreaterThanOrEqual(content.bottom - 1);
+    expect(action.height, 'the action label stays on one line').toBeLessThan(32);
   });
 });

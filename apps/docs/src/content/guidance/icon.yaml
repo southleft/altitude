@@ -1,0 +1,121 @@
+purpose: >-
+  Draws one glyph from the Phosphor set by name, such as
+  `<al-icon name="magnifying-glass">`, sized from the icon scale and coloured
+  with the surrounding text. It is the only icon element for new code; the
+  per-glyph `al-icon-*` elements are deprecated aliases. A glyph draws only
+  after it is registered: register the glyphs you use, or import the lazy
+  loader, or the icon renders as an empty, correctly sized box.
+
+whenToUse:
+  - >-
+    A decorative glyph beside visible text: in a button's `before` slot, a
+    link's `after` slot, an input's `before` slot or an empty state's `icon`
+    slot.
+  - >-
+    The only content of a control, such as an icon-only button, with the
+    accessible name on the control (`al-button` with `hideText` and `label`).
+  - >-
+    A glyph that carries meaning with no text beside it. Then set `iconTitle`,
+    which exposes the icon as an image with that name.
+
+whenNotToUse:
+  - text: >-
+      The brand mark, such as the product wordmark in the page header.
+    instead: logo
+  - text: >-
+      An illustration, a photo or a product image. Use an `img` with its own
+      `alt` text.
+  - text: >-
+      A person's picture or initials.
+    instead: avatar
+  - text: >-
+      A status that needs words, such as an order state. A coloured glyph
+      alone does not tell everyone what it means.
+    instead: badge
+
+dos:
+  - >-
+    Register what you use, once, at startup: import the glyph exports from
+    `altitude-web-components/components/icon/glyphs` and pass them to
+    `registerIcons` from `altitude-web-components/components/icon/registry`,
+    keyed by the kebab-case name: `registerIcons({ 'caret-down': caretDown })`.
+    It is tree-shakeable, synchronous and renders under SSR.
+  - >-
+    Reach for the lazy loader (`import
+    'altitude-web-components/components/icon/lazy'`) only when
+    convenience matters more than weight: it adds about 13 KB gzipped plus a
+    request per icon, and does not render under SSR.
+  - >-
+    Use Phosphor's kebab-case names (`x`, `plus`, `caret-down`, `dots-three`,
+    `magnifying-glass`). The glyph exports are the camelCase forms, and
+    `export`, `function` and `package` get an `Icon` suffix.
+  - >-
+    Size it with `size` (16px unset; `xs` is 8px up to `xxxl` at 40px), or let
+    the parent set `--al-icon-width` and `--al-icon-height`. Buttons, links,
+    inputs and the empty state already size and colour their slotted icons.
+
+donts:
+  - >-
+    Don't write new `al-icon-*` elements such as `al-icon-close` or
+    `al-icon-add`. They are deprecated aliases kept for old markup.
+  - >-
+    Don't set `weight`. Only the regular weight is bundled; any other value
+    renders the regular glyph and logs a development warning.
+  - >-
+    Don't count on a legacy Altitude name where Phosphor has a glyph of the
+    same name. Legacy names (`close`, `add`, `chevron-down`, `search`) resolve
+    only when Phosphor has no glyph by that name, so `list` is Phosphor's
+    hamburger, not the old bulleted list.
+  - >-
+    Don't set `iconTitle` on an icon inside a control that is already named,
+    or next to text that says the same thing. It adds a second, redundant
+    name.
+
+accessibility:
+  - >-
+    Without `iconTitle` the icon is hidden from assistive technology: its
+    wrapper is `aria-hidden` and the SVG is not focusable. That is right for a
+    glyph beside visible text.
+  - >-
+    With `iconTitle` the icon is exposed as `role="img"` with that text as its
+    `aria-label`.
+  - >-
+    An icon-only control needs its name on the control, not on the icon:
+    `al-button` with `hideText` and `label`, or `label` on an `al-link` or
+    `al-menu-item`.
+
+content:
+  - >-
+    Pick glyphs for their common meaning (`magnifying-glass` for search, `x`
+    for close or remove, `plus` for add) and keep one glyph per action across
+    a product.
+  - >-
+    When an icon needs `iconTitle`, write the meaning, not the picture: "Out of
+    stock", not "Red circle".
+
+sources:
+  - path: libs/al-web-components/components/icon/icon.ts
+    contains: A glyph must be REGISTERED before it can draw
+    note: >-
+      Registration with registerIcons versus the lazy loader, the import
+      specifiers, the camelCase export names and the Icon suffix.
+  - path: libs/al-web-components/components/icon/icon.ts
+    contains: is bundled today
+    note: >-
+      Only the regular weight ships; other weights fall back with a
+      development warning.
+  - path: libs/al-web-components/components/icon/icon.ts
+    contains: never shadow a real Phosphor icon
+    note: >-
+      Legacy names are consulted only after the Phosphor catalog misses, so
+      list is the Phosphor hamburger.
+  - path: libs/al-web-components/components/icon/icon-base.ts
+    contains: When set, the icon is exposed as
+    note: >-
+      iconTitle exposes the icon as an image with that name; without it the
+      icon is hidden from assistive technology.
+  - path: libs/al-web-components/components/icon/icon-base.ts
+    contains: A set `size` wins over those custom
+    note: >-
+      The size scale from xs (8px) to xxxl (40px), 16px unset, and the
+      parent-set width and height hooks.

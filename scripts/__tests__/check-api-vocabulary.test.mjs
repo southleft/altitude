@@ -93,8 +93,8 @@ function makeRepo({ vocabulary, modules, baseline }) {
 }
 
 function run(args, cwd = ROOT) {
-  const r = spawnSync('node', [SCRIPT, ...args], { cwd, encoding: 'utf8' });
-  return { code: r.status, out: `${r.stdout || ''}${r.stderr || ''}` };
+  const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: 'utf8' });
+  return { code: r.status, out: `${r.stdout || ''}${r.stderr || ''}`, stdout: r.stdout || '' };
 }
 
 function readBaseline(root) {
@@ -274,8 +274,9 @@ console.log('check-api-vocabulary.test.mjs');
     modules: [element('al-thing', 'ALThing', [['size', 'SizeToken']])],
     baseline: { ceiling: {}, total: 0 },
   });
-  const { code, out } = run(['--root', root, '--json']);
-  const json = JSON.parse(out.slice(out.indexOf('{')));
+  // STDOUT only: a failing gate prints its FAIL text on stderr after the JSON.
+  const { code, out, stdout } = run(['--root', root, '--json']);
+  const json = JSON.parse(stdout.slice(stdout.indexOf('{')));
   assert('an unanalysable axis is not counted as a violation', code === 0, out);
   assert(
     '...and is named in the report',

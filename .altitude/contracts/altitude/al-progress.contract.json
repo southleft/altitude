@@ -4,7 +4,7 @@
   "name": "Progress",
   "version": "1.1.0",
   "status": "source",
-  "description": "Component: al-progress",
+  "description": "A determinate progress indicator for a task with a known amount of work: a\nbar by default, or a small ring with `isCircle`. It shows how far\n`currentProgress` has got toward `endProgress`, optionally with a visible\npercentage or \"done / total\" label.\n\nUse it for uploads, imports, multi-step jobs, or a countdown: set\n`endProgress` below the starting `currentProgress` and it counts down, and\n`duration` animates the value to `endProgress` over that many seconds.\nUpdate it by setting `currentProgress`, or call `change(delta)`.\n\nDo not use it when the amount of work is unknown (use `al-spinner`), as a\nplaceholder while content loads (use `al-skeleton`), or to show a\nmeasurement that is not task progress, such as a stock level or a capacity:\nit always announces itself as a progress bar and always uses the primary\nfill, so it cannot signal low or high states.\n\nAccessibility: renders `role=\"progressbar\"` with `aria-valuenow`,\n`aria-valuemin` (0), `aria-valuemax` (the value the bar fills against) and\n`aria-valuetext` (the label text), named by `labelAria`. The label stays in\nthe accessibility tree when `showLabel` is off.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "circleSize",
-      "description": "Circle size property\n- Sets the width of the circular progress indicator\n- **sm** 16px, and what an omitted `circleSize` renders — named so the axis\n  is expressible in code rather than living as the absence of a value\n- **md** 24px\n- **lg** 32px\n- **xl** 40px",
+      "description": "The diameter of the circular indicator; it applies only with `isCircle`.\n- **sm** 16px, and what an omitted `circleSize` renders — named so the axis\n  is expressible in code rather than living as the absence of a value\n- **md** 24px\n- **lg** 32px\n- **xl** 40px",
       "type": "enum",
       "rawType": "'sm' | 'md' | 'lg' | 'xl'",
       "values": [
@@ -40,7 +40,7 @@
     },
     {
       "name": "currentProgress",
-      "description": "The current completed value of the progress\n- Default is 0",
+      "description": "The amount of work done, in the same units as `endProgress`. Defaults to 0. The fill and the\nlabel follow it on every update.",
       "type": "number",
       "rawType": "number",
       "default": "0",
@@ -55,7 +55,7 @@
     },
     {
       "name": "duration",
-      "description": "Duration of the progress in seconds\n- Default is 0",
+      "description": "How many seconds to animate `currentProgress` from its starting value to `endProgress` after\nthe first render. Defaults to 0, which does not animate.",
       "type": "number",
       "rawType": "number",
       "default": "0",
@@ -70,7 +70,7 @@
     },
     {
       "name": "endProgress",
-      "description": "The value at which the progress will end\n- Default is 100",
+      "description": "The value at which the task is complete. Defaults to 100. When it is below the starting\n`currentProgress`, the indicator counts down toward it instead.",
       "type": "number",
       "rawType": "number",
       "default": "100",
@@ -85,7 +85,7 @@
     },
     {
       "name": "isCircle",
-      "description": "Is circle?\n- **true** Displays a circular progress indicator\n- **false** Displays a linear progress indicator",
+      "description": "Whether to draw a circular indicator instead of the linear bar. Its size comes from `circleSize`.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -106,7 +106,7 @@
     },
     {
       "name": "labelAria",
-      "description": "Aria label for A11y\n- Default is \"progress\"",
+      "description": "The accessible name of the progress bar. Defaults to \"progress\", which says nothing about the\ntask: always set it to what is progressing, such as \"Import progress\".",
       "type": "string",
       "rawType": "string",
       "default": "'progress'",
@@ -121,7 +121,7 @@
     },
     {
       "name": "labelType",
-      "description": "Label type\n**default** Sets the progress label as a percentage\n**ratio** Sets the progress label as a ratio",
+      "description": "Set to `ratio` to label the progress as \"current / end\" (for example \"3 / 10\"). Omit it for a\npercentage label (\"30%\").",
       "type": "string",
       "rawType": "'ratio'",
       "bindings": {
@@ -135,7 +135,7 @@
     },
     {
       "name": "showLabel",
-      "description": "Show label?\n**true** Displays the progress label\n**false** Does not display a progress label",
+      "description": "Whether the label (a percentage, or a ratio with `labelType=\"ratio\"`) is visible next to the\nindicator, set in body-sm whatever the surrounding text. Hidden, it is still read by assistive\ntechnology.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -158,7 +158,7 @@
   "events": [
     {
       "name": "onProgressChange",
-      "description": "Fired when the progress label updates. Detail: `{ label }` — the rendered label text, not the numeric value."
+      "description": "Fired by `change()` after it adjusts `currentProgress`. `e.detail.label` is the rendered label text (\"45%\" or \"45 / 100\"), not the number. Not fired when `currentProgress` is set directly or animated by `duration`."
     }
   ],
   "slots": [],
@@ -171,7 +171,7 @@
   "anatomy": {
     "root": {
       "tag": "div",
-      "cls": "al-c-progress",
+      "cls": "al-c-progress al-is-circle-sm",
       "box": {
         "w": 320,
         "h": 6
@@ -210,6 +210,10 @@
             "direction": "row",
             "align": "normal",
             "justify": "normal",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ],
             "fillInline": true
           },
           "tokens": {
@@ -287,7 +291,11 @@
             "display": "block",
             "direction": "row",
             "align": "normal",
-            "justify": "normal"
+            "justify": "normal",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ]
           },
           "tokens": {
             "color": {
@@ -304,7 +312,7 @@
         "case": "Shape=bar,Size=default,Label=hidden",
         "root": {
           "tag": "div",
-          "cls": "al-c-progress",
+          "cls": "al-c-progress al-is-circle-sm",
           "box": {
             "w": 320,
             "h": 6
@@ -343,6 +351,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -420,7 +432,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -437,7 +453,7 @@
         "case": "Shape=bar,Size=default,Label=shown",
         "root": {
           "tag": "div",
-          "cls": "al-c-progress al-has-label",
+          "cls": "al-c-progress al-is-circle-sm al-has-label",
           "box": {
             "w": 320,
             "h": 24
@@ -476,6 +492,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -570,7 +590,7 @@
         "case": "Shape=circle,Size=default,Label=hidden",
         "root": {
           "tag": "div",
-          "cls": "al-c-progress",
+          "cls": "al-c-progress al-is-circle-sm",
           "box": {
             "w": 16,
             "h": 16
@@ -663,7 +683,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -722,7 +746,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -739,7 +767,7 @@
         "case": "Shape=circle,Size=default,Label=shown",
         "root": {
           "tag": "div",
-          "cls": "al-c-progress al-has-label",
+          "cls": "al-c-progress al-is-circle-sm al-has-label",
           "box": {
             "w": 48.3,
             "h": 24
@@ -832,7 +860,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -1005,7 +1037,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -1064,7 +1100,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1178,7 +1218,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -1351,7 +1395,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -1410,7 +1458,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1524,7 +1576,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -1689,7 +1745,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {
@@ -1748,7 +1808,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1854,7 +1918,11 @@
                 "display": "block",
                 "direction": "row",
                 "align": "normal",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "border-bottom-left-radius": {

@@ -4,7 +4,25 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<li>`
 
-Component: al-list-item
+One row of an `<al-list>`: a link (`href`), a button (the default), or a
+non-interactive row (`variant="static"`), with optional leading and trailing
+content and an optional nested list.
+
+Use it inside `<al-list>` for navigation rows, the options of a dropdown
+surface (al-select, al-search and al-combobox build their options from it),
+or an expandable tree: put a nested `<al-list slot="items">` in it and the
+row toggles the nested list on click (`isActive` is the open state), or opens
+it as a flyout submenu with `behavior="flyout"`.
+
+Do not use it outside `<al-list>` (a standalone item has no list semantics),
+for an action menu opened from a trigger (use `al-menu-item` in `al-menu`),
+or for a table row (use `al-table`).
+
+Behaviour: without `href`, activating the row dispatches `select` with its
+`value`; disabled rows dispatch nothing. When the default slot already holds
+a focusable control (a link or checkbox), the row renders a plain wrapper so
+that control owns the interaction. Arrow keys move focus between sibling rows.
+A flyout re-picks its side on hover so it stays on screen.
 
 ## Figma
 
@@ -12,7 +30,7 @@ Component: al-list-item
 - Node id: `3543:47175` (pinned)
 - [Open in Figma](https://www.figma.com/design/jwNINBLB0oBnxx3MQK9gr3/?node-id=3543-47175)
 
-## Props (11)
+## Props (10)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
@@ -23,67 +41,66 @@ Component: al-list-item
 | `isCurrent` | boolean | — | — | — |
 | `isDisabled` | boolean | — | — | — |
 | `isError` | boolean | — | — | — |
-| `onClick` | string | `() => void` | — | — |
 | `target` | enum | `_blank`, `_parent`, `_self`, `_top` | — | — |
 | `value` | string | `string \| { label: string; value: any; [key: string]: unknown }` | — | — |
 | `variant` | string | `'static'` | — | **Variant** (VARIANT): `Default`, `Static` |
 
 #### `behavior`
 
-Target attribute for a link (i.e. set to _blank to open in new tab)
-- **flyout** changes the nested items into flyout menus
+Set to `flyout` to open the nested `items` as a flyout submenu beside the row on hover or
+click, instead of expanding them inline below it. Omit it for inline expansion.
 
 #### `flyoutPosition`
 
-Flyout position (only use with flyout behavior)
-- **left** positions the flyout menu to the left of the item trigger
-- **bottom** positions the flyout menu below the item trigger
+Which side of the row a flyout opens on (`behavior="flyout"` only): omit it for the right,
+or set `left`, `bottom` or `top`. The row re-picks this on hover to keep the flyout on
+screen, so a value you set is only the starting side.
 
 #### `href`
 
-URL if this is an <a> element - this swaps <button> for <a>
+The URL the row links to. With `href` the row renders a link (`<a>`) and dispatches no
+`select` event; without it the row renders a button.
 
 #### `isActive`
 
-Active state
+Whether the row is active. On a row with nested `items` this is the expanded state (or the
+open flyout), toggled by activating the row and exposed as `aria-expanded`; set it to start
+expanded. al-select also sets it on the option that matches its value, which gives that
+option the active (neutral-strong) fill.
 
 #### `isCurrent`
 
-Current state. Fills the item with the primary background and the matching
-on-primary text colour; when the item renders a link (`href`) the link also
-gets `aria-current="page"`.
+Whether this row is the current one, such as the current page in a navigation list. Fills the
+row with the primary background and the matching on-primary text colour; when the row renders
+a link (`href`) the link also gets `aria-current="page"`.
 
 #### `isDisabled`
 
-Disabled attribute
+Whether the row is disabled: dimmed, removed from the tab order, its link does not navigate,
+and it dispatches no `select` event.
 
 #### `isError`
 
-Error state
-1. Changes the component's treatment to represent an error
-
-#### `onClick`
-
-Disabled attribute
+Whether the row shows the error treatment: danger-coloured text, on a danger-tinted fill
+when hovered, focused or active (a current row keeps its current treatment).
 
 #### `target`
 
-Target attribute for a link (i.e. set to _blank to open in new tab)
-- **_blank** yields a link that opens in a new tab
-- **_self** yields a link that loads the URL into the same browsing context as the current one. This is the default behavior
-- **_parent** yields a link that loads the URL into the parent browsing context of the current one.
-  If there is no parent, this behaves the same way as _self
-- **_top** yields a link that loads the URL into the top-level browsing context. If there is no parent, this behaves the same way as _self.
+Where a link row (`href`) opens its URL, as the native `target`: `_blank` opens a new tab,
+`_self` (the browser default) the same context, `_parent` the parent context and `_top` the
+top-level context.
 
 #### `value`
 
-Value for a list item that needs to return a value to an input in a dropdown. This is required for search/drop-down.
-Value can be a string or object ({lable, value} pair)
+The value reported as `e.detail` of the `select` event when the row is activated. al-select
+and al-search read it to know which option was picked. A string, or an object with at least
+`label` and `value` (set it as a property for an object).
 
 #### `variant`
 
-Variants
-- **static** renders a list item that isn't interactive. Use for typeahead dropdowns
+Set to `static` for a row that is not interactive itself (no button, not focusable) and only
+reports clicks; used where an owning listbox drives selection with the arrow keys
+(`aria-activedescendant`), as in a typeahead. Omit it for an interactive row.
 
 ## Variant axes
 
@@ -100,14 +117,16 @@ Variants
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The content of the list item | — | — |
-| `after` | Optional trailing content. | — | — |
-| `before` | Optional leading content. | — | — |
-| `items` | Nested list items displayed when this item expands. | — | — |
+| `(default)` | The row's label. | — | — |
+| `after` | Optional trailing content, such as a count or a badge. | — | — |
+| `before` | Optional leading content, such as an icon. | — | — |
+| `items` | A nested `<al-list>` shown when the row is expanded (or as a flyout with `behavior="flyout"`). | — | — |
 
-## Events (0)
+## Events (1)
 
-_No events declared._
+| Name | Description |
+| --- | --- |
+| `select` | Fired when a row without `href` is activated (a click, or Enter or Space on its button), including a row that only toggles its nested items. `e.detail` is the row's `value`, not an object wrapping it. Bubbles and is composed. Not fired for disabled rows or link rows. Note the name matches the native `select` event; the React wrapper exposes it as `onListItemSelect`. |
 
 ## Accessibility
 

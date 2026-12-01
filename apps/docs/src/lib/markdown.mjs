@@ -18,6 +18,7 @@ import {
   borderWidthScale,
   breakpointScale,
   brandOverrides,
+  tokenValuesFor,
   colorRamps,
   layoutScale,
   opacityScale,
@@ -51,6 +52,7 @@ import {
   gapModifiers,
   gridAlignmentClasses,
   gridPatterns,
+  numericClasses,
   typographyClasses,
   utilityCount,
   visibilityClasses,
@@ -66,7 +68,24 @@ import {
 } from './maturity.mjs';
 import { MIGRATION, migrationSource } from './migration.mjs';
 import { DEFAULT_CONTEXT } from './context.mjs';
+import { DEFAULT_PROJECT } from './projects.mjs';
 import { guidanceFor, guidanceMarkdown } from './guidance.mjs';
+import { exampleFor } from './examples.mjs';
+import { figmaMappingFor, codeConnectFor } from './contracts.mjs';
+import {
+  DRIFT_BASIS,
+  PARITY_AVAILABLE,
+  PARITY_FAILURES,
+  figmaLinkFor,
+  parityDisplay,
+  parityForProject,
+  propertyComparison,
+  untrackedNoteFor,
+} from './parity.mjs';
+import { A11Y_REPORT, a11yFor } from './a11y.mjs';
+import { REACT_PACKAGE, REGISTRATION, quickStart, registrationSource } from './registration.mjs';
+import { patternsFor } from './patterns.mjs';
+import { unreleasedSentence } from './packages.mjs';
 
 const table = (headers, rows) =>
   rows.length
@@ -78,65 +97,115 @@ const table = (headers, rows) =>
     : '_None declared in the manifest._';
 
 /**
- * One component, as Markdown.
+ * One component, as Markdown — the page's whole content, not only its API.
+ *
+ * Section order mirrors the HTML page: summary → guidance → install → API →
+ * Figma → accessibility → example. The last three used to exist on the HTML
+ * page only (parity panel, checks panel, playground), so an agent reading the
+ * `.md` twin, `llms-components.txt` or `llms-full.txt` got the props and never
+ * learned whether Figma agrees, what was measured, or what the component looks
+ * like in markup. Each is read from the same module the HTML panel renders, so
+ * the two surfaces cannot disagree.
  *
  * `guidanceEntries` is the loaded `guidance` content collection, threaded in by
  * the caller because `getCollection()` is only reachable from an Astro route
  * (see `guidance.mjs`). It defaults to empty so a caller that has no collection
- * to hand — a Node script, a test — still renders the API sections; the
+ * to hand — a Node script, a test — still renders every other section; the
  * guidance block then states that none is authored rather than vanishing.
+ *
+ * ASYNC because the example is the component's own story, evaluated
+ * (`examples.mjs`).
  */
-export function componentMarkdown(component, context = DEFAULT_CONTEXT, guidanceEntries = []) {
+export async function componentMarkdown(component, context = DEFAULT_CONTEXT, guidanceEntries = []) {
+  const { project, site } = context;
+  const guidance = guidanceFor(guidanceEntries, component, project);
+  const example = await exampleFor(component);
+  const figma = figmaMappingFor(project.id, component.tag);
+  const figmaLink = figmaLinkFor(component.tag, project);
+  const summary = component.summary || guidance?.purpose || '';
+
   const lines = [
     `# ${component.name}`,
     '',
-    `In ${context.site.fullName}, rendered under \`project/${context.project.id}.css\`.`,
+    `In ${site.fullName}, rendered under \`project/${project.id}.css\`.`,
     '',
     `\`<${component.tag}>\`${component.react ? ` · React: \`<${component.react}>\`` : ''}${
       component.status ? ` · status: ${component.status}` : ''
-    } · tier: ${component.tier}`,
+    } · tier: ${component.tier}${figmaLink ? ` · Figma: [${figmaLink.setName}](${figmaLink.href})` : ''}`,
     '',
-    component.summary ||
-      `Generated from the custom elements manifest: ${component.props.length} properties, ${component.slots.length} slots, ${component.events.length} events.`,
+    summary ||
+      `Generated from the custom elements manifest: ${component.props.length} properties, ${component.slots.length} slots, ${component.events.length} events. No description has been written for this component.`,
     '',
-    // Guidance sits ahead of the API, mirroring the HTML page order
-    // (Playground → Guidance → Parity → Checks → Install → Props). The
+    ...(component.deprecationNote ? [`**Deprecated.** ${component.deprecationNote}`, ''] : []),
+    // Guidance sits ahead of the API, mirroring the HTML page order. The
     // judgement about whether to use a component belongs before its attribute
     // table, for an agent as much as for a reader.
-    ...guidanceMarkdown(guidanceFor(guidanceEntries, component, context.project)),
-    '## Install',
+    ...guidanceMarkdown(guidance),
+    ...installMarkdown(component, context),
+    `## Properties (${component.props.length})`,
     '',
-    '```js',
-    `import '${component.importPath}';`,
-    ...(component.react ? [`import { ${component.react} } from '@southleft/al-react';`] : []),
-    '```',
-    '',
-    '## Properties',
+    'Attributes, settable in markup. Names are case-insensitive in HTML (`isDisabled` is the `isdisabled` attribute).' +
+      (figma ? ' The Figma column is the property this maps to in the Figma set, from the component contract.' : ''),
     '',
     table(
-      ['Prop', 'Type', 'Default', 'Description'],
+      ['Prop', 'Type', 'Default', ...(figma ? ['Figma'] : []), 'Description'],
       component.props.map((p) => [
-        `\`${p.name}\``,
+        `\`${p.name}\`${p.deprecated ? ' (deprecated)' : ''}`,
         `\`${p.type}\``,
         `\`${p.default}\``,
-        p.description.replace(/\n+/g, ' ') || '—',
-      ])
+        ...(figma ? [figma.get(p.name)?.label ?? 'not in the contract'] : []),
+        `${p.deprecated ? `**Deprecated** — ${p.deprecated} ` : ''}${p.description.replace(/\n+/g, ' ')}`.trim() || '—',
+      ]),
     ),
     '',
+  ];
+
+  if (component.jsProps.length || component.elementReferences.length) {
+    lines.push(
+      `## Properties (JS only) (${component.jsProps.length})`,
+      '',
+      ...(component.jsProps.length
+        ? [
+            'Public fields with NO attribute: set or read them from JavaScript (`el.selectedRowKeys = […]`), never in markup.',
+            '',
+            table(
+              ['Property', 'Type', 'Access', 'Description'],
+              component.jsProps.map((p) => [
+                `\`${p.name}\`${p.deprecated ? ' (deprecated)' : ''}`,
+                `\`${p.type}\``,
+                p.readonly ? 'read-only' : 'read / write',
+                `${p.deprecated ? `**Deprecated** — ${p.deprecated} ` : ''}${p.description}`.trim() || '—',
+              ]),
+            ),
+          ]
+        : ['None: every public property of this component has an attribute (above).']),
+      '',
+      ...(component.elementReferences.length
+        ? [
+            `Also public in the manifest, and NOT API: ${component.elementReferences
+              .map((name) => `\`${name}\``)
+              .join(', ')} — element references the component keeps on its own render tree. Do not set them.`,
+            '',
+          ]
+        : []),
+    );
+  }
+
+  lines.push(
     '## Slots',
     '',
     table(
       ['Slot', 'Description'],
-      component.slots.map((s) => [`\`${s.name}\``, s.description || '—'])
+      component.slots.map((s) => [`\`${s.name}\``, s.description || '—']),
     ),
     '',
     '## Events',
     '',
     table(
       ['Event', 'Type', 'Description'],
-      component.events.map((e) => [`\`${e.name}\``, `\`${e.type}\``, e.description || '—'])
+      component.events.map((e) => [`\`${e.name}\``, `\`${e.type}\``, e.description || '—']),
     ),
-  ];
+  );
 
   if (component.cssParts.length) {
     lines.push(
@@ -145,8 +214,8 @@ export function componentMarkdown(component, context = DEFAULT_CONTEXT, guidance
       '',
       table(
         ['Part', 'Description'],
-        component.cssParts.map((p) => [`\`${p.name}\``, p.description || '—'])
-      )
+        component.cssParts.map((p) => [`\`${p.name}\``, p.description || '—']),
+      ),
     );
   }
   if (component.cssProperties.length) {
@@ -156,8 +225,8 @@ export function componentMarkdown(component, context = DEFAULT_CONTEXT, guidance
       '',
       table(
         ['Property', 'Default', 'Description'],
-        component.cssProperties.map((p) => [`\`${p.name}\``, `\`${p.default}\``, p.description || '—'])
-      )
+        component.cssProperties.map((p) => [`\`${p.name}\``, `\`${p.default}\``, p.description || '—']),
+      ),
     );
   }
   if (component.methods.length) {
@@ -167,13 +236,195 @@ export function componentMarkdown(component, context = DEFAULT_CONTEXT, guidance
       '',
       table(
         ['Method', 'Description'],
-        component.methods.map((m) => [`\`${m.name}()\``, m.description || '—'])
-      )
+        component.methods.map((m) => [
+          `\`${m.name}()\`${m.deprecated ? ' (deprecated)' : ''}`,
+          `${m.deprecated ? `**Deprecated** — ${m.deprecated} ` : ''}${m.description}`.trim() || '—',
+        ]),
+      ),
     );
   }
 
-  lines.push('', `Source: \`libs/al-web-components/${component.modulePath}\``, '');
+  lines.push('', ...figmaMarkdown(component, context), ...accessibilityMarkdown(component), ...exampleMarkdown(component, example));
+  lines.push(`Source: \`${component.libraryRootRelative}/${component.modulePath}\``, '');
   return lines.join('\n');
+}
+
+/**
+ * The install section — the three registration paths, not one import line.
+ *
+ * A bare side-effect import defines NOTHING unless `window.alAutoRegistry` was
+ * set inline in `<head>` first (`.altitude/REGISTRATION.md`, Path 1), and no
+ * component works without its design system's stylesheet. The old section was
+ * one import line and therefore not runnable; this is the shortest complete
+ * statement, with the full model on the Get started page.
+ */
+function installMarkdown(component, context) {
+  const { project, site } = context;
+  const pkg = project.npmPackage;
+  const layer = project.brandLayer && component.libraryWorkspace === project.brandLayer.workspace ? project.brandLayer : null;
+  return [
+    '## Install',
+    '',
+    ...(component.unreleased ? [`> **${unreleasedSentence(component.unreleased)}**`, ''] : []),
+    `Load \`${pkg}/css/main.css\` and then \`${pkg}/project/${project.id}.css\` once per page, then register by ONE ` +
+      `of these paths (never two in one document). The full model: [Get started](${site.url}/get-started).`,
+    '',
+    '```html',
+    '<!-- Plain HTML / Astro / Svelte / Angular: the flag goes inline in <head>, BEFORE any module script -->',
+    '<script>window.alAutoRegistry = true;</script>',
+    `<script type="module">import '${component.importPath}';</script>`,
+    '```',
+    '',
+    ...(component.react && REACT_PACKAGE
+      ? [
+          '```jsx',
+          '// React: the wrapper registers a version-suffixed element itself; set no flag',
+          `import { ${component.react} } from '${REACT_PACKAGE}';`,
+          '```',
+          '',
+        ]
+      : []),
+    '```js',
+    '// Micro-frontend: own the tag namespace; a suffix AND the elements are required',
+    `import { registerAltitude } from '${pkg}/directives/register';`,
+    `import { ${component.className} } from '${component.importPath}';`,
+    `registerAltitude({ mode: 'versioned', suffix: '1-0-0' }, [[${component.className}.el, ${component.className}]]);`,
+    '```',
+    '',
+    ...(layer
+      ? [
+          `This component ships in ${site.fullName}'s brand layer (\`${layer.workspace}\`${layer.isPrivate ? ', a private workspace package' : ''}).` +
+            (Object.keys(layer.supersedes ?? {}).includes(component.tag)
+              ? ` It REPLACES the base \`<${component.tag}>\` under the same tag: import this module, never the base one as well, and evaluate it before any base module that defines \`<${component.tag}>\` — \`customElements.define\` is first-come.`
+              : ''),
+          '',
+        ]
+      : []),
+  ];
+}
+
+/** The Figma section — the parity panel, the contract mapping and Code Connect, as text. */
+function figmaMarkdown(component, context) {
+  const { project } = context;
+  const rows = parityForProject(component.tag, project);
+  const codeConnect = codeConnectFor(project.id, component.tag);
+  const lines = ['## Figma', ''];
+  if (!PARITY_AVAILABLE) {
+    lines.push(`Parity could not be computed for this build: ${PARITY_FAILURES.map((f) => f.reason).join('; ')}`, '');
+  } else if (rows.length === 0) {
+    lines.push(untrackedNoteFor(component, project).text, '');
+  }
+  for (const row of rows) {
+    const display = parityDisplay(row);
+    const comparison = propertyComparison(row);
+    const link = figmaLinkFor(component.tag, project);
+    lines.push(
+      `- Figma file: ${row.figmaFileName ? `“${row.figmaFileName}”` : 'this project’s file'}${
+        row.figmaFileName && row.figmaFileName !== row.projectName ? ` (${row.projectName})` : ''
+      }`,
+      `- Set: ${row.figmaSetName ? `“${row.figmaSetName}”${row.figmaSetAbsent ? ' — NOT FOUND in the file at the last read' : ''}` : 'none mapped'}` +
+        `${link ? ` · [open in Figma](${link.href}) · node \`${row.figmaNodeId}\`` : ''}`,
+      `- Status: **${display.label}** (engine: \`${row.status}\`) — ${display.blurb}`,
+      `- Decided by: ${DRIFT_BASIS[row.driftBasis]?.label ?? row.driftBasis}; last confirmed sync: ${row.lastSyncDate ? row.lastSyncDate.slice(0, 10) : 'never'}; Figma side: ${
+        row.figmaSetAbsent ? 'set not found' : row.figmaObserved ? 'observed' : row.observationProvenance === 'stale-file' ? 'stale (read from a different file)' : 'never observed'
+      }`,
+      `- Property comparison: ${
+        comparison.state === 'none'
+          ? 'not available (no canvas facts for this set)'
+          : comparison.state === 'not-compared'
+            ? 'ran over zero facts — NOT a 1:1 result'
+            : comparison.count === 0
+              ? `1:1 on every compared property${row.disagreementSource === 'projection' ? ' (from the tracked canvas projection)' : ''}`
+              : `${comparison.count} disagreement${comparison.count === 1 ? '' : 's'}${row.disagreementSource === 'projection' ? ' (from the tracked canvas projection)' : ''}`
+      }`,
+      `- Code Connect: ${codeConnect.state === 'generated' ? `generated for ${codeConnect.surfaces.join(' and ')} (${codeConnect.files.map((f) => `\`${f}\``).join(', ')}). ${codeConnect.reason}` : codeConnect.reason}`,
+      '',
+    );
+    if (row.contractDiff?.mismatches?.length) {
+      lines.push(
+        table(
+          ['Property', 'Difference', 'Code options / Figma options'],
+          row.contractDiff.mismatches.map((m) => [
+            `\`${m.property}\``,
+            m.kind === 'option-count' ? 'different number of variant values' : m.kind,
+            `${m.codeOptions} / ${m.figmaOptions}`,
+          ]),
+        ),
+        '',
+      );
+    }
+    if (comparison.state === 'compared' && comparison.count > 0) {
+      lines.push(
+        table(
+          ['Property', 'Dimension', 'Disagreement', 'Code', 'Figma canvas'],
+          row.disagreements.map((d) => [
+            `\`${d.key}\``,
+            d.dimension,
+            d.kind,
+            Array.isArray(d.code) ? d.code.join(', ') : d.code ?? '—',
+            Array.isArray(d.canvas) ? d.canvas.join(', ') : d.canvas ?? '—',
+          ]),
+        ),
+        '',
+      );
+    }
+    if (row.note) lines.push(row.note, '');
+  }
+  if (!rows.length) {
+    lines.push(`Code Connect: ${codeConnect.state === 'generated' ? `generated (${codeConnect.files.join(', ')})` : codeConnect.reason}`, '');
+  }
+  return lines;
+}
+
+/** The accessibility section — the checks panel, as text. */
+function accessibilityMarkdown(component) {
+  const checks = a11yFor(component);
+  const lines = ['## Accessibility', ''];
+  if (!A11Y_REPORT.available) {
+    return [...lines, `NOT MEASURED — ${A11Y_REPORT.reason} Regenerate with \`${A11Y_REPORT.command}\`.`, ''];
+  }
+  if (!checks.measured) return [...lines, `NOT MEASURED — ${checks.reason}`, ''];
+  lines.push(
+    `Measured ${A11Y_REPORT.generated.slice(0, 10)} with axe ${A11Y_REPORT.source.axeVersion} (${A11Y_REPORT.source.axeTags.join(', ')}) ` +
+      `on ${checks.storyCount} ${checks.storyCount === 1 ? 'story' : 'stories'}${checks.surfaceNote ? ` — ${checks.surfaceNote.replace(/\.$/, '')}` : ''}. ` +
+      'A missing result is not a pass, and this is not a certification.',
+    '',
+    table(
+      ['Check', 'State', 'Evidence', 'Detail'],
+      checks.rows.map((row) => [row.label, row.state.toUpperCase(), row.evidence, row.detail ?? '—']),
+    ),
+    '',
+  );
+  const violations = [...checks.violations, ...checks.contrastViolations];
+  lines.push(
+    violations.length
+      ? `Open violations: ${violations.map((v) => `\`${v.id}\` (${v.nodes} node${v.nodes === 1 ? '' : 's'})`).join(', ')}.`
+      : 'No open violations, contrast included.',
+    '',
+  );
+  if (checks.errored.length) {
+    lines.push(`Unmeasured stories (result unknown, not clean): ${checks.errored.map((e) => e.id).join(', ')}.`, '');
+  }
+  return lines;
+}
+
+/** The example section — the playground's markup, from the component's own story. */
+function exampleMarkdown(component, example) {
+  if (!example?.ok) {
+    return ['## Example', '', `No static example: ${example?.reason ?? 'the story could not be read'}.`, ''];
+  }
+  return [
+    '## Example',
+    '',
+    `The \`${example.story}\` story of \`${component.libraryRootRelative}/components/${component.slug}/${component.slug}.stories.ts\` — the markup this component's preview renders${
+      example.styles ? ' (the story also ships fixture styles for its slotted content, omitted here)' : ''
+    }:`,
+    '',
+    '```html',
+    example.html,
+    '```',
+    '',
+  ];
 }
 
 /** The Overview page, as Markdown. */
@@ -197,6 +448,7 @@ export function overviewMarkdown(context = DEFAULT_CONTEXT) {
     `- Components with a React wrapper: ${registry.stats.withReact}`,
     `- Design tokens: ${TOKEN_COUNT}`,
     `- Design system stylesheet: \`project/${project.id}.css\``,
+    `- Install: \`pnpm add ${project.npmPackage}\` — then [Get started](${site.url}/get-started) (stylesheets, registration, theme host)`,
     '',
     '## Taxonomy',
     '',
@@ -238,27 +490,43 @@ export function componentsIndexMarkdown(context = DEFAULT_CONTEXT) {
 /** The Foundations page, as Markdown. */
 export function foundationsMarkdown(context = DEFAULT_CONTEXT) {
   const ramps = colorRamps();
-  const overrides = brandOverrides(context.project.brand);
+  const overrides = brandOverrides(context.project, DEFAULT_PROJECT);
+  const values = tokenValuesFor(context.project);
   return [
     '# Foundations',
     '',
-    `Read at build time from the published token layer — ${TOKEN_COUNT} tokens.`,
+    `Read at build time from the published token layer — ${TOKEN_COUNT} tokens. The ramps and scales below are ` +
+      `the base bundle's; the light and dark value of every token under this system's stylesheet is in ` +
+      `[llms-tokens.txt](${context.site.url}/llms-tokens.txt).`,
     '',
     `## Brand — \`${context.project.brand}\``,
     '',
     overrides.available
       ? overrides.properties.length
-        ? `This system redeclares ${overrides.properties.length} of those properties in ` +
-          `\`project/${context.project.id}.css\`; everything else resolves to the base bundle.`
+        ? `\`${overrides.file}\` resolves ${overrides.properties.length} of ${overrides.compared} tokens to a different ` +
+          `value from the reference system (${overrides.reference.name}), in light, dark or both. Every other token ` +
+          'resolves to the same value. Only the differing rows are listed.'
         : overrides.reason
       : overrides.reason,
     '',
     ...(overrides.properties.length
       ? [
           table(
-            ['Property', 'Brand value', 'Base value'],
-            overrides.properties.map((p) => [`\`${p.name}\``, p.value, p.base ?? '—'])
+            ['Property', 'Differs in', 'This system (light / dark)', 'Reference (light / dark)'],
+            overrides.properties.map((p) => [
+              `\`${p.name}\``,
+              p.modes.join(' + '),
+              p.light === p.dark ? p.light : `${p.light} / ${p.dark}`,
+              p.referenceLight === p.referenceDark ? p.referenceLight ?? '—' : `${p.referenceLight} / ${p.referenceDark}`,
+            ]),
           ),
+          '',
+        ]
+      : []),
+    ...(values.valueOnly.length
+      ? [
+          `Not custom properties: ${values.valueOnly.map((name) => `\`${name}\``).join(', ')} are values only (tokens.json and ` +
+            'the SCSS variables) — a custom property cannot be read in a media query, so `var(--…)` with these names resolves to nothing.',
           '',
         ]
       : []),
@@ -344,7 +612,7 @@ export function motionMarkdown(context = DEFAULT_CONTEXT) {
     '- **Tier 2** — theme roles: `--al-theme-animation-{duration,timing}-role-*`, repointed by the',
     '  `<al-theme motion>` axis. This is the layer a component reads. Pure CSS.',
     '- **Tier 3** — choreography: multi-element, multi-phase sequences run from JS',
-    '  (`@southleft/al-web-components/motion`). Use it only when more than one element has to move',
+    '  (`altitude-web-components/motion`). Use it only when more than one element has to move',
     '  in a coordinated way.',
     '',
     '## Tier 1 — duration',
@@ -439,7 +707,7 @@ export function motionMarkdown(context = DEFAULT_CONTEXT) {
     ),
     '',
     '```js',
-    "import { run, animatePreset } from '@southleft/al-web-components/motion';",
+    "import { run, animatePreset } from 'altitude-web-components/motion';",
     '',
     "await run('modal-exit', dialogEl);   // never rejects; no-ops on the server",
     "await animatePreset(cardEl, 'blur-up', { delay: '80ms' });",
@@ -449,7 +717,7 @@ export function motionMarkdown(context = DEFAULT_CONTEXT) {
     '`IntersectionObserver` and disconnects it in `hostDisconnected()`:',
     '',
     '```ts',
-    "import { MotionController } from '@southleft/al-web-components/controllers/motion';",
+    "import { MotionController } from 'altitude-web-components/controllers/motion';",
     '',
     'protected motion = new MotionController(this);',
     "this.motion.reveal(this.renderRoot.querySelector('.grid'), 'grid-reveal');",
@@ -482,7 +750,7 @@ export function motionMarkdown(context = DEFAULT_CONTEXT) {
     'default whatever the reader asked their OS for.',
     '',
     '```js',
-    "import { createCache, isReducedMotion } from '@southleft/al-web-components/motion';",
+    "import { createCache, isReducedMotion } from 'altitude-web-components/motion';",
     '',
     'if (isReducedMotion(el, createCache())) {',
     '  el.replaceChildren(nextView);   // jump straight to the end state',
@@ -666,8 +934,8 @@ export function iconsMarkdown(context = DEFAULT_CONTEXT) {
     'glyphs you never name are never bundled.',
     '',
     '```js',
-    "import { caretDown, magnifyingGlass } from '@southleft/al-web-components/components/icon/glyphs';",
-    "import { registerIcons } from '@southleft/al-web-components/components/icon/registry';",
+    "import { caretDown, magnifyingGlass } from 'altitude-web-components/components/icon/glyphs';",
+    "import { registerIcons } from 'altitude-web-components/components/icon/registry';",
     '',
     "registerIcons({ 'caret-down': caretDown, 'magnifying-glass': magnifyingGlass });",
     '```',
@@ -685,7 +953,7 @@ export function iconsMarkdown(context = DEFAULT_CONTEXT) {
     'gzipped plus one request per glyph, and it cannot render server-side:',
     '',
     '```js',
-    "import '@southleft/al-web-components/components/icon/lazy';",
+    "import 'altitude-web-components/components/icon/lazy';",
     '```',
     '',
     `## Deprecated elements (${LEGACY_COUNT})`,
@@ -733,7 +1001,7 @@ export function iconsMarkdown(context = DEFAULT_CONTEXT) {
 /**
  * The Utilities page, as Markdown.
  *
- * Same source as the HTML page (`lib/utilities.mjs`): the four stylesheets in
+ * Same source as the HTML page (`lib/utilities.mjs`): the stylesheets in
  * `styles/core/utilities/` plus the breakpoint variables, parsed rather than
  * restated. The generated grid classes are described by their RULE and not
  * enumerated — 12 spans × 7 breakpoints × 4 families is 336 rows of the same
@@ -747,6 +1015,7 @@ export function utilitiesMarkdown(context = DEFAULT_CONTEXT) {
   const alignment = gridAlignmentClasses();
   const typography = typographyClasses();
   const visibility = visibilityClasses();
+  const numeric = numericClasses();
   const flat = (row) => row.declarations.map((d) => `${d.property}: ${d.value}`).join('; ');
 
   return [
@@ -853,6 +1122,23 @@ export function utilitiesMarkdown(context = DEFAULT_CONTEXT) {
       ])
     ),
     '',
+    `## Numeric (${numeric.length})`,
+    '',
+    table(
+      ['Class', 'Declares', 'Via'],
+      numeric.map((row) => [
+        `\`.${row.className}\``,
+        `\`${flat(row)}\``,
+        row.via ? `\`${row.via}\`` : '—',
+      ])
+    ),
+    '',
+    'Tabular figures: every digit gets the same width, so a column of prices or a ticking counter',
+    'lines up on its decimal places. Put the class on the element that holds the digits, next to its',
+    'type class (`al-u-theme-typography-body-sm al-u-tabular-nums`). The type classes set the `font`',
+    'shorthand, which resets this, so a descendant with its own type class goes back to proportional',
+    'figures. Leave a lone hero figure proportional. Component styles use the mixin.',
+    '',
     `## Visibility (${visibility.length})`,
     '',
     table(
@@ -866,7 +1152,109 @@ export function utilitiesMarkdown(context = DEFAULT_CONTEXT) {
     '',
     '`.al-u-is-vishidden` keeps content in the accessibility tree while removing it visually — for a',
     'label a screen reader needs and a sighted reader does not. It is not a way to hide content; use',
-    '`hidden` for that.',
+    '`hidden` for that. It hides `al-*` components too, whatever display their host declares.',
     '',
+  ].join('\n');
+}
+
+/**
+ * Get started, as Markdown — the generated quick start for this design system,
+ * then `.altitude/REGISTRATION.md` verbatim (same rule as `/migration.md`: a
+ * paraphrase of a registration rule is a broken build).
+ */
+export function getStartedMarkdown(context = DEFAULT_CONTEXT) {
+  const { site } = context;
+  const start = quickStart(context);
+  return [
+    '# Get started',
+    '',
+    `Four things, in this order, before any ${site.fullName} component renders in your app. Package names and paths ` +
+      `are read from the repository at build time; the registration model is \`${REGISTRATION.path}\`, reproduced in full below.`,
+    '',
+    ...start.steps.flatMap((step, i) => [
+      `## ${i + 1}. ${step.title}`,
+      '',
+      ...step.body.flatMap((line) => [line, '']),
+      ...step.code.flatMap((block) => [`${block.label}:`, '', `\`\`\`${block.lang}`, block.text, '```', '']),
+    ]),
+    `## The whole page — ${start.page.label}`,
+    '',
+    `\`\`\`${start.page.lang}`,
+    start.page.text,
+    '```',
+    '',
+    '---',
+    '',
+    `_The registration model, served verbatim from \`${REGISTRATION.path}\` in the repository._`,
+    '',
+    registrationSource(),
+  ].join('\n');
+}
+
+/** A pattern's one-line entry, shared by the index and llms.txt. */
+export function patternLine(pattern, context = DEFAULT_CONTEXT) {
+  return (
+    `[${pattern.name}](${context.site.url}/patterns/${pattern.slug}) — ` +
+    `${pattern.stories.length} ${pattern.stories.length === 1 ? 'variant' : 'variants'}, ` +
+    `${pattern.components.map((c) => `\`<${c.tag}>\``).join(', ')}` +
+    `${pattern.description ? `. ${pattern.description}` : ''}` +
+    `${pattern.reason ? `${pattern.components.length || pattern.description ? ' ' : ''}**Not rendered:** ${pattern.reason}.` : ''}`
+  );
+}
+
+/** The Patterns index, as Markdown. Async: patterns are rendered stories. */
+export async function patternsIndexMarkdown(context = DEFAULT_CONTEXT) {
+  const { patterns, skipped } = await patternsFor(context);
+  return [
+    `# Patterns (${patterns.length})`,
+    '',
+    `Compositions of ${context.site.fullName} components, each rendered from a \`Patterns/…\` story the library ` +
+      'authors beside its components, and checked against the custom elements manifest at build time. Copy the ' +
+      'markup as written: it uses only elements and attributes the manifest declares, arranges with `<al-layout>`, ' +
+      'and styles with tokens.',
+    '',
+    ...(patterns.length
+      ? patterns.map((pattern) => `- ${pattern.group ? `${pattern.group} / ` : ''}${patternLine(pattern, context)}`)
+      : [
+          '_No patterns have been authored yet._ A pattern is a `patterns/<name>.stories.ts` file in a component ' +
+            'library, whose default export\'s `title` starts with `Patterns/`.',
+        ]),
+    '',
+    ...(skipped.length ? [`Not listed: ${skipped.map((item) => `\`${item.file}\` (${item.reason})`).join('; ')}.`, ''] : []),
+  ].join('\n');
+}
+
+/** One pattern, as Markdown: every story's markup and its manifest check. */
+export function patternMarkdown(pattern, context = DEFAULT_CONTEXT) {
+  return [
+    `# ${pattern.name}`,
+    '',
+    `Pattern${pattern.group ? ` (${pattern.group})` : ''} in ${context.site.fullName}, rendered under \`project/${context.project.id}.css\` ` +
+      `from \`${pattern.source}\` (title \`${pattern.title}\`).`,
+    '',
+    ...(pattern.description ? [pattern.description, ''] : []),
+    ...(pattern.reason ? [`**Not rendered:** ${pattern.reason}. There is no markup to copy on this page.`, ''] : []),
+    `Uses: ${pattern.components
+      .map((c) => (c.slug ? `[\`<${c.tag}>\`](${context.site.url}/components/${c.slug})` : `\`<${c.tag}>\``))
+      .join(', ')}.`,
+    '',
+    ...pattern.stories.flatMap((story) => [
+      `## ${story.name}`,
+      '',
+      ...(story.description ? [story.description, ''] : []),
+      ...(story.ok
+        ? [
+            story.errors.length
+              ? `**${story.errors.length} manifest error${story.errors.length === 1 ? '' : 's'}** — do not copy as is: ${story.errors.join('; ')}.`
+              : 'Checked against the custom elements manifest: every element and attribute exists.',
+            ...(story.warnings.length ? [`Warnings: ${story.warnings.join('; ')}.`] : []),
+            '',
+            '```html',
+            story.html,
+            '```',
+            '',
+          ]
+        : [`Not rendered: ${story.reason}.`, '']),
+    ]),
   ].join('\n');
 }

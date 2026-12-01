@@ -8,6 +8,7 @@
  * derived numbers. No component name and no count is typed on this page.
  */
 import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
 
 interface Props {
   context: any;
@@ -24,7 +25,7 @@ const { registry, site, href } = context;
   active="components"
 >
   <div class="page">
-    <div class="micro">INDEX / 05</div>
+    <div class="micro">{indexEyebrow('components')}</div>
     <!-- ARRANGEMENT IS <al-layout> (R4) — title vs. the "n SHOWN" readout. -->
     <al-layout direction="row" wrap justify="between" align="end" class="components-head">
       <h1 class="t-page-title">Components</h1>

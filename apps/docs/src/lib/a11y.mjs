@@ -2,17 +2,17 @@
  * Accessibility results, for the docs site. Build time only.
  *
  * WHERE THE NUMBERS COME FROM. `.altitude/a11y/report.json`, written by
- * `scripts/build-a11y-report.mjs`: axe-core run against a static Storybook
- * build, story by story, with every rule outcome recorded per component. This
- * module reads that file and joins it to the component registry. It computes no
+ * `scripts/build-a11y-report.mjs`: axe-core run against the static STORY
+ * FIXTURE build (`libs/al-web-components/story-fixture`, which renders every
+ * component story with real Lit — Storybook itself was retired 2026-08-25),
+ * story by story, with every rule outcome recorded per component. This module
+ * reads that file and joins it to the component registry. It computes no
  * result of its own and contains no component name, rule id, or count.
  *
- * WHAT REPLACED WHAT. In Storybook this surface is
- * `.storybook/blocks/a11y-report.tsx` — 363 lines that re-implement the
- * addon-a11y panel inside the preview iframe, because docs blocks render there
- * and addon panels do not exist in that context. It re-runs axe in the browser
- * on every page view, which means the result depends on when you looked. Here
- * the run happens once, on a known build, and the page states which build.
+ * WHAT REPLACED WHAT. The retired Storybook re-ran axe in the browser on every
+ * page view (`.storybook/blocks/a11y-report.tsx`), which meant the result
+ * depended on when you looked. Here the run happens once, on a known build,
+ * and the page states which build.
  *
  * THE FOUR ROWS come from Carbon's per-component accessibility status
  * (default state / advanced states / screen reader / keyboard navigation).
@@ -21,7 +21,7 @@
  *
  *   default state       — axe on the component's default story          MEASURED
  *   advanced states     — axe on its remaining stories                  MEASURED
- *   keyboard navigation — Storybook `play-fn` interaction coverage,     PARTIAL
+ *   keyboard navigation — story `play` function interaction coverage,   PARTIAL
  *                         plus a manual record if one exists
  *   screen reader       — manual record only                            MANUAL
  *
@@ -30,23 +30,32 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
+import { COMPONENTS } from './registry.mjs';
 
 const REPO_ROOT = repoRoot();
 const REPORT_PATH = path.join(REPO_ROOT, '.altitude', 'a11y', 'report.json');
 /**
  * The SECOND measurement surface. `build-a11y-docs-report.mjs` runs axe against
- * the built documentation site for components the Storybook run cannot reach —
- * today, the nine components of the Southleft brand layer, whose own Storybook
- * was retired. Same axe version, same WCAG tags, one story instead of all of
- * them; the record says so, and this module never lets it outrank a Storybook
- * record for the same component.
+ * the built documentation site for components the story-fixture run cannot
+ * reach — today, the components of a brand layer, which the fixture does not
+ * render. Same axe version, same WCAG tags, one story instead of all of them;
+ * the record says so, and this module never lets it outrank a fixture record
+ * for the same component.
  */
 const DOCS_REPORT_PATH = path.join(REPO_ROOT, '.altitude', 'a11y', 'report-docs.json');
 const MANUAL_PATH = path.join(REPO_ROOT, '.altitude', 'a11y', 'manual-tests.json');
 
-/** Regenerate line printed in the panel when the report is missing or stale. */
-export const A11Y_COMMAND =
-  'pnpm --filter @southleft/al-web-components exec storybook build --output-dir <dir> && node scripts/build-a11y-report.mjs --storybook <dir>';
+/**
+ * Regenerate line printed in the panel when the report is missing or stale.
+ *
+ * The root script builds the story fixture and points the report at it
+ * (`package.json` `a11y:report:fixture`). It used to print a `storybook build`
+ * command — a CLI the library no longer depends on, so the instruction failed.
+ */
+export const A11Y_COMMAND = 'pnpm run a11y:report:fixture';
+
+/** The same, for the brand-layer measurement taken from the built docs site. */
+export const A11Y_DOCS_COMMAND = 'pnpm --filter al-app-docs build && pnpm run a11y:report:docs';
 
 function readJson(file) {
   try {
@@ -61,6 +70,67 @@ const docsReport = readJson(DOCS_REPORT_PATH);
 const manual = readJson(MANUAL_PATH);
 
 /**
+ * WHICH LIBRARY THE AXE RUN ACTUALLY COVERED.
+ *
+ * The report STATES it, in `source.measuredLibrary`. It used to be derived by
+ * splitting `source.gateConfig` on `/.storybook/`, which tied these panels to a
+ * directory being deleted and to the assumption that a fixture always lives
+ * inside a Storybook. The fallback below keeps an older report readable rather
+ * than silently attributing it to nothing.
+ */
+const MEASURED_LIBRARY = (() => {
+  const stated = report.data?.source?.measuredLibrary;
+  if (stated) return stated;
+  // Pre-2026-08-25 reports: derive it the old way.
+  const gateConfig = report.data?.source?.gateConfig ?? '';
+  const [root] = gateConfig.split('/.storybook/');
+  return root && root !== gateConfig ? root : null;
+})();
+
+/**
+ * THE TOTALS THIS SITE PUBLISHES COUNT ONLY WHAT IT DOCUMENTS.
+ *
+ * The report's own `totals` count every component the fixture build happened
+ * to render, and a local fixture build renders whatever is in the working
+ * tree. The report committed on 2026-11-29 measured an untracked,
+ * unreleased `announcement` directory, so the overview and llms-a11y.txt read
+ * "76/77 clean, 656 stories" for a library that documents 76 components, 75 of
+ * them clean, across 648 stories. Recomputed here, with the report's own
+ * formula (scripts/build-a11y-report.mjs `totals`), over the records whose slug
+ * is a documented component of the measured library. What was dropped is kept
+ * (`undocumented`), and `reportTotals` is the file's figure, unchanged.
+ *
+ * @param {Record<string, object>} components the report's `components`
+ * @param {Set<string>} documented slugs this site documents in the measured library
+ * @param {object} reportTotals the report's own `totals`
+ */
+export function documentedTotals(components, documented, reportTotals = {}) {
+  const records = Object.entries(components ?? {});
+  const kept = records.filter(([slug]) => documented.has(slug)).map(([, record]) => record);
+  const sum = (pick) => kept.reduce((n, record) => n + pick(record), 0);
+  return {
+    totals: {
+      stories: sum((record) => Number(record.storyCount) || 0),
+      storiesErrored: sum((record) => (Array.isArray(record.errored) ? record.errored.length : 0)),
+      componentsMeasured: kept.length,
+      componentsClean: kept.filter((record) => record.clean).length,
+      structuralViolations: sum((record) => (record.violations ?? []).length),
+      contrastViolations: sum((record) => (record.contrastViolations ?? []).length),
+      unattributedStories: reportTotals.unattributedStories ?? 0,
+    },
+    undocumented: records.map(([slug]) => slug).filter((slug) => !documented.has(slug)).sort(),
+  };
+}
+
+const DOCUMENTED = report.data
+  ? documentedTotals(
+      report.data.components,
+      new Set(COMPONENTS.filter((component) => fromMeasuredLibrary(component)).map((component) => component.slug)),
+      report.data.totals,
+    )
+  : null;
+
+/**
  * Report-level facts, including its absence. A missing report is rendered as
  * "not measured", never as a clean bill of health — the whole point of the
  * spec's "make failure visible" requirement.
@@ -70,7 +140,12 @@ export const A11Y_REPORT = report.data
       available: true,
       generated: report.data.generated,
       source: report.data.source,
-      totals: report.data.totals,
+      /** Over the documented components only (see `documentedTotals`). */
+      totals: DOCUMENTED.totals,
+      /** The report file's own totals, which may count components this site does not document. */
+      reportTotals: report.data.totals,
+      /** Slugs the report measured that this site does not document, left out of `totals`. */
+      undocumented: DOCUMENTED.undocumented,
       /** The path is relative so the public page never quotes a local build dir. */
       artifact: '.altitude/a11y/report.json',
     }
@@ -97,24 +172,6 @@ function manualFor(slug) {
 }
 
 /**
- * WHICH LIBRARY THE AXE RUN ACTUALLY COVERED.
- *
- * The report STATES it, in `source.measuredLibrary`. It used to be derived by
- * splitting `source.gateConfig` on `/.storybook/`, which tied these panels to a
- * directory being deleted and to the assumption that a fixture always lives
- * inside a Storybook. The fallback below keeps an older report readable rather
- * than silently attributing it to nothing.
- */
-const MEASURED_LIBRARY = (() => {
-  const stated = report.data?.source?.measuredLibrary;
-  if (stated) return stated;
-  // Pre-2026-08-25 reports: derive it the old way.
-  const gateConfig = report.data?.source?.gateConfig ?? '';
-  const [root] = gateConfig.split('/.storybook/');
-  return root && root !== gateConfig ? root : null;
-})();
-
-/**
  * Why a component has no axe result — and it matters which reason it is.
  *
  * "No stories in the measured build" was the only answer this panel had, and on
@@ -128,7 +185,7 @@ const MEASURED_LIBRARY = (() => {
  * the true answer. Outside it, the honest answer names both libraries and says
  * the gap is in coverage, not in authoring.
  */
-/** Is this component part of the library the Storybook run covered? */
+/** Is this component part of the library the story-fixture run covered? */
 function fromMeasuredLibrary(component) {
   const root = String(component.libraryRoot ?? '').replace(/\\/g, '/');
   return !MEASURED_LIBRARY || root.endsWith(MEASURED_LIBRARY);
@@ -143,15 +200,21 @@ function fromMeasuredLibrary(component) {
  * one. So each side is confirmed against the component's own library before it
  * is used: the Storybook record only for a component of the library that run
  * covered, the docs record only when its `libraryWorkspace` matches. Without
- * that check the brand header would inherit the Altitude header's results — a
+ * that check the brand header would inherit the base header's results — a
  * clean bill of health measured on a different component.
  *
- * Storybook wins where both exist: it measures every story, a docs page one.
+ * The fixture wins where both exist: it measures every story, a docs page one.
+ *
+ * A record WITHOUT `libraryRoot` (a bare `{ slug }`) cannot be placed in a
+ * library, so it is refused outright instead of guessed at. Callers used to pass
+ * `component.slug`, which silently read as "outside the measured library" and
+ * published 65 of 67 components as NOT MEASURED in status.json and
+ * llms-a11y.txt while the HTML panels, which passed the record, said measured.
  */
 function recordFor(component) {
   if (fromMeasuredLibrary(component)) {
-    const fromStorybook = report.data?.components?.[component.slug];
-    if (fromStorybook) return { record: fromStorybook, surface: 'storybook' };
+    const fromFixture = report.data?.components?.[component.slug];
+    if (fromFixture) return { record: fromFixture, surface: 'fixture' };
   }
   const fromDocs = docsReport.data?.components?.[component.slug];
   if (
@@ -167,15 +230,15 @@ function recordFor(component) {
 
 function notMeasuredReason(component) {
   if (fromMeasuredLibrary(component)) {
-    return 'This component has no stories in the measured Storybook build, so axe never ran against it.';
+    return 'This component has no stories in the measured story-fixture build, so axe never ran against it.';
   }
 
-  const owner = component.libraryWorkspace ? `${component.libraryWorkspace} ` : '';
+  const owner = component.libraryWorkspace ?? 'a separate package';
   return (
-    `The axe run measures ${MEASURED_LIBRARY}'s Storybook. This component ships in ` +
-    `${owner}— a separate package with no Storybook in the measured set — so axe has not ` +
-    'been pointed at it yet. It is not that the component lacks stories: the preview above ' +
-    'is rendered from them.'
+    `The axe run measures ${MEASURED_LIBRARY} through its story fixture. This component ships in ` +
+    `${owner}, which is not in the fixture's measured set, and the docs-site measurement ` +
+    `(\`${A11Y_DOCS_COMMAND}\`) has no record for it yet. It is not that the component lacks ` +
+    'stories: the preview on its page is rendered from them.'
   );
 }
 
@@ -189,9 +252,16 @@ function notMeasuredReason(component) {
  *   'not-recorded'  needs a human, and no human has recorded one
  */
 export function a11yFor(component) {
-  // Callers used to pass a bare slug. Accept both so a stale call site degrades
-  // to the old (less specific) message rather than throwing.
-  const record_ = typeof component === 'string' ? { slug: component } : component;
+  // A bare slug cannot be attributed to a library (see recordFor), and every
+  // call site that passed one published a false NOT MEASURED. Refuse it loudly.
+  if (typeof component === 'string' || !component?.libraryRoot) {
+    throw new TypeError(
+      `a11yFor() needs the full component record (with libraryRoot), not ${
+        typeof component === 'string' ? `the bare slug "${component}"` : 'a partial record'
+      } — a slug cannot say which library was measured.`,
+    );
+  }
+  const record_ = component;
   const slug = record_.slug;
   const { record: measured, surface } = recordFor(record_);
   const record = manualFor(slug);
@@ -276,14 +346,14 @@ export function a11yFor(component) {
 
   return {
     measured: true,
-    /** 'storybook' (every story) or 'docs' (the default story, on this site). */
+    /** 'fixture' (every story, story-fixture build) or 'docs' (the default story, on this site). */
     surface,
     /** Stated on the panel, so a reader never has to assume which run this was. */
     surfaceNote:
       surface === 'docs'
         ? `Measured by axe on this documentation site’s own preview of the default story — ${
             record_.libraryWorkspace ?? 'this package'
-          } has no Storybook in the measured set.`
+          } is not in the story fixture’s measured set.`
         : null,
     storyCount: component_.storyCount,
     /*

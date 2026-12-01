@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-breadcrumbs-item.schema.json",
   "title": "ALBreadcrumbsItem (al-breadcrumbs-item)",
-  "description": "Component: al-breadcrumbs-item",
+  "description": "One step of an `<al-breadcrumbs>` trail: a link to an ancestor page, or the current page as plain\ntext. Use it only inside `<al-breadcrumbs>`, which marks the last item as current and adds the\nseparators.\n\nGive every ancestor an `href` so it renders a real link. The current item (`isCurrent`, set by the\nparent on the last item) renders plain text with `aria-current=\"page\"` when it has no `href`, or a\nlink removed from the tab order when it has one. A non-current item without `href` renders a\n`<button>` that does nothing by itself: handle its `click` (for client-side routing) or give it an\n`href`.",
   "type": "object",
   "altitude": {
     "tagName": "al-breadcrumbs-item",
@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "The breadcrumb item's content, typically text",
+        "description": "The item's label: the page title, optionally preceded by an `<al-icon>`.",
         "name": ""
       }
     ],
@@ -33,11 +33,11 @@
       "additionalProperties": false,
       "properties": {
         "href": {
-          "description": "Link URL",
+          "description": "URL of the page this item links to; without it the item renders text or a button.",
           "type": "string"
         },
         "target": {
-          "description": "Target attribute for a link (i.e. set to _blank to open in new tab)",
+          "description": "Where the link opens (`_blank` for a new tab); used only with `href`.",
           "type": "string",
           "enum": [
             "_blank",
@@ -47,15 +47,11 @@
           ]
         },
         "isCurrent": {
-          "description": "Indicates if this the is the currently active breadcrumb item\n- **true** This is the current breadcrumb\n- **false** This is not the current breadcrumb",
-          "type": "boolean"
-        },
-        "isTruncated": {
-          "description": "Truncated attribute\n- Dynamically set by the ALBreadcrumbs\n- **true** The slotted content does not display in an <a></a> or <button></button>\n- **false** The slotted content does displays in an <a></a> or <button></button>",
+          "description": "Marks the item as the current page: `aria-current=\"page\"`, out of the tab order, no hover.\n\n`<al-breadcrumbs>` sets it on its last item and clears it on the others, so you only set it on\nan item used outside a breadcrumbs trail.",
           "type": "boolean"
         },
         "hasSeparator": {
-          "description": "Indicates whether or not to add a separator icon after the breadcrumb item",
+          "description": "Shows the \"/\" separator after the item.\n\n`<al-breadcrumbs>` sets it on every item except the last, so you only set it on an item used\noutside a breadcrumbs trail.",
           "type": "boolean"
         }
       }

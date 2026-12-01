@@ -194,8 +194,8 @@ export function guidanceJson(context, entries) {
     $comment:
       'Generated at build time by apps/docs/src/lib/guidance.mjs from the `guidance` content collection ' +
       '(apps/docs/src/content/guidance/**.yaml, schema-enforced by apps/docs/src/content.config.ts). Read by ' +
-      'the design-system MCP (libs/altitude-mcp/src/lib/docs-artifacts.mjs) so `altitude_get_component` can hand an ' +
-      'agent the same judgement the docs page shows. Never hand-edit: edit the YAML.',
+      'the design-system MCP server, so its `altitude_get_component` tool can hand an agent the same judgement ' +
+      'the docs page shows. Never hand-edit: edit the YAML.',
     site: site.url,
     project: { id: project.id, name: project.name, brand: project.brand, scoped: registry.scope.scoped },
     generated: new Date().toISOString(),

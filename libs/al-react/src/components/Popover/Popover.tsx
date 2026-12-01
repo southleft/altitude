@@ -1,6 +1,6 @@
 'use client';
 
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import { ALPopover as ALWebPopover } from '@southleft/al-web-components/components/popover';
 import register from '@southleft/al-web-components/directives/register';
 import React from 'react';
@@ -11,13 +11,15 @@ const elementMap = register({
   suffix: PackageJson.version
 });
 
+export type ALPopoverToggleEvent = CustomEvent<{ active: boolean }>;
+
 export const ALPopover = createComponent({
   react: React,
   tagName: elementMap.get(ALWebPopover.el),
   elementClass: ALWebPopover,
   events: {
-    onPopoverClose: 'onPopoverClose',
-    onPopoverCloseButton: 'onPopoverCloseButton',
-    onPopoverOpen: 'onPopoverOpen'
+    onPopoverClose: 'onPopoverClose' as EventName<ALPopoverToggleEvent>,
+    onPopoverCloseButton: 'onPopoverCloseButton' as EventName<ALPopoverToggleEvent>,
+    onPopoverOpen: 'onPopoverOpen' as EventName<ALPopoverToggleEvent>
   }
 });

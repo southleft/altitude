@@ -18,7 +18,7 @@ export function getStaticPaths() {
 // scripts. See src/lib/guidance.mjs.
 export const GET: APIRoute = async ({ props }) => {
   const guidance = await getCollection('guidance');
-  return new Response(componentMarkdown((props as any).component, DEFAULT_CONTEXT, guidance), {
+  return new Response(await componentMarkdown((props as any).component, DEFAULT_CONTEXT, guidance), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   });
 };

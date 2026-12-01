@@ -4,7 +4,7 @@
   "name": "Card",
   "version": "1.0.0",
   "status": "source",
-  "description": "A bounded surface that groups one subject — its media, its heading, its body and its actions — so a page can present many of them side by side and the user reads each as one thing. It is a container with named regions, not a layout: a card decides what goes where inside itself and nothing about how cards sit next to each other.",
+  "description": "A bordered surface that groups one subject (its media, heading, body, actions and footer) so a page\ncan show many of them side by side, such as products, KPIs with a chart, articles or people. The\ncard owns its regions (padding, dividers, the tinted footer); it decides nothing about how cards sit\nnext to each other.\n\nRegions render only when their slot is filled, in this order: `image`, a header row (`header` plus\n`action-right`), the body (default slot), an actions row (`actions-start` / `actions-end`) and\n`footer`. Arrange content inside a region with `<al-layout>`.\n\nWhen not to use it:\n- Arranging boxes with spacing between them: use `al-layout` (its `grid` and `bento` variants lay out\n  a grid of cards).\n- A single number with a label and a trend: use `al-stat`.\n- Rows of comparable fields scanned down a column: use `al-table`.\n- Separating the whole page: one card around everything adds a border and no meaning.\n\nIn a grid row, set `fill` so cards share the row height. The card clips overflow (`overflow: hidden`).\nThe floating panels of al-popover, al-select, al-combobox, al-search, al-date-picker and al-tooltip\nrender in the top layer, so a card does not cut them off. It still cuts off al-date-time-picker's panel.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "fill",
-      "description": "Fill the available block size instead of hugging the content.\n\nFor a card in a grid or a stretched flex row, where a row of cards should\nshare one height and their footers should line up. Reflected, so a page can\nalso select `al-card[fill]`.\n\nIt has to be a property rather than something the page sets from outside:\n`:host` is `display: contents`, so `<al-card>` generates no box and a\n`height: 100%` written on the element is dropped entirely. `apps/southleft`\nhit exactly this and worked around it with\n`style=\"height:100%; box-sizing:border-box\"` at 25 call sites across 13\nfiles — that inline style is what this replaces.",
+      "description": "Fills the available block size instead of hugging the content.\n\nFor a card in a grid or a stretched flex row, where a row of cards should\nshare one height. Reflected, so a page can also select `al-card[fill]`.\n\nIt has to be a property rather than something the page sets from outside:\n`:host` is `display: contents`, so `<al-card>` generates no box and a\n`height: 100%` written on the element is dropped entirely. `apps/southleft`\nhit exactly this and worked around it with\n`style=\"height:100%; box-sizing:border-box\"` at 25 call sites across 13\nfiles — that inline style is what this replaces.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -26,21 +26,36 @@
     },
     {
       "name": "layout",
-      "description": "Layout\n- **default** Displays the slotted items stacked in a column\n- **row** Displays the slotted items inline in a row",
-      "type": "string",
-      "rawType": "'inline'",
+      "description": "Arrangement of the regions: `default` stacks them, `inline` places them side by side in a row.\n\n- **default** stacks image, header, body, actions and footer top to bottom, each full width.\n  It is what an omitted `layout` renders, and is named so the axis is expressible in code\n  rather than living as the absence of a value\n- **inline** places the regions next to each other (wrapping when they run out of room), for\n  media beside text; the actions column moves to the end",
+      "type": "enum",
+      "rawType": "'default' | 'inline'",
+      "values": [
+        "default",
+        "inline"
+      ],
       "bindings": {
         "code": {
           "attribute": "layout"
         },
-        "figma": null
+        "figma": {
+          "kind": "VARIANT",
+          "property": "Layout",
+          "options": [
+            "Default",
+            "Inline"
+          ]
+        }
       }
     },
     {
       "name": "variant",
-      "description": "Variant\n- **default** Renders a card with a background color, box shadow, or border radius\n- **bare** Renders a card without a background color, box shadow, or border radius",
-      "type": "string",
-      "rawType": "'bare'",
+      "description": "Surface treatment: `default` for the bordered card, `bare` to keep the regions without the surface.\n\n- **default** draws a hairline border, neutral background, surface radius and padded regions,\n  with no shadow. It is what an omitted `variant` renders, and is named so the axis is\n  expressible in code the way the Figma set names it (`Variant=Default`), rather than living\n  as the absence of a value\n- **bare** removes the border, background, radius and region padding, and the header and\n  footer dividers, so only the content and its arrangement remain",
+      "type": "enum",
+      "rawType": "'default' | 'bare'",
+      "values": [
+        "bare",
+        "default"
+      ],
       "bindings": {
         "code": {
           "attribute": "variant"
@@ -64,7 +79,7 @@
     },
     {
       "name": "action-right",
-      "description": "Top-right single control (kebab / overflow menu)."
+      "description": "Top-right single control (kebab / overflow menu), at the end of the header row. Renders the header row even when `header` is empty."
     },
     {
       "name": "actions-end",
@@ -84,21 +99,14 @@
     },
     {
       "name": "image",
-      "description": "Media rendered above the header, INSIDE the card's padding. Takes the full content width; an `<al-avatar>` sits here too, which is the common case across the example apps. NOT flush to the card edge — this line previously claimed it was, and it never has been: `.al-c-card` carries a single outer `padding` and `.al-c-card__image` neither resets nor negates it (card.scss). The claim was wrong rather than the code: the slot is used for avatars in `apps/angular`, `apps/astro` and `apps/svelte`, and bleeding it to the edge would wreck all of them. A card that needs edge-to-edge media wants a card that owns its own padding, not a flag here — see the `article` / `work` variants on Southleft's `al-card` in `libs/sl-web-components`, which move the padding onto the content column."
+      "description": "Media rendered above the header, inset by the image region's own padding and taking the full content width; an `<al-avatar>` sits here too, which is the common case across the example apps. NOT flush to the card edge: `.al-c-card__image` keeps a 16px inset on every side (card.scss), and bleeding it to the edge would wreck the avatar usages in `apps/angular`, `apps/astro` and `apps/svelte`. A card that needs edge-to-edge media wants a card that owns its own padding, not a flag here — see the `article` / `work` variants on Southleft's `al-card` in `libs/sl-web-components`, which move the padding onto the content column."
     }
   ],
   "composition": {
     "renders": [
       {
-        "tag": "al-avatar",
-        "evidence": [
-          "template"
-        ]
-      },
-      {
         "tag": "al-layout",
         "evidence": [
-          "template",
           "import"
         ]
       }
@@ -106,14 +114,20 @@
   },
   "states": [],
   "anatomySource": "measured",
-  "anatomyCase": "Variant=bare",
+  "anatomyCase": "Variant=default,Layout=default",
   "anatomy": {
     "root": {
       "tag": "div",
-      "cls": "al-c-card al-c-card--bare",
+      "cls": "al-c-card",
+      "bw4": [
+        1,
+        1,
+        1,
+        1
+      ],
       "box": {
         "w": 360,
-        "h": 72
+        "h": 236
       },
       "layout": {
         "display": "flex",
@@ -121,10 +135,46 @@
         "align": "normal",
         "justify": "normal",
         "wrap": "wrap",
+        "overflow": [
+          "hidden",
+          "hidden"
+        ],
         "fillInline": true
       },
       "tokens": {
+        "background-color": {
+          "code": "--al-theme-color-background-neutral-default",
+          "figma": "theme/color/background/neutral-default"
+        },
         "border": {
+          "code": "--al-theme-border-width",
+          "figma": "theme/border/width/@"
+        },
+        "border-bottom-left-radius": {
+          "code": "--al-theme-border-radius-lg",
+          "figma": "theme/border/radius/lg"
+        },
+        "border-bottom-right-radius": {
+          "code": "--al-theme-border-radius-lg",
+          "figma": "theme/border/radius/lg"
+        },
+        "border-radius": {
+          "code": "--al-theme-border-radius-lg",
+          "figma": "theme/border/radius/lg"
+        },
+        "border-top-color": {
+          "code": "--al-theme-color-border-neutral-weak",
+          "figma": "theme/color/border/neutral-weak"
+        },
+        "border-top-left-radius": {
+          "code": "--al-theme-border-radius-lg",
+          "figma": "theme/border/radius/lg"
+        },
+        "border-top-right-radius": {
+          "code": "--al-theme-border-radius-lg",
+          "figma": "theme/border/radius/lg"
+        },
+        "border-top-width": {
           "code": "--al-theme-border-width",
           "figma": "theme/border/width/@"
         },
@@ -137,9 +187,15 @@
         {
           "tag": "div",
           "cls": "al-c-card__header",
+          "bw4": [
+            0,
+            0,
+            1,
+            0
+          ],
           "box": {
-            "w": 360,
-            "h": 24
+            "w": 358,
+            "h": 57
           },
           "layout": {
             "display": "flex",
@@ -153,6 +209,14 @@
               "code": "--al-theme-border-width",
               "figma": "theme/border/width/@"
             },
+            "border-top-color": {
+              "code": "--al-theme-color-border-neutral-weak",
+              "figma": "theme/color/border/neutral-weak"
+            },
+            "border-top-width": {
+              "code": "--al-theme-border-width",
+              "figma": "theme/border/width/@"
+            },
             "column-gap": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
@@ -160,6 +224,26 @@
             "gap": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
+            },
+            "padding": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-left": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-right": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-top": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
             },
             "row-gap": {
               "code": "--al-theme-space-xs",
@@ -172,7 +256,7 @@
               "cls": "al-c-layout al-c-layout--row al-c-layout--gap-sm al-c-layout--align-center al-c-layout--grow",
               "component": "al-layout",
               "box": {
-                "w": 360,
+                "w": 326,
                 "h": 24
               },
               "layout": {
@@ -202,7 +286,7 @@
                   "cls": "al-c-layout al-c-layout--grow",
                   "component": "al-layout",
                   "box": {
-                    "w": 360,
+                    "w": 288.3,
                     "h": 24
                   },
                   "layout": {
@@ -230,13 +314,16 @@
                     {
                       "tag": "span",
                       "cls": "",
+                      "renders": {
+                        "slot": "header"
+                      },
                       "text": "Card heading",
                       "fsPx": 16,
                       "lhPx": 24,
                       "ffCss": "Public Sans",
                       "fwCss": "400",
                       "box": {
-                        "w": 360,
+                        "w": 288.3,
                         "h": 24
                       },
                       "layout": {
@@ -249,6 +336,139 @@
                       "children": []
                     }
                   ]
+                },
+                {
+                  "tag": "button",
+                  "cls": "al-c-link",
+                  "component": "al-link",
+                  "renders": {
+                    "slot": "action-right"
+                  },
+                  "box": {
+                    "w": 29.7,
+                    "h": 24
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-start"
+                  },
+                  "tokens": {
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-xs",
+                      "figma": "theme/border/radius/xs"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-xs",
+                      "figma": "theme/border/radius/xs"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-xs",
+                      "figma": "theme/border/radius/xs"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-xs",
+                      "figma": "theme/border/radius/xs"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-xs",
+                      "figma": "theme/border/radius/xs"
+                    },
+                    "color": {
+                      "code": "--al-theme-color-content-primary-default",
+                      "figma": "theme/color/content/primary-default"
+                    },
+                    "column-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "font": {
+                      "code": "--al-theme-typography-body-md",
+                      "figma": null
+                    },
+                    "gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "letter-spacing": {
+                      "code": "--al-theme-typography-body-md-letter-spacing",
+                      "figma": null
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "cls": "al-c-link",
+                      "component": "al-link",
+                      "text": "Edit",
+                      "fsPx": 16,
+                      "lhPx": 24,
+                      "ffCss": "Public Sans",
+                      "fwCss": "400",
+                      "box": {
+                        "w": 29.7,
+                        "h": 19
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "flex-start"
+                      },
+                      "tokens": {
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-default",
+                          "figma": "theme/color/content/primary-default"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font": {
+                          "code": "--al-theme-typography-body-md",
+                          "figma": null
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-md-letter-spacing",
+                          "figma": null
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 }
               ]
             }
@@ -258,8 +478,8 @@
           "tag": "div",
           "cls": "al-c-card__body",
           "box": {
-            "w": 360,
-            "h": 24
+            "w": 358,
+            "h": 56
           },
           "layout": {
             "display": "flex",
@@ -278,6 +498,26 @@
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
             },
+            "padding": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-left": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-right": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-top": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
             "row-gap": {
               "code": "--al-theme-space-xs",
               "figma": "theme/space/xs"
@@ -287,6 +527,9 @@
             {
               "tag": "div",
               "cls": "al-c-card__body",
+              "renders": {
+                "slot": ""
+              },
               "text": "Supporting content for the card.",
               "fsPx": 16,
               "lhPx": 24,
@@ -313,6 +556,26 @@
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
                 },
+                "padding": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
                 "row-gap": {
                   "code": "--al-theme-space-xs",
                   "figma": "theme/space/xs"
@@ -324,10 +587,286 @@
         },
         {
           "tag": "div",
-          "cls": "al-c-card__footer",
+          "cls": "al-c-card__actions",
           "box": {
-            "w": 360,
-            "h": 24
+            "w": 358,
+            "h": 72
+          },
+          "layout": {
+            "display": "flex",
+            "direction": "row",
+            "align": "normal",
+            "justify": "space-between",
+            "fillInline": true
+          },
+          "tokens": {
+            "column-gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-left": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-right": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-top": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "row-gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            }
+          },
+          "children": [
+            {
+              "tag": "div",
+              "cls": "al-c-card__actions-start",
+              "box": {
+                "w": 71.5,
+                "h": 40
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "flex-start",
+                "wrap": "wrap"
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "button",
+                  "cls": "al-c-button al-c-button--primary al-c-button--md",
+                  "component": "al-button",
+                  "renders": {
+                    "slot": "actions-start"
+                  },
+                  "box": {
+                    "w": 71.5,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "inline-flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-theme-color-background-primary-default",
+                      "figma": "theme/color/background/primary-default"
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius",
+                      "figma": "theme/border/radius/@"
+                    },
+                    "color": {
+                      "code": "--al-theme-color-content-primary-weak",
+                      "figma": "theme/color/content/primary-weak"
+                    },
+                    "column-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "font-size": {
+                      "code": "--al-font-size-14",
+                      "figma": "typography/font-size/14"
+                    },
+                    "font-weight": {
+                      "code": "--al-font-weight-semibold",
+                      "figma": "typography/font-weight/semibold"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "letter-spacing": {
+                      "code": "--al-theme-typography-body-sm-semibold-letter-spacing",
+                      "figma": null
+                    },
+                    "min-height": {
+                      "code": "--al-theme-size-control",
+                      "figma": "theme/size/control"
+                    },
+                    "padding-left": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "padding-right": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "al-c-button__text",
+                      "box": {
+                        "w": 39.5,
+                        "h": 14
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "al-c-button__text",
+                          "text": "Apply",
+                          "fsPx": 14,
+                          "lhPx": 14,
+                          "ffCss": "Public Sans",
+                          "fwCss": "600",
+                          "box": {
+                            "w": 39.5,
+                            "h": 16
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__actions-end",
+              "box": {
+                "w": 86.8,
+                "h": 40
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "flex-end",
+                "wrap": "wrap",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  151.8
+                ],
+                "marginAuto": [
+                  "left"
+                ]
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "actions-end"
+                  },
+                  "text": "2 hours ago",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 86.8,
+                    "h": 24
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "al-c-card__footer",
+          "bw4": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "box": {
+            "w": 358,
+            "h": 49
           },
           "layout": {
             "display": "block",
@@ -337,15 +876,50 @@
             "fillInline": true
           },
           "tokens": {
+            "background-color": {
+              "code": "--al-theme-color-background-neutral-weak",
+              "figma": "theme/color/background/neutral-weak"
+            },
             "border-block-start": {
               "code": "--al-theme-border-width",
               "figma": "theme/border/width/@"
+            },
+            "border-top-color": {
+              "code": "--al-theme-color-border-neutral-weak",
+              "figma": "theme/color/border/neutral-weak"
+            },
+            "border-top-width": {
+              "code": "--al-theme-border-width",
+              "figma": "theme/border/width/@"
+            },
+            "padding": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
+            },
+            "padding-left": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-right": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
             }
           },
           "children": [
             {
               "tag": "span",
               "cls": "",
+              "renders": {
+                "slot": "footer"
+              },
               "text": "Additional information",
               "fsPx": 16,
               "lhPx": 24,
@@ -370,13 +944,13 @@
     },
     "cases": [
       {
-        "case": "Variant=bare",
+        "case": "Variant=bare,Layout=default",
         "root": {
           "tag": "div",
           "cls": "al-c-card al-c-card--bare",
           "box": {
             "w": 360,
-            "h": 72
+            "h": 112
           },
           "layout": {
             "display": "flex",
@@ -384,6 +958,10 @@
             "align": "normal",
             "justify": "normal",
             "wrap": "wrap",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ],
             "fillInline": true
           },
           "tokens": {
@@ -465,7 +1043,7 @@
                       "cls": "al-c-layout al-c-layout--grow",
                       "component": "al-layout",
                       "box": {
-                        "w": 360,
+                        "w": 322.3,
                         "h": 24
                       },
                       "layout": {
@@ -493,13 +1071,16 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Card heading",
                           "fsPx": 16,
                           "lhPx": 24,
                           "ffCss": "Public Sans",
                           "fwCss": "400",
                           "box": {
-                            "w": 360,
+                            "w": 322.3,
                             "h": 24
                           },
                           "layout": {
@@ -509,6 +1090,139 @@
                             "justify": "normal"
                           },
                           "tokens": {},
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "button",
+                      "cls": "al-c-link",
+                      "component": "al-link",
+                      "renders": {
+                        "slot": "action-right"
+                      },
+                      "box": {
+                        "w": 29.7,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "flex-start"
+                      },
+                      "tokens": {
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-default",
+                          "figma": "theme/color/content/primary-default"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font": {
+                          "code": "--al-theme-typography-body-md",
+                          "figma": null
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-md-letter-spacing",
+                          "figma": null
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "button",
+                          "cls": "al-c-link",
+                          "component": "al-link",
+                          "text": "Edit",
+                          "fsPx": 16,
+                          "lhPx": 24,
+                          "ffCss": "Public Sans",
+                          "fwCss": "400",
+                          "box": {
+                            "w": 29.7,
+                            "h": 19
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "direction": "row",
+                            "align": "center",
+                            "justify": "flex-start"
+                          },
+                          "tokens": {
+                            "border-bottom-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-bottom-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "color": {
+                              "code": "--al-theme-color-content-primary-default",
+                              "figma": "theme/color/content/primary-default"
+                            },
+                            "column-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "font": {
+                              "code": "--al-theme-typography-body-md",
+                              "figma": null
+                            },
+                            "gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "letter-spacing": {
+                              "code": "--al-theme-typography-body-md-letter-spacing",
+                              "figma": null
+                            },
+                            "row-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            }
+                          },
                           "children": []
                         }
                       ]
@@ -550,6 +1264,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-card__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Supporting content for the card.",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -587,6 +1304,256 @@
             },
             {
               "tag": "div",
+              "cls": "al-c-card__actions",
+              "box": {
+                "w": 360,
+                "h": 40
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "normal",
+                "justify": "space-between",
+                "fillInline": true
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-start",
+                  "box": {
+                    "w": 71.5,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-start",
+                    "wrap": "wrap"
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "cls": "al-c-button al-c-button--primary al-c-button--md",
+                      "component": "al-button",
+                      "renders": {
+                        "slot": "actions-start"
+                      },
+                      "box": {
+                        "w": 71.5,
+                        "h": 40
+                      },
+                      "layout": {
+                        "display": "inline-flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "tokens": {
+                        "background-color": {
+                          "code": "--al-theme-color-background-primary-default",
+                          "figma": "theme/color/background/primary-default"
+                        },
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-weak",
+                          "figma": "theme/color/content/primary-weak"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font-size": {
+                          "code": "--al-font-size-14",
+                          "figma": "typography/font-size/14"
+                        },
+                        "font-weight": {
+                          "code": "--al-font-weight-semibold",
+                          "figma": "typography/font-weight/semibold"
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-sm-semibold-letter-spacing",
+                          "figma": null
+                        },
+                        "min-height": {
+                          "code": "--al-theme-size-control",
+                          "figma": "theme/size/control"
+                        },
+                        "padding-left": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "padding-right": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "al-c-button__text",
+                          "box": {
+                            "w": 39.5,
+                            "h": 14
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": [
+                            {
+                              "tag": "span",
+                              "cls": "al-c-button__text",
+                              "text": "Apply",
+                              "fsPx": 14,
+                              "lhPx": 14,
+                              "ffCss": "Public Sans",
+                              "fwCss": "600",
+                              "box": {
+                                "w": 39.5,
+                                "h": 16
+                              },
+                              "layout": {
+                                "display": "block",
+                                "direction": "row",
+                                "align": "normal",
+                                "justify": "normal"
+                              },
+                              "tokens": {},
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-end",
+                  "box": {
+                    "w": 86.8,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-end",
+                    "wrap": "wrap",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      185.8
+                    ],
+                    "marginAuto": [
+                      "left"
+                    ]
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "",
+                      "renders": {
+                        "slot": "actions-end"
+                      },
+                      "text": "2 hours ago",
+                      "fsPx": 16,
+                      "lhPx": 24,
+                      "ffCss": "Public Sans",
+                      "fwCss": "400",
+                      "box": {
+                        "w": 86.8,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
               "cls": "al-c-card__footer",
               "box": {
                 "w": 360,
@@ -609,6 +1576,9 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
                   "text": "Additional information",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -633,7 +1603,666 @@
         }
       },
       {
-        "case": "Variant=default",
+        "case": "Variant=bare,Layout=inline",
+        "root": {
+          "tag": "div",
+          "cls": "al-c-card al-c-card--inline al-c-card--bare",
+          "box": {
+            "w": 640,
+            "h": 80
+          },
+          "layout": {
+            "display": "flex",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal",
+            "wrap": "wrap",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ],
+            "fillInline": true
+          },
+          "tokens": {
+            "border": {
+              "code": "--al-theme-border-width",
+              "figma": "theme/border/width/@"
+            },
+            "color": {
+              "code": "--al-theme-color-content-neutral-default",
+              "figma": "theme/color/content/neutral-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "row-gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            }
+          },
+          "children": [
+            {
+              "tag": "div",
+              "cls": "al-c-card__header",
+              "box": {
+                "w": 136.9,
+                "h": 80
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "normal"
+              },
+              "tokens": {
+                "border-block-end": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "column-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-layout al-c-layout--row al-c-layout--gap-sm al-c-layout--align-center al-c-layout--grow",
+                  "component": "al-layout",
+                  "box": {
+                    "w": 136.9,
+                    "h": 24
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "normal",
+                    "grow": 1
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div",
+                      "cls": "al-c-layout al-c-layout--grow",
+                      "component": "al-layout",
+                      "box": {
+                        "w": 99.3,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "column",
+                        "align": "stretch",
+                        "justify": "normal",
+                        "grow": 1
+                      },
+                      "tokens": {
+                        "column-gap": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "gap": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
+                          "text": "Card heading",
+                          "fsPx": 16,
+                          "lhPx": 24,
+                          "ffCss": "Public Sans",
+                          "fwCss": "400",
+                          "box": {
+                            "w": 99.3,
+                            "h": 24
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "button",
+                      "cls": "al-c-link",
+                      "component": "al-link",
+                      "renders": {
+                        "slot": "action-right"
+                      },
+                      "box": {
+                        "w": 29.7,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "flex-start"
+                      },
+                      "tokens": {
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-default",
+                          "figma": "theme/color/content/primary-default"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font": {
+                          "code": "--al-theme-typography-body-md",
+                          "figma": null
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-md-letter-spacing",
+                          "figma": null
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "button",
+                          "cls": "al-c-link",
+                          "component": "al-link",
+                          "text": "Edit",
+                          "fsPx": 16,
+                          "lhPx": 24,
+                          "ffCss": "Public Sans",
+                          "fwCss": "400",
+                          "box": {
+                            "w": 29.7,
+                            "h": 19
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "direction": "row",
+                            "align": "center",
+                            "justify": "flex-start"
+                          },
+                          "tokens": {
+                            "border-bottom-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-bottom-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "color": {
+                              "code": "--al-theme-color-content-primary-default",
+                              "figma": "theme/color/content/primary-default"
+                            },
+                            "column-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "font": {
+                              "code": "--al-theme-typography-body-md",
+                              "figma": null
+                            },
+                            "gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "letter-spacing": {
+                              "code": "--al-theme-typography-body-md-letter-spacing",
+                              "figma": null
+                            },
+                            "row-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            }
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__body",
+              "box": {
+                "w": 202.6,
+                "h": 80
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "column",
+                "align": "normal",
+                "justify": "normal",
+                "grow": 1
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__body",
+                  "renders": {
+                    "slot": ""
+                  },
+                  "text": "Supporting content for the card.",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 197.9,
+                    "h": 43
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "column",
+                    "align": "normal",
+                    "justify": "normal",
+                    "grow": 1
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__actions",
+              "box": {
+                "w": 86.8,
+                "h": 80
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "column",
+                "align": "normal",
+                "justify": "space-between",
+                "order": 4
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-start",
+                  "box": {
+                    "w": 86.8,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-end",
+                    "wrap": "wrap"
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "cls": "al-c-button al-c-button--primary al-c-button--md",
+                      "component": "al-button",
+                      "renders": {
+                        "slot": "actions-start"
+                      },
+                      "box": {
+                        "w": 71.5,
+                        "h": 40
+                      },
+                      "layout": {
+                        "display": "inline-flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "tokens": {
+                        "background-color": {
+                          "code": "--al-theme-color-background-primary-default",
+                          "figma": "theme/color/background/primary-default"
+                        },
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-weak",
+                          "figma": "theme/color/content/primary-weak"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font-size": {
+                          "code": "--al-font-size-14",
+                          "figma": "typography/font-size/14"
+                        },
+                        "font-weight": {
+                          "code": "--al-font-weight-semibold",
+                          "figma": "typography/font-weight/semibold"
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-sm-semibold-letter-spacing",
+                          "figma": null
+                        },
+                        "min-height": {
+                          "code": "--al-theme-size-control",
+                          "figma": "theme/size/control"
+                        },
+                        "padding-left": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "padding-right": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "al-c-button__text",
+                          "box": {
+                            "w": 39.5,
+                            "h": 14
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": [
+                            {
+                              "tag": "span",
+                              "cls": "al-c-button__text",
+                              "text": "Apply",
+                              "fsPx": 14,
+                              "lhPx": 14,
+                              "ffCss": "Public Sans",
+                              "fwCss": "600",
+                              "box": {
+                                "w": 39.5,
+                                "h": 16
+                              },
+                              "layout": {
+                                "display": "block",
+                                "direction": "row",
+                                "align": "normal",
+                                "justify": "normal"
+                              },
+                              "tokens": {},
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-end",
+                  "box": {
+                    "w": 86.8,
+                    "h": 24
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-end",
+                    "wrap": "wrap",
+                    "grow": 1
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "",
+                      "renders": {
+                        "slot": "actions-end"
+                      },
+                      "text": "2 hours ago",
+                      "fsPx": 16,
+                      "lhPx": 24,
+                      "ffCss": "Public Sans",
+                      "fwCss": "400",
+                      "box": {
+                        "w": 86.8,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__footer",
+              "box": {
+                "w": 165.7,
+                "h": 80
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "border-block-start": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
+                  "text": "Additional information",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 165.7,
+                    "h": 19
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Variant=default,Layout=default",
         "root": {
           "tag": "div",
           "cls": "al-c-card",
@@ -645,7 +2274,7 @@
           ],
           "box": {
             "w": 360,
-            "h": 164
+            "h": 236
           },
           "layout": {
             "display": "flex",
@@ -653,6 +2282,10 @@
             "align": "normal",
             "justify": "normal",
             "wrap": "wrap",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ],
             "fillInline": true
           },
           "tokens": {
@@ -800,7 +2433,7 @@
                       "cls": "al-c-layout al-c-layout--grow",
                       "component": "al-layout",
                       "box": {
-                        "w": 326,
+                        "w": 288.3,
                         "h": 24
                       },
                       "layout": {
@@ -828,13 +2461,16 @@
                         {
                           "tag": "span",
                           "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
                           "text": "Card heading",
                           "fsPx": 16,
                           "lhPx": 24,
                           "ffCss": "Public Sans",
                           "fwCss": "400",
                           "box": {
-                            "w": 326,
+                            "w": 288.3,
                             "h": 24
                           },
                           "layout": {
@@ -844,6 +2480,139 @@
                             "justify": "normal"
                           },
                           "tokens": {},
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "button",
+                      "cls": "al-c-link",
+                      "component": "al-link",
+                      "renders": {
+                        "slot": "action-right"
+                      },
+                      "box": {
+                        "w": 29.7,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "flex-start"
+                      },
+                      "tokens": {
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-default",
+                          "figma": "theme/color/content/primary-default"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font": {
+                          "code": "--al-theme-typography-body-md",
+                          "figma": null
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-md-letter-spacing",
+                          "figma": null
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "button",
+                          "cls": "al-c-link",
+                          "component": "al-link",
+                          "text": "Edit",
+                          "fsPx": 16,
+                          "lhPx": 24,
+                          "ffCss": "Public Sans",
+                          "fwCss": "400",
+                          "box": {
+                            "w": 29.7,
+                            "h": 19
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "direction": "row",
+                            "align": "center",
+                            "justify": "flex-start"
+                          },
+                          "tokens": {
+                            "border-bottom-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-bottom-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "color": {
+                              "code": "--al-theme-color-content-primary-default",
+                              "figma": "theme/color/content/primary-default"
+                            },
+                            "column-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "font": {
+                              "code": "--al-theme-typography-body-md",
+                              "figma": null
+                            },
+                            "gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "letter-spacing": {
+                              "code": "--al-theme-typography-body-md-letter-spacing",
+                              "figma": null
+                            },
+                            "row-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            }
+                          },
                           "children": []
                         }
                       ]
@@ -905,6 +2674,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-card__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Supporting content for the card.",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -957,6 +2729,276 @@
                     }
                   },
                   "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__actions",
+              "box": {
+                "w": 358,
+                "h": 72
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "normal",
+                "justify": "space-between",
+                "fillInline": true
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-start",
+                  "box": {
+                    "w": 71.5,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-start",
+                    "wrap": "wrap"
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "cls": "al-c-button al-c-button--primary al-c-button--md",
+                      "component": "al-button",
+                      "renders": {
+                        "slot": "actions-start"
+                      },
+                      "box": {
+                        "w": 71.5,
+                        "h": 40
+                      },
+                      "layout": {
+                        "display": "inline-flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "tokens": {
+                        "background-color": {
+                          "code": "--al-theme-color-background-primary-default",
+                          "figma": "theme/color/background/primary-default"
+                        },
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-weak",
+                          "figma": "theme/color/content/primary-weak"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font-size": {
+                          "code": "--al-font-size-14",
+                          "figma": "typography/font-size/14"
+                        },
+                        "font-weight": {
+                          "code": "--al-font-weight-semibold",
+                          "figma": "typography/font-weight/semibold"
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-sm-semibold-letter-spacing",
+                          "figma": null
+                        },
+                        "min-height": {
+                          "code": "--al-theme-size-control",
+                          "figma": "theme/size/control"
+                        },
+                        "padding-left": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "padding-right": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "al-c-button__text",
+                          "box": {
+                            "w": 39.5,
+                            "h": 14
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": [
+                            {
+                              "tag": "span",
+                              "cls": "al-c-button__text",
+                              "text": "Apply",
+                              "fsPx": 14,
+                              "lhPx": 14,
+                              "ffCss": "Public Sans",
+                              "fwCss": "600",
+                              "box": {
+                                "w": 39.5,
+                                "h": 16
+                              },
+                              "layout": {
+                                "display": "block",
+                                "direction": "row",
+                                "align": "normal",
+                                "justify": "normal"
+                              },
+                              "tokens": {},
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-end",
+                  "box": {
+                    "w": 86.8,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-end",
+                    "wrap": "wrap",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      151.8
+                    ],
+                    "marginAuto": [
+                      "left"
+                    ]
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "",
+                      "renders": {
+                        "slot": "actions-end"
+                      },
+                      "text": "2 hours ago",
+                      "fsPx": 16,
+                      "lhPx": 24,
+                      "ffCss": "Public Sans",
+                      "fwCss": "400",
+                      "box": {
+                        "w": 86.8,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
@@ -1022,6 +3064,838 @@
                 {
                   "tag": "span",
                   "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
+                  "text": "Additional information",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 165.7,
+                    "h": 19
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Variant=default,Layout=inline",
+        "root": {
+          "tag": "div",
+          "cls": "al-c-card al-c-card--inline",
+          "bw4": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "box": {
+            "w": 640,
+            "h": 210
+          },
+          "layout": {
+            "display": "flex",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal",
+            "wrap": "wrap",
+            "overflow": [
+              "hidden",
+              "hidden"
+            ],
+            "fillInline": true
+          },
+          "tokens": {
+            "background-color": {
+              "code": "--al-theme-color-background-neutral-default",
+              "figma": "theme/color/background/neutral-default"
+            },
+            "border": {
+              "code": "--al-theme-border-width",
+              "figma": "theme/border/width/@"
+            },
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius-lg",
+              "figma": "theme/border/radius/lg"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius-lg",
+              "figma": "theme/border/radius/lg"
+            },
+            "border-radius": {
+              "code": "--al-theme-border-radius-lg",
+              "figma": "theme/border/radius/lg"
+            },
+            "border-top-color": {
+              "code": "--al-theme-color-border-neutral-weak",
+              "figma": "theme/color/border/neutral-weak"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius-lg",
+              "figma": "theme/border/radius/lg"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius-lg",
+              "figma": "theme/border/radius/lg"
+            },
+            "border-top-width": {
+              "code": "--al-theme-border-width",
+              "figma": "theme/border/width/@"
+            },
+            "color": {
+              "code": "--al-theme-color-content-neutral-default",
+              "figma": "theme/color/content/neutral-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            },
+            "row-gap": {
+              "code": "--al-theme-space",
+              "figma": "theme/space/@"
+            }
+          },
+          "children": [
+            {
+              "tag": "div",
+              "cls": "al-c-card__header",
+              "bw4": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "box": {
+                "w": 168.9,
+                "h": 80
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "normal"
+              },
+              "tokens": {
+                "border-block-end": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "border-top-color": {
+                  "code": "--al-theme-color-border-neutral-weak",
+                  "figma": "theme/color/border/neutral-weak"
+                },
+                "border-top-width": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "column-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-layout al-c-layout--row al-c-layout--gap-sm al-c-layout--align-center al-c-layout--grow",
+                  "component": "al-layout",
+                  "box": {
+                    "w": 136.9,
+                    "h": 24
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "normal",
+                    "grow": 1
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div",
+                      "cls": "al-c-layout al-c-layout--grow",
+                      "component": "al-layout",
+                      "box": {
+                        "w": 99.3,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "column",
+                        "align": "stretch",
+                        "justify": "normal",
+                        "grow": 1
+                      },
+                      "tokens": {
+                        "column-gap": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "gap": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "",
+                          "renders": {
+                            "slot": "header"
+                          },
+                          "text": "Card heading",
+                          "fsPx": 16,
+                          "lhPx": 24,
+                          "ffCss": "Public Sans",
+                          "fwCss": "400",
+                          "box": {
+                            "w": 99.3,
+                            "h": 24
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "button",
+                      "cls": "al-c-link",
+                      "component": "al-link",
+                      "renders": {
+                        "slot": "action-right"
+                      },
+                      "box": {
+                        "w": 29.7,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "flex-start"
+                      },
+                      "tokens": {
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius-xs",
+                          "figma": "theme/border/radius/xs"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-default",
+                          "figma": "theme/color/content/primary-default"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font": {
+                          "code": "--al-theme-typography-body-md",
+                          "figma": null
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-md-letter-spacing",
+                          "figma": null
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "button",
+                          "cls": "al-c-link",
+                          "component": "al-link",
+                          "text": "Edit",
+                          "fsPx": 16,
+                          "lhPx": 24,
+                          "ffCss": "Public Sans",
+                          "fwCss": "400",
+                          "box": {
+                            "w": 29.7,
+                            "h": 19
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "direction": "row",
+                            "align": "center",
+                            "justify": "flex-start"
+                          },
+                          "tokens": {
+                            "border-bottom-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-bottom-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-left-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "border-top-right-radius": {
+                              "code": "--al-theme-border-radius-xs",
+                              "figma": "theme/border/radius/xs"
+                            },
+                            "color": {
+                              "code": "--al-theme-color-content-primary-default",
+                              "figma": "theme/color/content/primary-default"
+                            },
+                            "column-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "font": {
+                              "code": "--al-theme-typography-body-md",
+                              "figma": null
+                            },
+                            "gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            },
+                            "letter-spacing": {
+                              "code": "--al-theme-typography-body-md-letter-spacing",
+                              "figma": null
+                            },
+                            "row-gap": {
+                              "code": "--al-theme-space-xs",
+                              "figma": "theme/space/xs"
+                            }
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__body",
+              "box": {
+                "w": 239.4,
+                "h": 80
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "column",
+                "align": "normal",
+                "justify": "normal",
+                "grow": 1
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                },
+                "padding": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space-xs",
+                  "figma": "theme/space/xs"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__body",
+                  "renders": {
+                    "slot": ""
+                  },
+                  "text": "Supporting content for the card.",
+                  "fsPx": 16,
+                  "lhPx": 24,
+                  "ffCss": "Public Sans",
+                  "fwCss": "400",
+                  "box": {
+                    "w": 197.9,
+                    "h": 43
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "column",
+                    "align": "normal",
+                    "justify": "normal",
+                    "grow": 1
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    },
+                    "padding": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "padding-bottom": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "padding-left": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "padding-right": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "padding-top": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space-xs",
+                      "figma": "theme/space/xs"
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__actions",
+              "box": {
+                "w": 118.8,
+                "h": 112
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "column",
+                "align": "normal",
+                "justify": "space-between",
+                "order": 4
+              },
+              "tokens": {
+                "column-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "row-gap": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-start",
+                  "box": {
+                    "w": 86.8,
+                    "h": 40
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-end",
+                    "wrap": "wrap"
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "cls": "al-c-button al-c-button--primary al-c-button--md",
+                      "component": "al-button",
+                      "renders": {
+                        "slot": "actions-start"
+                      },
+                      "box": {
+                        "w": 71.5,
+                        "h": 40
+                      },
+                      "layout": {
+                        "display": "inline-flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "tokens": {
+                        "background-color": {
+                          "code": "--al-theme-color-background-primary-default",
+                          "figma": "theme/color/background/primary-default"
+                        },
+                        "border-bottom-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-bottom-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-left-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "border-top-right-radius": {
+                          "code": "--al-theme-border-radius",
+                          "figma": "theme/border/radius/@"
+                        },
+                        "color": {
+                          "code": "--al-theme-color-content-primary-weak",
+                          "figma": "theme/color/content/primary-weak"
+                        },
+                        "column-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "font-size": {
+                          "code": "--al-font-size-14",
+                          "figma": "typography/font-size/14"
+                        },
+                        "font-weight": {
+                          "code": "--al-font-weight-semibold",
+                          "figma": "typography/font-weight/semibold"
+                        },
+                        "gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        },
+                        "letter-spacing": {
+                          "code": "--al-theme-typography-body-sm-semibold-letter-spacing",
+                          "figma": null
+                        },
+                        "min-height": {
+                          "code": "--al-theme-size-control",
+                          "figma": "theme/size/control"
+                        },
+                        "padding-left": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "padding-right": {
+                          "code": "--al-theme-space",
+                          "figma": "theme/space/@"
+                        },
+                        "row-gap": {
+                          "code": "--al-theme-space-xs",
+                          "figma": "theme/space/xs"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "cls": "al-c-button__text",
+                          "box": {
+                            "w": 39.5,
+                            "h": 14
+                          },
+                          "layout": {
+                            "display": "block",
+                            "direction": "row",
+                            "align": "normal",
+                            "justify": "normal"
+                          },
+                          "tokens": {},
+                          "children": [
+                            {
+                              "tag": "span",
+                              "cls": "al-c-button__text",
+                              "text": "Apply",
+                              "fsPx": 14,
+                              "lhPx": 14,
+                              "ffCss": "Public Sans",
+                              "fwCss": "600",
+                              "box": {
+                                "w": 39.5,
+                                "h": 16
+                              },
+                              "layout": {
+                                "display": "block",
+                                "direction": "row",
+                                "align": "normal",
+                                "justify": "normal"
+                              },
+                              "tokens": {},
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "cls": "al-c-card__actions-end",
+                  "box": {
+                    "w": 86.8,
+                    "h": 24
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "flex-end",
+                    "wrap": "wrap",
+                    "grow": 1
+                  },
+                  "tokens": {
+                    "column-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    },
+                    "row-gap": {
+                      "code": "--al-theme-space",
+                      "figma": "theme/space/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "",
+                      "renders": {
+                        "slot": "actions-end"
+                      },
+                      "text": "2 hours ago",
+                      "fsPx": 16,
+                      "lhPx": 24,
+                      "ffCss": "Public Sans",
+                      "fwCss": "400",
+                      "box": {
+                        "w": 86.8,
+                        "h": 24
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "al-c-card__footer",
+              "bw4": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "box": {
+                "w": 197.7,
+                "h": 80
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "background-color": {
+                  "code": "--al-theme-color-background-neutral-weak",
+                  "figma": "theme/color/background/neutral-weak"
+                },
+                "border-block-start": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "border-top-color": {
+                  "code": "--al-theme-color-border-neutral-weak",
+                  "figma": "theme/color/border/neutral-weak"
+                },
+                "border-top-width": {
+                  "code": "--al-theme-border-width",
+                  "figma": "theme/border/width/@"
+                },
+                "padding": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                },
+                "padding-bottom": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                },
+                "padding-left": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-right": {
+                  "code": "--al-theme-space",
+                  "figma": "theme/space/@"
+                },
+                "padding-top": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "",
+                  "renders": {
+                    "slot": "footer"
+                  },
                   "text": "Additional information",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -1048,11 +3922,61 @@
     ]
   },
   "tokens": [
+    "--al-font-size-14",
+    "--al-font-weight-semibold",
+    "--al-theme-border-radius",
+    "--al-theme-border-radius-lg",
+    "--al-theme-border-radius-xs",
     "--al-theme-border-width",
+    "--al-theme-color-background-neutral-default",
+    "--al-theme-color-background-neutral-weak",
+    "--al-theme-color-background-primary-default",
+    "--al-theme-color-border-neutral-weak",
     "--al-theme-color-content-neutral-default",
+    "--al-theme-color-content-primary-default",
+    "--al-theme-color-content-primary-weak",
+    "--al-theme-size-control",
     "--al-theme-space",
-    "--al-theme-space-xs"
+    "--al-theme-space-sm",
+    "--al-theme-space-xs",
+    "--al-theme-typography-body-md",
+    "--al-theme-typography-body-md-letter-spacing",
+    "--al-theme-typography-body-sm-semibold-letter-spacing"
   ],
+  "conditionalBindings": {
+    "variant": {
+      "default": {
+        "background-color": {
+          "code": "--al-theme-color-background-neutral-default",
+          "figma": "theme/color/background/neutral-default"
+        },
+        "border-color": {
+          "code": "--al-theme-color-border-neutral-weak",
+          "figma": "theme/color/border/neutral-weak"
+        },
+        "border-radius": {
+          "code": "--al-theme-border-radius-lg",
+          "figma": "theme/border/radius/lg"
+        },
+        "border-width": {
+          "code": "--al-theme-border-width",
+          "figma": "theme/border/width/@"
+        },
+        "color": {
+          "code": "--al-theme-color-content-neutral-default",
+          "figma": "theme/color/content/neutral-default"
+        }
+      }
+    },
+    "layout": {
+      "inline": {
+        "gap": {
+          "code": "--al-theme-space",
+          "figma": "theme/space/@"
+        }
+      }
+    }
+  },
   "a11y": {
     "ariaAttributes": [],
     "cssParts": []
@@ -1066,8 +3990,8 @@
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
       "componentSetName": "Card",
-      "nodeId": "3702:12161",
-      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3702-12161"
+      "nodeId": "4166:14448",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-14448"
     }
   }
 }

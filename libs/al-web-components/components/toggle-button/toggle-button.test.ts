@@ -1,6 +1,7 @@
 import {fixture,html,waitUntil} from '@open-wc/testing-helpers';
 import {describe,it,expect} from 'vitest';
 import './toggle-button';
+import '../popover/popover';
 import type {ALToggleButton} from './toggle-button';
 
 describe('toggle button keyboard contract',()=>{
@@ -32,7 +33,10 @@ describe('toggle button keyboard contract',()=>{
   input.dispatchEvent(event);await el.updateComplete;
   expect(event.defaultPrevented).toBe(false);expect(Boolean(el.isSelected)).toBe(false);
  });
- it('preserves select-only activation and dismisses with Escape',async()=>{
+ it('preserves select-only activation, and Escape leaves a plain selection alone',async()=>{
+  // Escape used to clear ANY selected toggle button. It now clears only one
+  // that controls a popup (see the popover tests below): a plain toggle
+  // button is a segment or a filter, and Escape is not how either is undone.
   const el=await fixture<ALToggleButton>(html`<al-toggle-button>Choose view</al-toggle-button>`);
   await el.updateComplete;
   const control=el.shadowRoot!.querySelector<HTMLElement>('[role="button"]')!;
@@ -40,9 +44,11 @@ describe('toggle button keyboard contract',()=>{
   control.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true,composed:true}));
   await el.updateComplete;expect(el.isSelected).toBe(true);
   control.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true,composed:true}));
-  await el.updateComplete;expect(el.isSelected).toBe(false);expect(el.shadowRoot!.activeElement).toBe(control);
+  await el.updateComplete;expect(el.isSelected).toBe(true);
  });
- it('ignores held-key repeats and dismisses an active control on an outside click',async()=>{
+ it('ignores held-key repeats, and an outside click leaves a plain selection alone',async()=>{
+  // The segmented gap: every toggle button used to deselect on ANY outside
+  // mousedown, so a row of them could not hold a chart range.
   const el=await fixture<ALToggleButton>(html`<al-toggle-button hasToggle>Toggle</al-toggle-button>`);
   await el.updateComplete;
   const control=el.shadowRoot!.querySelector<HTMLElement>('[role="button"]')!;
@@ -50,7 +56,53 @@ describe('toggle button keyboard contract',()=>{
   control.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',repeat:true,bubbles:true,composed:true}));
   await el.updateComplete;expect(el.isSelected).toBe(true);
   document.body.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,composed:true}));
+  await el.updateComplete;expect(el.isSelected).toBe(true);
+  control.click();await el.updateComplete;
+  expect(el.isSelected,'hasToggle: a second activation deselects').toBe(false);
+ });
+ it('holds a single selection across a segmented row owned by the page',async()=>{
+  const row=await fixture<HTMLDivElement>(html`<div role="group" aria-label="Chart range">
+   <al-toggle-button isSelected>1D</al-toggle-button><al-toggle-button>1W</al-toggle-button><al-toggle-button>1M</al-toggle-button>
+  </div>`);
+  const buttons=[...row.querySelectorAll('al-toggle-button')] as ALToggleButton[];
+  row.addEventListener('onToggleButtonSelect',(e)=>{for(const b of buttons)b.isSelected=b===(e as CustomEvent).detail.item;});
+  await Promise.all(buttons.map((b)=>b.updateComplete));
+  buttons[1].shadowRoot!.querySelector<HTMLElement>('[role="button"]')!.click();
+  await Promise.all(buttons.map((b)=>b.updateComplete));
+  expect(buttons.map((b)=>b.isSelected)).toEqual([false,true,false]);
+  document.body.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,composed:true}));
+  buttons[1].shadowRoot!.querySelector<HTMLElement>('[role="button"]')!.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true,composed:true}));
+  await Promise.all(buttons.map((b)=>b.updateComplete));
+  expect(buttons.map((b)=>b.isSelected),'the range survives an outside click and Escape').toEqual([false,true,false]);
+  expect(buttons.map((b)=>b.shadowRoot!.querySelector('[role="button"]')!.getAttribute('aria-pressed'))).toEqual(['false','true','false']);
+ });
+ it('still deselects on an outside click when it hosts a popover',async()=>{
+  const el=await fixture<ALToggleButton>(html`<al-toggle-button><al-popover><span slot="trigger">Details</span>Information</al-popover></al-toggle-button>`);
+  await el.updateComplete;
+  const control=el.shadowRoot!.querySelector<HTMLElement>('[role="button"]')!;
+  control.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true,composed:true}));
+  await el.updateComplete;expect(el.isSelected).toBe(true);
+  document.body.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,composed:true}));
   await el.updateComplete;expect(el.isSelected).toBe(false);
+ });
+ it('still deselects on an outside click and Escape when it is an al-popover trigger',async()=>{
+  // The header pattern in every example app: <al-popover><al-toggle-button slot="trigger">.
+  const popover=await fixture<HTMLElement>(html`<al-popover><al-toggle-button slot="trigger" label="Help">?</al-toggle-button>Help content</al-popover>`);
+  const el=popover.querySelector('al-toggle-button') as ALToggleButton;
+  await el.updateComplete;
+  const control=el.shadowRoot!.querySelector<HTMLElement>('[role="button"]')!;
+  control.click();await el.updateComplete;expect(el.isSelected).toBe(true);
+  document.body.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,composed:true}));
+  await el.updateComplete;expect(el.isSelected).toBe(false);
+  control.click();await el.updateComplete;expect(el.isSelected).toBe(true);
+  control.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true,composed:true}));
+  await el.updateComplete;expect(el.isSelected).toBe(false);expect(el.shadowRoot!.activeElement).toBe(control);
+ });
+ it('reads isSelected="false" as not selected',async()=>{
+  const el=await fixture<ALToggleButton>(html`<al-toggle-button isSelected="false">Grid</al-toggle-button>`);
+  await el.updateComplete;
+  expect(el.isSelected).toBe(false);
+  expect(el.shadowRoot!.querySelector('[role="button"]')!.getAttribute('aria-pressed')).toBe('false');
  });
  it('opens and dismisses its slotted popover from the keyboard',async()=>{
   const el=await fixture<ALToggleButton>(html`<al-toggle-button><al-popover><span slot="trigger">Details</span>Information</al-popover></al-toggle-button>`);

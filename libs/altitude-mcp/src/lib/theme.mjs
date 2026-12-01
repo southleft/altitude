@@ -13,14 +13,14 @@
 // index.js`. Plain ES modules, no loader hook, no TypeScript at runtime, and
 // byte-for-byte the artifact a published consumer would resolve through the
 // package's `"./theme-engine"` export. This is what the engine's move out of
-// `.storybook/ai-theme/` bought.
+// the retired Storybook addon directory bought.
 //
 // Fallback: the TypeScript SOURCE barrel, via the resolve hook in
 // `./ts-loader-hook.mjs`. This is NOT vestigial. `dist/` is gitignored
 // (.gitignore:4), and this server is routinely started against a checkout
 // that has not been built — `pnpm --filter @southleft/al-web-components start` boots the
-// MCP on port 6017 concurrently with Storybook, with no build step in front
-// of it. Every other artifact this server reads is generated and it throws a
+// MCP on port 6017 with no build step in front of it. Every other artifact
+// this server reads is generated and it throws a
 // MissingArtifactError naming the command that produces it; the theme engine
 // is the one subsystem whose source ships in git, so degrading to source is
 // strictly better than refusing to run. The two are the same module graph, so

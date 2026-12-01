@@ -1,4 +1,4 @@
-import { TemplateResult, unsafeCSS } from 'lit';
+import { PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
@@ -7,6 +7,7 @@ import { caretDown, x } from '../icon/glyphs';
 import { registerIcons } from '../icon/registry';
 import register from '../../directives/register';
 import PackageJson from '../../package.json';
+import { TopLayerController } from '../../controllers/top-layer';
 import { ALElement } from '../ALElement';
 import { ALButton } from '../button/button';
 import { ALDropdownPanel } from '../dropdown-panel/dropdown-panel';
@@ -21,27 +22,35 @@ import styles from './combobox.scss';
 registerIcons({ 'caret-down': caretDown, x });
 
 /**
- * Component: al-combobox
+ * A text field with a filtered list of options: the user types to narrow the list and picks one
+ * option with the pointer or the keyboard (WAI-ARIA combobox with a listbox popup). Use it when
+ * the options are many (roughly 15 or more) or are fetched as the user types: a product, a
+ * customer, a SKU, a city.
  *
- * A text input with a filtered listbox popup, following the WAI-ARIA
- * combobox/listbox/option pattern. Reuses `al-dropdown-panel` for the popup
- * surface, `al-list`/`al-list-item` for options, and `al-input` for the
- * field — the same primitives `al-select` and `al-search` are built on —
- * rather than reinventing popover positioning or option rendering.
+ * Options come from `items`, an array of `{ label, value?, disabled? }`, set as a JSON attribute
+ * or as a property. With `filterMode="auto"` (the default) the combobox filters `items` itself by
+ * a case-insensitive substring match on `label`; with `filterMode="manual"` it shows `items` as
+ * given and fires `onComboboxFilter` on every keystroke so you can fetch and reassign them.
  *
- * Filtering is either automatic (`filterMode="auto"`, the default —
- * `items` is filtered client-side by a case-insensitive substring match on
- * `label`) or manual (`filterMode="manual"` — the consumer listens for
- * `onComboboxFilter` and reassigns `items` themselves, e.g. from an async
- * API call).
+ * Do not use it for a short fixed list where typing adds nothing (5 to 15 options): use
+ * `al-select`. Use `al-search` for a free-text query that is submitted rather than picked from a
+ * list, and `al-radio-group` when every option should stay visible. The value is a single
+ * option; there is no multi-select mode.
  *
- * @slot field-note - If content is slotted, it will display in place of the fieldNote property
- * @slot error - If content is slotted, it will display in place of the errorNote property
+ * The open listbox renders in the top layer (the Popover API, anchored to the field), so a
+ * combobox is safe inside `al-card` (`overflow: hidden`), an `al-table` cell or a scrolling region:
+ * no ancestor clips the popup. In a browser without the Popover API it falls back to absolute
+ * positioning, which such a container clips.
  *
- * @event onComboboxFilter - Fired as the input text changes, before filtering is applied. Detail: `{ query }`.
- * @event onComboboxChange - Fired when an option is selected. Detail: `{ value, label, item }`.
- * @event onComboboxOpen - Fired when the listbox opens. Detail: `{ active }` — always `true`.
- * @event onComboboxClose - Fired when the listbox closes. Detail: `{ active }` — always `false`.
+ * @summary Filterable single-select text field with a listbox popup (auto or consumer-driven filtering).
+ *
+ * @slot field-note - Rich content to show instead of the `fieldNote` text.
+ * @slot error - Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.
+ *
+ * @fires {CustomEvent<{ query: string }>} onComboboxFilter - Fired on every edit of the text (and with an empty query when the field is cleared), before any filtering. In `filterMode="manual"` this is where you fetch and reassign `items`.
+ * @fires {CustomEvent<{ value: string; label: string; item: { label: string; value?: string; disabled?: boolean } }>} onComboboxChange - Fired when the user picks an option. `value` is the option's `value`, or its `label` when it has none; `item` is the option object from `items`.
+ * @fires {CustomEvent<{ active: boolean }>} onComboboxOpen - Fired when the listbox opens, by typing, ArrowDown/ArrowUp, a click on the field or setting `isActiveDropdown`. `active` is always `true`.
+ * @fires {CustomEvent<{ active: boolean }>} onComboboxClose - Fired when the listbox closes, by a selection, Escape, Tab, an outside click or clearing `isActiveDropdown`. `active` is always `false`.
  */
 export class ALCombobox extends ALElement {
   static el = 'al-combobox';
@@ -59,6 +68,17 @@ export class ALCombobox extends ALElement {
     suffix: (globalThis as any).alAutoRegistry === true ? '' : PackageJson.version
   });
 
+  /**
+   * Shows the open listbox popup in the top layer, anchored to the field.
+   * @internal
+   */
+  protected readonly topLayer = new TopLayerController(this, {
+    anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__container'),
+    popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__panel'),
+    isOpen: () => this.isActiveDropdown === true,
+    close: () => this.closeDropdown()
+  });
+
   private buttonEl = unsafeStatic(this.elementMap.get(ALButton.el));
   private dropdownPanelEl = unsafeStatic(this.elementMap.get(ALDropdownPanel.el));
   private fieldNoteEl = unsafeStatic(this.elementMap.get(ALFieldNote.el));
@@ -72,116 +92,127 @@ export class ALCombobox extends ALElement {
   }
 
   /**
-   * The options offered by the combobox.
+   * The options: an array of `{ label: string; value?: string; disabled?: boolean }`. `label` is
+   * the visible text (and what `filterMode="auto"` matches); `value` is what selection reports,
+   * falling back to `label`; `disabled` shows the option but makes it unselectable. Settable as a
+   * JSON attribute (`items='[{"label":"Apple","value":"apple"}]'`) or as a property.
    */
-  @property({ attribute: false })
+  @property({ type: Array })
   accessor items: Array<ALComboboxItem> = [];
 
   /**
    * How `items` is filtered as the user types.
-   * - **auto** filters `items` client-side by a case-insensitive substring match on `label`
-   * - **manual** performs no client-side filtering — listen for `onComboboxFilter` and
-   *   reassign `items` yourself (e.g. after an async request)
+   * - **auto** filters `items` in the browser by a case-insensitive substring match on `label`
+   * - **manual** does no filtering: listen for `onComboboxFilter` and reassign `items` yourself,
+   *   for example with the results of a server search
    */
   @property()
   accessor filterMode: 'auto' | 'manual' = 'auto';
 
-  /**
-   * The unique id of the field
-   */
+  /** The id given to the text field. Generated when omitted. */
   @property()
   accessor fieldId: string;
 
   /**
-   * The combobox's label
+   * The visible label of the field, also used as the listbox's accessible name. Always set it:
+   * the default, `'Label'`, is a placeholder.
    */
   @property()
   accessor label: string = 'Label';
 
   /**
-   * Hide the label?
+   * Hides the label visually while keeping it as the field's accessible name. Use it only where a
+   * visible heading already says what the field is for.
    */
   @property({ type: Boolean })
   accessor hideLabel: boolean;
 
   /**
-   * The current text in the input. Reflects the selected option's label once
-   * an option has been chosen.
+   * The text in the field. While the user types it is their query; once they pick an option it is
+   * that option's `label`. Set it (with `selectedValue`) to show an initial selection.
    */
   @property()
   accessor value: string = '';
 
   /**
-   * The `value` of the currently selected option, if any. `undefined` while
-   * the user is typing a query that doesn't match a committed selection.
+   * The `value` of the picked option (its `label` when it has no `value`). Cleared to `undefined`
+   * as soon as the user edits the text again, so it only holds a value that matches the field.
    */
   @property()
   accessor selectedValue: string;
 
-  /**
-   * Placeholder attribute
-   */
+  /** Hint text shown in the empty field. It is not a label: set `label` as well. */
   @property()
   accessor placeholder: string;
 
-  /**
-   * Text shown in the popup when no options match the current query.
-   */
+  /** Text shown in the popup when no option matches the query. */
   @property()
   accessor noResultsText: string = 'No results found';
 
   /**
-   * Is the listbox popup open?
+   * Accessible name of the clear (×) button shown while the field has text. Translate it with
+   * the rest of the page.
+   */
+  @property()
+  accessor clearButtonText: string = 'Clear';
+
+  /**
+   * Whether the listbox popup is open. The combobox opens and closes it itself; setting it opens
+   * or closes the popup and fires `onComboboxOpen` / `onComboboxClose` exactly as user
+   * interaction does.
    */
   @property({ type: Boolean })
   accessor isActiveDropdown: boolean;
 
   /**
-   * **Combobox alignment**
-   * - **bottom** Popup appears below the field
-   * - **top** Popup appears above the field
+   * Where the popup opens relative to the field: `bottom` (below) or `top` (above). When there is
+   * not enough room below, a `bottom` popup flips above for as long as it is open; the flip is not
+   * written back to this property.
+   * @default 'bottom'
+   */
+  @property()
+  accessor position: 'bottom' | 'top';
+
+  /**
+   * Deprecated alias for `position`, kept so existing markup keeps working. `position` wins when
+   * both are set.
+   *
+   * @deprecated Use `position`. `align` is the cross-axis alignment name everywhere else in the
+   * library, and this component used to overwrite it with the flipped placement.
    */
   @property()
   accessor align: 'bottom' | 'top' = 'bottom';
 
-  /**
-   * The combobox field note
-   */
+  /** Helper text shown below the field. */
   @property()
   accessor fieldNote: string;
 
-  /**
-   * The combobox error note
-   */
+  /** Error message shown below the field while `isError` is set. */
   @property()
   accessor errorNote: string;
 
   /**
-   * Aria describedby
+   * The id given to the rendered field note, referenced by the field's `aria-describedby`.
+   * Generated when omitted. It is not a reference to an element of yours.
    */
   @property()
   accessor ariaDescribedBy: string;
 
-  /**
-   * The combobox's required attribute
-   */
+  /** Marks the field required: an asterisk is added to the label and the input is `required`. */
   @property({ type: Boolean })
   accessor isRequired: boolean;
 
-  /**
-   * Optional state
-   */
+  /** Adds "(Optional)" after the label. */
   @property({ type: Boolean })
   accessor isOptional: boolean;
 
-  /**
-   * The combobox's disabled attribute
-   */
+  /** Disables the field: it cannot be focused, typed in or opened, and renders dimmed. */
   @property({ type: Boolean })
   accessor isDisabled: boolean;
 
   /**
-   * Error state
+   * Shows the error treatment and, while set, renders `errorNote` (or the `error` slot) below the
+   * field.
    */
   @property({ type: Boolean })
   accessor isError: boolean;
@@ -194,6 +225,27 @@ export class ALCombobox extends ALElement {
 
   private listboxId: string;
 
+  /**
+   * True while a `bottom` popup has been flipped above the field for lack of room. Internal
+   * state, reset on close: it used to be written into `align`, which then stayed `top` forever.
+   */
+  @state()
+  private accessor flippedToTop: boolean = false;
+
+  /** The open state last announced through onComboboxOpen / onComboboxClose. */
+  private announcedOpen = false;
+
+  /** The placement actually rendered: the requested `position` (or `align`), or the flip. */
+  private get resolvedPosition(): 'bottom' | 'top' {
+    if (this.flippedToTop) return 'top';
+    return (this.position ?? this.align) === 'top' ? 'top' : 'bottom';
+  }
+
+  /**
+   * The options currently shown: `items` filtered by the text in `filterMode="auto"`, or `items`
+   * as given in `filterMode="manual"`.
+   * @internal
+   */
   get filteredItems(): Array<ALComboboxItem> {
     const items = this.items ?? [];
     if (this.filterMode === 'manual' || !this.value) {
@@ -212,6 +264,10 @@ export class ALCombobox extends ALElement {
     super.connectedCallback();
     this.fieldId = this.fieldId || nanoid();
     this.listboxId = this.listboxId || nanoid();
+    /* The field note needs an id for aria-describedby to point at, as in al-input and al-select. */
+    if (this.fieldNote) {
+      this.ariaDescribedBy = this.ariaDescribedBy || nanoid();
+    }
     document.addEventListener('mousedown', this.handleOnClickOutside, false);
   }
 
@@ -242,16 +298,7 @@ export class ALCombobox extends ALElement {
       return;
     }
     this.isActiveDropdown = true;
-    this.dispatch({ eventName: 'onComboboxOpen', detailObj: { active: true } });
-    // Position the panel based on the available viewport space, mirroring al-select.
-    setTimeout(() => {
-      const panel = this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__panel')?.getBoundingClientRect();
-      const body = this.closest('#root-inner') || document.querySelector('body');
-      const bodyPosition = body?.getBoundingClientRect();
-      if (panel && bodyPosition && bodyPosition.height > panel.height && panel.bottom > bodyPosition.bottom) {
-        this.align = 'top';
-      }
-    }, 0);
+    this.announceOpenState();
   }
 
   private closeDropdown() {
@@ -260,7 +307,72 @@ export class ALCombobox extends ALElement {
     }
     this.isActiveDropdown = false;
     this.activeIndex = -1;
-    this.dispatch({ eventName: 'onComboboxClose', detailObj: { active: false } });
+    this.announceOpenState();
+  }
+
+  /**
+   * Fire onComboboxOpen / onComboboxClose once per real change of `isActiveDropdown`, whichever
+   * path changed it. Setting the property directly used to open the popup with no event at all.
+   */
+  private announceOpenState() {
+    const open = this.isActiveDropdown === true;
+    if (open === this.announcedOpen) {
+      return;
+    }
+    this.announcedOpen = open;
+    /* Literal event names on purpose: the CEM's dispatch-site inference and
+       scripts/check-react-wrapper-contract.js both read `eventName: '<literal>'`. */
+    if (open) {
+      this.dispatch({ eventName: 'onComboboxOpen', detailObj: { active: true } });
+    } else {
+      this.dispatch({ eventName: 'onComboboxClose', detailObj: { active: false } });
+    }
+  }
+
+  willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate?.(changedProperties);
+    // A closed popup forgets its highlight and its flip, however it was closed.
+    if (changedProperties.has('isActiveDropdown') && !this.isActiveDropdown) {
+      this.activeIndex = -1;
+      this.flippedToTop = false;
+    }
+  }
+
+  updated(changedProperties: PropertyValues<this>) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('isActiveDropdown')) {
+      this.announceOpenState();
+      if (this.isActiveDropdown) {
+        this.positionPanel();
+      }
+    }
+  }
+
+  /**
+   * Flip a `bottom` popup above the field when it would overflow the page, mirroring al-select.
+   */
+  private positionPanel() {
+    setTimeout(() => {
+      if (!this.isActiveDropdown || this.resolvedPosition === 'top') {
+        return;
+      }
+      const panel = this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__panel')?.getBoundingClientRect();
+      const body = this.closest('#root-inner') || document.querySelector('body');
+      const bodyPosition = body?.getBoundingClientRect();
+      if (panel && bodyPosition && bodyPosition.height > panel.height && panel.bottom > bodyPosition.bottom) {
+        this.flippedToTop = true;
+      }
+    }, 0);
+  }
+
+  /**
+   * Focus the real text input. `<al-input>` is a custom element with no `delegatesFocus`, so
+   * calling `.focus()` on it (as this used to) did nothing and focus stayed wherever the click
+   * left it.
+   */
+  private focusField() {
+    const field = this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__input');
+    (field?.shadowRoot?.querySelector<HTMLInputElement>('input') ?? field)?.focus();
   }
 
   private handleInput(e: Event) {
@@ -278,7 +390,7 @@ export class ALCombobox extends ALElement {
     this.selectedValue = undefined;
     this.activeIndex = -1;
     this.dispatch({ eventName: 'onComboboxFilter', detailObj: { query: '' } });
-    this.shadowRoot?.querySelector<HTMLInputElement>('.al-c-combobox__input')?.focus();
+    this.focusField();
   }
 
   private selectItem(item: ALComboboxItem | undefined) {
@@ -292,7 +404,7 @@ export class ALCombobox extends ALElement {
       eventName: 'onComboboxChange',
       detailObj: { value: this.selectedValue, label: item.label, item }
     });
-    this.shadowRoot?.querySelector<HTMLInputElement>('.al-c-combobox__input')?.focus();
+    this.focusField();
   }
 
   private firstEnabledIndex(items: Array<ALComboboxItem>): number {
@@ -388,8 +500,8 @@ export class ALCombobox extends ALElement {
       'al-is-error': this.isError,
       'al-has-hidden-label': this.hideLabel === true,
       'al-is-active-dropdown': this.isActiveDropdown === true,
-      'al-c-combobox--align-bottom': this.align === 'bottom',
-      'al-c-combobox--align-top': this.align === 'top'
+      'al-c-combobox--align-bottom': this.resolvedPosition === 'bottom',
+      'al-c-combobox--align-top': this.resolvedPosition === 'top'
     });
 
     const items = this.filteredItems;
@@ -424,7 +536,7 @@ export class ALCombobox extends ALElement {
             ${this.value && !this.isDisabled
               ? html`
                   <${this.buttonEl} slot="after" class="al-c-combobox__clear-button" ?hideText=${true} variant="bare" @click=${this.handleClear}>
-                    Clear
+                    ${this.clearButtonText}
                     <${this.iconEl} name="x" slot="after"></${this.iconEl}>
                   </${this.buttonEl}>
                 `

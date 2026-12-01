@@ -101,12 +101,29 @@ function ancestorHasRole(start: Element, roles: string[], tagNames: string[]): b
 }
 
 /**
+ * `node`'s siblings in the flattened tree, under its flattened `parent`.
+ *
+ * For a SLOTTED node these are not `parent.children`: those are the children on
+ * the shadow side, and they include the `<slot>` the node is assigned to. An
+ * inert slot makes everything assigned to it inert, so freezing it froze the
+ * modal itself — measured: an `al-dialog` or `al-command-palette` inside an
+ * `<al-layout>` opened with nothing focusable in it (focus fell to `<body>`, and
+ * Tab and Escape did nothing). The siblings are the other elements assigned to
+ * the same slot plus the slot's own siblings, never the slot.
+ */
+function flattenedSiblings(node: Element, parent: Element): Element[] {
+  const slot = (node as HTMLElement).assignedSlot;
+  const around = slot ? [...slot.assignedElements(), ...Array.from(parent.children)] : Array.from(parent.children);
+  return around.filter((sibling) => sibling !== node && sibling !== slot);
+}
+
+/**
  * Every element that should be made `inert` while `modal` is an open modal
  * surface: each flattened ancestor's *other* children, up to `<body>`. Never an
- * ancestor of the modal itself.
+ * ancestor of the modal itself, and never a `<slot>` the modal's path runs through.
  */
 function collectOutsideInert(modal: Element): Element[] {
-  const inerted: Element[] = [];
+  const inerted = new Set<Element>();
   let node: Element | null = modal;
 
   while (node && node !== document.body) {
@@ -116,16 +133,16 @@ function collectOutsideInert(modal: Element): Element[] {
     // Only walk same-root siblings; content inside another shadow root is not
     // ours to freeze.
     if (!(node.parentNode instanceof ShadowRoot)) {
-      Array.from(parent.children).forEach((sibling) => {
-        if (sibling === node || sibling.hasAttribute('inert')) return;
-        inerted.push(sibling);
+      flattenedSiblings(node, parent).forEach((sibling) => {
+        if (sibling.hasAttribute('inert')) return;
+        inerted.add(sibling);
       });
     }
 
     node = parent;
   }
 
-  return inerted;
+  return [...inerted];
 }
 
 /**
@@ -158,10 +175,15 @@ export class ALElement extends LitElement {
   /**
    * Check if a slot is empty
    *
+   * Only DIRECT children are looked at (`:scope >`): only a direct child can be assigned to this
+   * element's slots. A plain descendant query also matched a `slot="footer"` belonging to an
+   * element nested inside, so a card holding an `al-dialog` with a footer drew an empty tinted
+   * footer strip of its own (trader dashboard review, 2026-11-30).
+   *
    * @param slotName
    */
   slotEmpty(slotName?: string) {
-    return !this.querySelector(`[slot${slotName ? `="${slotName}"` : ''}]`);
+    return !this.querySelector(`:scope > [slot${slotName ? `="${slotName}"` : ''}]`);
   }
 
   /**

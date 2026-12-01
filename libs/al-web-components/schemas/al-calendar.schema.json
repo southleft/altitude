@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-calendar.schema.json",
   "title": "ALCalendar (al-calendar)",
-  "description": "Component: al-calendar",
+  "description": "An inline month grid for picking one day, with previous/next month buttons and a month/year picker.\nIt is always visible: use it embedded in a page or panel, such as a booking sidebar or a dashboard\nfilter. For a form field that opens a calendar on demand, use `al-date-picker` (date) or\n`al-date-time-picker` (date and time), which embed this grid.\n\nThe grid is one tab stop with the WAI-ARIA grid keys: arrows move by day and week, Home/End to the\nweek's ends, PageUp/PageDown by month. `disabledMinDate` / `disabledMaxDate` bound the selectable\nrange; otherwise navigation spans `multiYear` years either side of `currentDate`. A pick fires\n`onCalendarChange` with the formatted value and the `Date`.\n\nWhen not to use it:\n- A date in a form: use `al-date-picker`.\n- A date and a time: use `al-date-time-picker`.\n- A range of dates: there is no range calendar yet; offer presets with `al-select`.",
   "type": "object",
   "altitude": {
     "tagName": "al-calendar",
@@ -16,22 +16,35 @@
     },
     "slots": [
       {
-        "description": "If content is slotted, it will override the default \"previous button\" icon",
+        "description": "Replaces the default icon of the previous-month button.",
         "name": "before"
       },
       {
-        "description": "If content is slotted, it will override the default \"next button\" icon",
+        "description": "Replaces the default icon of the next-month button.",
         "name": "after"
       }
     ],
     "events": [
       {
         "name": "onCalendarChange",
-        "description": "Fired when a date is selected. Detail: `{ value, rawDate }` — the date formatted per `dateFormat`, and the underlying `Date` object."
+        "description": "Fired when the user picks an available day. `value` is the day formatted with `dateFormat`; `rawDate` is the `Date` at local midnight."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Background of the calendar. Defaults to the neutral background.",
+        "name": "--al-calendar-background-color"
+      },
+      {
+        "description": "Corner radius of the calendar. Defaults to the surface radius.",
+        "name": "--al-calendar-border-radius"
+      },
+      {
+        "description": "Elevation of the calendar. Defaults to `none` (flat, delimited by its surface).",
+        "name": "--al-calendar-box-shadow"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -42,37 +55,27 @@
       "additionalProperties": false,
       "properties": {
         "disabledMinDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "disabledMaxDate": {
-          "description": "typescript: any",
+          "description": "typescript: string | Date",
           "type": "string"
         },
         "multiYear": {
-          "description": "Amount of years to go before and after the current date",
+          "description": "Years before and after `currentDate` offered by the month picker and reachable by navigation.\n\nWithout `disabledMinDate` / `disabledMaxDate`, it also bounds which days can be selected.",
           "type": "number"
         },
         "previousButtonText": {
+          "description": "Accessible name of the previous-month button (its text is visually hidden).",
           "type": "string"
         },
         "nextButtonText": {
+          "description": "Accessible name of the next-month button (its text is visually hidden).",
           "type": "string"
-        },
-        "days": {
-          "description": "typescript: Array<any>",
-          "type": "string"
-        },
-        "years": {
-          "description": "typescript: Array<any>",
-          "type": "string"
-        },
-        "showMonthPopup": {
-          "description": "Value to track month picker display",
-          "type": "boolean"
         },
         "resetDates": {
-          "description": "Make active calendar date inactive",
+          "description": "While true, the selected day is not highlighted (the selection itself is kept).\n\n`al-date-time-picker` sets it when an edit is cancelled. It is a Boolean attribute: any value,\n`\"false\"` included, turns it on, so set the property to turn it off.",
           "type": "boolean"
         },
         "selectedDate": {
@@ -83,12 +86,8 @@
           "description": "typescript: any",
           "type": "string"
         },
-        "datePickerId": {
-          "description": "typescript: any",
-          "type": "string"
-        },
         "dateFormat": {
-          "description": "Specify date format for UI display",
+          "description": "Format of `detail.value` in `onCalendarChange` (date-fns tokens); the grid itself is unaffected.",
           "type": "string",
           "enum": [
             "MMM dd, yyyy",
@@ -100,23 +99,23 @@
           ]
         },
         "fullDateFormat": {
-          "description": "Specify \"full\" date format for aria role",
+          "description": "date-fns format of each day button's accessible name, e.g. \"15, Sunday March 2026\".",
           "type": "string"
         },
         "disabled": {
-          "description": "Disabled attribute",
+          "description": "Disables the whole calendar: no day can be picked and the navigation buttons are disabled.",
           "type": "boolean"
         },
         "iconName": {
-          "description": "Field note icon name",
+          "description": "Has no effect: al-calendar renders no field note or icon.",
           "type": "string"
         },
         "isDayShortHand": {
-          "description": "Show the day of the week as a short hand, e.g. \"M\" for Monday",
+          "description": "Shows one-letter weekday headers (S, M, T…) instead of three-letter ones (Sun, Mon…).",
           "type": "boolean"
         },
         "startOnMonday": {
-          "description": "Start the day of the week on Monday",
+          "description": "Starts each week on Monday instead of Sunday.",
           "type": "boolean"
         },
         "monthSelectorLabel": {

@@ -1,0 +1,98 @@
+purpose: >-
+  The content area for one tab of an `<al-tabs>` set. It goes inside
+  `<al-tabs>` with `slot="panel"` and pairs with the `<al-tab>` at the same
+  position. Any content fits in its default slot: text, an `<al-table>`,
+  `<al-layout>` compositions, forms. Only the selected panel is shown; the
+  others are `display: none`. `<al-tabs>` decides which panel is shown and
+  names each one after its tab.
+
+whenToUse:
+  - >-
+    The content of each view in a tab set: the positions table, the open
+    orders list, the history chart.
+  - >-
+    Content that should leave the accessibility tree and the Tab order while
+    its tab is not selected, and come back exactly as it was.
+  - >-
+    A form split across views. Hidden panels stay in the DOM, so values typed
+    into one panel survive a switch to another.
+
+whenNotToUse:
+  - text: >-
+      You want a titled region on a page with no tabs. Outside `<al-tabs>` a
+      panel stays hidden unless you set `isActive` yourself.
+    instead: card
+  - text: >-
+      The section collapses and can be open at the same time as its
+      neighbours.
+    instead: accordion-panel
+
+dos:
+  - >-
+    Give every panel `slot="panel"`, in the same order as the tabs, with one
+    panel per tab.
+  - >-
+    Let the panel stack its children: it is a column with the theme gap and a
+    top padding. Nest an `<al-layout>` for any other arrangement.
+  - >-
+    Expect hidden panels to keep their state. Switching tabs only hides a
+    panel, so scroll position, form values and component state persist.
+  - >-
+    Load heavy content lazily if you need to. Listen for `onTabsChange` on the
+    parent and fill the panel the first time its tab is selected.
+
+donts:
+  - >-
+    Don't set `isActive` on a panel. The parent shows the panel at its
+    `activeIndex`, hides the rest and overwrites yours.
+  - >-
+    Don't try to name the panel with `aria-label` or `aria-labelledby` on the
+    host. The `tabpanel` role lives on an inner element, which takes its name
+    from the paired tab's text.
+  - >-
+    Don't count on find-in-page or print reaching hidden panels. Their
+    content is `display: none` until its tab is selected.
+  - >-
+    Don't use a panel outside `<al-tabs>`. Nothing shows it, names it or
+    pairs it with a tab.
+
+accessibility:
+  - >-
+    The inner element is `role="tabpanel"` with `tabindex="0"` and an
+    `aria-label` copied from its tab's text by `<al-tabs>`.
+  - >-
+    The visible panel is always a Tab stop, even when it contains focusable
+    controls, so a keyboard user reaches content that has nothing focusable.
+    Expect one extra Tab press before the first control inside.
+  - >-
+    Hidden panels are `display: none`: not rendered, not focusable and not
+    read by screen readers.
+
+content:
+  - >-
+    The panel is announced with its tab's text, so a heading inside it should
+    add information ("Open orders · 12 working") rather than repeat the tab
+    label word for word.
+  - >-
+    Lead with the content the tab promised. A panel that opens on an intro
+    paragraph makes the user read before they see what they switched to.
+
+sources:
+  - path: libs/al-web-components/components/tab-panel/tab-panel.ts
+    contains: Only the selected panel is rendered
+    note: >-
+      Inactive panels are `display: none`, so their content is not laid out,
+      focusable or read.
+  - path: libs/al-web-components/components/tab-panel/tab-panel.ts
+    contains: panel itself is a Tab stop
+    note: >-
+      The `tabpanel` role, the name copied from the tab and the panel's own Tab
+      stop.
+  - path: libs/al-web-components/components/tab-panel/tab-panel.ts
+    contains: The paired tab
+    note: >-
+      `tabLabel`, the paired tab's text rendered as the panel's `aria-label`.
+  - path: libs/al-web-components/components/tab-panel/tab-panel.scss
+    contains: 'flex-direction: column'
+    note: >-
+      The active panel stacks its children in a column with the theme gap.

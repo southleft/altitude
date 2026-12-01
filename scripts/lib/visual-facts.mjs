@@ -4,8 +4,9 @@
  * T4, spec 2026-08-29-parity-judgement-gates-and-evals.
  *
  * WHY. `verify-figma.mjs` compared bounding boxes and nothing else, and
- * `visual-compare.mjs` captured PNG pairs and compared nothing at all. So
- * **colour, glyph identity and label text had no gate anywhere in the repo** —
+ * `visual-compare.mjs` (since deleted) captured PNG pairs and compared
+ * nothing at all. So **colour, glyph identity and label text had no gate
+ * anywhere in the repo** —
  * a set could be built in the wrong colour, with the wrong words in it, and
  * pass every check. The only thing standing there was a human flipping through
  * screenshots, and the snippet skill's own trap 9 records how that goes:

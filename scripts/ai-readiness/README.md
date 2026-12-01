@@ -54,8 +54,9 @@ node scripts/ai-readiness/run-probe.mjs --treatments=mcp-off
 node scripts/ai-readiness/run-probe.mjs --treatments=all
 ```
 
-**Why `mcp-off` still passes `--strict-mcp-config`:** this repo's own root `.mcp.json` registers
-the `altitude` MCP server for interactive Claude Code sessions. A child `claude --print` process
+**Why `mcp-off` still passes `--strict-mcp-config`:** a developer's root `.mcp.json` (gitignored;
+copied from the tracked `.mcp.example.json`) registers the `altitude` MCP server for interactive
+Claude Code sessions. A child `claude --print` process
 run from the repo root would silently inherit that config without `--strict-mcp-config` — making
 "mcp-off" not actually be off. Every treatment arm passes it; only `mcp-on` additionally attaches
 a config.

@@ -4,8 +4,21 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A modal panel for a focused task or decision, with optional header and footer content.
-Use the trigger slot to open it and provide a clear heading and dismissal action.
+A modal panel centred over the page for a focused task or decision that must be finished or
+dismissed before the user goes on: confirming a destructive action, editing a record, a short
+form. While it is open the rest of the page is inert, focus is trapped inside, and page scroll
+is locked; on close, focus returns to the control that opened it (or to whatever had focus).
+
+Open it with a control in the `trigger` slot, with `open()`, or by setting `isActive` (the
+same side effects and events follow every path). It closes on its close (×) button, Escape, a
+click outside the panel (unless `disableClickOutside`), `close()`, or clearing `isActive`. Give
+it a `heading` (or `header` content): that is its accessible name. Put the actions in the
+`footer`, typically an `<al-layout direction="row" justify="end">` of buttons.
+
+Do not use it for supporting content the user works alongside (`al-drawer`), for a hint or a
+few actions anchored to a control (`al-tooltip`, `al-popover`), for a message on the page
+(`al-alert`, `al-banner`), for feedback that dismisses itself (`al-toast`), or for an action
+search (`al-command-palette`).
 
 ## Figma
 
@@ -13,55 +26,48 @@ Use the trigger slot to open it and provide a clear heading and dismissal action
 - Node id: `3704:13290` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3704-13290)
 
-## Props (7)
+## Props (6)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaLabelledBy` | string | — | — | _not expressed in Figma (by design)_ |
-| `dialogTrigger` | string | `any` | — | _not expressed in Figma (by design)_ |
+| `closeButtonText` | string | — | `'Close'` | _not expressed in Figma (by design)_: Accessibility only: the accessible name of the close button; nothing is drawn. |
 | `disableClickOutside` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `heading` | string | — | — | _not expressed in Figma (by design)_ |
-| `isActive` | boolean | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_: The set draws the open panel; the closed state renders nothing to draw. |
 | `transitionDelay` | number | — | `400` | _not expressed in Figma (by design)_ |
 | `width` | number | — | — | _not expressed in Figma (by design)_ |
 
-#### `ariaLabelledBy`
+#### `closeButtonText`
 
-Aria Labelled By attribute
-- Dynamically set for A11y
-
-#### `dialogTrigger`
-
-The modal trigger if it not slotted in the 'trigger' slot
-- Must be set by the trigger's click callback when it calls the modal's open method
+Accessible name of the close (×) button in the header. Translate it with the rest of the page.
 
 #### `disableClickOutside`
 
-Disable click outside
-- **true** Disables closing the dialog on click outside of the dialog container
-- **false** Enables closing the dialog on click outside of the dialog container
+Keeps the dialog open when the user clicks outside it. Set it when closing by accident would
+lose work, such as a form; Escape and the close button still close it.
 
 #### `heading`
 
-Heading text that appears in the header region
+The dialog's title, shown in the header (as an `<h1>`) and used as its accessible name. Set it,
+or slot `header` content: without either the dialog has no accessible name.
 
 #### `isActive`
 
-Is active?
-- **true** Shows the dialog container
-- **false** Hides the dialog container
+Whether the dialog is open. Setting it opens or closes the dialog exactly as `open()` /
+`close()` do: the inert page, focus trap and restore, scroll lock and the open/close events
+all follow.
 
 #### `transitionDelay`
 
-Number of ms of the dialog's open/close css transition delay
-- Used to delay focus trap activation
+Milliseconds to wait after opening before the focus trap moves focus into the dialog, matching
+the open transition. Lower it if you shorten the transition.
 
 #### `width`
 
-The width of the dialog container
-- If no value is entered, it defaults to 432px
+Width of the dialog panel in pixels, applied through `--al-dialog-container-width`. Omit it
+to size the panel to its content (between the small and medium layout widths).
 
-**Figma-expression opt-out (T27):** `ariaLabelledBy`, `dialogTrigger`, `disableClickOutside`, `heading`, `transitionDelay`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `closeButtonText`, `disableClickOutside`, `heading`, `isActive`, `transitionDelay`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -75,22 +81,24 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The main body of the dialog | — | — |
-| `footer` | The footer of the dialog that appears below the main slot | — | — |
-| `header` | The header of the dialog that appears above the main slot | — | — |
-| `trigger` | The trigger that opens/closes the dialog | — | — |
+| `(default)` | The dialog body. | — | — |
+| `footer` | The dialog's actions, below the body. | — | — |
+| `header` | Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name. | — | not expressed (by design): Rich content in the header row beside or instead of the heading string; the set draws the header with its heading text. |
+| `trigger` | Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space. | — | not expressed (by design): The trigger is a separate control (its own set), composed beside the panel this set draws. |
+
+**Figma-expression opt-out (T27):** `header`, `trigger` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onDialogClose` | Fired when the dialog closes by any means, including backdrop click and Escape. Detail: `{ active, item }`. |
-| `onDialogCloseButton` | Fired only when the dialog's close button is activated. Detail: `{ active, item }`. Use `onDialogClose` to catch every close path. |
-| `onDialogOpen` | Fired when the dialog opens. Detail: `{ active, item }` — the new open state and the dialog element itself. |
+| `onDialogClose` | Fired when the dialog closes, by any means (close button, Escape, outside click, `close()` or clearing `isActive`). `active` is `false`; `item` is the dialog element. |
+| `onDialogCloseButton` | Fired, after `onDialogClose`, only when the close (×) button was used. Listen to `onDialogClose` to catch every close path. |
+| `onDialogOpen` | Fired when the dialog opens, by any means (trigger, `open()` or setting `isActive`). `active` is `true`; `item` is the dialog element. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaLabelledBy`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings
@@ -123,9 +131,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-dialog`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (19)
+## Tokens referenced (20)
 
-`--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-radius-lg`, `--al-theme-border-width`, `--al-theme-box-shadow-xl`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-layout-max-width-sm`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-xs`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-letter-spacing`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-icon-height`, `--al-icon-width`, `--al-theme-border-radius`, `--al-theme-border-radius-lg`, `--al-theme-border-width`, `--al-theme-box-shadow-xl`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-layout-max-width-sm`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-xs`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-letter-spacing`
 
 ---
 

@@ -53,16 +53,79 @@ if (customElements.get(ALTheme.el) === undefined) {
  * the two cannot drift: change the default and the sweep follows, rather than
  * this file quietly continuing to measure the old one.
  */
-const { brand: BRAND, mode: MODE } = getPreset(DEFAULT_PRESET_ID);
+const { brand: BRAND, mode: PRESET_MODE } = getPreset(DEFAULT_PRESET_ID);
 
-/* Every story module, eagerly — this page exists to render all of them. */
-const modules = import.meta.glob('../../components/*/*.stories.ts', { eager: true }) as Record<
-  string,
-  Record<string, unknown>
->;
+const params = new URLSearchParams(window.location.search);
 
-/** `../../components/button/button.stories.ts` -> `button` */
-const slugOf = (path: string) => path.match(/components\/([a-z0-9-]+)\//)?.[1] ?? path;
+/*
+ * `?mode=light|dark` renders the story in that mode instead of the preset's (dark, which is what
+ * the accessibility sweep measures and still gets with no parameter). The mode is also written
+ * to `<html data-al-mode>`, exactly as a real page does (AGENTS.md "Page shell"): the project
+ * stylesheet's `:root` is dark and `<al-theme>` paints no box, so the mode on `<html>` is what
+ * paints the page. For the default dark run that block equals `:root` token for token, so the
+ * sweep renders exactly what it did before.
+ */
+const requestedMode = params.get('mode');
+const MODE = requestedMode === 'light' || requestedMode === 'dark' ? requestedMode : PRESET_MODE;
+document.documentElement.setAttribute('data-al-mode', MODE);
+
+/*
+ * Every story module, eagerly — this page exists to render all of them: each component's
+ * `components/<slug>/<slug>.stories.ts`, and the whole-page compositions in
+ * `patterns/<name>.stories.ts` (title `Patterns/…`, rendered by the docs site's Patterns pages).
+ */
+const committed = {
+  ...import.meta.glob('../../components/*/*.stories.ts', { eager: true }),
+  ...import.meta.glob('../../patterns/*.stories.ts', { eager: true }),
+} as Record<string, Record<string, unknown>>;
+
+/*
+ * `patterns/scratch/` (gitignored): throwaway compositions prompted live in the canvas
+ * (`pnpm canvas`, .altitude/CANVAS.md). DEV SERVER ONLY. A production build
+ * (`build:story-fixture`, what the a11y sweep renders) must never bundle whatever scratch
+ * files happen to sit on the build machine, so the glob is LAZY and inside an
+ * `import.meta.env.DEV` branch: Vite replaces the flag with `false` in a build and the
+ * dead branch, dynamic imports included, is dropped. An EAGER glob would not do: it compiles
+ * to static top-level imports, which survive dead-code elimination.
+ */
+const scratch: Record<string, Record<string, unknown>> = {};
+if (import.meta.env.DEV) {
+  const loaders = import.meta.glob('../../patterns/scratch/*.stories.ts') as Record<
+    string,
+    () => Promise<Record<string, unknown>>
+  >;
+  for (const [path, load] of Object.entries(loaders)) scratch[path] = await load();
+}
+
+/**
+ * `../../components/button/button.stories.ts` -> `button`;
+ * `../../patterns/inventory-dashboard.stories.ts` -> `patterns-inventory-dashboard`.
+ * The `patterns-` prefix keeps a pattern id from ever colliding with a component slug, and
+ * matches `emitStoryIndex()` in `vite.config.mjs`.
+ */
+const slugOf = (path: string) => {
+  const component = path.match(/components\/([a-z0-9-]+)\//)?.[1];
+  if (component) return component;
+  const pattern = path.match(/patterns\/(?:scratch\/)?([a-z0-9-]+)\.stories\.ts$/)?.[1];
+  return pattern ? `patterns-${pattern}` : path;
+};
+
+/*
+ * A scratch file and a committed pattern with the same file name get the same story id
+ * (`patterns-<name>`). The committed one wins, so `?id=` keeps rendering what the docs and
+ * the sweep render, and the scratch file is named so nobody edits it wondering why nothing
+ * changes.
+ */
+const committedSlugs = new Set(Object.keys(committed).map(slugOf));
+for (const path of Object.keys(scratch)) {
+  if (committedSlugs.has(slugOf(path))) {
+    console.warn(
+      `[story-fixture] scratch story ${path} has the id "${slugOf(path)}" of a committed pattern; ` +
+        'the committed one renders. Rename the scratch file to see it.',
+    );
+  }
+}
+const modules = { ...committed, ...scratch };
 
 type Story = { render: (args: unknown, context: unknown) => unknown; args: Record<string, unknown> };
 
@@ -139,7 +202,6 @@ function syncSurface(): void {
   }
 }
 
-const params = new URLSearchParams(window.location.search);
 const requested = params.get('id') ?? '';
 const [wantedSlug, wantedStory] = requested.split('--');
 

@@ -1,0 +1,113 @@
+purpose: >-
+  A short, non-interactive label for a status, category or count, such as
+  "Active", "Low stock", "v2.0" or "12". Tone comes from `variant` (neutral by
+  default, or info, success, warning, danger). `isDot` shrinks it to a dot
+  whose text stays readable by screen readers, and `position` pins it to a
+  corner of its parent like a notification marker.
+
+whenToUse:
+  - >-
+    A record's state in a table cell or on a card: an order status, a stock
+    level, a plan tier.
+  - >-
+    A count or "new" marker on an icon button, pinned to a corner with
+    `position="top-right"` (and `isDot` when the number does not matter).
+  - >-
+    A category or version tag that people read but do not act on.
+
+whenNotToUse:
+  - text: >-
+      The user can click it, remove it or switch it off, as with an applied
+      filter or a selected tag. That needs a focusable control.
+    instead: chip
+  - text: >-
+      The message needs a sentence or an action ("Sync failed. Retry").
+    instead: alert
+  - text: >-
+      You are showing a figure with its label and trend, such as a KPI tile.
+    instead: stat
+  - text: >-
+      You are showing a signed change, such as a price move or a P/L figure in a
+      table cell. Success and danger pills on every number are noise; the delta
+      atom carries the direction as text and uses tabular figures.
+    instead: delta
+  - text: >-
+      You are showing how full something is within a known range, such as stock
+      against capacity.
+    instead: meter
+
+dos:
+  - >-
+    Always put the text in the slot, including with `isDot`. The dot hides the
+    text visually and keeps it for screen readers, so "3 unread messages" in a
+    dot is still announced.
+  - >-
+    Write the status in words that stand on their own ("Out of stock", not just
+    a red pill), so the meaning does not depend on the colour.
+  - >-
+    Use `position` only when the badge's parent element is the thing it marks,
+    such as a wrapper around an icon button. The badge sets `position: relative`
+    inline on that parent so its corner offsets resolve.
+  - >-
+    Omit `variant` (or use `neutral`) for categories and counts that carry no
+    status; save the status tones for states.
+
+donts:
+  - >-
+    Don't use a badge as a button or a filter. It renders a plain element with
+    no role and no tab stop, so a click handler on it cannot be reached from the
+    keyboard.
+  - >-
+    Don't set `position` on a badge that sits in the text flow, such as one in a
+    table cell. It takes the badge out of the flow and writes an inline style
+    onto the parent element.
+  - >-
+    Don't write sentences in a badge. A word or two, or a number, is the
+    content it is sized for.
+  - >-
+    Don't use the status tones as decoration. A warning or danger badge on a
+    record that is fine teaches people to ignore the colour.
+
+accessibility:
+  - >-
+    A badge has no role of its own: assistive technology reads its text as
+    plain text, in DOM order. A positioned badge is read where it sits in the
+    markup, not where it is drawn, so make its text complete on its own ("3
+    unread messages", not "3").
+  - >-
+    A dot keeps its slotted text in the accessibility tree and only hides it
+    visually. A dot with an empty slot says nothing to a screen reader.
+
+content:
+  - >-
+    Use one or two words in sentence case with no end punctuation: "In
+    stock", "Draft", "Past due".
+  - >-
+    Keep the same wording for the same state everywhere in a product, so a
+    status reads the same in a table, on a card and in a filter.
+
+sources:
+  - path: libs/al-web-components/components/badge/badge.ts
+    contains: 'its text visually but keeps it readable by screen readers'
+    note: >-
+      A dot hides its text visually and keeps it for screen readers.
+  - path: libs/al-web-components/components/badge/badge.ts
+    contains: 'the badge sets `position: relative` inline on its parent element'
+    note: >-
+      `position` writes `position: relative` onto the parent element, and
+      re-applies it whenever `position` changes.
+  - path: libs/al-web-components/components/badge/badge.ts
+    contains: 'Something the user can click, remove or toggle'
+    note: >-
+      The badge is non-interactive; chips, buttons and toggle buttons are the
+      interactive alternatives.
+  - path: libs/al-web-components/components/badge/badge.ts
+    contains: 'Keep it to a word or two, or a number'
+    note: >-
+      The slot is sized for a word or two, or a number, and is still required
+      with `isDot`.
+  - path: libs/al-web-components/components/delta/delta.ts
+    contains: 'The direction is a visually hidden word read before'
+    note: >-
+      The delta atom announces a change's direction in text, which a coloured
+      badge does not.

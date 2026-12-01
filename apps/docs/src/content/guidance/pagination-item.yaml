@@ -1,0 +1,91 @@
+purpose: >-
+  One control of an `al-pagination`: a page number, the previous or next
+  arrow, or (with `isExpandable`) the slot that holds an ellipsis menu. The
+  pagination builds these items for you. Compose them directly only for a
+  custom pager, inside an `ol` or `ul`, where you own the current page, the
+  disabled ends and the click handling.
+
+whenToUse:
+  - >-
+    A custom pager that `al-pagination` cannot express, such as server-rendered
+    page links (`href`) with your own range logic.
+  - >-
+    Inside your own `ol` or `ul`: one item per page, plus previous and next.
+
+whenNotToUse:
+  - text: >-
+      A standard paged table. The pagination builds the items, keeps the
+      current page, disables the ends and fires `onPaginationChange`.
+    instead: pagination
+  - text: >-
+      A standalone button or link outside a pager.
+    instead: button
+  - text: >-
+      The steps of a task.
+    instead: stepper
+
+dos:
+  - >-
+    Put the items in an `ol` or `ul`. An item renders `role="listitem"` only
+    inside a list, and `role="none"` on its own.
+  - >-
+    Set `href` for real page links, so they work without script and can open
+    in a new tab. Without `href` the item is a `role="button"` control that
+    activates on click, Enter and Space.
+  - >-
+    Set `isSelected` on the current page (it renders `aria-current="page"`),
+    and `isDisabled` on previous at the first page and on next at the last.
+  - >-
+    Name icon-only arrows with `ariaLabel`, such as "Previous page" and "Next
+    page".
+
+donts:
+  - >-
+    Don't rely on `isDisabled` to stop your click handler. It takes the item
+    out of the tab order, drops its link and ignores Enter and Space, but a
+    mouse click on it still dispatches `click`; check `isDisabled` in your
+    handler.
+  - >-
+    Don't use it outside a pager. It carries pager styling and
+    `aria-current="page"` semantics that mean nothing elsewhere.
+  - >-
+    Don't put an interactive control in it except the ellipsis menu of an
+    `isExpandable` item, which renders your slot without the item's own link
+    or button.
+
+accessibility:
+  - >-
+    Without `href` the control is a focusable `role="button"`, and Enter and
+    Space fire a real `click` on it; with `href` it is a normal link and keeps
+    the browser's Enter behaviour.
+  - >-
+    A disabled item gets `aria-disabled="true"` and `tabindex="-1"`, and a
+    disabled link loses its `href`.
+  - >-
+    `isSelected` renders `aria-current="page"`.
+
+content:
+  - >-
+    Page items are numbers. Name the arrows for the direction and the object
+    ("Previous page"), never with a symbol alone.
+
+sources:
+  - path: libs/al-web-components/components/pagination-item/pagination-item.ts
+    contains: not meant for direct composition
+    note: >-
+      al-pagination builds the items; compose them yourself only for a custom
+      pager inside a list.
+  - path: libs/al-web-components/components/pagination-item/pagination-item.ts
+    contains: Enter and Space now fire a real
+    note: >-
+      Keyboard activation of the button-like control; a link keeps the
+      browser's own behaviour.
+  - path: libs/al-web-components/components/pagination-item/pagination-item.ts
+    contains: A disabled link drops its
+    note: >-
+      Disabled items drop their href and render aria-disabled only when true;
+      there is no click guard.
+  - path: libs/al-web-components/components/pagination-item/pagination-item.ts
+    contains: hasAncestorRole
+    note: >-
+      The listitem role is rendered only inside a list.

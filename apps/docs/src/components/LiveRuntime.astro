@@ -12,9 +12,16 @@
  * Requires `window.alAutoRegistry = true` inline in <head> (Shell.astro) —
  * the deep modules read it at module-eval time to decide whether to call
  * `customElements.define` (see .altitude/REGISTRATION.md).
+ *
+ * The second import registers every icon glyph a rendered story names. The root
+ * bundle registers only the glyphs its own components draw, and the story's own
+ * `registerIcons(...)` never runs here (examples.mjs strips it), so without it
+ * `<al-icon name="bell">` on a stage was an empty box. See src/lib/stage-glyphs.mjs.
  */
 ---
 
 <script>
   import '@southleft/al-web-components';
+  // @ts-ignore: served by the al-docs-stage-glyphs plugin in astro.config.mjs
+  import 'virtual:al-docs-stage-glyphs';
 </script>

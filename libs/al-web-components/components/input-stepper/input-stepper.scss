@@ -62,6 +62,20 @@
     }
 
     /**
+     * Hover: the border-neutral-bold edge every other text control takes from
+     * the al-input mixin (general.scss). The stepper lost it when v2 moved the
+     * boundary from the input to this box. Decision 2026-11-29 #8.
+     *
+     * Not while focused (the focus ring owns the edge), in error (the danger
+     * edge must stay) or disabled (not interactive). Error and disabled are
+     * excluded on the ROOT rather than left to lose on specificity: this rule
+     * is (0,5,0) and would otherwise beat `.al-is-error &` (0,2,0).
+     */
+    .al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within) {
+      border-color: var(--al-theme-color-border-neutral-bold);
+    }
+
+    /**
      * Focus lands on the inner input, but the RING belongs to the whole
      * segmented box — a ring drawn around the middle segment alone would read
      * as a separate control from the two buttons flanking it.

@@ -26,23 +26,28 @@ export class ALIconBase extends ALElement {
   }
 
   /**
-   * Accessible name. When set, the icon is exposed as `role="img"` with this
-   * label; when omitted the icon is hidden from assistive technology, which is
-   * correct for decorative icons sitting next to visible text.
+   * The icon's accessible name.
+   * When set, the icon is exposed as `role="img"` with this name; when omitted
+   * the icon is hidden from assistive technology, which is correct for a
+   * decorative icon next to visible text. Set it only when the icon alone
+   * carries meaning (a status glyph with no text); for an icon-only button,
+   * name the button instead.
    */
   @property()
   accessor iconTitle: string;
 
   /**
-   * Icon size
-   * - Default size is 16px
-   * - **xs** renders a 8px icon
-   * - **sm** renders a 12px icon
-   * - **md** renders a 20px icon
-   * - **lg** renders a 24px icon
-   * - **xl** renders a 32px icon
-   * - **xxl** renders a 36px icon
-   * - **xxxl** renders a 40px icon
+   * The icon's square size, from the icon token scale.
+   * Unset renders `--al-icon-width` x `--al-icon-height` when a parent sets
+   * them, else 16px (`--al-theme-icon`). A set `size` wins over those custom
+   * properties.
+   * - **xs** 8px
+   * - **sm** 12px
+   * - **md** 20px
+   * - **lg** 24px
+   * - **xl** 32px
+   * - **xxl** 36px
+   * - **xxxl** 40px
    */
   @property()
   accessor size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';

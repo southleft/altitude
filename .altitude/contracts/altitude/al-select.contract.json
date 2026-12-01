@@ -4,7 +4,7 @@
   "name": "Select",
   "version": "1.0.0",
   "status": "source",
-  "description": "A choice from a known list, rendered as a field the user opens rather than types into. It composes `al-input` for the field itself and `al-dropdown-panel` for the options, so it inherits the whole form-field treatment — label, required marker, field note, error note — and adds the open/closed state and keyboard traversal on top.",
+  "description": "A single-choice dropdown field: a labelled, read-only field that opens a\npanel of options and shows the chosen option's text. Use it to pick ONE\nvalue from a known list of roughly 5–30 options in a form or a filter bar\n(category, warehouse, period, sort order).\n\nOptions are `<al-list-item value=\"…\">Text</al-list-item>` elements, usually\ninside one `<al-list>`, in the default slot. `value` holds the chosen\noption's `value` attribute (its text when it has none), `selectedLabel` its\ntext, and `onSelectChange` fires when the user picks an option. The select\nis form-associated: inside a `<form>`, `value` is submitted under `name`.\nSet `hasSearch` to add a filter box above long lists.\n\nKeyboard: Enter, Space or ArrowDown on the field opens the panel and moves\nfocus to the selected (or first) option; ArrowUp / ArrowDown / Home / End\nmove between options; Enter or Space picks one; Escape closes the panel and\nreturns focus to the field; Tab past the last option closes it.\n\nDo not use it for: 2–5 options that should all stay visible (use\n`<al-radio-group>`); several choices at once (use `<al-checkbox-group>`);\nfree text with suggestions (use `<al-combobox>` or `<al-search>`); a menu of\nACTIONS rather than a value (use `<al-menu>` in an `<al-popover>`).\n\nThe open panel renders in the top layer (the Popover API, anchored to the\nfield), so a select is safe inside `<al-card>` (`overflow: hidden`), an\n`<al-table>` cell or a scrolling region: no ancestor clips the panel, and it\nfollows the field when the page scrolls. In a browser without the Popover\nAPI it falls back to absolute positioning, which such a container clips.",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "align",
-      "description": "**Select alignment**\n- **bottom** Dropdown panel appears on the bottom\n- **top** Dropdown panel appears on the top",
+      "description": "Which side of the field the panel opens on (default `bottom`). With\n`bottom`, the panel flips above the field for that opening when there is\nnot enough room below; `align` itself is left unchanged.\n- **bottom** the panel opens below the field\n- **top** the panel always opens above the field",
       "type": "enum",
       "rawType": "'bottom' | 'top'",
       "values": [
@@ -31,7 +31,7 @@
     },
     {
       "name": "ariaDescribedBy",
-      "description": "Aria describedby\n1. Used to connect the field note in select to the select menu for accessibility",
+      "description": "Id to give the rendered field note, which the field references through\n`aria-describedby`. Optional: an id is generated when unset.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -45,7 +45,7 @@
     },
     {
       "name": "errorNote",
-      "description": "The select error note",
+      "description": "Error message shown under the field while `isError` is set.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -59,7 +59,7 @@
     },
     {
       "name": "fieldId",
-      "description": "The unique id of the select",
+      "description": "Id of the inner field element. Generated when unset; set it only when\nsomething outside must reference the field by id.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -73,7 +73,7 @@
     },
     {
       "name": "fieldNote",
-      "description": "The select field note",
+      "description": "Helper text shown under the field.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -87,7 +87,7 @@
     },
     {
       "name": "hasSearch",
-      "description": "Add a search input to the dropdown panel",
+      "description": "Adds a filter box at the top of the open panel: typing hides the options\nwhose text does not contain the query (case-insensitive), ArrowDown moves\ninto the remaining options and Enter picks the first one. Use it for long\nlists (roughly 10+).",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -102,7 +102,7 @@
     },
     {
       "name": "hideLabel",
-      "description": "Hide the label?",
+      "description": "Hides the label visually while keeping it as the field's accessible name.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -122,19 +122,23 @@
     },
     {
       "name": "isActive",
-      "description": "is Active",
+      "description": "Set to `true` once the user has picked an option.",
       "type": "boolean",
       "rawType": "boolean",
+      "deprecated": "Has no visible effect. To know whether an option is selected,\ncheck `value`; to know whether the panel is open, read `isActiveDropdown`.",
       "bindings": {
         "code": {
           "attribute": "isActive"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Deprecated with no visible effect (select.ts @deprecated)."
+        }
       }
     },
     {
       "name": "isActiveDropdown",
-      "description": "is Active select\n1. Select is open when set to true. Close when set to false",
+      "description": "Whether the option panel is open. The select toggles it itself (click,\nEnter / Space / ArrowDown, Escape, outside click, picking an option); set\nit to open or close the panel from code. Setting it directly does not fire\n`onSelectOpen` / `onSelectClose` — call `toggleActive()` for that.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -148,7 +152,7 @@
     },
     {
       "name": "isDisabled",
-      "description": "The select's disabled attribute",
+      "description": "Disables the field: it cannot be opened or changed and is shown dimmed.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -169,7 +173,7 @@
     },
     {
       "name": "isError",
-      "description": "Error state",
+      "description": "Shows the error styling, and `errorNote` (or the `error` slot) under the field.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -190,7 +194,7 @@
     },
     {
       "name": "isOptional",
-      "description": "Optional state\n- Specifies that a field is optional and adds the text 'optional' to the label",
+      "description": "Marks the field as optional: \"(Optional)\" is shown after the label.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -204,7 +208,7 @@
     },
     {
       "name": "isReadonly",
-      "description": "Readonly attribute\n- Specifies that an input field is read-only",
+      "description": "Keeps the field read-only (default `true`): the user chooses from the\npanel and cannot type. Setting `false` lets the user type into the field,\nbut typed text is NOT a filter — it clears the current value and opens the\npanel. Use `hasSearch` for a filter box, or `<al-combobox>` for free text.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "true",
@@ -219,7 +223,7 @@
     },
     {
       "name": "isRequired",
-      "description": "The select's required attribute",
+      "description": "Marks the field as required: an asterisk is shown with the label. It is a\nvisual marker only — it does not block form submission, so check `value`\nyourself and set `isError` / `errorNote` when it is empty.",
       "type": "boolean",
       "rawType": "boolean",
       "default": "false",
@@ -234,7 +238,7 @@
     },
     {
       "name": "label",
-      "description": "The select's label",
+      "description": "The field's visible label, which is also its accessible name. Always set\nit — the default `'Label'` is a placeholder, not content. To hide it\nvisually but keep it for screen readers, add `hideLabel`.",
       "type": "string",
       "rawType": "string",
       "default": "'Label'",
@@ -254,7 +258,7 @@
     },
     {
       "name": "name",
-      "description": "The select's name attribute",
+      "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated). Reflected to the host attribute, which is what form\nassociation reads (`@lit/react` sets it as a property).",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -268,7 +272,7 @@
     },
     {
       "name": "placeholder",
-      "description": "Placeholder attribute\n- Specifies a short hint that describes the expected value of an input element",
+      "description": "Hint shown in the empty field, e.g. `placeholder=\"Choose a category\"`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -281,22 +285,24 @@
       }
     },
     {
-      "name": "title",
-      "description": "The select's title",
+      "name": "searchLabel",
+      "description": "Accessible label and placeholder of the `hasSearch` filter box\n(default `'Filter options'`).",
       "type": "string",
       "rawType": "string",
+      "default": "'Filter options'",
       "bindings": {
         "code": {
-          "attribute": "title"
+          "attribute": "searchLabel"
         },
         "figma": {
-          "omit": true
+          "omit": true,
+          "omitReason": "Popup-only: the accessible label and placeholder of the hasSearch filter box inside the open panel; the closed field this set draws is unchanged."
         }
       }
     },
     {
       "name": "value",
-      "description": "The select's value attribute",
+      "description": "The selected option's value — the `value` attribute of the chosen\n`<al-list-item>`, or its trimmed text when it has no `value`. Set it to\npreselect an option (`value=\"30d\"`); empty means nothing is selected.\nThe field shows the option's TEXT (see `selectedLabel`), not this value.\n\nCompatibility: a `value` that matches no option's value but does match an\noption's text still selects that option and is then replaced by that\noption's value (with a dev warning). Matching by text is deprecated.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -311,30 +317,36 @@
   ],
   "events": [
     {
+      "name": "onSelectChange",
+      "description": "Fired when the user picks an option that differs from the current one. `value` is the option's value (its text when it has no `value`) and `label` its visible text. Not fired when `value` is set programmatically."
+    },
+    {
       "name": "onSelectClose",
-      "description": "Fired when the option list closes. Detail: `{ active }` — always `false`."
+      "description": "Fired when the option panel closes. `active` is always `false`."
     },
     {
       "name": "onSelectOpen",
-      "description": "Fired when the option list opens. Detail: `{ active }` — always `true`."
+      "description": "Fired when the option panel opens. `active` is always `true`."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The select content"
+      "description": "The options: `<al-list-item value=\"…\">` elements, optionally wrapped in one `<al-list>`."
     },
     {
       "name": "before",
-      "description": "Optional leading content within the select control."
+      "description": "Optional leading content inside the field, e.g. an `<al-icon>`."
     },
     {
       "name": "error",
-      "description": "If content is slotted, it will display in place of the errorNote property"
+      "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
-      "description": "If content is slotted, it will display in place of the fieldNote property"
+      "description": "Replaces the `fieldNote` text with custom content (an `<al-field-note>`)."
     }
   ],
   "composition": {
@@ -343,12 +355,6 @@
         "tag": "al-checkbox",
         "evidence": [
           "import"
-        ]
-      },
-      {
-        "tag": "al-combobox",
-        "evidence": [
-          "template"
         ]
       },
       {
@@ -378,7 +384,6 @@
       {
         "tag": "al-list-item",
         "evidence": [
-          "template",
           "import"
         ]
       },
@@ -394,14 +399,14 @@
     "disabled"
   ],
   "anatomySource": "measured",
-  "anatomyCase": "Label=hidden",
+  "anatomyCase": "Label=shown",
   "anatomy": {
     "root": {
       "tag": "div",
-      "cls": "al-c-select al-has-hidden-label al-c-select--align-bottom",
+      "cls": "al-c-select al-c-select--align-bottom",
       "box": {
-        "w": 233,
-        "h": 64
+        "w": 227,
+        "h": 92
       },
       "layout": {
         "display": "flex",
@@ -429,8 +434,8 @@
           "tag": "div",
           "cls": "al-c-select__container",
           "box": {
-            "w": 233,
-            "h": 40
+            "w": 227,
+            "h": 68
           },
           "layout": {
             "display": "block",
@@ -442,11 +447,11 @@
           "children": [
             {
               "tag": "div",
-              "cls": "al-c-input al-has-hidden-label",
+              "cls": "al-c-input",
               "component": "al-input",
               "box": {
-                "w": 233,
-                "h": 40
+                "w": 227,
+                "h": 68
               },
               "layout": {
                 "display": "flex",
@@ -474,8 +479,8 @@
                   "tag": "label",
                   "cls": "al-c-input__label",
                   "box": {
-                    "w": 1,
-                    "h": 1
+                    "w": 227,
+                    "h": 24
                   },
                   "layout": {
                     "display": "flex",
@@ -537,7 +542,7 @@
                   "tag": "div",
                   "cls": "al-c-input__container",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 40
                   },
                   "layout": {
@@ -558,9 +563,15 @@
                         1
                       ],
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
+                      "padPx": [
+                        0,
+                        48,
+                        0,
+                        12
+                      ],
                       "layout": {
                         "display": "inline-block",
                         "direction": "row",
@@ -582,16 +593,16 @@
                           "figma": "theme/border/radius/@"
                         },
                         "border-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-radius": {
                           "code": "--al-theme-border-radius",
                           "figma": "theme/border/radius/@"
                         },
                         "border-top-color": {
-                          "code": "--al-theme-color-border-neutral-default",
-                          "figma": "theme/color/border/neutral-default"
+                          "code": "--al-theme-color-border-neutral-strong",
+                          "figma": "theme/color/border/neutral-strong"
                         },
                         "border-top-left-radius": {
                           "code": "--al-theme-border-radius",
@@ -720,7 +731,7 @@
           "cls": "al-c-field-note",
           "component": "al-field-note",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 20
           },
           "layout": {
@@ -814,7 +825,7 @@
           "tag": "div",
           "cls": "al-c-select al-has-hidden-label al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 64
           },
           "layout": {
@@ -843,7 +854,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 40
               },
               "layout": {
@@ -859,7 +870,7 @@
                   "cls": "al-c-input al-has-hidden-label",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 40
                   },
                   "layout": {
@@ -951,7 +962,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -972,9 +983,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -996,16 +1013,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -1134,7 +1151,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -1228,7 +1245,7 @@
           "tag": "div",
           "cls": "al-c-select al-is-disabled al-has-hidden-label al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 64
           },
           "layout": {
@@ -1257,7 +1274,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 40
               },
               "layout": {
@@ -1273,7 +1290,7 @@
                   "cls": "al-c-input al-has-hidden-label al-is-disabled",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 40
                   },
                   "layout": {
@@ -1369,7 +1386,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -1390,9 +1407,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -1560,7 +1583,7 @@
               "cls": "al-c-field-note al-is-disabled",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -1662,7 +1685,7 @@
           "tag": "div",
           "cls": "al-c-select al-is-error al-has-hidden-label al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 88
           },
           "layout": {
@@ -1691,7 +1714,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 40
               },
               "layout": {
@@ -1707,7 +1730,7 @@
                   "cls": "al-c-input al-has-hidden-label al-is-error",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 40
                   },
                   "layout": {
@@ -1799,7 +1822,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -1820,9 +1843,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -1986,7 +2015,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -2076,7 +2105,7 @@
               "cls": "al-c-field-note al-is-error",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -2170,7 +2199,7 @@
           "tag": "div",
           "cls": "al-c-select al-has-hidden-label al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 64
           },
           "layout": {
@@ -2199,7 +2228,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 40
               },
               "layout": {
@@ -2215,7 +2244,7 @@
                   "cls": "al-c-input al-has-hidden-label",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 40
                   },
                   "layout": {
@@ -2307,7 +2336,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -2328,9 +2357,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -2352,16 +2387,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -2490,7 +2525,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -2584,7 +2619,7 @@
           "tag": "div",
           "cls": "al-c-select al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 92
           },
           "layout": {
@@ -2613,7 +2648,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 68
               },
               "layout": {
@@ -2629,7 +2664,7 @@
                   "cls": "al-c-input",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 68
                   },
                   "layout": {
@@ -2658,7 +2693,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 24
                       },
                       "layout": {
@@ -2721,7 +2756,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -2742,9 +2777,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -2766,16 +2807,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -2904,7 +2945,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -2998,7 +3039,7 @@
           "tag": "div",
           "cls": "al-c-select al-is-disabled al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 92
           },
           "layout": {
@@ -3027,7 +3068,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 68
               },
               "layout": {
@@ -3043,7 +3084,7 @@
                   "cls": "al-c-input al-is-disabled",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 68
                   },
                   "layout": {
@@ -3072,7 +3113,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 24
                       },
                       "layout": {
@@ -3139,7 +3180,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -3160,9 +3201,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -3330,7 +3377,7 @@
               "cls": "al-c-field-note al-is-disabled",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -3432,7 +3479,7 @@
           "tag": "div",
           "cls": "al-c-select al-is-error al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 116
           },
           "layout": {
@@ -3461,7 +3508,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 68
               },
               "layout": {
@@ -3477,7 +3524,7 @@
                   "cls": "al-c-input al-is-error",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 68
                   },
                   "layout": {
@@ -3506,7 +3553,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 24
                       },
                       "layout": {
@@ -3569,7 +3616,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -3590,9 +3637,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -3756,7 +3809,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -3846,7 +3899,7 @@
               "cls": "al-c-field-note al-is-error",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -3940,7 +3993,7 @@
           "tag": "div",
           "cls": "al-c-select al-c-select--align-bottom",
           "box": {
-            "w": 233,
+            "w": 227,
             "h": 92
           },
           "layout": {
@@ -3969,7 +4022,7 @@
               "tag": "div",
               "cls": "al-c-select__container",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 68
               },
               "layout": {
@@ -3985,7 +4038,7 @@
                   "cls": "al-c-input",
                   "component": "al-input",
                   "box": {
-                    "w": 233,
+                    "w": 227,
                     "h": 68
                   },
                   "layout": {
@@ -4014,7 +4067,7 @@
                       "tag": "label",
                       "cls": "al-c-input__label",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 24
                       },
                       "layout": {
@@ -4077,7 +4130,7 @@
                       "tag": "div",
                       "cls": "al-c-input__container",
                       "box": {
-                        "w": 233,
+                        "w": 227,
                         "h": 40
                       },
                       "layout": {
@@ -4098,9 +4151,15 @@
                             1
                           ],
                           "box": {
-                            "w": 233,
+                            "w": 227,
                             "h": 40
                           },
+                          "padPx": [
+                            0,
+                            48,
+                            0,
+                            12
+                          ],
                           "layout": {
                             "display": "inline-block",
                             "direction": "row",
@@ -4122,16 +4181,16 @@
                               "figma": "theme/border/radius/@"
                             },
                             "border-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-radius": {
                               "code": "--al-theme-border-radius",
                               "figma": "theme/border/radius/@"
                             },
                             "border-top-color": {
-                              "code": "--al-theme-color-border-neutral-default",
-                              "figma": "theme/color/border/neutral-default"
+                              "code": "--al-theme-color-border-neutral-strong",
+                              "figma": "theme/color/border/neutral-strong"
                             },
                             "border-top-left-radius": {
                               "code": "--al-theme-border-radius",
@@ -4260,7 +4319,7 @@
               "cls": "al-c-field-note",
               "component": "al-field-note",
               "box": {
-                "w": 233,
+                "w": 227,
                 "h": 20
               },
               "layout": {
@@ -4355,7 +4414,7 @@
     "--al-theme-border-radius",
     "--al-theme-border-width",
     "--al-theme-color-background-neutral-default",
-    "--al-theme-color-border-neutral-default",
+    "--al-theme-color-border-neutral-strong",
     "--al-theme-color-content-neutral-default",
     "--al-theme-color-content-neutral-weak",
     "--al-theme-icon-lg",
@@ -4402,8 +4461,8 @@
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
       "componentSetName": "Select",
-      "nodeId": "3704:13389",
-      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3704-13389"
+      "nodeId": "4166:3646",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-3646"
     }
   }
 }

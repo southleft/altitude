@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-meter.schema.json",
+  "title": "ALMeter (al-meter)",
+  "description": "A gauge for one quantity inside a known range: stock on hand against capacity, how full a\nwarehouse is, margin used against a limit, a quota consumed. It is HTML's meter drawn with\nthe system's tokens: the same `value`, `min`, `max`, `low`, `high` and `optimum`, with the\nsame defaults (min 0, max 1) and the same clamping, exposed as `role=\"meter\"`.\n\nColour is a judgement, derived from the thresholds by the HTML meter's own region rule.\nWhere `optimum` falls says which region is good. Between `low` and `high` (inclusive), the\nmiddle is good and either side is a warning. Below `low`, lower is better: under `low` is\ngood, `low` to `high` a warning, above `high` danger. Above `high`, higher is better: over\n`high` is good, `low` to `high` a warning, under `low` danger. Good draws the success fill.\nWith none of `low`, `high` or `optimum` set, the meter makes no judgement and draws the info\nfill, where a native meter would draw its \"good\" colour. `status` overrides all of it.\n\nWhen not to use it:\n- Progress through a task that will finish (an upload, a multi-step form): use `al-progress`.\n- A value the user sets by dragging: use `al-range`.\n- A long list of quantities to compare: put them in `al-table`, one meter per row.\n\nAccessibility: `role=\"meter\"` with aria-valuenow, aria-valuemin and aria-valuemax, named by\n`label`. Always set `label`, including when `isLabelHidden` hides it. `valueText` is both\nthe visible value and aria-valuetext, so what is shown and what is announced cannot disagree.\nColour is not announced: when the status matters, say it in `valueText` (\"91% full, over\nthe 85% limit\").",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-meter",
+    "className": "ALMeter",
+    "module": "components/meter/meter.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": []
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-meter"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "The measured value, clamped to the `min`..`max` range as in HTML. Defaults to 0.\n\nA number, because the bar is computed from it. The text people read is `valueText`.",
+          "type": "number"
+        },
+        "min": {
+          "description": "The lower end of the range. Defaults to 0.",
+          "type": "number"
+        },
+        "max": {
+          "description": "The upper end of the range. Defaults to 1, as in HTML, so set it: 100 for a percentage,\nor the capacity being measured against. A `max` below `min` is treated as `min`.",
+          "type": "number"
+        },
+        "low": {
+          "description": "The point below which a value is low. Defaults to `min`; clamped to `min`..`max`.",
+          "type": "number"
+        },
+        "high": {
+          "description": "The point above which a value is high. Defaults to `max`; clamped to `low`..`max`.",
+          "type": "number"
+        },
+        "optimum": {
+          "description": "The best value. Which region it falls in (below `low`, between, or above `high`) decides\nwhich region is good. Defaults to the midpoint of `min` and `max`.",
+          "type": "number"
+        },
+        "status": {
+          "description": "Sets the colour directly, overriding the one the thresholds would give.\n\nUse it when the judgement comes from somewhere the thresholds cannot express, such as an\nitem marked discontinued. Unset, the colour comes from `low`, `high` and `optimum`.\n- **info** the no-judgement fill, also what a meter without thresholds draws\n- **success** a good value\n- **warning** a value that needs attention\n- **danger** a value that needs action now",
+          "type": "string",
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ]
+        },
+        "label": {
+          "description": "What is being measured, such as \"Austin\" or \"Margin used\". It is the meter's accessible name.\n\nAlways set it, also when `isLabelHidden` hides it visually.",
+          "type": "string"
+        },
+        "isLabelHidden": {
+          "description": "Visually hides the label row, the label and `valueText`, keeping both for assistive technology.\n\nUse it where the context already names the bar, such as a table column headed \"Stock level\".",
+          "type": "boolean"
+        },
+        "valueText": {
+          "description": "The value as people read it, such as \"91% full\" or \"$6,400 of $25,000\".\n\nShown at the end of the label row and announced as aria-valuetext. Without it the bar shows\nno value, and assistive technology reads the bare number.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Bar thickness and text size.\n- **sm** a 4px bar with 12px text, for table cells and dense lists\n- **md** (default) an 8px bar with 14px text",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md"
+          ]
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

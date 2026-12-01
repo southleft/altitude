@@ -4,52 +4,51 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-Component: al-accordion-panel
+One collapsible section: a full-width header button that shows or hides a body region. Place panels
+inside `<al-accordion>`, which numbers them, marks the last one and can keep only one open; a lone
+panel also works as a simple show/hide disclosure.
+
+When not to use it:
+- Switching between peer views: use `al-tabs` with `al-tab-panel`.
+- Revealing a list of actions: use `al-menu` in an `al-popover`.
+- Content everyone must read: do not hide it.
+
+Accessibility: the header is a native `<button>` with `aria-expanded` and `aria-controls`; the body
+is a `role="region"` labelled by that button. A collapsed body is `visibility: hidden`, so its
+content leaves the tab order and the accessibility tree. The header is not wrapped in a heading
+element; put the panels after a real heading when the section titles matter to the outline.
 
 ## Figma
 
-No Figma component set is mapped for `al-accordion-panel` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Accordion Panel**
+- Node id: `4156:18746` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4156-18746)
 
-## Props (6)
+## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaControls` | string | — | — | — |
-| `ariaLabelledBy` | string | — | — | — |
-| `idx` | number | — | `0` | — |
 | `isActive` | boolean | — | — | — |
 | `isDisabled` | boolean | — | — | — |
 | `isLast` | boolean | — | — | — |
 
-#### `ariaControls`
-
-Aria Controls attribute
-- Dynamically set for A11y
-
-#### `ariaLabelledBy`
-
-Aria Labelled By attribute
-- Dynamically set for A11y
-
-#### `idx`
-
-Index of the panel
-- Dynamically set by the ALAccordion
-
 #### `isActive`
 
-Active property
-1. Panel is open when set to true. Close when set to false
+Whether the panel is open; set it to open or close the panel without firing events.
+
+Clicking the header (or `open()`, `close()`, `toggleActive()`) updates it and fires
+`onAccordionPanelOpen` / `onAccordionPanelClose`; assigning it directly fires nothing.
 
 #### `isDisabled`
 
-Disabled property
+Disables the header button, so the panel cannot be toggled and keeps its current state.
 
 #### `isLast`
 
-Is last?
-- Dynamically set by the ALAccordion
-- Removes the bottom border if it is the last item
+Marks the last panel of an accordion, which drops its bottom divider.
+
+Set automatically by `<al-accordion>` on its last panel (and cleared on the others); set it
+yourself only on a standalone panel that should have no divider.
 
 ## Variant axes
 
@@ -63,30 +62,31 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The accordion panel content | — | — |
-| `header` | The panel heading content inside the disclosure button. | — | — |
+| `(default)` | The panel body, shown while the panel is open. | — | — |
+| `header` | The panel title, rendered inside the toggle button. Use text or inline content only: an interactive element here would be nested inside a button. | — | — |
 
 ## Events (2)
 
 | Name | Description |
 | --- | --- |
-| `onAccordionPanelClose` | Fired when the panel collapses. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state. |
-| `onAccordionPanelOpen` | Fired when the panel expands. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state. |
+| `onAccordionPanelClose` | Fired when the panel closes, by click, keyboard, `close()` or a sibling opening under `expandOneOnly`. `expanded` is `false`. Bubbles. |
+| `onAccordionPanelOpen` | Fired when the panel opens, by click, keyboard or `open()`. `index` is the panel's position in its accordion (0 when standalone) and `expanded` is `true`. Bubbles, so it can be handled on the accordion. |
 
 ## Accessibility
 
-- ARIA-bearing attributes: `ariaControls`, `ariaLabelledBy`
+- ARIA-bearing attributes: —
 - CSS parts: —
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Expanded=No,Position=last` (source: `measured`)
+**Anatomy case measured:** `Expanded=No,Position=middle` (source: `measured`)
 
-### Root — `<div class="al-c-accordion-panel al-is-last">`
+### Root — `<div class="al-c-accordion-panel">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | border-block-end | `--al-theme-border-width` | `theme/border/width/@` |
+| border-top-color | `--al-theme-color-border-neutral-default` | `theme/color/border/neutral-default` |
 | border-top-width | `--al-theme-border-width` | `theme/border/width/@` |
 
 ### State overrides (measured, root node)
@@ -113,9 +113,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-accordion-panel`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (8)
+## Tokens referenced (9)
 
-`--al-font-weight-semibold`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-icon-lg`, `--al-theme-opacity-disabled`, `--al-theme-space`, `--al-theme-typography-body-sm-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-icon-lg`, `--al-theme-opacity-disabled`, `--al-theme-space`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

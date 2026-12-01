@@ -1,5 +1,21 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { STAGE_GLYPHS_ID, buildStageGlyphs } from './src/lib/stage-glyphs.mjs';
+
+/**
+ * Serves the glyphs the live stages draw (src/lib/stage-glyphs.mjs). Stories
+ * register their glyphs at module scope, and the docs strip that call when
+ * they serialise a story, so without this every icon a story names beyond the
+ * root bundle's own reached the page as an empty box.
+ */
+const stageGlyphs = () => {
+  const resolved = `\0${STAGE_GLYPHS_ID}`;
+  return {
+    name: 'al-docs-stage-glyphs',
+    resolveId: (id) => (id === STAGE_GLYPHS_ID ? resolved : null),
+    load: async (id) => (id === resolved ? (await buildStageGlyphs()).code : null),
+  };
+};
 
 // Served under /docs on Cloudflare Pages, the same convention every other
 // example app in this monorepo uses (apps/southleft/astro.config.mjs:20) —
@@ -16,6 +32,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
 
   vite: {
+    plugins: [stageGlyphs()],
     optimizeDeps: {
       /*
        * NEVER PRE-BUNDLE THE WORKSPACE LIBRARIES.

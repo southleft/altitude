@@ -4,7 +4,7 @@
   "name": "Testimonial",
   "version": "1.0.0",
   "status": "source",
-  "description": "Component: al-testimonial\n\nA single customer quote with attribution — for marketing pages (social\nproof rows, case-study pull-quotes). Composes `<al-avatar>` via the\n`avatar` slot for a headshot.",
+  "description": "A single quotation with its attribution: the quote, the person's name, their\njob title and company, and an optional headshot. Renders a `<figure>` with a\n`<blockquote>` and a `<figcaption>`, so the quote and its source stay\nassociated for assistive technology.\n\nUse it for social proof on marketing and case-study pages: a row of customer\nquotes, a pull-quote beside long-form copy, an endorsement in a hero. Put\nseveral side by side in an `<al-layout direction=\"row\" wrap>` or a grid\n`<al-layout>`; the component owns no arrangement of its own.\n\nDo not use it for a quotation inside running prose (a plain `<blockquote>`\nslotted into `<al-text-block>` is styled for that), for a user comment or\nreview feed (no rating, date or author link exists here), or for a stat with\na caption (use `<al-stat>`).\n\nSet the job title with the `attribution-role` attribute (the `attributionRole`\nproperty). The camelCase attribute spelling `attributionRole=\"…\"` is accepted\nas an alias. Never use `role`: that is the ARIA role attribute.\n\n```html\n<al-testimonial attribution=\"Jane Doe\" attribution-role=\"VP of Engineering\" company=\"Acme Corp\">\n  We shipped the redesign in a week.\n  <al-avatar slot=\"avatar\"><img src=\"/jane.jpg\" alt=\"\" /></al-avatar>\n</al-testimonial>\n```",
   "semantics": {
     "element": "figure",
     "role": null
@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "attribution",
-      "description": "The name of the person being quoted.",
+      "description": "The name of the person being quoted, e.g. \"Jane Doe\". Rendered first in the caption.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "attribution-role",
-      "description": "Job title of the person being quoted, e.g. \"VP of Engineering\".\n\nThe attribute is `attribution-role`, **not** `role`. `role` is the ARIA\nrole attribute: `<al-testimonial role=\"VP of Engineering\">` put a job title\nwhere the accessibility tree expects a role name, and axe reported\n`aria-roles` (\"role attribute must use a valid value\") on every\nTestimonial story. `apps/southleft` had already worked around it by\nwriting the *property* from a `data-testimonial-role` attribute.",
+      "description": "The quoted person's job title, e.g. \"VP of Engineering\". Rendered after the\nname, joined to `company` with a comma.\n\nSet it with the `attribution-role` attribute. The camelCase spelling\n`attributionRole=\"…\"` (which HTML lowercases to `attributionrole`) is also\naccepted, so markup written to the library's camelCase convention works.\n\nThe attribute is deliberately not `role`: `role` is the ARIA role\nattribute, and a job title there is an invalid ARIA role (axe\n`aria-roles`).",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -37,7 +37,7 @@
     },
     {
       "name": "company",
-      "description": "Company/organization of the person being quoted.",
+      "description": "The quoted person's company or organization, e.g. \"Acme Corp\". Rendered after `attributionRole`.",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -52,22 +52,15 @@
   "slots": [
     {
       "name": "",
-      "description": "The quote text."
+      "description": "The quotation text. Plain text or inline markup; it renders inside a `<blockquote>`."
     },
     {
       "name": "avatar",
-      "description": "Optional avatar (typically an `<al-avatar>`)."
+      "description": "Optional headshot, typically an `<al-avatar>`. Give its image an empty `alt` when the name is already in `attribution`."
     }
   ],
   "composition": {
-    "renders": [
-      {
-        "tag": "al-avatar",
-        "evidence": [
-          "template"
-        ]
-      }
-    ]
+    "renders": []
   },
   "states": [],
   "anatomySource": "measured",
@@ -154,6 +147,9 @@
             {
               "tag": "blockquote",
               "cls": "al-c-testimonial__quote",
+              "renders": {
+                "slot": ""
+              },
               "text": "Altitude let us ship a coherent product surface in a quarter, not a year.",
               "fsPx": 20,
               "lhPx": 28,
@@ -233,6 +229,9 @@
                 {
                   "tag": "span",
                   "cls": "al-c-testimonial__name",
+                  "renders": {
+                    "prop": "attribution"
+                  },
                   "text": "Jane Cooper",
                   "fsPx": 16,
                   "lhPx": 24,

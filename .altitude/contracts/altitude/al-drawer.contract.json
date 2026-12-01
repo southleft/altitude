@@ -4,7 +4,7 @@
   "name": "Drawer",
   "version": "1.0.0",
   "status": "source",
-  "description": "A viewport-edge panel for supporting content, with optional header and footer slots.\nOpens from the left by default; alignment=\"right\" selects the right edge.",
+  "description": "A full-height panel that slides in from the left or right edge of the viewport for content the\nuser works with next to the page: filters for a data table, the details of a selected row,\nnavigation on a small screen. It is 320px wide by default (`width` to change) and full-screen on\nsmall viewports.\n\nBy default it is NON-modal: the panel is a `region` (named by its header), the page stays\nusable, and focus is not trapped. With `hasBackdrop` it becomes MODAL: a dimmed backdrop covers the page,\nthe panel is a `dialog`, focus is trapped inside and the rest of the page is inert. Either way,\npage scroll is locked while it is open, and on close focus returns to the trigger when it was\ninside the drawer.\n\nOpen it with a control in the `trigger` slot (which toggles it), with `open()`, or by setting\n`isActive`. It closes on Escape, a click outside it (unless `disableBackdropClick`), the close\n(×) button, `close()`, or clearing `isActive`. The close button is part of the header row, so\nit only appears when `header` content is slotted; give a header-less drawer its own close\ncontrol.\n\nDo not use it for a decision the user must make before going on (`al-dialog`), for a few\nactions or a hint anchored to a control (`al-popover`, `al-tooltip`), or for an action search\n(`al-command-palette`).",
   "semantics": {
     "element": "div",
     "role": null
@@ -12,9 +12,10 @@
   "props": [
     {
       "name": "alignment",
-      "description": "Alignment\n- **right** Aligns the drawer to the right of the viewport",
+      "description": "Deprecated alias for `position=\"right\"`, kept so existing markup keeps working; `position`\nwins when both are set.",
       "type": "string",
       "rawType": "'right'",
+      "deprecated": "Use `position`. `alignment` was a third spelling of the placement axis.",
       "bindings": {
         "code": {
           "attribute": "alignment"
@@ -30,22 +31,21 @@
       }
     },
     {
-      "name": "ariaLabelledBy",
-      "description": "Aria Labelled By attribute\n- Dynamically set for A11y",
+      "name": "closeButtonText",
+      "description": "Accessible name of the close (×) button in the header. Translate it with the rest of the page.",
       "type": "string",
       "rawType": "string",
+      "default": "'Close'",
       "bindings": {
         "code": {
-          "attribute": "ariaLabelledBy"
+          "attribute": "closeButtonText"
         },
-        "figma": {
-          "omit": true
-        }
+        "figma": null
       }
     },
     {
       "name": "disableBackdropClick",
-      "description": "Disable to close the drawer on outside click",
+      "description": "Keeps the drawer open when the user clicks outside it (on the backdrop, or anywhere on the page\nwhen there is none). Escape and the close button still close it.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -59,7 +59,7 @@
     },
     {
       "name": "hasBackdrop",
-      "description": "Fade/ghost back the page background content",
+      "description": "Makes the drawer modal: a dimmed backdrop covers the page, the panel becomes a `dialog`, focus\nis trapped inside it and the rest of the page is inert while it is open.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -73,7 +73,7 @@
     },
     {
       "name": "isActive",
-      "description": "Is active?\n- **true** Shows the drawer container\n- **false** Hides the drawer container",
+      "description": "Whether the drawer is open. Setting it opens or closes the drawer exactly as `open()` /\n`close()` do: the inert page (with a backdrop), focus restore, scroll lock and the open/close\nevents all follow.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -84,8 +84,25 @@
       }
     },
     {
+      "name": "position",
+      "description": "The viewport edge the drawer slides in from: `left` or `right`.",
+      "type": "enum",
+      "rawType": "'left' | 'right'",
+      "values": [
+        "left",
+        "right"
+      ],
+      "default": "'left'",
+      "bindings": {
+        "code": {
+          "attribute": "position"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "width",
-      "description": "Width of drawer panel when expanded / collapsed as side panel",
+      "description": "Width of the panel in pixels, applied through `--al-drawer-container-width`. Omit it for the\ndefault 320px. Small screens always get the full viewport width.",
       "type": "number",
       "rawType": "number",
       "bindings": {
@@ -101,33 +118,33 @@
   "events": [
     {
       "name": "onDrawerClose",
-      "description": "Fired when the drawer closes by any means. Detail: `{ active }`."
+      "description": "Fired when the drawer closes, by any means (close button, Escape, outside click, the trigger, `close()` or clearing `isActive`). `active` is always `false`."
     },
     {
       "name": "onDrawerCloseButton",
-      "description": "Fired only when the drawer's close button is activated. Detail: `{ active }`. Use `onDrawerClose` to catch every close path."
+      "description": "Fired, after `onDrawerClose`, only when the close (×) button was used. Listen to `onDrawerClose` to catch every close path."
     },
     {
       "name": "onDrawerOpen",
-      "description": "Fired when the drawer opens. Detail: `{ active }` — the new open state."
+      "description": "Fired when the drawer opens, by any means (trigger, `open()` or setting `isActive`). `active` is always `true`."
     }
   ],
   "slots": [
     {
       "name": "",
-      "description": "The drawer content"
+      "description": "The drawer body."
     },
     {
       "name": "footer",
-      "description": "Drawer footer content."
+      "description": "Actions below the body, such as \"Apply filters\"."
     },
     {
       "name": "header",
-      "description": "Drawer heading content."
+      "description": "The drawer's title row. It names the drawer (`aria-labelledby`) and carries the close (×) button."
     },
     {
       "name": "trigger",
-      "description": "The control that opens the drawer."
+      "description": "Optional control that toggles the drawer when activated. A non-focusable trigger is given its own tab stop (as a button) and toggles on Enter or Space."
     }
   ],
   "composition": {
@@ -135,7 +152,6 @@
       {
         "tag": "al-button",
         "evidence": [
-          "template",
           "import"
         ]
       },
@@ -193,7 +209,11 @@
             "direction": "row",
             "align": "normal",
             "justify": "normal",
-            "grow": 1
+            "grow": 1,
+            "overflow": [
+              "auto",
+              "auto"
+            ]
           },
           "tokens": {
             "padding": {
@@ -221,6 +241,9 @@
             {
               "tag": "div",
               "cls": "al-c-drawer__body",
+              "renders": {
+                "slot": ""
+              },
               "text": "Drawer content",
               "fsPx": 16,
               "lhPx": 24,
@@ -235,7 +258,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {
                 "padding": {
@@ -304,7 +331,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {
                 "padding": {
@@ -332,6 +363,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-drawer__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Drawer content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -346,7 +380,11 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
-                    "grow": 1
+                    "grow": 1,
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ]
                   },
                   "tokens": {
                     "padding": {
@@ -415,7 +453,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {
                 "padding": {
@@ -443,6 +485,9 @@
                 {
                   "tag": "div",
                   "cls": "al-c-drawer__body",
+                  "renders": {
+                    "slot": ""
+                  },
                   "text": "Drawer content",
                   "fsPx": 16,
                   "lhPx": 24,
@@ -457,7 +502,11 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
-                    "grow": 1
+                    "grow": 1,
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ]
                   },
                   "tokens": {
                     "padding": {
@@ -496,9 +545,7 @@
     "--al-theme-space"
   ],
   "a11y": {
-    "ariaAttributes": [
-      "ariaLabelledBy"
-    ],
+    "ariaAttributes": [],
     "keyboard": [
       {
         "keys": "Enter",

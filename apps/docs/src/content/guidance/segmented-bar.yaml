@@ -1,0 +1,119 @@
+purpose: >-
+  A segmented bar shows how one whole divides into a few parts, at a glance:
+  a portfolio's allocation by sector, stock value by warehouse, orders by
+  channel. Give it the parts (`data`, label and value), and it lays them end to
+  end in one bar, each as wide as its share, in the data-visualization colours,
+  with a legend in bar order, a keyboard readout of each part's value and share,
+  and a "View as table" toggle. Thin by default; `isTall` prints each share
+  inside its block.
+
+whenToUse:
+  - >-
+    One whole split into two to six parts, shown alone in a card, where the
+    reader wants the proportions rather than exact comparisons.
+  - >-
+    An allocation or a mix whose shares are the point: set `isTall` to print each
+    share inside its block, where it fits.
+  - >-
+    A compact split beside other figures: the thin form takes 24px and its
+    legend gives each part's share.
+
+whenNotToUse:
+  - text: >-
+      Comparing the parts with each other, ranking them, telling close values
+      apart, or more than six parts. Bars on one baseline compare more exactly.
+    instead: bar-chart
+  - text: >-
+      How the split changes over time, or several wholes side by side. Use a
+      stacked bar chart (`isStacked`).
+    instead: bar-chart
+  - text: >-
+      One amount against a capacity or a limit, such as margin used.
+    instead: meter
+
+dos:
+  - >-
+    Fold the smallest parts into one "Other" part with `isMuted`, so the bar
+    keeps six parts or fewer.
+  - >-
+    Give values as amounts and let the bar compute the shares, or as shares that
+    add up to 1 with `valueFormat='{"style":"percent"}'`; the console warns when
+    percentages do not add up.
+  - >-
+    Set `partLabel` and `valueLabel` to name the table view's columns ("Sector",
+    "Weight").
+  - >-
+    Pin `colorSlot` when parts can be filtered out, so the remaining parts keep
+    their colours.
+
+donts:
+  - >-
+    Don't use a donut or a pie, or draw segments by hand; this element is the
+    adherent part-to-whole rendering.
+  - >-
+    Don't put negative values in a part-to-whole bar; they are left out with a
+    warning. Use `al-bar-chart` with `isSigned` for gains and losses.
+  - >-
+    Don't put a segmented bar in every row of a table; its legend and table
+    toggle belong to a figure of its own.
+  - >-
+    Don't colour parts yourself or use status colours for identity.
+
+accessibility:
+  - >-
+    The bar is a `<figure>` named by `heading` and described by `description`,
+    both shown in its caption.
+  - >-
+    The plot is one tab stop, a `role="slider"` over the parts. The arrow keys,
+    Home and End move between them and its aria-valuetext reads the part, its
+    value and its share ("Electronics: $942,000, 38%").
+  - >-
+    The legend names every part in bar order and gives its share; where a tall
+    block prints its share, the legend keeps it for assistive technology only,
+    so the screen does not repeat it.
+  - >-
+    A share is printed inside a block only in an ink that measures at least the
+    WCAG AA contrast for its size against that block in the current theme
+    (3:1 for the large type used), checked again when the theme changes;
+    otherwise the share moves to the legend.
+
+content:
+  - >-
+    Heading: what is divided ("Allocation by sector", "Stock value by
+    warehouse"); description: the measure and scope ("Share of portfolio value").
+  - >-
+    Part labels are short nouns that fit a legend item ("Technology", "Cash and
+    other"); keep the "Other" part last.
+  - >-
+    The table view's share column header is the English word "Share"; the other
+    two columns are `partLabel` and `valueLabel`.
+
+sources:
+  - path: libs/al-web-components/components/segmented-bar/segmented-bar.ts
+    contains: const MAX_PARTS = 6;
+    note: >-
+      Six parts at most read well; more draws a console warning suggesting
+      "Other" or a bar chart.
+  - path: libs/al-web-components/components/segmented-bar/segmented-bar.ts
+    contains: private labelContrastNeeded()
+    note: >-
+      The contrast a printed share needs comes from the size and weight its text
+      actually computes to.
+  - path: libs/al-web-components/components/chart/chart-format.ts
+    contains: export function contrastRatio
+    note: >-
+      The WCAG contrast ratio used to choose the ink a share is printed in.
+  - path: libs/al-web-components/components/chart/chart-format.ts
+    contains: export function watchTheme
+    note: >-
+      Charts measure their tokens again when a mode, brand, density, contrast or
+      shape attribute changes.
+  - path: libs/al-web-components/components/segmented-bar/segmented-bar.scss
+    contains: '--al-chart-bar-size: var(--al-theme-space-xl);'
+    note: >-
+      The tall form is 28px; the thin form is 8px inside a 24px target.
+  - path: libs/al-web-components/components/segmented-bar/segmented-bar.test.ts
+    contains: picks the ink again when the theme switches mode under it
+    note: >-
+      Printed shares keep their contrast across a runtime mode switch, tested in
+      Chromium.

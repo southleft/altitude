@@ -34,32 +34,46 @@ The JSON envelope carries `data.violations[]`, each with `file`, `line`,
 
 ## The rules it enforces, and the ones it cannot
 
-Errors: `ERR_UNKNOWN_COMPONENT`, `ERR_UNKNOWN_ATTRIBUTE`, `ERR_INVALID_ENUM`,
-`ERR_TYPE_MISMATCH`, plus `unknown-slot`, `phantom-token` and
-`missing-theme-host`. Warnings: `raw-value`, `handrolled-layout`,
-`mixed-registration`, `a11y-name`. Codes are append-only; a code's meaning
-never changes. Full recipes: `libs/al-web-components/cli/repair-map.json` and
-`cli/REPAIR.md`.
+The roster of record is the `CODES` table at the top of `cli/validate.mjs`
+(rule → code); a code beginning `ERR_` fails the run, one beginning `WARN_` is
+advisory unless `--strict`. Errors: `ERR_UNKNOWN_COMPONENT`,
+`ERR_UNKNOWN_ATTRIBUTE`, `ERR_INVALID_ENUM`, `ERR_TYPE_MISMATCH`,
+`ERR_UNKNOWN_SLOT`, `ERR_PHANTOM_TOKEN`, `ERR_MISSING_THEME_HOST`,
+`ERR_A11Y_NAME`. Warnings: `WARN_RAW_VALUE`, `WARN_HANDROLLED_LAYOUT`,
+`WARN_MIXED_REGISTRATION`, `WARN_DEPRECATED`, `WARN_ROOT_MODE` (a light page on
+the dark default root — no `data-al-mode` on `<html>`),
+`WARN_MISSING_PROJECT_STYLESHEET` (a page that loads no `project/<id>.css`).
+Codes are append-only; a code's meaning never changes. Full recipes:
+`libs/al-web-components/cli/repair-map.json` and `cli/REPAIR.md`.
 
-**Two known false-positive shapes.** `.stories.ts` files spread args
-(`${spread(args)}`) and the scanner reads that as an attribute name — every
-`ERR_UNKNOWN_ATTRIBUTE` whose name starts with `${` is noise. Framework
-bindings (`[x]=`, `:x=`, `?x=`, `bind:x`) are marked dynamic and skipped for
-value checks. Say so when you see them; do not report them as defects.
+**Dynamic bindings are not defects.** Lit stories' `${spread(args)}`, Lit
+`.prop=${…}` / `?bool=${…}` / `@event=${(e) => …}` bindings, and framework
+bindings (`[x]=`, `:x=`, `bind:x`) are treated as expressions and skipped for
+value checks (re-checked 2026-11-29: none of these shapes produced a finding).
+If one ever does, it is a validator bug — say so, and do not report it as a
+markup defect.
 
 **What the validator cannot see, and you must check by reading:**
 
 - `apps/docs/src/content/guidance/<slug>.yaml` — `whenNotToUse` (each with its
   `instead:`), `dos` and `donts`. Valid markup can still be the wrong component.
-- `.altitude/API-VOCABULARY.md` — one name per idea. `variant`, `alignment`,
-  `placement`, `layout`, `appearance`, `kind`, `color`, `severity`, `level` are
-  reserved and rejected; `emphasis` / `status` / `size` / `position` /
-  `direction` / `orientation` / `shape` / `align` / `justify` are the axes.
-- `llms.txt` rules 1–6, especially rule 5: arrangement belongs to `<al-layout>`.
-  A wrapper `<div>` that carries only spacing, direction or sizing is a
-  violation of the repo's own rule even when every attribute validates.
-- `.altitude/contracts/altitude/<tag>.contract.json` for the variant axes a
-  component actually declares.
+- `.altitude/API-VOCABULARY.md` governs the NAMES of new props in component
+  SOURCE, not consumer markup. `variant`, `alignment`, `placement`, `layout`,
+  `appearance`, `kind`, `color`, `severity`, `level` are reserved for new
+  props; `emphasis` / `status` / `size` / `position` / `direction` /
+  `orientation` / `shape` / `align` / `justify` are the axes. A shipped
+  attribute that breaks the vocabulary is ledgered debt
+  (`.altitude/api-vocabulary.json` → `exceptions`, e.g. `variant` on
+  `al-button`, `al-card`, `al-layout`), and using it as the component documents
+  is CORRECT markup. Never report `<al-button variant="secondary">` as a
+  vocabulary violation; report the vocabulary only against a component's
+  proposed API.
+- The arrangement rule in `llms.txt` (rule 5 at the time of writing):
+  arrangement belongs to `<al-layout>`. A wrapper `<div>` that carries only
+  spacing, direction or sizing is a violation of the repo's own rule even when
+  every attribute validates.
+- `.altitude/contracts/<project>/<tag>.contract.json` (`altitude` or
+  `southleft`) for the variant axes a component actually declares.
 
 ## How to report
 

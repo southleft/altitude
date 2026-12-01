@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-delta.schema.json",
+  "title": "ALDelta (al-delta)",
+  "description": "An inline signed change: a caret for the direction, the change itself in success or danger\nink, and tabular figures so a column of changes lines up on its decimal places. Use it\nwherever a number moved: a price change in a quote header, a P/L cell in a positions table,\nan index move in a ticker strip, the change under a KPI.\n\n`value` is the text you show, already formatted and signed (\"+0.42%\", \"−$985.50\"). The\ncomponent never parses or formats a number, and `trend` is never inferred from that text.\nColour follows meaning, not direction: up is success ink and down is danger ink until\n`isPolarityInverted` marks a metric where lower is better (cost, latency, churn), which swaps\nonly the colours. `trend=\"none\"` draws no caret and neutral ink.\n\nWhen not to use it:\n- A headline figure with its own label: use `al-stat`, which carries its own trend line.\n- A status that is not a change (Active, Overdue, Low stock): use `al-badge`.\n- How full a quantity is against a range or a limit: use `al-meter`.\n\nAccessibility: the caret is decorative. The direction is a visually hidden word read before\nthe value (\"Up +0.42%\"), so it never depends on colour or on the glyph; `trendLabel`\nreplaces that word, for translation. Whether the change is good or bad is carried by colour\nonly and is not announced, so the value or the text around it has to make that clear.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-delta",
+    "className": "ALDelta",
+    "module": "components/delta/delta.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": []
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-delta"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "The change to display, already formatted and signed, such as \"+0.42%\" or \"−$985.50\".\n\nA string on purpose: you own locale formatting, the sign and the unit. Nothing renders\nuntil it is set.",
+          "type": "string"
+        },
+        "trend": {
+          "description": "Which way the value moved. It is never inferred from the text of `value`.\n- **none** (default) no caret and neutral ink: unchanged, or a change with no direction\n- **up** an up caret, in success ink (danger ink with `isPolarityInverted`)\n- **down** a down caret, in danger ink (success ink with `isPolarityInverted`)",
+          "type": "string",
+          "enum": [
+            "up",
+            "down",
+            "none"
+          ]
+        },
+        "isPolarityInverted": {
+          "description": "Marks a metric where a lower number is better, so down reads as success and up as danger.\n\nUse it for cost, latency, churn or an error rate. Only the colour changes: the caret and\nthe announced direction still follow `trend`.",
+          "type": "boolean"
+        },
+        "size": {
+          "description": "Text size, matched to the type the change sits beside.\n- **sm** 12px: a footnote, or the change line under a KPI\n- **md** (default) 14px: a table cell or running text\n- **lg** 16px: a quote header beside a large price",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "trendLabel": {
+          "description": "The word assistive technology reads before the value, replacing the default \"Up\" or \"Down\".\n\nSet it to translate the direction or to use the metric's own words (\"Gained\", \"Fell\");\nkeep it in step with `trend`. With `trend=\"none\"` nothing is read unless this is set.",
+          "type": "string"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

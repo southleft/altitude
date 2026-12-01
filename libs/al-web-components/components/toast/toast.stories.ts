@@ -1,8 +1,6 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../button/button';
-import '../alert/alert';
-import '../icon/icons/success';
 import './toast';
 
 export default {
@@ -12,13 +10,14 @@ export default {
   parameters: {
     status: { type: 'beta' },
     actions: {
-      handles: ['onToastClose']
+      handles: ['onToastOpen', 'onToastClose']
     }
   },
   argTypes: {
     variant: {
       control: { type: 'radio' },
-      options: ['default', 'info', 'success', 'warning', 'danger'],
+      // Unset = no status icon. There is no 'default' value.
+      options: ['info', 'success', 'warning', 'danger'],
     },
     description: {
       control: 'text'
@@ -40,12 +39,17 @@ export default {
     },
   },
   args: {
-    isActive: true,
-    description: 'A description should go here'
+    description: 'The spring catalog is live on the storefront.'
   },
 };
 
-const Template = (args) => html`<al-toast data-testid="toast" ${spread(args)}>Changes saved</al-toast>`;
+/**
+ * `isActive` is bound explicitly (and defaults to shown here) because a toast
+ * renders nothing until it is active; every story shows one that is.
+ */
+const Template = ({ isActive = true, ...args }) => html`
+  <al-toast ${spread(args)} ?isActive=${isActive} data-testid="toast">Changes saved</al-toast>
+`;
 
 export const Default = Template.bind({});
 Default.args = {};
@@ -75,36 +79,35 @@ WithoutDescription.args = {
   description: false
 };
 
-const TemplateWithActions = (args) => html`
-  <al-toast ${spread(args)} data-testid="toast">
-    Toast title
-    <al-button slot="actions" variant="tertiary"><al-icon-success slot="before"></al-icon-success>Label</al-button>
-    <al-button slot="actions"><al-icon-success slot="before"></al-icon-success>Label</al-button>
+const TemplateWithActions = ({ isActive = true, ...args }) => html`
+  <al-toast ${spread(args)} ?isActive=${isActive} data-testid="toast">
+    3 products archived
+    <al-button slot="actions" size="sm" variant="tertiary">Undo</al-button>
+    <al-button slot="actions" size="sm">View archive</al-button>
   </al-toast>
 `;
 
 export const WithActions = TemplateWithActions.bind({});
-WithActions.args = {};
+WithActions.args = {
+  description: false
+};
 
 export const WithDismissible = TemplateWithActions.bind({});
 WithDismissible.args = {
+  description: false,
   isDismissible: true,
 };
 
-export const WithAutoClose = Default.bind({});
+export const WithAutoClose = Template.bind({});
 WithAutoClose.args = {
   autoClose: true
 };
 
 export const WithAutoCloseWithProgress = TemplateWithActions.bind({});
 WithAutoCloseWithProgress.args = {
-  ...WithAutoClose.args,
+  description: false,
   autoClose: true,
+  autoCloseDelay: '6',
   showProgress: true,
   variant: 'info'
 };
-
-/*------------------------------------*\
-  #STORYBOOK TESTS
-\*------------------------------------*/
-

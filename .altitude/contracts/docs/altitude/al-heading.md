@@ -4,7 +4,28 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<h2>`
 
-Component: al-heading
+A section or page title: renders a real `h1`–`h6` element with the system's
+heading typography.
+
+Choose the two properties independently. `tagName` is the document-outline
+LEVEL (one `h1` per page, then `h2` for sections, `h3` inside them; never
+skip a level for looks). `variant` is the visual SIZE. A dashboard card
+title is typically `tagName="h3" variant="sm"`, a page title
+`tagName="h1" variant="lg"` and a marketing hero `variant="display-lg"`.
+
+Sizes step down one notch at viewports 768px wide and narrower: `sm`
+renders at the body-lg size, `md` at sm, `lg` at md, `display-sm` at lg,
+and so on. The weight is regular unless `isBold` is set.
+
+Do not use it for body copy or labels (use `al-text-block`), for a title a
+component already renders from its own property (the `heading` of
+`al-dialog`, `al-popover` or `al-empty-state`), or for a KPI value (use
+`al-stat`). Do not pick a heading level to get a size; pick the level from
+the outline and the size from `variant`.
+
+Note: the `tagName` PROPERTY shadows the native `Element.tagName`, so
+`heading.tagName` returns the level (`"h2"`), not `"AL-HEADING"`. Use
+`localName` when you need the element's own tag.
 
 ## Figma
 
@@ -22,30 +43,33 @@ Component: al-heading
 
 #### `isBold`
 
-Is bold?
-- **true** Renders the heading with semibold font weight
-- **false** Renders the heading with regular font weight
+Renders the heading in the semibold weight instead of the regular weight.
 
 #### `tagName`
 
-Heading tag name
-- **h1** renders an `h1` tag
-- **h2** renders an `h2` tag, this is the default
-- **h3** renders an `h3` tag
-- **h4** renders an `h4` tag
-- **h5** renders an `h5` tag
-- **h6** renders an `h6` tag
+The heading element to render (`h1` to `h6`): its level in the document outline.
+Defaults to `h2`. Any other value also renders an `h2`, so `tagName="p"`
+does not produce a paragraph.
+
+This property shadows the native `Element.tagName`: reading
+`heading.tagName` returns this value, so use `localName` to get
+`"al-heading"`.
 
 #### `variant`
 
-Heading variants
-- **default** renders a heading with the XL font styles
-- **sm** renders a heading with the SM font styles
-- **md** renders a heading with the MD font styles
-- **lg** renders a heading with the LG font styles
-- **display-sm** renders a heading with the Display SM font styles
-- **display-md** renders a heading with the Display MD font styles
-- **display-lg** renders a heading with the Display LG font styles
+The visual size, independent of the heading level.
+Unset renders the `sm` size, so `variant="sm"` and no variant look the
+same.
+- **sm** (default) heading-sm: 20px / 28px
+- **md** heading-md: 24px / 32px
+- **lg** heading-lg: 28px / 36px
+- **display-sm** display-sm: 32px / 40px
+- **display-md** display-md: 36px / 44px
+- **display-lg** display-lg: 48px / 52px
+
+Pixel values are the Altitude project's at viewports wider than 768px;
+each size steps down one notch at 768px and narrower, and a brand
+stylesheet may restate them.
 
 **Figma-expression opt-out (T27):** `tagName` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
@@ -69,7 +93,7 @@ Heading variants
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The heading content | — | — |
+| `(default)` | The heading text. A slotted `a` inherits the heading colour, loses its underline and dims on hover, so a linked heading needs no extra styling. | — | — |
 
 ## Events (0)
 

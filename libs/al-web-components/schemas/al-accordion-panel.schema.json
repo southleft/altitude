@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-accordion-panel.schema.json",
   "title": "ALAccordionPanel (al-accordion-panel)",
-  "description": "Component: al-accordion-panel",
+  "description": "One collapsible section: a full-width header button that shows or hides a body region. Place panels\ninside `<al-accordion>`, which numbers them, marks the last one and can keep only one open; a lone\npanel also works as a simple show/hide disclosure.\n\nWhen not to use it:\n- Switching between peer views: use `al-tabs` with `al-tab-panel`.\n- Revealing a list of actions: use `al-menu` in an `al-popover`.\n- Content everyone must read: do not hide it.\n\nAccessibility: the header is a native `<button>` with `aria-expanded` and `aria-controls`; the body\nis a `role=\"region\"` labelled by that button. A collapsed body is `visibility: hidden`, so its\ncontent leaves the tab order and the accessibility tree. The header is not wrapped in a heading\nelement; put the panels after a real heading when the section titles matter to the outline.",
   "type": "object",
   "altitude": {
     "tagName": "al-accordion-panel",
@@ -16,22 +16,22 @@
     },
     "slots": [
       {
-        "description": "The panel heading content inside the disclosure button.",
+        "description": "The panel title, rendered inside the toggle button. Use text or inline content only: an interactive element here would be nested inside a button.",
         "name": "header"
       },
       {
-        "description": "The accordion panel content",
+        "description": "The panel body, shown while the panel is open.",
         "name": ""
       }
     ],
     "events": [
       {
         "name": "onAccordionPanelOpen",
-        "description": "Fired when the panel expands. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state."
+        "description": "Fired when the panel opens, by click, keyboard or `open()`. `index` is the panel's position in its accordion (0 when standalone) and `expanded` is `true`. Bubbles, so it can be handled on the accordion."
       },
       {
         "name": "onAccordionPanelClose",
-        "description": "Fired when the panel collapses. Detail: `{ index, expanded }` — the panel's index within the accordion and its new expanded state."
+        "description": "Fired when the panel closes, by click, keyboard, `close()` or a sibling opening under `expandOneOnly`. `expanded` is `false`. Bubbles."
       }
     ],
     "cssParts": [],
@@ -46,28 +46,16 @@
       "additionalProperties": false,
       "properties": {
         "isActive": {
-          "description": "Active property\n1. Panel is open when set to true. Close when set to false",
+          "description": "Whether the panel is open; set it to open or close the panel without firing events.\n\nClicking the header (or `open()`, `close()`, `toggleActive()`) updates it and fires\n`onAccordionPanelOpen` / `onAccordionPanelClose`; assigning it directly fires nothing.",
           "type": "boolean"
         },
         "isDisabled": {
-          "description": "Disabled property",
+          "description": "Disables the header button, so the panel cannot be toggled and keeps its current state.",
           "type": "boolean"
         },
         "isLast": {
-          "description": "Is last?\n- Dynamically set by the ALAccordion\n- Removes the bottom border if it is the last item",
+          "description": "Marks the last panel of an accordion, which drops its bottom divider.\n\nSet automatically by `<al-accordion>` on its last panel (and cleared on the others); set it\nyourself only on a standalone panel that should have no divider.",
           "type": "boolean"
-        },
-        "idx": {
-          "description": "Index of the panel\n- Dynamically set by the ALAccordion",
-          "type": "number"
-        },
-        "ariaControls": {
-          "description": "Aria Controls attribute\n- Dynamically set for A11y",
-          "type": "string"
-        },
-        "ariaLabelledBy": {
-          "description": "Aria Labelled By attribute\n- Dynamically set for A11y",
-          "type": "string"
         }
       }
     },

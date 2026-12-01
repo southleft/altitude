@@ -4,13 +4,39 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A choice from a known list, rendered as a field the user opens rather than types into. It composes `al-input` for the field itself and `al-dropdown-panel` for the options, so it inherits the whole form-field treatment — label, required marker, field note, error note — and adds the open/closed state and keyboard traversal on top.
+A single-choice dropdown field: a labelled, read-only field that opens a
+panel of options and shows the chosen option's text. Use it to pick ONE
+value from a known list of roughly 5–30 options in a form or a filter bar
+(category, warehouse, period, sort order).
+
+Options are `<al-list-item value="…">Text</al-list-item>` elements, usually
+inside one `<al-list>`, in the default slot. `value` holds the chosen
+option's `value` attribute (its text when it has none), `selectedLabel` its
+text, and `onSelectChange` fires when the user picks an option. The select
+is form-associated: inside a `<form>`, `value` is submitted under `name`.
+Set `hasSearch` to add a filter box above long lists.
+
+Keyboard: Enter, Space or ArrowDown on the field opens the panel and moves
+focus to the selected (or first) option; ArrowUp / ArrowDown / Home / End
+move between options; Enter or Space picks one; Escape closes the panel and
+returns focus to the field; Tab past the last option closes it.
+
+Do not use it for: 2–5 options that should all stay visible (use
+`<al-radio-group>`); several choices at once (use `<al-checkbox-group>`);
+free text with suggestions (use `<al-combobox>` or `<al-search>`); a menu of
+ACTIONS rather than a value (use `<al-menu>` in an `<al-popover>`).
+
+The open panel renders in the top layer (the Popover API, anchored to the
+field), so a select is safe inside `<al-card>` (`overflow: hidden`), an
+`<al-table>` cell or a scrolling region: no ancestor clips the panel, and it
+follows the field when the page scrolls. In a browser without the Popover
+API it falls back to absolute positioning, which such a container clips.
 
 ## Figma
 
 - Component set: **Select**
-- Node id: `3704:13389` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3704-13389)
+- Node id: `4166:3646` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-3646)
 
 ## Props (19)
 
@@ -23,7 +49,7 @@ A choice from a known list, rendered as a field the user opens rather than types
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `hasSearch` | boolean | — | `false` | _not expressed in Figma (by design)_ |
 | `hideLabel` | boolean | — | — | **Label** (VARIANT): `Hidden`, `Shown` |
-| `isActive` | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated with no visible effect (select.ts @deprecated). |
 | `isActiveDropdown` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
@@ -33,93 +59,115 @@ A choice from a known list, rendered as a field the user opens rather than types
 | `label` | string | — | `'Label'` | **Label** (VARIANT): `Hidden`, `Shown` |
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
 | `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
-| `title` | string | — | — | _not expressed in Figma (by design)_ |
+| `searchLabel` | string | — | `'Filter options'` | _not expressed in Figma (by design)_: Popup-only: the accessible label and placeholder of the hasSearch filter box inside the open panel; the closed field this set draws is unchanged. |
 | `value` | string | — | — | _not expressed in Figma (by design)_ |
 
 #### `align`
 
-**Select alignment**
-- **bottom** Dropdown panel appears on the bottom
-- **top** Dropdown panel appears on the top
+Which side of the field the panel opens on (default `bottom`). With
+`bottom`, the panel flips above the field for that opening when there is
+not enough room below; `align` itself is left unchanged.
+- **bottom** the panel opens below the field
+- **top** the panel always opens above the field
 
 #### `ariaDescribedBy`
 
-Aria describedby
-1. Used to connect the field note in select to the select menu for accessibility
+Id to give the rendered field note, which the field references through
+`aria-describedby`. Optional: an id is generated when unset.
 
 #### `errorNote`
 
-The select error note
+Error message shown under the field while `isError` is set.
 
 #### `fieldId`
 
-The unique id of the select
+Id of the inner field element. Generated when unset; set it only when
+something outside must reference the field by id.
 
 #### `fieldNote`
 
-The select field note
+Helper text shown under the field.
 
 #### `hasSearch`
 
-Add a search input to the dropdown panel
+Adds a filter box at the top of the open panel: typing hides the options
+whose text does not contain the query (case-insensitive), ArrowDown moves
+into the remaining options and Enter picks the first one. Use it for long
+lists (roughly 10+).
 
 #### `hideLabel`
 
-Hide the label?
+Hides the label visually while keeping it as the field's accessible name.
 
 #### `isActive`
 
-is Active
+Set to `true` once the user has picked an option.
 
 #### `isActiveDropdown`
 
-is Active select
-1. Select is open when set to true. Close when set to false
+Whether the option panel is open. The select toggles it itself (click,
+Enter / Space / ArrowDown, Escape, outside click, picking an option); set
+it to open or close the panel from code. Setting it directly does not fire
+`onSelectOpen` / `onSelectClose` — call `toggleActive()` for that.
 
 #### `isDisabled`
 
-The select's disabled attribute
+Disables the field: it cannot be opened or changed and is shown dimmed.
 
 #### `isError`
 
-Error state
+Shows the error styling, and `errorNote` (or the `error` slot) under the field.
 
 #### `isOptional`
 
-Optional state
-- Specifies that a field is optional and adds the text 'optional' to the label
+Marks the field as optional: "(Optional)" is shown after the label.
 
 #### `isReadonly`
 
-Readonly attribute
-- Specifies that an input field is read-only
+Keeps the field read-only (default `true`): the user chooses from the
+panel and cannot type. Setting `false` lets the user type into the field,
+but typed text is NOT a filter — it clears the current value and opens the
+panel. Use `hasSearch` for a filter box, or `<al-combobox>` for free text.
 
 #### `isRequired`
 
-The select's required attribute
+Marks the field as required: an asterisk is shown with the label. It is a
+visual marker only — it does not block form submission, so check `value`
+yourself and set `isError` / `errorNote` when it is empty.
 
 #### `label`
 
-The select's label
+The field's visible label, which is also its accessible name. Always set
+it — the default `'Label'` is a placeholder, not content. To hide it
+visually but keep it for screen readers, add `hideLabel`.
 
 #### `name`
 
-The select's name attribute
+Form field name: inside a `<form>`, `value` is submitted under this name
+(the select is form-associated). Reflected to the host attribute, which is what form
+association reads (`@lit/react` sets it as a property).
 
 #### `placeholder`
 
-Placeholder attribute
-- Specifies a short hint that describes the expected value of an input element
+Hint shown in the empty field, e.g. `placeholder="Choose a category"`.
 
-#### `title`
+#### `searchLabel`
 
-The select's title
+Accessible label and placeholder of the `hasSearch` filter box
+(default `'Filter options'`).
 
 #### `value`
 
-The select's value attribute
+The selected option's value — the `value` attribute of the chosen
+`<al-list-item>`, or its trimmed text when it has no `value`. Set it to
+preselect an option (`value="30d"`); empty means nothing is selected.
+The field shows the option's TEXT (see `selectedLabel`), not this value.
 
-**Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `hasSearch`, `isActiveDropdown`, `isOptional`, `isReadonly`, `isRequired`, `name`, `placeholder`, `title`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+Compatibility: a `value` that matches no option's value but does match an
+option's text still selects that option and is then replaced by that
+option's value (with a dev warning). Matching by text is deprecated.
+
+**Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `hasSearch`, `isActive`, `isActiveDropdown`, `isOptional`, `isReadonly`, `isRequired`, `name`, `placeholder`, `searchLabel`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -151,17 +199,20 @@ The select's value attribute
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | The select content | — | — |
-| `before` | Optional leading content within the select control. | — | — |
-| `error` | If content is slotted, it will display in place of the errorNote property | — | — |
-| `field-note` | If content is slotted, it will display in place of the fieldNote property | — | — |
+| `(default)` | The options: `<al-list-item value="…">` elements, optionally wrapped in one `<al-list>`. | — | — |
+| `before` | Optional leading content inside the field, e.g. an `<al-icon>`. | — | — |
+| `error` | Replaces the `errorNote` text with custom content; shown only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
+| `field-note` | Replaces the `fieldNote` text with custom content (an `<al-field-note>`). | — | — |
 
-## Events (2)
+**Figma-expression opt-out (T27):** `error` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
+
+## Events (3)
 
 | Name | Description |
 | --- | --- |
-| `onSelectClose` | Fired when the option list closes. Detail: `{ active }` — always `false`. |
-| `onSelectOpen` | Fired when the option list opens. Detail: `{ active }` — always `true`. |
+| `onSelectChange` | Fired when the user picks an option that differs from the current one. `value` is the option's value (its text when it has no `value`) and `label` its visible text. Not fired when `value` is set programmatically. |
+| `onSelectClose` | Fired when the option panel closes. `active` is always `false`. |
+| `onSelectOpen` | Fired when the option panel opens. `active` is always `true`. |
 
 ## Accessibility
 
@@ -170,9 +221,9 @@ The select's value attribute
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Label=hidden` (source: `measured`)
+**Anatomy case measured:** `Label=shown` (source: `measured`)
 
-### Root — `<div class="al-c-select al-has-hidden-label al-c-select--align-bottom">`
+### Root — `<div class="al-c-select al-c-select--align-bottom">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
@@ -192,7 +243,7 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 
 ## Tokens referenced (16)
 
-`--al-input-padding-end`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon-lg`, `--al-theme-size-control`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-input-padding-end`, `--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-icon-lg`, `--al-theme-size-control`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

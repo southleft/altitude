@@ -6,7 +6,7 @@
  * For each Figma component set the active project's parity manifest maps a
  * tag to, read LIVE (over scripts/figma-atoms/mcp-shim.mjs): variant axes and
  * their legal values, every component property (VARIANT/BOOLEAN/TEXT/
- * INSTANCE_SWAP), bound-variable NAMES per node (fills/strokes/spacing/
+ * INSTANCE_SWAP), bound-variable NAMES per node (fills/strokes/effects/spacing/
  * radius...), bound text-style names, interaction states expressed as a
  * "State" variant axis, and a named-layer anatomy of the default variant,
  * walked `--depth` child levels deep (default DEFAULT_ANATOMY_DEPTH, T17 —
@@ -55,6 +55,9 @@ import { resolveProject, figmaNodeUrlFor } from '../../libs/altitude-mcp/src/lib
 import { readManifest, digestOf } from '../../libs/altitude-mcp/src/lib/parity.mjs';
 import { argOf } from '../lib/argv.mjs';
 import { call as shimCall, parsePayload, shimPortFromArgv, checkDecoyGuard } from '../lib/figma-shim.mjs';
+// Fills, strokes, effect bindings and the applied effect style (2026-11-30):
+// one import-safe copy, tested in scripts/__tests__/canvas-effect-bindings.test.mjs.
+import { collectBoundVariablesSnippet } from './figma/canvas-bindings.mjs';
 
 // Re-export for compatibility: this used to be the canonical home; the
 // import-safe home is now scripts/lib/figma-shim.mjs (this module runs
@@ -169,27 +172,7 @@ function snapshotCode(wanted) {
       return name;
     }
 
-    async function collectBoundVariables(n) {
-      const out = {};
-      const bv = n.boundVariables || {};
-      for (const prop in bv) {
-        const ref = bv[prop];
-        if (ref && ref.type === 'VARIABLE_ALIAS' && ref.id) out[prop] = await resolveVar(ref.id);
-      }
-      if (Array.isArray(n.fills)) {
-        for (let i = 0; i < n.fills.length; i++) {
-          const id = n.fills[i] && n.fills[i].boundVariables && n.fills[i].boundVariables.color && n.fills[i].boundVariables.color.id;
-          if (id) out['fills[' + i + '].color'] = await resolveVar(id);
-        }
-      }
-      if (Array.isArray(n.strokes)) {
-        for (let i = 0; i < n.strokes.length; i++) {
-          const id = n.strokes[i] && n.strokes[i].boundVariables && n.strokes[i].boundVariables.color && n.strokes[i].boundVariables.color.id;
-          if (id) out['strokes[' + i + '].color'] = await resolveVar(id);
-        }
-      }
-      return out;
-    }
+    ${collectBoundVariablesSnippet()}
 
     async function anatomyNode(n, depth, budget) {
       budget.visited += 1;

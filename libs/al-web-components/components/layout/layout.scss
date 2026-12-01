@@ -5,7 +5,7 @@
 
 /**
  * Layout is the single arrangement primitive for the design system. It owns
- * three orthogonal jobs, selected by `variant`:
+ * four jobs, selected by `variant`:
  *
  *   flow (default) - stack or row content: direction, gap, align, justify, wrap
  *   constrained    - own the page measure: a centred content column with gutter
@@ -29,6 +29,14 @@
    */
   :host {
     display: contents; /* 1 */
+  }
+
+  /**
+   * `hidden` must still hide the element: the author-origin `:host` rule above
+   * beats the user-agent `[hidden] { display: none }`.
+   */
+  :host([hidden]) {
+    display: none;
   }
 
   /**
@@ -69,8 +77,8 @@
    * Without it the only way to change a layout's gap from outside was to
    * redefine `--al-theme-space` on the element, which inherits through the
    * shadow boundary and therefore also silently retunes the spacing of
-   * everything slotted inside. `--al-bento-grid-gap` already existed for the
-   * bento variant; flow and grid were simply missing the equivalent.
+   * everything slotted inside. Bento has its own `--al-layout-bento-gap`
+   * (formerly `--al-bento-grid-gap`), which falls back to this one.
    *
    * Each `gap` prop modifier below overrides this, so an explicit `gap="lg"`
    * still wins over an ambient `--al-layout-gap`.
@@ -321,6 +329,8 @@
     --al-layout-measure: initial;
     --al-layout-gutter: initial;
     --al-layout-min-height: initial;
+    --al-layout-bento-gap: initial;
+    --al-layout-bento-row-height: initial;
   }
 
   .al-c-layout--constrained > slot::slotted([bleed]) {
@@ -380,8 +390,15 @@
     --al-layout-measure: var(--al-theme-layout-max-width-xxl);
   }
 
+  /**
+   * `full` = no cap, NOT "no gutters". It used to be `none`, which is not a
+   * length, so `min(100% - gutters, none)` was invalid at computed-value time:
+   * the whole track list dropped out, the content sat at x=0 and both gutters
+   * vanished (measured `0px 1440px` at a 1440 viewport). `100%` keeps the
+   * `min()` valid, so the column fills exactly the space between the gutters.
+   */
   .al-c-layout--size-full {
-    --al-layout-measure: none;
+    --al-layout-measure: 100%;
   }
 
   /* ------------------------------------*\
@@ -442,10 +459,46 @@
   .al-c-layout--bento {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
-    grid-auto-rows: minmax(var(--al-bento-grid-row-height, calc(var(--al-theme-space) * 16)), auto);
-    gap: var(--al-bento-grid-gap, var(--al-theme-space));
+    /* `--al-bento-grid-*` are the pre-rename names (from the removed
+       `al-bento-grid`), still read as fallbacks so existing pages keep working. */
+    grid-auto-rows: minmax(var(--al-layout-bento-row-height, var(--al-bento-grid-row-height, calc(var(--al-theme-space) * 16))), auto);
+    gap: var(--al-layout-bento-gap, var(--al-bento-grid-gap, var(--al-layout-gap, var(--al-theme-space))));
     inline-size: 100%;
     box-sizing: border-box;
+  }
+
+  /**
+   * The `gap` prop must win on bento as it does everywhere else. The block
+   * above comes later in the file than the `#GAP` modifiers, at the same
+   * specificity, so `<al-layout variant="bento" gap="lg">` used to be silently
+   * ignored. Compound selectors restate the scale for this variant only:
+   * moving the modifiers below the variants instead would let them override
+   * the constrained variant's `column-gap: 0` and break its gutter tracks.
+   */
+  .al-c-layout--bento {
+    &.al-c-layout--gap-none {
+      gap: 0;
+    }
+
+    &.al-c-layout--gap-xs {
+      gap: var(--al-theme-space-xxs);
+    }
+
+    &.al-c-layout--gap-sm {
+      gap: var(--al-theme-space-xs);
+    }
+
+    &.al-c-layout--gap-md {
+      gap: var(--al-theme-space);
+    }
+
+    &.al-c-layout--gap-lg {
+      gap: var(--al-theme-space-lg);
+    }
+
+    &.al-c-layout--gap-xl {
+      gap: var(--al-theme-space-xxl);
+    }
   }
 
 }

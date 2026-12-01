@@ -1,11 +1,18 @@
 import { html } from 'lit';
 import { spread } from '../../directives/spread';
 import '../field-note/field-note';
-import '../icon/icons/attachment';
-import '../icon/icons/emoji';
-import '../icon/icons/help';
-import '../icon/icons/warning-circle';
+import '../icon/icon';
+import { envelopeSimple, packageIcon, paperclip, question, warningCircle } from '../icon/glyphs';
+import { registerIcons } from '../icon/registry';
 import './input';
+
+registerIcons({
+  'envelope-simple': envelopeSimple,
+  package: packageIcon,
+  paperclip,
+  question,
+  'warning-circle': warningCircle
+});
 
 export default {
   title: 'Atoms/Form/Input',
@@ -22,9 +29,6 @@ export default {
     type: {
       control: { type: 'radio' },
       options: ['text', 'email', 'number', 'password', 'url', 'hidden', 'tel'],
-    },
-    isActive: {
-      control: 'boolean',
     },
     isReadonly: {
       control: 'boolean',
@@ -65,7 +69,7 @@ export default {
     fieldNote: {
       control: 'text',
     },
-    feildId: {
+    fieldId: {
       control: 'text',
     },
     ariaDescribedBy: {
@@ -77,9 +81,6 @@ export default {
     maxLength: {
       control: 'number',
     },
-    maxLengthValue: {
-      control: 'number',
-    },
     min: {
       control: 'number',
     },
@@ -87,32 +88,40 @@ export default {
       control: 'number',
     },
     autoComplete: {
-      control: { type: 'radio' },
-      options: ['on', 'off'],
+      control: 'text',
+      description: '`on`, `off`, or an autofill token such as `email`, `name`, `tel`.',
     },
   },
   args: {
-    label: 'Label',
-    placeholder: 'Placeholder',
-    name: 'Input',
-    fieldnote: 'This is a field note.',
+    label: 'Email address',
+    placeholder: 'you@example.com',
+    name: 'email',
+    type: 'email',
+    autoComplete: 'email',
+    fieldNote: 'We send the receipt here.',
   },
 };
 
-const Template = (args) => html`<al-input ${spread(args)} data-testid="input"></al-input>`;
+const Template = (args) => html`<al-input ${spread(args)}></al-input>`;
 
+/**
+ * An email field as a form ships it: a real label, the native `type` and an
+ * autofill token, a field note, and a `name` so the value reaches the form.
+ */
 export const Default = Template.bind({});
 Default.args = {};
 
 export const Filled = Template.bind({});
 Filled.args = {
-  value: 'Inputted text'
+  value: 'dana@example.com'
 };
 
+/** Set `isError` and `errorNote` together: the note renders only while `isError` is on. */
 export const Error = Template.bind({});
 Error.args = {
+  value: 'dana@',
   isError: true,
-  errorNote: 'This is an error note.',
+  errorNote: 'Enter an email address like name@example.com.',
 };
 
 export const Disabled = Template.bind({});
@@ -156,27 +165,29 @@ HiddenLabel.args = {
 
 const TemplateSlottedFieldNote = (args) => html`
   <al-input ${spread(args)}>
-    <al-field-note slot="field-note"><al-icon-help></al-icon-help>This is a field note.</al-field-note>
+    <al-field-note slot="field-note"><al-icon name="question"></al-icon>We send the receipt here.</al-field-note>
   </al-input>`;
 
+/** Slotted notes can carry an icon, but cannot be referenced by `aria-describedby`; prefer `fieldNote` for plain text. */
 export const SlottedFieldNote = TemplateSlottedFieldNote.bind({});
 SlottedFieldNote.args = {
+  fieldNote: undefined,
 };
 
 const TemplateSlottedErrorNote = (args) => html`
   <al-input ${spread(args)}>
-    <al-field-note slot="error"><al-icon-warning-circle></al-icon-warning-circle>This is an error note.</al-field-note>
+    <al-field-note slot="error"><al-icon name="warning-circle"></al-icon>Enter an email address like name@example.com.</al-field-note>
   </al-input>`;
 
 export const SlottedErrorNote = TemplateSlottedErrorNote.bind({});
 SlottedErrorNote.args = {
   isError: true,
-  fieldNote: false,
+  fieldNote: undefined,
 };
 
 const TemplateIconBefore = (args) => html`
   <al-input ${spread(args)}>
-    <al-icon-emoji slot="before"></al-icon-emoji>
+    <al-icon slot="before" name="envelope-simple"></al-icon>
   </al-input>
 `;
 export const WithIconBefore = TemplateIconBefore.bind({});
@@ -184,38 +195,71 @@ WithIconBefore.args = {};
 
 const TemplateIconAfter= (args) => html`
   <al-input ${spread(args)}>
-    <al-icon-attachment slot="after"></al-icon-attachment>
+    <al-icon slot="after" name="paperclip"></al-icon>
   </al-input>
 `;
 
 export const WithIconAfter = TemplateIconAfter.bind({});
-WithIconAfter.args = {};
+WithIconAfter.args = {
+  label: 'Attachment name',
+  type: 'text',
+  autoComplete: 'off',
+  name: 'attachment',
+  placeholder: 'invoice-0425.pdf',
+  fieldNote: undefined,
+};
 
 const TemplateIconBeforeAfter= (args) => html`
   <al-input ${spread(args)}>
-    <al-icon-emoji slot="before"></al-icon-emoji>
-    <span slot="after">gb</span>
-    <al-icon-attachment slot="after"></al-icon-attachment>
+    <al-icon slot="before" name="package"></al-icon>
+    <span slot="after">kg</span>
   </al-input>
 `;
+const weightArgs = {
+  label: 'Shipping weight',
+  type: 'number',
+  autoComplete: 'off',
+  name: 'weight',
+  placeholder: '0.0',
+  fieldNote: undefined,
+};
+
 export const WithIconBeforeAfter = TemplateIconBeforeAfter.bind({});
-WithIconBeforeAfter.args = {};
+WithIconBeforeAfter.args = { ...weightArgs };
 
 export const WithIconBeforeAfterDisabled = TemplateIconBeforeAfter.bind({});
 WithIconBeforeAfterDisabled.args = {
+  ...weightArgs,
   isDisabled: true,
 };
 
+/** `maxLength` sets the native limit and renders a live `n/max` counter. */
 export const WithMaxLength = Template.bind({});
 WithMaxLength.args = {
-  value: 'Inputted value',
-  minLength: '15',
-  maxLength: '250',
+  label: 'Display name',
+  type: 'text',
+  autoComplete: 'nickname',
+  name: 'displayName',
+  placeholder: '',
+  value: 'Dana',
+  maxLength: '40',
+  fieldNote: undefined,
 };
 
+/** `isFocused` is autofocus: it focuses the field once on first render. It is not a focus state. */
 export const WithAutoFocus = Template.bind({});
 WithAutoFocus.args = {
   isFocused: true,
+};
+
+export const Password = Template.bind({});
+Password.args = {
+  label: 'Password',
+  type: 'password',
+  autoComplete: 'current-password',
+  name: 'password',
+  placeholder: '',
+  fieldNote: 'Use 8 or more characters.',
 };
 
 /*------------------------------------*\

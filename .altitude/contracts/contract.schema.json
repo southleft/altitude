@@ -78,6 +78,10 @@
           "default": {
             "description": "The prop's default value, when the CEM records one."
           },
+          "deprecated": {
+            "type": ["boolean", "string"],
+            "description": "DERIVED (2026-11-30): the CEM's @deprecated flag, verbatim (its message, or true). Present only on a deprecated prop. A deprecated prop is not omitted from Figma automatically: curate bindings.figma.omit with an omitReason."
+          },
           "bindings": {
             "type": "object",
             "additionalProperties": false,
@@ -114,6 +118,10 @@
                   "omit": {
                     "type": "boolean",
                     "description": "OPTIONAL, hand-curated OPT-OUT (T27, spec 2026-08-25-contract-backed-figma-parity-and-generation): true when this prop should NOT be expressed in a generated Figma set at all — no axis, no component property, no instance — reserving the right to keep a code-only prop out of the design surface entirely (e.g. al-button's `fullWidth`, owner's call: \"I don't need that in figma\"). Mutually exclusive with `axis` in practice (an omitted prop has nothing left to fan out); when `omit` is true this object typically carries no other keys — there is nothing else to record about a Figma binding this prop deliberately has none of. The differ treats an omitted prop as a named `skipped` fact (`reason: \"intentional-omission\"`), never a `missing-in-canvas` disagreement — but a canvas property THAT STILL PAIRS to an omitted prop's name IS flagged (kind `present-despite-omission`), since the curation says it should not be there. See .altitude/contracts/README.md § Figma-expression opt-out."
+                  },
+                  "omitReason": {
+                    "type": "string",
+                    "description": "OPTIONAL, hand-curated (2026-11-30): why this prop is omitted (`omit: true`), for the readers of the contract and its docs."
                   },
                   "pairWith": {"type": "string", "description": "OPTIONAL, hand-curated PAIRING (2026-08-27): names the Figma component-property this code prop pairs with, for the case where the two sides deliberately use DIFFERENT names for the same axis and no normalisation can bridge them — al-divider's code prop `variant` is the Figma set's `Orientation` axis, because \"orientation\" is what a designer reads on the canvas and \"variant\" is what the CEM calls it. `normKey` only lowercases, strips non-alphanumerics, and strips the is/has prefixes in NAME_ALIAS_PREFIXES, so a genuinely semantic rename is UNDERIVABLE and has to be curated. Only the PAIRING is hand-owned: `kind` and `options` are still derived from the parity manifest's observed digest of the real set (refresh-figma-digests.mjs), so this can never assert a Figma axis that is not actually there — if the named property disappears from Figma the whole binding drops back to `null` and --check-drift reports it, exactly like an unaliased prop."}
                 },
@@ -152,6 +160,10 @@
           "figmaAxis": {
             "type": "boolean",
             "description": "OPTIONAL, hand-curated (T23, spec 2026-08-25-contract-backed-figma-parity-and-generation). PROPERTY MODE IS THE LIBRARY DEFAULT AS OF T31 — al-button's own contract no longer curates either slot this way (its real Figma set keeps Slot Before/Slot After as plain BOOLEAN properties; see .altitude/contracts/README.md § Fan-out convention for the corrected reading of the Propstar reference this curation was originally based on). When true, this `before`/`after` slot should FAN OUT as its own True/False Figma VARIANT axis (\"Slot Before\"/\"Slot After\") in a generated set — cartesian with every other axis, each combination a separately-built variant with the slot's icon statically shown or hidden — rather than a single shared BOOLEAN component property toggling visibility across every variant at once. Absent/false is the default (boolean property, T12/T18/T19/T31 behavior) — curate `true` only for a component whose real (or intended) Figma set demonstrably fans it out. Every non-curated slot boolean is ALSO fanned out this same way, unconditionally, by `generate-figma.mjs --sheet` (T31)'s plugin-free documentation-sheet mode — a labeled grid of INSTANCES of the (property-mode) generated set, one per property combination, built next to the set rather than baked into its own variants."
+          },
+          "figmaOmitReason": {
+            "type": "string",
+            "description": "OPTIONAL, hand-curated (2026-11-30): why this slot is omitted (`figmaOmit: true`), for the readers of the contract and its docs."
           },
           "figmaOmit": {
             "type": "boolean",
@@ -225,7 +237,19 @@
                 "required": ["case", "root"],
                 "properties": {
                   "case": { "type": "string", "description": "The measured case string, e.g. \"Current=Yes,Separator=no\"." },
-                  "root": { "$ref": "#/definitions/anatomyNode" }
+                  "viewport": { "type": "integer", "minimum": 1, "description": "DERIVED, optional: the browser viewport width (px) this case was measured in, present only when the measurement plan PINNED one (scripts/figma-atoms/plan.mjs atom() `viewport` — the organism breakpoints, .altitude/FIGMA-CLEANLINESS.md rules 9-10). @media rules resolve against the viewport, so it is part of what was measured. A case dimension whose every case carries one, one viewport per value, fans out as the Breakpoint variant axis (scripts/contracts/figma/derive-ops.mjs viewportsOf)." },
+                  "root": { "$ref": "#/definitions/anatomyNode" },
+                  "stateOverrides": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "hover": { "$ref": "#/definitions/nodeTokenDiff" },
+                      "focus": { "$ref": "#/definitions/nodeTokenDiff" },
+                      "active": { "$ref": "#/definitions/nodeTokenDiff" },
+                      "disabled": { "$ref": "#/definitions/nodeTokenDiff" }
+                    },
+                    "description": "DERIVED, optional: this case's OWN per-state token diff against its own default tree, present only when it differs from anatomy.stateOverrides (the sampled case's). A generator applies it to this case's variants instead of the base diff."
+                  }
                 }
               },
               "description": "DERIVED (spec 2026-08-26-contract-coverage…, Breadcrumbs Item walkthrough): the FULL anatomy tree of EVERY measured default-state case, sorted by case string. `root`/`anatomyCase` remain the sampled base (back-compat); these are what let a generator fan a measured case DIMENSION (Current, Separator, Shape…) out as a real Figma variant axis with each combination built from its own true structure — a separator child that only exists in Separator=yes cases, a dot form that replaces the label. Structural facts, not just token deltas, so this is full trees rather than a diff format."
@@ -364,6 +388,47 @@
           "properties": { "w": { "type": "number" }, "h": { "type": "number" } },
           "description": "DERIVED (spec 2026-08-26-contract-coverage…, Checkbox walkthrough): the node's measured rendered size, rounded to 0.1px. A deliberate revision of the T12-era 'no pixel geometry' rule: container ARRANGEMENT stays coarse (flex facts + tokens — this is still not a layout DSL), but a leaf GLYPH's fixed size (an 18×18 custom-check square, a 40×40 hit target) is itself a canvas-expressible code fact — Sass size() literals never surface as custom-property tokens, so without this a generated checkbox has no box at all. Generators use it for childless glyph nodes; a 0×0 box marks a node invisible in this case (a resting ripple) and is skipped."
         },
+        "absPos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "up": { "type": "integer", "minimum": 1, "description": "How many anatomy levels above this node's PARENT its containing block is (the nearest positioned ancestor; absent: the parent itself). x/y are measured from that ancestor's box, and build-set-code.mjs places the node in that ancestor's frame. al-toast's close button: up 1 (the static wrapper's parent, the position:relative toast root)." },
+            "inset": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": { "top": { "type": "number" }, "right": { "type": "number" }, "bottom": { "type": "number" }, "left": { "type": "number" } },
+              "description": "MEASURED (2026-11-29, measure-lib.js insetSides; host: hostInset): the sides the box's authored insets ANCHOR (their winning declaration is not auto), each as the measured distance in CSS px from that edge of the containing block's box. build-set-code.mjs holds the node to those edges (Figma constraints MIN / MAX / STRETCH) and places it from them, so a stretched instance keeps it where CSS does. Absent when nothing anchors it, or when it was measured before the fact existed: the node then keeps its x/y from the top-left. al-toast's close button: {top: 4, right: 4} (inset-block-start / inset-inline-end var(--al-theme-space-xxs))."
+            }
+          },
+          "description": "CURATED + DERIVED (2026-11-29, emit-contracts.mjs overlayOffsetOf): the measured offset in CSS px of a position:absolute (or fixed) node from its CONTAINING BLOCK's box (the nearest positioned ancestor, see `up`; child x/y minus that ancestor's x/y, rounded to 0.1px), recorded ONLY on a node whose class the component's figma.gen.json `absoluteOverlays` names. A nested component positioned by its composite is its out-of-flow HOST (measure-lib hostPos): it is selected by the host's class and placed at the host's box. FIGMA-CLEANLINESS rule 5 allows absolute positioning for true overlays only, and which measured absolute nodes are overlays is a judgment the measurement cannot make, so the curation selects and the measurement supplies the number. build-set-code.mjs places the node with layoutPositioning ABSOLUTE at this offset instead of in the auto-layout flow. al-avatar's status dot (bottom/right 0: 32,32 in the 40px circle) is the case that found it; al-toast's close button (an al-button host, anchored top-right in the toast root) is the case that found `up`, `inset` and host overlays."
+        },
+        "radPx": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "MEASURED (2026-11-30, emit-contracts.mjs literalRadiusOf): used corner radii in CSS px [tl, tr, br, bl], recorded only when no radius token binds a Figma variable; a percentage resolves against the smaller box side (al-calendar 50% day circles). build-set-code.mjs applies it where no token binds the corners."},
+        "inlineFlow": {"type": "boolean", "description": "DERIVED (2026-11-30, emit-contracts.mjs inlineFlowOf): a one-line non-flex box whose in-flow children are all inline-level lays them out in a row (build-set-code.mjs: HORIZONTAL, centred)."},
+        "ownTextAfter": {"type": "boolean", "description": "DERIVED (2026-11-30, inlineFlowOf): the inline-flow box's own text follows its children."},
+        "placeholder": {"type": "boolean", "description": "MEASURED (2026-11-30, measure-lib.js placeholderFact): the node's text is an empty input's placeholder, painted in its ::placeholder colour (tokens.color)."},
+        "textCase": {"type": "string", "enum": ["UPPER", "LOWER", "TITLE"], "description": "DERIVED (2026-11-30, emit-contracts.mjs textCaseOf): the inherited text-transform on a text-bearing node, as Figma textCase (al-calendar weekday labels are uppercase)."},
+        "padPx": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "MEASURED (2026-11-29, emit-contracts.mjs literalPaddingOf): the box's used padding in CSS px, [top, right, bottom, left] rounded to 0.1px, recorded in component contracts ONLY when a non-zero side has no padding token naming a Figma variable: a literal length, or anything else no variable can bind. build-set-code.mjs applies it per side only where no token binds that side. al-toast's dismissible root (padding-inline-end: 44px, the room its absolute close button takes) is the case that found it; before, such a side never reached Figma."
+        },
+        "renders": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "prop": { "type": "string", "description": "The string prop whose value this text node shows." },
+            "slot": { "type": "string", "description": "The slot whose content this node is ('' = the default slot)." }
+          },
+          "description": "DERIVED (2026-11-30, emit-contracts.mjs rendersOf): which public API this node draws, for a node outside any nested component. `prop`: a text leaf whose copy equals exactly one string attribute the measurement plan (scripts/figma-atoms/plan.mjs) set on that case. `slot`: a node measured as slotted content (measure-lib `slotted`) that matches the plan's content for that slot, or a slotted component carrying the slot attribute. Positive matches only; anything ambiguous carries no key. The set builder names text layers after it, and the generator names every prop or slot no axis, property or drawn node represents."
+        },
         "component": {
           "type": "string",
           "pattern": "^al-",
@@ -383,7 +448,16 @@
                 "justify": { "type": "string" },
                 "wrap": {"type": ["string", "null"], "description": "`flex-wrap`, recorded ONLY when the node genuinely wraps — measure-lib.js nulls the `nowrap` initial value rather than storing it on every node (measure-lib.js:431). Reaches Figma as `layoutWrap` via build-set-code.mjs's layoutWrapsFor, which Figma honours on HORIZONTAL auto-layout only; `display: grid` implies WRAP regardless of this value."},
                 "grow": {"type": ["number", "null"], "description": "`flex-grow`, recorded ONLY when non-zero — measure-lib.js nulls the 0 initial value rather than storing it on every node. This is the only captured fact that means FILL rather than hug: build-set-code.mjs turns it into `layoutSizingHorizontal`/`layoutSizingVertical` = 'FILL' along the PARENT's main axis. Without it every generated frame hugs, which is why a filling message rendered at its max-content width and overflowed its own container."},
-                "alignSelf": {"type": ["string", "null"], "description": "`align-self`, recorded ONLY when the child overrides its parent's cross-axis alignment — measure-lib.js nulls the 'auto'/'normal' initial values (same discipline as wrap/grow). Consumers combine it with the parent's `align` when deciding cross-axis FILL: a child that opts out of stretch (e.g. `align-self: flex-start`) must not fill even under a stretching parent (spec 2026-08-28-layout-fill-and-grow-facts)."}
+                "overflow": {"type": "array", "items": {"enum": ["visible", "hidden", "clip", "auto", "scroll"]}, "minItems": 2, "maxItems": 2, "description": "MEASURED (2026-11-30, measure-lib.js describe; emit-contracts.mjs buildAnatomyNode): the box's COMPUTED [overflow-x, overflow-y], recorded ONLY when either axis is not `visible` (null-at-initial, like wrap/grow/alignSelf), so an absent value means the box paints its overflow. UA sheets count (an <input> computes clip, a <textarea> auto, an <svg> hidden). build-set-code.mjs sets a generated frame's clipsContent from it and nowhere else: clip when either axis is hidden, clip, auto or scroll; the variant root clips when its own value clips or the curated rootClip says so. Two documented exceptions: a frame hosting a drawn outline ring stays unclipped (CSS never clips an element's own outline), and a frame carrying a spread drop shadow clips although its code does not (Figma draws spread only on a clipping frame; repair-input 2026-11-30). An svg host frame stays unclipped: its vectors are drawn inside its box. Contracts measured before 2026-11-30 carry no value; the 2026-11-30 overflow survey re-measured every component whose own generated boxes clip."},
+                "order": {"type": "integer", "description": "MEASURED (2026-11-30, measure-lib.js describe; emit-contracts.mjs buildAnatomyNode): the flex/grid item's COMPUTED `order`, recorded ONLY when non-zero (null-at-initial, like wrap/grow/alignSelf). The anatomy children stay in DOM order (state paths index them); build-set-code.mjs reorders a flex parent's built children by it, stable, so the canvas order matches the painted order (al-card layout=inline: the actions row carries order 4 and wraps after the footer)."},
+                "alignSelf": {"type": ["string", "null"], "description": "`align-self`, recorded ONLY when the child overrides its parent's cross-axis alignment — measure-lib.js nulls the 'auto'/'normal' initial values (same discipline as wrap/grow). Consumers combine it with the parent's `align` when deciding cross-axis FILL: a child that opts out of stretch (e.g. `align-self: flex-start`) must not fill even under a stretching parent (spec 2026-08-28-layout-fill-and-grow-facts)."},
+                "insetStart": {"type": "number", "exclusiveMinimum": 1, "description": "DERIVED (2026-11-29, emit-contracts.mjs insetStartOf): the in-flow box's leading inset inside its parent's content box in CSS px, i.e. its margin-inline-start (the harness renders LTR), read off the measured x geometry. Recorded ONLY when over 1px, the box is position:static, and the parent stacks children at the start edge: block flow (block-level children) or a flex column whose effective cross alignment starts or stretches. In a non-wrapping flex ROW packed at the start (emit-contracts.mjs rowInsetStartOf, 2026-11-29) the same fact lies on the main axis: how much further the box sits from the previous in-flow sibling's right edge (or, for the first, the row's content-box left edge) than the row's column gap accounts for, i.e. this box's margin-inline-start and/or the previous sibling's margin-inline-end; recorded only when every in-flow sibling is static with a measured box and the row has no own, mixed-content or synthetic slotted text (al-alert's message body, 16px after the status icon's margin-inline-end, is the case that found it). Figma auto layout has no margins, so build-set-code.mjs adds it to the frame's leading padding when the box paints nothing in any state and binds no left padding, and names `inset-unexpressed:<name>:<px>` everywhere else. al-logo's tagline (28px, under the wordmark rather than the mark) is the case that found it."},
+                "insetBlockStart": {"type": "number", "exclusiveMinimum": 1, "description": "DERIVED (2026-11-29, emit-contracts.mjs insetBlockStartOf): the block-axis sibling of insetStart. How much further, in CSS px, the in-flow box sits from what precedes it in its parent than the parent's gap accounts for, read off the measured y geometry: from the previous in-flow sibling's bottom edge, or for the first one from the parent's content-box top. That space can only be margin (this box's margin-block-start, the previous sibling's margin-block-end, or both collapsed in block flow). Recorded ONLY when over 1px, the box and every in-flow sibling are position:static with measured boxes, and the parent stacks top-down from the start edge: a non-wrapping flex column packed at the start (gap subtracted only when its authored row and column gaps agree) or block flow whose in-flow children are all block-level; never under a parent with own or synthetic slotted text (a Range box is the glyph extent, not a box edge). build-set-code.mjs adds it to the frame's top padding when the box paints nothing in any state and binds no top padding, and names `block-inset-unexpressed:<name>:<px>` everywhere else. al-stat's change line (margin-block-start space-sm, 12px under the label) is the case that found it."},
+                "relInsetStart": {"type": "number", "description": "DERIVED (2026-11-30, emit-contracts.mjs relInsetStartOf): how far, in CSS px, a position:relative box is painted from its layout slot along the inline axis (inset-inline-start / left, LTR). The slot is predicted from the parent (flex column cross alignment start/stretch, center or end; block flow) and the fact is recorded only where that prediction is exact and over 1px; may be negative. build-set-code.mjs expresses a positive offset on a horizontal frame that paints nothing and fills its measured width as leading padding plus a fixed measured width, start alignment and no clipping (the content overflows past the trailing edge as in CSS), and names `rel-inset-unexpressed:<name>:<px>` everywhere else. al-stepper-item's step row (inset-inline-start 52px) is the case."},
+                "margin": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "MEASURED (2026-11-29, measure-lib.js marginFacts; emit-contracts.mjs marginOf): the box's used margins in CSS px, [top, right, bottom, left], rounded to 0.1px. The logical longhands and shorthands the library authors (margin-block-start/-end, margin-inline-start/-end, margin-block, margin-inline, margin) are folded onto the physical sides (LTR, horizontal-tb), like logical padding. A nested component's node carries its HOST's margin (the box that takes part in this parent's layout, from the outer rules or the host's own :host rules). The token of each side rides in this node's `tokens` under the physical longhand (margin-top, margin-right, margin-bottom, margin-left), recorded only where the side's winning declaration is a single var() that resolves to the used px, so a negated calc() or an auto side never carries one. Recorded ONLY on an in-flow (not absolute/fixed) box below the anatomy root of a component contract, when a side is non-zero: an absolute box's margin only offsets it from its inset position (every sr-only label's -1px clip margin), the root's margin lies outside the component's own set, and the page lane recovers its spacing from geometry. Figma auto layout has no margins, so build-set-code.mjs translates them: equal spacing between every pair of siblings on the parent's main axis becomes the parent's itemSpacing (bound to the shared token) when the parent has no gap of its own; a first child's leading or last child's trailing main-axis margin, or a cross-axis margin every in-flow child shares, becomes the parent's padding on that side when it has none; any other margin becomes the child's own padding (an auto-layout frame that paints nothing in any state and has no padding on that side) or the padding of a transparent '<name> margin' wrapper frame, bound to the token. Never absolute positioning. Negative margins and one-sided auto margins have no auto-layout equivalent and are NAMED (margin-negative-unexpressed / margin-auto-unexpressed); auto on both cross-axis sides is centring (see marginAuto). Where this parent's margins explain a derived insetStart / insetBlockStart exactly, the margin translation supersedes it. al-alert's status icon (margin-inline-end: var(--al-theme-space), 16px) and al-stat's change line (margin-block-start: var(--al-theme-space-sm), 12px) are the cases that found it."},
+                "marginAuto": {"type": "array", "items": {"enum": ["top", "right", "bottom", "left"]}, "minItems": 1, "maxItems": 4, "uniqueItems": true, "description": "MEASURED (2026-11-29, measure-lib.js marginFacts): the sides of `margin` whose winning declaration is `auto`. Their px is free space the browser gave the margin (centring, pushing to the end), not a spacing value, so a generator must not draw it as padding: build-set-code.mjs expresses auto on BOTH cross-axis sides (CSS cross-axis centring) as a '<name> margin' wrapper that fills the parent's cross axis and centres the box, and names any other auto side `margin-auto-unexpressed`. al-stepper-item's connector line (margin-block: auto, centred in its row) is the measured case."},
+                "textAlign": {"type": "string", "enum": ["center", "end"], "description": "DERIVED (2026-11-30, emit-contracts.mjs textAlignOf): the inherited text-align (nearest authored value, or the UA center on th/button), recorded only on a non-flex, non-grid box that holds text or only inline-level children. build-set-code.mjs centres (or end-aligns) those children and the text."},
+                "blockCenter": {"type": "boolean", "description": "DERIVED (2026-11-30, emit-contracts.mjs blockCenterOf): a non-flex button centres its content vertically (UA behaviour); build-set-code.mjs aligns its children on the block axis."}
               }
             }
           ],
@@ -392,11 +466,110 @@
         "tokens": {
           "type": "object",
           "additionalProperties": { "$ref": "#/definitions/tokenBinding" },
-          "description": "CSS property name -> token binding REFERENCED by this node in its default state."
+          "description": "CSS property name -> token binding REFERENCED by this node in its default state. Margin tokens (2026-11-29) are keyed by the physical longhand (margin-top, margin-right, margin-bottom, margin-left) and present only beside the side of layout.margin they bind."
+        },
+        "spacer": {
+          "type": "boolean",
+          "enum": [true],
+          "description": "DERIVED (2026-11-29, measure-lib.js STRUCTURED PAINT FACTS): the node is visibility:hidden but IN FLOW, so the browser reserves its box while painting nothing (the last stepper item's connector). It carries its box and layout facts and no tokens, text or border; a generator reserves the space (an unpainted frame of the measured box) rather than drawing or dropping it. Hidden ROOTS and hidden absolute/fixed nodes keep no space and are still omitted."
+        },
+        "gradients": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/gradientFact" },
+          "description": "DERIVED (2026-11-29): the node's background-image gradients, one per gradient layer, each colour stop carrying the TOKEN the authored CSS names (read from the component's source text, because the CSSOM serializes a `background:` shorthand with var() as empty once a longhand overrides part of it). Present only when the computed background-image holds a gradient; the skeleton's `linear-gradient(neutral-default, neutral-strong, neutral-default)` fill was otherwise invisible to every generator."
+        },
+        "shadow": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/shadowLayer" },
+          "description": "DERIVED (2026-11-29): the node's measured box-shadow layers (resolved geometry and colour, light mode). The token itself stays under tokens['box-shadow'] — it names a Figma EFFECT STYLE, not a variable — and this is the geometry a generator needs when that style is absent."
+        },
+        "svg": {
+          "$ref": "#/definitions/svgFact",
+          "description": "DERIVED (2026-11-29): present on an inline <svg> node — its viewBox and every painted shape as path data with its fill/stroke paint resolved to a TOKEN through presentation attributes, stylesheet rules, component hooks (--al-icon-fill) and currentColor. The node's `path` children stay in the tree unchanged; a generator builds the vector from this fact instead of the paint-less leaves."
         },
         "children": {
           "type": "array",
           "items": { "$ref": "#/definitions/anatomyNode" }
+        }
+      }
+    },
+    "paintFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "token": { "$ref": "#/definitions/tokenBinding" },
+        "color": { "type": "string", "description": "The measured colour, present ONLY when no Figma variable maps (no token, or token.figma null) — a fallback literal, never a token value restated." },
+        "currentColor": { "type": "boolean", "description": "The paint resolved through currentColor: the token is the inherited text colour's." }
+      }
+    },
+    "gradientFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "stops"],
+      "properties": {
+        "type": { "type": "string", "description": "linear-gradient | radial-gradient | conic-gradient (or repeating-*)." },
+        "layer": { "type": "integer", "minimum": 0, "description": "Index of this gradient among the node's background layers, when it has several." },
+        "angle": { "type": "number", "description": "CSS gradient angle in degrees, normalised to [0, 360) (0 = to top, 90 = to right, 180 = to bottom, the CSS default)." },
+        "direction": { "type": "string", "description": "A corner keyword direction (to top right …), whose angle depends on the box." },
+        "shape": { "type": "string", "description": "Radial/conic configuration as authored (circle, ellipse at center …)." },
+        "size": { "type": "string", "description": "The layer's computed background-size when not auto (skeleton: 400% 400%, the animated sweep)." },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pos": { "type": "number", "description": "Stop position as a fraction 0-1." },
+              "posCss": { "type": "string", "description": "Stop position when it is a length, not a percentage." },
+              "token": { "$ref": "#/definitions/tokenBinding" },
+              "color": { "type": "string", "description": "Measured stop colour, ONLY when no Figma variable maps." }
+            }
+          }
+        }
+      }
+    },
+    "shadowLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "blur", "spread"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "blur": { "type": "number" },
+        "spread": { "type": "number" },
+        "color": { "type": ["string", "null"] },
+        "inset": { "type": "boolean" }
+      }
+    },
+    "svgFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["viewBox", "shapes"],
+      "properties": {
+        "viewBox": { "type": ["string", "null"] },
+        "preserveAspectRatio": { "type": "string" },
+        "unsupported": { "type": "array", "items": { "type": "string" }, "description": "SVG elements the measurement could not express as paths (text, use, image, percentage geometry) — named, never silently dropped." },
+        "shapes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tag", "d"],
+            "properties": {
+              "tag": { "type": "string", "description": "The source element (path, circle, rect …); every shape is normalised to path data." },
+              "d": { "type": "string", "description": "SVG path data in the viewBox's user units." },
+              "fill": { "$ref": "#/definitions/paintFact" },
+              "stroke": { "$ref": "#/definitions/paintFact" },
+              "strokeWidth": { "type": "number" },
+              "linecap": { "type": "string" },
+              "linejoin": { "type": "string" },
+              "fillRule": { "type": "string" },
+              "matrix": { "type": "array", "items": { "type": "number" }, "minItems": 6, "maxItems": 6, "description": "The shape's transform composed with its groups', [a, b, c, d, e, f]." },
+              "animation": { "type": "string", "description": "CSS animation name when the shape animates — its opacity is a moment of the animation and is not recorded." },
+              "opacity": { "type": "number" },
+              "fillOpacity": { "type": "number" }
+            }
+          }
         }
       }
     },

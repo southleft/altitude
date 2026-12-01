@@ -1,0 +1,118 @@
+purpose: >-
+  An indeterminate loading indicator: eight wedges that pulse in turn, plus a
+  visually hidden status text taken from `label`. Use it while something loads
+  and you cannot say how long it will take. It is an overlay, not an inline
+  element: it centres itself on its nearest positioned ancestor and takes no
+  space in the flow.
+
+whenToUse:
+  - >-
+    A table, chart or panel is waiting for its first response and you cannot
+    predict the layout of what will arrive.
+  - >-
+    Content already on screen is refreshing after a filter or date-range
+    change. The spinner sits over the region while the old values stay
+    readable underneath.
+  - >-
+    A short wait inside a fixed-size surface such as a card body, where an
+    overlay centred in the box is exactly the right placement.
+
+whenNotToUse:
+  - text: >-
+      The progress is measurable: an upload, an export or an import that can
+      report how far along it is.
+    instead: progress
+  - text: >-
+      You know the layout of the content that is loading and want the page to
+      hold its shape while it arrives.
+    instead: skeleton
+  - text: >-
+      Loading has finished and there is nothing to show.
+    instead: empty-state
+
+dos:
+  - >-
+    Put the spinner inside the region that is loading and give that region
+    `position: relative` and a height. Without a positioned ancestor nearby it
+    centres on whatever positioned ancestor is further up, possibly the page.
+  - >-
+    Say what is loading in `label`, for example "Loading orders". The default
+    is "Loading", which tells a screen-reader user nothing about where.
+  - >-
+    Use `inverted` on a dark or primary-coloured surface, and `small` (16px
+    instead of the default 24px) where the region is tight.
+  - >-
+    Set `aria-busy="true"` on the loading region, and remove the spinner and
+    the `aria-busy` together once the content has arrived.
+
+donts:
+  - >-
+    Don't expect it to reserve space or sit in a row of text. Its host is a
+    zero-height block and the wheel is absolutely positioned, so siblings flow
+    as if it were not there and it draws over them.
+  - >-
+    Don't stack several spinners in one view for one request. Each one is its
+    own status region, and a page of spinners says nothing about which part
+    matters.
+  - >-
+    Don't write `small="false"` or `inverted="false"`. The booleans use the
+    plain Lit converter, which reads any value, "false" included, as true.
+  - >-
+    Don't leave the spinner running after a request fails. Replace it with an
+    error message the user can act on.
+
+accessibility:
+  - >-
+    It renders a `role="status"` polite, atomic live region whose text is
+    `label`, visually hidden; an empty `label` falls back to "Loading". The
+    SVG is `aria-hidden`.
+  - >-
+    The spinner does not set `aria-busy` on itself: on a live region it holds
+    back the region's own announcement. `aria-busy` belongs on the region
+    being loaded.
+  - >-
+    The status text arrives in the same render as its live region, and a
+    status region that is inserted already holding its text is not reliably
+    announced. When the wait itself must be heard, keep one status region in
+    the page and change its text instead.
+  - >-
+    The wedge animation is a fixed 0.8-second loop. It does not read the
+    motion tokens, so `<al-theme motion="reduced">` and the operating
+    system's reduced-motion setting do not stop it.
+
+content:
+  - >-
+    Write `label` as what is happening to what, in a few words: "Loading
+    orders", "Refreshing prices", "Saving changes".
+  - >-
+    Keep it short. A status message is read in full every time it is
+    announced, and the user cannot skip part of it.
+
+sources:
+  - path: libs/al-web-components/components/spinner/spinner.ts
+    contains: the spinner is an overlay
+    note: >-
+      The layout contract: absolutely centred on the nearest positioned
+      ancestor, with a host that takes no space.
+  - path: libs/al-web-components/components/spinner/spinner.ts
+    contains: polite live region
+    note: >-
+      The `role="status"` live region, the visually hidden `label` text and the
+      guidance to put `aria-busy` on the loading region.
+  - path: libs/al-web-components/components/spinner/spinner.ts
+    contains: 'accessor label: string'
+    note: >-
+      The `label` prop and its "Loading" default.
+  - path: libs/al-web-components/components/spinner/spinner.scss
+    contains: 'position: absolute'
+    note: >-
+      The overlay positioning behind the zero-height host.
+  - path: libs/al-web-components/components/spinner/spinner.scss
+    contains: 'animation: fadeInOut 0.8s linear infinite'
+    note: >-
+      The hard-coded animation, with no motion token and no reduced-motion
+      rule.
+  - path: libs/al-web-components/components/spinner/spinner.ts
+    contains: '@property({ type: Boolean })'
+    note: >-
+      `small` and `inverted` use Lit's plain Boolean converter.

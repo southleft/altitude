@@ -41,15 +41,19 @@ import { fileURLToPath } from 'node:url';
 import { docsProject, PROJECTS } from '../src/lib/projects.mjs';
 import { contextFor } from '../src/lib/context.mjs';
 import { COMPONENTS } from '../src/lib/registry.mjs';
+import { publishedName } from '../src/lib/packages.mjs';
 import { llmsTxt, llmsTokens, llmsComponents, llmsA11y, llmsFull, statusJson } from '../src/lib/artifacts.mjs';
 import {
   overviewMarkdown,
   componentsIndexMarkdown,
+  componentMarkdown,
   foundationsMarkdown,
   motionMarkdown,
   iconsMarkdown,
   utilitiesMarkdown,
   maturityMarkdown,
+  getStartedMarkdown,
+  patternsIndexMarkdown,
 } from '../src/lib/markdown.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -80,12 +84,6 @@ const FIXTURE_ENTRY = {
     instanceMap: null,
   },
   library: { workspace: '@southleft/al-web-components', root: 'libs/al-web-components', tagPrefix: 'al-', components: scope },
-  storybook: {
-    configDir: 'libs/al-web-components/.storybook',
-    port: 6099,
-    brandTitle: 'Proof Client',
-    productionBase: 'https://example.invalid/storybook/proofclient',
-  },
   excluded: {},
 };
 
@@ -106,7 +104,7 @@ check('G1', href('/components') === '/docs/proofclient/components', `href built 
 check('G1', site.fullName === FIXTURE_ENTRY.name, `site name is "${site.fullName}"`);
 check('G1', site.name === FIXTURE_ENTRY.name, 'a name that does not end in "Design System" must survive unchanged');
 check('G1', site.url.endsWith('/docs/proofclient'), `site url is "${site.url}"`);
-check('G1', site.npmPackage.endsWith('/al-web-components'), `install line is "${site.npmPackage}"`);
+check('G1', site.npmPackage === publishedName(FIXTURE_ENTRY.library.workspace), `install line is "${site.npmPackage}", expected the published name of "${FIXTURE_ENTRY.library.workspace}" ("${publishedName(FIXTURE_ENTRY.library.workspace)}")`);
 
 /* --------------------------------------------------------- G2 — scoping */
 
@@ -150,12 +148,15 @@ const inScope = new Set(registry.components.map((component) => component.slug));
 const outOfScope = COMPONENTS.filter((component) => !inScope.has(component.slug));
 
 const artifacts = {
-  'llms.txt': llmsTxt(context),
+  'llms.txt': await llmsTxt(context),
   'llms-tokens.txt': llmsTokens(context),
-  'llms-components.txt': llmsComponents(context),
+  'llms-components.txt': await llmsComponents(context),
   'llms-a11y.txt': llmsA11y(context),
-  'llms-full.txt': llmsFull(context),
+  'llms-full.txt': await llmsFull(context),
   'status.json': JSON.stringify(statusJson(context)),
+  'get-started.md': getStartedMarkdown(context),
+  'patterns.md': await patternsIndexMarkdown(context),
+  [`components/${registry.components[0].slug}.md`]: await componentMarkdown(registry.components[0], context),
   'index.md': overviewMarkdown(context),
   'components.md': componentsIndexMarkdown(context),
   'foundations.md': foundationsMarkdown(context),
@@ -279,9 +280,10 @@ console.log(`
 OK — a third design system is a registry entry. What it costs:
 
   1. one object under "projects" in .altitude/ds-projects.json
-     (id, name, brand, figma.*, paths.*, library.*, storybook.*, prompts.*)
-  2. optionally, a brand token set — libs/al-web-components/tokens/tier-3/;
-     without one the brand renders on the base bundle, which is what this
+     (id, name, brand, figma.*, paths.*, library.*, docs.*, prompts.*)
+  2. optionally, its own token set — DTCG sources under
+     libs/al-web-components/styles/tokens-dtcg/, emitted as project/<id>.css;
+     without one the system renders on the base bundle, which is what this
      fixture just did.
   3. optionally, src/brand-marks/<brand>.svg and <brand>.mark.svg;
      without them the sidebar renders the project's name as a wordmark.

@@ -140,8 +140,9 @@ API**, and commit the result.
 ## Two styling layers — know which one you're in
 
 1. **Altitude-owned brand tokens.** `libs/al-web-components/styles/tokens-dtcg/tier-2/brand/southleft/`
-   — real design tokens in the hand-authored DTCG source that build into `:host([brand='southleft'])`
-   partials. This is the sanctioned, tracked mechanism for brand theming; see
+   — real design tokens in the hand-authored DTCG source that build into Southleft's stylesheet,
+   `@southleft/al-web-components/project/southleft.css` (there is no `brand` attribute since
+   2026-09-10). This is the sanctioned, tracked mechanism for brand theming; see
    `.altitude/BRANDS.md` for the full contract (what a brand set may contain,
    the reference-never-literal rule, the axis-ownership boundaries).
 2. **This package's own fallback layer.** `libs/sl-web-components/styles/_brand.scss`

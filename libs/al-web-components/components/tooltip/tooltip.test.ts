@@ -1,6 +1,7 @@
 import { fixture, html } from '@open-wc/testing-helpers';
 import { userEvent } from '@vitest/browser/context';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { overrideTopLayerSupport } from '../../controllers/top-layer';
 import './tooltip';
 import '../button/button';
 import type { ALTooltip } from './tooltip';
@@ -123,6 +124,41 @@ describe('al-tooltip', () => {
     expect(el.isActive).toBe(true);
   });
 
+  it('opens when a slotted focusable trigger takes focus, and closes when focus leaves', async () => {
+    // The wrapper listened for `focus`, which does not bubble, so a focusable
+    // slotted trigger (an <al-button>) took focus and the tooltip never
+    // opened: keyboard users got nothing.
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div>
+        <al-tooltip><al-button slot="trigger">Copy SKU</al-button>Copy to the clipboard</al-tooltip>
+        <button class="after">Next</button>
+      </div>
+    `);
+    const el = wrap.querySelector('al-tooltip') as ALTooltip;
+    await el.updateComplete;
+    await tick();
+    const focusable = el.querySelector('al-button')!.shadowRoot!.querySelector('button')!;
+
+    focusable.focus();
+    await el.updateComplete;
+    expect(el.isActive, 'focus opens it').toBe(true);
+
+    (wrap.querySelector('.after') as HTMLButtonElement).focus();
+    await el.updateComplete;
+    expect(el.isActive, 'focus leaving the trigger closes it').toBe(false);
+  });
+
+  it('turns the arrow off with hasArrow="false"', async () => {
+    // hasArrow defaults to true, and Lit's Boolean converter reads every
+    // attribute value as true, so the arrow could not be turned off in markup.
+    const el = await fixture<ALTooltip>(html`
+      <al-tooltip hasArrow="false"><span slot="trigger">?</span>More information</al-tooltip>
+    `);
+    await el.updateComplete;
+    expect(el.hasArrow).toBe(false);
+    expect(el.shadowRoot!.querySelector('.al-c-tooltip')!.classList.contains('al-has-arrow')).toBe(false);
+  });
+
   it('toggles on click', async () => {
     // Ported from tooltip.stories.ts VisibleOnClick, which clicked three times.
     const el = await simple();
@@ -237,5 +273,108 @@ describe('al-tooltip', () => {
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true }));
     await tick();
     expect(closes).toBe(0);
+  });
+});
+
+/** The shown panel renders in the top layer (controllers/top-layer.ts; dashboards gap floating-clipped). */
+describe('al-tooltip in the top layer', () => {
+  afterEach(() => overrideTopLayerSupport({}));
+
+  const anchorBox = (el: ALTooltip) => el.shadowRoot!.querySelector('.al-c-tooltip')!.getBoundingClientRect();
+
+  it('is not cut off by an overflow: hidden ancestor', async () => {
+    // A card header's info icon with the default `top` tooltip: the card's top edge used to cut it.
+    const box = await fixture<HTMLDivElement>(html`
+      <div style="margin: 80px 0 0 160px; overflow: hidden; padding: 4px">
+        <al-tooltip><span slot="trigger">Low stock</span>Items below their reorder point in every warehouse</al-tooltip>
+      </div>
+    `);
+    const el = box.querySelector('al-tooltip') as ALTooltip;
+    await el.updateComplete;
+    el.open();
+    await el.updateComplete;
+    await tick(400); // the fade-in: a box that is still `visibility: hidden` is not hit-testable
+    const p = panel(el).getBoundingClientRect();
+    expect(panel(el).matches(':popover-open')).toBe(true);
+    expect(p.bottom, 'the panel sits above the clipping box').toBeLessThan(box.getBoundingClientRect().top);
+    const hit = document.elementFromPoint(p.left + 10, p.top + p.height / 2);
+    expect(hit === el || el.contains(hit), 'painted above the clipping box').toBe(true);
+    el.close();
+    await el.updateComplete;
+    expect(panel(el).matches(':popover-open')).toBe(false);
+  });
+
+  /* Each side against the trigger, offset 10px (the arrow's), in the three modes; all must agree. */
+  const expectations: Record<string, (p: DOMRect, a: DOMRect) => Array<[string, number, number]>> = {
+    top: (p, a) => [['bottom', p.bottom, a.top - 10], ['centre', (p.left + p.right) / 2, (a.left + a.right) / 2]],
+    bottom: (p, a) => [['top', p.top, a.bottom + 10], ['centre', (p.left + p.right) / 2, (a.left + a.right) / 2]],
+    left: (p, a) => [['right', p.right, a.left - 10], ['middle', (p.top + p.bottom) / 2, (a.top + a.bottom) / 2]],
+    right: (p, a) => [['left', p.left, a.right + 10], ['middle', (p.top + p.bottom) / 2, (a.top + a.bottom) / 2]]
+  };
+
+  for (const mode of ['anchor positioning', 'measured fallback', 'no Popover API'] as const) {
+    it(`opens on each side of the trigger (${mode})`, async () => {
+      if (mode === 'measured fallback') overrideTopLayerSupport({ anchor: false });
+      if (mode === 'no Popover API') overrideTopLayerSupport({ popover: false });
+      const wrap = await fixture<HTMLDivElement>(html`
+        <div style="padding: 200px 0 0 200px"><al-tooltip><span slot="trigger">Reorder point</span>Stock level that triggers a purchase order</al-tooltip></div>
+      `);
+      const el = wrap.querySelector('al-tooltip') as ALTooltip;
+      await el.updateComplete;
+      el.open();
+      for (const [position, expected] of Object.entries(expectations)) {
+        el.position = position as ALTooltip['position'];
+        await el.updateComplete;
+        await new Promise((r) => requestAnimationFrame(r));
+        await new Promise((r) => requestAnimationFrame(r));
+        for (const [edge, actual, want] of expected(panel(el).getBoundingClientRect(), anchorBox(el))) {
+          expect(Math.round(actual), `${position}: ${edge}`).toBe(Math.round(want));
+        }
+      }
+      el.close();
+      await el.updateComplete;
+    });
+  }
+
+  it('is placed on its trigger every time it re-opens without anchor positioning (review 2026-11-29)', async () => {
+    // The panel's `style` binding used to rewrite the whole attribute on each open and close,
+    // deleting the measured --al-anchor-* values; an unchanged trigger was never measured again,
+    // so the second opening sat at the viewport's top-left corner.
+    overrideTopLayerSupport({ anchor: false });
+    const wrap = await fixture<HTMLDivElement>(html`
+      <div style="padding: 200px 0 0 300px"><al-tooltip position="bottom"><span slot="trigger">Reorder point</span>Stock level that triggers a purchase order</al-tooltip></div>
+    `);
+    const el = wrap.querySelector('al-tooltip') as ALTooltip;
+    await el.updateComplete;
+    // Emulate a browser without anchor positioning in full: Chromium would otherwise still place
+    // the panel through the stylesheet's `@supports (anchor-name…)` block.
+    const dropAnchorRules = (rules: CSSRuleList) => {
+      for (let i = rules.length - 1; i >= 0; i--) {
+        const rule = rules[i] as CSSRule & { cssRules?: CSSRuleList; deleteRule?: (i: number) => void };
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes('anchor-name')) (rule.parentRule as any ?? rule.parentStyleSheet)!.deleteRule(i);
+        else if (rule.cssRules) dropAnchorRules(rule.cssRules);
+      }
+    };
+    // On copies: the adopted sheets are shared by every al-tooltip.
+    el.shadowRoot!.adoptedStyleSheets = el.shadowRoot!.adoptedStyleSheets.map((sheet) => {
+      const copy = new CSSStyleSheet();
+      copy.replaceSync([...sheet.cssRules].map((rule) => rule.cssText).join('\n'));
+      dropAnchorRules(copy.cssRules);
+      return copy;
+    });
+    for (let opening = 1; opening <= 3; opening++) {
+      el.open();
+      await el.updateComplete;
+      await new Promise((r) => requestAnimationFrame(r));
+      await new Promise((r) => requestAnimationFrame(r));
+      expect(panel(el).style.getPropertyValue('--al-anchor-bs-e'), `opening ${opening}: measured values on the panel`).not.toBe('');
+      const p = panel(el).getBoundingClientRect();
+      const a = anchorBox(el);
+      expect(Math.round(p.top), `opening ${opening}: top`).toBe(Math.round(a.bottom + 10));
+      expect(Math.round((p.left + p.right) / 2), `opening ${opening}: centre`).toBe(Math.round((a.left + a.right) / 2));
+      el.close();
+      await el.updateComplete;
+      await new Promise((r) => requestAnimationFrame(r));
+    }
   });
 });

@@ -1,0 +1,29 @@
+{
+  "$comment": "Per-component Figma-generation config (see altitude-figma-generate skill; reviewed 2026-11-29). anatomyCase: the code default - accordion.ts:23 `accessor expandAll: boolean;` has no initializer, so every panel starts collapsed. Alphabetical-first happens to agree today ('collapsed' < 'expanded'); it is pinned so the code-default sample is stated rather than coincidental and a future plan dimension cannot silently move it. caseAxes: plan.mjs atom('al-accordion') measures the Expanded dimension via expandAll (boolAxis('expandAll', 'collapsed', 'expanded')); 'expanded' != 'expandall', so the auto-mapper dropped it and the uncurated ops had ONE variant and no axis. The Figma property is 'Expand All' with No/Yes: it pairs with expandAll by normalized name ('expandall' on both sides - emit-contracts figmaPropBindingFor), so no pairWith is needed once the set is observed; Code Connect maps it by its Yes/No rule (booleanTrueOption('expandAll', [No, Yes]) -> 'Yes', build-code-connect.mjs:219), whereas the plan-literal Collapsed/Expanded spelling matches no rule (-> null) and would leave expandAll unmapped; 'No' sorts first, so the code default is the set's default variant; No/Yes is the library's boolean case-axis spelling (Current, Selected, Dismissible, Separator). The name also says what the prop does - it opens every non-disabled panel once, in firstUpdated (accordion.ts:55-59) - where 'Expanded' would wrongly suggest the accordion itself expands. nestedProps: a nested instance renders its set's DEFAULT variant (Accordion Panel Expanded=No) unless switched. In the measured expanded case every panel carries al-is-active, which maps to no Accordion Panel option (VARIANT-FROM-MODIFIER, build-set-code.mjs:981, needs a literal option such as 'Active'), so $overrides switches the nested panels to Expanded=Yes in the Expand All=Yes row only. Position=Last on the third panel needs no curation: it derives from the measured al-is-last class (accordion.ts:49-50 sets isLast on the last slotted panel) because Accordion Panel's Position axis carries a 'Last' option - Accordion Panel must therefore be generated first. expandOneOnly is click behaviour only (accordion.ts:71-78) and is curated figma omit in the contract. rootWidth: `.al-c-accordion { width: 100% }` (accordion.scss:9); the measured width (400, full-bleed at plan.mjs fillWidth 400 since 2026-11-30) gives the root a definite width so the nested panel instances FILL it (spans-parent gate: panel width >= 0.95 x root) instead of hugging at their own master width. rootClip: accordion.scss:10-12 rounds the surface (border-radius role-surface -> lg) with `overflow: hidden`, which clips the panels' hover fills to the corners (card precedent). KNOWN GAPS, not curatable (reported, do not hand-fix): (1) the set gets a 'Text' property (default 'Label', derive-ops.mjs:570) that no variant can wire - every TEXT node is inside a nested panel instance and build-set-code.mjs:2502 only wires an own node - so editing it does nothing; (2) neither variant joins a measured box, because measured-boxes.mjs keys on the Figma axis name and options ('Expand All'/No/Yes) instead of the dimension and optionToRaw (measured 'Expanded'/collapsed/expanded); (3) nested expanded panels show the Accordion Panel master's body copy, not the measured 'Accordion Panel' text (one Text property per set, wired to the header).",
+  "anatomyCase": "Expanded=collapsed",
+  "caseAxes": [
+    {
+      "dimension": "Expanded",
+      "prop": "expandAll",
+      "property": "Expand All",
+      "valueMap": {
+        "collapsed": "No",
+        "expanded": "Yes"
+      }
+    }
+  ],
+  "nestedProps": {
+    "al-accordion-panel": {
+      "$overrides": [
+        {
+          "$when": {
+            "Expand All": "Yes"
+          },
+          "Expanded": "Yes"
+        }
+      ]
+    }
+  },
+  "rootWidth": true,
+  "rootClip": true
+}

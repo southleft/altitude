@@ -29,6 +29,7 @@
  *     `reduced` actually do": it stops everything.
  */
 import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   CHOREOGRAPHY_COUNT,
   MOTION_TOKEN_COUNT,
@@ -59,7 +60,7 @@ const axis = motionAxis();
  * motion axis tokens; this reads the brand's own partial, so the page reports
  * brand-independence from a reading rather than asserting it.
  */
-const brandMotion = brandMotionOverrides(project.brand);
+const brandMotion = brandMotionOverrides(project);
 
 const families = choreographyFamilies();
 const presets = presetShapes();
@@ -139,7 +140,7 @@ const CSS_SAMPLE = `/* What that expands to — no mixin required. */
         var(--al-theme-animation-timing));
 }`;
 
-const CONTROLLER_SAMPLE = `import { MotionController } from '@southleft/al-web-components/controllers/motion';
+const CONTROLLER_SAMPLE = `import { MotionController } from 'altitude-web-components/controllers/motion';
 
 export class ALThing extends ALElement {
   protected motion = new MotionController(this);
@@ -153,7 +154,7 @@ export class ALThing extends ALElement {
   }
 }`;
 
-const RUN_SAMPLE = `import { run, animatePreset } from '@southleft/al-web-components/motion';
+const RUN_SAMPLE = `import { run, animatePreset } from 'altitude-web-components/motion';
 
 // A named choreography against a root.
 await run('modal-exit', dialogEl);   // then tear it down
@@ -162,7 +163,7 @@ await run('modal-exit', dialogEl);   // then tear it down
 // so the axis governs both identically.
 await animatePreset(cardEl, 'blur-up', { delay: '80ms' });`;
 
-const REDUCED_SAMPLE = `import { createCache, isReducedMotion } from '@southleft/al-web-components/motion';
+const REDUCED_SAMPLE = `import { createCache, isReducedMotion } from 'altitude-web-components/motion';
 
 // Reads the TOKENS at \`el\` first, which encodes the <al-theme>
 // axis's whole cascade including the accessibility-first
@@ -218,7 +219,7 @@ const TIERS = [
   active="motion"
 >
   <div class="page">
-    <div class="micro">INDEX / 02</div>
+    <div class="micro">{indexEyebrow('motion')}</div>
     <h1 class="t-page-title">Motion</h1>
     <p class="t-body-md motion-lede">
       Three tiers, each with a different job: raw values, theme roles, and choreography. Every
@@ -377,7 +378,7 @@ const TIERS = [
                 !brandMotion.available
                   ? brandMotion.reason
                   : brandMotion.properties.length === 0
-                    ? `No brand block redeclares any of these, so the matrix above is what ${project.brand} actually resolves — in light and in dark alike. Motion is one of the few layers a brand does not move: brands change the look, the motion axis changes the feel.`
+                    ? `project/${project.id}.css gives none of these a different value from the reference system, so the matrix above is what ${project.brand} actually resolves — in light and in dark alike. Motion is one of the few layers a brand does not move: brands change the look, the motion axis changes the feel.`
                     : `This system's own stylesheet gives ${brandMotion.properties.length} of these a different value, so the matrix above is the base bundle rather than what project/${project.id}.css resolves.`
               }
             </p>
@@ -386,8 +387,8 @@ const TIERS = [
                 <div class="spec-table spec-table--props">
                   <div class="spec-table__head">
                     <span>PROPERTY</span>
-                    <span>THIS BRAND</span>
-                    <span>BASE</span>
+                    <span>THIS SYSTEM (LIGHT / DARK)</span>
+                    <span>REFERENCE</span>
                   </div>
                   {brandMotion.properties.map((property) => (
                     <div class="spec-table__row">

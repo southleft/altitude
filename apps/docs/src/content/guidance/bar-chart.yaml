@@ -1,0 +1,148 @@
+purpose: >-
+  A bar chart for comparing values across categories or counting them per
+  period: stock value by category, units shipped per month, unrealized P/L by
+  position either side of zero. Give it rows (`data`) and the values to draw
+  (`series`) as JSON attributes or JS arrays, and it draws bars from one
+  baseline in the data-visualization colours, vertical or horizontal, grouped
+  or stacked, with a keyboard readout of every series and a "View as table"
+  toggle that shows every value in an `al-table`.
+
+whenToUse:
+  - >-
+    Comparing a handful of categories by size, such as stock value by category
+    or orders by warehouse. Use `orientation="horizontal"` for a ranked list or
+    for category names longer than a word.
+  - >-
+    A value per period, such as units shipped per month or P/L per trading day,
+    where each period is a separate amount rather than a point on a trend.
+  - >-
+    A gain or a loss per item: mark the series `isSigned` and gains are drawn in
+    the positive colour on one side of zero, losses in the negative colour on
+    the other, each value written with its sign.
+  - >-
+    Parts of a total per category or per period: set `isStacked` and the series
+    of each row stack into one bar, with the total at its tip when
+    `hasValueLabels` is set.
+
+whenNotToUse:
+  - text: >-
+      A trend over many points, where the shape of the change matters more than
+      each value.
+    instead: line-chart
+  - text: >-
+      One whole split into a few parts, read at a glance, with no categories to
+      compare across.
+    instead: segmented-bar
+  - text: >-
+      A single bar, or one current value with its change. The number is the
+      chart.
+    instead: stat
+  - text: >-
+      One level against a capacity or a limit, such as warehouse fill.
+    instead: meter
+  - text: >-
+      Two measures with different units or scales. Draw two charts, never a
+      second axis.
+
+dos:
+  - >-
+    Give the chart a `heading` that says what is measured and put the unit,
+    period and scope in `description`; give every series a `label`.
+  - >-
+    Sort a ranked horizontal chart yourself, largest first; the chart draws rows
+    in the order of `data` (and sorts dates and numbers).
+  - >-
+    Write values through `valueFormat`, such as
+    `{"style":"currency","currency":"USD","notation":"compact"}` for value
+    labels that fit beside short bars.
+  - >-
+    Use `hasValueLabels` for a short ranked list: when every bar is labelled the
+    value axis is left out, and when a label cannot fit the axis comes back.
+  - >-
+    Mark a comparison series (last year, a target) `isMuted` so the series that
+    matters keeps the colour, and pin `colorSlot` when a filter can remove series.
+
+donts:
+  - >-
+    Don't draw bars by hand in SVG or with a third-party chart library inside an
+    Altitude page; this element is the adherent rendering, keyboard, table view
+    and tokens included.
+  - >-
+    Don't set `valueMin` above zero or `valueMax` below it to zoom in. A bar is
+    read from its baseline, so the chart keeps zero on the axis and warns.
+  - >-
+    Don't colour series yourself or use status colours for identity. Positive
+    and negative are reserved for `isSigned`.
+  - >-
+    Don't send numbers as formatted strings ("1,234" or "$2.4M"); values must be
+    numbers, and anything else is drawn as a gap with a console warning.
+
+accessibility:
+  - >-
+    The chart is a `<figure>` named by `heading` (aria-labelledby) and described
+    by `description`, both shown in its `<figcaption>`.
+  - >-
+    The plot is one tab stop, a `role="slider"` over the rows. Arrow keys, Home,
+    End, Page Up and Page Down move a highlight from row to row (in a horizontal
+    chart Down moves to the next row down), and its aria-valuetext reads the row
+    and every series, so it is announced as it moves.
+  - >-
+    A signed series reads by direction and by sign as well as by colour: gains
+    and losses grow to opposite sides of zero and every written value carries
+    its sign.
+  - >-
+    Value labels that do not fit beside their bar are left out, never clipped;
+    the readout and the "View as table" view (aria-pressed) still give every
+    value.
+
+content:
+  - >-
+    Heading: what is measured, in sentence case, no trailing colon ("Stock value
+    by category", "Unrealized P/L by position").
+  - >-
+    Category names are the row values under `xKey`; keep them short. In a
+    horizontal chart a name wider than 40% of the chart is shortened with an
+    ellipsis, and the readout and the table show it in full.
+  - >-
+    Series labels are short nouns ("Received", "Shipped", "Last year"); they
+    name the legend, the readout rows and the table columns.
+
+sources:
+  - path: libs/al-web-components/components/bar-chart/bar-chart.ts
+    contains: const BAND_FILL = 0.8;
+    note: >-
+      Bars take at most 80% of their band, and never more than the bar size
+      token; the rest is air between rows.
+  - path: libs/al-web-components/components/chart/chart-element.scss
+    contains: '--al-chart-bar-size: var(--al-theme-icon-lg);'
+    note: >-
+      Bars are at most 24px thick, read from the stylesheet so the drawing uses
+      the same token as the CSS.
+  - path: libs/al-web-components/components/bar-chart/bar-chart.ts
+    contains: Bars start at zero, so valueMin cannot be above zero
+    note: >-
+      The value axis always includes zero; bounds that would cut it off are
+      ignored with a warning.
+  - path: libs/al-web-components/components/bar-chart/bar-chart.ts
+    contains: const hasValueAxis = withAxis || !isEveryLabelPlaced;
+    note: >-
+      The value axis is left out only when every bar carries its value label.
+  - path: libs/al-web-components/components/bar-chart/bar-chart.ts
+    contains: Rows run top to bottom in a horizontal chart, so Down moves to the next one.
+    note: >-
+      The arrow keys follow the layout: Down and Up step through a horizontal
+      chart's rows.
+  - path: libs/al-web-components/components/chart/chart-element.ts
+    contains: protected formatSeriesValue(
+    note: >-
+      A signed series writes its values with a sign unless valueFormat sets
+      signDisplay itself.
+  - path: libs/al-web-components/components/chart/chart-scale.ts
+    contains: export function barPath
+    note: >-
+      Each bar has a rounded data end and a square base on the zero line.
+  - path: libs/al-web-components/components/bar-chart/bar-chart.test.ts
+    contains: writes signed values with their sign at the bar tips
+    note: >-
+      Value labels, signed values, text ink and the omitted axis, tested in
+      Chromium.

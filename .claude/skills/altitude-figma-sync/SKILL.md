@@ -1,6 +1,6 @@
 ---
 name: altitude-figma-sync
-description: "Sync the Altitude Figma library with the code in libs/al-web-components — audit and fix design variables, repair or create component sets, and recover which design TOKEN each CSS declaration uses. Triggers: 'make Figma match the code', 'sync tokens to Figma', 'audit Figma variables', 'build/repair a Figma component from the code', 'add the missing components to Figma', 'check design parity', 'which token does this component use'. Encodes the correct file, the library's conventions, and ~10 non-obvious traps that each cost an hour to find. Read this BEFORE touching the Figma file."
+description: "Sync the Altitude Figma library's VARIABLES and library-wide state with the code in libs/al-web-components — audit and fix design variables, hand-repair across the library, and recover which design TOKEN each CSS declaration uses. Triggers: 'sync tokens to Figma', 'audit Figma variables', 'make the Figma library match the code', 'check design parity', 'which token does this component use'. Not for one component: building a set from code is altitude-figma-generate, fixing one wrong fact in an existing set is altitude-figma-repair, a page section is altitude-figma-snippet (CLAUDE.md § Figma work). Encodes the correct file, the library's conventions, and the non-obvious traps that each cost an hour to find. Read this BEFORE touching the Figma file."
 ---
 
 # altitude-figma-sync
@@ -19,8 +19,15 @@ that was actually hit and diagnosed; most look like something else when you meet
 | **Canonical library** | **`Altitude Design System`** — `y83n4o9LOGs74oAoguFcGS` |
 | Decoy — do not use | `Altitude DS` — `NGpu9IJj2pRhNru1QTGmuF` (an empty scratch file) |
 
+(The registry of record for these keys is `.altitude/ds-projects.json` →
+`projects.altitude.figma`; this table restates it.)
+
 An entire component build was once shipped into the decoy. Confirm with
-`figma_get_status` before any write, and pin the target:
+`figma_get_status` before any write — but `figma_get_status` has also reported
+the WRONG file as active while another was focused, so the confirmation that
+counts is positive and from inside the sandbox: `figma.root.name` and
+`figma.fileKey` must equal the registry's (CLAUDE.md § "Figma work"). Pin the
+target:
 
 ```
 figma_navigate({ url: "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/...", lock: true })
@@ -33,13 +40,15 @@ have the manifest" almost always means "I haven't imported it yet".
 
 Two MCP servers get conflated constantly:
 
-- `figma-console` — 121 tools, **write-capable**, needs the Desktop Bridge.
-- `figma-dev-mode-mcp-server` — 6 tools, all `get_*`, **read-only**, no setup. Handy for
+- `figma-console` — **write-capable**, needs the Desktop Bridge.
+- `figma-dev-mode-mcp-server` — Figma's own Dev Mode server, used here for its
+  read-only `get_*` tools, no setup. Handy for
   reading structure fast, but it abbreviates variable names (it shows
   `color/content/default` where the real variable is `theme/color/content/neutral-default`).
   **Never audit names with it** — use `figma_get_variables` through the bridge.
 
-Also available: the **`altitude` MCP** (`libs/altitude-mcp`, already in `.mcp.json`) —
+Also available: the **`altitude` MCP** (`libs/altitude-mcp`; add it to your local,
+gitignored `.mcp.json` if the session lacks it — AGENTS.md § "MCP server" has the entry) —
 nine tools: `altitude_list_components`, `altitude_get_tokens`, `altitude_resolve_token`,
 `altitude_get_component`,
 `altitude_validate`, `altitude_search_icons`, `altitude_check_parity`,
@@ -310,10 +319,10 @@ https://www.giorris.dev/figma/refs/refs-map.md.
 
 Do not trust coverage numbers written into any doc, this one included. The live answers:
 
-- **Coverage roster**: `.altitude/contracts/COVERAGE.md` — per-component table of real
-  sets, contract/anatomy readiness, and which components are BLOCKED on measured anatomy
-  (snapshot 2026-08-26: 37 real sets live, 36 mapped to code, 35 components generated in
-  one sweep, 15 of them composites nesting real-set instances).
+- **Coverage**: `.altitude/contracts/COVERAGE.md` — now a pointer to the current dated
+  audit (`.altitude/audits/`) plus the evidence rules, not a per-component table. Read
+  live counts from the parity manifest and the canvas. (The 2026-08-26 "35 components
+  generated" figure described a scratch-page experiment, not shipped, verified sets.)
 - **Parity**: `pnpm run parity:projects` / the `altitude_check_parity` MCP tool /
   `GET /parity.json` — per-component drift status, refreshed by the tools themselves.
 - Two durable traps live here: (16) a COMPONENT page cannot be `remove()`d while it is

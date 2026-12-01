@@ -1,6 +1,6 @@
 'use client';
 
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import { ALRadio as ALWebRadio } from '@southleft/al-web-components/components/radio';
 import register from '@southleft/al-web-components/directives/register';
 import React from 'react';
@@ -11,11 +11,13 @@ const elementMap = register({
   suffix: PackageJson.version
 });
 
+export type ALRadioChangeEvent = CustomEvent<{ checked: boolean; name: string; value: string }>;
+
 export const ALRadio = createComponent({
   react: React,
   tagName: elementMap.get(ALWebRadio.el),
   elementClass: ALWebRadio,
   events: {
-    onRadioChange: 'onRadioChange'
+    onRadioChange: 'onRadioChange' as EventName<ALRadioChangeEvent>
   }
 });

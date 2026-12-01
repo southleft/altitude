@@ -1,0 +1,106 @@
+purpose: >-
+  A word-sized trend line: the shape of a recent history beside the number it
+  explains, with no axes, labels or interaction. It fills the width of its
+  table cell, stat or column at one of two heights, is drawn in the muted
+  colour with its latest point in the accent colour, and takes the positive or
+  negative colour when you set `trend`. Assistive technology hears its label
+  and a summary of the values.
+
+whenToUse:
+  - >-
+    Under a KPI value, to show whether the figure has been rising, falling or
+    flat; `size="md"` with `hasArea` for the one hero figure of a view.
+  - >-
+    In a table column such as "Last 30 days", one small sparkline per row,
+    each labelled for its row.
+  - >-
+    Anywhere the direction and shape of a series matter more than its exact
+    values, and the exact values are available elsewhere on the page.
+
+whenNotToUse:
+  - text: >-
+      When readers need to read values, dates or compare series. That needs
+      axes, a legend, a crosshair and a table view.
+    instead: line-chart
+  - text: >-
+      As the only representation of a number. A sparkline supports a figure;
+      it does not replace one.
+    instead: stat
+  - text: >-
+      For a single signed change such as a price move or a P/L cell.
+    instead: delta
+  - text: >-
+      For a level against a limit or capacity.
+    instead: meter
+
+dos:
+  - >-
+    Always set `label` to what the line shows and over what period
+    ("Inventory value, last 12 weeks"); the computed summary follows it.
+  - >-
+    Set `valueFormat` so the summary reads in the figure's own unit
+    (`{"style":"currency","currency":"USD","notation":"compact"}`).
+  - >-
+    Set `trend` yourself from the same comparison the number beside it uses
+    (the previous close, the start of the period), and `isPolarityInverted`
+    for metrics where lower is better.
+  - >-
+    Give it 12 to 30 points, oldest first; use `null` for a missing point.
+
+donts:
+  - >-
+    Don't expect the colour to follow the data. `trend` is never inferred
+    from `values`, because whether a series is up depends on a reference
+    point only you know.
+  - >-
+    Don't repeat the numbers in `label`; the summary already reads the first,
+    last, lowest and highest values. Use `summary` to replace that sentence.
+  - >-
+    Don't size it with page CSS. It takes the width of its container and the
+    height of `size`; set a table column's `width` to make it narrower.
+  - >-
+    Don't use it for many series or for status. One line, one series.
+
+accessibility:
+  - >-
+    Rendered as `role="img"`, named by `label` followed by a summary of the
+    values written with `valueFormat`: "Inventory value, last 12 weeks: from
+    $2.31M to $2.48M, low $2.31M, high $2.48M". The SVG inside is hidden.
+  - >-
+    Not focusable and not interactive, so a column of sparklines adds no tab
+    stops to a table.
+  - >-
+    Colour is not announced. Put the judgement (up 7%, worse than plan) in the
+    text beside the sparkline, such as an `al-delta` or a stat's change line,
+    or in `summary`.
+  - >-
+    The line is 2px at any width (a non-scaling stroke), and the latest point
+    is drawn as a border so it stays visible under forced colours.
+
+content:
+  - >-
+    Label: the metric and the window, in sentence case ("Low-stock items, last
+    14 days"). In a table, name the row ("AAPL, last 12 days"), because the
+    column header is not part of the image's name.
+  - >-
+    Summary, when you set it: one short phrase about what changed ("up 11
+    since Monday"), in the reader's language.
+
+sources:
+  - path: libs/al-web-components/components/sparkline/sparkline.ts
+    contains: private computedSummary
+    note: >-
+      The accessible summary: first and last values, then the low and high,
+      written with valueFormat.
+  - path: libs/al-web-components/components/sparkline/sparkline.ts
+    contains: is never inferred from the values
+    note: >-
+      Why trend is set by the consumer and never derived from the data.
+  - path: libs/al-web-components/components/sparkline/sparkline.scss
+    contains: 'vector-effect: non-scaling-stroke'
+    note: >-
+      The stroke that stays 2px however wide the sparkline is stretched.
+  - path: libs/al-web-components/components/sparkline/sparkline.test.ts
+    contains: never infers the trend from the values
+    note: >-
+      The unit test that keeps the colour independent of the data.

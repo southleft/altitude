@@ -7,6 +7,18 @@ import type { ALCheckbox } from './checkbox';
 const inner = (el: ALCheckbox) => el.shadowRoot!.querySelector('input.al-c-checkbox__input') as HTMLInputElement;
 const box = (el: ALCheckbox) => el.shadowRoot!.querySelector('.al-c-checkbox') as HTMLElement;
 
+/** The resolved colour of a token, read off a probe in the same document. */
+async function tokenColor(token: string): Promise<string> {
+  const probe = await fixture<HTMLSpanElement>(html`<span style="border: 1px solid var(${token})">x</span>`);
+  return getComputedStyle(probe).borderTopColor;
+}
+
+/** The drawn box's edge colour, with its `transition: all` run to the end. */
+function edge(el: ALCheckbox) {
+  el.shadowRoot!.getAnimations().forEach((a) => a.finish());
+  return getComputedStyle(el.shadowRoot!.querySelector('.al-c-checkbox__custom-check')!).borderTopColor;
+}
+
 describe('al-checkbox', () => {
   it('toggles isChecked on a real pointer click, in both directions', async () => {
     // Ported from checkbox.stories.ts Checked. The story started from
@@ -192,24 +204,101 @@ describe('al-checkbox', () => {
     expect(inner(el).getAttribute('aria-describedby')).toBeNull();
   });
 
-  it('contributes nothing to the owning form', async () => {
-    // FINDING, documented not endorsed. Unlike al-input (input.ts:262 ->
-    // controllers/form-associated.ts), al-checkbox declares no
-    // `formAssociated`/ElementInternals: its <input> lives inside the shadow
-    // root, so the form cannot see it and `name` is inert. Asserting FormData /
-    // form.reset() / constraint validation here would be asserting an
-    // aspiration, so this pins the gap instead.
+  it('submits name=value to the owning form while checked, and nothing while unchecked', async () => {
+    // al-checkbox is form-associated (ElementInternals), like a native checkbox.
+    // It used to declare no `formAssociated`, so its shadow-root <input> was
+    // invisible to the form and `name`/`value` were inert.
     const form = await fixture<HTMLFormElement>(html`
       <form><al-checkbox name="terms" value="yes">Terms</al-checkbox></form>
     `);
     const el = form.querySelector('al-checkbox') as ALCheckbox;
     await el.updateComplete;
+    expect((el.constructor as any).formAssociated).toBe(true);
+    expect(new FormData(form).get('terms'), 'unchecked submits nothing').toBeNull();
 
     await userEvent.click(inner(el));
     await el.updateComplete;
-
     expect(el.isChecked).toBe(true);
-    expect((el.constructor as any).formAssociated).toBeFalsy();
-    expect(new FormData(form).get('terms'), 'current behavior — not form-associated').toBeNull();
+    expect(new FormData(form).get('terms')).toBe('yes');
+
+    await userEvent.click(inner(el));
+    await el.updateComplete;
+    expect(new FormData(form).get('terms')).toBeNull();
+  });
+
+  it('submits "on" when no value is set, mirrors a property-set name, and leaves a disabled box out', async () => {
+    const form = await fixture<HTMLFormElement>(html`<form><al-checkbox isChecked>Updates</al-checkbox></form>`);
+    const el = form.querySelector('al-checkbox') as ALCheckbox;
+    // Frameworks (React via @lit/react) set `name` as a PROPERTY; form
+    // association reads the host's name ATTRIBUTE, so the property reflects.
+    el.name = 'updates';
+    await el.updateComplete;
+    expect(el.getAttribute('name')).toBe('updates');
+    expect(new FormData(form).get('updates')).toBe('on');
+
+    el.isDisabled = true;
+    await el.updateComplete;
+    expect(new FormData(form).get('updates'), 'a disabled checkbox is not submitted').toBeNull();
+  });
+
+  it('restores the checked state given by the isChecked attribute on form.reset()', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <al-checkbox name="a" value="1" isChecked>A</al-checkbox>
+        <al-checkbox name="b" value="2">B</al-checkbox>
+      </form>
+    `);
+    const [a, b] = [...form.querySelectorAll('al-checkbox')] as ALCheckbox[];
+    await a.updateComplete;
+    await b.updateComplete;
+
+    await userEvent.click(inner(a));
+    await userEvent.click(inner(b));
+    await a.updateComplete;
+    await b.updateComplete;
+    expect([a.isChecked, b.isChecked]).toEqual([false, true]);
+
+    form.reset();
+    await a.updateComplete;
+    await b.updateComplete;
+    expect([a.isChecked, b.isChecked]).toEqual([true, false]);
+    expect(new FormData(form).getAll('a')).toEqual(['1']);
+    expect(new FormData(form).getAll('b')).toEqual([]);
+  });
+
+  it('does not report a programmatic isChecked change as a user change', async () => {
+    const el = await fixture<ALCheckbox>(html`<al-checkbox>Subscribe</al-checkbox>`);
+    let fired = 0;
+    el.addEventListener('onCheckboxChange', () => fired++);
+    el.isChecked = true;
+    await el.updateComplete;
+    expect(inner(el).checked).toBe(true);
+    expect(fired).toBe(0);
+  });
+
+  // ---- triage 2026-11-29 (forms lane) -------------------------------------
+
+  it('keeps the danger edge on a checkbox in error whether it is checked, unchecked or indeterminate', async () => {
+    // Decision 2026-11-29 #3 (WCAG 1.4.1 / 3.3.1). The checked selector (0,3,0)
+    // out-specified `.al-is-error &` (0,2,0), so a CHECKED box in error drew
+    // the primary edge and looked valid. Indeterminate + error was already red
+    // (equal specificity, error later), so only the checked case changed.
+    const danger = await tokenColor('--al-theme-color-border-danger-default');
+
+    const unchecked = await fixture<ALCheckbox>(html`<al-checkbox isError>Accept the terms</al-checkbox>`);
+    expect(edge(unchecked), 'unchecked + error').toBe(danger);
+
+    const checked = await fixture<ALCheckbox>(html`<al-checkbox isChecked isError>Accept the terms</al-checkbox>`);
+    expect(edge(checked), 'checked + error').toBe(danger);
+
+    const indeterminate = await fixture<ALCheckbox>(html`<al-checkbox isIndeterminate isError>All warehouses</al-checkbox>`);
+    expect(edge(indeterminate), 'indeterminate + error').toBe(danger);
+
+    // The usual order in a form: the box is checked, validation flags it later.
+    const flaggedLater = await fixture<ALCheckbox>(html`<al-checkbox isChecked>Accept the terms</al-checkbox>`);
+    expect(edge(flaggedLater), 'checked and valid').toBe(await tokenColor('--al-theme-color-border-primary-default'));
+    flaggedLater.isError = true;
+    await flaggedLater.updateComplete;
+    expect(edge(flaggedLater), 'checked, then flagged').toBe(danger);
   });
 });

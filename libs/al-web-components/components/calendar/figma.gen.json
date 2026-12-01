@@ -1,0 +1,55 @@
+{
+  "$comment": "Per-component Figma-generation config (keys: scripts/contracts/figma/component-config.mjs). Rewritten 2026-11-30 (core-prep); the 2026-11-29 BLOCKERS list was closed by the generator-gaps lane (glyph inside SLOT, painted text boxes, table cells, own-text Text property, unwired properties removed and named). anatomyCase Selected=no: the code default (no setActiveDate / selectedDate). caseAxes Selected <-> setActiveDate: plan.mjs measures a highlighted June 18 (setactivedate, the clock is pinned to 2026-06-15), the .al-is-active day (background primary-default, calendar.scss); No/Yes is the library's boolean case spelling. rootWidth: width 100% / min-width 360px (calendar.scss), so the header's space-between spreads prev / month / next. nestedProps al-button, ordered prev then next (calendar.ts render): bare icon-only buttons, Show Text false, the chevron in Slot Before / Slot After, $glyphs caret-left / caret-right (icons/chevron-left.ts, chevron-right.ts). Variant Bare and Size Md derive from the measured modifiers. $overrides: State=Disabled disables both nav buttons (calendar.ts render: isDisabled when disabled; browser-checked 2026-11-30, the inner buttons render at opacity 0.4 while the month button stays full strength). nestedIconGlyphs: the month chevron is al-icon-chevron-down = Phosphor caret-down. KNOWN GAPS: per-day states (hover, focus ring, today dot ::after, disabled days) belong on a Calendar Day sub-component; the whole-grid State rows come from forcing every day at once. The month/year view (showMonthPopup, @internal) is an absolute overlay, not measured.",
+  "anatomyCase": "Selected=no",
+  "caseAxes": [
+    {
+      "dimension": "Selected",
+      "prop": "setActiveDate",
+      "property": "Selected",
+      "valueMap": {
+        "no": "No",
+        "yes": "Yes"
+      }
+    }
+  ],
+  "nestedProps": {
+    "al-button": [
+      {
+        "Show Text": false,
+        "Slot Before": true,
+        "Slot After": false,
+        "$glyphs": [
+          "caret-left"
+        ],
+        "$overrides": [
+          {
+            "$when": {
+              "State": "Disabled"
+            },
+            "State": "Disabled"
+          }
+        ]
+      },
+      {
+        "Show Text": false,
+        "Slot Before": false,
+        "Slot After": true,
+        "$glyphs": [
+          "caret-right"
+        ],
+        "$overrides": [
+          {
+            "$when": {
+              "State": "Disabled"
+            },
+            "State": "Disabled"
+          }
+        ]
+      }
+    ]
+  },
+  "nestedIconGlyphs": {
+    "al-icon": "caret-down"
+  },
+  "rootWidth": true
+}

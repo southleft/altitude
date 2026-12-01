@@ -1,0 +1,128 @@
+purpose: >-
+  A labelled multi-line text field for free-form text: a product description,
+  an order note, a support message, a comment. It renders a native
+  `<textarea>` with a top-aligned label, optional helper text (`fieldNote`), a
+  validation message (`errorNote`, shown while `isError`) and, when
+  `maxLength` is set, a live "count/max" counter. It is form-associated, so
+  inside a `<form>` its `value` is submitted under `name`.
+
+whenToUse:
+  - >-
+    The answer is longer than a line: a description, a note to the carrier, a
+    return reason, feedback.
+  - >-
+    There is a length limit the user should see as they type: `maxLength`
+    stops input at the limit and shows the counter.
+  - >-
+    The text is submitted with a native form, or read through FormData,
+    alongside other form-associated Altitude fields.
+
+whenNotToUse:
+  - text: >-
+      The answer fits on one line: a name, a SKU, an email address, a search
+      term.
+    instead: input
+  - text: >-
+      The user is choosing from a fixed set of answers rather than writing
+      one.
+    instead: select
+  - text: >-
+      The value is a number the user nudges up and down, such as a quantity.
+    instead: input-stepper
+
+dos:
+  - >-
+    Always set `label`: it is the field's accessible name, and the default
+    "Label" names nothing. `hideLabel` hides it visually and keeps it for
+    assistive technology.
+  - >-
+    Set `rows` to the length of answer you expect. The default is 1, which
+    renders a box only one line high.
+  - >-
+    State a length limit in `fieldNote` as well as in `maxLength` ("Up to 500
+    characters"). The counter is not announced.
+  - >-
+    Validate yourself, then set `isError` with `errorNote`. `isRequired` sets
+    the native `required` attribute, so the field is announced as required,
+    but it does not block the form's submission.
+  - >-
+    Listen for `onTextareaChange`, which fires on every edit (the `input`
+    event, not `change`). Setting `value` from code fires nothing.
+
+donts:
+  - >-
+    Don't use `placeholder` as the label or for instructions. It disappears
+    as soon as the user types; put lasting guidance in `fieldNote`.
+  - >-
+    Don't treat `isFocused` as focus state. It autofocuses the field once, on
+    first render; use it at most once per page, for example on the first field
+    of a dialog.
+  - >-
+    Don't replace `fieldNote` or `errorNote` with the `field-note` or `error`
+    slots when plain text will do. Only the text props are referenced from the
+    field's `aria-describedby`.
+  - >-
+    Don't set `--al-textarea-padding-start` or `--al-textarea-padding-end`.
+    The component writes them to clear slotted `before` and `after` content;
+    they are not override hooks.
+  - >-
+    Don't use `isActive`. It is deprecated and only adds a class.
+
+accessibility:
+  - >-
+    The label's `for` points at the inner `<textarea>`, which is the field's
+    accessible name; `hideLabel` keeps that association.
+  - >-
+    `aria-describedby` lists only the notes that are rendered: the field note,
+    and the error note while `isError` is on. The character counter is not
+    listed.
+  - >-
+    Unlike `<al-input>`, the textarea does not set `aria-invalid` when
+    `isError` is on. The invalid state is carried only by the error note in
+    `aria-describedby`, so make that note say what is wrong.
+  - >-
+    `isDisabled` sets the native `disabled` attribute: the field leaves the
+    Tab order and submits nothing with the form.
+
+content:
+  - >-
+    Label the content, not the action: "Order note", "Product description",
+    not "Enter a note".
+  - >-
+    Use `fieldNote` for what makes a good answer or where it will appear
+    ("Shown to the carrier on the shipping label").
+  - >-
+    Write `errorNote` as the fix: "Add a description of at least 20
+    characters", not "Invalid input".
+
+sources:
+  - path: libs/al-web-components/components/textarea/textarea.ts
+    contains: Always set `label`
+    note: >-
+      The label is the accessible name; the default names nothing.
+  - path: libs/al-web-components/components/textarea/textarea.ts
+    contains: 'accessor rows: number = 1'
+    note: >-
+      The one-line default for `rows`.
+  - path: libs/al-web-components/components/textarea/textarea.ts
+    contains: '`isRequired` is announced but does not block'
+    note: >-
+      Form association, `form.reset()` and the required-but-not-blocking rule.
+  - path: libs/al-web-components/components/textarea/textarea.ts
+    contains: Only the notes actually RENDERED are listed
+    note: >-
+      `aria-describedby` names the rendered notes only; the counter and
+      slotted notes are not in it.
+  - path: libs/al-web-components/components/textarea/textarea.ts
+    contains: Moves focus into the field once
+    note: >-
+      `isFocused` is an autofocus flag, not a focus state.
+  - path: libs/al-web-components/components/textarea/textarea.ts
+    contains: are not override hooks
+    note: >-
+      The padding custom properties are written by the component.
+  - path: libs/al-web-components/components/input/input.ts
+    contains: '`isError` sets `aria-invalid='
+    note: >-
+      al-input sets `aria-invalid`; the textarea renders no such attribute,
+      which is the difference the accessibility note records.

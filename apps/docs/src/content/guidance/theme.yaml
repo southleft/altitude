@@ -1,0 +1,145 @@
+purpose: >-
+  A theming host. It wraps a subtree and sets its colour `mode` plus four
+  token axes (`density`, `contrast`, `motion`, `shape`) for every component
+  inside, and it renders nothing of its own (`display: contents`). It does not
+  choose the design system: the palette is the system's stylesheet,
+  `project/<id>.css`, which the page loads after `main.css`. There is no
+  `brand` attribute.
+
+whenToUse:
+  - >-
+    Wrapping the whole app once at the root, `<al-theme mode="light">`, so
+    every component resolves its tokens against one mode.
+  - >-
+    Changing one axis for one region: a compact data table
+    (`density="compact"`) or a dark sidebar (`mode="dark"`). A nested host
+    inherits every axis it does not set, including `mode`.
+  - >-
+    Offering a low-vision remedy: `contrast="more"` raises disabled content to
+    full opacity, so it clears AA text contrast, and draws neutral borders in
+    `currentColor`.
+  - >-
+    Setting the motion level of a subtree: `reduced`, `full` or `expressive`,
+    with the operating system's reduced-motion preference used when unset.
+
+whenNotToUse:
+  - text: >-
+      You want to switch design systems or brands. Load the other system's
+      stylesheet and mark its subtree with `data-al-project="<id>"`; no
+      attribute on this element changes the palette.
+  - text: >-
+      You want to restyle one component. Use that component's own props or its
+      `--al-<component>-*` hooks; a theme host changes tokens for everything
+      inside it.
+  - text: >-
+      You need a box: padding, a background, a border, or arrangement of its
+      children. The host is `display: contents` and has no box.
+    instead: layout
+  - text: >-
+      You need a control the user clicks to change the mode. The host only
+      applies a mode; the theme switcher is a fixed demo control, and a
+      product builds its own picker.
+    instead: theme-switcher
+
+dos:
+  - >-
+    Load `main.css`, then the system's `project/<id>.css`, then wrap the app
+    once at the root with an explicit `mode`.
+  - >-
+    Set the same `data-al-mode` on `<html>` as on the root host. The host does
+    not repaint the page: the body's background, and the colour inherited by
+    any text that sets none of its own (plain HTML, paragraphs in a text
+    block), stay in the stylesheet's default mode, which is dark.
+  - >-
+    Nest a host that sets only the axis you need, such as
+    `<al-theme density="compact">` around a table. It inherits the rest,
+    including `mode`.
+  - >-
+    Put `contrast="more"` on a nested host that sets neither `mode` nor
+    `data-al-project` itself. On a host carrying a mode, the stylesheet's
+    block on that same element keeps the neutral borders unchanged; on one
+    carrying `data-al-project`, `contrast="more"` changes nothing at all.
+  - >-
+    For server rendering with JavaScript disabled, serialise `data-al-mode`
+    beside `mode` (`<al-theme mode="dark" data-al-mode="dark">`). The host
+    writes that mirror in a lifecycle that does not run without script.
+
+donts:
+  - >-
+    Don't write `brand="…"`. The attribute was removed; the usage validator
+    rejects it and nothing reads it.
+  - >-
+    Don't expect `contrast` to inherit. Any nested host without
+    `contrast="more"` of its own renders `normal`, even inside a
+    `contrast="more"` region.
+  - >-
+    Don't expect `density` to shrink every gap. It moves only the
+    `--al-theme-space-sm`, `-md` and `-lg` steps, and `<al-layout>` reads
+    other steps for `gap="sm"` and `gap="md"`. Under `compact`, a `gap="lg"`
+    (12px) renders smaller than a `gap="md"` (16px).
+  - >-
+    Don't set `motion="full"` unless the user chose it. `full` overrides the
+    operating system's reduced-motion preference, which `expressive` and an
+    unset host both respect.
+
+accessibility:
+  - >-
+    It renders no element of its own and no landmark, so it never changes the
+    reading order or the accessibility tree.
+  - >-
+    Unset `motion` follows `prefers-reduced-motion`, and `reduced` sets the
+    animation-duration tokens to 0s. Components that hard-code their own
+    animation, such as the skeleton pulse and the spinner, do not read those
+    tokens.
+  - >-
+    `contrast="more"` sets `--al-theme-opacity-disabled` to 1, so disabled
+    content clears AA text contrast at the cost of no longer looking dimmed.
+  - >-
+    A mode change is visual only and is not announced. Mode is not meaning:
+    never rely on light or dark to convey state.
+
+content:
+  - >-
+    Where users choose a mode, label the choices with what they get, "Light"
+    and "Dark", not with the token layer behind them.
+  - >-
+    Expose `contrast="more"` as a plain-language setting, "Increase
+    contrast", and say that disabled controls will look brighter.
+
+sources:
+  - path: libs/al-web-components/components/theme/theme.ts
+    contains: There is no `brand` attribute
+    note: >-
+      The palette is the system's stylesheet; the host sets mode and four axes
+      only.
+  - path: libs/al-web-components/components/theme/theme.ts
+    contains: A nested host inherits every axis it does not set
+    note: >-
+      Nested hosts inherit every axis, `mode` included, except `contrast`.
+  - path: libs/al-web-components/components/theme/theme.ts
+    contains: is not repainted by this element
+    note: >-
+      The host does not repaint the page body; set `data-al-mode` on the root
+      element as well.
+  - path: libs/al-web-components/components/theme/theme.ts
+    contains: '`reduced` still wins'
+    note: >-
+      Motion falls back to the OS preference; `full` is the only value that
+      overrides it.
+  - path: .altitude/AXES.md
+    contains: A document rule on the same element beats the axis rules
+    note: >-
+      The measured case where `contrast="more"` on a host carrying a mode or a
+      project scope loses to the stylesheet's own block.
+  - path: libs/al-web-components/styles/tokens-dtcg/tier-2/axis/density/compact.json
+    contains: Tightens the three density-owned spacing roles
+    note: >-
+      Density retunes only the sm, md and lg spacing roles.
+  - path: libs/al-web-components/components/layout/layout.scss
+    contains: 'gap: var(--al-theme-space);'
+    note: >-
+      `gap="md"` reads the unsuffixed space step, which density does not move.
+  - path: .altitude/SSR.md
+    contains: With JavaScript disabled, the page must carry
+    note: >-
+      Server-rendered pages serialise `data-al-mode` themselves.

@@ -1,0 +1,26 @@
+/* ------------------------------------*\
+  #NUMERIC UTILITIES
+\*------------------------------------ */
+
+@use '../mixins/typography' as *;
+
+/**
+ * Tabular figures for numeric UI — a column of prices, quantities or P/L, a
+ * timestamp, a counter that updates in place. Every digit gets the same
+ * advance, so values line up on their decimal places and a ticking number
+ * does not jitter. `al-tabular-nums` is the mixin form for component styles.
+ *
+ * It composes with a type class on the SAME element:
+ * `class="al-u-theme-typography-body-sm al-u-tabular-nums"`. The type classes
+ * set the `font` shorthand, which resets `font-variant-numeric`, so this file
+ * is emitted after them (`core/utilities.scss`) and wins the tie. For the same
+ * reason the setting inherits only to descendants that do not set their own
+ * type, and it does not reach text a component styles inside its shadow root:
+ * put the class on the element that holds the digits.
+ *
+ * Leave a lone hero figure (a KPI value) proportional; tabular spacing pays
+ * only where digits are compared.
+ */
+.al-u-tabular-nums {
+  @include al-tabular-nums;
+}

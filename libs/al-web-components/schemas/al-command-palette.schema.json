@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-command-palette.schema.json",
   "title": "ALCommandPalette (al-command-palette)",
-  "description": "Component: al-command-palette\n\nA cmd/ctrl+k overlay with fuzzy search over a provided action list.\nReuses `al-focus-trap` for the same focus-containment behavior as\n`al-dialog`/`al-popover`, and the same \"always-rendered, opacity/visibility\ntoggled\" overlay shape as `al-dialog` for its backdrop + transition.\n\nThe `actions` array is the entire action-provider API: `{ id, label, group?,\nkeywords?, icon? }`. `icon` names must already be registered (see the icon\nsystem section of AGENTS.md) — the palette does not register glyphs on your behalf.",
+  "description": "A modal search over the app's actions, in the cmd/ctrl+K style: the user types, the matching\nactions are fuzzy-ranked, and Enter or a click runs one (\"Go to Orders\", \"Export inventory\",\n\"Switch to dark theme\"). The component only reports the choice through\n`onCommandPaletteAction`; your handler performs it.\n\nOpen it with a control in the `trigger` slot, with Cmd/Ctrl+K when `enableShortcut` is set,\nwith `open()`, or by setting `isActive`. While open it traps focus, makes the rest of the page\ninert and locks page scroll; closing (Escape, a click on the backdrop, or choosing an action)\nreturns focus to where it was. The action list is `actions`, an array of\n`{ id, label, group?, keywords?, icon? }`.\n\nDo not use it to filter data on the page (`al-search`, or `al-combobox` to pick a value), for a\nshort list of actions attached to one control (`al-popover` with `al-menu`), or for a form or\nconfirmation (`al-dialog`).",
   "type": "object",
   "altitude": {
     "tagName": "al-command-palette",
@@ -16,26 +16,35 @@
     },
     "slots": [
       {
-        "description": "Optional content rendered above the results list (e.g. recent-searches).",
+        "description": "Optional control that opens the palette when activated, such as `<al-button>Search…</al-button>`. Without it, open the palette with the shortcut, `open()` or `isActive`.",
+        "name": "trigger"
+      },
+      {
+        "description": "Optional content shown above the results list, such as a \"Recent\" note.",
         "name": ""
       }
     ],
     "events": [
       {
         "name": "onCommandPaletteOpen",
-        "description": "Fired when the palette opens. Detail: `{ active }` — always `true`."
+        "description": "Fired when the palette opens, by any means (trigger, shortcut, `open()` or setting `isActive`). `active` is always `true`."
       },
       {
         "name": "onCommandPaletteClose",
-        "description": "Fired when the palette closes by any means (Escape, backdrop click, or an action being chosen). Detail: `{ active }` — always `false`."
+        "description": "Fired when the palette closes, by any means (Escape, a backdrop click, choosing an action, `close()` or clearing `isActive`). `active` is always `false`."
       },
       {
         "name": "onCommandPaletteAction",
-        "description": "Fired when an action is chosen (click or Enter). Detail: `{ action }` — the selected `ALCommandAction`."
+        "description": "Fired when the user chooses an action (click, or Enter on the highlighted one), just before the palette closes. `action` is the chosen entry of `actions`."
       }
     ],
     "cssParts": [],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "description": "Maximum width of the palette panel. Defaults to `560px`; on small screens the panel fills the viewport.",
+        "name": "--al-command-palette-width"
+      }
+    ]
   },
   "properties": {
     "tagName": {
@@ -50,31 +59,35 @@
           "type": "string"
         },
         "isActive": {
-          "description": "Is the palette open?",
+          "description": "Whether the palette is open. Setting it opens or closes the palette exactly as `open()` /\n`close()` do: focus, page inertness, scroll lock and the open/close events all follow.",
           "type": "boolean"
         },
         "enableShortcut": {
-          "description": "Opt-in: when true, a document-level Cmd/Ctrl+K listener toggles the palette open.",
+          "description": "Opt in to a document-level Cmd/Ctrl+K shortcut that toggles the palette. Off by default, so\ntwo palettes, or a page that already owns the shortcut, do not collide.",
           "type": "boolean"
         },
         "placeholder": {
-          "description": "Input placeholder text.",
+          "description": "Hint text in the search field. It is not the field's accessible name; see `searchLabel`.",
           "type": "string"
         },
         "emptyText": {
           "description": "Text shown when no action matches the query.",
           "type": "string"
         },
+        "dialogLabel": {
+          "description": "Accessible name of the palette's dialog, announced when it opens.",
+          "type": "string"
+        },
         "ariaLabel": {
-          "description": "Accessible label for the dialog surface.",
+          "description": "Deprecated alias for `dialogLabel`, kept so existing markup keeps working; `dialogLabel` wins\nwhen both are set. Its HTML attribute is `arialabel`, not `aria-label`: an `aria-label` on\nthe host labels nothing.",
           "type": "string"
         },
         "searchLabel": {
-          "description": "Accessible name for the search input.\n\nNOT the placeholder. A placeholder is not an accessible name — it is\nremoved from the accessibility tree the moment the user types, so the field\na screen-reader user is mid-way through becomes an unnamed combobox. The\ntwo are set separately for that reason.",
+          "description": "Accessible name of the search field. It is set separately from `placeholder` because a\nplaceholder is not an accessible name: it disappears from the accessibility tree as soon as\nthe user types.",
           "type": "string"
         },
         "transitionDelay": {
-          "description": "Number of ms of the palette's open/close CSS transition delay, used to delay\nfocus trap activation. Mirrors al-dialog's `transitionDelay`.",
+          "description": "Milliseconds to wait after opening before focus moves into the search field, matching the\nopen transition. Lower it if you shorten the transition.",
           "type": "number"
         }
       }
