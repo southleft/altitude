@@ -31,6 +31,8 @@ import { fileURLToPath } from 'node:url';
 import { buildPluginCode, looseVariantCleanupCode, LOOSE_VARIANT_MARK } from '../contracts/figma/build-set-code.mjs';
 import { scope } from '../figma-atoms/project-scope.mjs';
 import { loadComponentConfig } from '../contracts/figma/component-config.mjs';
+import { buildOps } from '../contracts/figma/derive-ops.mjs';
+import { contractFilePath } from '../../libs/altitude-mcp/src/lib/parity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -117,8 +119,13 @@ console.log('-- CLI cleanup code (looseVariantCleanupCode)');
 // ---------------------------------------------------------------------------
 console.log('-- plugin code (buildPluginCode, al-button ops)');
 const realSC = scope('altitude');
-const ops = JSON.parse(readFileSync(join(realSC.dirs.sync, 'generated-ops', 'al-button.ops.json'), 'utf8'));
+// The ops are derived in-memory from the TRACKED al-button contract, the same
+// buildOps call generate-figma.mjs makes. The on-disk <tag>.ops.json is a
+// gitignored build artifact, so reading it made this test pass only on a
+// machine that had run the generator (CI: ENOENT).
 const { config } = loadComponentConfig(ROOT, 'al-button', ['libs/al-web-components']);
+const contract = JSON.parse(readFileSync(contractFilePath(realSC.id, 'al-button'), 'utf8'));
+const ops = buildOps(contract, { projectId: realSC.id, pageName: 'Contract Pilot', config, nestedSetNames: {} });
 const code = buildPluginCode(ops, realSC, config, { pageSection: null });
 const resumed = buildPluginCode({ ...ops, prebuiltVariants: ['1:1'] }, realSC, config, { pageSection: null });
 assert('code parses', (() => { try { new Function(`return (async () => {\n${code}\n})`); return true; } catch { return false; } })());
