@@ -23992,6 +23992,17 @@
             },
             {
               "kind": "method",
+              "name": "isHostedInControl",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "A11y — true when the popover is slotted inside a control that is already\nthe button: an `<al-toggle-button>` (which renders `role=\"button\"` around\nits content and opens the popover it hosts), or a native `<button>` /\n`[role=\"button\"]` ancestor. The wrapper's own `role=\"button\"` +\n`tabindex` would then nest one button inside another (axe\n`nested-interactive`, WCAG 4.1.2) and add a second tab stop for the same\naction. Matches by tag so a versioned registration\n(`al-toggle-button-2-0-0`) counts."
+            },
+            {
+              "kind": "method",
               "name": "handleTriggerKeydown",
               "privacy": "private",
               "parameters": [
