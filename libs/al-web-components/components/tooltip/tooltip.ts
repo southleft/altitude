@@ -96,7 +96,8 @@ export class ALTooltip extends ALElement {
   protected readonly topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-tooltip'),
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-tooltip__container'),
-    isOpen: () => this.isActive === true
+    isOpen: () => this.isActive === true,
+    close: () => this.close()
   });
 
   /**

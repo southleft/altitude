@@ -74,7 +74,7 @@
           "type": "string"
         },
         "name": {
-          "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated).",
+          "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated). Reflected to the host attribute, which is what form\nassociation reads (`@lit/react` sets it as a property).",
           "type": "string"
         },
         "value": {

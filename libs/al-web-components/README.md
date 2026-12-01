@@ -1,8 +1,11 @@
-# @southleft/al-web-components
+# altitude-web-components
+
+> Published on npm as `altitude-web-components`; inside the Altitude monorepo
+> this is the `@southleft/al-web-components` workspace (`libs/al-web-components`).
 
 The Altitude design system as standard custom elements (Lit 3), plus the design
 tokens they read. Use them from plain HTML or any framework. React apps use the
-wrappers in `@southleft/al-react`, which register these same elements.
+wrappers in `altitude-react`, which register these same elements.
 
 - Documentation: <https://altitude.pages.dev/docs>. Every component page is
   generated from this package's custom elements manifest, and every page is
@@ -17,19 +20,19 @@ wrappers in `@southleft/al-react`, which register these same elements.
 ## Install
 
 ```sh
-npm install @southleft/al-web-components
+npm install altitude-web-components
 ```
 
 ## 1. Load two stylesheets, `main.css` first
 
 | Specifier | What it is |
 |---|---|
-| `@southleft/al-web-components/css/main.css` | The reset, the cascade layers (`al.reset, al.base, al.theme, al.component, al.override`), base element styles, the `.al-u-*` utility classes and a default token set. |
-| `@southleft/al-web-components/project/<id>.css` | One design system: every token, with its default (dark) values on `:root` and a `[data-al-mode='light']` / `[data-al-mode='dark']` block for each mode. This package ships `altitude` and `southleft`. |
+| `altitude-web-components/css/main.css` | The reset, the cascade layers (`al.reset, al.base, al.theme, al.component, al.override`), base element styles, the `.al-u-*` utility classes and a default token set. |
+| `altitude-web-components/project/<id>.css` | One design system: every token, with its default (dark) values on `:root` and a `[data-al-mode='light']` / `[data-al-mode='dark']` block for each mode. This package ships `altitude` and `southleft`. |
 
 ```js
-import '@southleft/al-web-components/css/main.css';
-import '@southleft/al-web-components/project/altitude.css';
+import 'altitude-web-components/css/main.css';
+import 'altitude-web-components/project/altitude.css';
 ```
 
 **The order matters.** Both files declare tokens on `:root` at the same
@@ -39,7 +42,7 @@ the order reversed rendered Altitude's type, radii and dark colours, even with
 `data-al-mode="light"` on `<html>`.
 
 Without a bundler, link the files inside the package:
-`node_modules/@southleft/al-web-components/dist/css/main.css` and
+`node_modules/altitude-web-components/dist/css/main.css` and
 `.../dist/css/css/project/<id>.css`. The export map serves `css/main.css` from
 `dist/css/main.css` and `project/*` from `dist/css/css/project/*`.
 
@@ -62,12 +65,12 @@ application code is too late, and the imports then define nothing.
 ```html
 <script>window.alAutoRegistry = true;</script>
 <script type="module">
-  import '@southleft/al-web-components/components/theme';
-  import '@southleft/al-web-components/components/button';
+  import 'altitude-web-components/components/theme';
+  import 'altitude-web-components/components/button';
 </script>
 ```
 
-**React.** Use `@southleft/al-react` and set no flag. Each wrapper registers its
+**React.** Use `altitude-react` and set no flag. Each wrapper registers its
 own element under a version-suffixed tag (`al-button-2-0-0` in the DOM).
 
 **Micro-frontends.** Skip the flag and call `registerAltitude` with a `suffix`
@@ -75,9 +78,9 @@ and the elements to define. Without a suffix it throws in development and
 defines nothing in production. The markup then uses the suffixed tags.
 
 ```js
-import { registerAltitude } from '@southleft/al-web-components/directives/register';
-import { ALButton } from '@southleft/al-web-components/components/button';
-import { ALTheme } from '@southleft/al-web-components/components/theme';
+import { registerAltitude } from 'altitude-web-components/directives/register';
+import { ALButton } from 'altitude-web-components/components/button';
+import { ALTheme } from 'altitude-web-components/components/theme';
 
 // Defines the tags al-button-1-0-0 and al-theme-1-0-0, and returns a Map from
 // each plain tag name to its suffixed one.
@@ -130,14 +133,14 @@ axis rules, so `contrast="more"` there does nothing. Put `contrast` on a nested
 <html lang="en" data-al-mode="light">
   <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
-    <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
+    <link rel="stylesheet" href="altitude-web-components/css/main.css" />
+    <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
     <script>window.alAutoRegistry = true;</script>
     <script type="module">
-      import '@southleft/al-web-components/components/theme';
-      import '@southleft/al-web-components/components/layout';
-      import '@southleft/al-web-components/components/heading';
-      import '@southleft/al-web-components/components/button';
+      import 'altitude-web-components/components/theme';
+      import 'altitude-web-components/components/layout';
+      import 'altitude-web-components/components/heading';
+      import 'altitude-web-components/components/button';
     </script>
   </head>
   <body>
@@ -176,8 +179,8 @@ step 1 and an import map for the module imports.
   Register what you use, so it renders synchronously and tree-shakes:
 
   ```js
-  import { caretDown } from '@southleft/al-web-components/components/icon/glyphs';
-  import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
+  import { caretDown } from 'altitude-web-components/components/icon/glyphs';
+  import { registerIcons } from 'altitude-web-components/components/icon/registry';
   registerIcons({ 'caret-down': caretDown });
   ```
 

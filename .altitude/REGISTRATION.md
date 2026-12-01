@@ -5,8 +5,8 @@
 > here rather than re-explain. Verified against source 2026-11-29.
 >
 > Registration is only half of a working page: the page must also load
-> `@southleft/al-web-components/css/main.css` and then its design system's
-> stylesheet, `@southleft/al-web-components/project/<id>.css`, and wrap the
+> `altitude-web-components/css/main.css` and then its design system's
+> stylesheet, `altitude-web-components/project/<id>.css`, and wrap the
 > app in `<al-theme>` (see the package README and `MIGRATION.md` §1).
 
 Altitude has **one registry engine and three consumer entry paths**. Pick the
@@ -21,7 +21,7 @@ path that matches what you are building; do not mix them in one document.
 `libs/al-web-components/directives/register.ts` exposes two functions:
 
 - **`registerAltitude(opts, elements)`** — the v2 public API, imported from
-  `@southleft/al-web-components/directives/register`. `elements` is required: a
+  `altitude-web-components/directives/register`. `elements` is required: a
   list of `[tagName, Class]` tuples such as `[[ALButton.el, ALButton]]`.
   `mode: 'stable'` defines plain tags (`al-button`), `mode: 'versioned'`
   defines suffixed tags (`al-button-1-2-3`, `suffix` required — without it,
@@ -29,7 +29,7 @@ path that matches what you are building; do not mix them in one document.
   returns the alias map and never touches `customElements`. Always returns
   `Map<originalTag, registeredTag>`.
 - **`register({ elements, suffix })`** — the legacy engine. Still used
-  *internally* by composites and by the `@southleft/al-react` wrappers. Application code
+  *internally* by composites and by the `altitude-react` wrappers. Application code
   should never call it.
 
 **Rule of thumb (from AGENTS.md):** if you are an APP, call `registerAltitude`.
@@ -55,7 +55,7 @@ if ((globalThis as any).alAutoRegistry === true && customElements.get(ALAlert.el
 }
 ```
 
-So a plain side-effect import (`import '@southleft/al-web-components/components/alert'`)
+So a plain side-effect import (`import 'altitude-web-components/components/alert'`)
 self-registers the plain tag — but **only** if the flag was set before the
 module evaluated. Setting it in application JS is too late: ESM imports are
 hoisted and evaluate first. That is why the flag must live in the HTML shell
@@ -84,14 +84,14 @@ flagged and unflagged bundles on one page will split the tag namespace.
 ## Path 2 — React: implicit, versioned, via the wrappers
 
 React apps do **not** set the flag and do **not** call `registerAltitude`.
-Every `@southleft/al-react` wrapper registers its own element with the legacy engine and
+Every `altitude-react` wrapper registers its own element with the legacy engine and
 a version suffix (`libs/al-react/src/components/Button/Button.tsx`):
 
 ```ts
 const elementMap = register({ elements: [ALWebButton.el, ALWebButton], suffix: PackageJson.version });
 ```
 
-So React consumers get `al-button-2-0-0`-style tags (the `@southleft/al-react`
+So React consumers get `al-button-2-0-0`-style tags (the `altitude-react`
 version, dots turned into hyphens) under the hood, rendered
 through `@lit/react`'s `createComponent`. This is invisible in JSX but visible
 in the DOM inspector — it is expected, not a bug. It also means React apps
@@ -104,8 +104,8 @@ would claim the plain tags first) and call the API explicitly
 (`apps/mfe/src/main.js`):
 
 ```js
-import { registerAltitude } from '@southleft/al-web-components/directives/register';
-import { ALButton } from '@southleft/al-web-components/components/button';
+import { registerAltitude } from 'altitude-web-components/directives/register';
+import { ALButton } from 'altitude-web-components/components/button';
 
 registerAltitude({ mode: 'versioned', suffix: '1-0-0' }, [[ALButton.el, ALButton]]);
 ```
@@ -121,7 +121,7 @@ control define-timing themselves.
 | Consumer | Flag in `<head>`? | API call | Resulting tags |
 |---|---|---|---|
 | Svelte / Angular / Astro / vanilla | **yes** | none | plain (`al-button`) |
-| React via `@southleft/al-react` | no | none (wrappers do it) | versioned (`al-button-2-0-0`) |
+| React via `altitude-react` | no | none (wrappers do it) | versioned (`al-button-2-0-0`) |
 | Micro-frontend | no | `registerAltitude({ mode: 'versioned', suffix }, elements)` | versioned, caller-chosen |
 | Tests / SSR | no | `registerAltitude({ mode: 'manual' }, elements)` + own `define` | caller-owned |
 

@@ -140,7 +140,7 @@ const CSS_SAMPLE = `/* What that expands to — no mixin required. */
         var(--al-theme-animation-timing));
 }`;
 
-const CONTROLLER_SAMPLE = `import { MotionController } from '@southleft/al-web-components/controllers/motion';
+const CONTROLLER_SAMPLE = `import { MotionController } from 'altitude-web-components/controllers/motion';
 
 export class ALThing extends ALElement {
   protected motion = new MotionController(this);
@@ -154,7 +154,7 @@ export class ALThing extends ALElement {
   }
 }`;
 
-const RUN_SAMPLE = `import { run, animatePreset } from '@southleft/al-web-components/motion';
+const RUN_SAMPLE = `import { run, animatePreset } from 'altitude-web-components/motion';
 
 // A named choreography against a root.
 await run('modal-exit', dialogEl);   // then tear it down
@@ -163,7 +163,7 @@ await run('modal-exit', dialogEl);   // then tear it down
 // so the axis governs both identically.
 await animatePreset(cardEl, 'blur-up', { delay: '80ms' });`;
 
-const REDUCED_SAMPLE = `import { createCache, isReducedMotion } from '@southleft/al-web-components/motion';
+const REDUCED_SAMPLE = `import { createCache, isReducedMotion } from 'altitude-web-components/motion';
 
 // Reads the TOKENS at \`el\` first, which encodes the <al-theme>
 // axis's whole cascade including the accessibility-first

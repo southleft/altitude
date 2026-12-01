@@ -41,6 +41,7 @@ import { fileURLToPath } from 'node:url';
 import { docsProject, PROJECTS } from '../src/lib/projects.mjs';
 import { contextFor } from '../src/lib/context.mjs';
 import { COMPONENTS } from '../src/lib/registry.mjs';
+import { publishedName } from '../src/lib/packages.mjs';
 import { llmsTxt, llmsTokens, llmsComponents, llmsA11y, llmsFull, statusJson } from '../src/lib/artifacts.mjs';
 import {
   overviewMarkdown,
@@ -103,7 +104,7 @@ check('G1', href('/components') === '/docs/proofclient/components', `href built 
 check('G1', site.fullName === FIXTURE_ENTRY.name, `site name is "${site.fullName}"`);
 check('G1', site.name === FIXTURE_ENTRY.name, 'a name that does not end in "Design System" must survive unchanged');
 check('G1', site.url.endsWith('/docs/proofclient'), `site url is "${site.url}"`);
-check('G1', site.npmPackage === FIXTURE_ENTRY.library.workspace, `install line is "${site.npmPackage}", expected the workspace package name "${FIXTURE_ENTRY.library.workspace}"`);
+check('G1', site.npmPackage === publishedName(FIXTURE_ENTRY.library.workspace), `install line is "${site.npmPackage}", expected the published name of "${FIXTURE_ENTRY.library.workspace}" ("${publishedName(FIXTURE_ENTRY.library.workspace)}")`);
 
 /* --------------------------------------------------------- G2 — scoping */
 

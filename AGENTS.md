@@ -72,12 +72,11 @@ obligations — no script can check them, so they are on you and the PR reviewer
 
 ## Figma work is skill-gated (2026-08-31)
 
-Same weight as a guardrail, in every session: **load the matching
-`.claude/skills/altitude-figma-*` skill BEFORE touching Figma** (`altitude-figma-repair`,
-never a regeneration, fixes one fact in a set — regenerating orphans every instance).
-CLAUDE.md § "Figma work" has the routing table and the two non-negotiables: a green
-exit is not proof, so look at the verification PNG and a real surface; and confirm
-the target file positively (`figma.root.name` / `figma.fileKey` against
+A guardrail: **load the matching `.claude/skills/altitude-figma-*` skill BEFORE
+touching Figma** (`altitude-figma-repair` fixes one fact in place; regenerating orphans
+every instance). Routing table: CLAUDE.md § "Figma work". Non-negotiable: a green exit
+is not proof (look at the verification PNG and a real surface), and the target file is
+confirmed positively (`figma.root.name` / `figma.fileKey` against
 `.altitude/ds-projects.json`) before any write.
 
 ## Where to look for things
@@ -86,8 +85,8 @@ the target file positively (`figma.root.name` / `figma.fileKey` against
 |---|---|
 | Process map — which commands, gates and docs apply to each kind of change | [`.altitude/WORKFLOWS.md`](./.altitude/WORKFLOWS.md) |
 | Token engine docs | [`.altitude/TOKENS.md`](./.altitude/TOKENS.md) |
-| Design-system projects (which Figma file each DS is checked against) | [`.altitude/ds-projects.json`](./.altitude/ds-projects.json) + [`.altitude/DS-PROJECTS.md`](./.altitude/DS-PROJECTS.md) — **parity is multi-project**: select with `--project <id>` or `DS_PROJECT`. Never hardcode a Figma file key, manifest path or "Altitude" string in parity tooling — read it from the registry (validated by `pnpm run check:ds-projects`). |
-| Brand contract + token reachability map | [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) — **read before editing any `tier-2/brand/` file.** A brand carries the whole look, and several obvious overrides are inert (`--al-theme-typography-*`, `theme.space.{sm,md,lg}`, `theme.border.radius.sm`: §1.2, §4, §6). **Adding a *new* brand** is the ordered checklist in § 9 — there is no scaffold, and `altitude_generate_theme` is not one. A brand reaches a page as its own stylesheet, `project/<brand>.css` — `<al-theme>` has no `brand` attribute. |
+| Design-system projects (which Figma file each DS is checked against) | [`.altitude/ds-projects.json`](./.altitude/ds-projects.json) + [`.altitude/DS-PROJECTS.md`](./.altitude/DS-PROJECTS.md) — **parity is multi-project** (`--project <id>` or `DS_PROJECT`). Parity tooling reads file keys, manifest paths and names from the registry, never a literal (`pnpm run check:ds-projects`). |
+| Brand contract + token reachability map | [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) — **read before editing any `tier-2/brand/` file.** Several obvious overrides are inert (`--al-theme-typography-*`, `theme.space.{sm,md,lg}`, `theme.border.radius.sm`: §1.2, §4, §6). A *new* brand is the checklist in § 9 (no scaffold; `altitude_generate_theme` is not one). A brand reaches a page as `project/<brand>.css`; `<al-theme>` has no `brand` attribute. |
 | Build pipeline docs | [`.altitude/BUILD.md`](./.altitude/BUILD.md) |
 | Pinned target versions | [`.altitude/targets.json`](./.altitude/targets.json) |
 | Migration manifest | [`.altitude/migration.json`](./.altitude/migration.json) |
@@ -624,12 +623,12 @@ Rules:
 
 ### Utility classes — the complete `.al-u-*` surface
 
-`styleModifier` accepts these classes, space-separated, and they also style
-light-DOM markup on any page that loads `css/main.css`. The list is exhaustive —
-**do not invent `al-u-justify-end` / `al-u-display-flex` / `al-u-align-center`
-etc.**; a row with right-aligned content is `<al-layout>`. Source:
-`libs/al-web-components/styles/core/utilities/*.scss`, also rendered with each
-class's declarations at `/docs/utilities` (and `/docs/utilities.md`).
+`styleModifier` takes these classes, space-separated; they also style light-DOM
+markup on any page that loads `css/main.css`. The list is exhaustive — **do not
+invent `al-u-justify-end` / `al-u-display-flex` / `al-u-align-center` etc.**; a
+right-aligned row is `<al-layout>`. Source:
+`libs/al-web-components/styles/core/utilities/*.scss`, rendered with declarations
+at `/docs/utilities` (and `.md`).
 
 | Family | Class | Notes |
 |---|---|---|
@@ -637,7 +636,7 @@ class's declarations at `/docs/utilities` (and `/docs/utilities.md`).
 | Spacing | `al-u-gap--row` | Modifier — combine with an `al-u-gap-*` size to switch to a horizontal row (centred on the cross axis) |
 | Spacing | `al-u-flex-direction-row` | Standalone row flex without changing gap |
 | **Grid** | `al-u-grid` | Grid container; 12 equal `minmax(0, 1fr)` tracks once it holds an `.al-u-grid__item` (the column count is the Sass `$grid-cols`, not a custom property) |
-| Grid | `cols:N`, `cols:N@{xs\|sm\|md\|lg\|xl\|xxl}` on `.al-u-grid` | N equal columns; only N that divides 12 (1, 2, 3, 4, 6, 12) |
+| Grid | `cols:N`, `cols:N@{xs\|sm\|md\|lg\|xl\|xxl}` on `.al-u-grid` | Each child spans N of 12 tracks: 12/N equal columns (`cols:6` → 2, `cols:4` → 3); N divides 12 (1, 2, 3, 4, 6, 12) |
 | Grid | `al-u-grid__item` plus `col:N` / `row:N` / `offset:N`, each also with an `@bp` suffix | A cell spanning N columns / rows, or starting at column N |
 | Grid | `al-u-grid--align-center` \| `--align-end` \| `--align-stretch` | `align-items` modifier on the grid |
 | Grid | `al-u-grid--justify-center` \| `--justify-end` \| `--justify-space-between` | `justify-content` modifier on the grid |
@@ -649,9 +648,8 @@ class's declarations at `/docs/utilities` (and `/docs/utilities.md`).
 
 ### Tokens you may reference — and where the digests are
 
-Everywhere this document says "the digest", it means one of exactly two files.
-Both are **tracked in git**, so they are readable in a bare clone with no build,
-and both are regenerated by `pnpm --filter @southleft/al-web-components build` and
+"The digest" means one of two files, both **tracked in git** (readable with no
+build), regenerated by `pnpm --filter @southleft/al-web-components build` and
 drift-gated by the `cem-and-contracts` CI job:
 
 | Digest | Path | Answers |

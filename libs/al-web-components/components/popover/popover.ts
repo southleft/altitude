@@ -110,7 +110,9 @@ export class ALPopover extends ALElement {
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-popover__container'),
     isOpen: () => this.isActive === true,
     /* A panel that would open past the end of the page opens above its trigger instead. */
-    flip: () => true
+    flip: () => true,
+    /* A modal opened over the open panel (e.g. a "Sign out…" confirm launched from it). */
+    close: () => this.close()
   });
 
   private headingEl = unsafeStatic(this.elementMap.get(ALHeading.el));

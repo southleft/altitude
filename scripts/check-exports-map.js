@@ -171,7 +171,27 @@ console.log('\nworkspace app specifiers');
  * Reporting it here as an exports-map failure sent readers to the wrong file. Combined with comment stripping below, this took the gate from
  * 14 reported problems to 0 without silencing anything real.
  */
-const specRe = /(?<![\w./-])(@southleft\/al-web-components|@southleft\/al-react)\/[A-Za-z0-9_./-]+/g;
+/**
+ * The published names (`.altitude/published-packages.json`) are matched too: a
+ * docs sample tells a consumer to import `altitude-web-components/motion`, and
+ * that specifier must resolve through the SAME exports map as the workspace
+ * name it is published from. Each is mapped back to its workspace below.
+ */
+const PUBLISHED = (() => {
+  try {
+    return JSON.parse(readFileSync(join(ROOT, '.altitude', 'published-packages.json'), 'utf8')).packages ?? {};
+  } catch {
+    return {};
+  }
+})();
+const WORKSPACE_OF = new Map(Object.entries(PUBLISHED).map(([workspace, published]) => [published, workspace]));
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const specRe = new RegExp(
+  `(?<![\\w./-])(${['@southleft/al-web-components', '@southleft/al-react', ...WORKSPACE_OF.keys()]
+    .map(escapeRe)
+    .join('|')})/[A-Za-z0-9_./-]+`,
+  'g',
+);
 const seen = new Map(); // specifier -> first file that used it
 
 /**
@@ -214,8 +234,13 @@ for (const file of walkApps(APPS)) {
 
 let checked = 0;
 for (const [spec, usedIn] of seen) {
-  const pkgName = spec.startsWith('@southleft/al-react') ? '@southleft/al-react' : '@southleft/al-web-components';
-  const meta = pkgMeta.find((p) => p.pkg.name === pkgName);
+  const published = [...WORKSPACE_OF.keys()].find((name) => spec.startsWith(`${name}/`));
+  const pkgName = published
+    ? published
+    : spec.startsWith('@southleft/al-react')
+      ? '@southleft/al-react'
+      : '@southleft/al-web-components';
+  const meta = pkgMeta.find((p) => p.pkg.name === (WORKSPACE_OF.get(pkgName) ?? pkgName));
   if (!meta || !meta.pkg.exports) continue;
 
   // Relative filesystem references (../../libs/...) are not package specifiers.

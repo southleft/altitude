@@ -1,12 +1,12 @@
 # cli/ — the Altitude usage validator
 
 The consumer-facing, agent-runnable face of Altitude's component contracts. Point it at code that
-uses Altitude — the web components (`<al-*>`) or the `@southleft/al-react` JSX wrappers (`<ALButton/>`) — and it
+uses Altitude — the web components (`<al-*>`) or the `altitude-react` JSX wrappers (`<ALButton/>`) — and it
 tells you, with an actionable fix per finding, where that usage breaks the component contracts, so an
 agent can self-heal its output.
 
 ```bash
-# in a consumer app that installed @southleft/al-web-components
+# in a consumer app that installed altitude-web-components
 npx altitude-validate src/                    # human report, exit 1 on any ERR_* (warnings exit 0)
 npx altitude-validate --json src/index.html   # one JSON envelope on stdout, for programmatic loops
 
@@ -36,7 +36,7 @@ JSON, and a CEM `deprecated` becomes a warning naming the replacement.
 - **Contract source:** resolved from `../custom-elements.json` (the package root, shipped via the
   package `files`). Override with `--cem <path>` or `ALTITUDE_CEM`.
 - **Framework-agnostic:** validates the universal `<al-*>` surface (HTML, Svelte, Astro, Angular)
-  and the `@southleft/al-react` JSX wrappers (`<AL*>`, resolved per-file from `@southleft/al-react` imports) — one tool,
+  and the `@southleft/al-react` JSX wrappers (`<AL*>`, resolved per-file from imports of `altitude-react` or its workspace name `@southleft/al-react`) — one tool,
   every demo. Binding syntax and JSX `{...spread}` are tolerated (value treated as dynamic).
 - **Stable codes:** append-only, so agents can rely on them. Per usage: `ERR_UNKNOWN_COMPONENT`,
   `ERR_UNKNOWN_ATTRIBUTE`, `ERR_INVALID_ENUM`, `ERR_TYPE_MISMATCH`, `ERR_A11Y_NAME`,

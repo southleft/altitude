@@ -130,6 +130,26 @@ for (const t of TREATMENTS_TO_RUN) {
 // a budget.
 const DRY_RUN = argv['dry-run'] === true || argv['dry-run'] === 'true';
 
+// The example enum in the preamble is read from the shipped manifest, not typed
+// here: a hand-copied value set drifted once already (it named `danger`, which
+// al-button does not have, and missed `primary` and `neutral`).
+function cemAttrType(tagName, attrName) {
+  try {
+    const cem = JSON.parse(readFileSync(resolve(ROOT, 'libs/al-web-components/custom-elements.json'), 'utf8'));
+    for (const mod of cem.modules ?? []) {
+      for (const decl of mod.declarations ?? []) {
+        if (decl.tagName !== tagName) continue;
+        const attr = (decl.attributes ?? []).find((a) => a.name === attrName);
+        if (attr?.type?.text) return attr.type.text;
+      }
+    }
+  } catch {
+    // fall through to the named miss below
+  }
+  return `(no ${tagName} ${attrName} attribute in custom-elements.json)`;
+}
+const BUTTON_VARIANT_TYPE = cemAttrType('al-button', 'variant');
+
 // ---------- context preamble (injected into every prompt except Task G) ----------
 
 const CONTEXT = `# Context (the docs an AI consumer would have)
@@ -140,7 +160,7 @@ You may Read these files:
 - ${ROOT}/MIGRATION.md (1.x → 2.x migration, theme/registry/SSR)
 
 GROUND TRUTH MANIFEST: ${ROOT}/.altitude/ai-readiness/cem-digest.json (also mirrored at ${CEM_DIGEST_TMP})
-This is a JSON map of every real \`<al-*>\` tag with its real attributes (with **enum value sets** in the \`type\` field — e.g. al-button variant is \`"'secondary' | 'tertiary' | 'bare' | 'danger'"\`), slots (with descriptions), events, cssParts, cssProperties. If you reference a tag/attr/event/slot/enum-value that is NOT in this file, that is a hallucination.
+This is a JSON map of every real \`<al-*>\` tag with its real attributes (with **enum value sets** in the \`type\` field — e.g. al-button variant is \`"${BUTTON_VARIANT_TYPE}"\`), slots (with descriptions), events, cssParts, cssProperties. If you reference a tag/attr/event/slot/enum-value that is NOT in this file, that is a hallucination.
 
 GROUND TRUTH TOKENS: ${ROOT}/.altitude/ai-readiness/tokens-digest.json (also mirrored at ${TOKENS_DIGEST_TMP})
 Every \`--al-*\` design-token name with its resolved value, grouped by family, plus a \`conventions\` block. Token names in the digest are listed WITH the \`--\` prefix in \`groups\` and WITHOUT it as flat keys in the source \`libs/al-web-components/styles/dist/tokens.json\`. If you reference a token NOT in either form, that is a token-name hallucination.

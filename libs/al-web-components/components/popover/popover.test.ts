@@ -461,7 +461,7 @@ describe('al-popover in the top layer', () => {
     });
   }
 
-  it('leaves the top layer while a modal makes it inert, and comes back after', async () => {
+  it('closes when a modal makes it inert, and does not come back after (review 2026-11-29)', async () => {
     await page.viewport(1280, 800);
     const wrap = await fixture<HTMLDivElement>(html`
       <div style="padding: 200px 0 0 400px">
@@ -473,14 +473,16 @@ describe('al-popover in the top layer', () => {
     el.open();
     await el.updateComplete;
     expect(container(el).matches(':popover-open')).toBe(true);
+    let closed = 0;
+    el.addEventListener('onPopoverClose', () => (closed += 1));
     wrap.setAttribute('inert', ''); // what an opening al-dialog's setOutsideInert() does
     await tick();
     expect(container(el).matches(':popover-open'), 'not painted over the modal').toBe(false);
+    expect(el.isActive, 'closed, as its own dismissal closes it').toBe(false);
+    expect(closed, 'onPopoverClose fired once').toBe(1);
     wrap.removeAttribute('inert');
     await tick();
-    expect(container(el).matches(':popover-open')).toBe(true);
-    el.close();
-    await el.updateComplete;
+    expect(container(el).matches(':popover-open'), 'it does not reappear when the modal lets go').toBe(false);
   });
 
   it('is not painted over an al-dialog opened while it is open (review 2026-11-29)', async () => {
@@ -504,6 +506,7 @@ describe('al-popover in the top layer', () => {
     await dialog.updateComplete;
     await tick();
     expect(container(el).matches(':popover-open'), 'out of the top layer while the dialog is open').toBe(false);
+    expect(el.isActive, 'closed when the dialog opened over it').toBe(false);
     dialog.close();
     await dialog.updateComplete;
     await tick();

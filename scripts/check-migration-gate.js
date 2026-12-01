@@ -81,6 +81,12 @@ function componentOf(file) {
     // barrel, the `ALElement.ts` base class, etc.) and the shared test dir —
     // only kebab-case component directories are subject to the gate.
     if (seg.includes('.') || seg === '__tests__') return null;
+    // A directory with no `<seg>/<seg>.ts` defines no element: it is shared code
+    // several components import (`chart/` holds the chart family's base class,
+    // scale and format helpers), so it has no migration state to flip. A
+    // directory that is gone entirely still reaches the deleted-component path.
+    const dir = path.join(REPO, WC_PREFIX, seg);
+    if (fs.existsSync(dir) && !fs.existsSync(path.join(dir, `${seg}.ts`))) return null;
     return seg; // already kebab-case
   }
   // React wrapper — convert PascalCase to kebab-case via a known table

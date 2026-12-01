@@ -1177,7 +1177,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "attribute": "xFormat",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -1449,7 +1449,7 @@
                   }
                 }
               ],
-              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same, and one decimal count for the whole\naxis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or with `format` for\nan axis of another measure (volume), whose attribute `attribute` names in warnings.",
+              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same (counted in the compact unit on a\ncompact axis, and the full number when no count of decimals is enough), and one decimal\ncount for the whole axis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or\nwith `format` for an axis of another measure (volume), whose attribute `attribute` names in\nwarnings.",
               "inheritedFrom": {
                 "name": "ALChartElement",
                 "module": "components/chart/chart-element.ts"
@@ -2133,7 +2133,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "fieldName": "xFormat",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -3768,7 +3768,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "attribute": "xFormat",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -4026,7 +4026,7 @@
                   }
                 }
               ],
-              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same, and one decimal count for the whole\naxis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or with `format` for\nan axis of another measure (volume), whose attribute `attribute` names in warnings.",
+              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same (counted in the compact unit on a\ncompact axis, and the full number when no count of decimals is enough), and one decimal\ncount for the whole axis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or\nwith `format` for an axis of another measure (volume), whose attribute `attribute` names in\nwarnings.",
               "inheritedFrom": {
                 "name": "ALChartElement",
                 "module": "components/chart/chart-element.ts"
@@ -4745,7 +4745,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "fieldName": "xFormat",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -5752,7 +5752,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "attribute": "xFormat"
             },
             {
@@ -5980,7 +5980,7 @@
                   }
                 }
               ],
-              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same, and one decimal count for the whole\naxis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or with `format` for\nan axis of another measure (volume), whose attribute `attribute` names in warnings."
+              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same (counted in the compact unit on a\ncompact axis, and the full number when no count of decimals is enough), and one decimal\ncount for the whole axis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or\nwith `format` for an axis of another measure (volume), whose attribute `attribute` names in\nwarnings."
             },
             {
               "kind": "field",
@@ -6607,7 +6607,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "fieldName": "xFormat"
             },
             {
@@ -10621,7 +10621,7 @@
               "type": {
                 "text": "any"
               },
-              "description": "The control that opened the dialog when it is not in the `trigger` slot. `open(event)` sets it\nfrom the event's target; focus returns to it on close and its `isExpanded` follows the open\nstate. Set it as a property (it has no attribute)."
+              "description": "The control that opened the dialog when it is not in the `trigger` slot. `open(event)` sets it\nfrom the event's target; focus returns to it on close and its `isExpanded` follows the open\nstate. Set it as a property (it has no attribute). Opening by setting `isActive` keeps a trigger\nyou set, and falls back to the slotted trigger only when none is set."
             },
             {
               "kind": "field",
@@ -12238,7 +12238,7 @@
                   "text": "HTMLElement | null"
                 }
               },
-              "description": "The deepest active element, following shadow roots."
+              "description": "The deepest active element, following shadow roots down from the\nDOCUMENT.\n\nIt used to start at this trap's own root node. A trap rendered inside a\ncomponent's shadow root (al-drawer, al-dialog, al-popover) contains that\ncomponent's SLOTTED content, which lives in the light DOM, so with focus on\na slotted field the shadow root's `activeElement` is null. Every Tab from\na slotted control then read as \"focus is outside\" and wrapped to the first\ncontrol: in a drawer form, Tab cycled between the close button and the\nfirst field, and every other field and the footer buttons were out of\nreach from the keyboard."
             },
             {
               "kind": "method",
@@ -20578,7 +20578,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "attribute": "xFormat",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -20850,7 +20850,7 @@
                   }
                 }
               ],
-              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same, and one decimal count for the whole\naxis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or with `format` for\nan axis of another measure (volume), whose attribute `attribute` names in warnings.",
+              "description": "Value-axis labels: compact once the axis reaches 10,000, no trailing zeros the ticks do not\nneed, enough decimals that no two ticks read the same (counted in the compact unit on a\ncompact axis, and the full number when no count of decimals is enough), and one decimal\ncount for the whole axis (\"$1.8M, $2.0M\", not \"$1.8M, $2M\"). Written with `valueFormat`, or\nwith `format` for an axis of another measure (volume), whose attribute `attribute` names in\nwarnings.",
               "inheritedFrom": {
                 "name": "ALChartElement",
                 "module": "components/chart/chart-element.ts"
@@ -21525,7 +21525,7 @@
               "type": {
                 "text": "Intl.DateTimeFormatOptions | Intl.NumberFormatOptions"
               },
-              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the span of the data: a time of day within one day, a month\nand day within about a year, a month and year beyond that.",
+              "description": "How x values are written, as a JSON attribute: `Intl.DateTimeFormat` options for\n`xType=\"time\"` (`{\"month\":\"short\",\"day\":\"numeric\"}`), `Intl.NumberFormat` options for\n`xType=\"linear\"`. Ignored for categories, which are shown as written.\n\nWithout it, time labels follow the resolution of the data, so every point has its own label:\nthe year for yearly points (\"2026\"), the month for monthly points (\"Nov 2026\"), the day for\ndaily points (\"Nov 3\", with the year when the data crosses one), and the time of day\notherwise (\"2:30 PM\", with the day when the data crosses one).",
               "fieldName": "xFormat",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -23867,7 +23867,7 @@
               "name": "--al-popover-body-gap"
             },
             {
-              "description": "Distance between the trigger and the panel. Defaults to `var(--al-theme-space-xs)`, or 0 with `variant=\"menu\"`.",
+              "description": "Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-theme-space-xs)`, or 0 with `variant=\"menu\"`.",
               "name": "--al-popover-offset"
             },
             {
@@ -27186,8 +27186,9 @@
               "type": {
                 "text": "string"
               },
-              "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated).",
-              "attribute": "name"
+              "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated). Reflected to the host attribute, which is what form\nassociation reads (`@lit/react` sets it as a property).",
+              "attribute": "name",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -27501,7 +27502,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated).",
+              "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated). Reflected to the host attribute, which is what form\nassociation reads (`@lit/react` sets it as a property).",
               "fieldName": "name"
             },
             {
@@ -28060,6 +28061,26 @@
             },
             {
               "kind": "field",
+              "name": "closingFromPress",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Set while a close comes from a press outside the panel, read by `applyClose`."
+            },
+            {
+              "kind": "field",
+              "name": "releasePressFocusGuard",
+              "type": {
+                "text": "(() => void) | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Undoes `keepFocusThroughPress`'s listeners, while one is pending."
+            },
+            {
+              "kind": "field",
               "name": "isRail",
               "type": {
                 "text": "boolean"
@@ -28115,6 +28136,20 @@
               "name": "applyClose",
               "privacy": "private",
               "description": "Close side effects, undone once per close whichever path closed the panel."
+            },
+            {
+              "kind": "method",
+              "name": "keepFocusThroughPress",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ],
+              "description": "A close from a press outside the panel runs during that press's `pointerdown`. Its\n`mousedown` (for touch, the compatibility mouse events after the finger lifts) is still to\ncome, and its default action moves focus to what was pressed: the non-focusable backdrop, so\nfocus drops to <body> right after it was restored. Restore it again once the press is over,\non its `click` (or `pointercancel`, or shortly after `pointerup` when no click follows), but\nonly if focus was lost: a press that focused a control of its own keeps it."
             },
             {
               "kind": "method",
@@ -28181,7 +28216,7 @@
               "type": {
                 "text": "CustomEvent<{ active: boolean }>"
               },
-              "description": "Fired when the off-canvas panel closes, by any means (Escape, the close button, an outside click, choosing an item, `close()`, clearing `isActive`, or the viewport reaching lg). `active` is always `false`.",
+              "description": "Fired when the off-canvas panel closes, by any means (Escape, the close button, an outside click, choosing an item, `close()`, clearing `isActive`, the viewport reaching lg, or the nav being removed or moved in the DOM while open). `active` is always `false`.",
               "name": "onSideNavClose"
             },
             {
@@ -28366,6 +28401,13 @@
               },
               "description": "Height in pixels, as a number (`height=\"80\"`). Unset is one text line\n(about 16px), or the `width` for `circle` / `square`.",
               "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "appliedSizes",
+              "privacy": "private",
+              "default": "new Set<string>()",
+              "description": "The inline custom properties this component wrote (so only ours are removed)."
             }
           ],
           "attributes": [
@@ -29599,7 +29641,7 @@
               "type": {
                 "text": "Array<ALTableColumn>"
               },
-              "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.\n- `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.\n- `min`, `max`, `low`, `high`, `optimum` (meter): numbers that apply to every row, as on `al-meter`. `minKey`, `maxKey`, `lowKey`, `highKey`, `optimumKey` name a row property holding that row's own number, and win.\n- `valueTextKey` (meter): the row property holding the value as people say it (\"8 of 40\").\n\nEvery `…Key` names a property of each row, so rows can stay the flat records an API returns.\nUnknown fields and misspellings (`numeric`, `sortable`, `align: \"right\"`) are reported in the\nconsole instead of being ignored in silence.",
+              "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.\n- `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.\n- `min`, `max`, `low`, `high`, `optimum` (meter): numbers that apply to every row, as on `al-meter`. `minKey`, `maxKey`, `lowKey`, `highKey`, `optimumKey` name a row property holding that row's own number, and win.\n- `valueTextKey` (meter): the row property holding the value as people say it (\"8 of 40\").\n\nEvery `…Key` names a property of each row, so rows can stay the flat records an API returns.\nUnknown fields and misspellings (`numeric`, `sortable`, `align: \"right\"`) are reported in the\nconsole instead of being ignored in silence.",
               "attribute": "columns"
             },
             {
@@ -29608,7 +29650,7 @@
               "type": {
                 "text": "Array<ALTableRow>"
               },
-              "description": "The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair it with\n`columns`.\n\nWhat a cell shows depends on its column's `cellType`:\n- `text`, `numeric`: the value as written. The table never formats numbers: pass \"1,184\" or \"$512.00\", not 1184.\n- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`.\n- `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.\n- `delta`: the value is the formatted, signed change (\"+$277.20\") and `row[trendKey]` its direction; an `al-delta`.\n- `meter`: the value is a number; an `al-meter` (size sm, label hidden) named \"<row label>, <column label>\".\n- `sparkline`: the value is an array of numbers, oldest first (`null` is a gap); an `al-sparkline` named the same way.\n\nA DOM `Node` set from JavaScript renders as-is in any cell: the escape hatch for content no\ncell type covers, such as row action buttons. When `columns` or `data` is missing, or is not\nvalid JSON (reported in the console), the default slot renders instead.",
+              "description": "The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair it with\n`columns`.\n\nWhat a cell shows depends on its column's `cellType`:\n- `text`, `numeric`: the value as written. The table never formats numbers: pass \"1,184\" or \"$512.00\", not 1184.\n- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`. The URL is judged as the browser parses it, so only http:, https:, mailto:, tel: and relative URLs become links.\n- `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.\n- `delta`: the value is the formatted, signed change (\"+$277.20\") and `row[trendKey]` its direction; an `al-delta`.\n- `meter`: the value is a number; an `al-meter` (size sm, label hidden) named \"<row label>, <column label>\".\n- `sparkline`: the value is an array of numbers, oldest first (`null` is a gap); an `al-sparkline` named the same way.\n\nA DOM `Node` set from JavaScript renders as-is in any cell: the escape hatch for content no\ncell type covers, such as row action buttons. When `columns` or `data` is missing, or is not\nvalid JSON (reported in the console), the default slot renders instead.",
               "attribute": "data"
             },
             {
@@ -29618,7 +29660,7 @@
                 "text": "string"
               },
               "default": "'id'",
-              "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position, which is reported when selection is on.",
+              "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position (\"0\", \"1\"…, prefixed with \"#\" when a keyed row already\nuses that value), and both cases are reported when selection is on.",
               "attribute": "rowKey"
             },
             {
@@ -29725,6 +29767,29 @@
               "readonly": true
             },
             {
+              "kind": "field",
+              "name": "headerObserver",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "privacy": "private",
+              "description": "Measures the header row, so focus scrolled into view stops below it (table.scss)."
+            },
+            {
+              "kind": "field",
+              "name": "observedHeader",
+              "type": {
+                "text": "Element | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "observeHeader",
+              "privacy": "private",
+              "description": "Keep `--_al-table-header-block-size` on the scroll box equal to the header row's height.\nIt is the box's `scroll-padding-block-start`: with the height capped, the header is pinned\nover the rows, and focus scrolled into view would otherwise land underneath it."
+            },
+            {
               "kind": "method",
               "name": "reportMissingNames",
               "privacy": "private",
@@ -29745,8 +29810,35 @@
               "description": "Handle activating a sortable column header.\n1. A different column was clicked — start it at ascending.\n2. The same column cycles ascending -> descending -> none (unsorted)."
             },
             {
+              "kind": "field",
+              "name": "reported",
+              "privacy": "private",
+              "default": "new Set<string>()",
+              "description": "The problems already reported, by a stable key (see `warnKeyed`)."
+            },
+            {
               "kind": "method",
-              "name": "rowKeyFor",
+              "name": "warnKeyed",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Warn once per `key`, not per message. A message that quotes the offending cell value would\notherwise be new for every distinct value, so a live table fed bad values would log on every\nupdate and keep every message for its lifetime. The key names the column and the problem;\nthe message quotes the first value only."
+            },
+            {
+              "kind": "method",
+              "name": "ownKeyOf",
               "privacy": "private",
               "return": {
                 "type": {
@@ -29759,15 +29851,9 @@
                   "type": {
                     "text": "ALTableRow"
                   }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
                 }
               ],
-              "description": "A row's key: its `rowKey` property, or its position when it has none."
+              "description": "The `rowKey` value a row holds, as text, or '' without one."
             },
             {
               "kind": "method",
@@ -29795,6 +29881,7 @@
                 "text": "string[]"
               },
               "privacy": "private",
+              "description": "Every row's key: its `rowKey` property, or its position when it has none.\n\nA position key is the row's index (\"0\", \"1\"…) unless a keyed row already holds that value:\nan unsaved row appended to rows keyed 1 and 2 must not share key \"2\" with the saved record,\nor ticking it would select (and a \"delete selected\" would act on) record 2. Such a key gets a\n\"#\" prefix until it is unique. Two keyed rows that share a value cannot be told apart, which\nis reported once with the value.",
               "readonly": true
             },
             {
@@ -29896,7 +29983,7 @@
                   }
                 }
               ],
-              "description": "A meter number for a row: the row's `<name>Key` property, else the column's own number."
+              "description": "A meter number for a row: the row's `<name>Key` property, else the column's own number.\n\nBoth are read like the cell value: a number, or a string holding one (\"40\", from JSON). A\ndeclared number that cannot be read is reported once per column and field, quoting the first\nbad value, instead of falling back in silence to the meter's default (max 1: every bar full,\nand \"1 of 1\" announced for every row)."
             },
             {
               "kind": "method",
@@ -30044,7 +30131,7 @@
               "type": {
                 "text": "Array<ALTableColumn>"
               },
-              "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.\n- `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.\n- `min`, `max`, `low`, `high`, `optimum` (meter): numbers that apply to every row, as on `al-meter`. `minKey`, `maxKey`, `lowKey`, `highKey`, `optimumKey` name a row property holding that row's own number, and win.\n- `valueTextKey` (meter): the row property holding the value as people say it (\"8 of 40\").\n\nEvery `…Key` names a property of each row, so rows can stay the flat records an API returns.\nUnknown fields and misspellings (`numeric`, `sortable`, `align: \"right\"`) are reported in the\nconsole instead of being ignored in silence.",
+              "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.\n- `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.\n- `min`, `max`, `low`, `high`, `optimum` (meter): numbers that apply to every row, as on `al-meter`. `minKey`, `maxKey`, `lowKey`, `highKey`, `optimumKey` name a row property holding that row's own number, and win.\n- `valueTextKey` (meter): the row property holding the value as people say it (\"8 of 40\").\n\nEvery `…Key` names a property of each row, so rows can stay the flat records an API returns.\nUnknown fields and misspellings (`numeric`, `sortable`, `align: \"right\"`) are reported in the\nconsole instead of being ignored in silence.",
               "fieldName": "columns"
             },
             {
@@ -30052,7 +30139,7 @@
               "type": {
                 "text": "Array<ALTableRow>"
               },
-              "description": "The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair it with\n`columns`.\n\nWhat a cell shows depends on its column's `cellType`:\n- `text`, `numeric`: the value as written. The table never formats numbers: pass \"1,184\" or \"$512.00\", not 1184.\n- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`.\n- `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.\n- `delta`: the value is the formatted, signed change (\"+$277.20\") and `row[trendKey]` its direction; an `al-delta`.\n- `meter`: the value is a number; an `al-meter` (size sm, label hidden) named \"<row label>, <column label>\".\n- `sparkline`: the value is an array of numbers, oldest first (`null` is a gap); an `al-sparkline` named the same way.\n\nA DOM `Node` set from JavaScript renders as-is in any cell: the escape hatch for content no\ncell type covers, such as row action buttons. When `columns` or `data` is missing, or is not\nvalid JSON (reported in the console), the default slot renders instead.",
+              "description": "The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair it with\n`columns`.\n\nWhat a cell shows depends on its column's `cellType`:\n- `text`, `numeric`: the value as written. The table never formats numbers: pass \"1,184\" or \"$512.00\", not 1184.\n- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`. The URL is judged as the browser parses it, so only http:, https:, mailto:, tel: and relative URLs become links.\n- `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.\n- `delta`: the value is the formatted, signed change (\"+$277.20\") and `row[trendKey]` its direction; an `al-delta`.\n- `meter`: the value is a number; an `al-meter` (size sm, label hidden) named \"<row label>, <column label>\".\n- `sparkline`: the value is an array of numbers, oldest first (`null` is a gap); an `al-sparkline` named the same way.\n\nA DOM `Node` set from JavaScript renders as-is in any cell: the escape hatch for content no\ncell type covers, such as row action buttons. When `columns` or `data` is missing, or is not\nvalid JSON (reported in the console), the default slot renders instead.",
               "fieldName": "data"
             },
             {
@@ -30061,7 +30148,7 @@
                 "text": "string"
               },
               "default": "'id'",
-              "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position, which is reported when selection is on.",
+              "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position (\"0\", \"1\"…, prefixed with \"#\" when a keyed row already\nuses that value), and both cases are reported when selection is on.",
               "fieldName": "rowKey"
             },
             {
@@ -31267,7 +31354,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A theming host: wraps a subtree and sets its colour mode and four token axes\n(density, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Two\nsystems on one page: load both stylesheets and mark each subtree with\n`data-al-project=\"<id>\"`.\n\nWrap the app once at the root, `<al-theme mode=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set,\nincluding `mode`, except `contrast`, which resets to `normal` unless the\nnested host sets `contrast=\"more\"` too. The page's own background\nis not repainted by this element; set `data-al-mode` on `<html>` as well if\nthe body colour must follow the mode.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
+          "description": "A theming host: wraps a subtree and sets its colour mode and four token axes\n(density, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Render\none design system per page: the stylesheets' `[data-al-mode]` blocks are not\nscoped by system, so with two loaded the later one supplies the mode values\nfor every subtree.\n\nWrap the app once at the root, `<al-theme mode=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set,\nincluding `mode`, except `contrast`, which resets to `normal` unless the\nnested host sets `contrast=\"more\"` too. The page's own background\nis not repainted by this element; set `data-al-mode` on `<html>` as well if\nthe body colour must follow the mode.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
           "name": "ALTheme",
           "slots": [
             {
@@ -31517,7 +31604,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Clears the highlight of the slot the user picked, falling back to\n`activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;\npicking a slot clears it again. It is a boolean attribute, so any value\n(even `\"false\"`) turns it on.",
+              "description": "Clears the slot the user picked, falling back to `activeTime`.\n`<al-date-time-picker>` sets it when its dialog is cancelled; picking a\nslot clears it again. Turning it off again does NOT bring the cleared slot\nback. A bare attribute or any value but `\"false\"` turns it on.",
               "attribute": "resetTime"
             },
             {
@@ -31640,7 +31727,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Clears the highlight of the slot the user picked, falling back to\n`activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;\npicking a slot clears it again. It is a boolean attribute, so any value\n(even `\"false\"`) turns it on.",
+              "description": "Clears the slot the user picked, falling back to `activeTime`.\n`<al-date-time-picker>` sets it when its dialog is cancelled; picking a\nslot clears it again. Turning it off again does NOT bring the cleared slot\nback. A bare attribute or any value but `\"false\"` turns it on.",
               "fieldName": "resetTime"
             },
             {

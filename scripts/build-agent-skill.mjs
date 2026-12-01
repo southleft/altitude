@@ -112,6 +112,35 @@ const evalFixtures = allTags.filter((tag) => cemDigest[tag]?.status === 'eval-fi
 const tags = allTags.filter((tag) => cemDigest[tag]?.status !== 'eval-fixture');
 const projectIds = Object.keys(dsProjects.projects);
 
+/**
+ * The a11y totals, counted over the components the MANIFEST declares — not the
+ * report's own `totals`. The report is built from whatever story files sit in
+ * the working tree, so a local run swept in an untracked work-in-progress
+ * component (al-announcement) and this skill stated 77 components measured
+ * while the docs site, which scopes the same report to its registry, said 76.
+ * Same rule as the docs: a row with no manifest entry is not counted. The
+ * excluded slugs are named, never dropped silently.
+ */
+const a11yScoped = (() => {
+  if (!a11y) return null;
+  const declared = new Set(tags);
+  const rows = Object.values(a11y.components ?? {});
+  const kept = rows.filter((row) => declared.has(row.tag));
+  return {
+    stories: kept.reduce((n, row) => n + (row.storyCount ?? 0), 0),
+    componentsMeasured: kept.length,
+    structuralViolations: kept.reduce((n, row) => n + (row.violations?.length ?? 0), 0),
+    contrastViolations: kept.reduce((n, row) => n + (row.contrastViolations?.length ?? 0), 0),
+    excluded: rows.filter((row) => !declared.has(row.tag)).map((row) => row.slug ?? row.tag),
+  };
+})();
+if (a11yScoped?.excluded.length) {
+  console.warn(
+    `[skills] a11y report rows with no manifest entry, not counted: ${a11yScoped.excluded.join(', ')} ` +
+      '(regenerate .altitude/a11y/report.json from a clean tree to drop them)',
+  );
+}
+
 /** One roster line per tag: name lists only — the mechanical, do-not-invent surface. */
 function rosterLine(tag) {
   const c = cemDigest[tag];
@@ -242,9 +271,9 @@ ${prompts.map((p) => `- \`${p.name}\` — ${p.intent}`).join('\n')}
 
 ${
   a11y
-    ? `axe-core ${a11y.source.axeVersion}, story by story: ${a11y.totals.stories} stories,
-${a11y.totals.componentsMeasured} components measured, ${a11y.totals.structuralViolations} structural
-violations, ${a11y.totals.contrastViolations} contrast violations (reported, not gated — see
+    ? `axe-core ${a11y.source.axeVersion}, story by story: ${a11yScoped.stories} stories,
+${a11yScoped.componentsMeasured} components measured, ${a11yScoped.structuralViolations} structural
+violations, ${a11yScoped.contrastViolations} contrast violations (reported, not gated — see
 ${cite(a11yPath)}). A missing row for a component means NOT RECORDED, never a pass.`
     : 'No accessibility report is committed in this checkout.'
 }

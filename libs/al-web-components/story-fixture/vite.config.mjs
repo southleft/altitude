@@ -174,17 +174,60 @@ function serveParentStylesheets() {
   };
 }
 
+/**
+ * DEV ONLY: see new files in `patterns/scratch/` without a restart.
+ *
+ * That folder sits outside `root`, so Vite's watcher never reports a file created there and
+ * `src/main.ts`'s eager glob stays as it was at startup: a composition written live showed
+ * "No story file for id …" until the server restarted (found in the 2026-11-30 rehearsal).
+ * Watch the folder, and on an add or delete invalidate main.ts and reload the page.
+ */
+function watchScratchPatterns() {
+  const dir = resolve(PATTERNS, 'scratch');
+  return {
+    name: 'altitude-watch-scratch-patterns',
+    apply: 'serve',
+    configureServer(server) {
+      server.watcher.add(dir);
+      const reload = (file) => {
+        if (!file.startsWith(dir)) return;
+        for (const mod of server.moduleGraph.getModulesByFile(resolve(HERE, 'src/main.ts')) ?? []) {
+          server.moduleGraph.invalidateModule(mod);
+        }
+        server.ws.send({ type: 'full-reload' });
+      };
+      server.watcher.on('add', reload);
+      server.watcher.on('unlink', reload);
+    },
+  };
+}
+
 export default defineConfig({
   root: HERE,
   // The stories import component source and its `.scss` siblings, both of
   // which sit above this directory.
   server: { fs: { allow: [LIBRARY] }, port: 6018 },
+  // The SHIPPED decorator semantics (AGENTS.md G7), copied from the library's
+  // own `vite.config.mjs`. Without this block esbuild falls back to the
+  // library tsconfig, which sets no `experimentalDecorators`, so the fixture
+  // compiled the components with standard decorators — a different runtime
+  // from the one the a11y sweep is meant to measure.
+  esbuild: {
+    target: 'es2022',
+    tsconfigRaw: {
+      compilerOptions: {
+        target: 'es2022',
+        useDefineForClassFields: false,
+        experimentalDecorators: true,
+      },
+    },
+  },
   css: {
     preprocessorOptions: {
       scss: { api: 'modern-compiler', quietDeps: true, silenceDeprecations: ['import'] },
     },
   },
-  plugins: [rewriteScssImports(), emitStoryIndex(), serveParentStylesheets()],
+  plugins: [rewriteScssImports(), emitStoryIndex(), serveParentStylesheets(), watchScratchPatterns()],
   build: {
     outDir: resolve(HERE, 'dist'),
     emptyOutDir: true,

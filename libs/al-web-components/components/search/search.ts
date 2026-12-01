@@ -107,7 +107,8 @@ export class ALSearch extends ALElement {
     isOpen: () => this.isActiveDropdown === true,
     /* With `isDynamic` the search places itself; otherwise a panel that would open past the end
        of the page opens above the field instead. */
-    flip: () => this.isDynamic !== true && this.position !== 'top'
+    flip: () => this.isDynamic !== true && this.position !== 'top',
+    close: () => this.closePanel()
   });
 
   private inputEl = unsafeStatic(this.elementMap.get(ALInput.el));

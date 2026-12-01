@@ -81,9 +81,9 @@ const tooltip = (icon: (typeof ICONS)[number]) =>
   icon.tags.length ? `${icon.name} · ${icon.tags.join(', ')}` : icon.name;
 
 const REGISTER_SAMPLE = `import { caretDown, magnifyingGlass }
-  from '@southleft/al-web-components/components/icon/glyphs';
+  from 'altitude-web-components/components/icon/glyphs';
 import { registerIcons }
-  from '@southleft/al-web-components/components/icon/registry';
+  from 'altitude-web-components/components/icon/registry';
 
 // Tree-shakeable, synchronous, and SSR-safe: the glyph is in
 // the bundle, so the box is never empty on first paint.
@@ -103,7 +103,7 @@ const MARKUP_SAMPLE = `<al-icon name="caret-down" size="sm"></al-icon>
 const LAZY_SAMPLE = `// Only when icon names come from data you do not control.
 // ~13 KB gzipped, one request per glyph, and it cannot
 // render server-side — so it is an opt-in, not the default.
-import '@southleft/al-web-components/components/icon/lazy';`;
+import 'altitude-web-components/components/icon/lazy';`;
 ---
 
 <Shell

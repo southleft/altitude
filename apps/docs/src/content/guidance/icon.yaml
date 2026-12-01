@@ -36,13 +36,13 @@ whenNotToUse:
 dos:
   - >-
     Register what you use, once, at startup: import the glyph exports from
-    `@southleft/al-web-components/components/icon/glyphs` and pass them to
-    `registerIcons` from `@southleft/al-web-components/components/icon/registry`,
+    `altitude-web-components/components/icon/glyphs` and pass them to
+    `registerIcons` from `altitude-web-components/components/icon/registry`,
     keyed by the kebab-case name: `registerIcons({ 'caret-down': caretDown })`.
     It is tree-shakeable, synchronous and renders under SSR.
   - >-
     Reach for the lazy loader (`import
-    '@southleft/al-web-components/components/icon/lazy'`) only when
+    'altitude-web-components/components/icon/lazy'`) only when
     convenience matters more than weight: it adds about 13 KB gzipped plus a
     request per icon, and does not render under SSR.
   - >-

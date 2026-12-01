@@ -17,22 +17,22 @@ pnpm canvas        # http://localhost:6018
 
 ## Prompting a new composition
 
-A composition is one file, `libs/al-web-components/patterns/<name>.stories.ts`. The canvas
-picks it up as soon as it exists (`import.meta.glob`), and every save reloads the page. A
-prompt that works:
+A live or throwaway composition is one file, `libs/al-web-components/patterns/scratch/<name>.stories.ts`.
+That folder is gitignored and only the canvas reads it (the docs site, the story index and the
+a11y sweep read top-level pattern files only), so demos never ship. The canvas picks a new file
+up as soon as it exists and every save reloads the page. To keep a composition, move it up to
+`patterns/<name>.stories.ts`: it then also appears on the docs site's Patterns pages. A prompt
+that works:
 
 > Using the Altitude design system (read `llms.txt`, the CEM and the two existing files in
 > `libs/al-web-components/patterns/` as the model), build a **<what>** as
-> `libs/al-web-components/patterns/<name>.stories.ts` with title `Patterns/<Title>` and one
+> `libs/al-web-components/patterns/scratch/<name>.stories.ts` with title `Patterns/<Title>` and one
 > `Default` story. Only `al-*` components, every arrangement through `al-layout` (grid with
 > `col:N@bp` item utilities), tokens only (no literal colours or px), realistic data in a
 > sibling `<name>.data.ts`. Validate it with
 > `node libs/al-web-components/cli/validate.mjs <file>`, then open
 > `http://localhost:6018/iframe.html?id=patterns-<name>--Default` at 1440 wide and check it by
 > eye in light and dark.
-
-The same file also appears on the docs site's Patterns pages after the next docs build, so
-delete it afterwards if it was only a demo.
 
 ## Notes
 

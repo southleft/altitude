@@ -68,7 +68,7 @@
           "type": "string"
         },
         "rowKey": {
-          "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position, which is reported when selection is on.",
+          "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position (\"0\", \"1\"…, prefixed with \"#\" when a keyed row already\nuses that value), and both cases are reported when selection is on.",
           "type": "string"
         },
         "rowLabelKey": {

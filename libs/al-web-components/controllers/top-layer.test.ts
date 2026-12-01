@@ -67,7 +67,28 @@ class TopLayerFlipProbe extends LitElement {
 }
 customElements.define('x-top-layer-flip-probe', TopLayerFlipProbe);
 
-const panel = (el: TopLayerProbe) => el.shadowRoot!.querySelector('.panel') as HTMLElement | null;
+/** A host that passes `close`, as every shipped floating component does. */
+class TopLayerClosingProbe extends LitElement {
+  @property({ type: Boolean }) accessor open = false;
+  closes = 0;
+
+  topLayer = new TopLayerController(this, {
+    anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.anchor'),
+    popup: () => this.shadowRoot?.querySelector<HTMLElement>('.panel'),
+    isOpen: () => this.open,
+    close: () => {
+      this.closes += 1;
+      this.open = false;
+    }
+  });
+
+  render() {
+    return html`<span class="anchor">Anchor</span><div class="panel">Panel</div>`;
+  }
+}
+customElements.define('x-top-layer-closing-probe', TopLayerClosingProbe);
+
+const panel = (el: TopLayerProbe | TopLayerClosingProbe) => el.shadowRoot!.querySelector('.panel') as HTMLElement | null;
 const anchor = (el: TopLayerProbe) => el.shadowRoot!.querySelector('.anchor') as HTMLElement;
 
 afterEach(() => overrideTopLayerSupport({}));
@@ -217,6 +238,39 @@ describe('TopLayerController', () => {
       wrap.removeAttribute('inert');
       await tick();
       expect(panel(el)!.matches(':popover-open'), 'the modal let go').toBe(true);
+    });
+
+    it(`closes, through \`close\`, a SHOWING panel whose host a modal makes inert (${mode})`, async () => {
+      if (mode === 'measured') overrideTopLayerSupport({ anchor: false });
+      const wrap = await fixture<HTMLDivElement>(html`<div><x-top-layer-closing-probe open></x-top-layer-closing-probe></div>`);
+      const el = wrap.querySelector('x-top-layer-closing-probe') as TopLayerClosingProbe;
+      await el.updateComplete;
+      expect(panel(el)!.matches(':popover-open')).toBe(true);
+
+      wrap.setAttribute('inert', '');
+      await tick();
+      expect(el.open, 'the component was told to close').toBe(false);
+      expect(el.closes, 'exactly once').toBe(1);
+      expect(panel(el)!.matches(':popover-open')).toBe(false);
+
+      wrap.removeAttribute('inert');
+      await tick();
+      expect(panel(el)!.matches(':popover-open'), 'it does not reappear when the modal lets go').toBe(false);
+    });
+
+    it(`does not close a panel opened while its host is already inert (${mode})`, async () => {
+      if (mode === 'measured') overrideTopLayerSupport({ anchor: false });
+      const wrap = await fixture<HTMLDivElement>(html`<div inert><x-top-layer-closing-probe></x-top-layer-closing-probe></div>`);
+      const el = wrap.querySelector('x-top-layer-closing-probe') as TopLayerClosingProbe;
+      await el.updateComplete;
+      el.open = true;
+      await el.updateComplete;
+      await tick();
+      expect(el.closes, 'never shown, so nothing a modal opened over').toBe(0);
+      expect(panel(el)!.matches(':popover-open')).toBe(false);
+      wrap.removeAttribute('inert');
+      await tick();
+      expect(panel(el)!.matches(':popover-open'), 'shown once the host is usable').toBe(true);
     });
 
     it(`moves a panel that would run past the end of the page above its anchor with flip (${mode})`, async () => {

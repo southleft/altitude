@@ -61,6 +61,7 @@ const SUITE = [
   'variable-sync-plan.test.mjs',
   'figma-export-adapter.test.mjs',
   'canvas-effect-bindings.test.mjs',
+  'loose-variant-cleanup.test.mjs',
 ];
 
 /** Self-tests that live here but run somewhere else, and why. */

@@ -663,8 +663,8 @@ expected-fields shape and failure modes; this is a name + one-line intent index)
 
 ## Accessibility snapshot
 
-axe-core 4.12.1, story by story: 656 stories,
-77 components measured, 2 structural
+axe-core 4.12.1, story by story: 648 stories,
+76 components measured, 2 structural
 violations, 15 contrast violations (reported, not gated — see
 .altitude/a11y/report.json). A missing row for a component means NOT RECORDED, never a pass.
 

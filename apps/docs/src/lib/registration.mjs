@@ -25,6 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
+import { publishedName } from './packages.mjs';
 
 const REPO_ROOT = repoRoot();
 
@@ -42,8 +43,8 @@ const readPackageName = (root) => {
   }
 };
 
-/** The React wrapper package's name, read from its package.json. */
-export const REACT_PACKAGE = readPackageName('libs/al-react');
+/** The React wrapper package a consumer installs: its workspace name, mapped to the published one. */
+export const REACT_PACKAGE = publishedName(readPackageName('libs/al-react'));
 
 /** The guide, or a stated reason there is none — same shape as `MIGRATION`. */
 export const REGISTRATION = (() => {

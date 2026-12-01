@@ -418,6 +418,23 @@ pair('ERR_TYPE_MISMATCH',
   assert('…while the same attribute in HTML is a valid boolean value', !has(htmlFalse, 'ERR_TYPE_MISMATCH'), seen(htmlFalse));
 }
 
+{
+  // npm carries the wrappers as `altitude-react` (.altitude/published-packages.json), which is
+  // what the docs tell a consumer to import. A file importing that name must be checked exactly
+  // like one importing the workspace name, not silently skipped.
+  const published = run('import { ALButton } from "altitude-react";\nexport const X = () => <ALButton bogusProp="x">Go</ALButton>;\n', { ext: 'jsx' });
+  assert('a wrapper imported from the PUBLISHED name (altitude-react) is validated', has(published, 'ERR_UNKNOWN_ATTRIBUTE'), seen(published));
+  const publishedOk = run('import { ALButton } from "altitude-react";\nexport const X = () => <ALButton variant="tertiary">Go</ALButton>;\n', { ext: 'jsx' });
+  assert('…and a valid one from it passes', publishedOk.status === 0, seen(publishedOk));
+  const twoPaths = run(
+    '<script>window.alAutoRegistry = true;</script>\n<script type="module">\nimport { ALButton } from "altitude-react";\n</script>\n<al-theme><al-button>Go</al-button></al-theme>\n',
+  );
+  const twoPathsBaseline = run(
+    '<script>window.alAutoRegistry = true;</script>\n<script type="module">\nimport { ALButton } from "@southleft/al-react";\n</script>\n<al-theme><al-button>Go</al-button></al-theme>\n',
+  );
+  assert('the two-registration-paths check sees the published React name like the workspace one', seen(twoPaths) === seen(twoPathsBaseline) && codes(twoPathsBaseline).length > 0, `${seen(twoPaths)} vs ${seen(twoPathsBaseline)}`);
+}
+
 // ── 8e. WARN_DEPRECATED (rule 3) ────────────────────────────────────────────────────────────
 console.log('\n==> WARN_DEPRECATED (rule 3)');
 pair('WARN_DEPRECATED',

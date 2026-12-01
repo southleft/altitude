@@ -8,8 +8,8 @@ axes. Most consumers can migrate in a few edits + a `pnpm upgrade`.
 ## TL;DR
 
 ```diff
-- import { register } from '@southleft/al-web-components';
-+ import { registerAltitude } from '@southleft/al-web-components/directives/register';
+- import { register } from 'altitude-web-components';
++ import { registerAltitude } from 'altitude-web-components/directives/register';
 - register({ elements: [...], suffix: process.env.VERSION });
 + registerAltitude({ mode: 'versioned', suffix: process.env.VERSION }, [...]);
 ```
@@ -19,8 +19,8 @@ axes. Most consumers can migrate in a few edits + a `pnpm upgrade`.
 
 ```diff
   <head>
-+   <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
-+   <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
++   <link rel="stylesheet" href="altitude-web-components/css/main.css" />
++   <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
   </head>
   <body>
 +   <al-theme mode="dark">
@@ -69,8 +69,8 @@ both:
 ```html
 <html lang="en" data-al-mode="dark">
   <head>
-    <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
-    <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
+    <link rel="stylesheet" href="altitude-web-components/css/main.css" />
+    <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
   </head>
   <body>
     <al-theme mode="dark">
@@ -176,12 +176,12 @@ throws in development and defines nothing in production.
 Most apps call none of these. Plain HTML, Astro, Svelte and Angular set
 `window.alAutoRegistry = true` in an inline `<script>` in `<head>`, before any
 module script, and then a side-effect import such as
-`import '@southleft/al-web-components/components/button'` defines its element.
-React apps use `@southleft/al-react`, whose wrappers register their own
+`import 'altitude-web-components/components/button'` defines its element.
+React apps use `altitude-react`, whose wrappers register their own
 version-suffixed elements. Use one path per document. The full model is
 `.altitude/REGISTRATION.md` in the repository.
 
-## 3. Upgrade React (if consuming `@southleft/al-react`)
+## 3. Upgrade React (if consuming `altitude-react`)
 
 ```diff
 - "react": "18.2.0",
@@ -190,19 +190,19 @@ version-suffixed elements. Use one path per document. The full model is
 + "react-dom": "^19",
 ```
 
-@southleft/al-react's `@lit/react`-backed wrappers handle the rest. R19 + custom
+altitude-react's `@lit/react`-backed wrappers handle the rest. R19 + custom
 elements still requires the explicit `events` map on each wrapper for
 listeners to bind — every shipped wrapper already declares this.
 
 ### `<ALTheme>` — the React theming host
 
-`@southleft/al-react` now ships a wrapper for `<al-theme>`, so a React tree can be
+`altitude-react` now ships a wrapper for `<al-theme>`, so a React tree can be
 themed without dropping to raw custom elements:
 
 ```tsx
-import '@southleft/al-web-components/css/main.css';
-import '@southleft/al-web-components/project/southleft.css';
-import { ALTheme, ALButton } from '@southleft/al-react';
+import 'altitude-web-components/css/main.css';
+import 'altitude-web-components/project/southleft.css';
+import { ALTheme, ALButton } from 'altitude-react';
 
 <ALTheme mode="dark">
   <ALButton>Label</ALButton>
@@ -214,7 +214,7 @@ them for you.
 
 Two things to know.
 
-**The tag is versioned.** `@southleft/al-react` registers with
+**The tag is versioned.** `altitude-react` registers with
 `suffix: PackageJson.version`, so the element in the DOM is
 `<al-theme-2-0-0>` (for 2.0.0), not `<al-theme>`. Anything that looks a theme
 host up by tag name will not find it — including `<al-theme-switcher>`, whose
@@ -270,8 +270,8 @@ New code should use the name-based API with an explicit registration, which is
 tree-shakeable and renders synchronously (SSR-safe, no placeholder flash):
 
 ```ts
-import { caretDown } from '@southleft/al-web-components/components/icon/glyphs';
-import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
+import { caretDown } from 'altitude-web-components/components/icon/glyphs';
+import { registerIcons } from 'altitude-web-components/components/icon/registry';
 registerIcons({ 'caret-down': caretDown });
 ```
 ```html
@@ -282,11 +282,11 @@ If icon names come from data you don't control, opt into the loader once —
 ~13 KB gzipped plus a request per icon, and it cannot render server-side:
 
 ```ts
-import '@southleft/al-web-components/components/icon/lazy';
+import 'altitude-web-components/components/icon/lazy';
 ```
 
 (The package's export map has no `./dist/*` entry, so an import of
-`@southleft/al-web-components/dist/…` fails module resolution with
+`altitude-web-components/dist/…` fails module resolution with
 `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use the `components/icon/*` specifiers above.)
 
 ### Legacy name → Phosphor name
@@ -379,7 +379,7 @@ See `.altitude/SSR.md` for the matrix.
   `connectedCallback()` adopts into each shadow root.
 - `setGlobalStyles()` is gone. It injected the whole of `main.scss` into a
   `<style>` at runtime through a webpack-only loader; load
-  `@southleft/al-web-components/css/main.css` instead. Its source file still
+  `altitude-web-components/css/main.css` instead. Its source file still
   sits in `directives/`, but it is not built (the package carries only a stale
   type declaration for it), so do not import it.
 - `<al-theme>`'s pre-release `brand` attribute is gone (2026-09-10, before

@@ -1,0 +1,7 @@
+{
+  "$comment": "WORKSPACE name -> the name the package is PUBLISHED under on npm. Anything that tells a CONSUMER what to install or import uses the right-hand side; anything about this repo (pnpm --filter, workspace:* deps, the docs site's own imports) keeps the workspace name. Measured 2026-11-30 with `npm view`: altitude-web-components@2.0.0 and altitude-react@2.0.0 exist (repository github.com/southleft/altitude); @southleft/al-web-components and @southleft/al-react answer 404. A workspace absent from this map is unpublished and is documented under its workspace name. Read by apps/docs/src/lib/packages.mjs and scripts/build-root-llms.mjs.",
+  "packages": {
+    "@southleft/al-web-components": "altitude-web-components",
+    "@southleft/al-react": "altitude-react"
+  }
+}

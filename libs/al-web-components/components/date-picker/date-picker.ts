@@ -65,7 +65,10 @@ export class ALDatePicker extends ALElement {
   protected readonly topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-date-picker__body'),
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-date-picker__popup'),
-    isOpen: () => this.isActiveCalendar === true
+    isOpen: () => this.isActiveCalendar === true,
+    close: () => {
+      if (this.isActiveCalendar) this.toggleActiveCalendar();
+    }
   });
 
   private elementMap = register({

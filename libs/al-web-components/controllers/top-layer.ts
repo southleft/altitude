@@ -30,7 +30,8 @@
 //   same by hand (`anchorVisible()`).
 // - It paints above every z-index layer, including al-dialog, al-drawer and al-command-palette,
 //   which are z-index layers. A modal makes the rest of the page `inert`; a panel whose host is
-//   inert is taken out of the top layer until the modal lets go (`inertObserver`).
+//   inert is taken out of the top layer (`inertObserver`) and, when the component passes `close`,
+//   closed the way its own dismissal closes it, so it does not reappear when the modal lets go.
 // - A fixed panel adds nothing to the page's scrollable overflow, so a panel that opens past the
 //   end of the page cannot be scrolled into view. With `flip`, the controller places it above
 //   its anchor instead (`placeBlock()`).
@@ -100,6 +101,14 @@ export interface TopLayerOptions {
    * component that places itself (al-select, al-combobox, al-date-picker, a dynamic al-search).
    */
   flip?: () => boolean;
+  /**
+   * Close the panel the way the component's own dismissal does (outside click, Escape), firing
+   * its close event. Called once when a panel that is SHOWING finds its host made inert: a modal
+   * (al-dialog, al-drawer, al-command-palette, which are z-index layers) has opened over it, and
+   * a panel the user can neither use nor dismiss should not reopen by itself when the modal lets
+   * go. Without it the panel only leaves the top layer while the host is inert, and returns after.
+   */
+  close?: () => void;
 }
 
 /** Every connected controller, re-synced when an `inert` attribute changes anywhere in the document. */
@@ -213,9 +222,14 @@ export class TopLayerController implements ReactiveController {
 
     /* An inert host is behind a modal (al-dialog, al-drawer, al-command-palette, which are
        z-index layers): kept in the top layer, its panel would paint over the modal, unusable. */
-    if (!this.options.isOpen() || !popup.isConnected || (this.host instanceof Element && isInert(this.host))) {
+    const inert = this.host instanceof Element && isInert(this.host);
+    if (!this.options.isOpen() || !popup.isConnected || inert) {
+      /* Showing until now, so a modal opened over it: close it for good (`close`), not just
+         for as long as the modal stays. */
+      const closeIt = inert && this.shown === popup && this.options.isOpen() && this.options.close;
       this.hide(popup);
       this.stopMeasuring();
+      if (closeIt) closeIt();
       return;
     }
     if (!popup.matches(':popover-open')) {

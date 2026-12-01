@@ -1,5 +1,5 @@
 {
-  "generated": "2026-08-23T16:41:14.494Z",
+  "generated": "2026-12-01T01:01:19.726Z",
   "source": {
     "surface": "docs",
     "distDir": "dist",
@@ -8,7 +8,8 @@
       "wcag2a",
       "wcag2aa",
       "wcag21a",
-      "wcag21aa"
+      "wcag21aa",
+      "wcag22aa"
     ],
     "contrastRule": "color-contrast",
     "contrastEnabled": true,
@@ -21,34 +22,9 @@
   "totals": {
     "components": 9,
     "errored": 0,
-    "withViolations": 0
+    "withViolations": 1
   },
   "components": {
-    "cta-band": {
-      "surface": "docs",
-      "project": "southleft",
-      "libraryWorkspace": "@southleft/sl-web-components",
-      "storyCount": 1,
-      "errored": [],
-      "defaultState": {
-        "storyId": "Default",
-        "name": "Default",
-        "structural": [],
-        "contrast": [],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 0,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [],
-      "clean": true
-    },
     "header": {
       "surface": "docs",
       "project": "southleft",
@@ -102,7 +78,32 @@
       ],
       "clean": true
     },
-    "hero": {
+    "cta-band": {
+      "surface": "docs",
+      "project": "southleft",
+      "libraryWorkspace": "@southleft/sl-web-components",
+      "storyCount": 1,
+      "errored": [],
+      "defaultState": {
+        "storyId": "Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 0,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "card": {
       "surface": "docs",
       "project": "southleft",
       "libraryWorkspace": "@southleft/sl-web-components",
@@ -152,6 +153,59 @@
       "contrastViolations": [],
       "clean": true
     },
+    "hero": {
+      "surface": "docs",
+      "project": "southleft",
+      "libraryWorkspace": "@southleft/sl-web-components",
+      "storyCount": 1,
+      "errored": [],
+      "defaultState": {
+        "storyId": "Default",
+        "name": "Default",
+        "structural": [
+          {
+            "id": "aria-hidden-focus",
+            "impact": "serious",
+            "help": "ARIA hidden element must not be focusable or contain focusable elements",
+            "tags": [
+              "wcag2a",
+              "wcag412"
+            ],
+            "nodes": 1,
+            "stories": [
+              "Default"
+            ]
+          }
+        ],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 0,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "help": "ARIA hidden element must not be focusable or contain focusable elements",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "stories": [
+            "Default"
+          ]
+        }
+      ],
+      "contrastViolations": [],
+      "clean": false
+    },
     "logo-wall": {
       "surface": "docs",
       "project": "southleft",
@@ -175,59 +229,6 @@
       },
       "violations": [],
       "contrastViolations": [],
-      "clean": true
-    },
-    "media-card": {
-      "surface": "docs",
-      "project": "southleft",
-      "libraryWorkspace": "@southleft/sl-web-components",
-      "storyCount": 1,
-      "errored": [],
-      "defaultState": {
-        "storyId": "Article",
-        "name": "Article",
-        "structural": [],
-        "contrast": [
-          {
-            "id": "color-contrast",
-            "impact": "serious",
-            "help": "Elements must meet minimum color contrast ratio thresholds",
-            "tags": [
-              "wcag2aa",
-              "wcag143"
-            ],
-            "nodes": 1,
-            "stories": [
-              "Article"
-            ]
-          }
-        ],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 0,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "tags": [
-            "wcag2aa",
-            "wcag143"
-          ],
-          "nodes": 1,
-          "stories": [
-            "Article"
-          ]
-        }
-      ],
       "clean": true
     },
     "marquee": {

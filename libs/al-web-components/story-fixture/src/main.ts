@@ -76,7 +76,11 @@ document.documentElement.setAttribute('data-al-mode', MODE);
  */
 const modules = {
   ...import.meta.glob('../../components/*/*.stories.ts', { eager: true }),
-  ...import.meta.glob('../../patterns/*.stories.ts', { eager: true })
+  ...import.meta.glob('../../patterns/*.stories.ts', { eager: true }),
+  // `patterns/scratch/` (gitignored): throwaway compositions prompted live in the canvas
+  // (`pnpm canvas`, .altitude/CANVAS.md). The docs site, the build-time story index and the
+  // a11y sweep read only top-level pattern files, so nothing here ships or gets measured.
+  ...import.meta.glob('../../patterns/scratch/*.stories.ts', { eager: true })
 } as Record<string, Record<string, unknown>>;
 
 /**
@@ -88,7 +92,7 @@ const modules = {
 const slugOf = (path: string) => {
   const component = path.match(/components\/([a-z0-9-]+)\//)?.[1];
   if (component) return component;
-  const pattern = path.match(/patterns\/([a-z0-9-]+)\.stories\.ts$/)?.[1];
+  const pattern = path.match(/patterns\/(?:scratch\/)?([a-z0-9-]+)\.stories\.ts$/)?.[1];
   return pattern ? `patterns-${pattern}` : path;
 };
 

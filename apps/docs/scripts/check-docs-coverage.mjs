@@ -183,10 +183,26 @@ const workspacePackages = new Set(
     .map((file) => JSON.parse(fs.readFileSync(file, 'utf8')).name)
     .filter(Boolean),
 );
+const publishedPackages = new Set(
+  Object.entries(
+    (() => {
+      try {
+        return JSON.parse(fs.readFileSync(path.join(APP_ROOT, '..', '..', '.altitude', 'published-packages.json'), 'utf8')).packages ?? {};
+      } catch {
+        return {};
+      }
+    })(),
+  )
+    .filter(([workspace]) => workspacePackages.has(workspace))
+    .map(([, published]) => published),
+);
 for (const { project } of CONTEXTS) {
-  if (!workspacePackages.has(project.npmPackage)) {
+  // The install line prints the PUBLISHED name (.altitude/published-packages.json),
+  // so it must be a workspace's name or the name a workspace is published under.
+  if (!workspacePackages.has(project.npmPackage) && !publishedPackages.has(project.npmPackage)) {
     failures.push(
-      `${project.id}: the install line names "${project.npmPackage}", which is no workspace package's name ` +
+      `${project.id}: the install line names "${project.npmPackage}", which is neither a workspace package's name ` +
+        'nor one .altitude/published-packages.json maps a workspace to ' +
         '(library.workspace in .altitude/ds-projects.json must be the full package name).',
     );
   }

@@ -10,6 +10,20 @@ const textbox = (el: ALDateTimePicker) => field(el).shadowRoot!.querySelector('i
 const popup = (el: ALDateTimePicker) => el.shadowRoot!.querySelector('.al-c-date-time-picker__popup') as HTMLElement;
 
 describe('al-date-time-picker', () => {
+  it('highlights setActiveTime in the time list (it was bound to a property the list does not have)', async () => {
+    const el = await fixture<ALDateTimePicker>(html`<al-date-time-picker label="Delivery window" setActiveTime="16:00"></al-date-time-picker>`);
+    field(el).click();
+    await el.updateComplete;
+    const list = el.shadowRoot!.querySelector('.al-c-date-time-picker__time-selector-list') as HTMLElement & {
+      activeTime: string;
+      updateComplete: Promise<unknown>;
+    };
+    await list.updateComplete;
+    expect(list.activeTime).toBe('16:00');
+    const pressed = [...list.shadowRoot!.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
+    expect(pressed).toEqual(['4:00 PM']);
+  });
+
   it('exposes the same combobox-opens-a-dialog ARIA as al-date-picker', async () => {
     // The field had no role, aria-haspopup, aria-expanded or aria-controls, so
     // nothing said a popup opens; al-date-picker already carried them.

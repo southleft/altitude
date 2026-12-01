@@ -572,6 +572,8 @@ export class ALDateTimePicker extends ALElement {
       };
       /* 5 */
       this.setActiveTime = convertTime(this.originalTime);
+      /* The cancelled pick is dropped too: a date picked next composes with the applied time. */
+      this.selectedTime = this.originalTime;
     } else {
       this.value = this.value; /* 6 */
     }
@@ -678,7 +680,7 @@ export class ALDateTimePicker extends ALElement {
                   @onTimeSelectorListChange=${this.handleOnChangeTime}
                   direction=${ifDefined(this.isSmallScreen ? 'row' : undefined)}
                   resetTime="${this.isCancelled}"
-                  .setActiveTime=${this.setActiveTime}
+                  .activeTime=${this.setActiveTime}
                   .is24HourFormat=${this.is24HourFormat}
                   .timeIncrements=${this.timeIncrements}
                   .timeStart=${this.timeStart}

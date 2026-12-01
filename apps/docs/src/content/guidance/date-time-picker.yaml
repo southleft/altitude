@@ -55,10 +55,9 @@ donts:
     `onDateTimePickerClose` fires the same way for Apply, Cancel, Escape and a
     click outside. Validate the value when the form is submitted.
   - >-
-    Don't rely on `setActiveDate` or `setActiveTime` to highlight an initial
-    choice. The calendar adds a day to `setActiveDate`, so `2026/12/04`
-    highlights 5 December; and `setActiveTime` never reaches the time list,
-    which reads a property named `activeTime`, so no slot is highlighted. Cancel
+    Don't rely on `setActiveDate` to highlight an initial day. The calendar
+    adds a day to it, so `2026/12/04` highlights 5 December. `setActiveTime`
+    is safe: `16:00` highlights the 4:00 PM slot in the time list. Cancel
     restores both highlights through the same two paths.
   - >-
     Don't put it inside an `al-card` or any other `overflow: hidden`
@@ -107,12 +106,12 @@ sources:
     note: >-
       `timeStart` and `timeEnd` take effect only as a pair.
   - path: libs/al-web-components/components/date-time-picker/date-time-picker.ts
-    contains: '.setActiveTime=${this.setActiveTime}'
+    contains: '.activeTime=${this.setActiveTime}'
     note: >-
-      The picker binds `setActiveTime` onto the time list under that name.
-      Measured: the list's `activeTime` stays unset and no slot is highlighted.
-      Anchored to the binding itself, so a fix fails this check and prompts the
-      update.
+      The picker binds `setActiveTime` onto the time list's `activeTime`, so
+      the slot is highlighted (date-time-picker.test.ts, "highlights
+      setActiveTime in the time list"). Anchored to the binding itself, so a
+      regression fails this check and prompts the update.
   - path: libs/al-web-components/components/time-selector-list/time-selector-list.ts
     contains: 'accessor activeTime: string;'
     note: >-

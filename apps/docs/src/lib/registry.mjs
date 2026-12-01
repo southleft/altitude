@@ -44,6 +44,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
+import { publishedName } from './packages.mjs';
 
 const REPO_ROOT = repoRoot();
 const REACT_INDEX = path.join(REPO_ROOT, 'libs', 'al-react', 'src', 'index.ts');
@@ -337,7 +338,8 @@ export function libraryRecords(library) {
       libraryRootRelative: library.root,
       /** The package this component ships in, for panels that must say which library was measured. */
       libraryWorkspace: library.workspace,
-      importPath: `${library.workspace}/components/${slug}`,
+      /** What a consumer imports: the PUBLISHED package name, not the workspace's. */
+      importPath: `${publishedName(library.workspace)}/components/${slug}`,
       description: declaration.description ?? '',
       summary: summarize(declaration.description),
       /** The class-level `@deprecated` message, or null. */

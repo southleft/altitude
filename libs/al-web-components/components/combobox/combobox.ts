@@ -75,7 +75,8 @@ export class ALCombobox extends ALElement {
   protected readonly topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__container'),
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-combobox__panel'),
-    isOpen: () => this.isActiveDropdown === true
+    isOpen: () => this.isActiveDropdown === true,
+    close: () => this.closeDropdown()
   });
 
   private buttonEl = unsafeStatic(this.elementMap.get(ALButton.el));

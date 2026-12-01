@@ -1,9 +1,12 @@
-# @southleft/al-react
+# altitude-react
+
+> Published on npm as `altitude-react`; inside the Altitude monorepo this is the
+> `@southleft/al-react` workspace (`libs/al-react`).
 
 The React powered design system for web applications.
 
 React 19 wrappers (`@lit/react` `createComponent`) around the Lit components in
-`@southleft/al-web-components`. Registration is **versioned** — each wrapper
+`altitude-web-components`. Registration is **versioned** — each wrapper
 registers its element with `suffix: PackageJson.version` — so the tags in the
 DOM are `al-button-2-0-0`, `al-theme-2-0-0`, and so on (this package's version,
 with dots turned into hyphens). That is expected, and it lets a React app
@@ -15,14 +18,14 @@ Documentation: <https://altitude.pages.dev/docs>. For AI agents:
 ## Using it
 
 ```sh
-npm install @southleft/al-web-components @southleft/al-react
+npm install altitude-web-components altitude-react
 ```
 
 ```tsx
 // Once, at the app root. main.css first: the later stylesheet wins on :root.
-import '@southleft/al-web-components/css/main.css';
-import '@southleft/al-web-components/project/altitude.css';
-import { ALTheme, ALButton } from '@southleft/al-react';
+import 'altitude-web-components/css/main.css';
+import 'altitude-web-components/project/altitude.css';
+import { ALTheme, ALButton } from 'altitude-react';
 
 export const App = () => (
   <ALTheme mode="light">
@@ -39,7 +42,7 @@ default is dark and `<ALTheme>` does not repaint the page background.
 ## Theming
 
 A design system is a **stylesheet**, not a prop: load
-`@southleft/al-web-components/project/<id>.css` (`altitude` or `southleft`) after
+`altitude-web-components/project/<id>.css` (`altitude` or `southleft`) after
 `css/main.css`. There is no `brand` prop. Render one design system per page:
 the stylesheets' mode blocks are not scoped to a system, so a second one loaded
 in the same document overrides the first system's mode colours.

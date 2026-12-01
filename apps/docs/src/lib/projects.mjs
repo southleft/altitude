@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { repoRoot } from './repo-root.mjs';
+import { publishedName } from './packages.mjs';
 
 const REPO_ROOT = repoRoot();
 
@@ -179,9 +180,12 @@ export function docsProject(entry, { isDefault }) {
      * second time and the overview's install line read
      * `pnpm add @<vendor>/@<vendor>/al-web-components`, on every site.
      * `check-docs-coverage.mjs` now asserts it equals a real workspace
-     * package.json name.
+     * package.json name, or the name that workspace is published under:
+     * npm carries the workspace under another name
+     * (`.altitude/published-packages.json`, read through `packages.mjs`), and
+     * an install line must name what the registry actually has.
      */
-    npmPackage: entry.library?.workspace ?? '',
+    npmPackage: publishedName(entry.library?.workspace ?? ''),
   };
 }
 

@@ -456,10 +456,19 @@ function loadTokenContract(opts = {}) {
   };
 }
 
-/** Map local import name -> exported name for `@southleft/al-react` wrappers used in a file (named imports). */
+/**
+ * The React wrapper package under EITHER name: `altitude-react` is what npm
+ * carries and what the docs tell a consumer to install; `@southleft/al-react`
+ * is the workspace name this repo's own apps import. A consumer file importing
+ * `altitude-react` used to fall outside the wrapper check entirely.
+ */
+const REACT_PACKAGE_SOURCE = String.raw`(?:@southleft\/al-react|altitude-react)`;
+const REACT_PACKAGE_MENTION = /@southleft\/al-react|altitude-react/;
+
+/** Map local import name -> exported name for React wrappers used in a file (named imports). */
 function parseReactImports(text) {
   const map = new Map();
-  const re = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]@southleft\/al-react(?:\/[^'"]*)?['"]/g;
+  const re = new RegExp(String.raw`import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]${REACT_PACKAGE_SOURCE}(?:\/[^'"]*)?['"]`, 'g');
   let m;
   while ((m = re.exec(text))) {
     for (const raw of m[1].split(',')) {
@@ -988,7 +997,7 @@ function validateSource(filePath, text, ctx, sink) {
   const { components, byClassName } = ctx.contracts;
   const tokens = ctx.tokens;
   // @southleft/al-react wrappers are only in scope for files that import them; web components are always global.
-  const reactMap = text.includes('@southleft/al-react') ? parseReactImports(text) : new Map();
+  const reactMap = REACT_PACKAGE_MENTION.test(text) ? parseReactImports(text) : new Map();
 
   const lineStarts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === '\n') lineStarts.push(i + 1);
@@ -1419,7 +1428,7 @@ function validateSource(filePath, text, ctx, sink) {
     const code = structureMasked;
     const flag = /\balAutoRegistry\s*=\s*(?:true|!0)\b/.exec(code);
     if (flag) {
-      const reactImport = /^[^\S\n]*import\s[^\n]*from\s*['"]@southleft\/al-react(?:\/[^'"]*)?['"]/m.test(code);
+      const reactImport = new RegExp(String.raw`^[^\S\n]*import\s[^\n]*from\s*['"]${REACT_PACKAGE_SOURCE}(?:\/[^'"]*)?['"]`, 'm').test(code);
       const versioned = /registerAltitude\s*\(\s*\{[^}]*mode\s*:\s*['"]versioned['"]/.test(code);
       if (reactImport || versioned) {
         pushFree('mixed-registration', 'al-theme', flag.index,

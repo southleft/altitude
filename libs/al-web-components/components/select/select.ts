@@ -105,7 +105,10 @@ export class ALSelect extends ALElement {
   protected readonly topLayer = new TopLayerController(this, {
     anchor: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-select__container'),
     popup: () => this.shadowRoot?.querySelector<HTMLElement>('.al-c-select__panel'),
-    isOpen: () => this.isActiveDropdown === true
+    isOpen: () => this.isActiveDropdown === true,
+    close: () => {
+      if (this.isActiveDropdown) this.toggleActive();
+    }
   });
 
   private elementMap = register({

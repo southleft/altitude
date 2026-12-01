@@ -29,8 +29,9 @@
  *   3. NO GUIDANCE FOR THINGS THAT ARE NOT COMPONENTS. The filename must be a
  *      slug the registry knows, and every `instead:` pointer must resolve to a
  *      live component. That is what stops a page recommending `al-button-group`
- *      (removed — AGENTS.md:244-249) or documenting `al-stat-card` / `al-tag`,
- *      which are AI-eval fixtures in
+ *      (removed — AGENTS.md § "Arrangement vs. semantics") or documenting
+ *      `al-stat-card` / `al-tag`, which are AI-eval fixtures (AGENTS.md § "`al-stat-card`
+ *      and `al-tag` are NOT components") in
  *      `scripts/ai-readiness/fixtures/canonical-contracts.md`, not elements the
  *      library ships.
  */
