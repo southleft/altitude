@@ -81,7 +81,7 @@ Only `key` and `label` are required:
 - `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.
 - `width` (CSS length, e.g. "8rem"): give one to meter and sparkline columns.
 - `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.
-- `hrefKey` (link): the row property holding the URL.
+- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.
 - `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.
 - `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.
 - `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.
@@ -99,7 +99,7 @@ The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair
 
 What a cell shows depends on its column's `cellType`:
 - `text`, `numeric`: the value as written. The table never formats numbers: pass "1,184" or "$512.00", not 1184.
-- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`.
+- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`. The URL is judged as the browser parses it, so only http:, https:, mailto:, tel: and relative URLs become links.
 - `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.
 - `delta`: the value is the formatted, signed change ("+$277.20") and `row[trendKey]` its direction; an `al-delta`.
 - `meter`: the value is a number; an `al-meter` (size sm, label hidden) named "<row label>, <column label>".
@@ -127,7 +127,8 @@ with `rowKey` (identity) and `rowLabelKey` (the checkboxes' names).
 
 The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)
 and it is written to the row's `data-row-key`. Every row needs a unique value; a row
-without one falls back to its position, which is reported when selection is on.
+without one falls back to its position ("0", "1"…, prefixed with "#" when a keyed row already
+uses that value), and both cases are reported when selection is on.
 
 #### `rowLabelKey`
 

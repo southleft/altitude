@@ -3,7 +3,7 @@
   "figmaFileId": "y83n4o9LOGs74oAoguFcGS",
   "figmaObservedFileId": "y83n4o9LOGs74oAoguFcGS",
   "created": "2026-08-22T03:30:29.826Z",
-  "figmaLastRefreshed": "2026-11-30T19:02:45.869Z",
+  "figmaLastRefreshed": "2026-12-01T01:13:23.721Z",
   "components": {
     "al-accordion-panel": {
       "figma": {
@@ -87,15 +87,31 @@
     "al-alert": {
       "figma": {
         "name": "Alert",
-        "nodeId": "4153:17588"
+        "nodeId": "4166:23968"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "3a8a7d4b739bd0e318676731e00af661bc2c3e8a",
+      "figmaCurrentDigest": "6279369bf809e515ae97652e9c0e0f37f9398488",
       "figmaContract": {
         "props": {
           "Text": {
             "type": "TEXT",
             "options": null
+          },
+          "Variant": {
+            "type": "VARIANT",
+            "options": [
+              "Danger",
+              "Info",
+              "Success",
+              "Warning"
+            ]
+          },
+          "Action": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
           },
           "Dismissible": {
             "type": "VARIANT",
@@ -110,34 +126,41 @@
               "No",
               "Yes"
             ]
-          },
-          "Variant": {
-            "type": "VARIANT",
-            "options": [
-              "Danger",
-              "Info",
-              "Success",
-              "Warning"
-            ]
           }
         },
         "variants": [
-          "Dismissible=No, Heading=No, Variant=Danger",
-          "Dismissible=No, Heading=No, Variant=Info",
-          "Dismissible=No, Heading=No, Variant=Success",
-          "Dismissible=No, Heading=No, Variant=Warning",
-          "Dismissible=No, Heading=Yes, Variant=Danger",
-          "Dismissible=No, Heading=Yes, Variant=Info",
-          "Dismissible=No, Heading=Yes, Variant=Success",
-          "Dismissible=No, Heading=Yes, Variant=Warning",
-          "Dismissible=Yes, Heading=No, Variant=Danger",
-          "Dismissible=Yes, Heading=No, Variant=Info",
-          "Dismissible=Yes, Heading=No, Variant=Success",
-          "Dismissible=Yes, Heading=No, Variant=Warning",
-          "Dismissible=Yes, Heading=Yes, Variant=Danger",
-          "Dismissible=Yes, Heading=Yes, Variant=Info",
-          "Dismissible=Yes, Heading=Yes, Variant=Success",
-          "Dismissible=Yes, Heading=Yes, Variant=Warning"
+          "Variant=Danger, Action=No, Dismissible=No, Heading=No",
+          "Variant=Danger, Action=No, Dismissible=No, Heading=Yes",
+          "Variant=Danger, Action=No, Dismissible=Yes, Heading=No",
+          "Variant=Danger, Action=No, Dismissible=Yes, Heading=Yes",
+          "Variant=Danger, Action=Yes, Dismissible=No, Heading=No",
+          "Variant=Danger, Action=Yes, Dismissible=No, Heading=Yes",
+          "Variant=Danger, Action=Yes, Dismissible=Yes, Heading=No",
+          "Variant=Danger, Action=Yes, Dismissible=Yes, Heading=Yes",
+          "Variant=Info, Action=No, Dismissible=No, Heading=No",
+          "Variant=Info, Action=No, Dismissible=No, Heading=Yes",
+          "Variant=Info, Action=No, Dismissible=Yes, Heading=No",
+          "Variant=Info, Action=No, Dismissible=Yes, Heading=Yes",
+          "Variant=Info, Action=Yes, Dismissible=No, Heading=No",
+          "Variant=Info, Action=Yes, Dismissible=No, Heading=Yes",
+          "Variant=Info, Action=Yes, Dismissible=Yes, Heading=No",
+          "Variant=Info, Action=Yes, Dismissible=Yes, Heading=Yes",
+          "Variant=Success, Action=No, Dismissible=No, Heading=No",
+          "Variant=Success, Action=No, Dismissible=No, Heading=Yes",
+          "Variant=Success, Action=No, Dismissible=Yes, Heading=No",
+          "Variant=Success, Action=No, Dismissible=Yes, Heading=Yes",
+          "Variant=Success, Action=Yes, Dismissible=No, Heading=No",
+          "Variant=Success, Action=Yes, Dismissible=No, Heading=Yes",
+          "Variant=Success, Action=Yes, Dismissible=Yes, Heading=No",
+          "Variant=Success, Action=Yes, Dismissible=Yes, Heading=Yes",
+          "Variant=Warning, Action=No, Dismissible=No, Heading=No",
+          "Variant=Warning, Action=No, Dismissible=No, Heading=Yes",
+          "Variant=Warning, Action=No, Dismissible=Yes, Heading=No",
+          "Variant=Warning, Action=No, Dismissible=Yes, Heading=Yes",
+          "Variant=Warning, Action=Yes, Dismissible=No, Heading=No",
+          "Variant=Warning, Action=Yes, Dismissible=No, Heading=Yes",
+          "Variant=Warning, Action=Yes, Dismissible=Yes, Heading=No",
+          "Variant=Warning, Action=Yes, Dismissible=Yes, Heading=Yes"
         ]
       }
     },
@@ -658,10 +681,10 @@
     "al-card": {
       "figma": {
         "name": "Card",
-        "nodeId": "3702:12161"
+        "nodeId": "4166:14448"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "f8a5ad07eb56f71ae5ebe41caec5b1750d2d1831",
+      "figmaCurrentDigest": "3d00ce2ef14db5db66abdcba398e1388a8972a60",
       "figmaContract": {
         "props": {
           "Header": {
@@ -672,16 +695,12 @@
             "type": "TEXT",
             "options": null
           },
-          "Footer": {
+          "Actions End": {
             "type": "TEXT",
             "options": null
           },
-          "Show Header": {
-            "type": "BOOLEAN",
-            "options": null
-          },
-          "Show Footer": {
-            "type": "BOOLEAN",
+          "Footer": {
+            "type": "TEXT",
             "options": null
           },
           "Variant": {
@@ -690,11 +709,20 @@
               "Bare",
               "Default"
             ]
+          },
+          "Layout": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Inline"
+            ]
           }
         },
         "variants": [
-          "Variant=Bare",
-          "Variant=Default"
+          "Variant=Bare, Layout=Default",
+          "Variant=Bare, Layout=Inline",
+          "Variant=Default, Layout=Default",
+          "Variant=Default, Layout=Inline"
         ]
       }
     },
@@ -938,15 +966,21 @@
         "nodeId": "3694:11119"
       },
       "lastSync": {
-        "date": "2026-08-28T02:12:32.490Z",
-        "codeHash": "e9c16acd8ff2d412395dc34c5ea8fe406f01eea7",
-        "contractDigest": "506e8e225c6ac25cbbe3667cc248851f5a601bde",
-        "figmaDigest": "b180b3a692162b0d7f7d3dfe34a2d39a295ecb8b",
-        "contractHash": "4259ba2b27d2e96a08a4e090fb4cbb975731ff8aacee597260d592d1f065087b",
+        "date": "2026-12-01T01:13:20.057Z",
+        "codeHash": "739c197594ec6c8a21eba04124b68fc16f2e49ad",
+        "contractDigest": "96b5b3d3285308c463720e07d3acf0f4577c91cb",
+        "figmaDigest": "d43bb01bc69ec5a8901cfb02b42c5bcfacde349e",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "58e634a01f023f8a39a99d825dc9a85e381e67262c62204d4cded700b46b4d69",
         "contractVersion": "1.0.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-01T01:13:17.232Z",
+          "tolerancePx": 4
+        },
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "fb7d51491f26cd0a30f6906cdee71ff43e192742",
+      "figmaCurrentDigest": "d43bb01bc69ec5a8901cfb02b42c5bcfacde349e",
       "figmaContract": {
         "props": {
           "Text": {
@@ -1642,15 +1676,21 @@
         "nodeId": "3544:48650"
       },
       "lastSync": {
-        "date": "2026-08-28T01:24:27.439Z",
-        "codeHash": "fa0989834154299aa06c60216596503661d84ded",
-        "contractDigest": "3e047c5cb5355d8273d482274f72b54ca527d94e",
-        "figmaDigest": "590ecfa1f489dd166d077818e430c83a4dcb48d7",
-        "contractHash": "09fd500459c0f51c832983a27acb723cea3cf3bbcd199af13fa023132a96a6d9",
+        "date": "2026-12-01T00:18:05.835Z",
+        "codeHash": "91845c8c8a11c39c25f93f0075a8efdbfd17e2df",
+        "contractDigest": "ff4f90a8c1edcb58c2cfd3ea4fd1d4bd9117bffc",
+        "figmaDigest": "09f19cd2842bdbce0b0b65367432137c99bdb19f",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "69fabf013a80fbec029809dd34f12a310fccef8c7ace116f73c6491b00619ff1",
         "contractVersion": "1.1.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-01T00:17:54.998Z",
+          "tolerancePx": 4
+        },
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "f534a4af9ccc7b787d4a28a078a7095a55561124",
+      "figmaCurrentDigest": "09f19cd2842bdbce0b0b65367432137c99bdb19f",
       "figmaContract": {
         "props": {
           "Text": {
@@ -1687,15 +1727,28 @@
               "Hover",
               "Error"
             ]
+          },
+          "Label Position": {
+            "type": "VARIANT",
+            "options": [
+              "Top",
+              "Inset"
+            ]
           }
         },
         "variants": [
-          "State=Active",
-          "State=Default",
-          "State=Disabled",
-          "State=Error",
-          "State=Focus",
-          "State=Hover"
+          "State=Active, Label Position=Inset",
+          "State=Active, Label Position=Top",
+          "State=Default, Label Position=Inset",
+          "State=Default, Label Position=Top",
+          "State=Disabled, Label Position=Inset",
+          "State=Disabled, Label Position=Top",
+          "State=Error, Label Position=Inset",
+          "State=Error, Label Position=Top",
+          "State=Focus, Label Position=Inset",
+          "State=Focus, Label Position=Top",
+          "State=Hover, Label Position=Inset",
+          "State=Hover, Label Position=Top"
         ]
       }
     },
@@ -2084,10 +2137,10 @@
     "al-popover": {
       "figma": {
         "name": "Popover",
-        "nodeId": "3702:12374"
+        "nodeId": "4166:15426"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "a721d3432eb450a4836a186f9431eb2bed1ba170",
+      "figmaCurrentDigest": "dfcecb5eec8cf83f9595e7ec0172f57fd80a75ea",
       "figmaContract": {
         "props": {
           "Text": {
@@ -2102,13 +2155,39 @@
               "Left",
               "Right"
             ]
+          },
+          "Dismissible": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Variant": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Menu"
+            ]
           }
         },
         "variants": [
-          "Position=Bottom-center",
-          "Position=Default",
-          "Position=Left",
-          "Position=Right"
+          "Position=Bottom-center, Dismissible=No, Variant=Default",
+          "Position=Bottom-center, Dismissible=No, Variant=Menu",
+          "Position=Bottom-center, Dismissible=Yes, Variant=Default",
+          "Position=Bottom-center, Dismissible=Yes, Variant=Menu",
+          "Position=Default, Dismissible=No, Variant=Default",
+          "Position=Default, Dismissible=No, Variant=Menu",
+          "Position=Default, Dismissible=Yes, Variant=Default",
+          "Position=Default, Dismissible=Yes, Variant=Menu",
+          "Position=Left, Dismissible=No, Variant=Default",
+          "Position=Left, Dismissible=No, Variant=Menu",
+          "Position=Left, Dismissible=Yes, Variant=Default",
+          "Position=Left, Dismissible=Yes, Variant=Menu",
+          "Position=Right, Dismissible=No, Variant=Default",
+          "Position=Right, Dismissible=No, Variant=Menu",
+          "Position=Right, Dismissible=Yes, Variant=Default",
+          "Position=Right, Dismissible=Yes, Variant=Menu"
         ]
       }
     },
@@ -2423,16 +2502,26 @@
     "al-select": {
       "figma": {
         "name": "Select",
-        "nodeId": "3704:13389"
+        "nodeId": "4166:3646"
       },
-      "lastSync": null,
-      "figmaCurrentDigest": "e7a339a75687780b54bb04aaf97d842b012c7a61",
+      "lastSync": {
+        "date": "2026-12-01T00:18:05.835Z",
+        "codeHash": "c0ae6969720b498fe10bdbe429425e3c59e36608",
+        "contractDigest": "aa0561d111b22dd1a226165c8e3a78817d8c2c1c",
+        "figmaDigest": "3eb6ee44fb9688bae9c19813fb7442d91cc5933f",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "68fa37cc3b6a69ab73ecf41d90464e14799b15a3541b74b1ba89697fcc2a22cb",
+        "contractVersion": "1.0.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-01T00:17:54.998Z",
+          "tolerancePx": 4
+        },
+        "figmaObserved": true
+      },
+      "figmaCurrentDigest": "3eb6ee44fb9688bae9c19813fb7442d91cc5933f",
       "figmaContract": {
         "props": {
-          "Slot Before": {
-            "type": "BOOLEAN",
-            "options": null
-          },
           "Label": {
             "type": "VARIANT",
             "options": [
@@ -2444,8 +2533,8 @@
             "type": "VARIANT",
             "options": [
               "Default",
-              "Error",
-              "Disabled"
+              "Disabled",
+              "Error"
             ]
           }
         },
@@ -2519,10 +2608,10 @@
     "al-stat": {
       "figma": {
         "name": "Stat",
-        "nodeId": "4153:16663"
+        "nodeId": "4166:24369"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "ee1d27c3a832ed5be6963d7417521de7cc67645f",
+      "figmaCurrentDigest": "f62e44036c99576de8d5d0146a879f5bb83ce776",
       "figmaContract": {
         "props": {
           "Text": {
@@ -2667,7 +2756,21 @@
         "name": "Stepper",
         "nodeId": "4161:17159"
       },
-      "lastSync": null,
+      "lastSync": {
+        "date": "2026-12-01T01:13:20.057Z",
+        "codeHash": "8b76e8e98554135b54e3c4a1ce2ac53ece54fdaa",
+        "contractDigest": "4f8f35f36430c0d2ca9d681b84397c5984d831e5",
+        "figmaDigest": "e7786b089a5e4b4ea62b5799ab6bbca3f69846bc",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "754f034f45efb5e137617d1445831e293d7af3d13f6a2cc577ee5dfee299039f",
+        "contractVersion": "1.0.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-01T01:13:17.232Z",
+          "tolerancePx": 4
+        },
+        "figmaObserved": true
+      },
       "figmaCurrentDigest": "e7786b089a5e4b4ea62b5799ab6bbca3f69846bc",
       "figmaContract": {
         "props": {
@@ -3001,22 +3104,15 @@
     "al-toast": {
       "figma": {
         "name": "Toast",
-        "nodeId": "4153:16065"
+        "nodeId": "4166:20101"
       },
       "lastSync": null,
-      "figmaCurrentDigest": "46ed73195f582f7006dd71d67e1205aa759054b9",
+      "figmaCurrentDigest": "f7df823205d83af9c4bec61a7eafa9d3d0839bcf",
       "figmaContract": {
         "props": {
           "Text": {
             "type": "TEXT",
             "options": null
-          },
-          "Dismissible": {
-            "type": "VARIANT",
-            "options": [
-              "No",
-              "Yes"
-            ]
           },
           "Variant": {
             "type": "VARIANT",
@@ -3027,19 +3123,65 @@
               "Success",
               "Warning"
             ]
+          },
+          "Content": {
+            "type": "VARIANT",
+            "options": [
+              "Actions",
+              "Description",
+              "Progress",
+              "Title"
+            ]
+          },
+          "Dismissible": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
           }
         },
         "variants": [
-          "Dismissible=No, Variant=Danger",
-          "Dismissible=No, Variant=Default",
-          "Dismissible=No, Variant=Info",
-          "Dismissible=No, Variant=Success",
-          "Dismissible=No, Variant=Warning",
-          "Dismissible=Yes, Variant=Danger",
-          "Dismissible=Yes, Variant=Default",
-          "Dismissible=Yes, Variant=Info",
-          "Dismissible=Yes, Variant=Success",
-          "Dismissible=Yes, Variant=Warning"
+          "Variant=Danger, Content=Actions, Dismissible=No",
+          "Variant=Danger, Content=Actions, Dismissible=Yes",
+          "Variant=Danger, Content=Description, Dismissible=No",
+          "Variant=Danger, Content=Description, Dismissible=Yes",
+          "Variant=Danger, Content=Progress, Dismissible=No",
+          "Variant=Danger, Content=Progress, Dismissible=Yes",
+          "Variant=Danger, Content=Title, Dismissible=No",
+          "Variant=Danger, Content=Title, Dismissible=Yes",
+          "Variant=Default, Content=Actions, Dismissible=No",
+          "Variant=Default, Content=Actions, Dismissible=Yes",
+          "Variant=Default, Content=Description, Dismissible=No",
+          "Variant=Default, Content=Description, Dismissible=Yes",
+          "Variant=Default, Content=Progress, Dismissible=No",
+          "Variant=Default, Content=Progress, Dismissible=Yes",
+          "Variant=Default, Content=Title, Dismissible=No",
+          "Variant=Default, Content=Title, Dismissible=Yes",
+          "Variant=Info, Content=Actions, Dismissible=No",
+          "Variant=Info, Content=Actions, Dismissible=Yes",
+          "Variant=Info, Content=Description, Dismissible=No",
+          "Variant=Info, Content=Description, Dismissible=Yes",
+          "Variant=Info, Content=Progress, Dismissible=No",
+          "Variant=Info, Content=Progress, Dismissible=Yes",
+          "Variant=Info, Content=Title, Dismissible=No",
+          "Variant=Info, Content=Title, Dismissible=Yes",
+          "Variant=Success, Content=Actions, Dismissible=No",
+          "Variant=Success, Content=Actions, Dismissible=Yes",
+          "Variant=Success, Content=Description, Dismissible=No",
+          "Variant=Success, Content=Description, Dismissible=Yes",
+          "Variant=Success, Content=Progress, Dismissible=No",
+          "Variant=Success, Content=Progress, Dismissible=Yes",
+          "Variant=Success, Content=Title, Dismissible=No",
+          "Variant=Success, Content=Title, Dismissible=Yes",
+          "Variant=Warning, Content=Actions, Dismissible=No",
+          "Variant=Warning, Content=Actions, Dismissible=Yes",
+          "Variant=Warning, Content=Description, Dismissible=No",
+          "Variant=Warning, Content=Description, Dismissible=Yes",
+          "Variant=Warning, Content=Progress, Dismissible=No",
+          "Variant=Warning, Content=Progress, Dismissible=Yes",
+          "Variant=Warning, Content=Title, Dismissible=No",
+          "Variant=Warning, Content=Title, Dismissible=Yes"
         ]
       }
     },
@@ -3212,7 +3354,7 @@
     }
   },
   "figmaOnly": [],
-  "updated": "2026-11-30T19:06:47.118Z",
+  "updated": "2026-12-01T01:13:23.722Z",
   "project": "altitude",
   "figmaFileName": "Altitude Design System"
 }

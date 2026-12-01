@@ -8,6 +8,8 @@
  * Figma "Search" (4141:15424) -> Web Components.
  * Mapped: nested al-list/al-list-item -> default slot; nested al-field-note -> slot "field-note".
  * Not mapped (reasons in skipped.json): State (VARIANT).
+ * Omitted by the contract: ariaDescribedBy; clearButtonText; errorNote; fieldId; fieldNote;
+ *   isActiveDropdown; isDynamic; isEmpty; maxlength; placeholder; position; value.
  * Deprecated in code, never mapped: isActive.
  */
 import figma from 'figma'

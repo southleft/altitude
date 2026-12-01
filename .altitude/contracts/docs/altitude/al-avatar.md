@@ -64,7 +64,9 @@ _No interaction states recorded._
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The avatar content: an `<img alt="…">` for a photo, one or two initials, or an `<al-icon name="user">` placeholder. The host **renders as a circle by default** (no `variant` / `shape` attribute is needed for the circular form). The accessible name comes from slotted content — supply meaningful `alt` text on `<img>` or visible initials; a bare `aria-hidden` decorative avatar leaves the avatar unlabeled. | — | — |
-| `badge` | Replaces the built-in status dot at the bottom-right corner. Rendered only when `hasBadge` is set. | — | — |
+| `badge` | Replaces the built-in status dot at the bottom-right corner. Rendered only when `hasBadge` is set. | — | not expressed (by design): Replaces the built-in status dot with custom content; the Badge axis draws the built-in dot. |
+
+**Figma-expression opt-out (T27):** `badge` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (0)
 

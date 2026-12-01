@@ -129,8 +129,10 @@ The value this option stands for, reported as `e.detail.value` of `onRadioChange
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The option's label text. | — | — |
-| `error` | Replaces the `errorNote` text with custom content. | — | — |
+| `error` | Replaces the `errorNote` text with custom content. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
 | `field-note` | Replaces the `fieldNote` text with custom content (such as an `al-field-note` with an icon). | — | — |
+
+**Figma-expression opt-out (T27):** `error` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (1)
 

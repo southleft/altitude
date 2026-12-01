@@ -6,11 +6,11 @@
  * From .altitude/contracts/altitude/al-input.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Input" (3544:48650) -> React.
- * Mapped: Show Label -> hideLabel; State -> isDisabled; State -> isError; State -> isFocused;
- *   Placeholder -> placeholder; Show Helper -> shows slot "field-note";
- *   nested al-field-note -> slot "field-note".
+ * Mapped: Show Label -> hideLabel; State -> isDisabled; State -> isError;
+ *   Label Position -> labelPosition; Placeholder -> placeholder;
+ *   Show Helper -> shows slot "field-note"; nested al-field-note -> slot "field-note".
  * Not mapped (reasons in skipped.json): Text (TEXT).
- * Omitted by the contract: ariaDescribedBy; autoComplete; errorNote; fieldId; fieldNote;
+ * Omitted by the contract: ariaDescribedBy; autoComplete; errorNote; fieldId; fieldNote; isFocused;
  *   isOptional; isReadonly; isRequired; label; max; maxLength; min; minLength; name; type; value.
  * Deprecated in code, never mapped: isActive.
  */
@@ -24,8 +24,8 @@ const hideLabel = instance.getBoolean('Show Label', { true: undefined, false: tr
 const isDisabled = instance.getEnum('State', { Disabled: true })
 // State (VARIANT) -> isError
 const isError = instance.getEnum('State', { Error: true })
-// State (VARIANT) -> isFocused
-const isFocused = instance.getEnum('State', { Focus: true })
+// Label Position (VARIANT) -> labelPosition
+const labelPosition = instance.getEnum('Label Position', { Inset: 'inset', Top: 'top' })
 // Placeholder (TEXT) -> placeholder
 const placeholder = instance.getString('Placeholder')
 // Show Helper (BOOLEAN) -> shows slot "field-note"
@@ -35,7 +35,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
   ${node.executeTemplate().metadata.props.slotFieldNote}`)
 
 export default {
-  example: figma.code`<ALInput${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('isFocused', isFocused)}${figma.helpers.react.renderProp('placeholder', placeholder)}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</ALInput>`,
+  example: figma.code`<ALInput${figma.helpers.react.renderProp('hideLabel', hideLabel)}${figma.helpers.react.renderProp('isDisabled', isDisabled)}${figma.helpers.react.renderProp('isError', isError)}${figma.helpers.react.renderProp('labelPosition', labelPosition)}${figma.helpers.react.renderProp('placeholder', placeholder)}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</ALInput>`,
   imports: [
     'import { ALInput } from \'@southleft/al-react\'',
   ],

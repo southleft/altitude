@@ -230,11 +230,15 @@
     },
     {
       "name": "error",
-      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set."
+      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
-      "description": "Rich content to show instead of the `fieldNote` text."
+      "description": "Rich content to show instead of the `fieldNote` text.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits."
     }
   ],
   "composition": {
@@ -394,7 +398,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "background-color": {
@@ -693,7 +701,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -794,7 +806,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -830,7 +846,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -990,7 +1010,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -1083,7 +1107,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -1123,7 +1151,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -1315,7 +1347,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -1416,7 +1452,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -1452,7 +1492,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -1618,7 +1662,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -1915,7 +1963,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -2240,7 +2292,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -2543,7 +2599,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -2640,7 +2700,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -2676,7 +2740,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -2842,7 +2910,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -2943,7 +3015,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -2983,7 +3059,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -3175,7 +3255,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -3276,7 +3360,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -3312,7 +3400,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -3478,7 +3570,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -3777,7 +3873,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -4110,7 +4210,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -4413,7 +4517,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -4514,7 +4622,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -4550,7 +4662,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -4710,7 +4826,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -4803,7 +4923,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -4843,7 +4967,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -5035,7 +5163,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -5136,7 +5268,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {
                     "color": {
@@ -5172,7 +5308,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "color": {
@@ -5338,7 +5478,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -5635,7 +5779,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {
@@ -5960,7 +6108,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {
                         "background-color": {

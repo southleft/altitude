@@ -54,6 +54,54 @@ import { docHeaderSnippet, fileGuardSnippet, textStyleLinkSnippet, variableHelpe
  * Omitted (undefined) by callers that do not file pages (the snippet lane):
  * no placement and no miss, exactly the behaviour before this option existed.
  */
+/**
+ * LOOSE-VARIANT MARK (2026-11-30, review finding gen-chunk-cleanup-misses-
+ * failing-call). Every variant is built as a page-level COMPONENT and only
+ * becomes a set child at combineAsVariants. Until then it is "loose", and the
+ * name-scoped clear (the "— Generated" frame) never reaches it. A call that
+ * fails or is killed by the bridge's 30s ceiling part-way through a chunk
+ * returns no ids, so an id list alone cannot clean up after it. Each loose
+ * variant therefore carries this plugin-data key, valued with its set name;
+ * the mark is cleared once the variant is combined into the set. Cleanup
+ * (the plugin's own catch, the CLI's failure path, and a fresh run's clear)
+ * removes page-level COMPONENTs carrying the mark for this set.
+ */
+export const LOOSE_VARIANT_MARK = 'altitude-gen-loose';
+
+/**
+ * The CLI's failure-path cleanup: a figma_execute code string that removes
+ * the loose variants of one set from its page, by the ids the CLI recorded
+ * AND by the loose mark (which also catches the variants a failing call
+ * built and could not report). It opens with the file guard, like every
+ * other mutating call the generator sends: node ids are per-file, so an
+ * unguarded delete would hit a colliding id in whatever file the Desktop
+ * Bridge happens to be focused on.
+ *
+ * @param {{fileKey: string, fileName: string}} SC the project scope
+ * @param {{page: string, setName: string, ids?: string[]}} target
+ * @returns {string}
+ */
+export function looseVariantCleanupCode(SC, { page, setName, ids = [] }) {
+  return `${fileGuardSnippet(SC)}
+    const MARK = ${JSON.stringify(LOOSE_VARIANT_MARK)};
+    const SET_NAME = ${JSON.stringify(setName)};
+    const removed = [];
+    const isLoose = (n) => n && n.type === 'COMPONENT' && n.parent && n.parent.type === 'PAGE';
+    for (const id of ${JSON.stringify(ids)}) {
+      const n = await figma.getNodeByIdAsync(id);
+      if (isLoose(n)) { removed.push(n.id); n.remove(); }
+    }
+    const pg = figma.root.children.find((p) => p.name === ${JSON.stringify(page)});
+    if (pg) {
+      await pg.loadAsync();
+      for (const c of [...pg.children]) {
+        if (isLoose(c) && c.getPluginData(MARK) === SET_NAME) { removed.push(c.id); c.remove(); }
+      }
+    }
+    return JSON.stringify({ removed: removed });
+  `;
+}
+
 export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts = {}) {
   // The build path is decided ONCE, by the same predicate derive-ops used to
   // decide whether this set gets a Text property — so the property and the
@@ -70,6 +118,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     ${docHeaderSnippet()}
     const OPS = ${JSON.stringify(ops)};
     const PAGE_NAME = ${JSON.stringify(ops.page)};
+    // Loose-variant mark (see LOOSE_VARIANT_MARK in build-set-code.mjs).
+    const LOOSE_MARK = ${JSON.stringify(LOOSE_VARIANT_MARK)};
     // FIGMA-CLEANLINESS rule 3: the section a NEW page is filed under (see
     // placeNewPage). undefined = the caller does not file pages.
     const PAGE_SECTION = ${opts.pageSection === undefined ? 'undefined' : JSON.stringify(opts.pageSection)};
@@ -463,8 +513,12 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       if (!Array.isArray(o)) return false;
       return o.some(function (v) { return v === 'hidden' || v === 'clip' || v === 'auto' || v === 'scroll'; });
     }
-    function markClip(node, layout) {
-      if (!overflowClips(layout)) return;
+    // An <svg> computes overflow hidden from the UA sheet, but its host frame
+    // stays unclipped (the documented exception, as buildSvgVectors does):
+    // its vectors are drawn inside its box, so a frame reached through the
+    // container or leaf branch is not clipped for the svg tag either.
+    function markClip(node, child) {
+      if (!child || String(child.tag || '').toLowerCase() === 'svg' || !overflowClips(child.layout)) return;
       try { node.setPluginData(CLIP_MARK, '1'); } catch (e) { misses.add('clip-mark-failed:' + node.name); }
     }
     /** The documented exception (repair-input, probe-ring-render): Figma
@@ -1598,6 +1652,14 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         OPS.componentSetName + ' — Prop Sheet',
       ]);
       for (const c of [...page.children]) if (OWN_ARTIFACT_NAMES.has(c.name)) c.remove();
+      // Loose variants an earlier FAILED run of this set left on the page
+      // (a call killed mid-chunk reports no ids). Only on a fresh build: a
+      // resuming call's own prebuilt variants carry the same mark.
+      if (!(OPS.prebuiltVariants || []).length) {
+        for (const c of [...page.children]) {
+          if (c.type === 'COMPONENT' && c.getPluginData(LOOSE_MARK) === OPS.componentSetName) c.remove();
+        }
+      }
     }
     await figma.setCurrentPageAsync(page);
 
@@ -2538,7 +2600,11 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
                       if (k.type !== 'FRAME' || !k.visible || k.layoutPositioning === 'ABSOLUTE') continue;
                       const twins = measuredKids.filter((m) => firstClassOf(m) === k.name);
                       if (twins.length !== 1 || !(twins[0].box.w >= measured.box.w * 0.95)) continue;
-                      if (k.layoutSizingHorizontal !== 'FILL' && k.width < contentW - 0.5) {
+                      // Wider than the content box too (2026-11-30, regen-al-toast): the
+                      // Progress master's FIXED 240px track overhung the toast's 172px bar,
+                      // although the browser's track spans its host exactly. Spanning is
+                      // the fact; FILL is right whichever way the master's width is off.
+                      if (k.layoutSizingHorizontal !== 'FILL' && Math.abs(k.width - contentW) > 0.5) {
                         try { k.layoutSizingHorizontal = 'FILL'; } catch (e) { /* named below */ }
                         if (k.layoutSizingHorizontal === 'FILL') NESTED_INTERIOR_FILLED.push(child.component + ':' + k.name);
                         else { misses.add('nested-interior-fill-ignored:' + child.component + ':' + k.name); continue; }
@@ -2992,7 +3058,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           g.name = child.cls ? String(child.cls).split(/\s+/)[0] : child.tag;
           parent.appendChild(g);
           g.fills = [];
-          markClip(g, child.layout);
+          markClip(g, child);
           g.resize(bw, bh);
           // ABSOLUTE OVERLAY (texture/murmur — same rule as the container
           // branch): measured offset, document order preserves z-order.
@@ -3121,7 +3187,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         f.name = child.component ? child.component + ' (set unresolved)' : (child.cls ? String(child.cls).split(/\s+/)[0] : child.tag);
         parent.appendChild(f);
         f.fills = [];
-        markClip(f, child.layout);
+        markClip(f, child);
         // ABSOLUTE OVERLAY (page lane; hero round 4): the hero's texture and
         // murmur layers are position:absolute stacked BEHIND the content.
         // Auto layout would stack them as flow siblings; layoutPositioning
@@ -3197,8 +3263,16 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         // max-content width and overflow its own container.
         if (child.layout && child.layout.grow) {
           try {
-            if (parent.layoutMode === 'HORIZONTAL' && ['FIXED','FILL'].includes(parent.layoutSizingHorizontal) && !(child.layout.fillInline && parent.layoutWrap === 'WRAP')) f.layoutSizingHorizontal = 'FILL';
-            else if (parent.layoutMode === 'VERTICAL' && ['FIXED','FILL'].includes(parent.layoutSizingVertical)) f.layoutSizingVertical = 'FILL';
+            if (parent.layoutMode === 'HORIZONTAL' && ['FIXED','FILL'].includes(parent.layoutSizingHorizontal) && !(child.layout.fillInline && parent.layoutWrap === 'WRAP')) {
+              f.layoutSizingHorizontal = 'FILL';
+              // A FILL item in a WRAPPING row has no width of its own, so Figma
+              // packs every sibling onto the first line and squeezes it to
+              // nothing (al-card layout=inline: its body broke into one word
+              // per line and the actions row never wrapped). Its MEASURED used
+              // width is the floor the browser laid the line out with
+              // (2026-11-30, regen-al-card).
+              if (parent.layoutWrap === 'WRAP' && child.box && child.box.w > 2) f.minWidth = child.box.w;
+            } else if (parent.layoutMode === 'VERTICAL' && ['FIXED','FILL'].includes(parent.layoutSizingVertical)) f.layoutSizingVertical = 'FILL';
           } catch (e) { /* parent is not an auto-layout frame */ }
         }
         // CROSS-AXIS STRETCH. In CSS a block-level child fills its
@@ -3522,6 +3596,27 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       // child's own padding or a transparent margin wrapper (after the row
       // stretch above, so a stretched frame keeps its FILL inside a wrapper).
       applyMarginResiduals(marginPlan, parent, kids, path, builtFrom, parent.children.length);
+      // FLEX ORDER (2026-11-30, regen-al-card): a measured non-zero 'order'
+      // moves an item in the painted sequence while the anatomy keeps DOM
+      // order (its child indices are the state-override paths). Once every
+      // child is built (margin wrappers replace 1:1), each child's built range
+      // is regrouped by a STABLE sort on its order, flex and grid parents only.
+      if (kids.some((k) => k && k.layout && typeof k.layout.order === 'number')
+        && /flex|grid/.test(String((node.layout && node.layout.display) || ''))) {
+        try {
+          const groups = [];
+          const endAll = parent.children.length;
+          for (let ci = 0; ci < kids.length; ci++) {
+            if (typeof builtFrom[ci] !== 'number') continue;
+            let end = endAll;
+            for (let x = ci + 1; x < kids.length; x++) if (typeof builtFrom[x] === 'number') { end = builtFrom[x]; break; }
+            groups.push({ ci, order: (kids[ci].layout && kids[ci].layout.order) || 0, nodes: parent.children.slice(builtFrom[ci], end) });
+          }
+          const sorted = groups.map((g, i) => ({ g, i })).sort((a, b) => (a.g.order - b.g.order) || (a.i - b.i)).map((x) => x.g);
+          let at = groups.length ? builtFrom[groups[0].ci] : 0;
+          for (const g of sorted) for (const n of g.nodes) parent.insertChild(at++, n);
+        } catch (e) { misses.add('flex-order-unexpressed:' + (parent.name || '?') + ':' + e.message); }
+      }
       // An inset no path expressed (a nested instance, a text, glyph or svg
       // leaf, a spacer) is NAMED: silence is the one forbidden failure.
       for (const r of insetRecs) if (!r.done) misses.add((r.miss || 'inset-unexpressed') + ':' + r.name + ':' + r.px);
@@ -3673,6 +3768,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
       comp.clipsContent = ${JSON.stringify(Boolean(config.rootClip))} || overflowClips(vroot && vroot.layout);
       comp.name = variantName;
       page.appendChild(comp); // combineAsVariants requires siblings already on the target page
+      comp.setPluginData(LOOSE_MARK, OPS.componentSetName);
       comp.fills = [];
 
       // vroot: this variant's OWN anatomy tree (its measured case when case
@@ -3820,7 +3916,18 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         // icon/label recipe below is the NON-walk pilot path and is skipped
         // entirely.
         CB_STACK.push(comp);
-        try { await buildAnatomyChildren(vroot, comp, state, '0', tokens['color'] || ((vroot && vroot.tokens) ? vroot.tokens['color'] : null) || null, axisValues, (vroot && vroot.tokens) ? (vroot.tokens["color"] || null) : null, {}, {}); }
+        // ENUM AXIS IN THE WALK'S AXIS VALUES (2026-11-30, regen-al-alert): a
+        // variant's axisValues carry only the case and boolean axes; the enum
+        // axis value travels separately as 'variant'. Per-variant curation
+        // keyed by that axis (nestedIconGlyphs byAxis Variant, nestedProps
+        // $when Variant) therefore never matched, and al-alert drew the Info
+        // glyph on every tone. The walk sees the enum axis too; the variant's
+        // own axisValues (names, slot and full-width axes) are untouched.
+        const enumAxisDef = OPS.axes.find((a) => !a.kind && a.name !== 'State' && (a.values || []).indexOf(variant) !== -1);
+        const walkAxisValues = (enumAxisDef && !(enumAxisDef.name in (axisValues || {})))
+          ? Object.assign({}, axisValues || {}, { [enumAxisDef.name]: variant })
+          : axisValues;
+        try { await buildAnatomyChildren(vroot, comp, state, '0', tokens['color'] || ((vroot && vroot.tokens) ? vroot.tokens['color'] : null) || null, walkAxisValues, (vroot && vroot.tokens) ? (vroot.tokens["color"] || null) : null, {}, {}); }
         finally { CB_STACK.pop(); }
       } else {
       // CSS MARGINS: the pilot recipe never walks the anatomy, so a measured
@@ -4086,17 +4193,40 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     const CHUNK_MS = 12000;
     const comps = [];
     let builtThisCall = 0;
-    for (let vi = 0; vi < OPS.variants.length; vi++) {
-      const v = OPS.variants[vi];
-      if (vi < PREBUILT.length) {
-        const pc = await figma.getNodeByIdAsync(PREBUILT[vi]);
-        if (!pc || pc.type !== 'COMPONENT') throw new Error('chunk-prebuilt-missing:' + PREBUILT[vi]);
-        comps.push(pc);
-        continue;
+    // A throw part-way through (build-budget-exceeded, chunk-prebuilt-
+    // missing) removes every loose variant THIS call created before it
+    // propagates: the failure payload carries no ids, so nothing else could
+    // name them. buildVariant appends its component to the page first thing,
+    // so a variant that threw mid-build is found by the mark sweep here too.
+    const builtNow = [];
+    try {
+      for (let vi = 0; vi < OPS.variants.length; vi++) {
+        const v = OPS.variants[vi];
+        if (vi < PREBUILT.length) {
+          const pc = await figma.getNodeByIdAsync(PREBUILT[vi]);
+          if (!pc || pc.type !== 'COMPONENT') throw new Error('chunk-prebuilt-missing:' + PREBUILT[vi]);
+          comps.push(pc);
+          continue;
+        }
+        if (builtThisCall > 0 && Date.now() - BUILD_T0 > CHUNK_MS) break;
+        const built = await buildVariant(v.state, v.variant, v.axisValues || {}, v.tokens || {}, v.name, rootForVariant(v));
+        builtNow.push(built);
+        comps.push(built);
+        builtThisCall += 1;
       }
-      if (builtThisCall > 0 && Date.now() - BUILD_T0 > CHUNK_MS) break;
-      comps.push(await buildVariant(v.state, v.variant, v.axisValues || {}, v.tokens || {}, v.name, rootForVariant(v)));
-      builtThisCall += 1;
+    } catch (buildErr) {
+      // Nothing in the sweep may mask the original error.
+      const prior = new Set(PREBUILT);
+      let swept = 0;
+      try {
+        for (const c of [...page.children]) {
+          if (c.type === 'COMPONENT' && !prior.has(c.id) && c.getPluginData(LOOSE_MARK) === OPS.componentSetName) {
+            try { c.remove(); swept += 1; } catch (e) { /* already gone */ }
+          }
+        }
+        for (const c of builtNow) { try { if (!c.removed) { c.remove(); swept += 1; } } catch (e) { /* already gone */ } }
+      } catch (e) { /* sweep failed: the CLI's cleanup sweeps by mark again */ }
+      throw new Error(String((buildErr && buildErr.message) || buildErr) + ' (removed ' + swept + ' loose variant(s) built in this call)');
     }
     if (comps.length < OPS.variants.length || (PREBUILT.length > 0 && builtThisCall > 0)) {
       const linkedChunk = await finishText();
@@ -4222,6 +4352,8 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     gridOrder.sort((a, b) => (a.gy - b.gy) || (a.gx - b.gx) || (a.i - b.i));
     const set = figma.combineAsVariants(gridOrder.map((o) => o.comp), page);
     set.name = OPS.componentSetName;
+    // Combined: no longer loose, so no cleanup sweep may ever match them.
+    for (const o of gridOrder) { try { o.comp.setPluginData(LOOSE_MARK, ''); } catch (e) { misses.add('loose-mark-clear-failed:' + o.comp.name); } }
     set.x = 0; set.y = 0;
 
     // CLIP FROM CODE, closing pass (2026-11-30, rules lane; replaces the

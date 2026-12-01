@@ -8,7 +8,7 @@
  * Figma "Tooltip" (3703:12726) -> Web Components.
  * Mapped: Arrow -> hasArrow; Position -> position; Text -> default slot;
  *   nested components -> default slot; nested al-button -> slot "trigger".
- * Omitted by the contract: ariaDescribedBy; isDynamic; isInteractive.
+ * Omitted by the contract: ariaDescribedBy; isActive; isDynamic; isInteractive.
  */
 import figma from 'figma'
 

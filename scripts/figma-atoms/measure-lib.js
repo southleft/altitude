@@ -562,6 +562,11 @@
         // even under a stretching parent (spec 2026-08-28-layout-fill-and-
         // grow-facts).
         alignSelf: cs.alignSelf && cs.alignSelf !== 'auto' && cs.alignSelf !== 'normal' ? cs.alignSelf : null,
+        // flex/grid `order`, recorded only when non-zero (0 is the initial
+        // value; same null-at-initial discipline). The anatomy is kept in DOM
+        // order, so without it a reordered item is drawn where the markup puts
+        // it (al-card inline's actions row, order: 4, sat before the footer).
+        order: (parseInt(cs.order, 10) || 0) !== 0 ? parseInt(cs.order, 10) : null,
         // overflow-x / overflow-y as COMPUTED, recorded only when either axis
         // is not 'visible' (the initial value; same null-at-initial discipline
         // as wrap/grow/alignSelf). It is the one fact that says a box clips its

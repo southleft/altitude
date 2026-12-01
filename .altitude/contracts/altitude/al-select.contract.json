@@ -130,7 +130,10 @@
         "code": {
           "attribute": "isActive"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Deprecated with no visible effect (select.ts @deprecated)."
+        }
       }
     },
     {
@@ -255,7 +258,7 @@
     },
     {
       "name": "name",
-      "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated).",
+      "description": "Form field name: inside a `<form>`, `value` is submitted under this name\n(the select is form-associated). Reflected to the host attribute, which is what form\nassociation reads (`@lit/react` sets it as a property).",
       "type": "string",
       "rawType": "string",
       "bindings": {
@@ -291,7 +294,10 @@
         "code": {
           "attribute": "searchLabel"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: the accessible label and placeholder of the hasSearch filter box inside the open panel; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -334,7 +340,9 @@
     },
     {
       "name": "error",
-      "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set."
+      "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
@@ -391,14 +399,14 @@
     "disabled"
   ],
   "anatomySource": "measured",
-  "anatomyCase": "Label=hidden",
+  "anatomyCase": "Label=shown",
   "anatomy": {
     "root": {
       "tag": "div",
-      "cls": "al-c-select al-has-hidden-label al-c-select--align-bottom",
+      "cls": "al-c-select al-c-select--align-bottom",
       "box": {
         "w": 227,
-        "h": 64
+        "h": 92
       },
       "layout": {
         "display": "flex",
@@ -427,7 +435,7 @@
           "cls": "al-c-select__container",
           "box": {
             "w": 227,
-            "h": 40
+            "h": 68
           },
           "layout": {
             "display": "block",
@@ -439,11 +447,11 @@
           "children": [
             {
               "tag": "div",
-              "cls": "al-c-input al-has-hidden-label",
+              "cls": "al-c-input",
               "component": "al-input",
               "box": {
                 "w": 227,
-                "h": 40
+                "h": 68
               },
               "layout": {
                 "display": "flex",
@@ -471,8 +479,8 @@
                   "tag": "label",
                   "cls": "al-c-input__label",
                   "box": {
-                    "w": 1,
-                    "h": 1
+                    "w": 227,
+                    "h": 24
                   },
                   "layout": {
                     "display": "flex",
@@ -4453,8 +4461,8 @@
     "figma": {
       "fileKey": "y83n4o9LOGs74oAoguFcGS",
       "componentSetName": "Select",
-      "nodeId": "3704:13389",
-      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3704-13389"
+      "nodeId": "4166:3646",
+      "url": "https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-3646"
     }
   }
 }

@@ -27,15 +27,15 @@ render in the top layer, so a card does not cut them off. It still cuts off al-d
 ## Figma
 
 - Component set: **Card**
-- Node id: `3702:12161` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3702-12161)
+- Node id: `4166:14448` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-14448)
 
 ## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `fill` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `layout` | enum | `default`, `inline` | — | — |
+| `layout` | enum | `default`, `inline` | — | **Layout** (VARIANT): `Default`, `Inline` |
 | `variant` | enum | `bare`, `default` | — | **Variant** (VARIANT): `Bare`, `Default` |
 
 #### `fill`
@@ -77,6 +77,11 @@ Surface treatment: `default` for the bordered card, `bare` to keep the regions w
 
 ## Variant axes
 
+### `layout` (Figma property "Layout")
+
+- Code values: `default`, `inline`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Inline`
+
 ### `variant` (Figma property "Variant")
 
 - Code values: `bare`, `default`
@@ -109,13 +114,21 @@ _No events declared._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=bare` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Layout=default` (source: `measured`)
 
-### Root — `<div class="al-c-card al-c-card--bare">`
+### Root — `<div class="al-c-card">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
 | border | `--al-theme-border-width` | `theme/border/width/@` |
+| border-bottom-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-bottom-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-top-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
+| border-top-width | `--al-theme-border-width` | `theme/border/width/@` |
 | color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
@@ -146,9 +159,9 @@ _No events declared._
 - Tag: `al-card`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (4)
+## Tokens referenced (20)
 
-`--al-theme-border-width`, `--al-theme-color-content-neutral-default`, `--al-theme-space`, `--al-theme-space-xs`
+`--al-font-size-14`, `--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-radius-lg`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-background-neutral-weak`, `--al-theme-color-background-primary-default`, `--al-theme-color-border-neutral-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-primary-default`, `--al-theme-color-content-primary-weak`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`
 
 ---
 

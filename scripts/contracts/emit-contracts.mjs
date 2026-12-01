@@ -1284,6 +1284,10 @@ export function buildAnatomyNode(raw, ctx, isRoot = false, parentRaw = null, cha
     // Present only when the child overrides its parent's cross-axis
     // alignment (measure-lib nulls 'auto'/'normal').
     alignSelf: computed.alignSelf,
+    // Present only on a flex/grid item with a non-zero `order` (measure-lib
+    // nulls 0). The children stay in DOM order; build-set-code.mjs reorders
+    // the built frames of a flex parent by it.
+    order: computed.order ?? undefined,
     // Present only when the box clips: computed [overflow-x, overflow-y],
     // measure-lib nulls visible/visible. build-set-code.mjs sets clipsContent
     // from it (hidden/clip/auto/scroll on either axis) and nowhere else.

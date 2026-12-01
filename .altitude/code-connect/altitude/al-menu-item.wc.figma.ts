@@ -8,7 +8,7 @@
  * Figma "Menu Item" (3543:47347) -> Web Components.
  * Mapped: State -> isDisabled; Role -> isHeader; Selected -> isSelected; Text -> default slot;
  *   nested components -> default slot.
- * Omitted by the contract: groupId; href; isExpanded; linkTitle; target; value.
+ * Omitted by the contract: groupId; href; isExpanded; label; linkTitle; target; value.
  * Deprecated in code, never mapped: isExpandableHeader; isFocused.
  */
 import figma from 'figma'

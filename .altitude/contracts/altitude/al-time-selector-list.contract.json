@@ -83,7 +83,7 @@
     },
     {
       "name": "resetTime",
-      "description": "Clears the highlight of the slot the user picked, falling back to\n`activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;\npicking a slot clears it again. It is a boolean attribute, so any value\n(even `\"false\"`) turns it on.",
+      "description": "Clears the slot the user picked, falling back to `activeTime`.\n`<al-date-time-picker>` sets it when its dialog is cancelled; picking a\nslot clears it again. Turning it off again does NOT bring the cleared slot\nback. A bare attribute or any value but `\"false\"` turns it on.",
       "type": "boolean",
       "rawType": "boolean",
       "bindings": {
@@ -201,7 +201,11 @@
             "direction": "row",
             "align": "normal",
             "justify": "normal",
-            "grow": 1
+            "grow": 1,
+            "overflow": [
+              "auto",
+              "auto"
+            ]
           },
           "tokens": {},
           "children": [
@@ -4625,7 +4629,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {},
               "children": [
@@ -9049,7 +9057,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {},
               "children": [
@@ -14049,7 +14061,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {},
               "children": [
@@ -18473,7 +18489,11 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
-                "grow": 1
+                "grow": 1,
+                "overflow": [
+                  "auto",
+                  "auto"
+                ]
               },
               "tokens": {},
               "children": [

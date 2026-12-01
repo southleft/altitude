@@ -170,17 +170,8 @@
           "attribute": "isFocused"
         },
         "figma": {
-          "kind": "VARIANT",
-          "property": "State",
-          "options": [
-            "Active",
-            "Default",
-            "Disabled",
-            "Error",
-            "Focus",
-            "Hover"
-          ],
-          "pairWith": "State"
+          "omit": true,
+          "omitReason": "Autofocus on first render, not a focus state (the State axis draws focus); no visual face."
         }
       }
     },
@@ -342,7 +333,9 @@
     },
     {
       "name": "error",
-      "description": "Replaces the `errorNote` text. Rendered only while `isError` is set."
+      "description": "Replaces the `errorNote` text. Rendered only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
@@ -496,6 +489,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -776,7 +773,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -864,6 +865,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -1144,7 +1149,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1236,6 +1245,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -1562,7 +1575,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -1650,6 +1667,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -2034,7 +2055,11 @@
                 "display": "flex",
                 "direction": "row",
                 "align": "center",
-                "justify": "normal"
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
               },
               "tokens": {
                 "color": {
@@ -2122,6 +2147,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -2490,6 +2519,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -2862,6 +2895,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -3276,6 +3313,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {
@@ -3748,6 +3789,10 @@
                     "direction": "row",
                     "align": "normal",
                     "justify": "normal",
+                    "overflow": [
+                      "auto",
+                      "auto"
+                    ],
                     "fillInline": true
                   },
                   "tokens": {

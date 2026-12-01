@@ -36,7 +36,7 @@ positioning, which such a container clips.
 | --- | --- | --- | --- | --- |
 | `align` (deprecated) | enum | `bottom`, `top` | `'bottom'` | _not expressed in Figma (by design)_ |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
-| `clearButtonText` | string | — | `'Clear'` | — |
+| `clearButtonText` | string | — | `'Clear'` | _not expressed in Figma (by design)_: Accessibility only: the accessible name of the clear button; nothing is drawn. |
 | `errorNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldId` | string | — | — | _not expressed in Figma (by design)_ |
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
@@ -47,11 +47,11 @@ positioning, which such a container clips.
 | `isError` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
 | `isOptional` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isRequired` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `items` | string | `Array<ALComboboxItem>` | `[]` | — |
+| `items` | string | `Array<ALComboboxItem>` | `[]` | _not expressed in Figma (by design)_: Popup-only: the options render in the open listbox (List and List Item sets); the closed field this set draws is unchanged. |
 | `label` | string | — | `'Label'` | _not expressed in Figma (by design)_ |
 | `noResultsText` | string | — | `'No results found'` | _not expressed in Figma (by design)_ |
 | `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
-| `position` | enum | `bottom`, `top` | `'bottom'` | — |
+| `position` | enum | `bottom`, `top` | `'bottom'` | _not expressed in Figma (by design)_: Popup-only: which side of the field the listbox opens on; the closed field this set draws is unchanged. |
 | `selectedValue` | string | — | — | _not expressed in Figma (by design)_ |
 | `value` | string | — | `''` | _not expressed in Figma (by design)_ |
 
@@ -153,7 +153,7 @@ as soon as the user edits the text again, so it only holds a value that matches 
 The text in the field. While the user types it is their query; once they pick an option it is
 that option's `label`. Set it (with `selectedValue`) to show an initial selection.
 
-**Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `filterMode`, `isActiveDropdown`, `isOptional`, `isRequired`, `label`, `noResultsText`, `placeholder`, `selectedValue`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `clearButtonText`, `errorNote`, `fieldId`, `fieldNote`, `filterMode`, `isActiveDropdown`, `isOptional`, `isRequired`, `items`, `label`, `noResultsText`, `placeholder`, `position`, `selectedValue`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -180,8 +180,10 @@ that option's `label`. Set it (with `selectedValue`) to show an initial selectio
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
-| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | not expressed (by design): Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits. |
+
+**Figma-expression opt-out (T27):** `error`, `field-note` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (4)
 

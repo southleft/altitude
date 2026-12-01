@@ -196,9 +196,11 @@ Single mode: the current value. Defaults to `min`; updates as the user drags or 
 | --- | --- | --- | --- |
 | `after` | Replaces the `max` value shown after the track. | — | — |
 | `before` | Replaces the `min` value shown before the track. | — | — |
-| `error` | Error text replacing the errorNote property. | — | — |
-| `field-note` | Helper text replacing the fieldNote property. | — | — |
-| `label` | Replaces the visible label text (`label`). A slotted label cannot be tied to the input with `for`, so keep `label` set for the accessible name or the slider is named "Range". | — | — |
+| `error` | Error text replacing the errorNote property. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
+| `field-note` | Helper text replacing the fieldNote property. | — | not expressed (by design): Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits. |
+| `label` | Replaces the visible label text (`label`). A slotted label cannot be tied to the input with `for`, so keep `label` set for the accessible name or the slider is named "Range". | — | not expressed (by design): Rich content in place of the label string (omitted); the set draws the label text. |
+
+**Figma-expression opt-out (T27):** `error`, `field-note`, `label` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (2)
 

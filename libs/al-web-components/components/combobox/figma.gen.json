@@ -1,4 +1,49 @@
 {
-  "$comment": "Per-component Figma-generation config (see altitude-figma-generate skill). Molecules batch, 2026-08-26. anatomyCase: label shown (Label is this component's enum axis; per-value trees come from enum-dim selection). sheet.cellWidth: this component's natural width exceeds the library's default 200px sheet pitch (sheet-style.mjs SHEET_CELL_WIDTH_PX), so its instances bled across the border-collapse grid lines and clipped their own helper text. Measured live 2026-08-27 from the widest instance in its own prop sheet, rounded up with breathing room. This is the documented per-component override the generator expects - do NOT re-measure instances inside the build (the sheet-style.mjs header explains why: ~30s per-call ceiling).",
-  "anatomyCase": "Label=shown"
+  "$comment": "Per-component Figma-generation config (see altitude-figma-generate skill). Molecules batch, 2026-08-26. anatomyCase: label shown (Label is this component's enum axis; per-value trees come from enum-dim selection). sheet.cellWidth: this component's natural width exceeds the library's default 200px sheet pitch (sheet-style.mjs SHEET_CELL_WIDTH_PX), so its instances bled across the border-collapse grid lines and clipped their own helper text. Measured live 2026-08-27 from the widest instance in its own prop sheet, rounded up with breathing room. This is the documented per-component override the generator expects - do NOT re-measure instances inside the build (the sheet-style.mjs header explains why: ~30s per-call ceiling). | 2026-11-30 (input-select-fix lane): caseAxes added, the same Label x State curation as select/search figma.gen.json, so the ops matrix matches the live 6-variant set (uncurated ops had 1 variant, State=Default, and check-parity reported it missing). nestedProps al-input: Slot After on with the CaretDown glyph (code renders al-icon name=caret-down slot=after, combobox.ts), Show Helper off because the combobox owns its field note and error note outside the nested input (combobox.ts renders both al-field-note rows; Error = neutral field note + red error note). Placeholder 'Search fruits' is the story copy the browser shots carry.",
+  "anatomyCase": "Label=shown",
+  "caseAxes": [
+    {
+      "dimension": "Label",
+      "prop": "hideLabel",
+      "property": "Label",
+      "valueMap": {
+        "hidden": "Hidden",
+        "shown": "Shown"
+      }
+    },
+    {
+      "dimension": "State",
+      "props": [
+        "isError",
+        "isDisabled"
+      ],
+      "property": "State",
+      "implicitDefault": "Default",
+      "valueMap": {
+        "Default": "Default",
+        "Error": "Error",
+        "Disabled": "Disabled"
+      }
+    }
+  ],
+  "rootWidth": true,
+  "nestedProps": {
+    "al-input": {
+      "Show Label": true,
+      "Show Helper": false,
+      "Placeholder": "Search fruits",
+      "Slot After": true,
+      "$glyphs": [
+        "CaretDown"
+      ],
+      "$overrides": [
+        {
+          "$when": {
+            "Label": "Hidden"
+          },
+          "Show Label": false
+        }
+      ]
+    }
+  }
 }

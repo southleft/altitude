@@ -46,7 +46,7 @@ are not override hooks.
 | `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
-| `isFocused` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
+| `isFocused` | boolean | — | — | _not expressed in Figma (by design)_: Autofocus on first render, not a focus state (the State axis draws focus); no visual face. |
 | `isOptional` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isReadonly` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isRequired` | boolean | — | — | _not expressed in Figma (by design)_ |
@@ -167,7 +167,7 @@ The field's text, and the value submitted with a parent form. Set it to
 prefill the field; the component updates it as the user types (and reports
 each edit through `onTextareaChange`).
 
-**Figma-expression opt-out (T27):** `ariaDescribedBy`, `cols`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isOptional`, `isReadonly`, `isRequired`, `maxLength`, `minLength`, `name`, `placeholder`, `rows`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `cols`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isFocused`, `isOptional`, `isReadonly`, `isRequired`, `maxLength`, `minLength`, `name`, `placeholder`, `rows`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -177,11 +177,6 @@ each edit through `onTextareaChange`).
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
 
 ### `isError` (Figma property "State")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
-
-### `isFocused` (Figma property "State")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
@@ -196,8 +191,10 @@ each edit through `onTextareaChange`).
 | --- | --- | --- | --- |
 | `after` | Content drawn inside the field at its top-end corner, typically an icon or a short unit. The text is inset to clear it. | — | — |
 | `before` | Content drawn inside the field at its top-start corner, typically one decorative icon. The text is inset to clear it. | — | — |
-| `error` | Replaces the `errorNote` text. Rendered only while `isError` is set. | — | — |
+| `error` | Replaces the `errorNote` text. Rendered only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
 | `field-note` | Replaces the `fieldNote` text, e.g. an `<al-field-note>` with an icon. Rendered only when this slot or `fieldNote` has content. | — | — |
+
+**Figma-expression opt-out (T27):** `error` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (1)
 

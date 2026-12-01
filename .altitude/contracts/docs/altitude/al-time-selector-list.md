@@ -72,10 +72,10 @@ Takes precedence over `timeFormat` while set.
 
 #### `resetTime`
 
-Clears the highlight of the slot the user picked, falling back to
-`activeTime`. `<al-date-time-picker>` sets it when its dialog is cancelled;
-picking a slot clears it again. It is a boolean attribute, so any value
-(even `"false"`) turns it on.
+Clears the slot the user picked, falling back to `activeTime`.
+`<al-date-time-picker>` sets it when its dialog is cancelled; picking a
+slot clears it again. Turning it off again does NOT bring the cleared slot
+back. A bare attribute or any value but `"false"` turns it on.
 
 #### `timeEnd`
 

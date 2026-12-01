@@ -45,7 +45,7 @@ the trigger, which such an ancestor clips.
 | --- | --- | --- | --- | --- |
 | `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_ |
 | `hasArrow` | boolean | — | `true` | **Arrow** (VARIANT): `No`, `Yes` |
-| `isActive` | boolean | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_: The set draws the open panel; the closed state renders nothing to draw. |
 | `isDynamic` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isInteractive` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `position` | enum | `bottom`, `left`, `right`, `top` | `'top'` | **Position** (VARIANT): `Bottom`, `Left`, `Right`, `Top` |
@@ -84,7 +84,7 @@ The side of the trigger the panel opens on: `top` (the default), `bottom`,
 `left` or `right`. With `isDynamic` the component may change it to keep the
 panel on screen.
 
-**Figma-expression opt-out (T27):** `ariaDescribedBy`, `isDynamic`, `isInteractive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `isActive`, `isDynamic`, `isInteractive` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 

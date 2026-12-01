@@ -46,24 +46,24 @@ positioning, which such a container clips.
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `ariaDescribedBy` | string | — | — | — |
+| `ariaDescribedBy` | string | — | — | _not expressed in Figma (by design)_: Accessibility wiring (aria-describedby); no visual face. |
 | `buttonText` | string | — | — | — |
-| `clearButtonText` | string | — | `'Clear text'` | — |
-| `errorNote` | string | — | — | — |
-| `fieldId` | string | — | — | — |
-| `fieldNote` | string | — | — | — |
+| `clearButtonText` | string | — | `'Clear text'` | _not expressed in Figma (by design)_: Accessibility only: the accessible name of the clear button; nothing is drawn. |
+| `errorNote` | string | — | — | _not expressed in Figma (by design)_: The note text is the nested Field Note instance, whose Text a designer edits. |
+| `fieldId` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
+| `fieldNote` | string | — | — | _not expressed in Figma (by design)_: The note text is the nested Field Note instance, whose Text a designer edits. |
 | `hideLabel` | boolean | — | — | — |
-| `isActive` (deprecated) | boolean | — | `false` | — |
-| `isActiveDropdown` | boolean | — | `false` | — |
+| `isActive` (deprecated) | boolean | — | `false` | _not expressed in Figma (by design)_: Deprecated with no visible effect (search.ts @deprecated). |
+| `isActiveDropdown` | boolean | — | `false` | _not expressed in Figma (by design)_: Popup-only: whether the results panel is open; the closed field this set draws is unchanged. |
 | `isDisabled` | boolean | — | — | — |
-| `isDynamic` | boolean | — | — | — |
-| `isEmpty` | boolean | — | — | — |
+| `isDynamic` | boolean | — | — | _not expressed in Figma (by design)_: Popup-only: chooses the results panel side when it opens; the closed field this set draws is unchanged. |
+| `isEmpty` | boolean | — | — | _not expressed in Figma (by design)_: Popup-only: swaps the open results panel for the emptyMessage slot; the closed field this set draws is unchanged. |
 | `isError` | boolean | — | — | — |
 | `label` | string | — | `'Search'` | **Label** (VARIANT): `Hidden`, `Shown` |
-| `maxlength` | number | — | — | — |
-| `placeholder` | string | — | — | — |
-| `position` | enum | `bottom`, `top` | `'bottom'` | — |
-| `value` | string | — | — | — |
+| `maxlength` | number | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
+| `placeholder` | string | — | — | _not expressed in Figma (by design)_: Hint text the field draws as a string; no component property carries it (as al-combobox and al-select omit theirs). |
+| `position` | enum | `bottom`, `top` | `'bottom'` | _not expressed in Figma (by design)_: Popup-only: which side of the field the results panel opens on; the closed field this set draws is unchanged. |
+| `value` | string | — | — | _not expressed in Figma (by design)_: Data or form wiring with no visual face in the closed field. |
 
 #### `ariaDescribedBy`
 
@@ -155,6 +155,8 @@ The query text the field shows. Updated as the user types and when a
 result is chosen (to that result's value); clearing empties it. Setting it
 fills the field without firing any event.
 
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `clearButtonText`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isActiveDropdown`, `isDynamic`, `isEmpty`, `maxlength`, `placeholder`, `position`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+
 ## Variant axes
 
 ### `label` (Figma property "Label")
@@ -171,9 +173,11 @@ _No interaction states recorded._
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The results: one `<al-list>` of `<al-list-item value="…" variant="static">` elements, filtered by you. | — | — |
-| `emptyMessage` | Content shown in the panel instead of the results while `isEmpty` is set, e.g. "No products match". | — | — |
-| `error` | Replaces the `errorNote` text with custom content; shown only while `isError` is set. | — | — |
+| `emptyMessage` | Content shown in the panel instead of the results while `isEmpty` is set, e.g. "No products match". | — | not expressed (by design): Popup-only: shown in the open results panel while isEmpty is set; the closed field this set draws is unchanged. |
+| `error` | Replaces the `errorNote` text with custom content; shown only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
 | `field-note` | Replaces the `fieldNote` text with custom content (an `<al-field-note>`). | — | — |
+
+**Figma-expression opt-out (T27):** `emptyMessage`, `error` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 

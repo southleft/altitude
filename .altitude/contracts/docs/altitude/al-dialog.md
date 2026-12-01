@@ -30,10 +30,10 @@ search (`al-command-palette`).
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `closeButtonText` | string | — | `'Close'` | — |
+| `closeButtonText` | string | — | `'Close'` | _not expressed in Figma (by design)_: Accessibility only: the accessible name of the close button; nothing is drawn. |
 | `disableClickOutside` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `heading` | string | — | — | _not expressed in Figma (by design)_ |
-| `isActive` | boolean | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_: The set draws the open panel; the closed state renders nothing to draw. |
 | `transitionDelay` | number | — | `400` | _not expressed in Figma (by design)_ |
 | `width` | number | — | — | _not expressed in Figma (by design)_ |
 
@@ -67,7 +67,7 @@ the open transition. Lower it if you shorten the transition.
 Width of the dialog panel in pixels, applied through `--al-dialog-container-width`. Omit it
 to size the panel to its content (between the small and medium layout widths).
 
-**Figma-expression opt-out (T27):** `disableClickOutside`, `heading`, `transitionDelay`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `closeButtonText`, `disableClickOutside`, `heading`, `isActive`, `transitionDelay`, `width` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -83,8 +83,10 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 | --- | --- | --- | --- |
 | `(default)` | The dialog body. | — | — |
 | `footer` | The dialog's actions, below the body. | — | — |
-| `header` | Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name. | — | — |
-| `trigger` | Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space. | — | — |
+| `header` | Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name. | — | not expressed (by design): Rich content in the header row beside or instead of the heading string; the set draws the header with its heading text. |
+| `trigger` | Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space. | — | not expressed (by design): The trigger is a separate control (its own set), composed beside the panel this set draws. |
+
+**Figma-expression opt-out (T27):** `header`, `trigger` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 

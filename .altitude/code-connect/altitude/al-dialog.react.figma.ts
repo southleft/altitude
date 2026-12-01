@@ -8,7 +8,8 @@
  * Figma "Dialog" (3704:13290) -> React.
  * Mapped: nested components -> default slot.
  * Not mapped (reasons in skipped.json): Text (TEXT).
- * Omitted by the contract: disableClickOutside; heading; transitionDelay; width.
+ * Omitted by the contract: closeButtonText; disableClickOutside; heading; isActive;
+ *   transitionDelay; width.
  */
 import figma from 'figma'
 

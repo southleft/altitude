@@ -35,8 +35,8 @@ API it falls back to absolute positioning, which such a container clips.
 ## Figma
 
 - Component set: **Select**
-- Node id: `3704:13389` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3704-13389)
+- Node id: `4166:3646` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-3646)
 
 ## Props (19)
 
@@ -49,7 +49,7 @@ API it falls back to absolute positioning, which such a container clips.
 | `fieldNote` | string | — | — | _not expressed in Figma (by design)_ |
 | `hasSearch` | boolean | — | `false` | _not expressed in Figma (by design)_ |
 | `hideLabel` | boolean | — | — | **Label** (VARIANT): `Hidden`, `Shown` |
-| `isActive` (deprecated) | boolean | — | — | — |
+| `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated with no visible effect (select.ts @deprecated). |
 | `isActiveDropdown` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Error` |
@@ -59,7 +59,7 @@ API it falls back to absolute positioning, which such a container clips.
 | `label` | string | — | `'Label'` | **Label** (VARIANT): `Hidden`, `Shown` |
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
 | `placeholder` | string | — | — | _not expressed in Figma (by design)_ |
-| `searchLabel` | string | — | `'Filter options'` | — |
+| `searchLabel` | string | — | `'Filter options'` | _not expressed in Figma (by design)_: Popup-only: the accessible label and placeholder of the hasSearch filter box inside the open panel; the closed field this set draws is unchanged. |
 | `value` | string | — | — | _not expressed in Figma (by design)_ |
 
 #### `align`
@@ -144,7 +144,8 @@ visually but keep it for screen readers, add `hideLabel`.
 #### `name`
 
 Form field name: inside a `<form>`, `value` is submitted under this name
-(the select is form-associated).
+(the select is form-associated). Reflected to the host attribute, which is what form
+association reads (`@lit/react` sets it as a property).
 
 #### `placeholder`
 
@@ -166,7 +167,7 @@ Compatibility: a `value` that matches no option's value but does match an
 option's text still selects that option and is then replaced by that
 option's value (with a dev warning). Matching by text is deprecated.
 
-**Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `hasSearch`, `isActiveDropdown`, `isOptional`, `isReadonly`, `isRequired`, `name`, `placeholder`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `align`, `ariaDescribedBy`, `errorNote`, `fieldId`, `fieldNote`, `hasSearch`, `isActive`, `isActiveDropdown`, `isOptional`, `isReadonly`, `isRequired`, `name`, `placeholder`, `searchLabel`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -200,8 +201,10 @@ option's value (with a dev warning). Matching by text is deprecated.
 | --- | --- | --- | --- |
 | `(default)` | The options: `<al-list-item value="…">` elements, optionally wrapped in one `<al-list>`. | — | — |
 | `before` | Optional leading content inside the field, e.g. an `<al-icon>`. | — | — |
-| `error` | Replaces the `errorNote` text with custom content; shown only while `isError` is set. | — | — |
+| `error` | Replaces the `errorNote` text with custom content; shown only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
 | `field-note` | Replaces the `fieldNote` text with custom content (an `<al-field-note>`). | — | — |
+
+**Figma-expression opt-out (T27):** `error` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 
@@ -218,9 +221,9 @@ option's value (with a dev warning). Matching by text is deprecated.
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Label=hidden` (source: `measured`)
+**Anatomy case measured:** `Label=shown` (source: `measured`)
 
-### Root — `<div class="al-c-select al-has-hidden-label al-c-select--align-bottom">`
+### Root — `<div class="al-c-select al-c-select--align-bottom">`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |

@@ -39,12 +39,12 @@ item: the slotted text is already the accessible name.
 | `groupId` | string | — | — | _not expressed in Figma (by design)_ |
 | `href` | string | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
-| `isExpandableHeader` (deprecated) | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
+| `isExpandableHeader` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated (menu-item.ts @deprecated: use groupId); the Role axis draws the header. |
 | `isExpanded` | boolean | — | — | _not expressed in Figma (by design)_ |
-| `isFocused` (deprecated) | boolean | — | — | **State** (VARIANT): `Default`, `Disabled`, `Focus` |
+| `isFocused` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_: Deprecated with no effect (menu-item.ts @deprecated); the State axis draws focus. |
 | `isHeader` | boolean | — | — | **Role** (VARIANT): `Expandable`, `Header`, `Item` |
 | `isSelected` | boolean | — | — | **Selected** (VARIANT): `No`, `Yes` |
-| `label` | string | — | — | — |
+| `label` | string | — | — | _not expressed in Figma (by design)_: Accessibility only: the aria-label of an icon-only item; nothing is drawn. |
 | `linkTitle` | string | — | — | _not expressed in Figma (by design)_ |
 | `target` | enum | `_blank`, `_parent`, `_self`, `_top` | — | _not expressed in Figma (by design)_ |
 | `value` | string | — | — | _not expressed in Figma (by design)_ |
@@ -116,21 +116,11 @@ icon-only menu items where there is no visible text. Setting both
 `label="Edit"` and the slot to "Edit" produces a duplicate
 accessible name.
 
-**Figma-expression opt-out (T27):** `groupId`, `href`, `isExpanded`, `linkTitle`, `target`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `groupId`, `href`, `isExpandableHeader`, `isExpanded`, `isFocused`, `label`, `linkTitle`, `target`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
 ### `isDisabled` (Figma property "State")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Disabled`, `Focus`
-
-### `isExpandableHeader` (Figma property "Role")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Expandable`, `Header`, `Item`
-
-### `isFocused` (Figma property "State")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Disabled`, `Focus`

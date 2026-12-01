@@ -4,12 +4,13 @@ import { buildVariantDescription, buildDescription, summaryOf } from '../contrac
 
 const contract = (tag) => JSON.parse(readFileSync(new URL(`../../.altitude/contracts/altitude/${tag}.contract.json`, import.meta.url)));
 const describe = (tag, variant) => buildVariantDescription(contract(tag), tag, variant, 'https://example.test/docs');
-assert.match(describe('al-tab', 'State=Focus, Active=Yes'), /isActive="true"/);
-assert.doesNotMatch(describe('al-tab', 'State=Default, Active=No'), /isActive="(?:true|false)"/);
+// Decision #12 (2026-11-29 audit): Tab's axis is Selected (aria-selected), paired to isActive.
+assert.match(describe('al-tab', 'State=Focus, Selected=Yes'), /isActive="true"/);
+assert.doesNotMatch(describe('al-tab', 'State=Default, Selected=No'), /isActive="(?:true|false)"/);
 assert.match(describe('al-combobox', 'Label=Hidden'), /hideLabel="true"/);
 assert.doesNotMatch(describe('al-combobox', 'Label=Shown'), /hideLabel="(?:true|false)"/);
 assert.match(describe('al-badge', 'Shape=Dot'), /isDot="true"/);
-assert.match(describe('al-tab', 'State=Focus, Active=Yes'), /transient browser interaction/);
+assert.match(describe('al-tab', 'State=Focus, Selected=Yes'), /transient browser interaction/);
 assert.match(describe('al-tab', 'Unknown=Something'), /unmapped; this example does not reproduce/);
 assert.match(describe('al-banner', 'Dismissible=Yes'), /isDismissible="true"/);
 assert.match(describe('al-checkbox', 'State=Error, Checked=Off'), /isError="true"/);

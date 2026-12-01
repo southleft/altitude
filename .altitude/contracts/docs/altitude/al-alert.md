@@ -25,8 +25,8 @@ alert pauses the countdown.
 ## Figma
 
 - Component set: **Alert**
-- Node id: `4153:17588` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-17588)
+- Node id: `4166:23968` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-23968)
 
 ## Props (8)
 
@@ -34,7 +34,7 @@ alert pauses the countdown.
 | --- | --- | --- | --- | --- |
 | `autoClose` | boolean | — | `false` | _not expressed in Figma (by design)_ |
 | `autoCloseDelay` | number | — | `3` | _not expressed in Figma (by design)_ |
-| `closeLabel` | string | — | `'Close'` | — |
+| `closeLabel` | string | — | `'Close'` | _not expressed in Figma (by design)_: Accessibility only: the accessible name of the close button; nothing is drawn. |
 | `heading` | string | — | — | **Heading** (VARIANT): `No`, `Yes` |
 | `isActive` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDismissible` | boolean | — | — | — |
@@ -86,7 +86,7 @@ Tone of the alert: info (the default), success, warning or danger.
 - **warning** renders a warning state: warning icon on a warning-tinted surface
 - **danger** renders an error state: danger icon on a danger-tinted surface
 
-**Figma-expression opt-out (T27):** `autoClose`, `autoCloseDelay`, `isActive`, `title` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `autoClose`, `autoCloseDelay`, `closeLabel`, `isActive`, `title` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -110,7 +110,9 @@ _No interaction states recorded._
 | --- | --- | --- | --- |
 | `(default)` | The message text, shown under the `heading`. | — | — |
 | `action` | An optional action, typically an `<al-button size="sm">`, shown at the end of the alert. | — | — |
-| `icon` | Replaces the variant's default icon. | — | — |
+| `icon` | Replaces the variant's default icon. | — | not expressed (by design): Replaces the variant icon with custom content; the Variant axis draws each default icon. |
+
+**Figma-expression opt-out (T27):** `icon` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (2)
 
@@ -126,7 +128,7 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=default,Dismissible=no,Heading=no` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Dismissible=no,Heading=no,Action=no` (source: `measured`)
 
 ### Root — `<div class="al-c-alert al-is-active">`
 

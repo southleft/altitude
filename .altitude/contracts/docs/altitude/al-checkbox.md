@@ -141,8 +141,10 @@ The value submitted with `name` while the checkbox is checked (`"on"` when unset
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The label text. It stays the checkbox's accessible name even when `hideLabel` hides it visually. | — | — |
-| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | — |
-| `field-note` | Rich content to show instead of the `fieldNote` text. | — | — |
+| `error` | Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
+| `field-note` | Rich content to show instead of the `fieldNote` text. | — | not expressed (by design): Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits. |
+
+**Figma-expression opt-out (T27):** `error`, `field-note` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (1)
 

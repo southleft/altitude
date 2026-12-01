@@ -26,7 +26,7 @@
     },
     {
       "name": "columns",
-      "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.\n- `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.\n- `min`, `max`, `low`, `high`, `optimum` (meter): numbers that apply to every row, as on `al-meter`. `minKey`, `maxKey`, `lowKey`, `highKey`, `optimumKey` name a row property holding that row's own number, and win.\n- `valueTextKey` (meter): the row property holding the value as people say it (\"8 of 40\").\n\nEvery `…Key` names a property of each row, so rows can stay the flat records an API returns.\nUnknown fields and misspellings (`numeric`, `sortable`, `align: \"right\"`) are reported in the\nconsole instead of being ignored in silence.",
+      "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.\n- `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.\n- `min`, `max`, `low`, `high`, `optimum` (meter): numbers that apply to every row, as on `al-meter`. `minKey`, `maxKey`, `lowKey`, `highKey`, `optimumKey` name a row property holding that row's own number, and win.\n- `valueTextKey` (meter): the row property holding the value as people say it (\"8 of 40\").\n\nEvery `…Key` names a property of each row, so rows can stay the flat records an API returns.\nUnknown fields and misspellings (`numeric`, `sortable`, `align: \"right\"`) are reported in the\nconsole instead of being ignored in silence.",
       "type": "string",
       "rawType": "Array<ALTableColumn>",
       "bindings": {
@@ -40,7 +40,7 @@
     },
     {
       "name": "data",
-      "description": "The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair it with\n`columns`.\n\nWhat a cell shows depends on its column's `cellType`:\n- `text`, `numeric`: the value as written. The table never formats numbers: pass \"1,184\" or \"$512.00\", not 1184.\n- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`.\n- `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.\n- `delta`: the value is the formatted, signed change (\"+$277.20\") and `row[trendKey]` its direction; an `al-delta`.\n- `meter`: the value is a number; an `al-meter` (size sm, label hidden) named \"<row label>, <column label>\".\n- `sparkline`: the value is an array of numbers, oldest first (`null` is a gap); an `al-sparkline` named the same way.\n\nA DOM `Node` set from JavaScript renders as-is in any cell: the escape hatch for content no\ncell type covers, such as row action buttons. When `columns` or `data` is missing, or is not\nvalid JSON (reported in the console), the default slot renders instead.",
+      "description": "The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair it with\n`columns`.\n\nWhat a cell shows depends on its column's `cellType`:\n- `text`, `numeric`: the value as written. The table never formats numbers: pass \"1,184\" or \"$512.00\", not 1184.\n- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`. The URL is judged as the browser parses it, so only http:, https:, mailto:, tel: and relative URLs become links.\n- `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.\n- `delta`: the value is the formatted, signed change (\"+$277.20\") and `row[trendKey]` its direction; an `al-delta`.\n- `meter`: the value is a number; an `al-meter` (size sm, label hidden) named \"<row label>, <column label>\".\n- `sparkline`: the value is an array of numbers, oldest first (`null` is a gap); an `al-sparkline` named the same way.\n\nA DOM `Node` set from JavaScript renders as-is in any cell: the escape hatch for content no\ncell type covers, such as row action buttons. When `columns` or `data` is missing, or is not\nvalid JSON (reported in the console), the default slot renders instead.",
       "type": "string",
       "rawType": "Array<ALTableRow>",
       "bindings": {
@@ -77,7 +77,10 @@
         "code": {
           "attribute": "isCaptionHidden"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Hides the caption, which this set does not draw (caption is omitted); nothing changes on canvas."
+        }
       }
     },
     {
@@ -102,7 +105,7 @@
     },
     {
       "name": "rowKey",
-      "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position, which is reported when selection is on.",
+      "description": "The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)\nand it is written to the row's `data-row-key`. Every row needs a unique value; a row\nwithout one falls back to its position (\"0\", \"1\"…, prefixed with \"#\" when a keyed row already\nuses that value), and both cases are reported when selection is on.",
       "type": "string",
       "rawType": "string",
       "default": "'id'",
@@ -124,7 +127,10 @@
         "code": {
           "attribute": "rowLabelKey"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility only: names the selection checkboxes and chart cells (\"Select <name>\"); nothing is drawn."
+        }
       }
     },
     {
@@ -179,7 +185,9 @@
   "slots": [
     {
       "name": "",
-      "description": "Your own `<table>` markup, rendered only while `columns` or `data` is missing. It gets none of the component's cell styles."
+      "description": "Your own `<table>` markup, rendered only while `columns` or `data` is missing. It gets none of the component's cell styles.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Fallback for hand-written <table> markup, rendered only without columns/data and with none of the component styles; the set draws the data table."
     }
   ],
   "composition": {
@@ -275,6 +283,10 @@
             "direction": "row",
             "align": "normal",
             "justify": "normal",
+            "overflow": [
+              "auto",
+              "auto"
+            ],
             "fillInline": true
           },
           "tokens": {
@@ -1749,6 +1761,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -3223,6 +3239,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -4697,6 +4717,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ],
                 "fillInline": true
               },
               "tokens": {
@@ -6731,6 +6755,10 @@
                 "direction": "row",
                 "align": "normal",
                 "justify": "normal",
+                "overflow": [
+                  "auto",
+                  "auto"
+                ],
                 "fillInline": true
               },
               "tokens": {

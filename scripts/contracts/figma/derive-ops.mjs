@@ -103,7 +103,11 @@ function ownTextLeafNodes(root, literalClasses = new Set()) {
   const visit = (n, isRoot) => {
     if (!n) return;
     if (!isRoot) {
-      if (n.component) return;
+      // An arrangement primitive (al-layout) has no set and is BUILT as plain
+      // frames, so text inside it is this component's own (2026-11-30, al-card:
+      // the header copy sits in two nested al-layouts and lost its Header
+      // property). Same read-through rule as coverageMisses.
+      if (n.component && !ARRANGEMENT_PRIMITIVES.includes(n.component)) return;
       if (n.box && n.box.w <= 2 && n.box.h <= 2) return;
       if (n.svg || n.spacer) return;
       const kids = n.children || [];
@@ -169,6 +173,15 @@ function coverageMisses({ contract, variantProp, caseAxisBacking, axes, layoutBo
   }
   const optionKeys = new Set(axes.flatMap((a) => a.values.filter((v) => v !== a.default)).map(normKey));
   for (const p of contract.props || []) if (optionKeys.has(normKey(String(p.name).replace(/^(is|has)(?=[A-Z])/, '')))) props.add(p.name);
+  // A hide<Axis> prop is the Hidden option of the axis it names, as
+  // State=Disabled names isDisabled: Label=Hidden <- hideLabel (2026-11-30,
+  // rules-finish). An uncurated Label case axis is backed by the `label`
+  // string prop (strippedPropKey), so without this textarea, select and search
+  // named a hideLabel their own Label axis draws.
+  for (const a of axes) {
+    if (!a.values.some((v) => normKey(v) === 'hidden')) continue;
+    for (const p of contract.props || []) if (normKey(p.name) === normKey(`hide${a.name}`)) props.add(p.name);
+  }
   for (const b of layoutBooleans) {
     if (b.isOmit) continue;
     if (b.kind === 'fullWidth') props.add(fullWidthName);
@@ -517,7 +530,27 @@ export function buildOps(contract, {
   const defaultFromCode = codeDefault
     ? variantValues.find((v) => normKey(v) === normKey(codeDefault))
     : undefined;
-  const variantDefault = defaultFromCode || (variantValues.includes('Primary') ? 'Primary' : variantValues[0]);
+  // No code default: the attribute is unset, which is the option the
+  // measurement matrix spells 'default' (plan.mjs enumAxis renders the
+  // 'default' value by omitting the attribute). al-toast (2026-11-30,
+  // regen-al-toast): alphabetical-first made Danger the set default although
+  // an unset toast draws no status icon at all.
+  // The same unset case may be RENAMED by curation: a caseAxes entry for the
+  // enum dimension whose valueMap spells the measured 'default' (al-alert:
+  // default -> Info, the option the code calls what an omitted variant
+  // renders). That named option is the default (2026-11-30, regen-al-alert:
+  // the set defaulted to Danger, alphabetical-first, since the variantDefault
+  // fallback above stopped seeing a 'Default' option).
+  const unsetCaseEntry = !codeDefault && variantProp
+    ? (config.caseAxes || []).find((e) => e && e.valueMap && (e.prop === variantProp.name || normKey(e.dimension || '') === normKey(variantAxisName)))
+    : null;
+  const defaultFromUnsetCase = unsetCaseEntry && variantValues.includes(unsetCaseEntry.valueMap.default)
+    ? unsetCaseEntry.valueMap.default
+    : undefined;
+  const variantDefault = defaultFromCode
+    || (variantValues.includes('Primary') ? 'Primary' : null)
+    || defaultFromUnsetCase
+    || (!codeDefault && variantValues.includes('Default') ? 'Default' : variantValues[0]);
   const variantAxis = variantValues.length
     ? {
         name: variantAxisName,
@@ -670,6 +703,7 @@ export function buildOps(contract, {
     return new Set(byValue.values()).size === byValue.size ? byValue : null; // two values at one width: not a breakpoint either
   };
   const caseAxisDefs = [];
+  const caseValueOmissions = []; // joined into degradations once that list exists
   // What backs each fanned case axis (its props, or its slot): read by the
   // coverage misses below, kept out of the ops axes so their bytes stay put.
   const caseAxisBacking = [];
@@ -680,7 +714,19 @@ export function buildOps(contract, {
       dimValues.get(k).add(v);
     }
     const curated = new Map((config.caseAxes || []).map((e) => [e.dimension, e]));
-    for (const [dim, values] of [...dimValues.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [dim, measuredValues] of [...dimValues.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      // `omitValues` on a curated case axis (2026-11-30, al-select): a measured
+      // value whose case renders byte-identical to the default case earns no
+      // variant ("only styled states earn a variant", the State-axis rule
+      // above). Select's Readonly shot equals its Default shot pixel for pixel,
+      // so `omitValues: ["Readonly"]` drops it here, by name, instead of
+      // fanning out a duplicate row. Positive and named: only the listed raw
+      // values are dropped, and the ops degradations record each one.
+      const omitList = (config.caseAxes || []).find((e) => e.dimension === dim)?.omitValues;
+      const values = Array.isArray(omitList) && omitList.length
+        ? new Set([...measuredValues].filter((v) => !omitList.includes(v)))
+        : measuredValues;
+      if (Array.isArray(omitList)) for (const v of omitList) if (measuredValues.has(v)) caseValueOmissions.push(`case-value-omitted:${dim}=${v} — curated omitValues (figma.gen.json caseAxes); its measured case is not drawn as a variant.`);
       if (values.size < 2) continue;
       if (variantProp && (normKey(dim) === normKey(variantProp.name) || normKey(dim) === normKey(variantProp.bindings?.figma?.property || ''))) continue; // the enum axis owns this dimension (conditionalBindings), never a case axis
       const cur = curated.get(dim);
@@ -994,6 +1040,7 @@ export function buildOps(contract, {
   const nestedSets = nestedTags.map((t) => ({ tag: t, setName: nestedSetNames[t] || titleCaseTag(t) }));
 
   const degradations = [];
+  degradations.push(...caseValueOmissions);
   if (!root) degradations.push('anatomy unavailable on this contract — no structural/token facts to build from.');
   // A case axis named State that already carries the option (al-date-picker's
   // Default/Disabled/Error compound) supplies that state from its own measured

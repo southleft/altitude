@@ -34,8 +34,8 @@ slotted chart keeps its own name: give the sparkline or meter a `label`.
 ## Figma
 
 - Component set: **Stat**
-- Node id: `4153:16663` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-16663)
+- Node id: `4166:24369` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-24369)
 
 ## Props (8)
 

@@ -51,7 +51,7 @@ and `isError` sets `aria-invalid="true"`. Neither note is a live region.
 | `isActive` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isDisabled` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
 | `isError` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
-| `isFocused` | boolean | — | — | **State** (VARIANT): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover` |
+| `isFocused` | boolean | — | — | _not expressed in Figma (by design)_: Autofocus on first render, not a focus state (the State axis draws focus); no visual face. |
 | `isOptional` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isReadonly` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isRequired` | boolean | — | — | _not expressed in Figma (by design)_ |
@@ -209,7 +209,7 @@ The field's text.
 Set it to prefill the field; it updates as the user types, and it is what
 the owning form submits.
 
-**Figma-expression opt-out (T27):** `ariaDescribedBy`, `autoComplete`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isOptional`, `isReadonly`, `isRequired`, `label`, `max`, `maxLength`, `min`, `minLength`, `name`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaDescribedBy`, `autoComplete`, `errorNote`, `fieldId`, `fieldNote`, `isActive`, `isFocused`, `isOptional`, `isReadonly`, `isRequired`, `label`, `max`, `maxLength`, `min`, `minLength`, `name`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -219,11 +219,6 @@ the owning form submits.
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
 
 ### `isError` (Figma property "State")
-
-- Code values: —
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
-
-### `isFocused` (Figma property "State")
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Active`, `Default`, `Disabled`, `Error`, `Focus`, `Hover`
@@ -243,8 +238,10 @@ the owning form submits.
 | --- | --- | --- | --- |
 | `after` | Content inside the field after the text: an icon, a unit ("kg") or a small control. Not clickable by default; see `--al-input-slot-after-pointer-events`. | — | — |
 | `before` | Content inside the field before the text, typically one decorative `al-icon` (sized to 20px for you). Not clickable by default; see `--al-input-slot-before-pointer-events`. | — | — |
-| `error` | Replaces the `errorNote` text with your own content. Shown only while `isError` is set; not referenced by `aria-describedby`. | — | — |
+| `error` | Replaces the `errorNote` text with your own content. Shown only while `isError` is set; not referenced by `aria-describedby`. | — | not expressed (by design): Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits. |
 | `field-note` | Replaces the `fieldNote` text with your own content (for example an `al-field-note` with an icon). Slotted content cannot be referenced by the input's `aria-describedby`, so prefer `fieldNote` when the text alone is enough. | — | — |
+
+**Figma-expression opt-out (T27):** `error` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (1)
 
@@ -298,8 +295,6 @@ the owning form submits.
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
-| border-top-color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 | opacity | `--al-theme-opacity-disabled` | `theme/opacity/disabled` |
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
@@ -312,9 +307,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-input`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (19)
+## Tokens referenced (20)
 
-`--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-bold`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-border-primary-default`, `--al-theme-color-border-primary-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
+`--al-theme-border-radius`, `--al-theme-border-width`, `--al-theme-color-background-neutral-default`, `--al-theme-color-border-neutral-bold`, `--al-theme-color-border-neutral-strong`, `--al-theme-color-border-primary-default`, `--al-theme-color-border-primary-weak`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-faint`, `--al-theme-color-content-neutral-weak`, `--al-theme-opacity-disabled`, `--al-theme-size-control`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`
 
 ---
 

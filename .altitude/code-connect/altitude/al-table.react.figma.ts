@@ -8,7 +8,8 @@
  * Figma "Table" (3558:62965) -> React.
  * Mapped: Selectable -> isSelectable.
  * Not mapped (reasons in skipped.json): State (VARIANT); Text (TEXT).
- * Omitted by the contract: caption; columns; data; rowKey; sortDirection; sortKey.
+ * Omitted by the contract: caption; columns; data; isCaptionHidden; rowKey; rowLabelKey;
+ *   sortDirection; sortKey.
  * Deprecated in code, never mapped: hideCaption.
  */
 import figma from 'figma'

@@ -19,7 +19,10 @@
         "code": {
           "attribute": "ariaDescribedBy"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility wiring (aria-describedby); no visual face."
+        }
       }
     },
     {
@@ -44,7 +47,10 @@
         "code": {
           "attribute": "clearButtonText"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility only: the accessible name of the clear button; nothing is drawn."
+        }
       }
     },
     {
@@ -56,7 +62,10 @@
         "code": {
           "attribute": "errorNote"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "The note text is the nested Field Note instance, whose Text a designer edits."
+        }
       }
     },
     {
@@ -68,7 +77,10 @@
         "code": {
           "attribute": "fieldId"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field."
+        }
       }
     },
     {
@@ -80,7 +92,10 @@
         "code": {
           "attribute": "fieldNote"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "The note text is the nested Field Note instance, whose Text a designer edits."
+        }
       }
     },
     {
@@ -106,7 +121,10 @@
         "code": {
           "attribute": "isActive"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Deprecated with no visible effect (search.ts @deprecated)."
+        }
       }
     },
     {
@@ -119,7 +137,10 @@
         "code": {
           "attribute": "isActiveDropdown"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: whether the results panel is open; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -143,7 +164,10 @@
         "code": {
           "attribute": "isDynamic"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: chooses the results panel side when it opens; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -155,7 +179,10 @@
         "code": {
           "attribute": "isEmpty"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: swaps the open results panel for the emptyMessage slot; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -199,7 +226,10 @@
         "code": {
           "attribute": "maxlength"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field."
+        }
       }
     },
     {
@@ -211,7 +241,10 @@
         "code": {
           "attribute": "placeholder"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Hint text the field draws as a string; no component property carries it (as al-combobox and al-select omit theirs)."
+        }
       }
     },
     {
@@ -228,7 +261,10 @@
         "code": {
           "attribute": "position"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: which side of the field the results panel opens on; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -240,7 +276,10 @@
         "code": {
           "attribute": "value"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Data or form wiring with no visual face in the closed field."
+        }
       }
     }
   ],
@@ -265,11 +304,15 @@
     },
     {
       "name": "emptyMessage",
-      "description": "Content shown in the panel instead of the results while `isEmpty` is set, e.g. \"No products match\"."
+      "description": "Content shown in the panel instead of the results while `isEmpty` is set, e.g. \"No products match\".",
+      "figmaOmit": true,
+      "figmaOmitReason": "Popup-only: shown in the open results panel while isEmpty is set; the closed field this set draws is unchanged."
     },
     {
       "name": "error",
-      "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set."
+      "description": "Replaces the `errorNote` text with custom content; shown only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",

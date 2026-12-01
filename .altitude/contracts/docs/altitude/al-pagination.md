@@ -108,10 +108,12 @@ _No interaction states recorded._
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `inpage-label` | Replaces the range label of the compact pager (`variant="small"`, and the full pager on narrow viewports). | — | — |
-| `label` | Replaces the "Viewing 1 - 20 of 200" range label of the full pager (use it to localise the text). | — | — |
-| `next` | Replaces the next-page icon. Rendered by `variant="small"` and the wide full pager; the narrow full pager keeps the icon. | — | — |
-| `prev` | Replaces the previous-page icon. Rendered by `variant="small"` and the wide full pager; the narrow full pager keeps the icon. | — | — |
+| `inpage-label` | Replaces the range label of the compact pager (`variant="small"`, and the full pager on narrow viewports). | — | not expressed (by design): Rich content in place of the built-in compact range label (localisation); the set draws that label as text. |
+| `label` | Replaces the "Viewing 1 - 20 of 200" range label of the full pager (use it to localise the text). | — | not expressed (by design): Rich content in place of the built-in "Viewing 1 - 20 of 200" label (localisation); the set draws that label as text. |
+| `next` | Replaces the next-page icon. Rendered by `variant="small"` and the wide full pager; the narrow full pager keeps the icon. | — | not expressed (by design): Replaces the built-in next-page icon with custom content; the set draws the default icon. |
+| `prev` | Replaces the previous-page icon. Rendered by `variant="small"` and the wide full pager; the narrow full pager keeps the icon. | — | not expressed (by design): Replaces the built-in previous-page icon with custom content; the set draws the default icon. |
+
+**Figma-expression opt-out (T27):** `inpage-label`, `label`, `next`, `prev` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (1)
 

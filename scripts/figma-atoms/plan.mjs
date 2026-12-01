@@ -302,15 +302,55 @@ export const PLAN = [
       Variant: enumAxis('variant', ['success', 'warning', 'danger']),
       Dismissible: boolAxis('isDismissible', 'no', 'yes'),
       Heading: { values: ['no', 'yes'], attrs: (v) => (v === 'yes' ? { heading: 'Heads up.' } : {}) },
+      // Action (2026-11-30, regen-al-alert): the action slot was never measured,
+      // so the set could not draw the small button at the end of the alert.
+      // Slot-only dimension (no attribute); copy and button props follow
+      // alert.stories.ts TemplateWithAction (tertiary, sm, 'View changes').
+      Action: { values: ['no', 'yes'], attrs: () => ({}) },
     },
-    { always: { isactive: true }, slots: text('Alert message'), fill: () => true, fillWidth: 600 }),
+    {
+      always: { isactive: true },
+      slots: (r) => (r.Action === 'yes'
+        ? [
+          { html: 'Alert message' },
+          { html: '<al-button slot="action" variant="tertiary" size="sm">View changes</al-button>' },
+        ]
+        : [{ html: 'Alert message' }]),
+      fill: () => true,
+      fillWidth: 600,
+    }),
 
+  // Content (2026-11-30, regen-al-toast): the set drew only Variant x
+  // Dismissible, so the description line, the slotted actions and the
+  // auto-close progress bar were never measured and Figma could not draw them.
+  // One compound dimension, one region per value, so the set stays 40 variants
+  // rather than a 2x2x2 fan-out of 80. Copy follows toast.stories.ts (title kept
+  // 'Toast message' in every case so one Text property reaches all): the
+  // stories' default description; WithActions' Undo (sm tertiary) and View
+  // archive (sm) buttons. Progress mirrors WithAutoCloseWithProgress: it renders
+  // only with autoClose + showProgress (toast.ts render()); autoclosedelay 6000
+  // keeps the toast open, and its countdown bar near full, while it is measured.
   atom('al-toast', 'Toast',
     {
       Variant: enumAxis('variant', ['info', 'success', 'warning', 'danger']),
       Dismissible: boolAxis('isDismissible', 'no', 'yes'),
+      Content: {
+        values: ['title', 'description', 'actions', 'progress'],
+        attrs: (v) => (v === 'description'
+          ? { description: 'The spring catalog is live on the storefront.' }
+          : v === 'progress' ? { autoclose: true, autoclosedelay: 6000, showprogress: true } : {}),
+      },
     },
-    { always: { isactive: true }, slots: text('Toast message') }),
+    {
+      always: { isactive: true },
+      slots: (r) => (r.Content === 'actions'
+        ? [
+          { html: 'Toast message' },
+          { html: '<al-button slot="actions" size="sm" variant="tertiary">Undo</al-button>' },
+          { html: '<al-button slot="actions" size="sm">View archive</al-button>' },
+        ]
+        : [{ html: 'Toast message' }]),
+    }),
 
   atom('al-heading', 'Heading',
     {
@@ -816,14 +856,28 @@ export const PLAN = [
   // Deps: al-button. Like al-tooltip, this positions against a TRIGGER — with no
   // trigger slot it renders nothing measurable. `isactive` holds it open, which is
   // the only state worth measuring for a Figma set.
+  // Variant and Dismissible (2026-11-30, regen-al-popover): the set drew only
+  // Position, so neither the header close button (isDismissible) nor the flush
+  // menu panel (variant="menu", padding 0) existed in Figma. The menu case
+  // mirrors the story's kebab menu (popover.stories.ts TemplateWithMenu): an
+  // al-menu and no heading; the default case keeps the titled content panel.
   atom('al-popover', 'Popover',
-    { Position: enumAxis('position', ['bottom-center', 'left', 'right']) },
     {
-      always: { isactive: true, heading: 'Popover heading' },
+      Position: enumAxis('position', ['bottom-center', 'left', 'right']),
+      Variant: {
+        values: ['default', 'menu'],
+        attrs: (v) => (v === 'menu' ? { variant: 'menu' } : { heading: 'Popover heading' }),
+      },
+      Dismissible: boolAxis('isDismissible', 'no', 'yes'),
+    },
+    {
+      always: { isactive: true },
       measureRoot: '.al-c-popover__container',
-      slots: () => [
+      slots: (r) => [
         { name: 'trigger', html: '<al-button>Open Popover</al-button>' },
-        { html: 'Popover content' },
+        r.Variant === 'menu'
+          ? { html: '<al-menu label="Row actions"><al-menu-item value="edit">Edit product</al-menu-item><al-menu-item value="duplicate">Duplicate</al-menu-item><al-menu-item value="archive">Archive</al-menu-item></al-menu>' }
+          : { html: 'Popover content' },
       ],
     }),
 
@@ -1165,7 +1219,11 @@ export const PLAN = [
       Icon: boolAxis('__icon', 'no', 'yes'),
     },
     {
-      always: { value: '128', label: 'Deployments', delta: '12%' },
+      // description (2026-11-30, regen-al-stat): the footnote line (stat.ts render(),
+      // p.al-c-stat__description, rendered last) was never measured, so the set could
+      // not draw it. Shown in every case, like label and delta (both optional too);
+      // copy follows stat.stories.ts Hero ('As of 3:59:58 PM ET'), shortened.
+      always: { value: '128', label: 'Deployments', delta: '12%', description: 'As of 3:59 PM ET' },
       slots: (r) => (r.Icon === 'yes' ? [{ html: '<al-icon slot="icon" name="warning-circle"></al-icon>' }] : []),
       states: ['Default'],
       note: 'trend=none is the implicit default. The change line renders whenever delta is set (stat.ts render).',
@@ -1414,13 +1472,27 @@ export const PLAN = [
 
   /* --- southleft BRAND layer (@southleft/sl-web-components) --- */
 
+  // Layout is a measured case dimension (layout="inline" moves the regions into a
+  // wrapping row, card.scss .al-c-card--inline), so derive-ops pairs it with the
+  // `layout` prop by name. The three action slots are filled in every case because
+  // each renders its own region (card.ts render(): the header row's action-right,
+  // the actions row's -start/-end groups); unfilled they were never measured and
+  // the set could not draw them. Content follows the repo's real usages
+  // (apps/*: an "Apply" button at actions-start, a timestamp at actions-end); the
+  // header control is a slotted al-link (the slot's kebab al-button is icon-only,
+  // which has no generated counterpart: altitude-figma-generate trap 14).
   atom('al-card', 'Card',
-    { Variant: enumAxis('variant', ['bare']) },
+    { Variant: enumAxis('variant', ['bare']), Layout: enumAxis('layout', ['inline']) },
     {
-      baseOnly: true, fill: () => true, fillWidth: 360,
+      // Inline is measured wider: at 360 its row wraps every region onto its own
+      // line and reads as a broken stack, not "regions side by side".
+      baseOnly: true, fill: () => true, fillWidth: (r) => (r.Layout === 'inline' ? 640 : 360),
       slots: () => [
         { name: 'header', html: 'Card heading' },
+        { name: 'action-right', el: 'al-link', html: 'Edit' },
         { html: 'Supporting content for the card.' },
+        { name: 'actions-start', el: 'al-button', html: 'Apply' },
+        { name: 'actions-end', html: '2 hours ago' },
         { name: 'footer', html: 'Additional information' },
       ],
     }),

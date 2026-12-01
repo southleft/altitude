@@ -10,7 +10,7 @@
  *   Variant -> variant; Text -> default slot; nested components -> default slot.
  * Not mapped (reasons in skipped.json): Show Text (BOOLEAN).
  * Omitted by the contract: ariaControls; fullWidth; href; isAriaDisabled; isExpanded; isPressed;
- *   name; target; type; value.
+ *   label; name; target; type; value.
  */
 import figma from 'figma'
 

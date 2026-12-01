@@ -31,8 +31,8 @@ shown. Escape closes a dismissible toast only while focus is inside it.
 ## Figma
 
 - Component set: **Toast**
-- Node id: `4153:16065` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4153-16065)
+- Node id: `4166:20101` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-20101)
 
 ## Props (7)
 
@@ -103,7 +103,9 @@ _No interaction states recorded._
 | --- | --- | --- | --- |
 | `(default)` | The toast's title: one short line, e.g. "Changes saved". | — | — |
 | `actions` | Optional actions, typically one or two small `<al-button>`s such as "Undo" or "View". | — | — |
-| `icon` | An icon that replaces the `variant` icon. Rendered in the icon position even when `variant` is unset. | — | — |
+| `icon` | An icon that replaces the `variant` icon. Rendered in the icon position even when `variant` is unset. | — | not expressed (by design): Replaces the variant icon with custom content; the Variant axis draws each default icon. |
+
+**Figma-expression opt-out (T27):** `icon` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (2)
 
@@ -119,7 +121,7 @@ _No interaction states recorded._
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Variant=default,Dismissible=no` (source: `measured`)
+**Anatomy case measured:** `Variant=default,Dismissible=no,Content=title` (source: `measured`)
 
 ### Root — `<div class="al-c-toast al-is-active">`
 

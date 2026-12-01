@@ -38,19 +38,19 @@ its own (plain text) is given a tab stop and opens with Enter or Space.
 ## Figma
 
 - Component set: **Popover**
-- Node id: `3702:12374` (pinned)
-- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3702-12374)
+- Node id: `4166:15426` (pinned)
+- [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=4166-15426)
 
 ## Props (6)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `heading` | string | — | — | _not expressed in Figma (by design)_ |
-| `isActive` | boolean | — | — | — |
+| `isActive` | boolean | — | — | _not expressed in Figma (by design)_: The set draws the open panel; the closed state renders nothing to draw. |
 | `isDismissible` | boolean | — | — | — |
 | `position` | string | `\| 'bottom-center' \| 'bottom-right' \| 'bottom-left' \| 'top-center' \| 'top-right' \| 'top-left' \| 'left' \| 'left-top' \| 'right' \| 'right-top'` | `'bottom-left'` | **Position** (VARIANT): `Bottom-center`, `Default`, `Left`, `Right` |
 | `transitionDelay` | number | — | `400` | _not expressed in Figma (by design)_ |
-| `variant` | enum | `default`, `menu` | — | — |
+| `variant` | enum | `default`, `menu` | — | **Variant** (VARIANT): `Default`, `Menu` |
 
 #### `heading`
 
@@ -93,7 +93,7 @@ The panel style.
 - **menu** removes the padding and the trigger offset, so an `al-menu` sits flush, and
   selecting an `al-menu-item` inside closes the popover
 
-**Figma-expression opt-out (T27):** `heading`, `transitionDelay` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `heading`, `isActive`, `transitionDelay` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -101,6 +101,11 @@ The panel style.
 
 - Code values: —
 - Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Bottom-center`, `Default`, `Left`, `Right`
+
+### `variant` (Figma property "Variant")
+
+- Code values: `default`, `menu`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Menu`
 
 ## States
 
@@ -112,8 +117,10 @@ The panel style.
 | --- | --- | --- | --- |
 | `(default)` | The body of the panel. | — | — |
 | `footer` | Footer content below the body, such as actions (put several in an `<al-layout direction="row" justify="end" grow>`). | — | — |
-| `header` | Header content shown beside the heading, above the body. | — | — |
-| `trigger` | The control that opens and closes the panel, usually an `<al-button>` (an icon-only one needs `hideText` and `label`). | — | — |
+| `header` | Header content shown beside the heading, above the body. | — | not expressed (by design): Rich content in the header row beside the heading string; the set draws the header with its heading text. |
+| `trigger` | The control that opens and closes the panel, usually an `<al-button>` (an icon-only one needs `hideText` and `label`). | — | not expressed (by design): The trigger is a separate control (its own set), composed beside the panel this set draws. |
+
+**Figma-expression opt-out (T27):** `header`, `trigger` are curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 
@@ -130,7 +137,7 @@ The panel style.
 
 ## Anatomy & token bindings
 
-**Anatomy case measured:** `Position=bottom-center` (source: `measured`)
+**Anatomy case measured:** `Position=default,Variant=default,Dismissible=no` (source: `measured`)
 
 ### Root — `<div class="al-c-popover__container">`
 
@@ -143,9 +150,9 @@ The panel style.
 | border-top-left-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
 | border-top-right-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
 | box-shadow | `--al-theme-box-shadow-lg` | `theme/box-shadow/lg` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
 | column-gap | `--al-theme-space` | `theme/space/@` |
 | gap | `--al-theme-space` | `theme/space/@` |
-| padding | `--al-theme-space` | `theme/space/@` |
 | padding-bottom | `--al-theme-space` | `theme/space/@` |
 | padding-left | `--al-theme-space` | `theme/space/@` |
 | padding-right | `--al-theme-space` | `theme/space/@` |

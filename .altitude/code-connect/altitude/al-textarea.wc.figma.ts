@@ -6,11 +6,10 @@
  * From .altitude/contracts/altitude/al-textarea.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Textarea" (3544:49378) -> Web Components.
- * Mapped: Show Label -> hideLabel; State -> isDisabled; State -> isError; State -> isFocused;
- *   Text -> label; Show Helper -> shows slot "field-note";
- *   nested al-field-note -> slot "field-note".
- * Omitted by the contract: ariaDescribedBy; cols; errorNote; fieldId; fieldNote; isOptional;
- *   isReadonly; isRequired; maxLength; minLength; name; placeholder; rows; value.
+ * Mapped: Show Label -> hideLabel; State -> isDisabled; State -> isError; Text -> label;
+ *   Show Helper -> shows slot "field-note"; nested al-field-note -> slot "field-note".
+ * Omitted by the contract: ariaDescribedBy; cols; errorNote; fieldId; fieldNote; isFocused;
+ *   isOptional; isReadonly; isRequired; maxLength; minLength; name; placeholder; rows; value.
  * Deprecated in code, never mapped: isActive.
  */
 import figma from 'figma'
@@ -23,8 +22,6 @@ const hideLabel = instance.getBoolean('Show Label', { true: undefined, false: tr
 const isDisabled = instance.getEnum('State', { Disabled: true })
 // State (VARIANT) -> isError
 const isError = instance.getEnum('State', { Error: true })
-// State (VARIANT) -> isFocused
-const isFocused = instance.getEnum('State', { Focus: true })
 // Text (TEXT) -> label
 const label = instance.getString('Text')
 // Show Helper (BOOLEAN) -> shows slot "field-note"
@@ -34,7 +31,7 @@ const fieldNoteChildren = instance.findConnectedInstances((node) => node.codeCon
   ${node.executeTemplate().metadata.props.slotFieldNote}`)
 
 export default {
-  example: figma.code`<al-textarea${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${isFocused ? ' isFocused' : ''}${label ? ` label="${label}"` : ''}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</al-textarea>`,
+  example: figma.code`<al-textarea${hideLabel ? ' hideLabel' : ''}${isDisabled ? ' isDisabled' : ''}${isError ? ' isError' : ''}${label ? ` label="${label}"` : ''}>${showHelper ? fieldNoteChildren : ''}${showHelper && fieldNoteChildren.length ? '\n' : ''}</al-textarea>`,
   imports: [
     'import { registerAltitude } from \'@southleft/al-web-components/directives/register\'',
     'import { ALTextarea } from \'@southleft/al-web-components/components/textarea\'',

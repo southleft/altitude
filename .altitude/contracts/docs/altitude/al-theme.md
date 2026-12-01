@@ -10,9 +10,10 @@ nothing of its own (`display: contents`), so it never affects layout.
 
 A theme host does not choose the design system. The palette comes from the
 system's stylesheet, `@southleft/al-web-components/project/<id>.css`, which
-the page must load (after `main.css`). There is no `brand` attribute. Two
-systems on one page: load both stylesheets and mark each subtree with
-`data-al-project="<id>"`.
+the page must load (after `main.css`). There is no `brand` attribute. Render
+one design system per page: the stylesheets' `[data-al-mode]` blocks are not
+scoped by system, so with two loaded the later one supplies the mode values
+for every subtree.
 
 Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
 another `<al-theme>` only to change an axis for one region (a compact data

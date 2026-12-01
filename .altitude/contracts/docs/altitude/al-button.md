@@ -57,7 +57,7 @@ shadow DOM, the button's own `name`/`value` are not added to the submitted form 
 | `isExpanded` | boolean | — | — | _not expressed in Figma (by design)_ |
 | `isPill` | boolean | — | — | **Shape** (VARIANT): `Default`, `Pill` |
 | `isPressed` | string | `boolean \| 'mixed'` | — | _not expressed in Figma (by design)_ |
-| `label` | string | — | — | — |
+| `label` | string | — | — | _not expressed in Figma (by design)_: Accessibility only: the aria-label of an icon-only button; nothing is drawn. |
 | `name` | string | — | — | _not expressed in Figma (by design)_ |
 | `size` | enum | `lg`, `md`, `sm` | — | **Size** (VARIANT): `Lg`, `Md`, `Sm` |
 | `target` | enum | `_blank`, `_parent`, `_self`, `_top` | — | _not expressed in Figma (by design)_ |
@@ -189,7 +189,7 @@ Status is not on this axis: `al-badge` and `al-alert` carry info/success/warning
 - **neutral** renders a low-emphasis filled button
 - **bare** renders the button with no fill and no border
 
-**Figma-expression opt-out (T27):** `ariaControls`, `fullWidth`, `href`, `isAriaDisabled`, `isExpanded`, `isPressed`, `name`, `target`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `ariaControls`, `fullWidth`, `href`, `isAriaDisabled`, `isExpanded`, `isPressed`, `label`, `name`, `target`, `type`, `value` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 

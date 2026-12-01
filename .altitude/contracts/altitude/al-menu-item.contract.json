@@ -70,14 +70,8 @@
           "attribute": "isExpandableHeader"
         },
         "figma": {
-          "kind": "VARIANT",
-          "property": "Role",
-          "options": [
-            "Expandable",
-            "Header",
-            "Item"
-          ],
-          "pairWith": "Role"
+          "omit": true,
+          "omitReason": "Deprecated (menu-item.ts @deprecated: use groupId); the Role axis draws the header."
         }
       }
     },
@@ -106,14 +100,8 @@
           "attribute": "isFocused"
         },
         "figma": {
-          "kind": "VARIANT",
-          "property": "State",
-          "options": [
-            "Default",
-            "Disabled",
-            "Focus"
-          ],
-          "pairWith": "State"
+          "omit": true,
+          "omitReason": "Deprecated with no effect (menu-item.ts @deprecated); the State axis draws focus."
         }
       }
     },
@@ -167,7 +155,10 @@
         "code": {
           "attribute": "label"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility only: the aria-label of an icon-only item; nothing is drawn."
+        }
       }
     },
     {

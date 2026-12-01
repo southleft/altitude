@@ -157,19 +157,27 @@
   "slots": [
     {
       "name": "inpage-label",
-      "description": "Replaces the range label of the compact pager (`variant=\"small\"`, and the full pager on narrow viewports)."
+      "description": "Replaces the range label of the compact pager (`variant=\"small\"`, and the full pager on narrow viewports).",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the built-in compact range label (localisation); the set draws that label as text."
     },
     {
       "name": "label",
-      "description": "Replaces the \"Viewing 1 - 20 of 200\" range label of the full pager (use it to localise the text)."
+      "description": "Replaces the \"Viewing 1 - 20 of 200\" range label of the full pager (use it to localise the text).",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the built-in \"Viewing 1 - 20 of 200\" label (localisation); the set draws that label as text."
     },
     {
       "name": "next",
-      "description": "Replaces the next-page icon. Rendered by `variant=\"small\"` and the wide full pager; the narrow full pager keeps the icon."
+      "description": "Replaces the next-page icon. Rendered by `variant=\"small\"` and the wide full pager; the narrow full pager keeps the icon.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Replaces the built-in next-page icon with custom content; the set draws the default icon."
     },
     {
       "name": "prev",
-      "description": "Replaces the previous-page icon. Rendered by `variant=\"small\"` and the wide full pager; the narrow full pager keeps the icon."
+      "description": "Replaces the previous-page icon. Rendered by `variant=\"small\"` and the wide full pager; the narrow full pager keeps the icon.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Replaces the built-in previous-page icon with custom content; the set draws the default icon."
     }
   ],
   "composition": {

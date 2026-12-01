@@ -20,7 +20,10 @@
         "code": {
           "attribute": "closeButtonText"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility only: the accessible name of the close button; nothing is drawn."
+        }
       }
     },
     {
@@ -60,7 +63,10 @@
         "code": {
           "attribute": "isActive"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "The set draws the open panel; the closed state renders nothing to draw."
+        }
       }
     },
     {
@@ -118,11 +124,15 @@
     },
     {
       "name": "header",
-      "description": "Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name."
+      "description": "Content for the header row, shown with (after) or instead of `heading`. It is part of the dialog's accessible name.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in the header row beside or instead of the heading string; the set draws the header with its heading text."
     },
     {
       "name": "trigger",
-      "description": "Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space."
+      "description": "Optional control that opens the dialog when activated, such as `<al-button>Delete…</al-button>`. A non-focusable trigger is given its own tab stop (as a button) and opens on Enter or Space.",
+      "figmaOmit": true,
+      "figmaOmitReason": "The trigger is a separate control (its own set), composed beside the panel this set draws."
     }
   ],
   "composition": {
@@ -170,7 +180,11 @@
         "display": "flex",
         "direction": "column",
         "align": "normal",
-        "justify": "normal"
+        "justify": "normal",
+        "overflow": [
+          "auto",
+          "auto"
+        ]
       },
       "tokens": {
         "background-color": {
@@ -490,7 +504,11 @@
                     "display": "block",
                     "direction": "row",
                     "align": "normal",
-                    "justify": "normal"
+                    "justify": "normal",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
                   },
                   "tokens": {},
                   "children": [
@@ -510,7 +528,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": []
@@ -559,7 +581,11 @@
                             "display": "flex",
                             "direction": "row",
                             "align": "center",
-                            "justify": "center"
+                            "justify": "center",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {
                             "height": {
@@ -723,7 +749,11 @@
             "display": "flex",
             "direction": "column",
             "align": "normal",
-            "justify": "normal"
+            "justify": "normal",
+            "overflow": [
+              "auto",
+              "auto"
+            ]
           },
           "tokens": {
             "background-color": {
@@ -1043,7 +1073,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -1063,7 +1097,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -1112,7 +1150,11 @@
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {
@@ -1276,7 +1318,11 @@
             "display": "flex",
             "direction": "column",
             "align": "normal",
-            "justify": "normal"
+            "justify": "normal",
+            "overflow": [
+              "auto",
+              "auto"
+            ]
           },
           "tokens": {
             "background-color": {
@@ -1612,7 +1658,11 @@
                         "display": "block",
                         "direction": "row",
                         "align": "normal",
-                        "justify": "normal"
+                        "justify": "normal",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
                       },
                       "tokens": {},
                       "children": [
@@ -1632,7 +1682,11 @@
                             "display": "block",
                             "direction": "row",
                             "align": "normal",
-                            "justify": "normal"
+                            "justify": "normal",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
                           },
                           "tokens": {},
                           "children": []
@@ -1681,7 +1735,11 @@
                                 "display": "flex",
                                 "direction": "row",
                                 "align": "center",
-                                "justify": "center"
+                                "justify": "center",
+                                "overflow": [
+                                  "hidden",
+                                  "hidden"
+                                ]
                               },
                               "tokens": {
                                 "height": {

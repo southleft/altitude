@@ -56,10 +56,10 @@ honour are reported once in the console.
 | `columns` | string | `Array<ALTableColumn>` | — | _not expressed in Figma (by design)_ |
 | `data` | string | `Array<ALTableRow>` | — | _not expressed in Figma (by design)_ |
 | `hideCaption` (deprecated) | boolean | — | — | _not expressed in Figma (by design)_ |
-| `isCaptionHidden` | boolean | — | `false` | — |
+| `isCaptionHidden` | boolean | — | `false` | _not expressed in Figma (by design)_: Hides the caption, which this set does not draw (caption is omitted); nothing changes on canvas. |
 | `isSelectable` | boolean | — | — | **Selectable** (VARIANT): `No`, `Yes` |
 | `rowKey` | string | — | `'id'` | _not expressed in Figma (by design)_ |
-| `rowLabelKey` | string | — | — | — |
+| `rowLabelKey` | string | — | — | _not expressed in Figma (by design)_: Accessibility only: names the selection checkboxes and chart cells ("Select <name>"); nothing is drawn. |
 | `sortDirection` | enum | `ascending`, `descending`, `none` | `'none'` | _not expressed in Figma (by design)_ |
 | `sortKey` | string | — | — | _not expressed in Figma (by design)_ |
 
@@ -81,7 +81,7 @@ Only `key` and `label` are required:
 - `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.
 - `width` (CSS length, e.g. "8rem"): give one to meter and sparkline columns.
 - `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.
-- `hrefKey` (link): the row property holding the URL.
+- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.
 - `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.
 - `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from the value.
 - `isPolarityInverted` (delta, sparkline): lower is better, so down is drawn as good. Only the colour changes.
@@ -99,7 +99,7 @@ The rows, as a JSON attribute or a JS array of flat records (`ALTableRow`). Pair
 
 What a cell shows depends on its column's `cellType`:
 - `text`, `numeric`: the value as written. The table never formats numbers: pass "1,184" or "$512.00", not 1184.
-- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`.
+- `link`: the value is the link text and `row[hrefKey]` the URL; an `al-link`. The URL is judged as the browser parses it, so only http:, https:, mailto:, tel: and relative URLs become links.
 - `badge`: the value is the badge text and `row[statusKey]` its status; an `al-badge`.
 - `delta`: the value is the formatted, signed change ("+$277.20") and `row[trendKey]` its direction; an `al-delta`.
 - `meter`: the value is a number; an `al-meter` (size sm, label hidden) named "<row label>, <column label>".
@@ -127,7 +127,8 @@ with `rowKey` (identity) and `rowLabelKey` (the checkboxes' names).
 
 The row property that identifies each row: selection is tracked by it (`selectedRowKeys`)
 and it is written to the row's `data-row-key`. Every row needs a unique value; a row
-without one falls back to its position, which is reported when selection is on.
+without one falls back to its position ("0", "1"…, prefixed with "#" when a keyed row already
+uses that value), and both cases are reported when selection is on.
 
 #### `rowLabelKey`
 
@@ -150,7 +151,7 @@ The direction `sortKey` is sorted in, in the `aria-sort` vocabulary.
 The `key` of the column currently sorted. Set it with `sortDirection` to show rows that
 arrive sorted; the sort buttons update both.
 
-**Figma-expression opt-out (T27):** `caption`, `columns`, `data`, `hideCaption`, `rowKey`, `sortDirection`, `sortKey` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
+**Figma-expression opt-out (T27):** `caption`, `columns`, `data`, `hideCaption`, `isCaptionHidden`, `rowKey`, `rowLabelKey`, `sortDirection`, `sortKey` are curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Variant axes
 
@@ -167,7 +168,9 @@ arrive sorted; the sort buttons update both.
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
-| `(default)` | Your own `<table>` markup, rendered only while `columns` or `data` is missing. It gets none of the component's cell styles. | — | — |
+| `(default)` | Your own `<table>` markup, rendered only while `columns` or `data` is missing. It gets none of the component's cell styles. | — | not expressed (by design): Fallback for hand-written <table> markup, rendered only without columns/data and with none of the component styles; the set draws the data table. |
+
+**Figma-expression opt-out (T27):** `(default)` is curated `figmaOmit: true` — a deliberate decision to keep this slot out of the generated Figma set entirely (no axis, no BOOLEAN property, no icon instance, no Icon Before/After INSTANCE_SWAP property). See `.altitude/contracts/README.md` § Figma-expression opt-out.
 
 ## Events (3)
 

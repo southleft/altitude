@@ -4,7 +4,7 @@
   "inputs": {
     "projection": {
       "file": ".altitude/figma-sync/canvas-projection.json",
-      "factsDigest": "sha256:d3cf98a08774e05f035067d3e863a73ab8e1b70812136856342cb5254cf66725"
+      "factsDigest": "sha256:c9c5414ab2793f7ab246b846b1f679ffa9c4a8bd9a5a25566533655c391f7ab2"
     },
     "cem": "libs/al-web-components/custom-elements.json",
     "reactBarrel": "libs/al-react/src/index.ts",
@@ -19,8 +19,8 @@
     "componentsSkipped": 43,
     "wcFiles": 59,
     "reactFiles": 59,
-    "figmaProperties": 188,
-    "figmaPropertiesUnmapped": 53
+    "figmaProperties": 192,
+    "figmaPropertiesUnmapped": 55
   },
   "componentsWithoutFigmaNodeId": [
     "al-focus-trap",
@@ -160,25 +160,25 @@
     {
       "tag": "al-menu-item",
       "prop": "isExpandableHeader",
-      "contractBinding": "Role",
+      "contractBinding": "omit",
       "reason": "deprecated in code (CEM): Give the header a `groupId` instead (`<al-menu-item isHeader groupId=\"reports\">`)."
     },
     {
       "tag": "al-menu-item",
       "prop": "isFocused",
-      "contractBinding": "State",
+      "contractBinding": "omit",
       "reason": "deprecated in code (CEM): Has no effect and will be removed; there is nothing to replace it with."
     },
     {
       "tag": "al-search",
       "prop": "isActive",
-      "contractBinding": null,
+      "contractBinding": "omit",
       "reason": "deprecated in code (CEM): Nothing reads it. Use `isActiveDropdown` for the open state of the results panel and `value` for the query."
     },
     {
       "tag": "al-select",
       "prop": "isActive",
-      "contractBinding": null,
+      "contractBinding": "omit",
       "reason": "deprecated in code (CEM): Has no visible effect. To know whether an option is selected, check `value`; to know whether the panel is open, read `isActiveDropdown`."
     },
     {
@@ -214,6 +214,11 @@
     {
       "tag": "al-alert",
       "prop": "autoCloseDelay",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-alert",
+      "prop": "closeLabel",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -284,6 +289,11 @@
     {
       "tag": "al-button",
       "prop": "isPressed",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-button",
+      "prop": "label",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -383,6 +393,11 @@
     },
     {
       "tag": "al-combobox",
+      "prop": "clearButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-combobox",
       "prop": "errorNote",
       "reason": "contract marks bindings.figma.omit"
     },
@@ -418,6 +433,11 @@
     },
     {
       "tag": "al-combobox",
+      "prop": "items",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-combobox",
       "prop": "label",
       "reason": "contract marks bindings.figma.omit"
     },
@@ -429,6 +449,11 @@
     {
       "tag": "al-combobox",
       "prop": "placeholder",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-combobox",
+      "prop": "position",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -648,12 +673,22 @@
     },
     {
       "tag": "al-dialog",
+      "prop": "closeButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-dialog",
       "prop": "disableClickOutside",
       "reason": "contract marks bindings.figma.omit"
     },
     {
       "tag": "al-dialog",
       "prop": "heading",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-dialog",
+      "prop": "isActive",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -784,6 +819,11 @@
     {
       "tag": "al-input",
       "prop": "fieldNote",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-input",
+      "prop": "isFocused",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -1003,6 +1043,11 @@
     },
     {
       "tag": "al-menu-item",
+      "prop": "label",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-menu-item",
       "prop": "linkTitle",
       "reason": "contract marks bindings.figma.omit"
     },
@@ -1069,6 +1114,11 @@
     {
       "tag": "al-popover",
       "prop": "heading",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-popover",
+      "prop": "isActive",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -1237,6 +1287,66 @@
       "reason": "contract marks bindings.figma.omit"
     },
     {
+      "tag": "al-search",
+      "prop": "ariaDescribedBy",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "clearButtonText",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "errorNote",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "fieldId",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "fieldNote",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "isActiveDropdown",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "isDynamic",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "isEmpty",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "maxlength",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "placeholder",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "position",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-search",
+      "prop": "value",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
       "tag": "al-select",
       "prop": "align",
       "reason": "contract marks bindings.figma.omit"
@@ -1298,6 +1408,11 @@
     },
     {
       "tag": "al-select",
+      "prop": "searchLabel",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-select",
       "prop": "value",
       "reason": "contract marks bindings.figma.omit"
     },
@@ -1309,6 +1424,11 @@
     {
       "tag": "al-skeleton",
       "prop": "width",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-spinner",
+      "prop": "label",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -1333,7 +1453,17 @@
     },
     {
       "tag": "al-table",
+      "prop": "isCaptionHidden",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-table",
       "prop": "rowKey",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-table",
+      "prop": "rowLabelKey",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -1379,6 +1509,11 @@
     {
       "tag": "al-textarea",
       "prop": "fieldNote",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-textarea",
+      "prop": "isFocused",
       "reason": "contract marks bindings.figma.omit"
     },
     {
@@ -1468,6 +1603,11 @@
     },
     {
       "tag": "al-tooltip",
+      "prop": "isActive",
+      "reason": "contract marks bindings.figma.omit"
+    },
+    {
+      "tag": "al-tooltip",
       "prop": "isDynamic",
       "reason": "contract marks bindings.figma.omit"
     },
@@ -1478,12 +1618,6 @@
     }
   ],
   "propsBoundToMissingFigmaProperty": [
-    {
-      "tag": "al-input",
-      "prop": "labelPosition",
-      "property": "Label Position",
-      "detail": "the contract binds `labelPosition` to \"Label Position\", which the set does not have (canvas projection) — emitting it would put a broken accessor in Dev Mode"
-    },
     {
       "tag": "al-input-stepper",
       "prop": "variant",
@@ -1871,6 +2005,12 @@
     },
     {
       "tag": "al-popover",
+      "property": "Dismissible",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-popover",
       "property": "Text",
       "type": "TEXT",
       "reason": "it is the visible heading, and the contract omits `heading` (bindings.figma.omit)"
@@ -1985,6 +2125,12 @@
     },
     {
       "tag": "al-toast",
+      "property": "Content",
+      "type": "VARIANT",
+      "reason": "variant axis no contract prop binds (add a binding or pairWith)"
+    },
+    {
+      "tag": "al-toast",
       "property": "Dismissible",
       "type": "VARIANT",
       "reason": "variant axis no contract prop binds (add a binding or pairWith)"
@@ -2004,6 +2150,36 @@
   ],
   "slotsOmittedByContract": [
     {
+      "tag": "al-alert",
+      "slot": "icon",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-avatar",
+      "slot": "badge",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-checkbox",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-checkbox",
+      "slot": "field-note",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-combobox",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-combobox",
+      "slot": "field-note",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
       "tag": "al-date-picker",
       "slot": "error",
       "reason": "contract marks the slot figmaOmit"
@@ -2021,30 +2197,110 @@
     {
       "tag": "al-date-time-picker",
       "slot": "field-note",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-dialog",
+      "slot": "header",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-dialog",
+      "slot": "trigger",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-input",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-pagination",
+      "slot": "inpage-label",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-pagination",
+      "slot": "label",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-pagination",
+      "slot": "next",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-pagination",
+      "slot": "prev",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-popover",
+      "slot": "header",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-popover",
+      "slot": "trigger",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-radio",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-range",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-range",
+      "slot": "field-note",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-range",
+      "slot": "label",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-search",
+      "slot": "emptyMessage",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-search",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-select",
+      "slot": "error",
       "reason": "contract marks the slot figmaOmit"
     },
     {
       "tag": "al-stat",
       "slot": "chart",
       "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-table",
+      "slot": "",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-textarea",
+      "slot": "error",
+      "reason": "contract marks the slot figmaOmit"
+    },
+    {
+      "tag": "al-toast",
+      "slot": "icon",
+      "reason": "contract marks the slot figmaOmit"
     }
   ],
   "slotsNotExpressedInFigma": [
-    {
-      "tag": "al-alert",
-      "slot": "action",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-alert",
-      "slot": "icon",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-avatar",
-      "slot": "badge",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
     {
       "tag": "al-banner",
       "slot": "icon",
@@ -2067,25 +2323,10 @@
     },
     {
       "tag": "al-card",
-      "slot": "actions-end",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-card",
       "slot": "actions-start",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
-      "tag": "al-checkbox",
-      "slot": "error",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-checkbox",
-      "slot": "field-note",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
       "tag": "al-checkbox-group",
       "slot": "error",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
@@ -2093,26 +2334,6 @@
     {
       "tag": "al-checkbox-group",
       "slot": "field-note",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-combobox",
-      "slot": "error",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-combobox",
-      "slot": "field-note",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-dialog",
-      "slot": "header",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-dialog",
-      "slot": "trigger",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
@@ -2141,11 +2362,6 @@
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
-      "tag": "al-input",
-      "slot": "error",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
       "tag": "al-input-stepper",
       "slot": "error",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
@@ -2166,41 +2382,6 @@
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
-      "tag": "al-pagination",
-      "slot": "inpage-label",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-pagination",
-      "slot": "label",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-pagination",
-      "slot": "next",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-pagination",
-      "slot": "prev",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-popover",
-      "slot": "header",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-popover",
-      "slot": "trigger",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-radio",
-      "slot": "error",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
       "tag": "al-radio-group",
       "slot": "error",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
@@ -2218,42 +2399,12 @@
     {
       "tag": "al-range",
       "slot": "before",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-range",
-      "slot": "error",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-range",
-      "slot": "field-note",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-range",
-      "slot": "label",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-search",
-      "slot": "emptyMessage",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-search",
-      "slot": "error",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
       "tag": "al-select",
-      "slot": "error",
+      "slot": "before",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-table",
-      "slot": "(default)",
-      "detail": "the default slot holds elements the set does not supply, and no TEXT property feeds it"
     },
     {
       "tag": "al-textarea",
@@ -2263,21 +2414,11 @@
     {
       "tag": "al-textarea",
       "slot": "before",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-textarea",
-      "slot": "error",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
       "tag": "al-toast",
       "slot": "actions",
-      "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
-    },
-    {
-      "tag": "al-toast",
-      "slot": "icon",
       "detail": "no Figma property or nested component supplies this slot, so it is never printed (no placeholders)"
     },
     {
@@ -2287,6 +2428,12 @@
     }
   ],
   "slotsGatedWithoutContent": [
+    {
+      "tag": "al-alert",
+      "slot": "action",
+      "gate": "Action",
+      "detail": "\"Action\" shows/hides the slot, but no property or connected child supplies its content"
+    },
     {
       "tag": "al-dialog",
       "slot": "footer",
@@ -2342,12 +2489,6 @@
       "slot": "after",
       "property": "Icon After",
       "detail": "\"Icon After\" swaps in <al-icon> that has no Code Connect yet, so the slot renders nothing until one does"
-    },
-    {
-      "tag": "al-select",
-      "slot": "before",
-      "property": "Slot Before",
-      "detail": "\"Slot Before\" shows the icon slot, but the set has no \"Icon Before\" INSTANCE_SWAP naming which icon it holds, so the slot renders nothing (derive-ops builds that swap for every generated set; a hand-built set needs it added)"
     }
   ],
   "nestedChildRouting": [

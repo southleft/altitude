@@ -8,9 +8,9 @@
  * Figma "Combobox" (3694:11119) -> React.
  * Mapped: Label -> hideLabel; State -> isDisabled; State -> isError.
  * Not mapped (reasons in skipped.json): Text (TEXT).
- * Omitted by the contract: ariaDescribedBy; errorNote; fieldId; fieldNote; filterMode;
- *   isActiveDropdown; isOptional; isRequired; label; noResultsText; placeholder; selectedValue;
- *   value.
+ * Omitted by the contract: ariaDescribedBy; clearButtonText; errorNote; fieldId; fieldNote;
+ *   filterMode; isActiveDropdown; isOptional; isRequired; items; label; noResultsText; placeholder;
+ *   position; selectedValue; value.
  * Deprecated in code, never mapped: align.
  */
 import figma from 'figma'

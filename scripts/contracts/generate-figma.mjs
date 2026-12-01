@@ -60,7 +60,7 @@ import { fileURLToPath } from 'node:url';
 import { scope, projectArg } from '../figma-atoms/project-scope.mjs';
 import { loadComponentConfig, componentPageSection } from './figma/component-config.mjs';
 import { buildOps } from './figma/derive-ops.mjs';
-import { buildPluginCode } from './figma/build-set-code.mjs';
+import { buildPluginCode, looseVariantCleanupCode } from './figma/build-set-code.mjs';
 import { loadMeasuredIndex, measuredBoxFor } from './figma/measured-boxes.mjs';
 import { classifyAxes } from './figma/derive-ops.mjs';
 import { argOf } from '../lib/argv.mjs';
@@ -289,15 +289,24 @@ async function main() {
   // CHUNKED BUILD: a partial result carries the loose variant ids built so
   // far; resume with them until a call combines the set. Report fields are
   // merged across calls (arrays concatenated, counts summed). A failure
-  // removes the loose variants, which the name-scoped clear never reaches.
+  // removes the loose variants, which the name-scoped clear never reaches:
+  // the ids recorded from earlier rounds AND, by the loose-variant mark, the
+  // ones the failing call built and could not report (a call the bridge
+  // kills at its 30s ceiling never reaches the plugin's own catch). The
+  // cleanup code carries the file guard like every other mutating call.
+  // It runs on EVERY failure, round 1 included: an empty id list still
+  // sweeps by mark.
   let prebuilt = [];
   const carry = {};
   const removeLoose = async () => {
-    if (!prebuilt.length) return;
-    await call(SHIM_PORT, 'figma_execute', {
-      code: `for (const id of ${JSON.stringify(prebuilt)}) { const n = await figma.getNodeByIdAsync(id); if (n && n.type === 'COMPONENT' && n.parent && n.parent.type === 'PAGE') n.remove(); } return true;`,
-      fileKey: SC.fileKey, timeout: 30000,
-    }).catch(() => console.error('[generate-figma] could not remove loose variants: ' + prebuilt.join(',')));
+    const code = looseVariantCleanupCode(SC, { page: ops.page, setName: ops.componentSetName, ids: prebuilt });
+    try {
+      const out = parsePayload(await call(SHIM_PORT, 'figma_execute', { code, fileKey: SC.fileKey, timeout: 30000 }));
+      if (out && (out.success === false || out.error)) throw new Error(out.error || 'cleanup failed');
+      console.error(`[generate-figma] removed loose variants: ${out && Array.isArray(out.removed) ? out.removed.join(',') || 'none' : 'unknown'}`);
+    } catch (e) {
+      console.error(`[generate-figma] could not remove loose variants (${e.message}); recorded ids: ${prebuilt.join(',') || 'none'}. The next run of this set sweeps them by mark.`);
+    }
   };
   let result;
   for (let round = 0; round < 20; round += 1) {

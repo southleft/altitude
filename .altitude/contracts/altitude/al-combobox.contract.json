@@ -54,7 +54,10 @@
         "code": {
           "attribute": "clearButtonText"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Accessibility only: the accessible name of the clear button; nothing is drawn."
+        }
       }
     },
     {
@@ -232,7 +235,10 @@
         "code": {
           "attribute": "items"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: the options render in the open listbox (List and List Item sets); the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -293,7 +299,10 @@
         "code": {
           "attribute": "position"
         },
-        "figma": null
+        "figma": {
+          "omit": true,
+          "omitReason": "Popup-only: which side of the field the listbox opens on; the closed field this set draws is unchanged."
+        }
       }
     },
     {
@@ -347,11 +356,15 @@
   "slots": [
     {
       "name": "error",
-      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set."
+      "description": "Rich content to show instead of the `errorNote` text. Rendered only while `isError` is set.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the errorNote string; the error note is the nested Field Note instance, whose Text a designer edits."
     },
     {
       "name": "field-note",
-      "description": "Rich content to show instead of the `fieldNote` text."
+      "description": "Rich content to show instead of the `fieldNote` text.",
+      "figmaOmit": true,
+      "figmaOmitReason": "Rich content in place of the fieldNote string; the field note is the nested Field Note instance, whose Text a designer edits."
     }
   ],
   "composition": {

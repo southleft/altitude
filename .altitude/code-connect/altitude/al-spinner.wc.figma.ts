@@ -7,6 +7,7 @@
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Spinner" (4119:11315) -> Web Components.
  * Not mapped (reasons in skipped.json): Size (VARIANT); Tone (VARIANT).
+ * Omitted by the contract: label.
  */
 import figma from 'figma'
 
