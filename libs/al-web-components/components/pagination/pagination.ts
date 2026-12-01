@@ -195,7 +195,9 @@ export class ALPagination extends ALElement {
     const total = Number(this.totalRecords) > 0 ? Number(this.totalRecords) : 0;
     const first = total === 0 ? 0 : (this.currentItem - 1) * this.pageSize + 1;
     const last = Math.min(this.currentItem * this.pageSize, total);
-    const lang = this.closest('[lang]')?.getAttribute('lang') || undefined;
+    /* `closest` is absent on the server-side DOM shim (@lit-labs/ssr): format with the default locale there. */
+    const lang =
+      (typeof this.closest === 'function' ? this.closest('[lang]')?.getAttribute('lang') : null) || undefined;
     let format: (value: number) => string;
     try {
       format = new Intl.NumberFormat(lang).format;
