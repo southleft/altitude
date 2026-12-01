@@ -229,6 +229,23 @@ describe('al-popover', () => {
     expect(wrapper.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('adds no button of its own inside an interactive host (no nested-interactive)', async () => {
+    // Hosted by al-toggle-button, the host already renders role="button" and
+    // opens the popover on Enter/Space; a second role="button" + tabindex on
+    // the trigger wrapper nested one button in another (axe nested-interactive,
+    // caught by the story-fixture sweep 2026-11-30) and added a second tab stop.
+    const host = await fixture<HTMLDivElement>(html`
+      <div role="button" tabindex="0"><al-popover><span slot="trigger">Open</span><p>Body</p></al-popover></div>
+    `);
+    const el = host.querySelector('al-popover') as ALPopover;
+    await el.updateComplete;
+    await tick();
+    const wrapper = triggerWrapper(el);
+    expect(wrapper.hasAttribute('role')).toBe(false);
+    expect(wrapper.hasAttribute('tabindex')).toBe(false);
+    expect(wrapper.hasAttribute('aria-expanded')).toBe(false);
+  });
+
   it('takes a closed panel out of layout so it cannot widen the page', async () => {
     // Closed, the panel was only invisible: an absolutely positioned box at the
     // right edge still counted toward scrollable overflow (measured: 303px of

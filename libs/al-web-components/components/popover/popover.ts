@@ -247,8 +247,10 @@ export class ALPopover extends ALElement {
   }
 
   /**
-   * A11y — true when the slotted trigger contains its own focusable control, in
-   * which case the trigger wrapper must not add a second tab stop.
+   * A11y — true when the slotted trigger contains its own focusable control, or
+   * the popover itself sits inside an interactive host (see
+   * isHostedInControl), in which case the trigger wrapper must not add a second
+   * tab stop.
    * @internal
    */
   @state()
@@ -267,7 +269,25 @@ export class ALPopover extends ALElement {
    */
   private syncTriggerFocusability() {
     const slotted = Array.from(this.querySelectorAll('[slot="trigger"]'));
-    this.triggerHasOwnFocusable = slotted.some((el) => getFocusableElements(el).length > 0);
+    this.triggerHasOwnFocusable = this.isHostedInControl() || slotted.some((el) => getFocusableElements(el).length > 0);
+  }
+
+  /**
+   * A11y — true when the popover is slotted inside a control that is already
+   * the button: an `<al-toggle-button>` (which renders `role="button"` around
+   * its content and opens the popover it hosts), or a native `<button>` /
+   * `[role="button"]` ancestor. The wrapper's own `role="button"` +
+   * `tabindex` would then nest one button inside another (axe
+   * `nested-interactive`, WCAG 4.1.2) and add a second tab stop for the same
+   * action. Matches by tag so a versioned registration
+   * (`al-toggle-button-2-0-0`) counts.
+   */
+  private isHostedInControl(): boolean {
+    for (let parent = this.parentElement; parent; parent = parent.parentElement) {
+      if (/^al-toggle-button(?:-\d|$)/.test(parent.localName)) return true;
+      if (parent.matches('button, [role="button"]')) return true;
+    }
+    return false;
   }
 
   /** A11y — Enter/Space on the wrapper, for the inert-trigger case above. */
