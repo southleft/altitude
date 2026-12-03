@@ -86,7 +86,7 @@ The refactor was verified byte-identical against the previous `dist-v5/`.
 
 ### Colour primitives on v3 (TOK-06)
 
-`tier-01-primitive/color.json` holds every colour ramp except data-viz:
+`tier-01-primitive/color.json` holds every colour ramp:
 `primitive.color.brand.{primary,secondary}` and
 `primitive.color.utility.{info,success,warning,danger}` (25, 50, 100–900), and
 **one neutral ramp per colour scheme**, `primitive.color.neutral.light` and
@@ -95,6 +95,11 @@ ramp, dark-scheme semantics the dark one; both start with identical values, so
 either can now be retuned alone. Southleft restates `brand.primary` and both
 neutral ramps whole in `tier-01-primitive/brand/southleft/color.json`.
 
+- **Data-viz.** `primitive.color.data-viz.<hue>` (50–900) for eight hues on one
+  lightness ladder: blue's ten authored rungs define it (200→50 … 650→900), and
+  each other hue's light/dark pair sits on the two steps matching its measured
+  OKLab lightness (orange 300/400, yellow 100/300, …; the table is
+  `DATAVIZ_HUE` in `scripts/tokens/build-rename-map.mjs`). The rest are generated.
 - **Re-keyed neutrals.** v2's single ramp (100–900 plus an off-grid 850) maps
   onto the 13-rung grid: 100→0, 200→100, 300→200, 400–800 unchanged, 850→900,
   900→950. Values are unchanged; `.altitude/token-rename-map.json` records each

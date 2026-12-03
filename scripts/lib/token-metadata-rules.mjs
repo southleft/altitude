@@ -188,12 +188,12 @@ const v3Neutral = (scheme) =>
  * changing any of them or any brand's primary: categorical slot 1 IS the
  * primary, so a brand retune can break the set without touching these files.
  */
-const datavizHue = (hue) =>
-  `Tier-1 data-visualization hue "${hue}": two steps, \`light\` (chosen and validated for light ` +
-  `surfaces) and \`dark\` (chosen and validated for dark surfaces). The suffix names the MODE a ` +
-  `step is for, not a lighter or darker variant. Never read directly: charts read ` +
-  `theme.color.dataviz.categorical.<n>, which picks the step for the current mode and keeps the ` +
-  `validated slot order.`;
+const datavizRamp = (hue) =>
+  `Tier-1 primitive data-visualization ramp "${hue}", 50 (lightest) to 900 (darkest), on the one ` +
+  `lightness ladder every data-viz hue shares (blue's ten rungs define it). The categorical and ` +
+  `sequential steps charts use are authored and validated (scripts/check-dataviz-palette.mjs); ` +
+  `rungs marked org.altitude.ramp.generated fill the ladder. Private: charts read ` +
+  `theme.color.dataviz.*, which picks the step for the current mode and keeps the validated slot order.`;
 
 const brandDelta = (brand, ramp) =>
   `Tier-2 BRAND delta: the "${brand}" override of the tier-1 ${ramp} ramp. Lives in ` +
@@ -263,18 +263,14 @@ export const FAMILY_USAGE_RULES = {
     '"no fill" instead of hard-coding `transparent`. Private: never emitted.',
 
   // ---- tier-1 data-visualization primitives ----
-  'color.dataviz.aqua': datavizHue('aqua'),
-  'color.dataviz.green': datavizHue('green'),
-  'color.dataviz.magenta': datavizHue('magenta'),
-  'color.dataviz.orange': datavizHue('orange'),
-  'color.dataviz.red': datavizHue('red'),
-  'color.dataviz.violet': datavizHue('violet'),
-  'color.dataviz.yellow': datavizHue('yellow'),
-  'color.dataviz.blue':
-    'Tier-1 data-visualization blue ramp, 200 (lightest) to 650 (darkest): one hue in even OKLCH ' +
-    'lightness steps. Backs theme.color.dataviz.sequential (each mode takes every other stop, ' +
-    'anchored at the surface end) and stands in as a categorical hue where a brand primary ' +
-    'displaces one (southleft slot 2). Never read directly by a component.',
+  'primitive.color.data-viz.aqua': datavizRamp('aqua'),
+  'primitive.color.data-viz.blue': datavizRamp('blue'),
+  'primitive.color.data-viz.green': datavizRamp('green'),
+  'primitive.color.data-viz.magenta': datavizRamp('magenta'),
+  'primitive.color.data-viz.orange': datavizRamp('orange'),
+  'primitive.color.data-viz.red': datavizRamp('red'),
+  'primitive.color.data-viz.violet': datavizRamp('violet'),
+  'primitive.color.data-viz.yellow': datavizRamp('yellow'),
 
   // ---- tier-1 brand deltas (tier-2/brand/southleft) ----
 

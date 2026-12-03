@@ -54,6 +54,16 @@ const MAX_WIDTH = { xs: 'xs', sm: 'sm', prose: 'prose', md: 'md', lg: 'lg', '': 
 const CONTROL = { sm: 'sm', '': '@', lg: 'lg' };
 const BREAKPOINT = { xs: 'xs', sm: 'sm', md: 'md', lg: 'lg', xl: 'xl', xxl: '2xl' };
 const WEIGHT = { regular: 400, medium: 500, semibold: 600, bold: 700 };
+const DATAVIZ_BLUE = { 200: '50', 250: '100', 300: '200', 350: '300', 400: '400', 450: '500', 500: '600', 550: '700', 600: '800', 650: '900' };
+const DATAVIZ_HUE = {
+  orange: { light: '300', dark: '400' },
+  aqua: { light: '300', dark: '400' },
+  yellow: { light: '100', dark: '300' },
+  magenta: { light: '200', dark: '400' },
+  green: { light: '600', dark: '400' },
+  violet: { light: '600', dark: '300' },
+  red: { light: '400', dark: '300' },
+};
 const NEUTRAL_REKEY = { 100: '0', 200: '100', 300: '200', 400: '400', 500: '500', 600: '600', 700: '700', 800: '800', 850: '900', 900: '950' };
 
 // `@` is dropped from the emitted name, as the token build already does.
@@ -178,8 +188,15 @@ function rule(name) {
   if (/^color-neutral-(light|dark)-\d+$/.test(p)) {
     return removed('Legacy split neutral pair that no semantic token read. The names live on as the per-scheme ramps primitive.color.neutral.light / .dark, with values seeded from what each scheme renders.', { issue: 'TOK-06' });
   }
-  if ((m = p.match(/^color-dataviz-([a-z]+)-(\d+|light|dark)$/))) {
-    return priv(`primitive.color.data-viz.${m[1]}.${m[2]}`, /^\d+$/.test(m[2]) ? { issue: 'TOK-06' } : { note: 'Two-value hue: TOK-06 gives it a full 50-900 ramp and re-keys this value onto a step.', issue: 'TOK-06' });
+  // Data-viz: every hue on one 50-900 lightness ladder. Blue's ten authored
+  // rungs ARE the ladder (re-keyed); each other hue's light/dark pair sits on
+  // two of its steps (measured OKLab L), the rest are generated.
+  if ((m = p.match(/^color-dataviz-blue-(\d+)$/))) {
+    return priv(`primitive.color.data-viz.blue.${need(DATAVIZ_BLUE, m[1], name)}`, { note: `Re-keyed ${m[1]} -> ${DATAVIZ_BLUE[m[1]]}.`, issue: 'TOK-06' });
+  }
+  if ((m = p.match(/^color-dataviz-([a-z]+)-(light|dark)$/))) {
+    const key = need(DATAVIZ_HUE[m[1]] ?? {}, m[2], name);
+    return priv(`primitive.color.data-viz.${m[1]}.${key}`, { note: `The ${m[2]}-surface step, placed on the ladder by lightness.`, issue: 'TOK-06' });
   }
   if (p === 'color-transparent-0') return priv('primitive.color.transparent', { issue: 'TOK-06' });
   if ((m = p.match(/^border-radius-(\d+|round)$/))) return priv(`primitive.border.radius.${m[1]}`, { issue: 'TOK-07' });

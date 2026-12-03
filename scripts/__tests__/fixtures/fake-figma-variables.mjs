@@ -147,7 +147,7 @@ export function makeFigma({ fileKey, fileName, collections, variables, effectSty
   return { figma, mutations: () => mutations, snapshot, vars, nodes: scene, textStyles: texts };
 }
 
-export const NEW = (name) => /dataviz|\/chart\//.test(name);
+export const NEW = (name) => /dataviz|data-viz|\/chart\//.test(name);
 const ALL_SCOPES_LIVE = (name) => /^color\/utility\/info\/\d+$/.test(name) || /^(theme\/)?animation\/(duration|timing)\//.test(name);
 
 export function seedLive(plan, { fileKey = plan.figma.fileKey, fileName = plan.figma.fileName } = {}) {

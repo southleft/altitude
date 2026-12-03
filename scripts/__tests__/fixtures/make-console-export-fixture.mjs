@@ -72,7 +72,7 @@ const collections = plan.layout.collections.map((c, i) => ({ id: `VariableCollec
 const collByName = new Map(collections.map((c) => [c.name, c]));
 // What the live file held on 2026-11-29: every creatable variable except the
 // data-viz ones added that day, plus the two code-only families it carries.
-const live = plan.variables.filter((v) => (v.createIfMissing && !/dataviz|\/chart\//.test(v.name)) || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round');
+const live = plan.variables.filter((v) => (v.createIfMissing && !/dataviz|data-viz|\/chart\//.test(v.name)) || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round');
 const idOf = new Map(live.map((v, i) => [v.name, `VariableID:2:${i}`]));
 const native = (v, x) => {
   // A composed colour (alias + opacity, the Workiva convention) as Figma holds it.

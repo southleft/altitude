@@ -72,7 +72,7 @@ if (r) {
   console.log('\n4. Scope of the comparison');
   assert('a Figma-only variable is missing-in-code', r.missingInCode.length === 1 && r.missingInCode[0].path === 'border.radius.3');
   assert('composite typography / shadow tokens (Figma STYLES) are not reported missing', !r.missingInFigma.some((e) => /^(theme\.)?(typography\.(preset|body|heading|display)|box-shadow)/.test(e.path)));
-  assert('a token the fixture does not carry is still missing-in-figma', r.missingInFigma.some((e) => e.path === 'color.dataviz.blue.200'));
+  assert('a token the fixture does not carry is still missing-in-figma', r.missingInFigma.some((e) => e.path === 'primitive.color.data-viz.blue.50'));
   assert('a token the file never carries by policy is listed, not reported missing', r.notCreatedByPolicy?.some((e) => e.path === 'font-family.plex') && !r.missingInFigma.some((e) => e.path === 'font-family.plex'));
 }
 
