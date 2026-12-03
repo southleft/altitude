@@ -3,7 +3,7 @@ title: Component library styles
 status: draft
 summary: al-* component SCSS and the shared mixins they wear (recipes, typography, focus); written against semantic tokens and recipe mixins, wrapped in Tier 4 hooks by the build.
 aliases: []
-code: [libs/sl-web-components/components, libs/al-web-components/motion, libs/al-web-components/controllers, libs/al-web-components/story-fixture, libs/al-web-components/schemas, libs/al-web-components/custom-elements.json, libs/al-web-components/fixtures, libs/sl-web-components, libs/al-web-components/vite.config.mjs]
+code: [libs/sl-web-components/components, libs/al-web-components/motion, libs/al-web-components/controllers, libs/al-web-components/story-fixture, libs/al-web-components/schemas, libs/al-web-components/custom-elements.json, libs/al-web-components/fixtures, libs/sl-web-components, libs/al-web-components/vite.config.mjs, libs/al-web-components/cem-plugins, libs/al-web-components/plop]
 depends_on: []
 related: []
 verified: 2026-12-03T13:20
@@ -21,6 +21,8 @@ The styles of every `al-*` (and `sl-*`) component: per-component SCSS plus the s
 
 ## Boundaries
 Token values and tiers: [[component/token-architecture-tooling]]. Apps that consume these components: [[component/example-and-site-apps]].
+
+- The CEM lists every generated hook as a `cssProperties` entry (`cem-plugins/al-component-tokens.mjs`, reading `.altitude/component-tokens.json`); the plop template no longer suggests hand-written `@cssproperty` hooks.
 
 ## Gotchas
 - stylelint fails any read of a primitive, a recipe slot or a v2 token name (`scripts/stylelint/altitude-tiers.mjs`).
