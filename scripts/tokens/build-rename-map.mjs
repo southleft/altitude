@@ -85,11 +85,11 @@ function themeColor(rest, name) {
     const [, prop, role, emph] = m;
     if (role === 'tertiary') return removed('The tertiary colour role is dropped: nothing read it.', { issue: 'TOK-10' });
     if (role === 'inverse') {
-      // TOK-12 moved the readers: a solid contrast fill (a slider thumb) to
-      // background.secondary, the opposite ink to content.on.secondary, whose
-      // values equal the old inverse content in every scheme.
+      // TOK-12 moved the readers: a solid contrast mark (a slider thumb) to
+      // content.@ (owner decision), the opposite ink to content.on.secondary,
+      // whose values equal the old inverse content in every scheme.
       return removed('No inverse role: an inverted region applies the opposite colour scheme.', {
-        use: { background: 'semantic.color.background.secondary.@ (a solid contrast fill) or the opposite scheme', content: 'semantic.color.content.on.secondary.@ (the opposite ink) or the opposite scheme', border: 'semantic.color.border.@ in the opposite scheme' }[prop],
+        use: { background: 'semantic.color.content.@ as the fill of a solid contrast mark, or the opposite scheme', content: 'semantic.color.content.on.secondary.@ (the opposite ink) or the opposite scheme', border: 'semantic.color.border.@ in the opposite scheme' }[prop],
         issue: 'TOK-10',
       });
     }

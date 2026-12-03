@@ -100,19 +100,9 @@
    *    its sort button fills the cell and carries the same padding itself.
    */
   .al-c-table__cell--header {
-    @include al-theme-typography-body-sm-semibold;
-
-    /**
-     * v2 metadata layer: column headers are mono, uppercase and tracked out —
-     * the same treatment as token names and timestamps. Declared AFTER the
-     * typography include on purpose: the include sets the family, size and
-     * tracking, so these must come later to win. (Until TOK-19 the semibold
-     * mixin set its tracking `!important`, which swallowed the 0.06em here.)
-     */
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: var(--al-semantic-typography-font-size-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    /* The metadata layer: mono, uppercase, tracked out — the overline type
+     * role, shared with token names and timestamps. */
+    @include al-theme-typography-overline-sm;
 
     color: var(--al-semantic-color-content-weaker);
     background-color: var(--al-semantic-color-background-weak);

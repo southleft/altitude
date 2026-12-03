@@ -90,8 +90,7 @@
   .al-c-time-selector-list__button {
     @include al-theme-typography-body-sm;
     text-transform: uppercase;
-    color: var(--al-semantic-color-content);
-    background: var(--al-semantic-color-transparent-none);
+    @include al-recipe-dropdown-panel-item; /* the shared menu item treatment */
     border-radius: 40px;
     border: none;
     padding: var(--al-semantic-space-xs);
@@ -106,15 +105,14 @@
      * Hover state
      */
     &:hover:not(:active, :disabled, &.al-is-active) {
-      background-color: var(--al-semantic-color-background-strong);
+      @include al-recipe-dropdown-panel-item-hover;
     }
 
     /**
      * Active state
      */
     &.al-is-active {
-      color: var(--al-semantic-color-content-on-primary);
-      background-color: var(--al-semantic-color-background-primary-strong);
+      @include al-recipe-dropdown-panel-item-selected;
     }
 
     /**
@@ -122,7 +120,7 @@
      */
     &:disabled {
       cursor: not-allowed;
-      opacity: var(--al-semantic-opacity-disabled);
+      @include al-recipe-dropdown-panel-item-disabled;
     }
   }
 }

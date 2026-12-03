@@ -277,7 +277,9 @@ Successors chosen during the consumer migration, beyond the rename map:
   `easing.{entrance,exit,gentle,decelerate}` and `distance.{sm,md,lg}` are the
   `:root` fallbacks of the motion runtime. Distances now emit rem (`0.5rem`
   where v2 emitted `8px`): equal at a 16px root.
-- Inverse: a solid contrast fill moved to `background.secondary`, the opposite
-  ink to `content.on.secondary` (equal to the old inverse content everywhere).
-  The one visible change is the range thumb in dark schemes, `#ffffff` →
-  `#f1f0ea`.
+- Inverse: a solid contrast mark (the range thumb) takes `content.@` as its
+  fill (owner decision), the opposite ink `content.on.secondary` (equal to the
+  old inverse content everywhere).
+- Table column headers wear the `overline` type role
+  (`semantic.typography.overline.sm`, `letter-spacing.wider` 0.06em) instead
+  of overriding body-sm.

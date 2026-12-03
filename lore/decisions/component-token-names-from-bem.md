@@ -19,7 +19,11 @@ Tier 4 needs a hook per themeable declaration across 77 components (TOK-20, #107
 
 (TOK-20, 2026-12-03, unattended) `--al-component-<component>[-<variant>…][-<part>]-<property>[-<state>…]` is computed from each declaration's selector after Sass (`scripts/tokens/lib/component-tokens.mjs`). Only token-valued declarations on vocabulary properties are wrapped, so every hook falls back to a token. A selector list with different states takes the majority name (`:active, :focus, :focus-visible` → focus). `libs/al-web-components/styles/component-tokens.json` lists enabled components and renames parts/states (input's `input` part is `field`); it sits beside the styles, not in `tokens-dtcg/`, because it is not a token file.
 
+Checked against the references (owner confirmed, 2026-12-03): Mortar, Figma and Workiva unify_ui all order component, variant/part, property, then state, omit the rest state, and use CSS property words (`background`, `border-radius`, `shadow`). Altitude matches; `radius` was renamed `border-radius` to match.
+
 ## Alternatives rejected
+
+- State before property (`--al-component-button-primary-hover-background`): none of the three references does it.
 
 - A closed per-component parts/variants map for every component (issue #107's sketch): 77 hand-written maps to keep in step with the markup.
 - Hand-written `--al-<component>-*` hooks (v2): inconsistent names, many missing; they stay inside the generated chain through v3.

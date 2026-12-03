@@ -83,6 +83,15 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-button-border-radius",
+          "property": "border-radius",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-radius-action, var(--al-semantic-border-radius))"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-button-color-hover-pressed",
           "property": "color",
           "states": [
@@ -345,7 +354,7 @@
           "legacyHooks": []
         },
         {
-          "name": "--al-component-button-pill-radius",
+          "name": "--al-component-button-pill-border-radius",
           "property": "border-radius",
           "variants": [
             "pill"
@@ -392,15 +401,6 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-color-content-on-primary)"
-          ],
-          "legacyHooks": []
-        },
-        {
-          "name": "--al-component-button-radius",
-          "property": "border-radius",
-          "fallbackKind": "semantic",
-          "fallbacks": [
-            "var(--al-semantic-border-radius-action, var(--al-semantic-border-radius))"
           ],
           "legacyHooks": []
         },
@@ -689,6 +689,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-input-field-border-radius",
+          "property": "border-radius",
+          "part": "field",
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)))"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-input-field-border-style",
           "property": "border-style",
           "part": "field",
@@ -865,16 +875,6 @@
           "fallbacks": [
             "var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))",
             "var(--al-semantic-color-content-weaker)"
-          ],
-          "legacyHooks": []
-        },
-        {
-          "name": "--al-component-input-field-radius",
-          "property": "border-radius",
-          "part": "field",
-          "fallbackKind": "recipe",
-          "fallbacks": [
-            "var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)))"
           ],
           "legacyHooks": []
         },

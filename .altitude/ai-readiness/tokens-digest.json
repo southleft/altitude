@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1163,
+  "total": 1168,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "fontSizeNamingScheme": "numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)",
@@ -5091,6 +5091,11 @@
         "name": "--al-primitive-typography-letter-spacing-1",
         "value": "0.01em",
         "description": "Token in the primitive layer; resolves to 0.01em in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-letter-spacing-6",
+        "value": "0.06em",
+        "description": "Token in the primitive layer; resolves to 0.06em in light and dark alike."
       }
     ],
     "primitive-typography-line": [
@@ -6567,6 +6572,11 @@
         "name": "--al-semantic-typography-letter-spacing-wide",
         "value": "var(--al-primitive-typography-letter-spacing-1)",
         "description": "Token in the primitive layer; resolves to 0.01em in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-letter-spacing-wider",
+        "value": "var(--al-primitive-typography-letter-spacing-6)",
+        "description": "Token in the primitive layer; resolves to 0.06em in light and dark alike."
       }
     ],
     "semantic-typography-line": [
@@ -6619,6 +6629,23 @@
         "name": "--al-semantic-typography-line-height-xs",
         "value": "var(--al-primitive-typography-line-height-16)",
         "description": "Token in the primitive layer; resolves to 1rem in light and dark alike."
+      }
+    ],
+    "semantic-typography-overline": [
+      {
+        "name": "--al-semantic-typography-overline-sm-font-family",
+        "value": "var(--al-primitive-typography-font-family-mono)",
+        "description": "Token in the primitive layer; resolves to IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-overline-sm-font-size",
+        "value": "var(--al-primitive-typography-font-size-12)",
+        "description": "Token in the primitive layer; resolves to 0.75rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-overline-sm-line-height",
+        "value": "var(--al-primitive-typography-line-height-20)",
+        "description": "Token in the primitive layer; resolves to 1.25rem in light and dark alike."
       }
     ],
     "semantic-z-index": [

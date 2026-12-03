@@ -666,7 +666,7 @@
               "cssType": "letterSpacing"
             },
             "org.primer.llm": {
-              "usage": "Tracking: normal (no added spacing) or wide (0.01em, worn by semibold and bold type). Legal CSS surface: letter-spacing."
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -689,7 +689,7 @@
               "cssType": "letterSpacing"
             },
             "org.primer.llm": {
-              "usage": "Tracking: normal (no added spacing) or wide (0.01em, worn by semibold and bold type). Legal CSS surface: letter-spacing."
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -701,6 +701,26 @@
             },
             "com.adobe.id": {
               "uuid": "d69c6ab2-c80d-45af-a062-43119f454e1d"
+            }
+          }
+        },
+        "wider": {
+          "$value": "{primitive.typography.letter-spacing.6}",
+          "$type": "letterSpacing",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "69d805f3-e328-4782-a22b-ab4c181a3c79"
             }
           }
         }
@@ -1446,6 +1466,73 @@
               },
               "com.adobe.id": {
                 "uuid": "f2defa83-e163-4409-aa8b-9fa525ab4a26"
+              }
+            }
+          }
+        }
+      },
+      "overline": {
+        "sm": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.mono}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The overline (metadata) type role: mono, small, read uppercase and tracked wider — table column headers, token names, timestamps. Read through al-theme-typography-overline-sm. A brand rebinds it."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "95fce8eb-7afe-40ce-8391-4088f13fe50c"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.12}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The overline (metadata) type role: mono, small, read uppercase and tracked wider — table column headers, token names, timestamps. Read through al-theme-typography-overline-sm. A brand rebinds it."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "9a034e7c-3641-4cfe-b319-219d0c692e11"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.20}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The overline (metadata) type role: mono, small, read uppercase and tracked wider — table column headers, token names, timestamps. Read through al-theme-typography-overline-sm. A brand rebinds it."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "642ece8a-f40b-4645-8251-90486ddd048c"
               }
             }
           }

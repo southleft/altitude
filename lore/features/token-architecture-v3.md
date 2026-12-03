@@ -35,10 +35,10 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-03: TOK-11 (#98), TOK-09 (#96), TOK-12 (#99), TOK-13–17 (#100–#104), TOK-19 (#106) committed and closed. Primitives emitted, never read; brand rebinds with reasons; all consumers on v3 names with the tier lint at 0; recipes for focus-ring, form-control, selection, overlay, dropdown-panel (panel half) and typography.
 - 2026-12-03: TOK-20 (#107) committed for button and input: generated `--al-component-*` hooks, manifest + check:component-tokens. Pushed on branch `tokens`.
 
+- 2026-12-03: owner decisions applied: #105 item recipe (fill on hover), range thumb on content.@, table headers on the new `overline` type role, fields follow shape; Tier 4 names confirmed against Mortar/Figma/Workiva (property before state), `radius` renamed `border-radius`.
+
 ## Next (handoff)
-- #105 stays open: a shared item treatment for menus/listboxes needs an owner decision (proposal on the issue).
 - #107 → close once reviewed; #108 rolls the emitter to every component (add each to `styles/component-tokens.json` `enabled`, fix findings, retire hand-written hooks, update AGENTS.md / plop / authoring skill); #109 proof suite (`test:component-tokens`).
 - #110 docs / MCP / Figma downstream, #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
-- For owner review: range thumb dark (#ffffff → #f1f0ea), table header tracking now 0.06em, fields follow `<al-theme shape>`.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
 

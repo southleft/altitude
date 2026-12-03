@@ -70,7 +70,7 @@
       width: var(--al-range-thumb-size);
       height: var(--al-range-thumb-size);
       border-radius: 50%;
-      background-color: var(--al-semantic-color-background-secondary);
+      background-color: var(--al-semantic-color-content);
       appearance: none;
       margin-block-start: calc(var(--al-range-thumb-size) / -2 + var(--al-range-track-height) / 2);
       cursor: grab;
@@ -105,7 +105,7 @@
      * Hover state on handle
      */
     &:enabled::-webkit-slider-thumb:hover {
-      background-color: var(--al-semantic-color-background-secondary);
+      background-color: var(--al-semantic-color-content);
     }
 
     /**
@@ -126,14 +126,14 @@
      * Active state on handle
      */
     &:enabled::-webkit-slider-thumb:active {
-      background-color: var(--al-semantic-color-background-secondary);
+      background-color: var(--al-semantic-color-content);
       cursor: grabbing;
       outline: none;
     }
 
     &.al-c-range-output-active {
       &::-webkit-slider-thumb {
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
         cursor: grabbing;
         outline: none;
       }
@@ -173,7 +173,7 @@
       height: var(--al-range-thumb-size);
       width: var(--al-range-thumb-size);
       border-radius: 50%;
-      background-color: var(--al-semantic-color-background-secondary);
+      background-color: var(--al-semantic-color-content);
       border: none;
       cursor: pointer;
     }
@@ -182,7 +182,7 @@
      * Applies hover state to the handle on the input range
      */
     &:enabled::-moz-range-thumb:hover {
-      background-color: var(--al-semantic-color-background-secondary);
+      background-color: var(--al-semantic-color-content);
     }
 
     /**
@@ -203,7 +203,7 @@
      * Applies active state to the handle on the input range
      */
     &:enabled::-moz-range-thumb:active {
-      background-color: var(--al-semantic-color-background-secondary);
+      background-color: var(--al-semantic-color-content);
       cursor: grabbing;
       outline: none;
     }
@@ -374,7 +374,7 @@
         width: var(--al-range-thumb-size);
         height: var(--al-range-thumb-size);
         border-radius: 50%;
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
         z-index: var(--al-semantic-z-index-raised-strong);
         cursor: pointer;
         appearance: none;
@@ -395,14 +395,14 @@
       &:enabled:focus-visible::-webkit-slider-thumb {
         @include al-focus;
 
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
       }
 
       /**
        * Applies hover state to the handle on the double range
        */
       &:enabled::-webkit-slider-thumb:hover {
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
       }
 
       /**
@@ -410,7 +410,7 @@
        */
       &:enabled::-webkit-slider-thumb:active {
         outline: none;
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
       }
 
       /**
@@ -422,7 +422,7 @@
         width: var(--al-range-thumb-size);
         height: var(--al-range-thumb-size);
         border-radius: 50%;
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
         appearance: none;
         pointer-events: all;
       }
@@ -445,7 +445,7 @@
        * Applies hover state to the handle on the double range
        */
       &:enabled::-moz-range-thumb:hover {
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
       }
 
       &::-ms-thumb {
@@ -454,7 +454,7 @@
         width: var(--al-range-thumb-size);
         height: var(--al-range-thumb-size);
         border-radius: 50%;
-        background-color: var(--al-semantic-color-background-secondary);
+        background-color: var(--al-semantic-color-content);
         cursor: pointer;
         appearance: none;
         pointer-events: all;

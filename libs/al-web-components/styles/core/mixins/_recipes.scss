@@ -24,6 +24,33 @@
   box-shadow: -al-recipe-hook($hooks, box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)));
 }
 
+@mixin al-recipe-dropdown-panel-item($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none)));
+  color: -al-recipe-hook($hooks, color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)));
+}
+
+@mixin al-recipe-dropdown-panel-item-disabled($hooks: ()) {
+  opacity: -al-recipe-hook($hooks, opacity, var(--al-recipe-dropdown-panel-item-state-disabled-opacity, var(--al-semantic-opacity-disabled)));
+}
+
+@mixin al-recipe-dropdown-panel-item-highlighted($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong)));
+}
+
+@mixin al-recipe-dropdown-panel-item-hover($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong)));
+}
+
+@mixin al-recipe-dropdown-panel-item-selected($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-dropdown-panel-item-state-selected-background-color, var(--al-semantic-color-background-primary)));
+  color: -al-recipe-hook($hooks, color, var(--al-recipe-dropdown-panel-item-state-selected-color, var(--al-semantic-color-content-on-primary)));
+}
+
+@mixin al-recipe-dropdown-panel-item-selected-hover($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-dropdown-panel-item-state-selected-hover-background-color, var(--al-semantic-color-background-primary-strong)));
+  color: -al-recipe-hook($hooks, color, var(--al-recipe-dropdown-panel-item-state-selected-hover-color, var(--al-semantic-color-content-on-primary)));
+}
+
 @mixin al-recipe-focus-ring($hooks: ()) {
   outline-color: -al-recipe-hook($hooks, outline-color, var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring)));
   outline-width: -al-recipe-hook($hooks, outline-width, var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md)));
@@ -383,4 +410,15 @@
 @mixin al-recipe-typography-heading-sm-semibold($hooks: ()) {
   font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
   letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-overline-sm($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-overline-sm-font-family, var(--al-semantic-typography-overline-sm-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-overline-sm-font-size, var(--al-semantic-typography-overline-sm-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-overline-sm-line-height, var(--al-semantic-typography-overline-sm-line-height)));
+}
+
+@mixin al-recipe-typography-overline-sm-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-overline-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wider)));
 }

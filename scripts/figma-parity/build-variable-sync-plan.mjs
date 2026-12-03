@@ -225,6 +225,7 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'semantic.typography.letter-spacing', scopes: ['LETTER_SPACING'], why: 'Legal CSS surface: letter-spacing' },
   { prefix: 'semantic.typography.body', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the body type scale: family, size and line-height of each size' },
   { prefix: 'semantic.typography.heading', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the heading type scale: family, size and line-height of each size' },
+  { prefix: 'semantic.typography.overline', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the overline (metadata) role: family, size and line-height' },
   { prefix: 'semantic.typography.display', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the display type scale: family, size and line-height of each size' },
   { prefix: 'semantic.typography.font-size', scopes: ['FONT_SIZE'], why: 'Legal CSS surface: font-size' },
   { prefix: 'semantic.typography.line-height', scopes: ['LINE_HEIGHT'], why: 'Legal CSS surface: line-height' },

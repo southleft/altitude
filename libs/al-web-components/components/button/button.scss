@@ -264,8 +264,8 @@
     width: var(--al-semantic-size-height);
     border-radius: 0;
     line-height: 1;
+    @include al-recipe-dropdown-panel-item; /* the shared menu item treatment */
     color: var(--al-semantic-color-content-weak);
-    background: var(--al-semantic-color-transparent-none);
 
     /**
      * Menu item buton focus outline with rounded borders
@@ -300,8 +300,8 @@
      * Menu item button hover state
      */
     &:hover:not(:active, :disabled) {
+      @include al-recipe-dropdown-panel-item-hover;
       color: var(--al-semantic-color-content-weak);
-      background: var(--al-semantic-color-background-strong);
 
       /**
        * Show focus outline with rounded borders on focus-visible
@@ -331,15 +331,13 @@
      * Menu item button selected state
      */
     &.al-is-selected {
-      color: var(--al-semantic-color-content-on-primary);
-      background: var(--al-semantic-color-background-primary);
+      @include al-recipe-dropdown-panel-item-selected;
 
       /**
        * Menu item button hover state on a selected menu item
        */
       &:hover:not(:active, .al-is-disabled) {
-        color: var(--al-semantic-color-content-on-primary);
-        background: var(--al-semantic-color-background-primary-strong);
+        @include al-recipe-dropdown-panel-item-selected-hover;
       }
     }
 

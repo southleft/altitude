@@ -274,6 +274,15 @@
   @include al-recipe-typography-display-lg-bold;
 }
 
+/// The overline (metadata) layer: mono, small, uppercase, tracked wider —
+/// table column headers, token names, timestamps. One weight (semibold).
+@mixin al-theme-typography-overline-sm {
+  @include -al-font-reset;
+  @include al-recipe-typography-overline-sm;
+  @include al-recipe-typography-overline-sm-semibold;
+  text-transform: uppercase;
+}
+
 // v2 tier-1 names (al-typography-preset-*): aliases through v3.
 
 @mixin al-typography-preset-body-xs($responsive: true) {

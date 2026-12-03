@@ -41,7 +41,7 @@ export const VOCABULARY = {
   'border-color': 'border-color',
   'border-width': 'border-width',
   'border-style': 'border-style',
-  'border-radius': 'radius',
+  'border-radius': 'border-radius',
   'outline-color': 'outline-color',
   'outline-width': 'outline-width',
   'outline-offset': 'outline-offset',

@@ -2706,6 +2706,116 @@
             }
           }
         }
+      },
+      "overline": {
+        "sm": {
+          "font-family": {
+            "$value": "{semantic.typography.overline.sm.font-family}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "2ab1bc80-ecf4-4c84-a500-dd0e785533f3"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{semantic.typography.overline.sm.font-size}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "20029f33-88e1-4a8e-bbc7-704580255507"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{semantic.typography.overline.sm.line-height}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "d7463772-db74-42ff-a8cb-b3f3595f7b6a"
+              }
+            }
+          },
+          "semibold": {
+            "font-weight": {
+              "$value": "{semantic.typography.font-weight.semibold}",
+              "$type": "fontWeight",
+              "$extensions": {
+                "org.altitude.token": {
+                  "cssType": "fontWeights"
+                },
+                "org.primer.llm": {
+                  "usage": "Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md)."
+                },
+                "com.salesforce.styling": {
+                  "cssProperties": [
+                    "font-weight",
+                    "font"
+                  ]
+                },
+                "com.adobe.id": {
+                  "uuid": "99c37d20-badf-4544-84bf-003c68e3b8e3"
+                }
+              }
+            },
+            "letter-spacing": {
+              "$value": "{semantic.typography.letter-spacing.wider}",
+              "$type": "letterSpacing",
+              "$extensions": {
+                "org.altitude.token": {
+                  "cssType": "letterSpacing"
+                },
+                "org.primer.llm": {
+                  "usage": "Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md)."
+                },
+                "com.salesforce.styling": {
+                  "cssProperties": [
+                    "letter-spacing"
+                  ]
+                },
+                "com.adobe.id": {
+                  "uuid": "fcddd131-b29a-4941-9deb-c620333468fe"
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

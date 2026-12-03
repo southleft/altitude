@@ -45,13 +45,18 @@ derived from the BEM selector of the declaration:
 | component | the folder, `components/<component>/<component>.scss` |
 | variant | every `.al-c-<component>--<variant>` in the selector |
 | part | the subject's `.al-c-<component>__<part>`, plus `-before` / `-after` / `-placeholder` for a pseudo-element; `:host` and the block itself have none |
-| property | the vocabulary: `background-color` → `background`, `border-radius` → `radius`, `box-shadow` → `shadow`, the rest keep their CSS name |
+| property | the vocabulary: `background-color` → `background`, `box-shadow` → `shadow`, the rest keep their CSS name (`color`, `border-color`, `border-radius`, `padding-inline` …) |
 | state | the subject's `:hover` → `hover`, `:active`, `:focus` / `:focus-visible` / `:focus-within` → `focus`, `:disabled`, `:checked`, and every `.al-is-<state>` |
 
 A selector list that names different hooks (`:active, :focus, :focus-visible`)
 takes the name most of its selectors share. `styles/component-tokens.json`
 renames a part or state per component where the derived name reads badly
 (input's `input` part is `field`).
+
+Property comes before state, and the rest state has no segment, as in Mortar
+(`--mr-component-button-ghost-color-hover`), Figma and Workiva unify_ui
+(`--u-component-button-contained-background-hover`); unify_ui's separate
+variant slot is the one we follow for variants.
 
 ## What gets a hook
 

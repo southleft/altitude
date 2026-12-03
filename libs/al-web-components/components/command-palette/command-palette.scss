@@ -148,11 +148,11 @@
     gap: var(--al-semantic-space-sm);
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
     @include al-theme-typography-body-sm;
-    color: var(--al-semantic-color-content);
+    @include al-recipe-dropdown-panel-item; /* the shared menu item treatment */
     cursor: pointer;
 
     &.al-is-active {
-      background-color: var(--al-semantic-color-background-strong);
+      @include al-recipe-dropdown-panel-item-highlighted;
     }
   }
 
