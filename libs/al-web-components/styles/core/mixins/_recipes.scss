@@ -60,6 +60,46 @@
   color: -al-recipe-hook($hooks, color, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)));
 }
 
+@mixin al-recipe-form-control-selection-box($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none)));
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong)));
+  border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)));
+  border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style-solid)));
+}
+
+@mixin al-recipe-form-control-selection-checkbox($hooks: ()) {
+  border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-form-control-selection-checkbox-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-xs))));
+}
+
+@mixin al-recipe-form-control-selection-checked($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-state-checked-background-color, var(--al-semantic-color-content-on-primary)));
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-selection-state-checked-border-color, var(--al-semantic-color-border-primary)));
+}
+
+@mixin al-recipe-form-control-selection-disabled($hooks: ()) {
+  opacity: -al-recipe-hook($hooks, opacity, var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled)));
+}
+
+@mixin al-recipe-form-control-selection-halo($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-halo-background-color, var(--al-semantic-color-background-strong)));
+}
+
+@mixin al-recipe-form-control-selection-indicator($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-indicator-background-color, var(--al-semantic-color-border-primary)));
+}
+
+@mixin al-recipe-form-control-selection-indicator-disabled($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-indicator-state-disabled-background-color, var(--al-semantic-color-content)));
+}
+
+@mixin al-recipe-form-control-selection-invalid($hooks: ()) {
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-selection-state-invalid-border-color, var(--al-semantic-color-border-danger)));
+}
+
+@mixin al-recipe-form-control-selection-radio($hooks: ()) {
+  border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-form-control-selection-radio-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-round))));
+}
+
 @mixin al-recipe-form-control-text($hooks: ()) {
   color: -al-recipe-hook($hooks, color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)));
   padding-inline: -al-recipe-hook($hooks, padding-inline, var(--al-recipe-form-control-text-padding-inline, var(--al-semantic-space-sm)));

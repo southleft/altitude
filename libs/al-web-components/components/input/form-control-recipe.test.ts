@@ -6,6 +6,8 @@ import '../input-stepper/input-stepper';
 import '../select/select';
 import '../search/search';
 import '../combobox/combobox';
+import '../checkbox/checkbox';
+import '../radio/radio';
 
 /**
  * The form-control recipe (TOK-15, tokens-dtcg/tier-03-recipe/form-control.json):
@@ -58,5 +60,17 @@ describe('form-control recipe', () => {
     document.documentElement.style.setProperty('--al-recipe-form-control-border-radius', '13px');
     const after = found.map((c) => `${c.tag}:${getComputedStyle(c.field!).borderTopLeftRadius}`);
     expect(after).toEqual(found.map((c) => `${c.tag}:13px`));
+  });
+
+  it('one selection slot restyles checkbox and radio together', async () => {
+    const wrap = await fixture<HTMLDivElement>(html`<div><al-checkbox label="A"></al-checkbox><al-radio label="B"></al-radio></div>`);
+    const els = [...wrap.children] as (HTMLElement & { updateComplete?: Promise<unknown> })[];
+    await Promise.all(els.map((e) => e.updateComplete));
+    const boxes = els.map((el) => el.shadowRoot!.querySelector('.al-c-checkbox__custom-check, .al-c-radio__custom-radio') as HTMLElement);
+    expect(boxes.every(Boolean)).toBe(true);
+    // The box transitions `all`; read the end state, not the first frame.
+    for (const b of boxes) b.style.transition = 'none';
+    wrap.style.setProperty('--al-recipe-form-control-selection-box-border-color', 'rgb(255, 0, 0)');
+    expect(boxes.map((b) => getComputedStyle(b).borderTopColor)).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)']);
   });
 });

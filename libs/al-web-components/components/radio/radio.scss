@@ -99,7 +99,7 @@
      */
      .al-c-radio__input:hover:not(:active, :disabled) + * + & {
       transform: scale(1);
-      background-color: var(--al-semantic-color-background-strong);
+      @include al-recipe-form-control-selection-halo;
     }
   }
 
@@ -115,19 +115,18 @@
     width: 18px;
     height: 18px;
     overflow: hidden;
-    background-color: var(--al-semantic-color-transparent-none);
-    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-round));
-    /* Control boundary: border-neutral-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md)
-     * matches the Figma library and keeps an 18px control legible for low-vision users. */
-    border: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
+    /* The selection recipe (form-control.json § selection). Control boundary:
+     * border-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md) matches the
+     * Figma library and keeps an 18px control legible for low-vision users. */
+    @include al-recipe-form-control-selection-box;
+    @include al-recipe-form-control-selection-radio;
     transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Custom radio on native input checked
      */
     .al-c-radio__input:checked + & {
-      background-color: var(--al-semantic-color-content-on-primary);
-      border-color: var(--al-semantic-color-border-primary);
+      @include al-recipe-form-control-selection-checked;
     }
 
     /**
@@ -142,14 +141,14 @@
      */
     .al-is-error &,
     .al-is-error .al-c-radio__input:checked + & {
-      border-color: var(--al-semantic-color-border-danger);
+      @include al-recipe-form-control-selection-invalid;
     }
 
     /**
      * Custom radio with disabled
      */
     .al-c-radio__input:disabled + & {
-      opacity: var(--al-semantic-opacity-disabled);
+      @include al-recipe-form-control-selection-disabled;
     }
 
     /**
@@ -178,7 +177,7 @@
       -webkit-mask-position: center center;
       -webkit-mask-size: 24px 24px;
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"%3E%3Cpath d="m11,22c6.08,0,11-4.92,11-11S17.08,0,11,0,0,4.92,0,11s4.92,11,11,11Zm0-5.5c3.04,0,5.5-2.46,5.5-5.5s-2.46-5.5-5.5-5.5-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5Z" fill="white" fill-rule="evenodd" stroke-width="0"/%3E%3C/svg%3E');
-      background-color: var(--al-semantic-color-border-primary);
+      @include al-recipe-form-control-selection-indicator;
       opacity: 0;
 
       /**
@@ -192,7 +191,7 @@
        * Custom check when native input is checked and disabled
        */
       .al-c-radio__input:checked:disabled + & {
-        background-color: var(--al-semantic-color-content);
+        @include al-recipe-form-control-selection-indicator-disabled;
       }
     }
   }
