@@ -36,9 +36,10 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-03: TOK-20 (#107) committed for button and input: generated `--al-component-*` hooks, manifest + check:component-tokens. Pushed on branch `tokens`.
 
 - 2026-12-03: owner decisions applied: #105 item recipe (fill on hover), range thumb on content.@, table headers on the new `overline` type role, fields follow shape; Tier 4 names confirmed against Mortar/Figma/Workiva (property before state), `radius` renamed `border-radius`.
+- 2026-12-03: TOK-21 (#108) committed: generated hooks on all 75 components (1,280), listed in the CEM; authoring guidance (AGENTS.md, plop, skill) says never write a hook. v2 hooks kept in source until v4; brand layer not yet rolled out.
 
 ## Next (handoff)
-- #107 → close once reviewed; #108 rolls the emitter to every component (add each to `styles/component-tokens.json` `enabled`, fix findings, retire hand-written hooks, update AGENTS.md / plop / authoring skill); #109 proof suite (`test:component-tokens`).
+- #109 proof suite (`test:component-tokens`: unset = no change, set = takes effect for every hook, no dead names, legacy hooks, scope, no bundle declares a hook). Then Tier 4 for `libs/sl-web-components`.
 - #110 docs / MCP / Figma downstream, #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
 

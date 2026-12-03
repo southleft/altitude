@@ -47,6 +47,198 @@
       {
         "description": "Text color of the value. Defaults to `--al-semantic-color-content`.",
         "name": "--al-stat-value-color"
+      },
+      {
+        "name": "--al-component-stat-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-stat-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-stat-description-color",
+        "description": "Generated hook: color of the description part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-stat-description-font-family",
+        "description": "Generated hook: font-family of the description part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-stat-description-font-size",
+        "description": "Generated hook: font-size of the description part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-stat-description-font-weight",
+        "description": "Generated hook: font-weight of the description part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-description-letter-spacing",
+        "description": "Generated hook: letter-spacing of the description part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-description-line-height",
+        "description": "Generated hook: line-height of the description part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-stat-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-stat-invert-polarity-trend-down-trend-color",
+        "description": "Generated hook: color of the trend part (invert-polarity, trend-down). Unset, it renders var(--al-semantic-color-content-success)."
+      },
+      {
+        "name": "--al-component-stat-invert-polarity-trend-up-trend-color",
+        "description": "Generated hook: color of the trend part (invert-polarity, trend-up). Unset, it renders var(--al-semantic-color-content-danger)."
+      },
+      {
+        "name": "--al-component-stat-label-color",
+        "description": "Generated hook: color of the label part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-stat-label-font-family",
+        "description": "Generated hook: font-family of the label part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-stat-label-font-size",
+        "description": "Generated hook: font-size of the label part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-stat-label-font-weight",
+        "description": "Generated hook: font-weight of the label part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-label-letter-spacing",
+        "description": "Generated hook: letter-spacing of the label part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-label-line-height",
+        "description": "Generated hook: line-height of the label part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-stat-lg-label-font-family",
+        "description": "Generated hook: font-family of the label part (lg). Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-stat-lg-label-font-size",
+        "description": "Generated hook: font-size of the label part (lg). Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-stat-lg-label-font-weight",
+        "description": "Generated hook: font-weight of the label part (lg). Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-lg-label-letter-spacing",
+        "description": "Generated hook: letter-spacing of the label part (lg). Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-lg-label-line-height",
+        "description": "Generated hook: line-height of the label part (lg). Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-stat-lg-trend-font-family",
+        "description": "Generated hook: font-family of the trend part (lg). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-stat-lg-trend-font-size",
+        "description": "Generated hook: font-size of the trend part (lg). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-stat-lg-trend-font-weight",
+        "description": "Generated hook: font-weight of the trend part (lg). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-lg-trend-letter-spacing",
+        "description": "Generated hook: letter-spacing of the trend part (lg). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-lg-trend-line-height",
+        "description": "Generated hook: line-height of the trend part (lg). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-stat-lg-value-font-family",
+        "description": "Generated hook: font-family of the value part (lg). Unset, it renders var(--al-recipe-typography-display-lg-font-family, var(--al-semantic-typography-display-lg-font-family))."
+      },
+      {
+        "name": "--al-component-stat-lg-value-font-size",
+        "description": "Generated hook: font-size of the value part (lg). Unset, it renders var(--al-recipe-typography-display-lg-font-size, var(--al-semantic-typography-display-lg-font-size))."
+      },
+      {
+        "name": "--al-component-stat-lg-value-font-weight",
+        "description": "Generated hook: font-weight of the value part (lg). Unset, it renders var(--al-recipe-typography-display-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-lg-value-letter-spacing",
+        "description": "Generated hook: letter-spacing of the value part (lg). Unset, it renders var(--al-recipe-typography-display-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-lg-value-line-height",
+        "description": "Generated hook: line-height of the value part (lg). Unset, it renders var(--al-recipe-typography-display-lg-line-height, var(--al-semantic-typography-display-lg-line-height))."
+      },
+      {
+        "name": "--al-component-stat-padding",
+        "description": "Generated hook: padding of the component. Unset, it renders var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-stat-trend-color",
+        "description": "Generated hook: color of the trend part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-stat-trend-down-trend-color",
+        "description": "Generated hook: color of the trend part (trend-down). Unset, it renders var(--al-semantic-color-content-danger)."
+      },
+      {
+        "name": "--al-component-stat-trend-font-family",
+        "description": "Generated hook: font-family of the trend part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-stat-trend-font-size",
+        "description": "Generated hook: font-size of the trend part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-stat-trend-font-weight",
+        "description": "Generated hook: font-weight of the trend part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-trend-gap",
+        "description": "Generated hook: gap of the trend part. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-stat-trend-letter-spacing",
+        "description": "Generated hook: letter-spacing of the trend part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-trend-line-height",
+        "description": "Generated hook: line-height of the trend part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-stat-trend-up-trend-color",
+        "description": "Generated hook: color of the trend part (trend-up). Unset, it renders var(--al-semantic-color-content-success)."
+      },
+      {
+        "name": "--al-component-stat-value-color",
+        "description": "Generated hook: color of the value part. Unset, it renders var(--al-stat-value-color, var(--al-semantic-color-content))."
+      },
+      {
+        "name": "--al-component-stat-value-font-family",
+        "description": "Generated hook: font-family of the value part. Unset, it renders var(--al-recipe-typography-display-sm-font-family, var(--al-semantic-typography-display-sm-font-family))."
+      },
+      {
+        "name": "--al-component-stat-value-font-size",
+        "description": "Generated hook: font-size of the value part. Unset, it renders var(--al-recipe-typography-display-sm-font-size, var(--al-semantic-typography-display-sm-font-size))."
+      },
+      {
+        "name": "--al-component-stat-value-font-weight",
+        "description": "Generated hook: font-weight of the value part. Unset, it renders var(--al-recipe-typography-display-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-stat-value-letter-spacing",
+        "description": "Generated hook: letter-spacing of the value part. Unset, it renders var(--al-recipe-typography-display-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-stat-value-line-height",
+        "description": "Generated hook: line-height of the value part. Unset, it renders var(--al-recipe-typography-display-sm-line-height, var(--al-semantic-typography-display-sm-line-height))."
       }
     ]
   },

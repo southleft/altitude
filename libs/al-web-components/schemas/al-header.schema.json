@@ -42,6 +42,18 @@
       {
         "description": "Filter applied to what scrolls behind the bar, e.g. `blur(12px)`. Defaults to `none`. Pair with a translucent `--al-header-background`.",
         "name": "--al-header-backdrop-filter"
+      },
+      {
+        "name": "--al-component-header-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-header-background, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-header-padding",
+        "description": "Generated hook: padding of the component. Unset, it renders var(--al-header-padding, var(--al-semantic-space))."
+      },
+      {
+        "name": "--al-component-header-shadow-elevated",
+        "description": "Generated hook: box-shadow of the component when elevated. Unset, it renders var(--al-semantic-effect-box-shadow-md)."
       }
     ]
   },

@@ -8,6 +8,10 @@ import '../input/input';
  * build wraps button's and input's hookable declarations in generated
  * --al-component-* hooks. Unset, they render the authored value; set on :root,
  * an ancestor or the element, they reach through the shadow root.
+ *
+ * Fixtures that read a resting colour turn pointer events off: the pointer an
+ * earlier test left behind would otherwise put the button in :hover, which
+ * reads the -hover hook instead.
  */
 const SENTINEL = 'rgb(1, 2, 3)';
 const button = (el: Element) => el.shadowRoot!.querySelector('.al-c-button') as HTMLElement;
@@ -32,7 +36,7 @@ describe('component tokens: button and input', () => {
   });
 
   it('set on :root, an ancestor or the element, it reaches through the shadow root; the nearest wins', async () => {
-    const wrap = await fixture<HTMLElement>(html`<div><al-button variant="primary">A</al-button><al-button variant="primary">B</al-button></div>`);
+    const wrap = await fixture<HTMLElement>(html`<div style="pointer-events: none"><al-button variant="primary">A</al-button><al-button variant="primary">B</al-button></div>`);
     const [a, b] = [...wrap.children] as HTMLElement[];
     await Promise.all([settle(a), settle(b)]);
     for (const el of [a, b]) button(el).style.transition = 'none';
@@ -46,7 +50,7 @@ describe('component tokens: button and input', () => {
   });
 
   it('a variant hook leaves the other variants alone', async () => {
-    const wrap = await fixture<HTMLElement>(html`<div style="--al-component-button-primary-background: ${SENTINEL}">
+    const wrap = await fixture<HTMLElement>(html`<div style="pointer-events: none; --al-component-button-primary-background: ${SENTINEL}">
       <al-button variant="primary">P</al-button><al-button variant="secondary">S</al-button></div>`);
     const [p, s] = [...wrap.children] as HTMLElement[];
     await Promise.all([settle(p), settle(s)]);

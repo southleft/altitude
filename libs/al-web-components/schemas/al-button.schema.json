@@ -47,6 +47,194 @@
       {
         "description": "Padding. Defaults to the horizontal inset for `size`; an icon-only button defaults to an 8px square inset.",
         "name": "--al-button-padding"
+      },
+      {
+        "name": "--al-component-button-background-hover-pressed",
+        "description": "Generated hook: background-color of the component when hover and pressed. Unset, it renders var(--al-semantic-color-background-primary-weak)."
+      },
+      {
+        "name": "--al-component-button-background-pressed",
+        "description": "Generated hook: background-color of the component when pressed. Unset, it renders var(--al-semantic-color-background-primary-weaker)."
+      },
+      {
+        "name": "--al-component-button-bare-background",
+        "description": "Generated hook: background-color of the component (bare). Unset, it renders var(--al-semantic-color-transparent-none)."
+      },
+      {
+        "name": "--al-component-button-bare-background-hover",
+        "description": "Generated hook: background-color of the component (bare) when hover. Unset, it renders var(--al-semantic-color-transparent-none)."
+      },
+      {
+        "name": "--al-component-button-bare-color",
+        "description": "Generated hook: color of the component (bare). Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-button-bare-color-hover",
+        "description": "Generated hook: color of the component (bare) when hover. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-button-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-action, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-button-color-hover-pressed",
+        "description": "Generated hook: color of the component when hover and pressed. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-button-color-pressed",
+        "description": "Generated hook: color of the component when pressed. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-button-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-button-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-button-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-button-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-button-icon-only-padding",
+        "description": "Generated hook: padding of the component (icon-only). Unset, it renders var(--al-button-padding, var(--al-semantic-space-xs) var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-button-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-button-lg-font-size",
+        "description": "Generated hook: font-size of the component (lg). Unset, it renders var(--al-semantic-typography-font-size)."
+      },
+      {
+        "name": "--al-component-button-lg-min-height",
+        "description": "Generated hook: min-height of the component (lg). Unset, it renders var(--al-button-height, var(--al-semantic-size-height-lg))."
+      },
+      {
+        "name": "--al-component-button-lg-padding",
+        "description": "Generated hook: padding of the component (lg). Unset, it renders var(--al-button-padding, 0 var(--al-semantic-space-md))."
+      },
+      {
+        "name": "--al-component-button-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-button-md-font-size",
+        "description": "Generated hook: font-size of the component (md). Unset, it renders var(--al-semantic-typography-font-size-sm)."
+      },
+      {
+        "name": "--al-component-button-md-min-height",
+        "description": "Generated hook: min-height of the component (md). Unset, it renders var(--al-button-height, var(--al-semantic-size-height))."
+      },
+      {
+        "name": "--al-component-button-md-padding",
+        "description": "Generated hook: padding of the component (md). Unset, it renders var(--al-button-padding, 0 var(--al-semantic-space))."
+      },
+      {
+        "name": "--al-component-button-neutral-background",
+        "description": "Generated hook: background-color of the component (neutral). Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-button-neutral-background-hover",
+        "description": "Generated hook: background-color of the component (neutral) when hover. Unset, it renders var(--al-semantic-color-background-stronger)."
+      },
+      {
+        "name": "--al-component-button-neutral-color",
+        "description": "Generated hook: color of the component (neutral). Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-button-opacity-disabled",
+        "description": "Generated hook: opacity of the component when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-button-outline-color-focus",
+        "description": "Generated hook: outline-color of the component when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-button-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the component when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-button-outline-width-focus",
+        "description": "Generated hook: outline-width of the component when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-button-pill-border-radius",
+        "description": "Generated hook: border-radius of the component (pill). Unset, it renders var(--al-semantic-border-radius-pill)."
+      },
+      {
+        "name": "--al-component-button-primary-background",
+        "description": "Generated hook: background-color of the component (primary). Unset, it renders var(--al-semantic-color-background-primary)."
+      },
+      {
+        "name": "--al-component-button-primary-background-hover",
+        "description": "Generated hook: background-color of the component (primary) when hover. Unset, it renders var(--al-semantic-color-background-primary-strong)."
+      },
+      {
+        "name": "--al-component-button-primary-color",
+        "description": "Generated hook: color of the component (primary). Unset, it renders var(--al-semantic-color-content-on-primary)."
+      },
+      {
+        "name": "--al-component-button-secondary-background",
+        "description": "Generated hook: background-color of the component (secondary). Unset, it renders var(--al-semantic-color-background-secondary)."
+      },
+      {
+        "name": "--al-component-button-secondary-background-hover",
+        "description": "Generated hook: background-color of the component (secondary) when hover. Unset, it renders var(--al-semantic-color-background-secondary-strong)."
+      },
+      {
+        "name": "--al-component-button-secondary-color",
+        "description": "Generated hook: color of the component (secondary). Unset, it renders var(--al-semantic-color-content-on-secondary)."
+      },
+      {
+        "name": "--al-component-button-shadow-pressed",
+        "description": "Generated hook: box-shadow of the component when pressed. Unset, it renders inset 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-primary)."
+      },
+      {
+        "name": "--al-component-button-sm-font-size",
+        "description": "Generated hook: font-size of the component (sm). Unset, it renders var(--al-semantic-typography-font-size-xs)."
+      },
+      {
+        "name": "--al-component-button-sm-min-height",
+        "description": "Generated hook: min-height of the component (sm). Unset, it renders var(--al-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-button-sm-padding",
+        "description": "Generated hook: padding of the component (sm). Unset, it renders var(--al-button-padding, 0 var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-button-tertiary-background",
+        "description": "Generated hook: background-color of the component (tertiary). Unset, it renders var(--al-semantic-color-transparent-none)."
+      },
+      {
+        "name": "--al-component-button-tertiary-background-hover",
+        "description": "Generated hook: background-color of the component (tertiary) when hover. Unset, it renders var(--al-semantic-color-transparent-none)."
+      },
+      {
+        "name": "--al-component-button-tertiary-border-color-hover",
+        "description": "Generated hook: border-color of the component (tertiary) when hover. Unset, it renders var(--al-semantic-color-border-weak)."
+      },
+      {
+        "name": "--al-component-button-tertiary-border-color-pressed",
+        "description": "Generated hook: border-color of the component (tertiary) when pressed. Unset, it renders var(--al-semantic-color-border-primary)."
+      },
+      {
+        "name": "--al-component-button-tertiary-color",
+        "description": "Generated hook: color of the component (tertiary). Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-button-tertiary-color-hover",
+        "description": "Generated hook: color of the component (tertiary) when hover. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-button-width",
+        "description": "Generated hook: width of the component. Unset, it renders var(--al-button-width, auto)."
       }
     ]
   },

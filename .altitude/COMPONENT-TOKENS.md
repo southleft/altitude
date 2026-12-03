@@ -75,8 +75,18 @@ overrides keep working through v3. The manifest lists them per hook
 
 ## Rollout
 
-`styles/component-tokens.json` `enabled` lists the components the build
-transforms; the rest pass through untouched until TOK-21 (#108) reaches them.
+Every component in `libs/al-web-components/components/` (`enabled: "*"`, so a
+new component gets hooks with no config): 1,280 hooks across 75 components
+(TOK-21, #108). Renames in `styles/component-tokens.json`: input `input` →
+`field`, checkbox and radio `checkbox`/`radio` → `box`, table `table` → `grid`.
+A BEM element modifier (`__cell--header`) is part `cell` + variant `header`;
+engine pseudo-elements share a part (`::-webkit-slider-thumb` and
+`::-moz-range-thumb` are both `thumb`). The CEM lists every hook as a
+`cssProperties` entry (`cem-plugins/al-component-tokens.mjs`).
+
+Not yet: the brand layer (`libs/sl-web-components`) is excluded; its folders
+reuse names (card, header, footer) and it rolls out separately. The v2
+hand-written hooks stay in source, inside the generated chain, until v4.
 
 ## Checks
 

@@ -83,6 +83,15 @@ export const STATES = {
   invalid: 'invalid',
 };
 
+/** Engine-specific pseudo-elements that style the same thing share one part name. */
+const VENDOR_PSEUDO = {
+  '-webkit-slider-thumb': 'thumb',
+  '-moz-range-thumb': 'thumb',
+  '-webkit-slider-runnable-track': 'track',
+  '-moz-range-track': 'track',
+  '-moz-range-progress': 'progress',
+};
+
 /** Split at top-level occurrences of `sep` (outside (), [] and quotes). */
 function splitTop(s, sepRe) {
   const out = [];
@@ -139,10 +148,13 @@ export function analyseSelector(selector, component, overrides = {}) {
   const own = subjectClasses.filter((c) => c === block || c.startsWith(`${block}__`) || c.startsWith(`${block}--`));
   if (!host && !own.length) return null;
 
-  const variants = [...new Set(all.filter((c) => c.startsWith(`${block}--`)).map((c) => c.slice(block.length + 2)))];
-  const parts = subjectClasses.filter((c) => c.startsWith(`${block}__`)).map((c) => c.slice(block.length + 2));
+  // A BEM element modifier (`__cell--header`) is the element's part plus a variant.
+  const elementMods = subjectClasses.filter((c) => c.startsWith(`${block}__`) && c.includes('--', block.length + 2)).map((c) => c.slice(c.indexOf('--', block.length + 2) + 2));
+  const variants = [...new Set([...all.filter((c) => c.startsWith(`${block}--`)).map((c) => c.slice(block.length + 2)), ...elementMods])];
+  const parts = [...new Set(subjectClasses.filter((c) => c.startsWith(`${block}__`)).map((c) => c.slice(block.length + 2).split('--')[0]))];
   if (parts.length > 1) return { error: `subject names two parts (${parts.join(', ')})` };
-  const pseudo = /::([a-z-]+)/.exec(stripFunctionalArgs(subject))?.[1] ?? null;
+  const rawPseudo = /::(-?[a-z-]+)/.exec(stripFunctionalArgs(subject))?.[1] ?? null;
+  const pseudo = rawPseudo ? (VENDOR_PSEUDO[rawPseudo] ?? rawPseudo.replace(/^-(webkit|moz|ms)-/, '')) : null;
   let part = [parts[0], pseudo].filter(Boolean).join('-') || null;
   if (part && overrides.parts?.[part]) part = overrides.parts[part];
 
@@ -215,7 +227,9 @@ export function transformCss(css, { component, overrides = {} }) {
 
 /** The component a compiled stylesheet belongs to, from its source path; null for anything else. */
 export function componentOfPath(file) {
-  const m = /[\\/]components[\\/]([a-z0-9-]+)[\\/]\1\.scss(\?.*)?$/.exec(file ?? '');
+  // This library only: the brand layer (libs/sl-web-components) reuses folder
+  // names (card, header, footer) and is rolled out separately.
+  const m = /[\\/]al-web-components[\\/]components[\\/]([a-z0-9-]+)[\\/]\1\.scss(\?.*)?$/.exec(file ?? '');
   return m ? m[1] : null;
 }
 
@@ -229,7 +243,7 @@ export function componentTokensPostcss({ config }) {
     postcssPlugin: 'altitude-component-tokens',
     Once(root, { result }) {
       const component = componentOfPath(result.opts.from);
-      if (!component || !config.enabled.includes(component)) return;
+      if (!component || (config.enabled !== '*' && !config.enabled.includes(component))) return;
       const out = transformCss(root.toString(), { component, overrides: config.components?.[component] ?? {} });
       if (out.findings.length) {
         throw new Error(`[component-tokens] ${component}: ${out.findings.map((f) => `${f.kind} at ${f.selector} (${f.property}): ${f.message}`).join('; ')}`);

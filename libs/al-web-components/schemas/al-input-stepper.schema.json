@@ -43,6 +43,150 @@
       {
         "description": "Width of the number segment. Defaults to 56px; widen it for values of four or more digits.",
         "name": "--al-input-stepper-value-width"
+      },
+      {
+        "name": "--al-component-input-stepper-body-background",
+        "description": "Generated hook: background-color of the body part. Unset, it renders var(--al-recipe-form-control-background-color, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-block-size",
+        "description": "Generated hook: block-size of the body part. Unset, it renders var(--al-input-stepper-block-size, var(--al-semantic-size-height))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-color",
+        "description": "Generated hook: border-color of the body part. Unset, it renders var(--al-recipe-form-control-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-color-disabled",
+        "description": "Generated hook: border-color of the body part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-color-error",
+        "description": "Generated hook: border-color of the body part when error. Unset, it renders var(--al-recipe-form-control-state-invalid-border-color, var(--al-semantic-color-border-danger))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-color-focus",
+        "description": "Generated hook: border-color of the body part when focus. Unset, it renders var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-color-hover",
+        "description": "Generated hook: border-color of the body part when hover. Unset, it renders var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-stronger))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-radius",
+        "description": "Generated hook: border-radius of the body part. Unset, it renders var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-style",
+        "description": "Generated hook: border-style of the body part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-border-width",
+        "description": "Generated hook: border-width of the body part. Unset, it renders var(--al-recipe-form-control-border-width, var(--al-semantic-border-width))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-min-height",
+        "description": "Generated hook: min-height of the body part. Unset, it renders var(--al-input-stepper-block-size, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-opacity-disabled",
+        "description": "Generated hook: opacity of the body part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+      },
+      {
+        "name": "--al-component-input-stepper-body-shadow-focus",
+        "description": "Generated hook: box-shadow of the body part when focus. Unset, it renders 0 0 0 3px var(--al-semantic-color-border-primary-weak)."
+      },
+      {
+        "name": "--al-component-input-stepper-button-inline-size",
+        "description": "Generated hook: inline-size of the button part. Unset, it renders var(--al-input-stepper-button-size, 40px)."
+      },
+      {
+        "name": "--al-component-input-stepper-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-input-stepper-input-color",
+        "description": "Generated hook: color of the input part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-input-stepper-input-font-family",
+        "description": "Generated hook: font-family of the input part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-input-stepper-input-font-size",
+        "description": "Generated hook: font-size of the input part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-input-stepper-input-font-weight",
+        "description": "Generated hook: font-weight of the input part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-input-stepper-input-inline-size",
+        "description": "Generated hook: inline-size of the input part. Unset, it renders var(--al-input-stepper-value-width, 56px)."
+      },
+      {
+        "name": "--al-component-input-stepper-input-letter-spacing",
+        "description": "Generated hook: letter-spacing of the input part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-input-stepper-input-line-height",
+        "description": "Generated hook: line-height of the input part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-input-stepper-input-padding-inline",
+        "description": "Generated hook: padding-inline of the input part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-input-stepper-label-color",
+        "description": "Generated hook: color of the label part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-input-stepper-label-color-disabled",
+        "description": "Generated hook: color of the label part when disabled. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-input-stepper-label-font-family",
+        "description": "Generated hook: font-family of the label part. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-input-stepper-label-font-size",
+        "description": "Generated hook: font-size of the label part. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-input-stepper-label-font-weight",
+        "description": "Generated hook: font-weight of the label part. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-input-stepper-label-letter-spacing",
+        "description": "Generated hook: letter-spacing of the label part. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-input-stepper-label-line-height",
+        "description": "Generated hook: line-height of the label part. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-input-stepper-label-opacity-disabled",
+        "description": "Generated hook: opacity of the label part when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-input-stepper-trailing-body-block-size",
+        "description": "Generated hook: block-size of the body part (trailing). Unset, it renders var(--al-input-stepper-block-size, 50px)."
+      },
+      {
+        "name": "--al-component-input-stepper-trailing-button-inline-size",
+        "description": "Generated hook: inline-size of the button part (trailing). Unset, it renders var(--al-input-stepper-button-size, 28px)."
+      },
+      {
+        "name": "--al-component-input-stepper-trailing-input-padding-inline",
+        "description": "Generated hook: padding-inline of the input part (trailing). Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-input-stepper-trailing-right-button-after-background",
+        "description": "Generated hook: background-color of the button-after part (trailing, right). Unset, it renders var(--al-semantic-color-border-weak)."
+      },
+      {
+        "name": "--al-component-input-stepper-trailing-right-button-after-block-size",
+        "description": "Generated hook: block-size of the button-after part (trailing, right). Unset, it renders var(--al-semantic-border-width)."
       }
     ]
   },

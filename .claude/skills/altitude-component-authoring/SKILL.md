@@ -123,15 +123,16 @@ item ships in the SAME PR:
   (`tags: ['autodocs']`, `parameters.docs`) do nothing now; the only tag
   anything reads is `play-fn`, by the a11y report.
 
-### Trap: `@cssproperty` documents OWN hooks only
+### Trap: never write an override hook
 
-`@cssproperty` is for the component's **own public override surface**
-(`--al-<component>-<role>`, e.g. `--al-chip-background`) — never the global
-`--al-theme-*` tokens the component merely consumes as a fallback
-(AGENTS.md "Component authoring rules", rule 4). A brand-new `--al-<component>-<role>` hook is
-*intentionally* absent from the tokens digest — that's correct, not a bug;
-the digest's "no fabricated `--al-theme-*` names" rule is about the consumed
-surface, not hooks you own and declare yourself.
+The build generates every component's override surface: each token-valued
+declaration becomes `var(--al-component-<name>[-<variant>][-<part>]-<property>[-<state>], <your value>)`
+and lands in the CEM (`.altitude/COMPONENT-TOKENS.md`). Write SCSS against
+`--al-semantic-*` tokens and recipe mixins only; a hand-written
+`--al-component-*` fails the build (`tier4-hook-in-source`), and a new
+`--al-<name>-<role>` hook is v2 style (AGENTS.md rule 4). After changing a
+component's SCSS, run `pnpm tokens:component` (the manifest is gated by
+`check:component-tokens`).
 
 ### Trap: composites register sub-components differently than apps
 

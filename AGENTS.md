@@ -195,17 +195,12 @@ For a web component (`libs/al-web-components/components/<name>/`):
    `@csspart`, `@cssproperty` tags, which the CEM picks up (the legacy
    `* - **slot**:` prose form is gone, and `check:jsdoc` fails on it).
 
-   **`@cssproperty` documents the component's OWN override surface** — the
-   `--al-<component>-<role>` variables a consumer sets to customize one instance —
-   never the `--al-theme-*` tokens it merely consumes (that pollutes the manifest and
-   the digest built from it). `<al-chip>` declares `--al-chip-background`; the
-   `--al-theme-color-background-transparent-default` it falls back to is not its own.
-
-   **A new owned hook is INTENTIONALLY absent from the tokens digest.** The digest
-   forbids fabricated `--al-theme-*` names, not new hooks: a consumed theme token must
-   exist in it (it is the contract), while an owned hook (`--al-stat-value-color`) is
-   declared by the component, documented via `@cssproperty` and wired in SCSS with a
-   `var(--al-theme-*, …)` fallback. Its absence from the digest is correct — emit it.
+   **Never write a component hook.** The build generates `--al-component-*` around
+   every token-valued declaration and lists it in the CEM
+   (`.altitude/COMPONENT-TOKENS.md`). Write SCSS against semantic tokens and recipe
+   mixins only. `@cssproperty` is for a v2 hook that still exists
+   (`--al-chip-background`) or a mechanism variable a consumer sets; never for a
+   token the component merely reads.
 5. Styles imported from the sibling `.scss` and exposed via
    `static get styles() { return unsafeCSS(styles.toString()); }`.
    The Vite build re-routes `*.scss` → `*.scss?inline` automatically.
@@ -330,7 +325,7 @@ Not lint-enforced yet, but used across every shipped component — mirror them:
 | **blocker** | **Boolean property names** | Prefix with `is*` (state) or `has*` (capability) | `isDisabled`, `isPressed`, `isExpanded`, `hasBadge` |
 | **blocker** | **Event names** | Camel-case `on<Component><Action>` | `onChipClose`, `onMenuItemSelect`, `onAccordionPanelOpen` / `onAccordionPanelClose` |
 | **blocker** | **Event dispatch** | Use `this.dispatch({ eventName, e, detailObj })` — the ALElement helper, not raw `dispatchEvent` | see "ALElement public API" below |
-| **enhancement** | **Component-tier CSS variables** | **OPTIONAL.** Read `--al-theme-*` tokens directly, unless the component needs a *named, documented override surface*: then add `--al-<component>-<role>` with a `var(--al-theme-*, …)` fallback and declare it with `@cssproperty` (rule 4). `al-chip` exposes `--al-chip-background` / `--al-chip-color` / `--al-chip-border` …; `al-stat` only `--al-stat-value-color`. Absence is NOT a violation. | `var(--al-chip-background, var(--al-theme-color-background-transparent-default))` for an owned hook; bare `var(--al-theme-color-content-neutral-weak)` where none is needed |
+| **blocker** | **No hand-written hooks** | Read `--al-semantic-*` tokens and wear recipe mixins; the build generates the `--al-component-*` override surface (rule 4). Do not add a new `--al-<component>-<role>` hook. | `background-color: var(--al-semantic-color-background-primary)`; the build makes it `var(--al-component-<name>-background, …)` |
 | **blocker** | **Typography** | Set type via the `al-theme-typography-*` mixins (`libs/al-web-components/styles/core/mixins/typography.scss`) — never hand-assembled from raw `--al-font-size-*` / `--al-font-weight-*` / `--al-line-height-*` primitives. | `@include al-theme-typography-heading-md-bold;` |
 | **blocker** | **BEM class prefix** | `al-c-<component>` for the root element, `al-c-<component>__<part>` for parts, `al-c-<component>--<modifier>` for variants | `.al-c-button`, `.al-c-button__icon`, `.al-c-button--secondary` |
 | **blocker** | **SCSS cascade layer** | Wrap every rule in `@layer al.component { … }` so consumers can override via the `al.override` layer | (see `components/divider/divider.scss`) |
@@ -765,4 +760,4 @@ defensively.
 - Don't hand-write `--al-*` token values into a stylesheet (`:root { --al-… }` or
   anywhere else). Token values come only from the generated bundles —
   `css/main.css` and `project/<id>.css`, built from `tokens-dtcg/` — and a
-  component's own override surface is its documented `--al-<component>-*` hooks.
+  component's override surface is its generated `--al-component-*` hooks.

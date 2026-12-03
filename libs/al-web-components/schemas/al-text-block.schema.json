@@ -26,6 +26,18 @@
       {
         "description": "The block's base typography, as a `font` shorthand. Defaults to body-md. Needed because that default compiles to a `font` shorthand, which resets `font-size`/`line-height` and so cannot be overridden by inheritance from the host — build it from a type role (e.g. `var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-body-lg-font-family)`) to set lead copy.",
         "name": "--al-text-block-font"
+      },
+      {
+        "name": "--al-component-text-block-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-text-block-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-semantic-typography-letter-spacing-normal)."
+      },
+      {
+        "name": "--al-component-text-block-max-width-sm-max-width",
+        "description": "Generated hook: max-width of the component (max-width-sm). Unset, it renders var(--al-semantic-size-max-width-sm)."
       }
     ]
   },
