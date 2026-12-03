@@ -1,0 +1,7 @@
+{
+  "$comment": "Tier 4 component tokens (TOK-20, #107; .altitude/COMPONENT-TOKENS.md). `enabled` lists the components whose compiled CSS the build wraps in generated --al-component-* hooks; the rest pass through untouched until the rollout (TOK-21, #108) reaches them. `components.<name>.parts` / `.states` rename what the BEM-derived grammar would call a part or state. Names are generated: never write a hook in source.",
+  "enabled": ["button", "input"],
+  "components": {
+    "input": { "parts": { "input": "field", "input-placeholder": "field-placeholder" } }
+  }
+}

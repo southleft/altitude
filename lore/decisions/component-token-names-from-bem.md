@@ -1,0 +1,29 @@
+---
+title: Component token names from bem
+status: draft
+summary: Tier 4 hook names are derived from the BEM selector (component, variants, part, property, states), never authored; components.json only renames.
+supersedes: []
+depends_on: []
+related: [feature/token-architecture-v3, concept/component-token]
+code: [scripts/tokens/lib/component-tokens.mjs, libs/al-web-components/styles/component-tokens.json, .altitude/COMPONENT-TOKENS.md]
+verified: 2026-12-03T13:20
+---
+
+# Component token names from BEM
+
+## Context
+
+Tier 4 needs a hook per themeable declaration across 77 components (TOK-20, #107). Hand-maintained hook lists would drift from the markup.
+
+## Decision
+
+(TOK-20, 2026-12-03, unattended) `--al-component-<component>[-<variant>…][-<part>]-<property>[-<state>…]` is computed from each declaration's selector after Sass (`scripts/tokens/lib/component-tokens.mjs`). Only token-valued declarations on vocabulary properties are wrapped, so every hook falls back to a token. A selector list with different states takes the majority name (`:active, :focus, :focus-visible` → focus). `libs/al-web-components/styles/component-tokens.json` lists enabled components and renames parts/states (input's `input` part is `field`); it sits beside the styles, not in `tokens-dtcg/`, because it is not a token file.
+
+## Alternatives rejected
+
+- A closed per-component parts/variants map for every component (issue #107's sketch): 77 hand-written maps to keep in step with the markup.
+- Hand-written `--al-<component>-*` hooks (v2): inconsistent names, many missing; they stay inside the generated chain through v3.
+
+## Consequences
+
+Renaming a BEM class renames its hooks; `check:component-tokens` fails until the manifest is regenerated, so the API change shows in review. See .altitude/COMPONENT-TOKENS.md.

@@ -200,6 +200,11 @@ value exactly. A consumer sets one on `:root`, an ancestor or the element.
 Brands and themes never set them. The hand-written `--al-<component>-*` hooks
 of v2 sit inside the fallback chain through v3.
 
+Built (TOK-20): names are derived from the BEM selector, the build step is a
+shared PostCSS plugin, and `.altitude/component-tokens.json` lists every hook.
+Enabled for button and input so far; the rest follow in TOK-21 (#108). Full
+model: [`COMPONENT-TOKENS.md`](./COMPONENT-TOKENS.md).
+
 ## Brands
 
 A brand is a design system: `altitude`, `southleft`. A brand **restates tier-1

@@ -272,7 +272,9 @@
     "check:skills": "node scripts/build-agent-skill.mjs --check",
     "tokens:recipes": "node scripts/tokens/gen-recipe-mixins.mjs",
     "check:recipe-mixins": "node scripts/tokens/gen-recipe-mixins.mjs --check",
-    "test:recipes": "node scripts/__tests__/recipe-browser.test.mjs && node scripts/__tests__/typography-recipe.test.mjs"
+    "test:recipes": "node scripts/__tests__/recipe-browser.test.mjs && node scripts/__tests__/typography-recipe.test.mjs",
+    "tokens:component": "node scripts/tokens/emit-component-tokens.mjs",
+    "check:component-tokens": "node scripts/tokens/emit-component-tokens.mjs --check"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",

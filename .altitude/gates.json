@@ -895,6 +895,22 @@
       "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
+      "id": "check:component-tokens",
+      "npmScript": "check:component-tokens",
+      "command": "pnpm run check:component-tokens",
+      "purpose": ".altitude/component-tokens.json must equal the hooks the build generates for every enabled component, and no enabled component may write a hook in source or name two parts in one subject.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-usage",
       "npmScript": "check:token-usage",
       "command": "pnpm run check:token-usage",

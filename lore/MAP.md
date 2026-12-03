@@ -5,11 +5,14 @@
 ```mermaid
 graph LR
   subgraph components["Components"]
+    component_component_library_styles["component/component-library-styles"]:::draft
+    component_example_and_site_apps["component/example-and-site-apps"]:::draft
     component_token_architecture_tooling["component/token-architecture-tooling"]:::draft
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph decisions["Decisions"]
     decision_brands_restate_tier_1["decision/brands-restate-tier-1"]:::draft
+    decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
     decision_drop_tertiary_colour_role["decision/drop-tertiary-colour-role"]:::draft
     decision_extend_token_pipeline["decision/extend-token-pipeline"]:::draft
     decision_interaction_states_are_overlay_films["decision/interaction-states-are-overlay-films"]:::draft
@@ -34,6 +37,8 @@ graph LR
   style features fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
+  decision_component_token_names_from_bem --- feature_token_architecture_v3
+  decision_component_token_names_from_bem --- concept_component_token
   decision_drop_tertiary_colour_role --- feature_token_architecture_v3
   decision_drop_tertiary_colour_role --- decision_semantic_colour_vocabulary
   decision_extend_token_pipeline --- feature_token_architecture_v3
@@ -55,6 +60,10 @@ graph LR
   concept_component_token --- feature_token_architecture_v3
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
+  decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
+  decision_component_token_names_from_bem -. applies to .-> component_token_architecture_tooling
+  decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
+  decision_extend_token_pipeline -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12

@@ -65,6 +65,7 @@ const SUITE = [
   'validate-token-tiers.test.mjs',
   'stylelint-altitude-tiers.test.mjs',
   'recipe-mixins.test.mjs',
+  'component-tokens.test.mjs',
   'token-equivalence.test.mjs',
   'token-legacy.test.mjs',
 ];
