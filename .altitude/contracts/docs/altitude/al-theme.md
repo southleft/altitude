@@ -43,14 +43,14 @@ No Figma component set is mapped for `al-theme` in the **Altitude Design System*
 
 #### `contrast`
 
-Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so
+Contrast: `more` raises `--al-semantic-opacity-disabled` from 0.4 to 1.0, so
 disabled content clears WCAG AA text contrast, and draws neutral borders in
 `currentColor`. Any host without `contrast="more"` renders `normal`,
 including one nested inside a `contrast="more"` host.
 
 #### `density`
 
-Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`
+Spacing density: `compact` and `cozy` shrink the `--al-semantic-space-sm/-md/-lg`
 steps that components pad and gap with; `comfortable` is the stylesheet's
 own spacing. Unset, a nested host inherits its ancestor's density.
 
@@ -83,11 +83,11 @@ preference).
 
 #### `shape`
 
-Shape axis. Repoints the `theme.border.radius.role.*` tokens
+Shape axis. Repoints the `semantic.border.radius.*` role tokens
 (action/control/surface/indicator) that components map their
 border-radius usage to. `default` (unset) reproduces today's per-brand
 radii exactly — the role tokens resolve through the existing
-`--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius
+`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius
 identity still shows through until `sharp`/`pill` overrides it.
 
 ## Variant axes

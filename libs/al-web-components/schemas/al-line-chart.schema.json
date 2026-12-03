@@ -74,7 +74,7 @@
     ],
     "cssProperties": [
       {
-        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
         "name": "--al-chart-surface",
         "inheritedFrom": {
           "name": "ALChartFrame",
@@ -129,7 +129,7 @@
           "type": "string"
         },
         "size": {
-          "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+          "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
           "type": "string",
           "enum": [
             "sm",

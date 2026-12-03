@@ -11,7 +11,7 @@ import styles from './text-block.scss';
  *
  * It styles its DIRECT children only (`::slotted()` cannot reach deeper): a
  * heading wrapped in a `<div>` keeps the page's default styling. Children stack
- * in one column with a `--al-theme-space` gap, and each child is only as wide
+ * in one column with a `--al-semantic-space` gap, and each child is only as wide
  * as its content (up to the block's width). Body text is body-md; use
  * `--al-text-block-font` for lead copy.
  *
@@ -35,7 +35,7 @@ export class ALTextBlock extends ALElement {
 
   /**
    * Caps the line length of the text. `sm` limits the block to
-   * `--al-theme-layout-max-width-sm` (600px); leave it unset for the full
+   * `--al-semantic-size-max-width-sm` (600px); leave it unset for the full
    * width of the container.
    */
   @property()

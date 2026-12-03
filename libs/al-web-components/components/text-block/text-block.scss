@@ -8,7 +8,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
 
     /**
      * Body copy by default, overridable with `--al-text-block-font`.
@@ -48,7 +48,7 @@
     ::slotted(h4),
     ::slotted(h5),
     ::slotted(h6) {
-       padding-block-start: var(--al-theme-space);
+       padding-block-start: var(--al-semantic-space);
     }
 
     /**
@@ -98,7 +98,7 @@
      */
     ::slotted(ul),
     ::slotted(ol) {
-      margin-inline-start: var(--al-theme-space-xxl);
+      margin-inline-start: var(--al-semantic-space-2xl);
     }
 
     /**
@@ -112,7 +112,7 @@
      * Generic link tag hover
      */
     ::slotted(a:hover) {
-      color: var(--al-theme-color-content-primary-strong);
+      color: var(--al-semantic-color-content-primary-strong);
       text-decoration: underline;
     }
 
@@ -120,11 +120,11 @@
      * Blockquote within text passage
      */
     ::slotted(blockquote) {
-      border-inline-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-      color: var(--al-theme-color-content-neutral-default);
-      padding-inline-start: var(--al-theme-space);
+      border-inline-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+      color: var(--al-semantic-color-content);
+      padding-inline-start: var(--al-semantic-space);
       margin-inline-start: 0;
-      margin-block-end: var(--al-theme-space);
+      margin-block-end: var(--al-semantic-space);
     }
 
     /**
@@ -137,6 +137,6 @@
   }
 
   .al-c-text-block--max-width-sm {
-    max-width: var(--al-theme-layout-max-width-sm);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 }

@@ -91,12 +91,12 @@ describe('al-line-chart', () => {
   it('draws the series in categorical slots 1 and 2, in order, from the data-visualization tokens', async () => {
     const el = await stock();
     const [received, shipped] = lines(el);
-    expect(getComputedStyle(received).stroke).toBe(await tokenColor('--al-theme-color-dataviz-categorical-1'));
-    expect(getComputedStyle(shipped).stroke).toBe(await tokenColor('--al-theme-color-dataviz-categorical-2'));
+    expect(getComputedStyle(received).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-1'));
+    expect(getComputedStyle(shipped).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-2'));
     // Lines are 2px; text never takes a series colour.
     expect(getComputedStyle(received).strokeWidth).toBe('2px');
     const label = root(el).querySelector('.al-c-line-chart__label') as SVGTextElement;
-    expect(getComputedStyle(label).fill).toBe(await tokenColor('--al-theme-color-content-neutral-default'));
+    expect(getComputedStyle(label).fill).toBe(await tokenColor('--al-semantic-color-content'));
   });
 
   it('keeps a pinned colorSlot, draws isMuted in the muted colour, and folds a ninth series into muted with a warning', async () => {
@@ -107,15 +107,15 @@ describe('al-line-chart', () => {
       ]
     });
     const [a, b] = lines(pinned);
-    expect(getComputedStyle(a).stroke).toBe(await tokenColor('--al-theme-color-dataviz-categorical-5'));
-    expect(getComputedStyle(b).stroke).toBe(await tokenColor('--al-theme-color-dataviz-muted'));
+    expect(getComputedStyle(a).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-5'));
+    expect(getComputedStyle(b).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-muted'));
 
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const keys = Array.from({ length: 9 }, (_, i) => `s${i}`);
     const rows = [0, 1, 2].map((x) => Object.fromEntries([['x', x], ...keys.map((k, i) => [k, x + i])]));
     const crowded = await mount({ series: keys.map((key) => ({ key, label: key })), data: rows });
     const ninth = lines(crowded)[8];
-    expect(getComputedStyle(ninth).stroke).toBe(await tokenColor('--al-theme-color-dataviz-muted'));
+    expect(getComputedStyle(ninth).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-muted'));
     expect(warn.mock.calls.some(([m]) => String(m).includes('More than 8 series need a colour'))).toBe(true);
   });
 
@@ -234,8 +234,8 @@ describe('al-line-chart', () => {
       ]
     });
     const [up, down] = lines(el);
-    expect(getComputedStyle(up).stroke).toBe(await tokenColor('--al-theme-color-dataviz-positive'));
-    expect(getComputedStyle(down).stroke).toBe(await tokenColor('--al-theme-color-dataviz-negative'));
+    expect(getComputedStyle(up).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-positive'));
+    expect(getComputedStyle(down).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-negative'));
     const zero = root(el).querySelector('.al-c-chart__zero') as SVGLineElement;
     const zeroY = Number(zero.getAttribute('y1'));
     // The positive run ends, and the negative run starts, at the crossing on the zero line.
@@ -286,9 +286,9 @@ describe('al-line-chart', () => {
 
   it('sizes the plot from the chart height tokens', async () => {
     for (const [size, token] of [
-      ['sm', '--al-theme-layout-height-chart-sm'],
-      ['md', '--al-theme-layout-height-chart-md'],
-      ['lg', '--al-theme-layout-height-chart-lg']
+      ['sm', '--al-semantic-size-height-chart-sm'],
+      ['md', '--al-semantic-size-height-chart-md'],
+      ['lg', '--al-semantic-size-height-chart-lg']
     ]) {
       const el = await stock({ size });
       const probe = await fixture<HTMLDivElement>(html`<div style="block-size: var(${token})"></div>`);

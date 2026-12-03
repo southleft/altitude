@@ -671,7 +671,7 @@ const config = {
       // rule) by hand: a bare `<svg>` outside `<al-icon>`'s shadow root
       // never sees that stylesheet, so without this it paints at the
       // browser's intrinsic default (300×150) instead of an icon-sized box.
-      template.innerHTML = `<svg slot="${side}" viewBox="${art.viewBox}" aria-hidden="true" style="display:inline-flex;flex:none;width:var(--al-theme-icon,20px);height:var(--al-theme-icon,20px);fill:currentColor;">${art.body}</svg>`;
+      template.innerHTML = `<svg slot="${side}" viewBox="${art.viewBox}" aria-hidden="true" style="display:inline-flex;flex:none;width:var(--al-semantic-size-icon,20px);height:var(--al-semantic-size-icon,20px);fill:currentColor;">${art.body}</svg>`;
       const node = template.content.firstElementChild;
       if (!node) return;
       if (side === 'before') root.insertBefore(node, root.firstChild);

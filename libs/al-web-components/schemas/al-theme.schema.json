@@ -37,7 +37,7 @@
           "type": "string"
         },
         "density": {
-          "description": "Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
+          "description": "Spacing density: `compact` and `cozy` shrink the `--al-semantic-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
           "type": "string",
           "enum": [
             "compact",
@@ -46,7 +46,7 @@
           ]
         },
         "contrast": {
-          "description": "Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
+          "description": "Contrast: `more` raises `--al-semantic-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
           "type": "string",
           "enum": [
             "normal",

@@ -48,7 +48,7 @@
         "name": "--al-layout-template"
       },
       {
-        "description": "Gap between tiles under `variant=\"bento\"`. Defaults to `--al-layout-gap`, else `--al-theme-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.",
+        "description": "Gap between tiles under `variant=\"bento\"`. Defaults to `--al-layout-gap`, else `--al-semantic-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.",
         "name": "--al-layout-bento-gap"
       },
       {
@@ -119,7 +119,7 @@
           ]
         },
         "size": {
-          "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-theme-layout-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-theme-layout-max-width-sm` (600px)\n- **md** `--al-theme-layout-max-width-md` (800px)\n- **lg** `--al-theme-layout-max-width-lg` (1000px)\n- **xl** `--al-theme-layout-max-width` (1260px, the same as unset)\n- **xxl** `--al-theme-layout-max-width-xxl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
+          "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-semantic-size-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-semantic-size-max-width-sm` (600px)\n- **md** `--al-semantic-size-max-width-md` (800px)\n- **lg** `--al-semantic-size-max-width-lg` (1000px)\n- **xl** `--al-semantic-size-max-width` (1260px, the same as unset)\n- **xxl** `--al-semantic-size-max-width-2xl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
           "type": "string",
           "enum": [
             "sm",

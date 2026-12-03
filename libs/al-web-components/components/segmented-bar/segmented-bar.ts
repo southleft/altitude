@@ -360,7 +360,7 @@ export class ALSegmentedBar extends ALChartFrame {
     const style = figure ? getComputedStyle(figure) : null;
     const inks = style
       ? {
-          neutral: colorBytes(style.getPropertyValue('--al-theme-color-content-neutral-default')),
+          neutral: colorBytes(style.getPropertyValue('--al-semantic-color-content')),
           inverse: colorBytes(style.getPropertyValue('--al-theme-color-content-inverse-default'))
         }
       : { neutral: null, inverse: null };

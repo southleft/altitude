@@ -45,16 +45,16 @@
     padding: var(--al-header-padding, 0); /* 3 */
     background-color: var(
       --al-header-background,
-      color-mix(in srgb, var(--al-theme-color-background-neutral-weak) 85%, transparent)
+      color-mix(in srgb, var(--al-semantic-color-background-weak) 85%, transparent)
     );
     border-block-end: var(
       --al-header-border-block-end,
-      var(--al-theme-border-width) solid #{$sl-border-faint}
+      var(--al-semantic-border-width) solid #{$sl-border-faint}
     );
     backdrop-filter: var(--al-header-backdrop-filter, blur(12px));
     --al-input-label-background: var(
       --al-header-background,
-      var(--al-theme-color-background-neutral-weak)
+      var(--al-semantic-color-background-weak)
     ); /* 4 */
   }
 
@@ -71,7 +71,7 @@
   }
 
   .sl-c-header.al-is-elevated {
-    box-shadow: var(--al-theme-box-shadow-md);
+    box-shadow: var(--al-semantic-effect-box-shadow-md);
   }
 
   @media (min-width: 48rem) {
@@ -118,23 +118,23 @@
   ::slotted(a[slot='nav']) {
     display: inline-flex; /* 5 */
     align-items: center;
-    border-radius: var(--al-theme-border-radius-role-action);
-    padding: var(--al-theme-space-xs) var(--al-theme-space);
-    color: var(--al-theme-color-content-neutral-weak);
+    border-radius: var(--al-semantic-border-radius-action);
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space);
+    color: var(--al-semantic-color-content-weak);
     text-decoration: none;
     font-size: var(--al-font-size-14);
     transition:
-      background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-      color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+      background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+      color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
 
   ::slotted(a[slot='nav']:hover) {
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   ::slotted(a[slot='nav'][aria-current='page']) {
-    color: var(--al-theme-color-content-neutral-default); /* 6 */
-    background: var(--al-theme-color-background-neutral-strong); /* 6 */
+    color: var(--al-semantic-color-content); /* 6 */
+    background: var(--al-semantic-color-background-strong); /* 6 */
   }
 
   /**
@@ -152,20 +152,20 @@
     inline-size: 2.25rem;
     block-size: 2.25rem;
     padding: 0;
-    border-radius: var(--al-theme-border-radius-role-action);
-    border: var(--al-theme-border-width) solid #{$sl-border-faint};
+    border-radius: var(--al-semantic-border-radius-action);
+    border: var(--al-semantic-border-width) solid #{$sl-border-faint};
     background: transparent;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
     cursor: pointer;
     transition:
-      color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-      border-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+      color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+      border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
 
   ::slotted(button[slot='actions']:hover),
   .sl-c-header__menu-button:hover {
-    color: var(--al-theme-color-content-neutral-default);
-    border-color: var(--al-theme-color-border-neutral-weak);
+    color: var(--al-semantic-color-content);
+    border-color: var(--al-semantic-color-border-weak);
   }
 
   /* Non-negotiable per AGENTS.md. The slotted buttons take their ring from the
@@ -185,8 +185,8 @@
   }
 
   .sl-c-header__panel {
-    border-block-start: var(--al-theme-border-width) solid #{$sl-border-faint};
-    padding-block: var(--al-theme-space-lg);
+    border-block-start: var(--al-semantic-border-width) solid #{$sl-border-faint};
+    padding-block: var(--al-semantic-space-lg);
   }
 
   /**
@@ -201,8 +201,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: var(--al-theme-space-sm);
-    color: var(--al-theme-color-content-neutral-default);
+    padding-block: var(--al-semantic-space-sm);
+    color: var(--al-semantic-color-content);
     text-decoration: none;
   }
 }

@@ -15,35 +15,35 @@
     @include al-theme-typography-body-sm;
     font-weight: var(--al-font-weight-medium);
     margin: 0;
-    padding: var(--al-theme-space-xs) var(--al-theme-space);
-    background-color: var(--al-theme-color-background-transparent-default);
-    color: var(--al-theme-color-content-neutral-default);
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space);
+    background-color: var(--al-semantic-color-transparent-none);
+    color: var(--al-semantic-color-content);
     display: flex;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     align-items: center;
     justify-content: center;
     text-align: center;
     border: none;
-    border-bottom: var(--al-theme-border-width-md) solid transparent;
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    border-bottom: var(--al-semantic-border-width-md) solid transparent;
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     cursor: pointer;
     white-space: nowrap;
     width: var(--al-tab-width, 'fit-content');
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
 
     /**
      * Tab with hover that is not active or disabled
      */
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-neutral-default);
+      background-color: var(--al-semantic-color-background);
     }
 
     /**
      * Tab with active state (when pressed)
      */
      &:active:not(:disabled) {
-      background-color: var(--al-theme-color-background-transparent-default);
+      background-color: var(--al-semantic-color-transparent-none);
     }
     /**
      * Tab with focus visible state
@@ -57,7 +57,7 @@
      */
      &:disabled {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
 
     /**
@@ -65,8 +65,8 @@
      */
     &.al-is-active {
       @include al-theme-typography-body-sm-semibold;
-      color: var(--al-theme-color-content-neutral-default);
-      border-bottom-color: var(--al-theme-color-border-primary-default);
+      color: var(--al-semantic-color-content);
+      border-bottom-color: var(--al-semantic-color-border-primary);
     }
   }
 

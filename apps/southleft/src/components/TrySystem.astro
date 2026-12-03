@@ -255,13 +255,13 @@ import SectionHeader from './SectionHeader.astro';
       // same shadow-piercing technique `.altitude/AI-THEME.md` documents
       // and this file's own light-mode a11y fix already uses.
       const APPLIED_KEYS = [
-        '--al-theme-color-content-primary-default',
-        '--al-theme-color-content-primary-strong',
-        '--al-theme-color-background-primary-default',
-        '--al-theme-border-radius',
-        '--al-theme-border-radius-sm',
-        '--al-theme-border-radius-md',
-        '--al-theme-border-radius-lg',
+        '--al-semantic-color-content-primary',
+        '--al-semantic-color-content-primary-strong',
+        '--al-semantic-color-background-primary',
+        '--al-semantic-border-radius',
+        '--al-semantic-border-radius-sm',
+        '--al-semantic-border-radius-md',
+        '--al-semantic-border-radius-lg',
       ];
 
       document.getElementById('pg-apply')?.addEventListener('click', () => {
@@ -274,22 +274,22 @@ import SectionHeader from './SectionHeader.astro';
         const mode = String(data.get('pg-mode') ?? DEFAULTS['pg-mode']);
 
         const accentVarName = ACCENT_VARS[accentKey] ?? ACCENT_VARS.red;
-        themeHost.style.setProperty('--al-theme-color-content-primary-default', `var(${accentVarName})`);
-        themeHost.style.setProperty('--al-theme-color-content-primary-strong', `var(${accentVarName})`);
-        themeHost.style.setProperty('--al-theme-color-background-primary-default', `var(${accentVarName})`);
+        themeHost.style.setProperty('--al-semantic-color-content-primary', `var(${accentVarName})`);
+        themeHost.style.setProperty('--al-semantic-color-content-primary-strong', `var(${accentVarName})`);
+        themeHost.style.setProperty('--al-semantic-color-background-primary', `var(${accentVarName})`);
 
         const radiusScale: Record<string, [string, string, string]> =
           radius === '0px' ? ['0px', '0px', '0px'] : radius === '16px' ? ['8px', '12px', '20px'] : null as unknown as [string, string, string];
         if (radiusScale) {
-          themeHost.style.setProperty('--al-theme-border-radius', radiusScale[0]);
-          themeHost.style.setProperty('--al-theme-border-radius-sm', radiusScale[0]);
-          themeHost.style.setProperty('--al-theme-border-radius-md', radiusScale[1]);
-          themeHost.style.setProperty('--al-theme-border-radius-lg', radiusScale[2]);
+          themeHost.style.setProperty('--al-semantic-border-radius', radiusScale[0]);
+          themeHost.style.setProperty('--al-semantic-border-radius-sm', radiusScale[0]);
+          themeHost.style.setProperty('--al-semantic-border-radius-md', radiusScale[1]);
+          themeHost.style.setProperty('--al-semantic-border-radius-lg', radiusScale[2]);
         } else {
-          themeHost.style.removeProperty('--al-theme-border-radius');
-          themeHost.style.removeProperty('--al-theme-border-radius-sm');
-          themeHost.style.removeProperty('--al-theme-border-radius-md');
-          themeHost.style.removeProperty('--al-theme-border-radius-lg');
+          themeHost.style.removeProperty('--al-semantic-border-radius');
+          themeHost.style.removeProperty('--al-semantic-border-radius-sm');
+          themeHost.style.removeProperty('--al-semantic-border-radius-md');
+          themeHost.style.removeProperty('--al-semantic-border-radius-lg');
         }
 
         if (spaceKey === 'compact') themeHost.setAttribute('density', 'compact');

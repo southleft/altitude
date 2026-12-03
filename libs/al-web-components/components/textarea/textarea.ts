@@ -57,7 +57,7 @@ const booleanAttribute = {
  * @fires {CustomEvent<{ value: string }>} onTextareaChange - Fired on every edit the user makes (the native `input` event, not `change`), with the field's new value. Not fired when `value` is set from code.
  *
  * @cssproperty --al-textarea-line-height - Line height of the entered text. Defaults to `--al-line-height-20`.
- * @cssproperty --al-textarea-padding-block - Top and bottom padding inside the field. Defaults to `--al-theme-space-xs`.
+ * @cssproperty --al-textarea-padding-block - Top and bottom padding inside the field. Defaults to `--al-semantic-space-xs`.
  */
 export class ALTextarea extends ALElement {
   static el = 'al-textarea';

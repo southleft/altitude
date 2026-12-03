@@ -18,8 +18,8 @@
    */
   .al-c-spinner {
     display: inline-block;
-    height: var(--al-theme-icon-lg);
-    width: var(--al-theme-icon-lg);
+    height: var(--al-semantic-size-icon-lg);
+    width: var(--al-semantic-size-icon-lg);
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
@@ -38,7 +38,7 @@
    * Spinner SVG paths
    */
   [class^='al-c-spinner__path'] {
-    fill: var(--al-theme-color-content-neutral-default);
+    fill: var(--al-semantic-color-content);
     animation: fadeInOut 0.8s linear infinite;
     opacity: 0;
     will-change: opacity;
@@ -47,7 +47,7 @@
      * Inverted loader
      */
     .al-c-spinner--inverted & {
-      fill: var(--al-theme-color-background-neutral-default);
+      fill: var(--al-semantic-color-background);
     }
   }
 
@@ -111,7 +111,7 @@
    * Small loader
    */
   .al-c-spinner--small {
-    height: var(--al-theme-icon);
-    width: var(--al-theme-icon);
+    height: var(--al-semantic-size-icon);
+    width: var(--al-semantic-size-icon);
   }
 }

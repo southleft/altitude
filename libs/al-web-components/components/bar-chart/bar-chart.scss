@@ -19,13 +19,13 @@
 
   /* The row under the pointer or the keys: one step off the surface, behind its bars. */
   .al-c-bar-chart__band {
-    fill: var(--al-theme-color-background-neutral-strong);
+    fill: var(--al-semantic-color-background-strong);
   }
 
   .al-c-bar-chart__label {
     @include al-theme-typography-body-xs;
     @include al-tabular-nums;
-    fill: var(--al-theme-color-content-neutral-default);
+    fill: var(--al-semantic-color-content);
   }
 
   /*
@@ -42,7 +42,7 @@
     .al-c-bar-chart__band {
       fill: transparent;
       stroke: currentColor;
-      stroke-width: var(--al-theme-border-width);
+      stroke-width: var(--al-semantic-border-width);
     }
   }
 }

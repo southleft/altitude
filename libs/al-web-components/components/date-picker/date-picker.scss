@@ -6,8 +6,8 @@
 @layer al.component {
   :host {
     display: contents;
-    --al-date-picker-popup-offset-top: #{var(--al-theme-space-xs)};
-    --al-date-picker-popup-offset-bottom: #{var(--al-theme-space-xxxs)};
+    --al-date-picker-popup-offset-top: #{var(--al-semantic-space-xs)};
+    --al-date-picker-popup-offset-bottom: #{var(--al-semantic-space-3xs)};
   }
 
   /**
@@ -16,7 +16,7 @@
   .al-c-date-picker {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
     min-width: max-content;
   }
@@ -54,7 +54,7 @@
         inset-block-start: 0;
         inset-inline-start: 0;
         z-index: var(--al-z-index-400);
-        background-color: var(--al-theme-color-background-transparent-strong);
+        background-color: var(--al-semantic-color-transparent-backdrop);
         pointer-events: none;
       }
     }
@@ -108,9 +108,9 @@
    * - Popup body, containing the calendar w/ optional time selector list
    */
   .al-c-date-picker__popup-body {
-    box-shadow: var(--al-theme-box-shadow-lg);
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-lg));
-    background: var(--al-theme-color-background-neutral-strong);
+    box-shadow: var(--al-semantic-effect-box-shadow-lg);
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
+    background: var(--al-semantic-color-background-strong);
     overflow: hidden;
     pointer-events: auto;
   }
@@ -138,7 +138,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -146,7 +146,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

@@ -11,7 +11,7 @@
   .al-c-checkbox {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   /**
@@ -22,7 +22,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -31,7 +31,7 @@
    */
   .al-c-checkbox__label {
     @include al-label;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     cursor: pointer;
   }
 
@@ -44,9 +44,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--al-theme-size-control);
-    height: var(--al-theme-size-control);
-    background-color: var(--al-theme-color-background-transparent-default);
+    width: var(--al-semantic-size-height);
+    height: var(--al-semantic-size-height);
+    background-color: var(--al-semantic-color-transparent-none);
   }
 
   /**
@@ -61,7 +61,7 @@
     height: 100%;
     cursor: pointer;
     z-index: var(--al-z-index-100);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-lg));
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-lg));
 
     /**
      * Disabled state
@@ -90,16 +90,16 @@
     width: 100%;
     height: 100%;
     transform: scale(0);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-round));
-    transition: all var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-    background-color: var(--al-theme-color-background-transparent-default);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-round));
+    transition: all var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
+    background-color: var(--al-semantic-color-transparent-none);
 
     /**
      * Ripple on native input hover
      */
     .al-c-checkbox__input:hover:not(:active, :disabled) + * + & {
       transform: scale(1);
-      background-color: var(--al-theme-color-background-neutral-strong);
+      background-color: var(--al-semantic-color-background-strong);
     }
   }
 
@@ -115,20 +115,20 @@
     width: 18px;
     height: 18px;
     overflow: hidden;
-    background-color: var(--al-theme-color-background-transparent-default);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-xs));
+    background-color: var(--al-semantic-color-transparent-none);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-xs));
     /* Control boundary: border-neutral-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md)
      * matches the Figma library and keeps an 18px control legible for low-vision users. */
-    border: var(--al-theme-border-width-md) solid var(--al-theme-color-border-neutral-strong);
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    border: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Custom checkbox on native input checked and indeterminate
      */
     .al-c-checkbox__input:checked + &,
     .al-is-indeterminate & {
-      background-color: var(--al-theme-color-content-primary-weak);
-      border-color: var(--al-theme-color-border-primary-default);
+      background-color: var(--al-semantic-color-content-on-primary);
+      border-color: var(--al-semantic-color-border-primary);
     }
 
     /**
@@ -144,14 +144,14 @@
      */
     .al-is-error &,
     .al-is-error .al-c-checkbox__input:checked + & {
-      border-color: var(--al-theme-color-border-danger-default);
+      border-color: var(--al-semantic-color-border-danger);
     }
 
     /**
      * Custom checkbox with disabled
      */
     .al-c-checkbox__input:disabled + & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
 
     /**
@@ -181,7 +181,7 @@
       -webkit-mask-position: center center;
       -webkit-mask-size: 18px 18px;
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm14.88,6.38l-7,7c-.49.49-1.28.49-1.77,0l-3-3c-.49-.49-.49-1.28,0-1.77.49-.49,1.28-.49,1.77,0l2.12,2.12,6.12-6.12c.49-.49,1.28-.49,1.77,0,.49.49.49,1.28,0,1.77Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
-      background-color: var(--al-theme-color-border-primary-default);
+      background-color: var(--al-semantic-color-border-primary);
       opacity: 0;
 
       /**
@@ -205,7 +205,7 @@
        */
       .al-c-checkbox__input:checked:disabled + &,
       .al-is-indeterminate .al-c-checkbox__input:disabled + & {
-        background-color: var(--al-theme-color-content-neutral-default);
+        background-color: var(--al-semantic-color-content);
       }
     }
   }
@@ -216,7 +216,7 @@
    */
   slot[name="field-note"],
   slot[name="error"] {
-    --al-field-note-margin-inline-start: #{var(--al-theme-space-xs)};
+    --al-field-note-margin-inline-start: #{var(--al-semantic-space-xs)};
   }
 
   /**
@@ -230,7 +230,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -238,7 +238,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

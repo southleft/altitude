@@ -38,14 +38,14 @@ describe('al-banner', () => {
   });
 
   it('draws the dismiss mark at icon-lg (24px), the size the design gives it, and declares no other size', async () => {
-    // banner.scss used to set `--al-icon-width/height: var(--al-theme-icon)`
+    // banner.scss used to set `--al-icon-width/height: var(--al-semantic-size-icon)`
     // (16px) on `.al-c-banner__close`. It never reached the glyph: the close
     // control is an al-button, whose own `.al-c-button` re-declares `--al-icon-*`
     // as icon-lg around the icon it slots, so the mark rendered at 24px while
     // the source said 16px. 24px is the design's size (the Figma Banner binds
     // only theme/icon/lg and theme/icon/md, and the reference frame's dismiss
     // mark is 24x24), so the dead override is gone rather than made effective.
-    const probe = await fixture<HTMLElement>(html`<div style="inline-size: var(--al-theme-icon-lg)"></div>`);
+    const probe = await fixture<HTMLElement>(html`<div style="inline-size: var(--al-semantic-size-icon-lg)"></div>`);
     const lg = probe.getBoundingClientRect().width;
     expect(lg, 'icon-lg resolves').toBe(24);
 

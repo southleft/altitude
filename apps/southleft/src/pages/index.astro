@@ -198,7 +198,7 @@ const testimonials = [
   <!-- 01 / Proof strip -->
   <section class="sl-container sl-section" data-section-id="logos">
     <al-section-header index="01" label="trusted-by" kicker=""></al-section-header>
-    <p class="sl-measure-md al-u-theme-typography-body-sm" style="margin-top: 2rem; color: var(--al-theme-color-content-neutral-weak);">Trusted since 2012 by teams who care what's under the hood.</p>
+    <p class="sl-measure-md al-u-theme-typography-body-sm" style="margin-top: 2rem; color: var(--al-semantic-color-content-weak);">Trusted since 2012 by teams who care what's under the hood.</p>
     <al-logo-wall class="sl-logo-wall" style="margin-top: 3rem;">
       {logos.map((logo) => <img src={withBase(`/logos/${logo.file}`)} alt={logo.name} loading="lazy" />)}
     </al-logo-wall>
@@ -210,7 +210,7 @@ const testimonials = [
       <div class="al-u-grid__item col:12 col:7@lg">
         <div class="sl-section-rule" aria-hidden="true"><span>02 / the-shift</span></div>
         <p class="sl-kicker sl-kicker--accent" style="margin-top: 2rem;">&lt;why-now&gt;</p>
-        <al-heading tagName="h2" variant="lg" isBold={true} style="margin-top: var(--al-theme-space-sm);">AI doesn't replace your design system. It exposes it.</al-heading>
+        <al-heading tagName="h2" variant="lg" isBold={true} style="margin-top: var(--al-semantic-space-sm);">AI doesn't replace your design system. It exposes it.</al-heading>
       </div>
       <div class="al-u-grid__item col:12 col:5@lg">
         <p class="sl-section-header__dek" style="max-width: 42rem;">
@@ -218,7 +218,7 @@ const testimonials = [
           documentation — become force multipliers for AI-assisted teams. Systems without it
           become bottlenecks. We published a framework for getting from one to the other.
         </p>
-        <a href={withBase('/insights/design-systems/context-based-design-systems-a-new-model-for-the-ai-driven-product-lifecycle')} class="sl-mono-link" style="margin-top: var(--al-theme-space-lg);">
+        <a href={withBase('/insights/design-systems/context-based-design-systems-a-new-model-for-the-ai-driven-product-lifecycle')} class="sl-mono-link" style="margin-top: var(--al-semantic-space-lg);">
           Read: Context-Based Design Systems →
         </a>
       </div>
@@ -233,7 +233,7 @@ const testimonials = [
       heading="What we do"
       dek="AI + design systems is our main practice — audits, workshops, embedded engineering, and ongoing research at the edge of MCP, agents, and generative UI."
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {services.map((s) => (
         <div class="al-u-grid__item col:12 col:6@md">
           <al-card variant="service" fill href={withBase(s.href)}>
@@ -261,7 +261,7 @@ const testimonials = [
       heading="We publish our homework"
       dek="If we recommend a workflow, it's because we've already built and shipped it. Open-source, in production, used by real teams."
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {tools.map((t) => (
         <div class="al-u-grid__item col:12 col:6@md col:4@lg">
           <al-card
@@ -295,7 +295,7 @@ const testimonials = [
       linkHref="/work"
       linkLabel="all case studies →"
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {featuredWork.map((w) => (
         <div class="al-u-grid__item col:12 col:4@md">
           <WorkCard project={w} />
@@ -312,7 +312,7 @@ const testimonials = [
        itself is untouched for any other consumer. -->
   <section class="sl-container sl-section" data-section-id="testimonials">
     <al-section-header index="07" label="quotes-from-folks" kicker=""></al-section-header>
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.5);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.5);"><al-layout variant="grid" noCollapse>
       {testimonials.map((t) => (
         <div class="al-u-grid__item col:12 col:6@md">
           <figure class="sl-quote-card">
@@ -341,7 +341,7 @@ const testimonials = [
       linkHref="/insights"
       linkLabel="all insights →"
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {posts.map((p) => (
         <div class="al-u-grid__item col:12 col:4@md">
           <ArticleCard post={p} />

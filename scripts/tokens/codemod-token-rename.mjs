@@ -47,9 +47,17 @@ const DOC_ROOTS = ['.altitude', '.claude/skills', 'AGENTS.md', 'CLAUDE.md', 'llm
 const EXTS = new Set(['.scss', '.css', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.astro', '.svelte', '.html', '.vue', '.md', '.mdx']);
 const SKIP = new Set(['node_modules', 'dist', 'dist-vite', 'dist-v5', 'storybook-static', '.astro', '.angular', '.svelte-kit', 'build', 'tokens-dtcg', 'worktrees', 'baselines', 'ai-readiness', 'token-sync']);
 const SKIP_FILES = new Set(['token-rename-map.json', 'TOKEN-ARCHITECTURE.md']);
+// Paths that name v2 tokens ON PURPOSE through v3 (relative to the repo root):
+const SKIP_PATHS = [
+  'libs/al-web-components/theme-engine', // writes v2 names for compat; v3 ones come from v3-names.ts
+  'libs/al-web-components/styles/tokens-config.v5.mjs', // the build that emits the legacy names
+  'apps/docs/src/lib/tokens.mjs', // its comments record the v2 history
+  'apps/enhance', // retired fixture; public/browser is a built bundle
+  'apps/open-pencil', // separate Bun workspace that may pin the published v2 package (#110)
+].map((p) => path.join(ROOT, p));
 
 function* files(p) {
-  if (!fs.existsSync(p)) return;
+  if (!fs.existsSync(p) || SKIP_PATHS.some((s) => p === s || p.startsWith(s + path.sep))) return;
   const st = fs.statSync(p);
   if (st.isFile()) {
     if (EXTS.has(path.extname(p)) && !SKIP_FILES.has(path.basename(p))) yield p;

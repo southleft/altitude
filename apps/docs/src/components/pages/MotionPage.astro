@@ -92,11 +92,11 @@ const AXIS_CHOICES = [
 
 /** The tokens the live readout probes, in the shape a component writes them. */
 const PROBES = [
-  { label: 'role-fast', expr: 'var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration))' },
-  { label: 'role-base', expr: 'var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration))' },
-  { label: 'role-slow', expr: 'var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long))' },
-  { label: 'timing-standard', expr: 'var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing))' },
-  { label: 'timing-emphasized', expr: 'var(--al-theme-animation-timing-role-emphasized, var(--al-theme-animation-timing))' },
+  { label: 'role-fast', expr: 'var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration))' },
+  { label: 'role-base', expr: 'var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration))' },
+  { label: 'role-slow', expr: 'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long))' },
+  { label: 'timing-standard', expr: 'var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing))' },
+  { label: 'timing-emphasized', expr: 'var(--al-semantic-animation-easing-emphasized, var(--al-semantic-animation-easing))' },
 ];
 
 /*
@@ -134,10 +134,10 @@ const SCSS_SAMPLE = `// Inside the library (components/*/*.scss) — the mixins 
 const CSS_SAMPLE = `/* What that expands to — no mixin required. */
 .thing {
   transition: transform
-    var(--al-theme-animation-duration-role-base,
-        var(--al-theme-animation-duration))
-    var(--al-theme-animation-timing-role-standard,
-        var(--al-theme-animation-timing));
+    var(--al-semantic-animation-duration-base,
+        var(--al-semantic-animation-duration))
+    var(--al-semantic-animation-easing-standard,
+        var(--al-semantic-animation-easing));
 }`;
 
 const CONTROLLER_SAMPLE = `import { MotionController } from 'altitude-web-components/controllers/motion';
@@ -1077,11 +1077,11 @@ const TIERS = [
     background: var(--blue);
     transition:
       transform
-        var(--al-theme-animation-duration, 0.2s)
-        var(--al-theme-animation-timing, ease),
+        var(--al-semantic-animation-duration, 0.2s)
+        var(--al-semantic-animation-easing, ease),
       border-radius
-        var(--al-theme-animation-duration, 0.2s)
-        var(--al-theme-animation-timing, ease);
+        var(--al-semantic-animation-duration, 0.2s)
+        var(--al-semantic-animation-easing, ease);
   }
 
   .css-demo.is-on .css-demo__box {
@@ -1476,7 +1476,7 @@ const TIERS = [
       const ms =
         parseFloat(
           resolveValue(
-            'var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long))',
+            'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long))',
             dot,
             createCache()
           )

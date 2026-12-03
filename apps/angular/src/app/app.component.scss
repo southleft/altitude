@@ -34,7 +34,7 @@
  *   content column off its measure.
  */
 .al-l-dashboard__body {
-  --al-layout-padding: var(--al-theme-space-lg) 0 var(--al-theme-space-super) 0;
+  --al-layout-padding: var(--al-semantic-space-lg) 0 var(--al-semantic-space-4xl) 0;
 }
 
 /**
@@ -52,8 +52,8 @@
   inset-inline-start: 0;
   height: 100vh;
   z-index: var(--al-z-index-500);
-  background-color: var(--al-theme-color-background-neutral-default);
-  box-shadow: var(--al-theme-box-shadow);
+  background-color: var(--al-semantic-color-background);
+  box-shadow: var(--al-semantic-effect-box-shadow);
 
   @media all and (max-width: 768px) {
     display: none;
@@ -67,9 +67,9 @@
  *   owned by a nested `<al-layout direction="row" align="center">`.
  */
 .al-l-dashboard__sidebar-logo {
-  min-height: var(--al-theme-layout-height-header);
-  padding: 0 var(--al-theme-space);
-  border-bottom: 1px solid var(--al-theme-color-border-neutral-default);
+  min-height: var(--al-semantic-size-height-header);
+  padding: 0 var(--al-semantic-space);
+  border-bottom: 1px solid var(--al-semantic-color-border);
 }
 
 /**
@@ -80,7 +80,7 @@
  *   the unclassed `<al-layout grow>` this div sits inside.
  */
 .al-l-dashboard__sidebar-menu {
-  padding: var(--al-theme-space-super) 0;
+  padding: var(--al-semantic-space-4xl) 0;
 }
 
 /**
@@ -91,7 +91,7 @@
   --al-popover-trigger-width: 100%;
   --al-popover-offset: 0px;
   --al-popover-shift: 0px;
-  --al-popover-container-width: calc(#{var(--al-theme-layout-max-width-xs)} - #{var(--al-theme-space-xs)});
+  --al-popover-container-width: calc(#{var(--al-semantic-size-max-width-xs)} - #{var(--al-semantic-space-xs)});
   --al-popover-container-padding: 0;
 }
 
@@ -107,7 +107,7 @@
   display: block;
   cursor: pointer;
   width: 100%;
-  padding: var(--al-theme-space);
+  padding: var(--al-semantic-space);
 }
 
 /**
@@ -125,8 +125,8 @@
  */
 .al-l-dashboard__help-popover {
   position: fixed;
-  inset-block-end: var(--al-theme-space);
-  inset-inline-end: var(--al-theme-space);
+  inset-block-end: var(--al-semantic-space);
+  inset-inline-end: var(--al-semantic-space);
   z-index: var(--al-z-index-400);
 }
 
@@ -153,6 +153,6 @@
 
 @media all and (min-width: 768px) {
   .al-l-dashboard__shell {
-    --al-layout-template: calc(var(--al-theme-layout-max-width-xs, 40%) - var(--al-theme-space-xs)) minmax(0, 1fr);
+    --al-layout-template: calc(var(--al-semantic-size-max-width-xs, 40%) - var(--al-semantic-space-xs)) minmax(0, 1fr);
   }
 }

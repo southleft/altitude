@@ -633,7 +633,7 @@
               "type": {
                 "text": "'sm'"
               },
-              "description": "Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.\n\n- omitted: 40px circle (`--al-theme-icon-xxxl`) with body-md semibold initials\n- **sm** 32px circle (`--al-theme-icon-xl`) with body-xs semibold initials and a smaller icon",
+              "description": "Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.\n\n- omitted: 40px circle (`--al-semantic-size-icon-3xl`) with body-md semibold initials\n- **sm** 32px circle (`--al-semantic-size-icon-xl`) with body-xs semibold initials and a smaller icon",
               "attribute": "variant"
             },
             {
@@ -661,7 +661,7 @@
               "type": {
                 "text": "'sm'"
               },
-              "description": "Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.\n\n- omitted: 40px circle (`--al-theme-icon-xxxl`) with body-md semibold initials\n- **sm** 32px circle (`--al-theme-icon-xl`) with body-xs semibold initials and a smaller icon",
+              "description": "Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.\n\n- omitted: 40px circle (`--al-semantic-size-icon-3xl`) with body-md semibold initials\n- **sm** 32px circle (`--al-semantic-size-icon-xl`) with body-xs semibold initials and a smaller icon",
               "fieldName": "variant"
             },
             {
@@ -853,7 +853,7 @@
           "name": "ALBanner",
           "cssProperties": [
             {
-              "description": "Fill of the leading icon. Defaults to the informational content color; set it to any content token to retone the banner (e.g. `var(--al-theme-color-content-danger-default)`).",
+              "description": "Fill of the leading icon. Defaults to the informational content color; set it to any content token to retone the banner (e.g. `var(--al-semantic-color-content-danger)`).",
               "name": "--al-banner-icon-fill"
             }
           ],
@@ -1191,7 +1191,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -2146,7 +2146,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -2312,7 +2312,7 @@
           ],
           "cssProperties": [
             {
-              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
               "name": "--al-chart-surface",
               "inheritedFrom": {
                 "name": "ALChartFrame",
@@ -3782,7 +3782,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -4758,7 +4758,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -4924,7 +4924,7 @@
           ],
           "cssProperties": [
             {
-              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
               "name": "--al-chart-surface",
               "inheritedFrom": {
                 "name": "ALChartFrame",
@@ -5148,7 +5148,7 @@
           "name": "ALChartFrame",
           "cssProperties": [
             {
-              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
               "name": "--al-chart-surface"
             }
           ],
@@ -5696,7 +5696,7 @@
         },
         {
           "kind": "class",
-          "description": "The base of the charts that plot rows over an x dimension: `al-line-chart`, `al-bar-chart`\nand `al-candlestick-chart`. Not an element of its own. It adds to `ALChartFrame`:\n\n- **Data.** `data` (rows) and `series` (what to plot from each row) as JSON attributes or JS\n  arrays, an x dimension read by `xKey` and `xType`, and Intl formatting through\n  `valueFormat`, `xFormat` and `locale`. Unreadable input is warned about by name and drawn as\n  a gap or the empty state, never as a plausible wrong picture.\n- **Colour from tokens.** Series take `--al-theme-color-dataviz-categorical-1` to `-8` in\n  order, `isMuted` takes the muted colour and `isSigned` the positive and negative colours.\n  Text never takes a series colour.\n- **A legend** whenever two or more series are drawn. One series needs none: the heading names it.\n- **Size.** `size` sets the plot height from `--al-theme-layout-height-chart-sm|md|lg`. The\n  height includes the axes.",
+          "description": "The base of the charts that plot rows over an x dimension: `al-line-chart`, `al-bar-chart`\nand `al-candlestick-chart`. Not an element of its own. It adds to `ALChartFrame`:\n\n- **Data.** `data` (rows) and `series` (what to plot from each row) as JSON attributes or JS\n  arrays, an x dimension read by `xKey` and `xType`, and Intl formatting through\n  `valueFormat`, `xFormat` and `locale`. Unreadable input is warned about by name and drawn as\n  a gap or the empty state, never as a plausible wrong picture.\n- **Colour from tokens.** Series take `--al-semantic-color-data-viz-categorical-1` to `-8` in\n  order, `isMuted` takes the muted colour and `isSigned` the positive and negative colours.\n  Text never takes a series colour.\n- **A legend** whenever two or more series are drawn. One series needs none: the heading names it.\n- **Size.** `size` sets the plot height from `--al-semantic-size-height-chart-sm|md|lg`. The\n  height includes the axes.",
           "name": "ALChartElement",
           "members": [
             {
@@ -5762,7 +5762,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "attribute": "size"
             },
             {
@@ -6616,7 +6616,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "fieldName": "size"
             },
             {
@@ -6767,7 +6767,7 @@
           ],
           "cssProperties": [
             {
-              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
               "name": "--al-chart-surface",
               "inheritedFrom": {
                 "name": "ALChartFrame",
@@ -7475,31 +7475,31 @@
           "name": "ALChip",
           "cssProperties": [
             {
-              "description": "Fill of the chip when no `variant` is set (a variant sets its own fill). Defaults to `--al-theme-color-background-transparent-default`.",
+              "description": "Fill of the chip when no `variant` is set (a variant sets its own fill). Defaults to `--al-semantic-color-transparent-none`.",
               "name": "--al-chip-background"
             },
             {
-              "description": "Label colour when no `variant` is set. Defaults to `--al-theme-color-content-neutral-default`.",
+              "description": "Label colour when no `variant` is set. Defaults to `--al-semantic-color-content`.",
               "name": "--al-chip-color"
             },
             {
-              "description": "Border shorthand when no `variant` is set. Defaults to `var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default)` (a hairline).",
+              "description": "Border shorthand when no `variant` is set. Defaults to `var(--al-semantic-border-width) solid var(--al-semantic-color-border)` (a hairline).",
               "name": "--al-chip-border"
             },
             {
-              "description": "Corner radius. Defaults to `--al-theme-border-radius-pill`. `type=\"squared\"` ignores it and uses `--al-theme-border-radius`.",
+              "description": "Corner radius. Defaults to `--al-semantic-border-radius-pill`. `type=\"squared\"` ignores it and uses `--al-semantic-border-radius`.",
               "name": "--al-chip-border-radius"
             },
             {
-              "description": "Padding shorthand. Defaults to `0 var(--al-theme-space-sm)`.",
+              "description": "Padding shorthand. Defaults to `0 var(--al-semantic-space-sm)`.",
               "name": "--al-chip-padding"
             },
             {
-              "description": "Gap between the label, a leading icon and the ×. Defaults to `--al-theme-space-xs`.",
+              "description": "Gap between the label, a leading icon and the ×. Defaults to `--al-semantic-space-xs`.",
               "name": "--al-chip-gap"
             },
             {
-              "description": "Minimum height. Defaults to `--al-theme-size-control-sm`.",
+              "description": "Minimum height. Defaults to `--al-semantic-size-height-sm`.",
               "name": "--al-chip-height"
             },
             {
@@ -8957,11 +8957,11 @@
           "name": "ALDatePicker",
           "cssProperties": [
             {
-              "description": "Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-picker element.",
+              "description": "Gap between the field and a popup that opens below it. Defaults to `--al-semantic-space-3xs`. Set it on the al-date-picker element.",
               "name": "--al-date-picker-popup-offset-bottom"
             },
             {
-              "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-picker element.",
+              "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-semantic-space-xs`. Set it on the al-date-picker element.",
               "name": "--al-date-picker-popup-offset-top"
             }
           ],
@@ -9563,11 +9563,11 @@
           "name": "ALDateTimePicker",
           "cssProperties": [
             {
-              "description": "Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-time-picker element.",
+              "description": "Gap between the field and a popup that opens below it. Defaults to `--al-semantic-space-3xs`. Set it on the al-date-time-picker element.",
               "name": "--al-date-time-picker-popup-offset-bottom"
             },
             {
-              "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-time-picker element.",
+              "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-semantic-space-xs`. Set it on the al-date-time-picker element.",
               "name": "--al-date-time-picker-popup-offset-top"
             }
           ],
@@ -10490,7 +10490,7 @@
           "name": "ALDialog",
           "cssProperties": [
             {
-              "description": "Width of the dialog panel. Defaults to the content width, at least `--al-theme-layout-max-width-sm` and at most `--al-theme-layout-max-width-md`. The `width` property sets it for you.",
+              "description": "Width of the dialog panel. Defaults to the content width, at least `--al-semantic-size-max-width-sm` and at most `--al-semantic-size-max-width-md`. The `width` property sets it for you.",
               "name": "--al-dialog-container-width"
             },
             {
@@ -11321,15 +11321,15 @@
           "name": "ALDropdownPanel",
           "cssProperties": [
             {
-              "description": "The panel's shadow. Defaults to `--al-theme-box-shadow-lg`.",
+              "description": "The panel's shadow. Defaults to `--al-semantic-effect-box-shadow-lg`.",
               "name": "--al-panel-box-shadow"
             },
             {
-              "description": "Border colour of the header row. Defaults to `--al-theme-color-border-neutral-default`.",
+              "description": "Border colour of the header row. Defaults to `--al-semantic-color-border`.",
               "name": "--al-dropdown-panel-border-color"
             },
             {
-              "description": "Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-theme-border-radius-role-surface`.",
+              "description": "Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-semantic-border-radius-surface`.",
               "name": "--al-dropdown-panel-border-block-start-left-radius"
             },
             {
@@ -11482,7 +11482,7 @@
           ],
           "slots": [
             {
-              "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically.",
+              "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-semantic-size-icon-2xl` and tinted with the weak content colour automatically.",
               "name": "icon"
             },
             {
@@ -11582,7 +11582,7 @@
           "name": "ALFieldNote",
           "cssProperties": [
             {
-              "description": "Text colour. Defaults to `--al-theme-color-content-neutral-weak`; the form components set it to the danger colour on a slotted note while they are in error.",
+              "description": "Text colour. Defaults to `--al-semantic-color-content-weak`; the form components set it to the danger colour on a slotted note while they are in error.",
               "name": "--al-field-note-color"
             },
             {
@@ -12335,7 +12335,7 @@
           "name": "ALFooter",
           "cssProperties": [
             {
-              "description": "Block gap between top-level children. Defaults to `--al-theme-space-lg`.",
+              "description": "Block gap between top-level children. Defaults to `--al-semantic-space-lg`.",
               "name": "--al-footer-gap"
             },
             {
@@ -12413,15 +12413,15 @@
           "name": "ALHeader",
           "cssProperties": [
             {
-              "description": "Minimum bar height. Defaults to `--al-theme-layout-height-header`. A MINIMUM, not a fixed height, so a wrapping header grows instead of clipping.",
+              "description": "Minimum bar height. Defaults to `--al-semantic-size-height-header`. A MINIMUM, not a fixed height, so a wrapping header grows instead of clipping.",
               "name": "--al-header-min-height"
             },
             {
-              "description": "Inline/block padding around the content. Defaults to `--al-theme-space`.",
+              "description": "Inline/block padding around the content. Defaults to `--al-semantic-space`.",
               "name": "--al-header-padding"
             },
             {
-              "description": "Bar background. Defaults to `--al-theme-color-background-neutral-default`.",
+              "description": "Bar background. Defaults to `--al-semantic-color-background`.",
               "name": "--al-header-background"
             },
             {
@@ -12465,7 +12465,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-theme-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
+              "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-semantic-effect-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
               "attribute": "elevated",
               "reflects": true
             }
@@ -12484,7 +12484,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-theme-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
+              "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-semantic-effect-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
               "fieldName": "elevated"
             }
           ],
@@ -12678,7 +12678,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size"
             },
             {
@@ -12717,7 +12717,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size"
             }
           ],
@@ -12748,11 +12748,11 @@
           "name": "ALIcon",
           "cssProperties": [
             {
-              "description": "Icon width. Defaults to `--al-theme-icon` (16px); `size` overrides it.",
+              "description": "Icon width. Defaults to `--al-semantic-size-icon` (16px); `size` overrides it.",
               "name": "--al-icon-width"
             },
             {
-              "description": "Icon height. Defaults to `--al-theme-icon` (16px); `size` overrides it.",
+              "description": "Icon height. Defaults to `--al-semantic-size-icon` (16px); `size` overrides it.",
               "name": "--al-icon-height"
             },
             {
@@ -12956,7 +12956,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -12999,7 +12999,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13093,7 +13093,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13165,7 +13165,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13252,7 +13252,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13324,7 +13324,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13411,7 +13411,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13483,7 +13483,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13570,7 +13570,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13642,7 +13642,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13729,7 +13729,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13801,7 +13801,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13888,7 +13888,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -13960,7 +13960,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14047,7 +14047,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14119,7 +14119,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14206,7 +14206,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14278,7 +14278,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14365,7 +14365,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14437,7 +14437,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14524,7 +14524,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14596,7 +14596,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14683,7 +14683,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14755,7 +14755,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14842,7 +14842,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -14914,7 +14914,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15001,7 +15001,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15073,7 +15073,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15160,7 +15160,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15232,7 +15232,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15319,7 +15319,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15391,7 +15391,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15478,7 +15478,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15550,7 +15550,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15637,7 +15637,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15709,7 +15709,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15796,7 +15796,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15868,7 +15868,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -15955,7 +15955,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16027,7 +16027,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16114,7 +16114,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16186,7 +16186,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16273,7 +16273,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16345,7 +16345,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16432,7 +16432,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16504,7 +16504,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16591,7 +16591,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16663,7 +16663,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16750,7 +16750,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16822,7 +16822,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16909,7 +16909,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -16981,7 +16981,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17068,7 +17068,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17140,7 +17140,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17227,7 +17227,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17299,7 +17299,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17386,7 +17386,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17458,7 +17458,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17545,7 +17545,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17617,7 +17617,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17704,7 +17704,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17776,7 +17776,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17863,7 +17863,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -17935,7 +17935,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18022,7 +18022,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18094,7 +18094,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18181,7 +18181,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18253,7 +18253,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18340,7 +18340,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18412,7 +18412,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18499,7 +18499,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18571,7 +18571,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18658,7 +18658,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18730,7 +18730,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18817,7 +18817,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -18889,7 +18889,7 @@
               "type": {
                 "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'"
               },
-              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
+              "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALIconBase",
@@ -20148,7 +20148,7 @@
               "name": "--al-layout-template"
             },
             {
-              "description": "Gap between tiles under `variant=\"bento\"`. Defaults to `--al-layout-gap`, else `--al-theme-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.",
+              "description": "Gap between tiles under `variant=\"bento\"`. Defaults to `--al-layout-gap`, else `--al-semantic-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.",
               "name": "--al-layout-bento-gap"
             },
             {
@@ -20227,7 +20227,7 @@
               "type": {
                 "text": "'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'full'"
               },
-              "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-theme-layout-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-theme-layout-max-width-sm` (600px)\n- **md** `--al-theme-layout-max-width-md` (800px)\n- **lg** `--al-theme-layout-max-width-lg` (1000px)\n- **xl** `--al-theme-layout-max-width` (1260px, the same as unset)\n- **xxl** `--al-theme-layout-max-width-xxl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
+              "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-semantic-size-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-semantic-size-max-width-sm` (600px)\n- **md** `--al-semantic-size-max-width-md` (800px)\n- **lg** `--al-semantic-size-max-width-lg` (1000px)\n- **xl** `--al-semantic-size-max-width` (1260px, the same as unset)\n- **xxl** `--al-semantic-size-max-width-2xl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
               "attribute": "size"
             },
             {
@@ -20340,7 +20340,7 @@
               "type": {
                 "text": "'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'full'"
               },
-              "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-theme-layout-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-theme-layout-max-width-sm` (600px)\n- **md** `--al-theme-layout-max-width-md` (800px)\n- **lg** `--al-theme-layout-max-width-lg` (1000px)\n- **xl** `--al-theme-layout-max-width` (1260px, the same as unset)\n- **xxl** `--al-theme-layout-max-width-xxl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
+              "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-semantic-size-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-semantic-size-max-width-sm` (600px)\n- **md** `--al-semantic-size-max-width-md` (800px)\n- **lg** `--al-semantic-size-max-width-lg` (1000px)\n- **xl** `--al-semantic-size-max-width` (1260px, the same as unset)\n- **xxl** `--al-semantic-size-max-width-2xl` (1440px)\n- **full** no cap: the column fills the space between the gutters",
               "fieldName": "size"
             },
             {
@@ -20592,7 +20592,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "attribute": "size",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -21538,7 +21538,7 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'",
-              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+              "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
               "fieldName": "size",
               "inheritedFrom": {
                 "name": "ALChartElement",
@@ -21704,7 +21704,7 @@
           ],
           "cssProperties": [
             {
-              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
               "name": "--al-chart-surface",
               "inheritedFrom": {
                 "name": "ALChartFrame",
@@ -21784,7 +21784,7 @@
               "name": ""
             },
             {
-              "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
+              "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
               "name": "after"
             }
           ],
@@ -21983,15 +21983,15 @@
               "name": "--al-list-item-link-hover-background"
             },
             {
-              "description": "Width of the row's interactive area. Defaults to `calc(100% - var(--al-theme-space-xxs))`.",
+              "description": "Width of the row's interactive area. Defaults to `calc(100% - var(--al-semantic-space-2xs))`.",
               "name": "--al-list-item-link-width"
             },
             {
-              "description": "Inline-start margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.",
+              "description": "Inline-start margin of the row's interactive area. Defaults to `var(--al-semantic-space-3xs)`.",
               "name": "--al-list-item-link-margin-inline-start"
             },
             {
-              "description": "Inline-end margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.",
+              "description": "Inline-end margin of the row's interactive area. Defaults to `var(--al-semantic-space-3xs)`.",
               "name": "--al-list-item-link-margin-inline-end"
             },
             {
@@ -21999,11 +21999,11 @@
               "name": "--al-list-item-link-marign-inline-start"
             },
             {
-              "description": "Top padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+              "description": "Top padding of the row. Defaults to `var(--al-semantic-space-xs)`.",
               "name": "--al-list-item-link-padding-block-start"
             },
             {
-              "description": "Bottom padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+              "description": "Bottom padding of the row. Defaults to `var(--al-semantic-space-xs)`.",
               "name": "--al-list-item-link-padding-block-end"
             },
             {
@@ -22011,7 +22011,7 @@
               "name": "--al-list-item-link-padding-inline-start"
             },
             {
-              "description": "Trailing padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+              "description": "Trailing padding of the row. Defaults to `var(--al-semantic-space-xs)`.",
               "name": "--al-list-item-link-padding-inline-end"
             }
           ],
@@ -22563,7 +22563,7 @@
           "name": "ALMenuItem",
           "cssProperties": [
             {
-              "description": "Height of the item. Defaults to `var(--al-theme-size-control-sm)`.",
+              "description": "Height of the item. Defaults to `var(--al-semantic-size-height-sm)`.",
               "name": "--al-menu-item-height"
             }
           ],
@@ -23859,15 +23859,15 @@
               "name": "--al-popover-container-height"
             },
             {
-              "description": "Padding of the floating panel. Defaults to `var(--al-theme-space)`; `variant=\"menu\"` uses 0.",
+              "description": "Padding of the floating panel. Defaults to `var(--al-semantic-space)`; `variant=\"menu\"` uses 0.",
               "name": "--al-popover-container-padding"
             },
             {
-              "description": "Gap between children of the body slot. Defaults to `var(--al-theme-space)`.",
+              "description": "Gap between children of the body slot. Defaults to `var(--al-semantic-space)`.",
               "name": "--al-popover-body-gap"
             },
             {
-              "description": "Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-theme-space-xs)`, or 0 with `variant=\"menu\"`.",
+              "description": "Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-semantic-space-xs)`, or 0 with `variant=\"menu\"`.",
               "name": "--al-popover-offset"
             },
             {
@@ -25009,7 +25009,7 @@
           "name": "ALRange",
           "cssProperties": [
             {
-              "description": "Diameter of the thumb. Defaults to `var(--al-theme-space)` (16px).",
+              "description": "Diameter of the thumb. Defaults to `var(--al-semantic-space)` (16px).",
               "name": "--al-range-thumb-size"
             },
             {
@@ -27006,7 +27006,7 @@
           ],
           "cssProperties": [
             {
-              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+              "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
               "name": "--al-chart-surface",
               "inheritedFrom": {
                 "name": "ALChartFrame",
@@ -27871,7 +27871,7 @@
           "name": "ALSideNav",
           "cssProperties": [
             {
-              "description": "Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-theme-space-super`).",
+              "description": "Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-semantic-space-4xl`).",
               "name": "--al-side-nav-width"
             },
             {
@@ -27883,11 +27883,11 @@
               "name": "--al-side-nav-inset-block-start"
             },
             {
-              "description": "The nav's surface, docked and off-canvas. Defaults to `--al-theme-color-background-neutral-default`.",
+              "description": "The nav's surface, docked and off-canvas. Defaults to `--al-semantic-color-background`.",
               "name": "--al-side-nav-background"
             },
             {
-              "description": "The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-theme-color-border-neutral-default`; set `none` to drop it.",
+              "description": "The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-semantic-color-border`; set `none` to drop it.",
               "name": "--al-side-nav-border-inline-end"
             }
           ],
@@ -28762,7 +28762,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Renders the small spinner (16px, the `--al-theme-icon` size) instead of\nthe default 24px one (`--al-theme-icon-lg`).",
+              "description": "Renders the small spinner (16px, the `--al-semantic-size-icon` size) instead of\nthe default 24px one (`--al-semantic-size-icon-lg`).",
               "attribute": "small"
             },
             {
@@ -28791,7 +28791,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Renders the small spinner (16px, the `--al-theme-icon` size) instead of\nthe default 24px one (`--al-theme-icon-lg`).",
+              "description": "Renders the small spinner (16px, the `--al-semantic-size-icon` size) instead of\nthe default 24px one (`--al-semantic-size-icon-lg`).",
               "fieldName": "small"
             },
             {
@@ -28849,7 +28849,7 @@
           "name": "ALStat",
           "cssProperties": [
             {
-              "description": "Text color of the value. Defaults to `--al-theme-color-content-neutral-default`.",
+              "description": "Text color of the value. Defaults to `--al-semantic-color-content`.",
               "name": "--al-stat-value-color"
             }
           ],
@@ -30663,7 +30663,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A container for long-form body copy: CMS output, article text, legal copy,\nrelease notes. Slot ordinary HTML (`<p>`, `<h1>`-`<h6>`, `<ul>`, `<ol>`, `<a>`,\n`<blockquote>`) and the component sets the type, the heading scale and the\nvertical rhythm, so rich text renders on-system without any classes.\n\nIt styles its DIRECT children only (`::slotted()` cannot reach deeper): a\nheading wrapped in a `<div>` keeps the page's default styling. Children stack\nin one column with a `--al-theme-space` gap, and each child is only as wide\nas its content (up to the block's width). Body text is body-md; use\n`--al-text-block-font` for lead copy.\n\nDo not use it for a single heading (use `<al-heading>`), for a short label or\none-line caption (plain text or a typography utility class), or to lay out\ncomponents (use `<al-layout>`). It owns no arrangement beyond the text\ncolumn.",
+          "description": "A container for long-form body copy: CMS output, article text, legal copy,\nrelease notes. Slot ordinary HTML (`<p>`, `<h1>`-`<h6>`, `<ul>`, `<ol>`, `<a>`,\n`<blockquote>`) and the component sets the type, the heading scale and the\nvertical rhythm, so rich text renders on-system without any classes.\n\nIt styles its DIRECT children only (`::slotted()` cannot reach deeper): a\nheading wrapped in a `<div>` keeps the page's default styling. Children stack\nin one column with a `--al-semantic-space` gap, and each child is only as wide\nas its content (up to the block's width). Body text is body-md; use\n`--al-text-block-font` for lead copy.\n\nDo not use it for a single heading (use `<al-heading>`), for a short label or\none-line caption (plain text or a typography utility class), or to lay out\ncomponents (use `<al-layout>`). It owns no arrangement beyond the text\ncolumn.",
           "name": "ALTextBlock",
           "cssProperties": [
             {
@@ -30693,7 +30693,7 @@
               "type": {
                 "text": "'sm'"
               },
-              "description": "Caps the line length of the text. `sm` limits the block to\n`--al-theme-layout-max-width-sm` (600px); leave it unset for the full\nwidth of the container.",
+              "description": "Caps the line length of the text. `sm` limits the block to\n`--al-semantic-size-max-width-sm` (600px); leave it unset for the full\nwidth of the container.",
               "attribute": "maxWidth"
             }
           ],
@@ -30703,7 +30703,7 @@
               "type": {
                 "text": "'sm'"
               },
-              "description": "Caps the line length of the text. `sm` limits the block to\n`--al-theme-layout-max-width-sm` (600px); leave it unset for the full\nwidth of the container.",
+              "description": "Caps the line length of the text. `sm` limits the block to\n`--al-semantic-size-max-width-sm` (600px); leave it unset for the full\nwidth of the container.",
               "fieldName": "maxWidth"
             }
           ],
@@ -30756,7 +30756,7 @@
               "name": "--al-textarea-line-height"
             },
             {
-              "description": "Top and bottom padding inside the field. Defaults to `--al-theme-space-xs`.",
+              "description": "Top and bottom padding inside the field. Defaults to `--al-semantic-space-xs`.",
               "name": "--al-textarea-padding-block"
             }
           ],
@@ -31399,7 +31399,7 @@
                 "text": "'compact' | 'cozy' | 'comfortable'"
               },
               "default": "'comfortable'",
-              "description": "Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
+              "description": "Spacing density: `compact` and `cozy` shrink the `--al-semantic-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
               "attribute": "density"
             },
             {
@@ -31409,7 +31409,7 @@
                 "text": "'normal' | 'more'"
               },
               "default": "'normal'",
-              "description": "Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
+              "description": "Contrast: `more` raises `--al-semantic-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
               "attribute": "contrast"
             },
             {
@@ -31427,7 +31427,7 @@
               "type": {
                 "text": "'default' | 'sharp' | 'pill' | undefined"
               },
-              "description": "Shape axis. Repoints the `theme.border.radius.role.*` tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it.",
+              "description": "Shape axis. Repoints the `semantic.border.radius.*` role tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it.",
               "attribute": "shape"
             },
             {
@@ -31463,7 +31463,7 @@
                 "text": "'compact' | 'cozy' | 'comfortable'"
               },
               "default": "'comfortable'",
-              "description": "Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
+              "description": "Spacing density: `compact` and `cozy` shrink the `--al-semantic-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
               "fieldName": "density"
             },
             {
@@ -31472,7 +31472,7 @@
                 "text": "'normal' | 'more'"
               },
               "default": "'normal'",
-              "description": "Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
+              "description": "Contrast: `more` raises `--al-semantic-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
               "fieldName": "contrast"
             },
             {
@@ -31488,7 +31488,7 @@
               "type": {
                 "text": "'default' | 'sharp' | 'pill' | undefined"
               },
-              "description": "Shape axis. Repoints the `theme.border.radius.role.*` tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it.",
+              "description": "Shape axis. Repoints the `semantic.border.radius.*` role tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it.",
               "fieldName": "shape"
             }
           ],
@@ -32083,7 +32083,7 @@
           "name": "ALToggleButton",
           "cssProperties": [
             {
-              "description": "Minimum height (and minimum width) of the button. Defaults to `--al-theme-size-control-sm` (32px).",
+              "description": "Minimum height (and minimum width) of the button. Defaults to `--al-semantic-size-height-sm` (32px).",
               "name": "--al-toggle-button-height"
             },
             {

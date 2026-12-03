@@ -106,7 +106,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-radius | `--al-theme-border-radius-round` | `theme/border/radius/round` |
+| border-radius | `--al-semantic-border-radius-round` | `theme/border/radius/round` |
 
 ## Code
 

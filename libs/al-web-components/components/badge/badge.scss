@@ -17,23 +17,23 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 var(--al-theme-space-xs);
-    border-radius: var(--al-theme-border-radius-pill);
+    padding: 0 var(--al-semantic-space-xs);
+    border-radius: var(--al-semantic-border-radius-pill);
     min-width: 20px;
     min-height: 20px;
     width: fit-content;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
 
     /**
      * Dot badge
      */
     &.al-is-dot {
       padding: 0;
-      border-radius: var(--al-theme-space-xs);
-      min-width: var(--al-theme-space-xs);
-      min-height: var(--al-theme-space-xs);
-      max-width: var(--al-theme-space-xs);
-      max-height: var(--al-theme-space-xs);
+      border-radius: var(--al-semantic-space-xs);
+      min-width: var(--al-semantic-space-xs);
+      min-height: var(--al-semantic-space-xs);
+      max-width: var(--al-semantic-space-xs);
+      max-height: var(--al-semantic-space-xs);
       /*
        * The label stays in the DOM for screen readers but is hidden visually by
        * the `__dot-label` wrapper below, NOT by text-indent + overflow: hidden.
@@ -49,11 +49,11 @@
       &:after {
         position: absolute;
         content: '';
-        min-width: var(--al-theme-space-sm);
-        min-height: var(--al-theme-space-sm);
+        min-width: var(--al-semantic-space-sm);
+        min-height: var(--al-semantic-space-sm);
         background: transparent;
-        border: var(--al-badge-outline-color, var(--al-theme-color-background-neutral-default)) solid var(--al-badge-border-width, 0);
-        border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
+        border: var(--al-badge-outline-color, var(--al-semantic-color-background)) solid var(--al-badge-border-width, 0);
+        border-radius: var(--al-semantic-border-radius-indicator, var(--al-semantic-border-radius-round));
       }
     }
   }
@@ -84,8 +84,8 @@
    * omitted variant, so existing markup renders exactly as before.
    */
   .al-c-badge--neutral {
-    background: var(--al-theme-color-background-neutral-bold);
-    color: var(--al-theme-color-content-neutral-default);
+    background: var(--al-semantic-color-background-stronger);
+    color: var(--al-semantic-color-content);
   }
 
   /**
@@ -93,8 +93,8 @@
    */
   .al-c-badge--info {
     /* v2: soft tint + tone text, not a saturated fill with knockout text. */
-    background: var(--al-theme-color-background-info-weak);
-    color: var(--al-theme-color-content-info-default);
+    background: var(--al-semantic-color-background-info-weak);
+    color: var(--al-semantic-color-content-info);
   }
 
   /**
@@ -102,8 +102,8 @@
    */
   .al-c-badge--success {
     /* v2: soft tint + tone text, not a saturated fill with knockout text. */
-    background: var(--al-theme-color-background-success-weak);
-    color: var(--al-theme-color-content-success-default);
+    background: var(--al-semantic-color-background-success-weak);
+    color: var(--al-semantic-color-content-success);
   }
 
   /**
@@ -111,8 +111,8 @@
    */
   .al-c-badge--warning {
     /* v2: soft tint + tone text, not a saturated fill with knockout text. */
-    background: var(--al-theme-color-background-warning-weak);
-    color: var(--al-theme-color-content-warning-default);
+    background: var(--al-semantic-color-background-warning-weak);
+    color: var(--al-semantic-color-content-warning);
   }
 
   /**
@@ -120,8 +120,8 @@
    */
   .al-c-badge--danger {
     /* v2: soft tint + tone text, not a saturated fill with knockout text. */
-    background: var(--al-theme-color-background-danger-weak);
-    color: var(--al-theme-color-content-danger-default);
+    background: var(--al-semantic-color-background-danger-weak);
+    color: var(--al-semantic-color-content-danger);
   }
 
   /**

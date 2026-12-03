@@ -15,7 +15,7 @@
     position: relative;
     display: flex;
     width: 100%;
-    border-bottom: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    border-bottom: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 
     /**
      * Adding margin to account for the prev/next arrows when scrollable
@@ -31,9 +31,9 @@
       &::after {
         content: "";
         display: block;
-        height: var(--al-theme-border-width);
+        height: var(--al-semantic-border-width);
         width: calc(100% + #{84px});
-        background-color: var(--al-theme-color-border-neutral-default);
+        background-color: var(--al-semantic-color-border);
         position: absolute;
         inset-block-end: 0;
         inset-inline-start: -42px;
@@ -77,7 +77,7 @@
     inset-block-start: 0;
     inset-block-end: 0;
     margin: auto;
-    --al-focus-outline-offset: calc(#{var(--al-theme-border-width-md)} * -1);
+    --al-focus-outline-offset: calc(#{var(--al-semantic-border-width-md)} * -1);
   }
 
   /**

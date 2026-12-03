@@ -32,7 +32,7 @@ const aiFits = [
       heading="Altitude — our design system, and our AI laboratory"
       dek="Altitude is Southleft's in-house design system: a complete Figma-to-production ecosystem we use as the testbed for every AI integration and workflow experiment we run. It powers Story UI, FigmaLint demos, and our MCP research — and it can be the foundation your system starts from."
     >
-      <div style="margin-top: var(--al-theme-space-lg);">
+      <div style="margin-top: var(--al-semantic-space-lg);">
         <al-layout direction="row" wrap gap="xs" align="center">
           <al-button href={withBase(CTA.href)}>Schedule a demo</al-button>
           <al-button variant="tertiary" href={withBase('/tools')}>Explore all our tools</al-button>
@@ -44,7 +44,7 @@ const aiFits = [
   <div class="sl-container sl-section">
     <al-heading tagName="h2" variant="sm" isBold={true}>From Figma to final deployment</al-heading>
     <al-text-block maxWidth="sm">A complete ecosystem for design and development — every element aligned, from token to component to framework wrapper.</al-text-block>
-    <div style="margin-top: var(--al-theme-space-xl);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: var(--al-semantic-space-xl);"><al-layout variant="grid" noCollapse>
       {features.map((f) => (
         <div class="al-u-grid__item col:12 col:6@md col:4@lg">
           <al-card style="height:100%; box-sizing:border-box;">
@@ -63,10 +63,10 @@ const aiFits = [
       bootstrap your system from it, you skip the foundational decisions — token architecture,
       component API design, framework strategy — and start where we already landed.
     </al-text-block>
-    <div style="margin-top: var(--al-theme-space-lg);">
+    <div style="margin-top: var(--al-semantic-space-lg);">
       <al-stat value="40%" label="reduction in design-to-code time on our Big Medium engagement" />
     </div>
-    <al-link href={withBase('/figma-design-systems')} style="margin-top: var(--al-theme-space-sm); display: inline-block;">Read the full Big Medium story →</al-link>
+    <al-link href={withBase('/figma-design-systems')} style="margin-top: var(--al-semantic-space-sm); display: inline-block;">Read the full Big Medium story →</al-link>
   </div>
 
   <div class="sl-container sl-section">
@@ -75,7 +75,7 @@ const aiFits = [
       Altitude is the system behind our demos for a reason. If you want to see what an AI-ready
       design system feels like, this is the demo.
     </al-text-block>
-    <al-list style="margin-top: var(--al-theme-space-lg);">
+    <al-list style="margin-top: var(--al-semantic-space-lg);">
       {aiFits.map((t) => (
         <al-list-item>
           <al-link href={t.href.startsWith('http') ? t.href : withBase(t.href)} target={t.href.startsWith('http') ? '_blank' : undefined}>{t.name}</al-link> — {t.desc}.

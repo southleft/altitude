@@ -18,32 +18,32 @@
   }
 
   .al-c-sparkline {
-    --al-sparkline-height: var(--al-theme-layout-height-sparkline-sm);
-    --al-sparkline-line: var(--al-theme-color-dataviz-muted);
-    --al-sparkline-point: var(--al-theme-color-dataviz-categorical-1);
-    --al-sparkline-point-radius: calc((var(--al-theme-space-xxs) + var(--al-theme-space-xxxs)) / 2);
+    --al-sparkline-height: var(--al-semantic-size-height-sparkline-sm);
+    --al-sparkline-line: var(--al-semantic-color-data-viz-muted);
+    --al-sparkline-point: var(--al-semantic-color-data-viz-categorical-1);
+    --al-sparkline-point-radius: calc((var(--al-semantic-space-2xs) + var(--al-semantic-space-3xs)) / 2);
     display: inline-block;
     box-sizing: border-box;
     inline-size: 100%;
-    min-inline-size: var(--al-theme-space-super);
+    min-inline-size: var(--al-semantic-space-4xl);
     block-size: var(--al-sparkline-height);
-    padding: var(--al-theme-space-xxs) var(--al-theme-space-xxs) var(--al-theme-space-xxs) var(--al-theme-space-xxxs);
+    padding: var(--al-semantic-space-2xs) var(--al-semantic-space-2xs) var(--al-semantic-space-2xs) var(--al-semantic-space-3xs);
     vertical-align: middle;
   }
 
   .al-c-sparkline--md {
-    --al-sparkline-height: var(--al-theme-layout-height-sparkline-md);
-    --al-sparkline-point-radius: var(--al-theme-space-xxs);
+    --al-sparkline-height: var(--al-semantic-size-height-sparkline-md);
+    --al-sparkline-point-radius: var(--al-semantic-space-2xs);
   }
 
   .al-c-sparkline--positive {
-    --al-sparkline-line: var(--al-theme-color-dataviz-positive);
-    --al-sparkline-point: var(--al-theme-color-dataviz-positive);
+    --al-sparkline-line: var(--al-semantic-color-data-viz-positive);
+    --al-sparkline-point: var(--al-semantic-color-data-viz-positive);
   }
 
   .al-c-sparkline--negative {
-    --al-sparkline-line: var(--al-theme-color-dataviz-negative);
-    --al-sparkline-point: var(--al-theme-color-dataviz-negative);
+    --al-sparkline-line: var(--al-semantic-color-data-viz-negative);
+    --al-sparkline-point: var(--al-semantic-color-data-viz-negative);
   }
 
   .al-c-sparkline__plot {
@@ -62,7 +62,7 @@
   .al-c-sparkline__line {
     fill: none;
     stroke: var(--al-sparkline-line);
-    stroke-width: var(--al-theme-border-width-md);
+    stroke-width: var(--al-semantic-border-width-md);
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
@@ -71,7 +71,7 @@
   /* The same dataviz wash as al-line-chart's area. */
   .al-c-sparkline__area {
     fill: var(--al-sparkline-line);
-    fill-opacity: var(--al-theme-opacity-dataviz-area);
+    fill-opacity: var(--al-semantic-opacity-data-viz-area);
     stroke: none;
   }
 
@@ -86,7 +86,7 @@
     inline-size: 0;
     block-size: 0;
     border: var(--al-sparkline-point-radius) solid transparent;
-    border-radius: var(--al-theme-border-radius-pill);
+    border-radius: var(--al-semantic-border-radius-pill);
     background-color: var(--al-sparkline-point);
     transform: translate(-50%, -50%);
   }

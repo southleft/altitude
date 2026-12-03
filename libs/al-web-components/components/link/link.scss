@@ -21,8 +21,8 @@
    */
   .al-c-link {
     @include al-link;
-    --al-icon-height: #{var(--al-theme-icon-md)};
-    --al-icon-width: #{var(--al-theme-icon-md)};
+    --al-icon-height: #{var(--al-semantic-size-icon-md)};
+    --al-icon-width: #{var(--al-semantic-size-icon-md)};
 
     /**
      * Disabled state
@@ -37,13 +37,13 @@
      */
     &.al-is-disabled {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
   /**
    * Trailing slot ("after") — typically an icon. The link itself is already
-   * `inline-flex` with a `--al-theme-space-xs` gap (the `al-link` mixin), so this
+   * `inline-flex` with a `--al-semantic-space-xs` gap (the `al-link` mixin), so this
    * box only has to center the glyph on the text baseline box; its SIZE comes from
    * the `--al-icon-*` hooks each size variant re-binds above, and its COLOR from
    * `currentColor` (icon.scss `fill: var(--al-icon-fill, currentColor)`), which is
@@ -61,8 +61,8 @@
    */
   .al-c-link--xs {
     @include al-theme-typography-body-xs;
-    --al-icon-height: #{var(--al-theme-icon)};
-    --al-icon-width: #{var(--al-theme-icon)};
+    --al-icon-height: #{var(--al-semantic-size-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
   }
 
   /**
@@ -70,8 +70,8 @@
    */
   .al-c-link--sm {
     @include al-theme-typography-body-sm;
-    --al-icon-height: #{var(--al-theme-icon)};
-    --al-icon-width: #{var(--al-theme-icon)};
+    --al-icon-height: #{var(--al-semantic-size-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
   }
 
   /**
@@ -79,8 +79,8 @@
    */
   .al-c-link--lg {
     @include al-theme-typography-body-lg;
-    --al-icon-height: #{var(--al-theme-icon-lg)};
-    --al-icon-width: #{var(--al-theme-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
   }
 
   /*------------------------------------*\
@@ -105,14 +105,14 @@
     position: relative;
     display: flex;
     justify-content: flex-start;
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
     width: 100%;
     height: var(--al-menu-item-height);
-    padding-block: var(--al-theme-space-xs);
-    padding-inline-end: var(--al-theme-space);
-    padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-theme-space)});
-    color: var(--al-theme-color-content-neutral-default);
-    background: var(--al-theme-color-background-transparent-default);
+    padding-block: var(--al-semantic-space-xs);
+    padding-inline-end: var(--al-semantic-space);
+    padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-semantic-space)});
+    color: var(--al-semantic-color-content);
+    background: var(--al-semantic-color-transparent-none);
 
     /**
      * Menu item link focus outline with rounded borders
@@ -129,7 +129,7 @@
       visibility: hidden;
       opacity: 0;
       background: transparent;
-      border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius-xs));
+      border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius-xs));
       z-index: 1;
       pointer-events: none;
     }
@@ -138,8 +138,8 @@
      * Menu item link hover state
      */
     &:hover:not(:active, .al-is-disabled) {
-      color: var(--al-theme-color-content-neutral-default);
-      background: var(--al-theme-color-background-neutral-bold);
+      color: var(--al-semantic-color-content);
+      background: var(--al-semantic-color-background-stronger);
       text-decoration: none;
     }
 
@@ -162,15 +162,15 @@
      * Menu item link selected state
      */
     &.al-is-selected {
-      color: var(--al-theme-color-content-primary-weak);
-      background: var(--al-theme-color-background-primary-default);
+      color: var(--al-semantic-color-content-on-primary);
+      background: var(--al-semantic-color-background-primary);
 
       /**
        * Menu item link hover state on a selected menu item
        */
       &:hover:not(:active, .al-is-disabled) {
-        color: var(--al-theme-color-content-primary-weak);
-        background: var(--al-theme-color-background-primary-strong);
+        color: var(--al-semantic-color-content-on-primary);
+        background: var(--al-semantic-color-background-primary-strong);
       }
     }
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import renameMap from '../../../.altitude/token-rename-map.json';
 import tokens from '../styles/dist/tokens.json';
+import axes from '../styles/dist/axes.json';
 import { buildTheme } from './engine';
 import { v3NamesFor } from './v3-names';
 
@@ -13,6 +14,8 @@ import { v3NamesFor } from './v3-names';
 const entries = (renameMap as { entries: Record<string, { status: string; path?: string; new?: string | null }> }).entries;
 const cssOf = (path: string) => `--al-${path.split('.').filter((s) => s !== '@').join('-')}`;
 const emitted = new Set(Object.keys(tokens as Record<string, string>).map((k) => `--${k}`));
+// Axis-only names (shape / motion roles) are declared by the <al-theme> host rules, not :root.
+for (const axis of Object.values(axes.axes)) for (const rule of axis.rules) for (const n of Object.keys(rule.declarations)) emitted.add(n);
 
 describe('theme-engine v3 names', () => {
   const written = new Set(Object.keys(buildTheme({ prompt: 'ocean editorial' }).palette));
@@ -24,6 +27,17 @@ describe('theme-engine v3 names', () => {
       if (!e || e.status !== 'private' || !e.path) continue;
       const got = v3NamesFor(name);
       if (!got.includes(cssOf(e.path))) wrong.push(`${name}: rules ${JSON.stringify(got)}, map ${cssOf(e.path)}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('maps every renamed semantic the engine writes, so components (on v3 names) see the derived theme', () => {
+    const all = { ...buildTheme({ prompt: 'ocean editorial' }).palette, ...buildTheme({ prompt: 'brutalist pill playful' }).palette };
+    const wrong: string[] = [];
+    for (const name of Object.keys(all)) {
+      const e = entries[name];
+      if (!e || e.status !== 'renamed' || !e.new) continue;
+      if (!v3NamesFor(name).includes(e.new)) wrong.push(`${name}: expected ${e.new}`);
     }
     expect(wrong).toEqual([]);
   });

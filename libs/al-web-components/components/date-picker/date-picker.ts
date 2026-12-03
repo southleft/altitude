@@ -43,8 +43,8 @@ import styles from './date-picker.scss';
  * @fires {CustomEvent<{ activeCalendar: boolean }>} onDatePickerClose - Fired when the calendar popup closes (the field toggled, Escape, or a click outside). `activeCalendar` is always `false`.
  * @fires {CustomEvent<{ value: string }>} onDatePickerChange - Fired when the user picks a day. `value` is the date formatted with `dateFormat`.
  *
- * @cssproperty --al-date-picker-popup-offset-bottom - Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-picker element.
- * @cssproperty --al-date-picker-popup-offset-top - Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-picker element.
+ * @cssproperty --al-date-picker-popup-offset-bottom - Gap between the field and a popup that opens below it. Defaults to `--al-semantic-space-3xs`. Set it on the al-date-picker element.
+ * @cssproperty --al-date-picker-popup-offset-top - Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-semantic-space-xs`. Set it on the al-date-picker element.
  */
 export class ALDatePicker extends ALElement {
   static el = 'al-date-picker';

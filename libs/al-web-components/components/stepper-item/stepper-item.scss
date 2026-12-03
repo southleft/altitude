@@ -15,7 +15,7 @@
     justify-content: center;
     align-items: center;
     position: relative;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
 
     /**
      * Vertical variant
@@ -36,7 +36,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
     inset-inline-start: 52px;
 
     /**
@@ -60,10 +60,10 @@
     // The indicator radius role (same as al-avatar), falling back to round, so
     // the shape axis can restyle the counter and the measured contract carries
     // a radius fact (a literal 50% left the generated Figma counter square).
-    border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
-    background-color: var(--al-theme-color-background-transparent-default);
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    color: var(--al-theme-color-content-neutral-default);
+    border-radius: var(--al-semantic-border-radius-indicator, var(--al-semantic-border-radius-round));
+    background-color: var(--al-semantic-color-transparent-none);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    color: var(--al-semantic-color-content);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,17 +72,17 @@
      * Active state
      */
     .al-is-active & {
-      background-color: var(--al-theme-color-background-primary-default);
-      border-color: var(--al-theme-color-border-primary-default);
-      color: var(--al-theme-color-content-primary-weak);
+      background-color: var(--al-semantic-color-background-primary);
+      border-color: var(--al-semantic-color-border-primary);
+      color: var(--al-semantic-color-content-on-primary);
     }
 
     /**
      * Completed state
      */
     .al-is-complete & {
-      background-color: var(--al-theme-color-content-neutral-weak);
-      border-color: var(--al-theme-color-content-neutral-weak);
+      background-color: var(--al-semantic-color-content-weak);
+      border-color: var(--al-semantic-color-content-weak);
       color: var(--al-theme-color-content-inverse-default);
     }
   }
@@ -96,7 +96,7 @@
     align-items: center;
     justify-content: center;
     border: none;
-    background-color: var(--al-theme-color-border-neutral-default);
+    background-color: var(--al-semantic-color-border);
     margin: auto;
     height: 1px;
     width: 92px;
@@ -125,25 +125,25 @@
   .al-c-stepper-item__content {
     display: flex;
     flex-direction: row;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     width: max-content;
     max-width: 136px;
-    color: var(--al-theme-color-content-neutral-default);
-    --al-icon-width: #{var(--al-theme-icon-md)};
-    --al-icon-height: #{var(--al-theme-icon-md)};
+    color: var(--al-semantic-color-content);
+    --al-icon-width: #{var(--al-semantic-size-icon-md)};
+    --al-icon-height: #{var(--al-semantic-size-icon-md)};
 
     /**
      * Active state
      */
     .al-is-active & {
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
     }
 
     /**
      * Completed state
      */
      .al-is-complete & {
-       color: var(--al-theme-color-content-neutral-weak);
+       color: var(--al-semantic-color-content-weak);
      }
 
     /**
@@ -151,7 +151,7 @@
      */
     .al-c-stepper-item--vertical & {
       max-width: fit-content;
-      padding-block-start: var(--al-theme-space-xs);
+      padding-block-start: var(--al-semantic-space-xs);
     }
   }
 
@@ -162,7 +162,7 @@
   .al-c-stepper-item__body {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -191,7 +191,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
 
     /**
      * Vertical variant
@@ -208,13 +208,13 @@
    */
   .al-c-stepper-item__description {
     @include al-theme-typography-body-sm;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
 
     /**
      * Completed state
      */
     .al-is-complete & {
-      color: var(--al-theme-color-content-neutral-weak);
+      color: var(--al-semantic-color-content-weak);
     }
   }
 }

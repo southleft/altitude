@@ -72,7 +72,7 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
       heading="Design systems that hold up — for teams, and now for AI."
       dek="For over a decade we've helped product organizations build design systems that scale — from enterprise systems like IBM's Carbon integration and PetSmart's Sparky to AI-ready systems like CampusIQ's, where our own open-source tools give AI coding agents full awareness of the design system."
     >
-      <al-text-block maxWidth="sm" style="margin-top: var(--al-theme-space);">
+      <al-text-block maxWidth="sm" style="margin-top: var(--al-semantic-space);">
         Today our practice centers on AI and design systems: discovery and research, token
         architecture, component engineering, workshops, and team augmentation — backed by the deep
         front-end craft built across years of web platform work for brands like Outside Inc,
@@ -83,7 +83,7 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
 
   <!-- Featured case studies -->
   <div class="sl-container sl-section">
-    <div style="margin-block-end: var(--al-theme-space-xl);">
+    <div style="margin-block-end: var(--al-semantic-space-xl);">
       <al-layout gap="sm">
         <al-heading tagName="h2" variant="lg" isBold={true}>Case studies</al-heading>
         <al-text-block maxWidth="sm">AI + design systems first, then the enterprise systems and long-arc partnerships that make it credible.</al-text-block>
@@ -91,19 +91,19 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
     </div>
 
     {flagship && (
-      <a href={withBase(`/projects/${slugOf(flagship)}`)} style="margin-top: var(--al-theme-space-xl); display: block;">
+      <a href={withBase(`/projects/${slugOf(flagship)}`)} style="margin-top: var(--al-semantic-space-xl); display: block;">
         <al-card>
           <al-layout variant="grid" noCollapse align="center">
             {flagship.data.hero && (
               <div class="al-u-grid__item col:12 col:5@lg">
-                <img src={flagship.data.hero} alt="" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: var(--al-theme-border-radius);" />
+                <img src={flagship.data.hero} alt="" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: var(--al-semantic-border-radius);" />
               </div>
             )}
             <div class="al-u-grid__item col:12 col:7@lg">
               <al-chip variant="secondary">flagship — {flagship.data.industry}</al-chip>
-              <al-heading tagName="h3" variant="md" isBold={true} style="margin-top: var(--al-theme-space-sm);">{flagship.data.client}</al-heading>
+              <al-heading tagName="h3" variant="md" isBold={true} style="margin-top: var(--al-semantic-space-sm);">{flagship.data.client}</al-heading>
               <al-text-block>{flagship.data.oneLiner}</al-text-block>
-              <div style="margin-top: var(--al-theme-space-sm);">
+              <div style="margin-top: var(--al-semantic-space-sm);">
                 <al-layout direction="row" wrap gap="xs" align="center">
                   {flagship.data.capabilities.map((c) => <al-chip>{c}</al-chip>)}
                 </al-layout>
@@ -114,7 +114,7 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
       </a>
     )}
 
-    <div style="margin-top: var(--al-theme-space);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: var(--al-semantic-space);"><al-layout variant="grid" noCollapse>
       {featuredRest.map((p) => (
         <div class="al-u-grid__item col:12 col:6@md col:4@lg">
           <WorkCard project={p} />
@@ -128,19 +128,19 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
     <al-layout variant="grid" noCollapse>
       <div class="al-u-grid__item col:12 col:5@lg">
         <al-chip variant="secondary">the quiet work</al-chip>
-        <al-heading tagName="h2" variant="lg" isBold={true} style="margin-top: var(--al-theme-space-sm);">Some of our biggest work never gets a case study.</al-heading>
-        <al-text-block maxWidth="sm" style="margin-top: var(--al-theme-space);">
+        <al-heading tagName="h2" variant="lg" isBold={true} style="margin-top: var(--al-semantic-space-sm);">Some of our biggest work never gets a case study.</al-heading>
+        <al-text-block maxWidth="sm" style="margin-top: var(--al-semantic-space);">
           A large share of Southleft's practice is enterprise design systems built under NDA — we
           can tell you who we've worked with, but not show you what we built. The case studies
           above are the visible tip.
         </al-text-block>
-        <p class="al-u-theme-typography-body-xs" style="margin-top: var(--al-theme-space);">The redacted portfolio — ask us about it on a call.</p>
+        <p class="al-u-theme-typography-body-xs" style="margin-top: var(--al-semantic-space);">The redacted portfolio — ask us about it on a call.</p>
       </div>
       <div class="al-u-grid__item col:12 col:7@lg">
         <al-layout direction="row" wrap gap="xs" align="center" aria-label="Enterprise clients under NDA">
           {ndaClients.map((name) => <al-chip>{name} · redacted</al-chip>)}
         </al-layout>
-        <al-text-block maxWidth="sm" style="margin-top: var(--al-theme-space-lg);">
+        <al-text-block maxWidth="sm" style="margin-top: var(--al-semantic-space-lg);">
           Enterprise-scale systems: multi-brand token architectures, component libraries,
           governance, and AI enablement. We can say a lot more in private than we can in public —
           <a href={withBase('/contact')}>start a conversation</a>.
@@ -151,14 +151,14 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
 
   <!-- The full ledger -->
   <div class="sl-container sl-section">
-    <div style="margin-block-end: var(--al-theme-space-xl);">
+    <div style="margin-block-end: var(--al-semantic-space-xl);">
       <al-layout gap="sm">
         <al-heading tagName="h2" variant="lg" isBold={true}>The full ledger</al-heading>
         <al-text-block maxWidth="sm">Every engagement in the archive, newest first. Filter by the kind of work.</al-text-block>
       </al-layout>
     </div>
 
-    <div style="margin-top: var(--al-theme-space-lg);">
+    <div style="margin-top: var(--al-semantic-space-lg);">
       <al-layout direction="row" wrap gap="xs" align="center" role="group" aria-label="Filter projects by capability">
         {filters.map((f) => (
           <button type="button" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>
@@ -168,11 +168,11 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
       </al-layout>
     </div>
 
-    <ul id="sl-ledger" style="margin-top: var(--al-theme-space-lg); list-style: none; padding: 0; border-top: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);">
+    <ul id="sl-ledger" style="margin-top: var(--al-semantic-space-lg); list-style: none; padding: 0; border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);">
       {allProjects.map((p, i) => (
         <li
           data-groups={groupsFor(p)}
-          style={`border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak); padding-block: var(--al-theme-space-sm);`}
+          style={`border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak); padding-block: var(--al-semantic-space-sm);`}
         >
           <a href={withBase(`/projects/${slugOf(p)}`)} class="al-u-grid" style="align-items: center; text-decoration: none;">
             <span class="al-u-grid__item col:1" aria-hidden="true">
@@ -192,7 +192,7 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
         </li>
       ))}
     </ul>
-    <p id="sl-ledger-empty" class="al-u-theme-typography-body-xs" hidden style="margin-top: var(--al-theme-space);">No projects match this filter.</p>
+    <p id="sl-ledger-empty" class="al-u-theme-typography-body-xs" hidden style="margin-top: var(--al-semantic-space);">No projects match this filter.</p>
   </div>
 
       <CTABand

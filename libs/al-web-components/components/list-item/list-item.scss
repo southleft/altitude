@@ -9,7 +9,7 @@
   }
 
   :host([aria-selected='true']) {
-    background-color: var(--al-list-item-link-hover-background, var(--al-theme-color-background-neutral-default));
+    background-color: var(--al-list-item-link-hover-background, var(--al-semantic-color-background));
   }
 
   /**
@@ -33,23 +33,23 @@
    */
   .al-c-list-item__link {
     @include al-theme-typography-body-sm;
-    width: var(--al-list-item-link-width, calc(100% - #{var(--al-theme-space-xxs)}));
+    width: var(--al-list-item-link-width, calc(100% - #{var(--al-semantic-space-2xs)}));
     /*
      * The hook was published misspelled (`marign`) and drove BOTH margins. The correctly spelled,
      * per-side names come first; the misspelling stays as the fallback so existing overrides keep working.
      */
-    margin-inline-start: var(--al-list-item-link-margin-inline-start, var(--al-list-item-link-marign-inline-start, var(--al-theme-space-xxxs)));
-    margin-inline-end: var(--al-list-item-link-margin-inline-end, var(--al-list-item-link-marign-inline-start, var(--al-theme-space-xxxs)));
+    margin-inline-start: var(--al-list-item-link-margin-inline-start, var(--al-list-item-link-marign-inline-start, var(--al-semantic-space-3xs)));
+    margin-inline-end: var(--al-list-item-link-margin-inline-end, var(--al-list-item-link-marign-inline-start, var(--al-semantic-space-3xs)));
     display: flex;
     justify-content: space-between;
     text-decoration: none;
     border: none;
-    padding-block-start: var(--al-list-item-link-padding-block-start, var(--al-theme-space-xs));
-    padding-inline-start: var(--al-list-item-link-padding-inline-start, var(--al-theme-space-xs));
-    padding-block-end: var(--al-list-item-link-padding-block-end, var(--al-theme-space-xs));
-    padding-inline-end: var(--al-list-item-link-padding-inline-end, var(--al-theme-space-xs));
+    padding-block-start: var(--al-list-item-link-padding-block-start, var(--al-semantic-space-xs));
+    padding-inline-start: var(--al-list-item-link-padding-inline-start, var(--al-semantic-space-xs));
+    padding-block-end: var(--al-list-item-link-padding-block-end, var(--al-semantic-space-xs));
+    padding-inline-end: var(--al-list-item-link-padding-inline-end, var(--al-semantic-space-xs));
     color: inherit;
-    transition: background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     background-color: transparent;
     cursor: pointer;
     text-align: start;
@@ -62,7 +62,7 @@
     &:hover,
     &:focus,
     .al-c-list-item[aria-selected='true'] & {
-      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-theme-color-background-neutral-strong)));
+      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background-strong)));
     }
 
     /**
@@ -91,8 +91,8 @@
      *    expanded current row shows the error tint behind the error text.
      */
     .al-is-error & {
-      --_al-list-item-fill: var(--al-theme-color-background-danger-weak); /* 2, 3 */
-      color: var(--al-theme-color-content-danger-default); /* 1 */
+      --_al-list-item-fill: var(--al-semantic-color-background-danger-weak); /* 2, 3 */
+      color: var(--al-semantic-color-content-danger); /* 1 */
     }
 
     /**
@@ -100,7 +100,7 @@
      */
     .al-is-disabled & {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
 
     /**
@@ -112,18 +112,18 @@
      *    it keeps the inherited text colour.
      */
     .al-is-current & {
-      background-color: var(--al-list-item-link-hover-background, var(--al-theme-color-background-primary-default));
+      background-color: var(--al-list-item-link-hover-background, var(--al-semantic-color-background-primary));
     }
 
     .al-is-current:not(.al-is-active) & {
-      color: var(--al-theme-color-content-primary-weak); /* 1, 2 */
+      color: var(--al-semantic-color-content-on-primary); /* 1, 2 */
     }
 
     /**
      * Active styling of the list item link (an error row: the danger tint)
      */
     .al-is-active & {
-      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-theme-color-background-neutral-strong)));
+      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background-strong)));
     }
   }
 
@@ -147,7 +147,7 @@
     display: flex;
     max-width: 100%;
     min-inline-size: 0;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     align-items: center;
     flex: 1;
   }
@@ -174,11 +174,11 @@
   .al-c-list-item__icon,
   .al-c-list-item__after {
     display: flex;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     align-items: center;
 
-    --al-icon-height: #{var(--al-theme-icon)};
-    --al-icon-width: #{var(--al-theme-icon)};
+    --al-icon-height: #{var(--al-semantic-size-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
   }
 
   /**
@@ -211,11 +211,11 @@
    * Icon that shows that the item has children
    */
   .al-c-list-item__items-icon {
-    --al-icon-height: #{var(--al-theme-icon)};
-    --al-icon-width: #{var(--al-theme-icon)};
+    --al-icon-height: #{var(--al-semantic-size-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
 
     margin-inline-start: auto;
-    transition: transform var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: transform var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Items icon within active list item

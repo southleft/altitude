@@ -85,7 +85,7 @@ const booleanAttribute = {
  * @fires {CustomEvent<{ item: ALToggleButton; selected: true }>} onToggleButtonSelect - Fired each time the button is activated into (or stays in) the selected state, and by `selectToggleButton()`. `item` is the button element.
  * @fires {CustomEvent<{ item: ALToggleButton; selected: false }>} onToggleButtonDeselect - Fired when the button is deselected by activation (`hasToggle`), Escape or an outside click (popup-controlling buttons only), its popover's close button, or `deselectToggleButton()`. Setting `isSelected` directly fires nothing.
  *
- * @cssproperty --al-toggle-button-height - Minimum height (and minimum width) of the button. Defaults to `--al-theme-size-control-sm` (32px).
+ * @cssproperty --al-toggle-button-height - Minimum height (and minimum width) of the button. Defaults to `--al-semantic-size-height-sm` (32px).
  * @cssproperty --al-toggle-button-content-width - Width of the content box, e.g. to make every segment of a group equal. Defaults to `auto`.
  * @cssproperty --al-toggle-button-justify-content - Alignment of the content inside the button. Defaults to `center`.
  */

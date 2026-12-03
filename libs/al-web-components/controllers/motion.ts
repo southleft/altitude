@@ -64,8 +64,8 @@ const DEFAULT_MAX = 24;
  * each with its tier-1 fallback for content no `<al-theme>` governs.
  */
 const DEFAULT_ENTRANCE_MOTION =
-  'var(--al-theme-animation-duration-role-slow, var(--al-animation-duration-4)) ' +
-  'var(--al-theme-animation-timing-role-emphasized, var(--al-animation-timing-emphasized))';
+  'var(--al-semantic-animation-duration-slow, var(--al-animation-duration-4)) ' +
+  'var(--al-semantic-animation-easing-emphasized, var(--al-animation-timing-emphasized))';
 
 interface Registration {
   target: Element;

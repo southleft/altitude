@@ -48,8 +48,8 @@ Shows a status dot at the bottom-right corner (or the content of the `badge` slo
 
 Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.
 
-- omitted: 40px circle (`--al-theme-icon-xxxl`) with body-md semibold initials
-- **sm** 32px circle (`--al-theme-icon-xl`) with body-xs semibold initials and a smaller icon
+- omitted: 40px circle (`--al-semantic-size-icon-3xl`) with body-md semibold initials
+- **sm** 32px circle (`--al-semantic-size-icon-xl`) with body-xs semibold initials and a smaller icon
 
 ## Variant axes
 

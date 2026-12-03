@@ -41,7 +41,7 @@ import styles from './menu-item.scss';
  * @fires {CustomEvent<{ value: string; selected: boolean; item: HTMLElement }>} onMenuItemSelect - Fired when an enabled, unselected item is activated (click, or Enter or Space on its control). Bubbles and is composed, so bind it on the `<al-menu>`. `e.detail.value` is the item's `value`, `e.detail.selected` its new selected state (always true), `e.detail.item` the element itself.
  * @fires {CustomEvent<{ expanded: boolean; item: HTMLElement }>} onMenuItemExpand - Fired when a group header's expand/collapse button is activated. `e.detail.expanded` is the new `isExpanded`; `<al-menu>` listens for it to show or hide the group's items.
  *
- * @cssproperty --al-menu-item-height - Height of the item. Defaults to `var(--al-theme-size-control-sm)`.
+ * @cssproperty --al-menu-item-height - Height of the item. Defaults to `var(--al-semantic-size-height-sm)`.
  */
 export class ALMenuItem extends ALElement {
   static el = 'al-menu-item';

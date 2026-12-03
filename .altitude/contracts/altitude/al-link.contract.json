@@ -134,7 +134,7 @@
     },
     {
       "name": "after",
-      "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
+      "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
       "figmaPlaceholder": "paper-plane"
     }
   ],
@@ -1615,31 +1615,31 @@
     "variant": {
       "lg": {
         "--al-icon-height": {
-          "code": "--al-theme-icon-lg",
+          "code": "--al-semantic-size-icon-lg",
           "figma": "theme/size/icon/lg"
         },
         "--al-icon-width": {
-          "code": "--al-theme-icon-lg",
+          "code": "--al-semantic-size-icon-lg",
           "figma": "theme/size/icon/lg"
         }
       },
       "sm": {
         "--al-icon-height": {
-          "code": "--al-theme-icon",
+          "code": "--al-semantic-size-icon",
           "figma": "theme/size/icon/@"
         },
         "--al-icon-width": {
-          "code": "--al-theme-icon",
+          "code": "--al-semantic-size-icon",
           "figma": "theme/size/icon/@"
         }
       },
       "xs": {
         "--al-icon-height": {
-          "code": "--al-theme-icon",
+          "code": "--al-semantic-size-icon",
           "figma": "theme/size/icon/@"
         },
         "--al-icon-width": {
-          "code": "--al-theme-icon",
+          "code": "--al-semantic-size-icon",
           "figma": "theme/size/icon/@"
         }
       }

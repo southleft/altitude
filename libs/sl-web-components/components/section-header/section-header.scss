@@ -7,7 +7,7 @@
 @layer al.component {
   :host {
     display: block;
-    margin-block-end: var(--al-section-header-margin-block-end, var(--al-theme-space-xl));
+    margin-block-end: var(--al-section-header-margin-block-end, var(--al-semantic-space-xl));
   }
 
   /**
@@ -26,20 +26,20 @@
   .sl-c-section-header__rule {
     display: flex; /* 1 */
     align-items: center;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
     font-family: $sl-font-mono;
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--al-theme-color-content-neutral-weak);
-    margin-block-end: var(--al-theme-space-xl);
+    color: var(--al-semantic-color-content-weak);
+    margin-block-end: var(--al-semantic-space-xl);
   }
 
   .sl-c-section-header__rule::before,
   .sl-c-section-header__rule::after {
     content: '';
-    block-size: var(--al-theme-border-width);
-    background: var(--al-theme-color-border-neutral-weak);
+    block-size: var(--al-semantic-border-width);
+    background: var(--al-semantic-color-border-weak);
     flex: 1 1 auto;
   }
 
@@ -50,14 +50,14 @@
   .sl-c-section-header__kicker {
     @include sl-kicker;
 
-    color: var(--al-theme-color-content-primary-default);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .sl-c-section-header__dek {
     margin: 0;
     font-size: $sl-text-lead;
     line-height: 1.55;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -72,13 +72,13 @@
     white-space: nowrap; /* 3 */
     display: inline-flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     font-family: $sl-font-mono;
-    color: var(--al-theme-color-content-info-default);
+    color: var(--al-semantic-color-content-info);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
     text-underline-offset: 4px;
-    transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 
     &:hover {
       text-decoration-color: currentColor;

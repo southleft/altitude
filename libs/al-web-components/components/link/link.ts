@@ -33,7 +33,7 @@ import styles from './link.scss';
  * @summary Inline text link (an `a` with href, a link-styled button without); optional trailing icon slot.
  *
  * @slot - The link text. Keep it descriptive on its own ("View all orders", not "Click here").
- * @slot after - Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.
+ * @slot after - Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.
  *
  * @cssproperty --al-link-text-decoration - The link's `text-decoration`. Defaults to `underline`; set it to `none` only where the context already signals a link (a nav bar, a menu).
  */

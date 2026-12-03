@@ -6,8 +6,8 @@
 @layer al.component {
   :host {
     display: contents;
-    --al-date-time-picker-popup-offset-top: #{var(--al-theme-space-xs)};
-    --al-date-time-picker-popup-offset-bottom: #{var(--al-theme-space-xxxs)};
+    --al-date-time-picker-popup-offset-top: #{var(--al-semantic-space-xs)};
+    --al-date-time-picker-popup-offset-bottom: #{var(--al-semantic-space-3xs)};
   }
 
   /**
@@ -16,7 +16,7 @@
   .al-c-date-time-picker {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
     min-width: max-content;
   }
@@ -50,7 +50,7 @@
         inset-block-start: 0;
         inset-inline-start: 0;
         z-index: var(--al-z-index-400);
-        background-color: var(--al-theme-color-background-transparent-strong);
+        background-color: var(--al-semantic-color-transparent-backdrop);
         pointer-events: none;
       }
     }
@@ -83,9 +83,9 @@
    * - Popup body, containing the calendar w/ optional time selector list
    */
   .al-c-date-time-picker__popup-body {
-    box-shadow: var(--al-theme-box-shadow-lg);
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-lg));
-    background: var(--al-theme-color-background-neutral-default);
+    box-shadow: var(--al-semantic-effect-box-shadow-lg);
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
+    background: var(--al-semantic-color-background);
     overflow: hidden;
     pointer-events: auto;
   }
@@ -94,8 +94,8 @@
    * Date time picker popup footer
    */
   .al-c-date-time-picker__footer {
-    border-block-start: 1px solid var(--al-theme-color-border-neutral-default);
-    padding: var(--al-theme-space) var(--al-theme-space-lg);
+    border-block-start: 1px solid var(--al-semantic-color-border);
+    padding: var(--al-semantic-space) var(--al-semantic-space-lg);
     grid-column-start: span 2;
     display: flex;
     justify-content: flex-end;
@@ -141,14 +141,14 @@
    * Date time picker calendar (al-time-selector-list)
    */
   .al-c-date-time-picker__time-selector-list {
-    border-inline-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    border-inline-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 
     /**
      * Small screens
      */
     .al-c-date-time-picker--small-screen & {
       border-inline-start: none;
-      border-block-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+      border-block-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
     }
   }
 
@@ -163,7 +163,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -171,7 +171,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

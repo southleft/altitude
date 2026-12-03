@@ -34,15 +34,15 @@
     width: var(--al-toggle-width);
     height: var(--al-toggle-height);
     border-radius: var(--al-toggle-height);
-    background-color: var(--al-theme-color-background-neutral-strong);
+    background-color: var(--al-semantic-color-background-strong);
     cursor: pointer;
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * If the toggle state is checked, changes the background color of the label
      */
     .al-is-checked & {
-      background-color: var(--al-theme-color-background-primary-default);
+      background-color: var(--al-semantic-color-background-primary);
     }
 
     /**
@@ -67,20 +67,20 @@
   .al-c-toggle__label:after {
     content: '';
     position: absolute;
-    width: calc(var(--al-toggle-height) - var(--al-theme-space-xxs));
-    height: calc(var(--al-toggle-height) - var(--al-theme-space-xxs));
+    width: calc(var(--al-toggle-height) - var(--al-semantic-space-2xs));
+    height: calc(var(--al-toggle-height) - var(--al-semantic-space-2xs));
     border-radius: var(--al-toggle-height);
-    background-color: var(--al-theme-color-content-neutral-default);
-    inset-block-start: var(--al-theme-space-xxxs);
-    inset-inline-start: var(--al-theme-space-xxxs);
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    background-color: var(--al-semantic-color-content);
+    inset-block-start: var(--al-semantic-space-3xs);
+    inset-inline-start: var(--al-semantic-space-3xs);
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * If the toggle state is checked, moves the pill to the right
      */
     .al-is-checked & {
-      background: var(--al-theme-color-content-neutral-default);
-      inset-inline-start: calc(100% - var(--al-toggle-height) + var(--al-theme-space-xxxs));
+      background: var(--al-semantic-color-content);
+      inset-inline-start: calc(100% - var(--al-toggle-height) + var(--al-semantic-space-3xs));
     }
   }
 
@@ -114,6 +114,6 @@
    * 1. Changes the opacity of the toggle
    */
   .al-is-disabled {
-    opacity: var(--al-theme-opacity-disabled);
+    opacity: var(--al-semantic-opacity-disabled);
   }
 }

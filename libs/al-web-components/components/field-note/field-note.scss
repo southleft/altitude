@@ -12,8 +12,8 @@
     @include al-theme-typography-body-sm;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
-    color: var(--al-field-note-color, var(--al-theme-color-content-neutral-weak));
+    gap: var(--al-semantic-space-xs);
+    color: var(--al-field-note-color, var(--al-semantic-color-content-weak));
     margin-inline-start: var(--al-field-note-margin-inline-start, 0);
   }
 
@@ -21,13 +21,13 @@
    * Field note with error state
    */
   .al-is-error {
-    color: var(--al-theme-color-content-danger-default);
+    color: var(--al-semantic-color-content-danger);
   }
 
   /**
    * Field note with disabled state
    */
   .al-is-disabled {
-    opacity: var(--al-theme-opacity-disabled);
+    opacity: var(--al-semantic-opacity-disabled);
   }
 }

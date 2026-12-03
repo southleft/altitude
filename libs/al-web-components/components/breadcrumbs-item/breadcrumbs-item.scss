@@ -17,8 +17,8 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--al-theme-space-xxs);
-    color: var(--al-theme-color-content-neutral-weak);
+    gap: var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -28,15 +28,15 @@
     @include al-theme-typography-body-lg;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     margin: 0;
-    padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
+    padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
     border: none;
-    background-color: var(--al-theme-color-background-transparent-default);
-    border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius-md));
-    color: var(--al-theme-color-content-neutral-weak);
+    background-color: var(--al-semantic-color-transparent-none);
+    border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius-md));
+    color: var(--al-semantic-color-content-weak);
     text-decoration: none;
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transition-property: color, background-color;
     cursor: pointer;
     &:focus-visible { @include al-focus; }
@@ -45,7 +45,7 @@
      * Label - Current state
      */
     .al-is-current & {
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
       pointer-events: none;
     }
 
@@ -53,8 +53,8 @@
      * Label - Hover state
      */
     &:hover:not(:active) {
-      color: var(--al-theme-color-content-neutral-default);
-      background: var(--al-theme-color-background-neutral-default);
+      color: var(--al-semantic-color-content);
+      background: var(--al-semantic-color-background);
     }
   }
 }

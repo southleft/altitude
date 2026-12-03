@@ -24,15 +24,15 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Minimum bar height. Defaults to `--al-theme-layout-height-header`. A MINIMUM, not a fixed height, so a wrapping header grows instead of clipping.",
+        "description": "Minimum bar height. Defaults to `--al-semantic-size-height-header`. A MINIMUM, not a fixed height, so a wrapping header grows instead of clipping.",
         "name": "--al-header-min-height"
       },
       {
-        "description": "Inline/block padding around the content. Defaults to `--al-theme-space`.",
+        "description": "Inline/block padding around the content. Defaults to `--al-semantic-space`.",
         "name": "--al-header-padding"
       },
       {
-        "description": "Bar background. Defaults to `--al-theme-color-background-neutral-default`.",
+        "description": "Bar background. Defaults to `--al-semantic-color-background`.",
         "name": "--al-header-background"
       },
       {
@@ -58,7 +58,7 @@
           "type": "boolean"
         },
         "elevated": {
-          "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-theme-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
+          "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-semantic-effect-box-shadow-md`. Off by default; usually paired with\n`sticky`.",
           "type": "boolean"
         }
       }

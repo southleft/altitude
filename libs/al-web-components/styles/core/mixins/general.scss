@@ -31,16 +31,16 @@
  */
 @mixin al-label() {
   @include al-theme-typography-body-md;
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
   display: block;
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 
   /**
    * Disabled state
    */
   .al-is-disabled & {
-    color: var(--al-theme-color-content-neutral-default);
-    opacity: var(--al-theme-opacity-disabled);
+    color: var(--al-semantic-color-content);
+    opacity: var(--al-semantic-opacity-disabled);
     cursor: not-allowed;
   }
 
@@ -71,17 +71,17 @@
   line-height: 1;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--al-input-min-height, var(--al-theme-size-control));
+  min-height: var(--al-input-min-height, var(--al-semantic-size-height));
   appearance: none;
   outline: none;
-  padding: 0 var(--al-theme-space-sm);
-  border-width: var(--al-theme-border-width);
+  padding: 0 var(--al-semantic-space-sm);
+  border-width: var(--al-semantic-border-width);
   border-style: solid;
   /* Control boundary: WCAG 1.4.11 needs 3:1 against the surface — the field fill
    * sits ~1.1:1 on the page, so this border is what identifies the control. */
-  border-color: var(--al-theme-color-border-neutral-strong);
-  border-radius: var(--al-theme-border-radius);
-  color: var(--al-theme-color-content-neutral-default);
+  border-color: var(--al-semantic-color-border-strong);
+  border-radius: var(--al-semantic-border-radius);
+  color: var(--al-semantic-color-content);
   /**
    * v2: a field is a SURFACE, not a hole. It was transparent, so it took
    * whatever sat behind it; on the warm paper page that made the field and the
@@ -90,12 +90,12 @@
    * (input.scss / textarea.scss `--al-input-label-background`), so the two must
    * name the same token or the patch shows as a seam across the top border.
    */
-  background-color: var(--al-input-background, var(--al-theme-color-background-neutral-default));
-  transition: background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing), color var(--al-theme-animation-duration) var(--al-theme-animation-timing), border-color var(--al-theme-animation-duration) var(--al-theme-animation-timing), box-shadow var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  background-color: var(--al-input-background, var(--al-semantic-color-background));
+  transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), box-shadow var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 
   ~ *  {
-    transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
-    color: var(--al-theme-color-content-neutral-default);
+    transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
+    color: var(--al-semantic-color-content);
   }
 
   &:read-only {
@@ -107,7 +107,7 @@
    * - Prevents hover while others states are present
    */
   &:hover:not(:active, :focus, :focus-visible, :disabled) {
-    border-color: var(--al-theme-color-border-neutral-bold);
+    border-color: var(--al-semantic-color-border-stronger);
   }
 
   /**
@@ -123,8 +123,8 @@
      * halo is decoration — the solid 1px edge is the indicator that carries the
      * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not.
      */
-    border-color: var(--al-theme-color-border-primary-default);
-    box-shadow: 0px 0px 0px 3px var(--al-theme-color-border-primary-weak);
+    border-color: var(--al-semantic-color-border-primary);
+    box-shadow: 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak);
     outline: none;
   }
 
@@ -142,13 +142,13 @@
    */
   &:disabled {
     cursor: not-allowed;
-    opacity: var(--al-theme-opacity-disabled);
-    color: var(--al-theme-color-content-neutral-default);
-    border-color: var(--al-theme-color-border-neutral-strong);
+    opacity: var(--al-semantic-opacity-disabled);
+    color: var(--al-semantic-color-content);
+    border-color: var(--al-semantic-color-border-strong);
 
     ~ * {
-      color: var(--al-theme-color-content-neutral-default);
-      opacity: var(--al-theme-opacity-disabled);
+      color: var(--al-semantic-color-content);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -156,7 +156,7 @@
    * Placeholder text
    */
   &::placeholder {
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -164,8 +164,8 @@
    */
   .al-is-error &,
   .al-is-error &:hover:not(:active, :focus, :focus-visible, :disabled, :read-only) {
-    border-color: var(--al-theme-color-border-danger-default);
-    box-shadow: 0px 0px 0px 1px var(--al-theme-color-border-danger-default);
+    border-color: var(--al-semantic-color-border-danger);
+    box-shadow: 0px 0px 0px 1px var(--al-semantic-color-border-danger);
   }
 }
 
@@ -190,13 +190,13 @@
 @mixin al-link() {
   @include al-reset-button;
   @include al-theme-typography-body-md;
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing), background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
-  color: var(--al-theme-color-content-primary-default);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
+  color: var(--al-semantic-color-content-primary);
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: var(--al-theme-space-xs);
-  border-radius: var(--al-theme-border-radius-xs);
+  gap: var(--al-semantic-space-xs);
+  border-radius: var(--al-semantic-border-radius-xs);
   text-decoration: var(--al-link-text-decoration, underline);
   cursor: pointer;
 
@@ -204,7 +204,7 @@
    * Hover state
    */
   &:hover:not(:active, .al-is-disabled) {
-    color: var(--al-theme-color-content-primary-strong);
+    color: var(--al-semantic-color-content-primary-strong);
   }
 
   /**
@@ -219,7 +219,7 @@
    */
   &.al-is-disabled {
     cursor: not-allowed;
-    opacity: var(--al-theme-opacity-disabled);
+    opacity: var(--al-semantic-opacity-disabled);
   }
 }
 
@@ -230,19 +230,19 @@
 /**
  * Visible focus outline for elements.
  *
- * `--al-theme-color-focus-ring` is a REAL tier-3 token (tokens/tier-3/theme/
+ * `--al-semantic-color-border-focus-ring` is a REAL tier-3 token (tokens/tier-3/theme/
  * {light,dark}/colors.json), so no hardcoded fallback belongs here. It used to
- * read `var(--al-theme-color-focus-ring, var(--al-theme-color-border-primary-default))`
+ * read `var(--al-semantic-color-border-focus-ring, var(--al-semantic-color-border-primary))`
  * against a name the pipeline never emitted — the fallback always won, which put
  * the focus-ring colour outside design-system control: no brand, mode or
  * `<al-theme>` host could restate it.
  */
 @mixin al-focus() {
-  outline: var(--al-theme-border-width-md) solid var(--al-theme-color-focus-ring);
-  outline-offset: var(--al-focus-outline-offset, var(--al-theme-border-width-md));
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: var(--al-focus-outline-offset, var(--al-semantic-border-width-md));
 }
 
 @mixin al-focus-inset() {
-  outline: var(--al-theme-border-width-md) solid var(--al-theme-color-focus-ring);
-  outline-offset: calc(#{var(--al-theme-border-width-md)} * -1);
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: calc(#{var(--al-semantic-border-width-md)} * -1);
 }

@@ -27,8 +27,45 @@ const NEUTRAL_REKEY: Record<string, string> = {
   '900': '950',
 };
 
+/**
+ * The semantic names the engine writes directly (per-scheme neutrals, shadows,
+ * personality and axis roles). Components read the v3 names since TOK-12, so a
+ * derived theme must write them too. A table, not rules: the emphasis rungs
+ * were renamed, not respelled. `v3-names.test.ts` checks it against the map.
+ */
+const SEMANTIC: Record<string, string> = {
+  '--al-theme-animation-duration': '--al-semantic-animation-duration',
+  '--al-theme-animation-duration-role-base': '--al-semantic-animation-duration-base',
+  '--al-theme-animation-duration-role-fast': '--al-semantic-animation-duration-fast',
+  '--al-theme-animation-duration-role-slow': '--al-semantic-animation-duration-slow',
+  '--al-theme-animation-timing-role-emphasized': '--al-semantic-animation-easing-emphasized',
+  '--al-theme-animation-timing-role-standard': '--al-semantic-animation-easing-standard',
+  '--al-theme-border-radius': '--al-semantic-border-radius',
+  '--al-theme-border-radius-role-action': '--al-semantic-border-radius-action',
+  '--al-theme-border-radius-role-control': '--al-semantic-border-radius-control',
+  '--al-theme-border-radius-role-indicator': '--al-semantic-border-radius-indicator',
+  '--al-theme-border-radius-role-surface': '--al-semantic-border-radius-surface',
+  '--al-theme-border-width': '--al-semantic-border-width',
+  '--al-theme-box-shadow': '--al-semantic-effect-box-shadow',
+  '--al-theme-color-background-neutral-bold': '--al-semantic-color-background-stronger',
+  '--al-theme-color-background-neutral-default': '--al-semantic-color-background',
+  '--al-theme-color-background-neutral-strong': '--al-semantic-color-background-strong',
+  '--al-theme-color-background-neutral-weak': '--al-semantic-color-background-weak',
+  '--al-theme-color-background-success-default': '--al-semantic-color-background-success',
+  '--al-theme-color-background-transparent-strong': '--al-semantic-color-transparent-backdrop',
+  '--al-theme-color-border-neutral-default': '--al-semantic-color-border',
+  '--al-theme-color-border-neutral-weak': '--al-semantic-color-border-weak',
+  '--al-theme-color-content-neutral-default': '--al-semantic-color-content',
+  '--al-theme-color-content-neutral-weak': '--al-semantic-color-content-weak',
+  '--al-theme-color-shadow-dark': '--al-semantic-color-shadow-strong',
+  '--al-theme-color-shadow-default': '--al-semantic-color-shadow',
+  '--al-theme-color-shadow-light': '--al-semantic-color-shadow-weak',
+  '--al-theme-color-shadow-neutral': '--al-semantic-color-shadow-neutral',
+};
+
 /** The v3 names a v2 name maps to; empty when it has no successor. */
 export function v3NamesFor(name: string): string[] {
+  if (SEMANTIC[name]) return [SEMANTIC[name]];
   let m: RegExpExecArray | null;
   if ((m = /^--al-color-(primary|secondary)-(\d+)$/.exec(name))) return [`--al-primitive-color-brand-${m[1]}-${m[2]}`];
   if ((m = /^--al-color-(info|success|warning|danger)-(\d+)$/.exec(name))) return [`--al-primitive-color-utility-${m[1]}-${m[2]}`];

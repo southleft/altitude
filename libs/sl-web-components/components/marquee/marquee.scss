@@ -22,7 +22,7 @@
 
   .sl-c-marquee {
     overflow: hidden;
-    border-block: var(--al-theme-border-width) solid #{$sl-border-faint};
+    border-block: var(--al-semantic-border-width) solid #{$sl-border-faint};
     padding-block: var(--al-marquee-padding-block, clamp(1.25rem, 3vw, 2.5rem));
     user-select: none;
   }
@@ -60,13 +60,13 @@
     text-transform: uppercase;
     white-space: nowrap;
     color: transparent; /* 4 */
-    -webkit-text-stroke: 1.5px var(--al-theme-color-content-neutral-weak); /* 4 */
-    text-stroke: 1.5px var(--al-theme-color-content-neutral-weak); /* 4 */
+    -webkit-text-stroke: 1.5px var(--al-semantic-color-content-weak); /* 4 */
+    text-stroke: 1.5px var(--al-semantic-color-content-weak); /* 4 */
   }
 
   /** Filled, in the accent — the punctuation between phrases. */
   .sl-c-marquee__item--solid {
-    color: var(--al-theme-color-content-primary-default);
+    color: var(--al-semantic-color-content-primary);
     -webkit-text-stroke: 0;
     text-stroke: 0;
   }
@@ -76,7 +76,7 @@
     font-family: $sl-font-mono;
     font-size: clamp(1rem, 2vw, 1.5rem);
     align-self: center;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
     -webkit-text-stroke: 0;
     text-stroke: 0;
     text-transform: none;

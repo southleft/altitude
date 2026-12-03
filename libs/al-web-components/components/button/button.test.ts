@@ -300,7 +300,7 @@ describe('al-button', () => {
             for (const variant of ['primary', 'secondary', 'tertiary', 'neutral', 'bare']) {
               for (const state of ['true', 'mixed']) {
                 const wrap = await fixture<HTMLElement>(html`
-                  <div data-al-project=${project} data-al-mode=${mode} style="--al-theme-animation-duration-role-base: 0s">
+                  <div data-al-project=${project} data-al-mode=${mode} style="--al-semantic-animation-duration-base: 0s">
                     <al-button variant=${variant} isPressed=${state}>1M</al-button>
                   </div>
                 `);
@@ -339,7 +339,7 @@ describe('al-button', () => {
         <div>
           <al-button variant="tertiary" isPressed="true">1D</al-button>
           <al-button variant="tertiary">1W</al-button>
-          <span style="border-color: var(--al-theme-color-border-primary-default); border-style: solid">probe</span>
+          <span style="border-color: var(--al-semantic-color-border-primary); border-style: solid">probe</span>
         </div>
       `);
       const [on, off] = [...wrap.querySelectorAll('al-button')] as ALButton[];

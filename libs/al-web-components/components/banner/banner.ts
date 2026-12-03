@@ -43,7 +43,7 @@ registerIcons({ info, x });
  *
  * @cssproperty --al-banner-icon-fill - Fill of the leading icon. Defaults to the
  *          informational content color; set it to any content token to retone
- *          the banner (e.g. `var(--al-theme-color-content-danger-default)`).
+ *          the banner (e.g. `var(--al-semantic-color-content-danger)`).
  *
  * @fires {CustomEvent<{ isDismissed: boolean }>} onBannerClose - Fired when the banner is dismissed by its close button or `close()`. `detail.isDismissed` is `true`.
  */

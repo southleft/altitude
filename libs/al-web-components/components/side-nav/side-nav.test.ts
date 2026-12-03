@@ -256,7 +256,7 @@ describe('al-side-nav — off-canvas (below lg)', () => {
     expect(getComputedStyle(backdrop).pointerEvents).toBe('auto');
 
     // A long fade, so the check below runs mid-fade however slow the machine is.
-    el.style.setProperty('--al-theme-animation-duration-role-slow', '10s');
+    el.style.setProperty('--al-semantic-animation-duration-slow', '10s');
     await userEvent.keyboard('{Escape}');
     await el.updateComplete;
     // Mid-fade: the backdrop is still painted over the page (its visibility waits for the fade).

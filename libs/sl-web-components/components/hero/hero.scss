@@ -99,7 +99,7 @@
     @include sl-kicker;
 
     line-height: 1rem;
-    color: var(--al-theme-color-content-primary-default);
+    color: var(--al-semantic-color-content-primary);
   }
 
   /**
@@ -132,7 +132,7 @@
    */
   .sl-c-hero__heading {
     display: block;
-    margin-block-start: var(--al-theme-space-md);
+    margin-block-start: var(--al-semantic-space-md);
     font: var(--al-typography-preset-display-lg-bold); /* 3 */
     max-inline-size: var(--al-hero-heading-max-width, 18ch); /* 3 */
     text-wrap: balance; /* 4 */
@@ -145,8 +145,8 @@
    */
   .sl-c-hero__grid {
     --al-layout-template: minmax(0, 1fr); /* 4 */
-    --al-layout-gap: var(--al-theme-space-xxl);
-    margin-block-start: var(--al-theme-space-xxl);
+    --al-layout-gap: var(--al-semantic-space-2xl);
+    margin-block-start: var(--al-semantic-space-2xl);
   }
 
   @media (min-width: 64rem) {
@@ -160,7 +160,7 @@
     display: block;
     max-inline-size: 42rem;
     --al-text-block-font: #{$sl-text-lead} / 1.55 var(--al-font-family-primary, 'IBM Plex Sans', sans-serif);
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**

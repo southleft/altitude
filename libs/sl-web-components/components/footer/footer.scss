@@ -17,7 +17,7 @@
    *    the rule belongs to the footer's outer edge.
    */
   :host {
-    border-block-start: var(--al-footer-border-block-start, var(--al-theme-border-width) solid #{$sl-border-faint}); /* 1 */
+    border-block-start: var(--al-footer-border-block-start, var(--al-semantic-border-width) solid #{$sl-border-faint}); /* 1 */
   }
 
   /**
@@ -34,11 +34,11 @@
   .sl-c-footer {
     display: flex;
     flex-direction: column;
-    gap: var(--al-footer-gap, var(--al-theme-space-lg));
+    gap: var(--al-footer-gap, var(--al-semantic-space-lg));
     inline-size: 100%;
     box-sizing: border-box;
     padding-block: var(--al-footer-padding-block, 3.5rem);
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     background: var(--al-footer-background, transparent);
   }
 
@@ -67,13 +67,13 @@
   ::slotted([slot='columns']) {
     display: flex; /* 3 */
     flex-direction: column;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
   }
 
   .sl-c-footer__brand {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
     max-inline-size: 32rem;
   }
 
@@ -84,21 +84,21 @@
    *    a `::before` quote mark cannot be selected, copied, or read reliably.
    */
   .sl-c-footer__quote {
-    margin: var(--al-theme-space-xxl) 0 0;
-    padding-block-start: var(--al-theme-space-xl);
-    border-block-start: var(--al-theme-border-width) solid #{$sl-border-faint};
+    margin: var(--al-semantic-space-2xl) 0 0;
+    padding-block-start: var(--al-semantic-space-xl);
+    border-block-start: var(--al-semantic-border-width) solid #{$sl-border-faint};
     font-family: $sl-font-mono; /* 4 */
     font-size: 0.875rem;
     line-height: 1.7;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .sl-c-footer__cite {
     display: block;
-    margin-block-start: var(--al-theme-space-sm);
+    margin-block-start: var(--al-semantic-space-sm);
     font-size: 0.75rem;
     font-style: normal;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -110,12 +110,12 @@
   .sl-c-footer__bar {
     display: flex; /* 5 */
     flex-direction: column;
-    gap: var(--al-theme-space);
-    margin-block-start: var(--al-theme-space-xl);
-    padding-block-start: var(--al-theme-space-lg);
-    border-block-start: var(--al-theme-border-width) solid #{$sl-border-faint};
+    gap: var(--al-semantic-space);
+    margin-block-start: var(--al-semantic-space-xl);
+    padding-block-start: var(--al-semantic-space-lg);
+    border-block-start: var(--al-semantic-border-width) solid #{$sl-border-faint};
     font-size: 0.75rem;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   @media (min-width: 48rem) {
@@ -138,12 +138,12 @@
    *    properties — un-styling a component rather than using it.
    */
   ::slotted(a[slot='legal']) {
-    color: var(--al-theme-color-content-neutral-weak); /* 6 */
+    color: var(--al-semantic-color-content-weak); /* 6 */
     text-decoration: none;
-    transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
 
   ::slotted(a[slot='legal']:hover) {
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 }

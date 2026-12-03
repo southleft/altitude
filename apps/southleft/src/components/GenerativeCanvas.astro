@@ -34,7 +34,7 @@
  *     (was paper-500 and ink-950).
  *
  *     The accent deliberately reads the brand PRIMITIVE rather than
- *     `--al-theme-color-content-primary-default`: layout.css re-points that
+ *     `--al-semantic-color-content-primary`: layout.css re-points that
  *     semantic token to near-black under `al-theme[mode='light']` (the
  *     light-mode link-contrast fix), which would silently drain the accent
  *     out of the artwork on paper. `--al-theme-color-background-primary-
@@ -91,14 +91,14 @@
    * border-border-faint`); `--sl-border-faint` is declared on `.sl-page`
    * (layout.css) and inherits down to here. */
   .sl-gen {
-    border-block-end: var(--al-theme-border-width) solid var(--sl-border-faint);
+    border-block-end: var(--al-semantic-border-width) solid var(--sl-border-faint);
   }
 
   /* v5: `mt-8` kicker → `mt-3` heading → `mt-4` dek, capped at `max-w-2xl`. */
   .sl-gen-head {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
   }
 
   .sl-gen-dek {
@@ -107,15 +107,15 @@
 
   /* v5: `mt-10` on the canvas block. */
   .sl-gen-stage {
-    margin-block-start: var(--al-theme-space-xxl);
+    margin-block-start: var(--al-semantic-space-2xl);
   }
 
   .sl-gen-canvas {
     display: block;
     inline-size: 100%;
     cursor: crosshair;
-    border: var(--al-theme-border-width) solid var(--sl-border-faint);
-    border-radius: var(--al-theme-border-radius);
+    border: var(--al-semantic-border-width) solid var(--sl-border-faint);
+    border-radius: var(--al-semantic-border-radius);
   }
 
   /* v5: `mt-4 flex flex-wrap items-center gap-3`. */
@@ -123,8 +123,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--al-theme-space-sm);
-    margin-block-start: var(--al-theme-space);
+    gap: var(--al-semantic-space-sm);
+    margin-block-start: var(--al-semantic-space);
   }
 
   /* v5's `.token-chip` is a 12px mono chip; `.sl-token-chip` (layout.css)
@@ -139,7 +139,7 @@
     margin-inline-start: auto;
     font-family: var(--sl-font-mono);
     font-size: 0.6875rem;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   @media (min-width: 40rem) {
@@ -233,7 +233,7 @@
           : [token('--al-color-neutral-900'), token('--sl-art-sand-deep')],
         // v5's `--sl-accent`. NOT the semantic content-primary token —
         // layout.css re-points that to near-black in light mode.
-        accent: token('--al-color-danger-500', '--al-theme-color-background-primary-default'),
+        accent: token('--al-color-danger-500', '--al-semantic-color-background-primary'),
         blue: token(dark ? '--al-color-primary-400' : '--al-color-primary-600'),
         sand: token('--al-color-neutral-500'),
       };

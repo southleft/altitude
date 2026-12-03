@@ -50,8 +50,8 @@ Defaults to `'Loading'`; say what is loading, e.g. `label="Loading orders"`.
 
 #### `small`
 
-Renders the small spinner (16px, the `--al-theme-icon` size) instead of
-the default 24px one (`--al-theme-icon-lg`).
+Renders the small spinner (16px, the `--al-semantic-size-icon` size) instead of
+the default 24px one (`--al-semantic-size-icon-lg`).
 
 **Figma-expression opt-out (T27):** `label` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.
 

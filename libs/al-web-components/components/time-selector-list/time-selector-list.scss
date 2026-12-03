@@ -48,11 +48,11 @@
    */
   .al-c-time-selector-list__heading {
     @include al-theme-typography-body-md-semibold;
-    color: var(--al-theme-color-content-neutral-default);
-    background: var(--al-theme-color-background-neutral-bold);
-    box-shadow: var(--al-theme-box-shadow-lg);
+    color: var(--al-semantic-color-content);
+    background: var(--al-semantic-color-background-stronger);
+    box-shadow: var(--al-semantic-effect-box-shadow-lg);
     text-align: center;
-    padding: var(--al-theme-space-xs);
+    padding: var(--al-semantic-space-xs);
     margin: 0;
     position: sticky;
     inset-block-start: 0;
@@ -60,7 +60,7 @@
     z-index: 1;
 
     .al-c-time-selector-list--row & {
-      padding: var(--al-theme-space-xs) var(--al-theme-space);
+      padding: var(--al-semantic-space-xs) var(--al-semantic-space);
     }
   }
 
@@ -70,16 +70,16 @@
    */
   .al-c-time-selector-list__list {
     list-style: none;
-    padding: var(--al-theme-space-xs) 0;
+    padding: var(--al-semantic-space-xs) 0;
     margin: 0;
     display: grid;
     justify-content: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
 
     .al-c-time-selector-list--row & {
       display: flex;
       align-items: center;
-      padding: 0 var(--al-theme-space-xs);
+      padding: 0 var(--al-semantic-space-xs);
     }
   }
 
@@ -90,31 +90,31 @@
   .al-c-time-selector-list__button {
     @include al-theme-typography-body-sm;
     text-transform: uppercase;
-    color: var(--al-theme-color-content-neutral-default);
-    background: var(--al-theme-color-background-transparent-default);
+    color: var(--al-semantic-color-content);
+    background: var(--al-semantic-color-transparent-none);
     border-radius: 40px;
     border: none;
-    padding: var(--al-theme-space-xs);
+    padding: var(--al-semantic-space-xs);
     position: relative;
     cursor: pointer;
     white-space: nowrap;
     width: 100%;
     min-width: 5.5rem;
-    transition: background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Hover state
      */
     &:hover:not(:active, :disabled, &.al-is-active) {
-      background-color: var(--al-theme-color-background-neutral-strong);
+      background-color: var(--al-semantic-color-background-strong);
     }
 
     /**
      * Active state
      */
     &.al-is-active {
-      color: var(--al-theme-color-content-primary-weak);
-      background-color: var(--al-theme-color-background-primary-strong);
+      color: var(--al-semantic-color-content-on-primary);
+      background-color: var(--al-semantic-color-background-primary-strong);
     }
 
     /**
@@ -122,7 +122,7 @@
      */
     &:disabled {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

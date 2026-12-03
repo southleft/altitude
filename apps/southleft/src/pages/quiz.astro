@@ -133,8 +133,8 @@ const GRADES = [
       <p class="al-u-theme-typography-body-xs" id="quiz-step-label">Question <span id="quiz-step">01</span> / {String(QUESTIONS.length).padStart(2, '0')}</p>
 
       {QUESTIONS.map((question, qi) => (
-        <fieldset class="sl-quiz-q" data-q={qi} hidden={qi !== 0} style="margin-top: var(--al-theme-space-xl); border: none; padding: 0;">
-          <legend class="al-u-theme-typography-heading-sm" style="margin-block-end: var(--al-theme-space);">{question.q}</legend>
+        <fieldset class="sl-quiz-q" data-q={qi} hidden={qi !== 0} style="margin-top: var(--al-semantic-space-xl); border: none; padding: 0;">
+          <legend class="al-u-theme-typography-heading-sm" style="margin-block-end: var(--al-semantic-space);">{question.q}</legend>
           <al-layout gap="md">
             <al-layout gap="sm">
               {question.options.map((o, oi) => (
@@ -150,14 +150,14 @@ const GRADES = [
         </fieldset>
       ))}
 
-      <div id="quiz-result" hidden style="margin-top: var(--al-theme-space-xl);">
+      <div id="quiz-result" hidden style="margin-top: var(--al-semantic-space-xl);">
         <al-card>
           <div style="text-align: center;">
             <al-chip variant="secondary">your grade</al-chip>
-            <p class="al-u-theme-typography-body-xs" style="margin-top: var(--al-theme-space-sm);">score: <span id="result-score"></span> / {QUESTIONS.length}</p>
-            <al-heading tagName="h2" variant="lg" isBold={true} id="result-name" style="margin-top: var(--al-theme-space-xs);"></al-heading>
-            <al-text-block maxWidth="sm" id="result-blurb" style="margin-inline: auto; margin-top: var(--al-theme-space-sm);"></al-text-block>
-            <div style="margin-top: var(--al-theme-space-lg);">
+            <p class="al-u-theme-typography-body-xs" style="margin-top: var(--al-semantic-space-sm);">score: <span id="result-score"></span> / {QUESTIONS.length}</p>
+            <al-heading tagName="h2" variant="lg" isBold={true} id="result-name" style="margin-top: var(--al-semantic-space-xs);"></al-heading>
+            <al-text-block maxWidth="sm" id="result-blurb" style="margin-inline: auto; margin-top: var(--al-semantic-space-sm);"></al-text-block>
+            <div style="margin-top: var(--al-semantic-space-lg);">
               <al-layout direction="row" wrap gap="xs" align="center" justify="center">
                 <al-button href={withBase(CTA.href)}>{CTA.label}</al-button>
                 <al-button variant="tertiary" id="quiz-share">Copy my result</al-button>
@@ -166,13 +166,13 @@ const GRADES = [
             </div>
           </div>
         </al-card>
-        <p class="al-u-theme-typography-body-xs" style="text-align: center; margin-top: var(--al-theme-space-lg);">
+        <p class="al-u-theme-typography-body-xs" style="text-align: center; margin-top: var(--al-semantic-space-lg);">
           No data leaves your browser. We're a design systems agency, not an ad network.
         </p>
       </div>
 
       <noscript>
-        <p class="al-u-theme-typography-body-sm" style="margin-top: var(--al-theme-space-xl);">
+        <p class="al-u-theme-typography-body-sm" style="margin-top: var(--al-semantic-space-xl);">
           The interactive version needs JavaScript — but honestly, reading the answer options above is most of the curriculum.
         </p>
       </noscript>
@@ -184,20 +184,20 @@ const GRADES = [
   .sl-quiz-opt {
     display: flex;
     align-items: baseline;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
     width: 100%;
     text-align: left;
     font: inherit;
-    color: var(--al-theme-color-content-neutral-default);
-    background: var(--al-theme-color-background-neutral-weak);
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    border-radius: var(--al-theme-border-radius);
-    padding: var(--al-theme-space-sm) var(--al-theme-space);
+    color: var(--al-semantic-color-content);
+    background: var(--al-semantic-color-background-weak);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    border-radius: var(--al-semantic-border-radius);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
     cursor: pointer;
-    transition: border-color var(--al-theme-animation-duration) var(--al-theme-animation-timing), background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    transition: border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
   .sl-quiz-opt:hover:not(:disabled) {
-    border-color: var(--al-theme-color-border-primary-default);
+    border-color: var(--al-semantic-color-border-primary);
   }
   .sl-quiz-opt:disabled {
     cursor: default;
@@ -205,24 +205,24 @@ const GRADES = [
   }
   .sl-quiz-opt.is-correct {
     opacity: 1;
-    border-color: var(--al-theme-color-content-success-default, var(--al-theme-color-border-primary-default));
+    border-color: var(--al-semantic-color-content-success, var(--al-semantic-color-border-primary));
   }
   .sl-quiz-opt.is-wrong {
     opacity: 1;
-    border-color: var(--al-theme-color-content-danger-default, var(--al-theme-color-border-primary-default));
+    border-color: var(--al-semantic-color-content-danger, var(--al-semantic-color-border-primary));
   }
   .sl-quiz-key {
     font-family: var(--al-font-family-mono);
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    border-radius: var(--al-theme-border-radius-xs);
-    padding: 0 var(--al-theme-space-xs);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    border-radius: var(--al-semantic-border-radius-xs);
+    padding: 0 var(--al-semantic-space-xs);
     flex-shrink: 0;
   }
   .sl-quiz-quip {
-    margin-top: var(--al-theme-space);
-    color: var(--al-theme-color-content-neutral-weak);
-    border-inline-start: var(--al-theme-border-width-md) solid var(--al-theme-color-border-primary-default);
-    padding-inline-start: var(--al-theme-space-sm);
+    margin-top: var(--al-semantic-space);
+    color: var(--al-semantic-color-content-weak);
+    border-inline-start: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-primary);
+    padding-inline-start: var(--al-semantic-space-sm);
   }
 </style>
 

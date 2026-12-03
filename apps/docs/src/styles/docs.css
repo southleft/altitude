@@ -273,7 +273,7 @@ html body {
  *
  * 2. The accent, re-declared ON THE HOST rather than on `:root`. Custom
  *    properties substitute where they are DECLARED, so `--blue:
- *    var(--al-theme-color-content-primary-default)` written at `:root` would
+ *    var(--al-semantic-color-content-primary)` written at `:root` would
  *    resolve against the base bundle and inherit that frozen value into every
  *    brand. Declared on `al-theme` — an element the brand's own `:host` block
  *    applies to — it resolves against the BRANDED value, so the docs chrome's
@@ -283,8 +283,8 @@ html body {
  */
 al-theme {
   display: contents;
-  --blue: var(--al-theme-color-content-primary-default, var(--blue-boot));
-  --blue-hover: var(--al-theme-color-content-primary-strong, var(--blue-hover-boot));
+  --blue: var(--al-semantic-color-content-primary, var(--blue-boot));
+  --blue-hover: var(--al-semantic-color-content-primary-strong, var(--blue-hover-boot));
 
   /*
    * PAGE SURFACES, bound to the brand by the same mechanism and for the same
@@ -299,7 +299,7 @@ al-theme {
    *
    * WHY `background-default-weak` IS THE PAGE COLOUR, rather than a judgement
    * call: the token layer says so itself —
-   * `--al-theme-color-body-background: var(--al-theme-color-background-neutral-weak)`
+   * `--al-semantic-color-background-weak: var(--al-semantic-color-background-weak)`
    * (styles/dist/css/theme/tokens-{light,dark}.css:436, both modes).
    *
    * WHY THE LEAF AND NOT THAT ALIAS. `body-background` is declared only in the
@@ -322,8 +322,8 @@ al-theme {
    * purpose — this is the backgrounds-only half of the brand, so the type
    * ramp and hairlines keep the canvas's neutrals.
    */
-  --bg: var(--al-theme-color-background-neutral-weak, var(--bg-boot));
-  --bg2: var(--al-theme-color-background-neutral-default, var(--bg2-boot));
+  --bg: var(--al-semantic-color-background-weak, var(--bg-boot));
+  --bg2: var(--al-semantic-color-background, var(--bg2-boot));
 
   /*
    * TYPE AND RULES, on the same footing as the surfaces above.
@@ -364,10 +364,10 @@ al-theme {
    * separation from `--fg` — if secondary copy now reads too close to
    * primary, that is the trade and this is the line to revisit.
    */
-  --fg: var(--al-theme-color-content-neutral-default, var(--fg-boot));
-  --fg-weak: var(--al-theme-color-content-neutral-weak, var(--fg-weak-boot));
-  --line: var(--al-theme-color-content-neutral-weak, var(--line-boot));
-  --line-weak: var(--al-theme-color-border-neutral-weak, var(--line-weak-boot));
+  --fg: var(--al-semantic-color-content, var(--fg-boot));
+  --fg-weak: var(--al-semantic-color-content-weak, var(--fg-weak-boot));
+  --line: var(--al-semantic-color-content-weak, var(--line-boot));
+  --line-weak: var(--al-semantic-color-border-weak, var(--line-weak-boot));
 
   /*
    * The `--al-*` mirrors were LITERAL COPIES of these very tokens — every one
@@ -376,13 +376,13 @@ al-theme {
    * reference brand and a real fix for every other one: the theme switch and
    * the outline buttons were painting Altitude's greys on Southleft's site.
    */
-  --al-bg-default: var(--al-theme-color-background-neutral-default, var(--al-bg-default-boot));
-  --al-bg-strong: var(--al-theme-color-background-neutral-strong, var(--al-bg-strong-boot));
-  --al-bg-stronger: var(--al-theme-color-background-neutral-bold, var(--al-bg-stronger-boot));
-  --al-content: var(--al-theme-color-content-neutral-default, var(--al-content-boot));
-  --al-content-weak: var(--al-theme-color-content-neutral-weak, var(--al-content-weak-boot));
-  --al-border: var(--al-theme-color-border-neutral-default, var(--al-border-boot));
-  --al-border-weak: var(--al-theme-color-border-neutral-weak, var(--al-border-weak-boot));
+  --al-bg-default: var(--al-semantic-color-background, var(--al-bg-default-boot));
+  --al-bg-strong: var(--al-semantic-color-background-strong, var(--al-bg-strong-boot));
+  --al-bg-stronger: var(--al-semantic-color-background-stronger, var(--al-bg-stronger-boot));
+  --al-content: var(--al-semantic-color-content, var(--al-content-boot));
+  --al-content-weak: var(--al-semantic-color-content-weak, var(--al-content-weak-boot));
+  --al-border: var(--al-semantic-color-border, var(--al-border-boot));
+  --al-border-weak: var(--al-semantic-color-border-weak, var(--al-border-weak-boot));
 
   /*
    * `--status-gap` migrates and its two siblings CANNOT, which is a fact about
@@ -401,7 +401,7 @@ al-theme {
    * these need as TEXT (`.status--*` sets `color`). Not introduced here and
    * not fixed here — worth its own issue.
    */
-  --status-gap: var(--al-theme-color-content-danger-default, var(--status-gap-boot));
+  --status-gap: var(--al-semantic-color-content-danger, var(--status-gap-boot));
 
   /*
    * THE ACCENT'S COMPANIONS, brand-bound the same way (spec
@@ -428,7 +428,7 @@ al-theme {
    * for now only because the tuned values are load-bearing for two
    * decorative fills and swapping them changes rendered output.
    */
-  --blue-ink: var(--al-theme-color-content-primary-weak, #000b29);
+  --blue-ink: var(--al-semantic-color-content-on-primary, #000b29);
   --blue-soft: color-mix(in srgb, var(--blue) 20%, #ffffff);
 }
 
@@ -856,7 +856,7 @@ html[data-booting] .shell {
    * why they are kept in sync by hand rather than one overriding the other.
    */
   scrollbar-width: thin;
-  scrollbar-color: var(--al-theme-color-content-disabled-default) transparent;
+  scrollbar-color: var(--al-semantic-color-content-disabled) transparent;
 }
 
 /*
@@ -866,7 +866,7 @@ html[data-booting] .shell {
  * that owns it, then becomes solid enough to aim at.
  */
 .sidebar__nav:hover {
-  scrollbar-color: var(--al-theme-color-content-neutral-weak) transparent;
+  scrollbar-color: var(--al-semantic-color-content-weak) transparent;
 }
 
 /*
@@ -885,14 +885,14 @@ html[data-booting] .shell {
 }
 
 .sidebar__nav::-webkit-scrollbar-thumb {
-  background-color: var(--al-theme-color-content-disabled-default);
+  background-color: var(--al-semantic-color-content-disabled);
   background-clip: content-box;
   border: 3px solid transparent;
   border-radius: 999px;
 }
 
 .sidebar__nav::-webkit-scrollbar-thumb:hover {
-  background-color: var(--al-theme-color-content-neutral-weak);
+  background-color: var(--al-semantic-color-content-weak);
 }
 
 .sidebar__group {
@@ -1091,7 +1091,7 @@ html[data-booting] .shell {
   /* Same recipe as al-button itself (button.scss:21): the role token where a
    * brand ships one (southleft: pill, like the site's buttons), the 4px step
    * where it doesn't (altitude — byte-identical to the literal this replaces). */
-  border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius, 4px));
+  border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius, 4px));
   background: var(--blue);
   color: var(--blue-ink);
   cursor: pointer;
@@ -1335,7 +1335,7 @@ html[data-booting] .shell {
   justify-content: center;
   padding: 10px 14px;
   border: 1px dashed var(--line);
-  border-radius: var(--al-theme-border-radius-xs, 2px);
+  border-radius: var(--al-semantic-border-radius-xs, 2px);
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.08em;
   color: var(--fg-weak);
@@ -1821,13 +1821,13 @@ html[data-booting] .shell {
  */
 .sidebar__results {
   margin-top: 10px;
-  border-top: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+  border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
   padding-top: 10px;
 }
 
 .sidebar__results-label {
   margin: 0 0 6px;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sidebar__results-list {
@@ -1854,7 +1854,7 @@ html[data-booting] .shell {
 
 /* One line of context, not a preview pane. */
 .sidebar__result-excerpt {
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1865,6 +1865,6 @@ html[data-booting] .shell {
    wrong here, so it is re-expressed as weight rather than background. */
 .sidebar__result-excerpt mark {
   background: none;
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
   font-weight: 600;
 }

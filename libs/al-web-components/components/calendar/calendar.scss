@@ -12,7 +12,7 @@
     width: 100%;
     min-width: 360px;
     margin-block-start: 0;
-    background-color: var(--al-calendar-background-color, var(--al-theme-color-background-neutral-default));
+    background-color: var(--al-calendar-background-color, var(--al-semantic-color-background));
     /*
      * These two were transposed: `border-radius` read `--al-calendar-box-shadow`
      * and `box-shadow` read `--al-calendar-border-radius`. The swap was masked
@@ -21,7 +21,7 @@
      * border-radius (so that declaration was dropped and the embedded calendar
      * silently kept its `lg` radius). Each property now reads its own hook.
      */
-    border-radius: var(--al-calendar-border-radius, var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-lg)));
+    border-radius: var(--al-calendar-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)));
     /*
      * v2: flat by default — "shadows: overlays only". An inline calendar is a
      * surface, not an overlay; date-picker/date-time-picker put the shadow on
@@ -38,7 +38,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--al-theme-space-xs) var(--al-theme-space-md) var(--al-theme-space-xs);
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space-md) var(--al-semantic-space-xs);
   }
 
   /**
@@ -48,13 +48,13 @@
     @include al-theme-typography-body-sm;
     display: inline-flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     background: none;
     cursor: pointer;
     border: 0;
-    padding: var(--al-theme-space-xs);
+    padding: var(--al-semantic-space-xs);
     text-align: center;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   /**
@@ -69,7 +69,7 @@
     &[disabled],
     &[disabled]:focus,
     &[disabled]:hover {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -77,7 +77,7 @@
    * Body wrapper for days
    */
   .al-c-calendar__table-container {
-    padding: 0 var(--al-theme-space) var(--al-theme-space-xs);
+    padding: 0 var(--al-semantic-space) var(--al-semantic-space-xs);
     text-align: center;
   }
 
@@ -85,7 +85,7 @@
    * Footer container in calendar
    */
   .al-c-calendar__footer {
-    padding: 0 var(--al-theme-space) var(--al-theme-space);
+    padding: 0 var(--al-semantic-space) var(--al-semantic-space);
   }
 
   /**
@@ -103,8 +103,8 @@
   .al-c-calendar__header-cell {
     @include al-theme-typography-body-xs;
     text-transform: uppercase;
-    color: var(--al-theme-color-content-neutral-weak);
-    padding-block-end: var(--al-theme-space);
+    color: var(--al-semantic-color-content-weak);
+    padding-block-end: var(--al-semantic-space);
   }
 
   /**
@@ -117,16 +117,16 @@
     height: 2.25rem;
     width: 2.25rem;
     padding: 0;
-    margin-block-end: var(--al-theme-space-xs);
+    margin-block-end: var(--al-semantic-space-xs);
     position: relative;
-    transition: background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Hover/Focus styles
      */
     &:focus-visible,
     &:hover {
-      background-color: var(--al-theme-color-background-neutral-strong);
+      background-color: var(--al-semantic-color-background-strong);
       cursor: pointer;
       outline: none;
     }
@@ -145,13 +145,13 @@
     &.al-is-today {
       &:after {
         content: '';
-        width: var(--al-theme-space-xs);
-        height: var(--al-theme-space-xs);
-        background: var(--al-theme-color-background-primary-default);
+        width: var(--al-semantic-space-xs);
+        height: var(--al-semantic-space-xs);
+        background: var(--al-semantic-color-background-primary);
         border-radius: 50%;
         position: absolute;
         inset-block-end: 1px;
-        inset-inline-start: calc(50% - var(--al-theme-space-xxs));
+        inset-inline-start: calc(50% - var(--al-semantic-space-2xs));
       }
     }
 
@@ -161,7 +161,7 @@
     &.al-is-available {
       @include al-theme-typography-body-sm;
 
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
     }
 
     /**
@@ -169,14 +169,14 @@
      */
     &.al-is-active,
     &.al-is-available.al-is-active {
-      color: var(--al-theme-color-content-primary-weak);
-      background-color: var(--al-theme-color-background-primary-default);
+      color: var(--al-semantic-color-content-on-primary);
+      background-color: var(--al-semantic-color-background-primary);
 
       /**
        * - Change current day dot indicator to knockout text color
        */
       &.al-is-today:after {
-        background: var(--al-theme-color-content-primary-default); /* 1 */
+        background: var(--al-semantic-color-content-primary); /* 1 */
       }
     }
 
@@ -186,10 +186,10 @@
     &:disabled,
     &:disabled:focus,
     &:disabled:hover {
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
       cursor: not-allowed;
       background: none;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -204,14 +204,14 @@
     height: 100%;
     overflow: auto;
     z-index: 1;
-    background: var(--al-theme-color-background-neutral-default);
+    background: var(--al-semantic-color-background);
   }
 
   /* ------------------------------------*\
     #MONTH SELECTOR
   \*------------------------------------ */
   .al-c-month-selector {
-    padding: var(--al-theme-space);
+    padding: var(--al-semantic-space);
   }
 
   .al-c-month-selector__list {
@@ -221,11 +221,11 @@
   }
 
   .al-c-month-selector__item {
-    border-block-end: 1px solid var(--al-theme-color-border-neutral-default);
-    padding: var(--al-theme-space) 0;
+    border-block-end: 1px solid var(--al-semantic-color-border);
+    padding: var(--al-semantic-space) 0;
     display: grid;
     grid-template-columns: min-content 1fr;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
 
     &:last-of-type {
       border-block-end: none;
@@ -238,13 +238,13 @@
     margin: 0;
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   .al-c-month-selector__year-heading {
     @include al-theme-typography-body-sm;
-    color: var(--al-theme-color-content-neutral-weak);
-    margin: var(--al-theme-space-xs) 0 0;
+    color: var(--al-semantic-color-content-weak);
+    margin: var(--al-semantic-space-xs) 0 0;
   }
 
   .al-c-month-selector__button {
@@ -258,12 +258,12 @@
     padding: 0;
     position: relative;
     cursor: pointer;
-    transition: background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     abbr {
       border-block-end: 0;
       text-decoration: none;
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
     }
 
     /**
@@ -271,7 +271,7 @@
      */
     &:focus-visible,
     &:hover {
-      background-color: var(--al-theme-color-background-neutral-strong);
+      background-color: var(--al-semantic-color-background-strong);
       cursor: pointer;
       outline: none;
     }
@@ -289,10 +289,10 @@
     &:disabled,
     &:disabled:focus,
     &:disabled:hover {
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
       cursor: not-allowed;
       background: none;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
 
     /**
@@ -302,9 +302,9 @@
     &.al-is-current {
       &:after {
         content: '';
-        width: var(--al-theme-space-xs);
-        height: var(--al-theme-space-xs);
-        background: var(--al-theme-color-background-primary-default);
+        width: var(--al-semantic-space-xs);
+        height: var(--al-semantic-space-xs);
+        background: var(--al-semantic-color-background-primary);
         border-radius: 50%;
         position: absolute;
         inset-block-end: -2px;
@@ -317,18 +317,18 @@
      */
     &.al-is-active,
     &.al-is-available.al-is-active {
-      color: var(--al-theme-color-content-primary-weak);
-      background-color: var(--al-theme-color-background-primary-default);
+      color: var(--al-semantic-color-content-on-primary);
+      background-color: var(--al-semantic-color-background-primary);
 
       /**
        * - Change current day dot indicator text color
        */
       &.al-is-current:after {
-        background: var(--al-theme-color-content-primary-weak); /* 1 */
+        background: var(--al-semantic-color-content-on-primary); /* 1 */
       }
 
       abbr {
-        color: var(--al-theme-color-content-primary-weak);
+        color: var(--al-semantic-color-content-on-primary);
       }
     }
   }
