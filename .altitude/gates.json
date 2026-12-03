@@ -766,6 +766,55 @@
       "note": "Compares against `git show HEAD:<file>`, so there is no separate baseline file. Files absent from HEAD compare against nothing."
     },
     {
+      "id": "check:token-rename-map",
+      "npmScript": "check:token-rename-map",
+      "command": "pnpm run check:token-rename-map",
+      "purpose": "Drift gate for .altitude/token-rename-map.json: regenerates and byte-compares.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Inputs are tracked files (.altitude/baselines/tokens/snapshot.json, .altitude/token-grammar.json). Not in CI yet: wired with the rest of the token-architecture gates in TOK-24 (#111)."
+    },
+    {
+      "id": "check:token-tiers",
+      "npmScript": "check:token-tiers",
+      "command": "pnpm run check:token-tiers",
+      "purpose": "The four-tier token architecture as a gate: tier roots and reference direction, gap-free ramps, naming grammar, mode parity, type consistency, name collisions, COMPOSE_COLOR shape, brand completeness, recipe integrity. --no-regress against a findings baseline until the migration lands.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source, no build. Not in CI yet: wired, and switched from --no-regress to zero findings, in TOK-24 (#111)."
+    },
+    {
+      "id": "check:token-equivalence",
+      "npmScript": "check:token-equivalence",
+      "command": "pnpm run check:token-equivalence",
+      "purpose": "The zero-visual-change gate for the token restructure: every --al-* custom property measured in Chromium per project x colour scheme x nesting x axis mode, compared with the pre-migration baseline; renamed pairs must compute to the same value.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5",
+        "browser"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Reports EQUIVALENCE NOT RUN while no renamed token is emitted (before TOK-04). Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-usage",
       "npmScript": "check:token-usage",
       "command": "pnpm run check:token-usage",

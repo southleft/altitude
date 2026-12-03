@@ -1,0 +1,31 @@
+---
+title: Token architecture tooling
+status: draft
+summary: Grammar file, rename-map generator and tier validator that define and gate the four-tier token architecture.
+aliases: []
+code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs]
+depends_on: []
+related: []
+verified: 2026-12-03T09:08
+---
+
+# Token architecture tooling
+
+## Purpose
+Defines the four-tier token architecture as data and gates the migration toward it. Nothing here changes what the token build emits.
+
+## How it works
+- `.altitude/token-grammar.json` is the hand-authored source for the closed lists (tiers, ramps and required rungs, colour properties/roles/variants, ladders, recipes, Figma collections). `.altitude/TOKEN-ARCHITECTURE.md` explains them.
+- `scripts/tokens/build-rename-map.mjs` generates `.altitude/token-rename-map.json` from the tracked token snapshot: one entry per old name, status `renamed | private | restructured | removed`. A name no rule matches throws.
+- `scripts/tokens/lib/validate-tiers.mjs` is the pure rule set; `validate-token-tiers.mjs` runs it on the real tree. It runs `--no-regress` against `.altitude/baselines/tokens/tier-findings.json` until the migration lands.
+- `scripts/tokens/capture-computed-tokens.mjs` measures every custom property in Chromium per project x scheme x nesting x axis mode; `check-token-equivalence.mjs` compares with `.altitude/baselines/tokens/computed.json`.
+
+## Boundaries
+The token build itself is `libs/al-web-components/styles/tokens-config.v5.mjs` ([[decision/extend-token-pipeline]]). The feature and its issues: [[feature/token-architecture-v3]].
+
+## Gotchas
+- The validator resolves both v2 folder names (`tier-1/`) and v3 ones (`tier-01-primitive/`), and looks ramps up at their v2 paths too (`legacyRampPaths`). Both shims go with the v2 roots in TOK-24.
+- Axis role tokens (`--al-theme-border-radius-role-*`, motion role tokens) are empty in a context with no axis: only the generated `<al-theme>` host rules declare them. The capture applies each axis rule's declarations from `dist-v5/axes.json` inline; rules behind a media query are skipped.
+- The baseline records the known nested-scheme defect: inside a nested `data-al-mode`, `--al-theme-color-focus-ring` and `--al-theme-color-body-background` keep the outer scheme's value. Fixing it will show up as drift and needs an allowlist entry.
+- The un-roled motion tokens merge into role tokens in the rename map; that differs under `motion="expressive"` only and is flagged `intendedChange`.
+- The pre-migration baseline `computed.json` must not be recaptured after a rename lands, or the gate compares the migration with itself.

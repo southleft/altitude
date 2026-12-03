@@ -52,6 +52,15 @@ node scripts/generate-token-metadata.mjs    # (re)write the $extensions blocks i
 node scripts/check-token-metadata.mjs       # drift gate for those $extensions blocks
 ```
 
+The four-tier restructure (target: [`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md))
+adds three gates. None changes what the build emits yet:
+
+```bash
+pnpm run check:token-rename-map     # .altitude/token-rename-map.json is current (old -> new for all 670 emitted names)
+pnpm run check:token-tiers          # tier rules vs .altitude/token-grammar.json; --no-regress against tier-findings.json
+pnpm run check:token-equivalence    # computed values in Chromium vs .altitude/baselines/tokens/computed.json (needs build:tokens)
+```
+
 `build:tokens` starts at `node ./styles/tokens-config.v5.mjs` — there is no
 conversion step in front of it any more. There is no `build:tokens:v5` alias.
 
