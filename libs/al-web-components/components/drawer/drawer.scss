@@ -40,8 +40,7 @@
      * Active drawer with backdrop
      */
     &.al-is-active::after {
-      background-color: var(--al-semantic-color-transparent-backdrop);
-      z-index: var(--al-semantic-z-index-modal-backdrop);
+      @include al-recipe-overlay-backdrop;
     }
   }
 
@@ -56,11 +55,10 @@
     flex-direction: column;
     width: var(--al-drawer-container-width, #{320px});
     height: 100vh;
-    background-color: var(--al-semantic-color-background);
-    box-shadow: var(--al-semantic-effect-box-shadow-xl);
+    /* The overlay recipe; square, because the drawer is anchored to an edge. */
+    @include al-recipe-overlay;
     transition: transform var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transform: translateX(-100%);
-    z-index: var(--al-semantic-z-index-modal);
     opacity: 0;
     visibility: hidden;
 

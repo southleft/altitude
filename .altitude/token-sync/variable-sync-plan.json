@@ -287,7 +287,7 @@
       "why": "outline-width, outline-offset"
     },
     {
-      "prefix": "recipe.form-control",
+      "prefix": "recipe",
       "scopes": [],
       "why": "not created yet (#113); scopes follow each slot property when the collection lands"
     },
@@ -347,20 +347,20 @@
     }
   ],
   "summary": {
-    "variables": 608,
+    "variables": 613,
     "byCollection": {
-      "Tier 1 | Primitive": 284,
+      "Tier 1 | Primitive": 289,
       "Tier 1 | Colors": 173,
       "Tier 2 | Theme": 151
     },
     "codeSyntax": {
-      "css": 600,
+      "css": 605,
       "scss": 6,
       "none": 2
     },
     "createIfMissing": 541,
-    "notCreated": 66,
-    "valueSyncOff": 4,
+    "notCreated": 71,
+    "valueSyncOff": 5,
     "hiddenFromPublishing": 2,
     "effectStyles": 6,
     "textStyles": {
@@ -368,7 +368,7 @@
       "hide": 20
     },
     "notInFigma": {
-      "styleTokens": 84,
+      "styleTokens": 85,
       "axisRoleTokens": 13,
       "brandOverrideFiles": 6
     },
@@ -637,6 +637,11 @@
     {"name":"recipe/form-control/state/invalid/border-color","path":"recipe.form-control.state.invalid.border-color","collection":"Tier 1 | Primitive","resolvedType":"COLOR","codeSyntax":{"WEB":"var(--al-recipe-form-control-state-invalid-border-color)"},"scopes":[],"description":"44073a6e875a","values":{"Default":{"alias":"theme/color/border/danger/@"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/form-control.json"},
     {"name":"recipe/form-control/text/color","path":"recipe.form-control.text.color","collection":"Tier 1 | Primitive","resolvedType":"COLOR","codeSyntax":{"WEB":"var(--al-recipe-form-control-text-color)"},"scopes":[],"description":"44073a6e875a","values":{"Default":{"alias":"theme/color/content/@"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/form-control.json"},
     {"name":"recipe/form-control/text/padding-inline","path":"recipe.form-control.text.padding-inline","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-recipe-form-control-text-padding-inline)"},"scopes":[],"description":"5042f449b134","values":{"Default":{"alias":"theme/space/sm"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/form-control.json"},
+    {"name":"recipe/overlay/backdrop/background-color","path":"recipe.overlay.backdrop.background-color","collection":"Tier 1 | Primitive","resolvedType":"COLOR","codeSyntax":{"WEB":"var(--al-recipe-overlay-backdrop-background-color)"},"scopes":[],"description":"44073a6e875a","values":{"Default":{"alias":"theme/color/transparent/backdrop"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/overlay.json"},
+    {"name":"recipe/overlay/backdrop/z-index","path":"recipe.overlay.backdrop.z-index","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-recipe-overlay-backdrop-z-index)"},"scopes":[],"description":null,"values":{"Default":{"alias":"theme/z-index/modal-backdrop"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/overlay.json"},
+    {"name":"recipe/overlay/background-color","path":"recipe.overlay.background-color","collection":"Tier 1 | Primitive","resolvedType":"COLOR","codeSyntax":{"WEB":"var(--al-recipe-overlay-background-color)"},"scopes":[],"description":"44073a6e875a","values":{"Default":{"alias":"theme/color/background/@"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/overlay.json"},
+    {"name":"recipe/overlay/rounded/border-radius","path":"recipe.overlay.rounded.border-radius","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-recipe-overlay-rounded-border-radius)"},"scopes":[],"description":"2b68f42dc86a","values":null,"valueSync":"alias target semantic.border.radius.surface is not a Figma variable","createIfMissing":false,"source":"tier-03-recipe/overlay.json"},
+    {"name":"recipe/overlay/z-index","path":"recipe.overlay.z-index","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-recipe-overlay-z-index)"},"scopes":[],"description":null,"values":{"Default":{"alias":"theme/z-index/modal"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/overlay.json"},
     {"name":"size/1000","path":"primitive.size.1000","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-size-1000)"},"scopes":[],"description":"0bc0c23ac45f","values":{"Default":1000},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/size.json"},
     {"name":"size/1024","path":"primitive.size.1024","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-size-1024)"},"scopes":[],"description":"0bc0c23ac45f","values":{"Default":1024},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/size.json"},
     {"name":"size/12","path":"primitive.size.12","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-size-12)"},"scopes":[],"description":"0bc0c23ac45f","values":{"Default":12},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/size.json"},
@@ -1083,6 +1088,7 @@
       "primitive.effect.shadow.spread.-12",
       "primitive.effect.shadow.spread.-8",
       "primitive.effect.shadow.spread.0",
+      "recipe.overlay.box-shadow",
       "typography.preset.body-lg.bold",
       "typography.preset.body-lg.italic",
       "typography.preset.body-lg.medium",
@@ -1220,6 +1226,11 @@
       {"path":"recipe.form-control.state.invalid.border-color","name":"recipe/form-control/state/invalid/border-color","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
       {"path":"recipe.form-control.text.color","name":"recipe/form-control/text/color","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
       {"path":"recipe.form-control.text.padding-inline","name":"recipe/form-control/text/padding-inline","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
+      {"path":"recipe.overlay.backdrop.background-color","name":"recipe/overlay/backdrop/background-color","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
+      {"path":"recipe.overlay.backdrop.z-index","name":"recipe/overlay/backdrop/z-index","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
+      {"path":"recipe.overlay.background-color","name":"recipe/overlay/background-color","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
+      {"path":"recipe.overlay.rounded.border-radius","name":"recipe/overlay/rounded/border-radius","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
+      {"path":"recipe.overlay.z-index","name":"recipe/overlay/z-index","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
       {"path":"semantic.z-index.base","name":"theme/z-index/base","why":"code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property"},
       {"path":"semantic.z-index.dropdown","name":"theme/z-index/dropdown","why":"code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property"},
       {"path":"semantic.z-index.fixed","name":"theme/z-index/fixed","why":"code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property"},

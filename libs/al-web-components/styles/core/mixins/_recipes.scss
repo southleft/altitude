@@ -104,3 +104,18 @@
   color: -al-recipe-hook($hooks, color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)));
   padding-inline: -al-recipe-hook($hooks, padding-inline, var(--al-recipe-form-control-text-padding-inline, var(--al-semantic-space-sm)));
 }
+
+@mixin al-recipe-overlay($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)));
+  box-shadow: -al-recipe-hook($hooks, box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)));
+  z-index: -al-recipe-hook($hooks, z-index, var(--al-recipe-overlay-z-index, var(--al-semantic-z-index-modal)));
+}
+
+@mixin al-recipe-overlay-backdrop($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)));
+  z-index: -al-recipe-hook($hooks, z-index, var(--al-recipe-overlay-backdrop-z-index, var(--al-semantic-z-index-modal-backdrop)));
+}
+
+@mixin al-recipe-overlay-rounded($hooks: ()) {
+  border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))));
+}

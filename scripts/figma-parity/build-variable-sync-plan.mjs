@@ -229,7 +229,7 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'recipe.focus-ring.color', scopes: ['STROKE_COLOR'], why: 'outline-color' },
   { prefix: 'recipe.focus-ring.style', scopes: [], why: 'outline-style: no Figma property binds a variable to stroke style' },
   { prefix: 'recipe.focus-ring', scopes: ['STROKE_FLOAT'], why: 'outline-width, outline-offset' },
-  { prefix: 'recipe.form-control', scopes: [], why: 'not created yet (#113); scopes follow each slot property when the collection lands' },
+  { prefix: 'recipe', scopes: [], why: 'not created yet (#113); scopes follow each slot property when the collection lands' },
   { prefix: 'theme.space', scopes: ['GAP'], why: 'Legal CSS surface: margin, padding, gap' },
   { prefix: 'theme.size', scopes: ['WIDTH_HEIGHT'], why: 'control heights: width, height' },
   { prefix: 'theme.layout', scopes: ['WIDTH_HEIGHT'], why: 'Legal CSS surface: max-width (and chart plot heights)' },

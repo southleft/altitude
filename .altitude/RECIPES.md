@@ -117,6 +117,6 @@ create it.
 | `focus-ring` | #101 | every interactive component, through `al-focus` / `al-focus-inset` |
 | `form-control` | #102 | input, textarea, range (through `al-input`); select, search, combobox, date pickers (through their inner `<al-input>`); input-stepper's box (frame only, `$hooks` keeps `--al-input-stepper-block-size`) |
 | `form-control.selection` | #103 | checkbox, radio (box, mark, hover halo, checked / invalid / disabled). Toggle keeps its own track and thumb roles. |
-| `overlay` | #104 | |
+| `overlay` | #104 | dialog, command palette (fill, shadow, stacking, rounded corners, backdrop); drawer (square: no `rounded`). The palette keeps its lighter `lg` shadow. |
 | `dropdown-panel` | #105 | |
 | `typography` | #106 | |

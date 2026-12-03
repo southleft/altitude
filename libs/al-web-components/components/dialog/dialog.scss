@@ -36,8 +36,7 @@
      */
     &.al-is-active::after {
       pointer-events: all;
-      z-index: var(--al-semantic-z-index-modal-backdrop);
-      background-color: var(--al-semantic-color-transparent-backdrop);
+      @include al-recipe-overlay-backdrop;
     }
   }
 
@@ -65,10 +64,8 @@
     transform: translate(var(--rtlTranslateX, -50%), -50%);
     flex-direction: column;
     gap: var(--al-semantic-space-lg);
-    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
-    box-shadow: var(--al-semantic-effect-box-shadow-xl);
-    z-index: var(--al-semantic-z-index-modal);
-    background-color: var(--al-semantic-color-background);
+    @include al-recipe-overlay; /* the overlay recipe: fill, shadow, stacking */
+    @include al-recipe-overlay-rounded;
     color: var(--al-semantic-color-content); /* 1 */
     word-break: break-word;
 
