@@ -152,6 +152,15 @@ function cssPropertiesFor(type, pathStr) {
   return TYPE_CSS_PROPERTIES[type] ?? [];
 }
 
+function prefixRule(family) {
+  const segs = family.split('.');
+  for (let i = segs.length - 1; i > 1; i -= 1) {
+    const rule = FAMILY_USAGE_RULES[segs.slice(0, i).join('.')];
+    if (rule) return rule;
+  }
+  return undefined;
+}
+
 // ---------------------------------------------------------------- main walk
 
 function annotate(node, segs, ctx) {
@@ -204,7 +213,10 @@ function annotate(node, segs, ctx) {
       if (existing[key]) ext[key] = existing[key];
     }
 
-    const usage = FAMILY_USAGE_RULES[family];
+    // Exact family first. A recipe (which nests parts and states) and the type
+    // scale (semantic.typography.<role>.<size>) are covered by one rule on
+    // their root, the longest ruled prefix.
+    const usage = FAMILY_USAGE_RULES[family] ?? (/^(recipe|semantic\.typography)\./.test(family) ? prefixRule(family) : undefined);
     // A family with no rule gets NO usage string and used to be dropped without
     // a word. That silence is what let the 2026-08 token rename leave 19
     // families / 184 tokens undocumented for a week. Collected here, failed on

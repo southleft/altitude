@@ -105,8 +105,9 @@
     /**
      * v2 metadata layer: column headers are mono, uppercase and tracked out —
      * the same treatment as token names and timestamps. Declared AFTER the
-     * typography include on purpose: that mixin emits the `font` shorthand,
-     * which resets font-family, so a family declared above it is discarded.
+     * typography include on purpose: the include sets the family, size and
+     * tracking, so these must come later to win. (Until TOK-19 the semibold
+     * mixin set its tracking `!important`, which swallowed the 0.06em here.)
      */
     font-family: var(--al-semantic-typography-font-family-mono);
     font-size: var(--al-semantic-typography-font-size-xs);

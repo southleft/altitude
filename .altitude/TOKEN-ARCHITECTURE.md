@@ -262,9 +262,12 @@ Successors chosen during the consumer migration, beyond the rename map:
   400) for parts lifted inside a component; `dropdown` and `sticky` 400;
   `fixed`, `modal-backdrop`, `popover` and `toast` 500; `modal`, `tooltip` and
   `top` at the primitive top.
-- `semantic.typography.{font-family,font-size,line-height,font-weight}` atoms
-  for single-property reads. Letter-spacing atoms wait for #106 (the primitive
-  emits `%`, which `letter-spacing` cannot use).
+- `semantic.typography.{font-family,font-size,line-height,font-weight,letter-spacing}`
+  atoms for single-property reads, and the type scale by role,
+  `semantic.typography.{body,heading,display}.<size>.{font-family,font-size,line-height}`,
+  which the typography recipe reads and a brand rebinds (#106). Type sizes emit
+  rem, family primitives carry a generic fallback, and letter-spacing
+  primitives emit a length (`0.01em`, `normal`), as the v2 presets did.
 - `semantic.animation.duration.{short,cinematic}`,
   `easing.{entrance,exit,gentle,decelerate}` and `distance.{sm,md,lg}` are the
   `:root` fallbacks of the motion runtime. Distances now emit rem (`0.5rem`

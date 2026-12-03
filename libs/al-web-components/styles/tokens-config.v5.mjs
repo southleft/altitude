@@ -92,7 +92,9 @@ function formatFontWeightValue(value) {
 function formatTypographyValue(value) {
   const fontSize = `${parseFloat(value.fontSize) / themeFontBaseSize}rem`;
   const lineHeight = `${parseFloat(value.lineHeight) / themeFontBaseSize}rem`;
-  return `${formatFontWeightValue(value.fontWeight)} ${fontSize}/${lineHeight} ${value.fontFamily}, ${themeFontFamilyFallback}`;
+  // The family primitive already carries its generic fallback (font-family/generic).
+  const family = GENERIC_FAMILY.test(String(value.fontFamily)) ? value.fontFamily : `${value.fontFamily}, ${themeFontFamilyFallback}`;
+  return `${formatFontWeightValue(value.fontWeight)} ${fontSize}/${lineHeight} ${family}`;
 }
 
 /**
@@ -191,6 +193,8 @@ function companionsFor(token, primaryName, referenceName) {
   return pairs;
 }
 
+const isTypeSize = (token) => token.path[0] === 'primitive' && token.path[1] === 'typography' && (token.path[2] === 'font-size' || token.path[2] === 'line-height');
+
 function formatSpaceValue(value) {
   return `${parseFloat(value) / themeSpaceBaseSize}rem`;
 }
@@ -254,7 +258,7 @@ function tokenOriginalValue(token) {
 // list below omits `cubicBezier/css` and `time/seconds`; the arrays are turned
 // into CSS by `formatCubicBezierValue()` instead. Do not add those transforms
 // back without diffing `dist-v5/`.
-const V3_SHAPE_TRANSFORMS = ['attribute/cti', 'name/kebab', 'color/css', 'color/compose'];
+const V3_SHAPE_TRANSFORMS = ['attribute/cti', 'name/kebab', 'color/css', 'color/compose', 'letter-spacing/length', 'font-family/generic'];
 
 /*
  * COMPOSE_COLOR (the Workiva convention, .altitude/TOKEN-ARCHITECTURE.md
@@ -285,6 +289,35 @@ StyleDictionary.registerTransform({
       : /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value)?.slice(1, 4).map(Number);
     if (!rgb) throw new Error(`[tokens:v5] ${token.path.join('.')}: COMPOSE_COLOR base must resolve to an opaque colour, found ${value}`);
     return `rgba(${rgb.join(', ')}, ${alpha / 100})`;
+  },
+});
+
+/*
+ * Letter-spacing primitives are authored as Figma percentages (`1%`), which CSS
+ * `letter-spacing` rejects. Emit what the preset companions already emit
+ * (formatLetterSpacingValue): `1%` -> `0.01em`, zero -> `normal`, so the
+ * semantic atoms that alias them are usable on their own (TOK-19).
+ */
+StyleDictionary.registerTransform({
+  name: 'letter-spacing/length',
+  type: 'value',
+  filter: (token) => token.path[0] === 'primitive' && token.path[1] === 'typography' && token.path[2] === 'letter-spacing',
+  transform: (token) => formatLetterSpacingValue(tokenValue(token)),
+});
+
+/*
+ * A family primitive that names no generic family gets the one the v2 `font`
+ * shorthand appended (themeFontFamilyFallback), so the semantic atoms and the
+ * typography recipe fall back the same way the presets did (TOK-19).
+ */
+const GENERIC_FAMILY = /(^|,)\s*(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|math|emoji|fangsong)\s*$/i;
+StyleDictionary.registerTransform({
+  name: 'font-family/generic',
+  type: 'value',
+  filter: (token) => token.path[0] === 'primitive' && token.path[1] === 'typography' && token.path[2] === 'font-family',
+  transform: (token) => {
+    const v = String(tokenValue(token)).trim();
+    return GENERIC_FAMILY.test(v) ? v : `${v}, ${themeFontFamilyFallback}`;
   },
 });
 
@@ -401,6 +434,12 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
     if (spaceToRem && !token.name.includes('base') && token.name.includes('space') && typeof tokenValue(token) === 'string') {
       value = formatSpaceValue(tokenValue(token));
     }
+    // v3 type sizes are rem like the v2 presets' `font` shorthand, so type
+    // follows the reader's root font size (TOK-19). Their legacy names
+    // (--al-font-size-*, --al-line-height-*) keep the px the v2 build wrote.
+    if (spaceToRem && isTypeSize(token) && /^-?[\d.]+px$/.test(String(tokenValue(token)).trim())) {
+      value = formatSpaceValue(tokenValue(token));
+    }
 
     if (isPrimitive(token)) {
       return [[`--${themePrefix}-${name}`, value], ...legacyFor(legacyByPrimitive.get(token.path.join('.')), token, value)];
@@ -423,7 +462,10 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
       if (typeof origValue === 'string' && /^\{[^{}]+\}$/.test(origValue.trim()) && usesReferences(origValue)) {
         const refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
         refs.forEach((ref) => {
-          const refName = ref.name.endsWith('-regular') ? ref.name.replace('-regular', '') : ref.name;
+          // A typography composite's regular variant is emitted without the
+          // suffix (formatToken); any other token named -regular keeps it.
+          const composite = (ref.$type ?? ref.type) === 'typography';
+          const refName = composite && ref.name.endsWith('-regular') ? ref.name.replace('-regular', '') : ref.name;
           referenceName = refName;
           value = `var(--${themePrefix}-${refName})`;
         });

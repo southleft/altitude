@@ -60,6 +60,26 @@
       "name": "--al-theme-space-lg",
       "axis": "density",
       "reason": "TOK-11 (#98), intended: v2 wrote the density axis modes as px literals while the :root space scale has always been rem. Both now resolve through primitive.space (rem), so density=compact/cozy match the default density: the same pixels at a 16px root, and they now scale with the user's font size."
+    },
+    {
+      "name": "--al-font-family-primary",
+      "reason": "TOK-19: the family primitive now carries the generic fallback the v2 font shorthand appended (, sans-serif), so the type atoms and the typography recipe fall back as the presets did. Same face whenever the webfont loads."
+    },
+    {
+      "name": "--al-font-family-plex",
+      "reason": "TOK-19: the family primitive now carries the generic fallback the v2 font shorthand appended (, sans-serif), so the type atoms and the typography recipe fall back as the presets did. Same face whenever the webfont loads."
+    },
+    {
+      "name": "--al-font-family-secondary",
+      "reason": "TOK-19: the family primitive now carries the generic fallback the v2 font shorthand appended (, sans-serif), so the type atoms and the typography recipe fall back as the presets did. Same face whenever the webfont loads."
+    },
+    {
+      "name": "--al-letter-spacing-0",
+      "reason": "TOK-19: letter-spacing primitives emit a valid length, as the preset companions always did (1% -> 0.01em, 0 -> normal). CSS letter-spacing rejected the old percentage, so a reader got no tracking."
+    },
+    {
+      "name": "--al-letter-spacing-1",
+      "reason": "TOK-19: letter-spacing primitives emit a valid length, as the preset companions always did (1% -> 0.01em, 0 -> normal). CSS letter-spacing rejected the old percentage, so a reader got no tracking."
     }
   ]
 }

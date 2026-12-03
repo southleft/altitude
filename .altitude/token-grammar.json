@@ -661,6 +661,14 @@
           "lg"
         ],
         "note": "Travel distance for motion presets (motion/presets.ts); a page overrides one to change how far an element moves."
+      },
+      "typography.role": {
+        "named": [
+          "body",
+          "heading",
+          "display"
+        ],
+        "note": "semantic.typography.<role>.<size>.{font-family,font-size,line-height}: the type scale by role. Brands rebind these (Southleft's scale is not a function of Altitude's), never the atoms."
       }
     },
     "modes": {
@@ -732,13 +740,18 @@
       },
       "typography": {
         "issue": "TOK-19",
-        "requiredProperties": [
-          "font-family",
-          "font-size",
-          "font-weight",
-          "line-height",
-          "letter-spacing"
-        ]
+        "requiredProperties": {
+          "scale": [
+            "font-family",
+            "font-size",
+            "line-height"
+          ],
+          "weight": [
+            "font-weight",
+            "letter-spacing"
+          ]
+        },
+        "note": "recipe.typography.<role>.<size> holds the scale (family, size, line-height, aliasing semantic.typography.<role>.<size>.*); each of regular / medium / semibold / bold holds weight and tracking. A responsive step-down swaps only the scale, so a weight never needs !important."
       }
     }
   },

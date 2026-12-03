@@ -399,17 +399,27 @@ export function validate({ files, grammar }) {
       const v = t.node.$value;
       if (typeof v !== 'string' || !/^\{[^{}]+\}$/.test(v)) fail('recipe-integrity', t.file, t.path, 'a recipe slot is a single alias to one semantic token');
     }
-    const typo = grammar.recipe.recipes.typography?.requiredProperties ?? [];
-    const presets = new Map();
+    // A typography preset is its scale (recipe.typography.<role>.<size>.*) plus
+    // one object per weight; together they state every required property.
+    const req = grammar.recipe.recipes.typography?.requiredProperties ?? {};
+    const scale = new Map();
+    const weights = new Map();
     for (const t of recipeTokens) {
-      const m = t.path.match(/^recipe\.typography\.([^.]+\.[^.]+)\.([^.]+)$/);
+      const m = t.path.match(/^recipe\.typography\.([^.]+\.[^.]+)\.(?:([^.]+)\.)?([^.]+)$/);
       if (!m) continue;
-      if (!presets.has(m[1])) presets.set(m[1], { file: t.file, props: new Set() });
-      presets.get(m[1]).props.add(m[2]);
+      const [, preset, weight, prop] = m;
+      const into = weight ? weights : scale;
+      const key = weight ? `${preset}.${weight}` : preset;
+      if (!into.has(key)) into.set(key, { file: t.file, props: new Set() });
+      into.get(key).props.add(prop);
     }
-    for (const [preset, { file, props }] of presets) {
-      const lacking = typo.filter((p) => !props.has(p));
+    for (const [preset, { file, props }] of scale) {
+      const lacking = (req.scale ?? []).filter((p) => !props.has(p));
       if (lacking.length) fail('recipe-integrity', file, `recipe.typography.${preset}`, `lacks ${lacking.join(', ')}`);
+    }
+    for (const [key, { file, props }] of weights) {
+      const lacking = (req.weight ?? []).filter((p) => !props.has(p));
+      if (lacking.length) fail('recipe-integrity', file, `recipe.typography.${key}`, `lacks ${lacking.join(', ')}`);
     }
     // What the mixin generator needs: a semantic fallback, a CSS property name.
     const recipeFiles = Object.fromEntries(Object.entries(files).filter(([f]) => tierOfFile(f) === 'recipe'));

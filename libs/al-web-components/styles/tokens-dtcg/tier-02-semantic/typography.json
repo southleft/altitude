@@ -656,6 +656,704 @@
             }
           }
         }
+      },
+      "letter-spacing": {
+        "normal": {
+          "$value": "{primitive.typography.letter-spacing.0}",
+          "$type": "letterSpacing",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing) or wide (0.01em, worn by semibold and bold type). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "60e4bce8-bd10-4018-b42e-d49034d5c204"
+            }
+          }
+        },
+        "wide": {
+          "$value": "{primitive.typography.letter-spacing.1}",
+          "$type": "letterSpacing",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing) or wide (0.01em, worn by semibold and bold type). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "d69c6ab2-c80d-45af-a062-43119f454e1d"
+            }
+          }
+        }
+      },
+      "body": {
+        "xs": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "753b9a46-786a-4354-aac3-a59c2418b5f5"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.12}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "cf496a7a-008c-4fdf-bd1c-1e73076c60fa"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.20}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "01ab3cb1-07d5-4f97-8d06-a9fde1a44ce4"
+              }
+            }
+          }
+        },
+        "sm": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "2aad2d4e-9c04-4c28-beac-d5a0726a5d57"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.14}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "e4fc3181-a8f4-49ad-b6b9-cd803422936f"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.20}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "79a17d3f-b5da-4f32-a866-409a14f9b05b"
+              }
+            }
+          }
+        },
+        "md": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "ee0a762b-aaac-44a3-a2b3-49f7f5e4a717"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.16}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "3105d96c-e1c6-46ec-93bc-1ea47614289c"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.24}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "2b20eb4b-421e-4ffa-815e-f9bb87e5d34e"
+              }
+            }
+          }
+        },
+        "lg": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "403e39ba-c66a-4165-8d1c-26f235cf0ad8"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.20}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "ed4153eb-557f-4eeb-b646-1bdf8234b4f8"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.28}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "a3eca7ac-3650-4ef0-80ea-71aca279db76"
+              }
+            }
+          }
+        }
+      },
+      "heading": {
+        "sm": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "ee2e3d68-dc2d-4f27-b42d-06cf4acc2b09"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.20}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "b7ff4723-3fae-4fd2-9576-9511fc66e554"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.28}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "87c8b51a-d91e-4c08-990f-dc200fa1d95a"
+              }
+            }
+          }
+        },
+        "md": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "9087b978-cba9-4880-af3b-488e32fe02fe"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.24}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "b2668275-0ea3-4591-a454-ab205a555ced"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.32}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "b58de7df-08cb-473d-b7d3-acccc991bc3c"
+              }
+            }
+          }
+        },
+        "lg": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "5f491f4e-7750-4b76-8653-807c4d5243a7"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.28}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "34fe96e4-35a1-493b-8b8a-171caa31eac8"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.36}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "c83a046a-028b-460a-994d-a5ca1771daea"
+              }
+            }
+          }
+        }
+      },
+      "display": {
+        "sm": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "1f195ec6-54ac-4157-adf0-fbff652e247f"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.32}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "e28ddc1a-5e1a-4a0d-a865-11f51a66af23"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.40}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "1a89078d-d476-4ca2-b3a2-b5bb7f8001eb"
+              }
+            }
+          }
+        },
+        "md": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "f905961d-4420-44b5-a27e-29ee54ab88c3"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.36}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "1af522ad-561e-45b9-acce-8b7fd58a0fc5"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.44}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "a235d851-a929-48f2-9eae-e8beaa35c5b6"
+              }
+            }
+          }
+        },
+        "lg": {
+          "font-family": {
+            "$value": "{primitive.typography.font-family.primary}",
+            "$type": "fontFamily",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontFamilies"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-family",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "ccfc4f10-9e98-4e09-85f6-a68f6571d4cc"
+              }
+            }
+          },
+          "font-size": {
+            "$value": "{primitive.typography.font-size.48}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "fontSizes"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "font-size",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "66d7b619-a1c3-433f-98a1-316b10610f3d"
+              }
+            }
+          },
+          "line-height": {
+            "$value": "{primitive.typography.line-height.52}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "lineHeights"
+              },
+              "org.primer.llm": {
+                "usage": "The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "line-height",
+                  "font"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "f2defa83-e163-4409-aa8b-9fa525ab4a26"
+              }
+            }
+          }
+        }
       }
     }
   }

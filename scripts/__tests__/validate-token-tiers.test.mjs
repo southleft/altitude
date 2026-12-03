@@ -283,7 +283,12 @@ console.log('\nrecipe-integrity');
   r = run((f) => {
     f['tier-03-recipe/typography.json'] = { recipe: { typography: { body: { md: { 'font-size': dim('{semantic.space.md}', 'fontSizes') } } } } };
   });
-  ok(hit(r, 'recipe-integrity', /lacks font-family, font-weight, line-height, letter-spacing/), 'a typography recipe missing properties fails');
+  ok(hit(r, 'recipe-integrity', /recipe\.typography\.body\.md lacks font-family, line-height/), 'a typography scale missing properties fails');
+  r = run((f) => {
+    const s = (p) => dim(`{semantic.space.${p}}`, 'fontSizes');
+    f['tier-03-recipe/typography.json'] = { recipe: { typography: { body: { md: { 'font-family': s('md'), 'font-size': s('md'), 'line-height': s('md'), bold: { 'font-weight': s('md') } } } } } };
+  });
+  ok(hit(r, 'recipe-integrity', /recipe\.typography\.body\.md\.bold lacks letter-spacing/), 'a weight variant missing its tracking fails');
 }
 
 console.log('\nreal repo');

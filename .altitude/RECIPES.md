@@ -119,4 +119,4 @@ create it.
 | `form-control.selection` | #103 | checkbox, radio (box, mark, hover halo, checked / invalid / disabled). Toggle keeps its own track and thumb roles. |
 | `overlay` | #104 | dialog, command palette (fill, shadow, stacking, rounded corners, backdrop); drawer (square: no `rounded`). The palette keeps its lighter `lg` shadow. |
 | `dropdown-panel` | #105 | dropdown-panel, popover container and its menu variant (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). Radius and stacking stay per component; items and tooltip are not on it yet (#105 notes). |
-| `typography` | #106 | |
+| `typography` | #106 | every type preset, through `al-theme-typography-*` (and the v2 `al-typography-preset-*` aliases): scale from `semantic.typography.<role>.<size>`, weight and tracking per variant. Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |

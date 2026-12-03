@@ -222,6 +222,10 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'semantic.animation', scopes: [], why: 'durations and easings: no Figma property can bind a variable to a transition' },
   { prefix: 'semantic.z-index', scopes: [], why: 'stacking order: code-only, never created in Figma (NOT_CREATED_IN_FIGMA)' },
   { prefix: 'semantic.typography.font-family', scopes: ['FONT_FAMILY'], why: 'Legal CSS surface: font-family' },
+  { prefix: 'semantic.typography.letter-spacing', scopes: ['LETTER_SPACING'], why: 'Legal CSS surface: letter-spacing' },
+  { prefix: 'semantic.typography.body', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the body type scale: family, size and line-height of each size' },
+  { prefix: 'semantic.typography.heading', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the heading type scale: family, size and line-height of each size' },
+  { prefix: 'semantic.typography.display', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the display type scale: family, size and line-height of each size' },
   { prefix: 'semantic.typography.font-size', scopes: ['FONT_SIZE'], why: 'Legal CSS surface: font-size' },
   { prefix: 'semantic.typography.line-height', scopes: ['LINE_HEIGHT'], why: 'Legal CSS surface: line-height' },
   { prefix: 'semantic.typography.font-weight', scopes: ['FONT_STYLE'], why: 'Legal CSS surface: font-weight (Figma holds the style name, e.g. "Bold")' },
@@ -284,7 +288,10 @@ const rel = (p) => {
 
 function scopeRuleFor(entry) {
   if (entry.tier === 1) return SCOPE_RULES[0];
-  return SCOPE_RULES.find((r) => r.prefix && under(entry.path, r.prefix)) ?? null;
+  const rule = SCOPE_RULES.find((r) => r.prefix && under(entry.path, r.prefix)) ?? null;
+  // A rule over a scale whose leaves differ in kind (the type roles) scopes by leaf.
+  if (rule?.byLeaf) return { ...rule, scopes: rule.byLeaf[entry.path.split('.').at(-1)] ?? [] };
+  return rule;
 }
 
 function collectionFor(layout, name, path) {
@@ -543,7 +550,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
       placement: layout.placement.map((p) => ({ ...p })),
       modes: { ...layout.modes },
     },
-    scopeRules: SCOPE_RULES.map((r) => ({ ...(r.tier ? { tier: r.tier } : { prefix: r.prefix }), scopes: [...r.scopes], why: r.why })),
+    scopeRules: SCOPE_RULES.map((r) => ({ ...(r.tier ? { tier: r.tier } : { prefix: r.prefix }), ...(r.byLeaf ? { byLeaf: r.byLeaf } : { scopes: [...r.scopes] }), why: r.why })),
     summary: {
       variables: variables.length,
       byCollection,

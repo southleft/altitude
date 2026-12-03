@@ -30,7 +30,7 @@
  * PLUS THE TOKEN TIERS (TOK-12). scripts/stylelint/altitude-tiers.mjs adds
  * altitude/primitive-ref (never read a primitive), altitude/recipe-ref (never
  * read a recipe slot), altitude/legacy-token (no v2 name, read or written) and
- * altitude/legacy-typography (the v2 type shorthands; a warning until #106).
+ * altitude/legacy-typography (the v2 type shorthands).
  * A disable must carry a reason (`-- <why>`).
  *
  * SCOPE. Whatever file list is passed on the command line; `ignoreFiles` below
@@ -124,8 +124,8 @@ export default {
     'altitude/primitive-ref': true,
     'altitude/recipe-ref': [true, { allowFiles: ['styles/core/mixins/_recipes\\.scss$'] }],
     'altitude/legacy-token': true,
-    // Warning until the typography recipe (#106) gives these readers a successor.
-    'altitude/legacy-typography': [true, { severity: 'warning' }],
+    // The typography recipe (#106) gave every reader a successor.
+    'altitude/legacy-typography': true,
     'scale-unlimited/declaration-strict-value': [
       COLOR_PROPERTIES,
       {

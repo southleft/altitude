@@ -130,10 +130,14 @@ function typography(rest, name) {
   if (!m) throw new Error(`build-rename-map: no rule for ${name}`);
   const [, role, size, weight = 'regular', ls] = m;
   const p = `recipe.typography.${role}.${size}`;
-  const mixin = `al-recipe-typography-${role}-${size}` + (weight === 'regular' ? '' : `-${weight}`);
+  // The preset mixin wears the recipe's scale and weight parts together; in
+  // plain CSS the role tokens semantic.typography.<role>.<size>.* stand in.
+  const mixin = `al-theme-typography-${role}-${size}` + (weight === 'regular' ? '' : `-${weight}`);
   return restructured(
     p,
-    ls ? `@include ${mixin}; (letter-spacing is a slot of the recipe, set as a longhand)` : `@include ${mixin}; (the font shorthand becomes five longhand slots)`,
+    ls
+      ? `@include ${mixin}; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-${weight === 'semibold' || weight === 'bold' ? 'wide' : 'normal'}))`
+      : `@include ${mixin}; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.${role}.${size}.*)`,
     { weight, issue: 'TOK-19' },
   );
 }

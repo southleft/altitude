@@ -24,7 +24,7 @@ import styles from './text-block.scss';
  *
  * @slot - The text content: paragraphs, headings, lists, links and blockquotes as direct children.
  *
- * @cssproperty --al-text-block-font - The block's base typography, as a `font` shorthand. Defaults to body-md. Needed because that default compiles to a `font` shorthand, which resets `font-size`/`line-height` and so cannot be overridden by inheritance from the host — pass a typography token (e.g. `var(--al-theme-typography-body-lg)`) to set lead copy.
+ * @cssproperty --al-text-block-font - The block's base typography, as a `font` shorthand. Defaults to body-md. Needed because that default compiles to a `font` shorthand, which resets `font-size`/`line-height` and so cannot be overridden by inheritance from the host — build it from a type role (e.g. `var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-body-lg-font-family)`) to set lead copy.
  */
 export class ALTextBlock extends ALElement {
   static el = 'al-text-block';

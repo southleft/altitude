@@ -78,6 +78,7 @@ const RUN_ELSEWHERE = {
   'open-pencil-site-access.test.mjs': 'runs in .github/workflows/open-pencil.yml',
   'token-pipeline-tiers.test.mjs': 'needs style-dictionary (a dependency); runs as test:token-pipeline',
   'recipe-browser.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
+  'typography-recipe.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
 };
 
 const results = [];

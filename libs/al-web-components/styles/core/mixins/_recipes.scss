@@ -124,3 +124,263 @@
 @mixin al-recipe-overlay-rounded($hooks: ()) {
   border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))));
 }
+
+@mixin al-recipe-typography-body-lg($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height)));
+}
+
+@mixin al-recipe-typography-body-lg-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-lg-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-lg-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-lg-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-lg-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-lg-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-lg-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-lg-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-lg-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-lg-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-md($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height)));
+}
+
+@mixin al-recipe-typography-body-md-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-md-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-md-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-md-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-md-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-md-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-md-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-md-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-md-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-md-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-sm($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height)));
+}
+
+@mixin al-recipe-typography-body-sm-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-sm-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-sm-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-sm-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-sm-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-sm-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-sm-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-sm-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-xs($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height)));
+}
+
+@mixin al-recipe-typography-body-xs-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-xs-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-xs-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-body-xs-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-xs-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-xs-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-xs-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-body-xs-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-body-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-body-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-display-lg($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-display-lg-font-family, var(--al-semantic-typography-display-lg-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-display-lg-font-size, var(--al-semantic-typography-display-lg-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-display-lg-line-height, var(--al-semantic-typography-display-lg-line-height)));
+}
+
+@mixin al-recipe-typography-display-lg-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-lg-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-lg-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-display-lg-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-lg-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-lg-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-display-lg-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-display-lg-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-lg-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-lg-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-display-md($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-display-md-font-family, var(--al-semantic-typography-display-md-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-display-md-font-size, var(--al-semantic-typography-display-md-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-display-md-line-height, var(--al-semantic-typography-display-md-line-height)));
+}
+
+@mixin al-recipe-typography-display-md-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-md-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-md-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-display-md-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-md-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-md-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-display-md-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-display-md-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-md-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-md-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-display-sm($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-display-sm-font-family, var(--al-semantic-typography-display-sm-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-display-sm-font-size, var(--al-semantic-typography-display-sm-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-display-sm-line-height, var(--al-semantic-typography-display-sm-line-height)));
+}
+
+@mixin al-recipe-typography-display-sm-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-sm-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-sm-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-display-sm-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-sm-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-sm-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-display-sm-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-display-sm-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-display-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-heading-lg($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-heading-lg-font-family, var(--al-semantic-typography-heading-lg-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-heading-lg-font-size, var(--al-semantic-typography-heading-lg-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-heading-lg-line-height, var(--al-semantic-typography-heading-lg-line-height)));
+}
+
+@mixin al-recipe-typography-heading-lg-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-lg-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-lg-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-heading-lg-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-lg-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-lg-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-heading-lg-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-heading-lg-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-lg-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-lg-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-heading-md($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-heading-md-font-family, var(--al-semantic-typography-heading-md-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-heading-md-font-size, var(--al-semantic-typography-heading-md-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-heading-md-line-height, var(--al-semantic-typography-heading-md-line-height)));
+}
+
+@mixin al-recipe-typography-heading-md-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-md-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-md-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-heading-md-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-md-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-md-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-heading-md-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-heading-md-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-md-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-md-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-heading-sm($hooks: ()) {
+  font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-heading-sm-font-family, var(--al-semantic-typography-heading-sm-font-family)));
+  font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-heading-sm-font-size, var(--al-semantic-typography-heading-sm-font-size)));
+  line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-heading-sm-line-height, var(--al-semantic-typography-heading-sm-line-height)));
+}
+
+@mixin al-recipe-typography-heading-sm-bold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-sm-bold-font-weight, var(--al-semantic-typography-font-weight-bold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-sm-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}
+
+@mixin al-recipe-typography-heading-sm-medium($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-sm-medium-font-weight, var(--al-semantic-typography-font-weight-medium)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-sm-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-heading-sm-regular($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal)));
+}
+
+@mixin al-recipe-typography-heading-sm-semibold($hooks: ()) {
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-heading-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-heading-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wide)));
+}

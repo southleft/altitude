@@ -476,14 +476,10 @@ input:focus {
  * brand this moves headings from the canvas's 700/-0.03em to its own tokens'
  * 600/0.01em — the brand's published display voice, not a regression.
  *
- * THE PRESET LEAVES, NOT THE `--al-theme-typography-*` ALIASES — for exactly
- * the reason the brand host block reaches past `body-background` for
- * `background-default-weak`: the aliases are declared only in the unscoped
- * `:root` bundle, so their `var()` resolves against the BASE presets before
- * the value ever inherits into `<al-theme>`, and the brand's Agrandir
- * restatement (`:host([brand]) --al-typography-preset-*`) never reaches them.
- * Verified in the built site: the alias computed `IBM Plex Sans` on a host
- * whose own preset-48 said `Agrandir`. The leaves ARE restated per brand.
+ * The ROLE TOKENS (semantic.typography.<role>.<size>.*), which each brand
+ * rebinds in its own bundle, so the southleft docs headings take Agrandir
+ * where the v2 aliases, declared only in the unscoped :root bundle, resolved
+ * the base presets before the value reached the brand host.
  *
  * Fallbacks are the DEFAULT BRAND'S RESOLVED VALUES (600 / 0.01em), per this
  * file's boot-palette convention, so the flagship boots on what it ends on.
@@ -492,39 +488,39 @@ input:focus {
 
 .t-display-lg {
   /* display-lg = preset-48 (heading.scss's own mapping). */
-  font: var(--al-typography-preset-display-lg-bold, 600 16px var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-lg-font-size, 16px)/var(--al-semantic-typography-display-lg-line-height, normal) var(--al-semantic-typography-display-lg-font-family, var(--sans));
   font-size: clamp(44px, 6.2vw, 74px);
   line-height: 0.98;
-  letter-spacing: var(--al-typography-preset-display-lg-bold-letter-spacing, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
   text-wrap: balance;
   margin: 0;
 }
 
 .t-page-title {
   /* display-md = preset-44. */
-  font: var(--al-typography-preset-display-md-bold, 600 16px var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-md-font-size, 16px)/var(--al-semantic-typography-display-md-line-height, normal) var(--al-semantic-typography-display-md-font-family, var(--sans));
   font-size: 46px;
   line-height: 1.05;
-  letter-spacing: var(--al-typography-preset-display-md-bold-letter-spacing, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
   margin: 14px 0 8px;
 }
 
 .t-display-md {
   /* heading-lg = preset-36. */
-  font: var(--al-typography-preset-heading-lg-bold, 600 16px var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-lg-font-size, 16px)/var(--al-semantic-typography-heading-lg-line-height, normal) var(--al-semantic-typography-heading-lg-font-family, var(--sans));
   font-size: 34px;
   line-height: 1.15;
-  letter-spacing: var(--al-typography-preset-heading-lg-bold-letter-spacing, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
   text-wrap: balance;
   margin: 0;
 }
 
 .t-heading-sm {
   /* heading-sm = preset-20. */
-  font: var(--al-typography-preset-heading-sm-bold, 600 16px var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-sm-font-size, 16px)/var(--al-semantic-typography-heading-sm-line-height, normal) var(--al-semantic-typography-heading-sm-font-family, var(--sans));
   font-size: 18px;
   line-height: 24px;
-  letter-spacing: var(--al-typography-preset-heading-sm-bold-letter-spacing, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
   margin: 0;
 }
 

@@ -127,7 +127,7 @@ describe('al-range', () => {
     // Triage 2026-11-29: the readouts read font-size: var(--al-semantic-space-sm)
     // and line-height: var(--al-semantic-space). space-sm is DENSITY-owned, so the
     // number rendered at 4px under density="compact" and 8px under "cozy".
-    const role = await fixture<HTMLSpanElement>(html`<span style="font: var(--al-theme-typography-body-xs)">x</span>`);
+    const role = await fixture<HTMLSpanElement>(html`<span style="font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family)">x</span>`);
     const roleSize = getComputedStyle(role).fontSize;
     const seen = new Map<string, string>();
 

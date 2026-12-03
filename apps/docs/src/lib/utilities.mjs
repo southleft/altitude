@@ -110,9 +110,10 @@ export function gapModifiers() {
  * what a brand or a density setting is allowed to repoint. Prefer tier 2.
  *
  * The token behind each class is resolved so the table shows a size, not just a
- * name — `al-u-theme-typography-body-md` resolving through
- * `--al-theme-typography-body-md` → `--al-typography-preset-body-md` → the font
- * shorthand is exactly the chain a reader is trying to see.
+ * name — `al-u-theme-typography-body-md` resolves through the v2 shorthand name
+ * `--al-theme-typography-body-md`, still emitted through v3 with the same value
+ * the typography recipe renders (scripts/__tests__/typography-recipe.test.mjs).
+ * Showing the recipe slots instead is #110.
  */
 export function typographyClasses() {
   const source = uncomment(read('typography.scss'));

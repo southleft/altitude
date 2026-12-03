@@ -1350,18 +1350,11 @@ al-theme[mode='light'] .sl-section-rule {
    * shadow content's own explicit font declaration still wins for what's
    * actually drawn).
    *
-   * Reaches for `--al-typography-preset-display-lg-bold` (the tier-1 primitive
-   * `al-heading`'s `display-lg`+bold variant actually applies inside its
-   * shadow root — heading.scss's `al-theme-typography-display-lg-bold`
-   * mixin) rather than the `--al-theme-typography-display-lg-bold` tier-2
-   * alias: the brand's dark/light `:host` partials re-declare the tier-1
-   * primitive per-brand (Agrandir/7rem for `southleft`) but do not
-   * re-declare the tier-2 alias, which stays pinned to the Altitude
-   * default (IBM Plex Sans/3rem) everywhere — a token-authoring gap in the
-   * library, not touched here (out of this app's scope), but worth
-   * reaching around so the `ch` unit isn't computed against the wrong
-   * font. */
-  font: var(--al-typography-preset-display-lg-bold);
+   * Built from the semantic display-lg role (Agrandir/7rem for `southleft`,
+   * which rebinds it) with the bold weight, the same face `al-heading`'s
+   * display-lg bold variant draws inside its shadow root, so the `ch` unit
+   * is computed against the right font. */
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-lg-font-size)/var(--al-semantic-typography-display-lg-line-height) var(--al-semantic-typography-display-lg-font-family);
   max-width: 18ch;
   /* v5 applies `text-wrap: balance` to every h1/h2/h3 sitewide (global.css
    * `@layer base`). It's the real mechanism behind v5's tight 4-line hero

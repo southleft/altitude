@@ -350,6 +350,16 @@ export const FAMILY_USAGE_RULES = {
   'semantic.typography.font-size': 'Font-size ladder, 2xs (10px) to 4xl (48px), @ = 16px body. Legal CSS surface: font-size. A whole text style is a typography preset (recipe, #106); read an atom only to set one property.',
   'semantic.typography.line-height': 'Line-height ladder, 2xs (14px) to 4xl (52px), @ = 24px body. Legal CSS surface: line-height.',
   'semantic.typography.font-weight': 'Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight.',
+  'semantic.border.style': 'Border and outline line style: solid, dashed, dotted. Legal CSS surface: border-style, outline-style.',
+  'semantic.typography.body': 'The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them.',
+  'semantic.typography.heading': 'The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*).',
+  'semantic.typography.display': 'The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*).',
+  'semantic.typography.letter-spacing': 'Tracking: normal (no added spacing) or wide (0.01em, worn by semibold and bold type). Legal CSS surface: letter-spacing.',
+  'recipe.focus-ring': 'Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md).',
+  'recipe.form-control': 'Tier 3 recipe: the text-entry field (frame, text, placeholder, states) and, under selection, the checkbox and radio box. Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
+  'recipe.overlay': 'Tier 3 recipe: modal surfaces (dialog, drawer, command palette) and their backdrop. Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
+  'recipe.dropdown-panel': 'Tier 3 recipe: the fill and lift of anchored panels (dropdown panel, popover). Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
+  'recipe.typography': 'Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md).',
   'semantic.space': 'Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap.',
 
   // ---- tier-2 typography roles ----

@@ -57,11 +57,11 @@ MaxWidthSm.args = {
 };
 
 /**
- * Lead copy through the `--al-text-block-font` hook: pass a typography token,
- * never a hand-rolled font shorthand.
+ * Lead copy through the `--al-text-block-font` hook: a font shorthand built
+ * from the body-lg type role, never literal sizes.
  */
 export const LeadParagraph = () => html`
-  <al-text-block style="--al-text-block-font: var(--al-theme-typography-body-lg)">
+  <al-text-block style="--al-text-block-font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-body-lg-font-family)">
     <p>Every warehouse, every SKU, one view of what is in stock and what needs reordering today.</p>
   </al-text-block>
 `;
