@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 656,
+  "total": 561,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "fontSizeNamingScheme": "numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)",
@@ -77,13 +77,6 @@
         "strong",
         "weak"
       ],
-      "tertiary": [
-        "bold",
-        "default",
-        "faint",
-        "strong",
-        "weak"
-      ],
       "warning": [
         "bold",
         "default",
@@ -135,13 +128,6 @@
         "weak"
       ],
       "success": [
-        "bold",
-        "default",
-        "faint",
-        "strong",
-        "weak"
-      ],
-      "tertiary": [
         "bold",
         "default",
         "faint",
@@ -209,13 +195,6 @@
         "strong",
         "weak"
       ],
-      "tertiary": [
-        "bold",
-        "default",
-        "faint",
-        "strong",
-        "weak"
-      ],
       "warning": [
         "bold",
         "default",
@@ -246,15 +225,6 @@
     ],
     "values": {
       "altitude:dark": {
-        "al-color-danger-100": "#fdecec",
-        "al-color-danger-200": "#f5d2d4",
-        "al-color-danger-300": "#ff8b92",
-        "al-color-danger-400": "#ff6d76",
-        "al-color-danger-500": "#d63d47",
-        "al-color-danger-600": "#cc2b36",
-        "al-color-danger-700": "#bf323c",
-        "al-color-danger-800": "#4d2327",
-        "al-color-danger-900": "#38191c",
         "al-color-dataviz-blue-200": "#9ec5f4",
         "al-color-dataviz-blue-250": "#86b6ef",
         "al-color-dataviz-blue-300": "#6da7ec",
@@ -279,141 +249,6 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-red-light": "#e34948",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-info-100": "#dbe5ff",
-        "al-color-info-200": "#b3c7ff",
-        "al-color-info-300": "#8fadff",
-        "al-color-info-400": "#6b93ff",
-        "al-color-info-500": "#4375ff",
-        "al-color-info-600": "#2f62ef",
-        "al-color-info-700": "#2d56ca",
-        "al-color-info-800": "#0c3197",
-        "al-color-info-900": "#000b29",
-        "al-color-neutral-100": "#ffffff",
-        "al-color-neutral-200": "#f1f0ea",
-        "al-color-neutral-300": "#d5d3cc",
-        "al-color-neutral-400": "#a5a399",
-        "al-color-neutral-500": "#7c7a70",
-        "al-color-neutral-600": "#6f6b61",
-        "al-color-neutral-700": "#3c3c35",
-        "al-color-neutral-800": "#1d1d1a",
-        "al-color-neutral-850": "#181816",
-        "al-color-neutral-900": "#131311",
-        "al-color-neutral-alpha-100-10": "rgba(255, 255, 255, 0.1)",
-        "al-color-neutral-alpha-100-30": "rgba(255, 255, 255, 0.3)",
-        "al-color-neutral-alpha-100-60": "rgba(255, 255, 255, 0.6)",
-        "al-color-neutral-alpha-100-80": "rgba(255, 255, 255, 0.8)",
-        "al-color-neutral-alpha-300-10": "rgba(231, 229, 222, 0.1)",
-        "al-color-neutral-alpha-300-30": "rgba(231, 229, 222, 0.3)",
-        "al-color-neutral-alpha-300-60": "rgba(231, 229, 222, 0.6)",
-        "al-color-neutral-alpha-300-80": "rgba(231, 229, 222, 0.8)",
-        "al-color-neutral-alpha-500-10": "rgba(124, 122, 112, 0.1)",
-        "al-color-neutral-alpha-500-30": "rgba(124, 122, 112, 0.3)",
-        "al-color-neutral-alpha-500-60": "rgba(124, 122, 112, 0.6)",
-        "al-color-neutral-alpha-500-80": "rgba(124, 122, 112, 0.8)",
-        "al-color-neutral-alpha-900-10": "rgba(19, 19, 17, 0.1)",
-        "al-color-neutral-alpha-900-30": "rgba(19, 19, 17, 0.3)",
-        "al-color-neutral-alpha-900-60": "rgba(19, 19, 17, 0.6)",
-        "al-color-neutral-alpha-900-80": "rgba(19, 19, 17, 0.8)",
-        "al-color-neutral-dark-100": "#d9d9d9",
-        "al-color-neutral-dark-200": "#b0b0b0",
-        "al-color-neutral-dark-300": "#8a8a8a",
-        "al-color-neutral-dark-400": "#616161",
-        "al-color-neutral-dark-500": "#3a3a3a",
-        "al-color-neutral-dark-600": "#2e2e2e",
-        "al-color-neutral-dark-700": "#181818",
-        "al-color-neutral-dark-800": "#101010",
-        "al-color-neutral-dark-900": "#000000",
-        "al-color-neutral-light-100": "#ffffff",
-        "al-color-neutral-light-200": "#f8f8f6",
-        "al-color-neutral-light-300": "#f4f3f1",
-        "al-color-neutral-light-400": "#f2f1ee",
-        "al-color-neutral-light-500": "#edece8",
-        "al-color-neutral-light-600": "#e9e7e2",
-        "al-color-neutral-light-700": "#e6e5e0",
-        "al-color-neutral-light-800": "#e2e0da",
-        "al-color-neutral-light-900": "#bdb39e",
-        "al-color-primary-100": "#e9eefc",
-        "al-color-primary-200": "#d4dff8",
-        "al-color-primary-300": "#a3b5ff",
-        "al-color-primary-400": "#8ea6ff",
-        "al-color-primary-500": "#2e5ce6",
-        "al-color-primary-600": "#2450cc",
-        "al-color-primary-700": "#303d66",
-        "al-color-primary-800": "#2b3a63",
-        "al-color-primary-900": "#0e1834",
-        "al-color-primary-alpha-100-10": "rgba(233, 238, 252, 0.1)",
-        "al-color-primary-alpha-100-30": "rgba(233, 238, 252, 0.3)",
-        "al-color-primary-alpha-100-60": "rgba(233, 238, 252, 0.6)",
-        "al-color-primary-alpha-100-80": "rgba(233, 238, 252, 0.8)",
-        "al-color-primary-alpha-500-10": "rgba(46, 92, 230, 0.1)",
-        "al-color-primary-alpha-500-30": "rgba(46, 92, 230, 0.3)",
-        "al-color-primary-alpha-500-60": "rgba(46, 92, 230, 0.6)",
-        "al-color-primary-alpha-500-80": "rgba(46, 92, 230, 0.8)",
-        "al-color-primary-alpha-900-10": "rgba(14, 24, 52, 0.1)",
-        "al-color-primary-alpha-900-30": "rgba(14, 24, 52, 0.3)",
-        "al-color-primary-alpha-900-60": "rgba(14, 24, 52, 0.6)",
-        "al-color-primary-alpha-900-80": "rgba(14, 24, 52, 0.8)",
-        "al-color-secondary-100": "#f5eee0",
-        "al-color-secondary-200": "#e6dac1",
-        "al-color-secondary-300": "#d5c7aa",
-        "al-color-secondary-400": "#c0b191",
-        "al-color-secondary-500": "#a49981",
-        "al-color-secondary-600": "#958156",
-        "al-color-secondary-700": "#78643b",
-        "al-color-secondary-800": "#534422",
-        "al-color-secondary-900": "#191306",
-        "al-color-secondary-alpha-100-10": "rgba(245, 238, 224, 0.1)",
-        "al-color-secondary-alpha-100-30": "rgba(245, 238, 224, 0.3)",
-        "al-color-secondary-alpha-100-60": "rgba(245, 238, 224, 0.6)",
-        "al-color-secondary-alpha-100-80": "rgba(245, 238, 224, 0.8)",
-        "al-color-secondary-alpha-500-10": "rgba(164, 153, 129, 0.1)",
-        "al-color-secondary-alpha-500-30": "rgba(164, 153, 129, 0.3)",
-        "al-color-secondary-alpha-500-60": "rgba(164, 153, 129, 0.6)",
-        "al-color-secondary-alpha-500-80": "rgba(164, 153, 129, 0.8)",
-        "al-color-secondary-alpha-900-10": "rgba(25, 19, 6, 0.1)",
-        "al-color-secondary-alpha-900-30": "rgba(25, 19, 6, 0.3)",
-        "al-color-secondary-alpha-900-60": "rgba(25, 19, 6, 0.6)",
-        "al-color-secondary-alpha-900-80": "rgba(25, 19, 6, 0.8)",
-        "al-color-success-100": "#e6f4ec",
-        "al-color-success-200": "#cbe8d6",
-        "al-color-success-300": "#8be1b0",
-        "al-color-success-400": "#4cd98a",
-        "al-color-success-500": "#188a4e",
-        "al-color-success-600": "#157b46",
-        "al-color-success-700": "#1a633a",
-        "al-color-success-800": "#1e4a2e",
-        "al-color-success-900": "#14301f",
-        "al-color-tertiary-100": "#e9f1f1",
-        "al-color-tertiary-200": "#d1e1e1",
-        "al-color-tertiary-300": "#bbd3d3",
-        "al-color-tertiary-400": "#a2c2c3",
-        "al-color-tertiary-500": "#8bb3b4",
-        "al-color-tertiary-600": "#649a9b",
-        "al-color-tertiary-700": "#4c7576",
-        "al-color-tertiary-800": "#324d4d",
-        "al-color-tertiary-900": "#0c1213",
-        "al-color-tertiary-alpha-100-10": "rgba(233, 241, 241, 0.1)",
-        "al-color-tertiary-alpha-100-30": "rgba(233, 241, 241, 0.3)",
-        "al-color-tertiary-alpha-100-60": "rgba(233, 241, 241, 0.6)",
-        "al-color-tertiary-alpha-100-80": "rgba(233, 241, 241, 0.8)",
-        "al-color-tertiary-alpha-500-10": "rgba(139, 179, 180, 0.1)",
-        "al-color-tertiary-alpha-500-30": "rgba(139, 179, 180, 0.3)",
-        "al-color-tertiary-alpha-500-60": "rgba(139, 179, 180, 0.6)",
-        "al-color-tertiary-alpha-500-80": "rgba(139, 179, 180, 0.8)",
-        "al-color-tertiary-alpha-900-10": "rgba(12, 18, 19, 0.1)",
-        "al-color-tertiary-alpha-900-30": "rgba(12, 18, 19, 0.3)",
-        "al-color-tertiary-alpha-900-60": "rgba(12, 18, 19, 0.6)",
-        "al-color-tertiary-alpha-900-80": "rgba(12, 18, 19, 0.8)",
-        "al-color-transparent-0": "rgba(0, 0, 0, 0)",
-        "al-color-warning-100": "#faf1da",
-        "al-color-warning-200": "#eedfb4",
-        "al-color-warning-300": "#f1cc7b",
-        "al-color-warning-400": "#f5b942",
-        "al-color-warning-500": "#996b00",
-        "al-color-warning-600": "#906500",
-        "al-color-warning-700": "#6d510e",
-        "al-color-warning-800": "#4a3c1c",
-        "al-color-warning-900": "#2f2610",
         "al-theme-color-background-neutral-weak": "#131311",
         "al-theme-color-background-neutral-default": "#1d1d1a",
         "al-theme-color-background-neutral-strong": "#3c3c35",
@@ -428,11 +263,6 @@
         "al-theme-color-background-secondary-default": "#f1f0ea",
         "al-theme-color-background-secondary-strong": "#a5a399",
         "al-theme-color-background-secondary-bold": "#7c7a70",
-        "al-theme-color-background-tertiary-faint": "#324d4d",
-        "al-theme-color-background-tertiary-weak": "#4c7576",
-        "al-theme-color-background-tertiary-default": "#a2c2c3",
-        "al-theme-color-background-tertiary-strong": "#bbd3d3",
-        "al-theme-color-background-tertiary-bold": "#d1e1e1",
         "al-theme-color-background-info-faint": "#2b3a63",
         "al-theme-color-background-info-weak": "#2b3a63",
         "al-theme-color-background-info-default": "#8ea6ff",
@@ -472,11 +302,6 @@
         "al-theme-color-content-secondary-default": "#a5a399",
         "al-theme-color-content-secondary-strong": "#7c7a70",
         "al-theme-color-content-secondary-bold": "#d5d3cc",
-        "al-theme-color-content-tertiary-faint": "#4c7576",
-        "al-theme-color-content-tertiary-weak": "#324d4d",
-        "al-theme-color-content-tertiary-default": "#bbd3d3",
-        "al-theme-color-content-tertiary-strong": "#a2c2c3",
-        "al-theme-color-content-tertiary-bold": "#d1e1e1",
         "al-theme-color-content-info-faint": "#303d66",
         "al-theme-color-content-info-weak": "#0e1834",
         "al-theme-color-content-info-default": "#a3b5ff",
@@ -514,11 +339,6 @@
         "al-theme-color-border-secondary-default": "#a5a399",
         "al-theme-color-border-secondary-strong": "#d5d3cc",
         "al-theme-color-border-secondary-bold": "#f1f0ea",
-        "al-theme-color-border-tertiary-faint": "#0c1213",
-        "al-theme-color-border-tertiary-weak": "#324d4d",
-        "al-theme-color-border-tertiary-default": "#a2c2c3",
-        "al-theme-color-border-tertiary-strong": "#bbd3d3",
-        "al-theme-color-border-tertiary-bold": "#d1e1e1",
         "al-theme-color-border-info-faint": "#0e1834",
         "al-theme-color-border-info-weak": "#2b3a63",
         "al-theme-color-border-info-default": "#8ea6ff",
@@ -543,11 +363,10 @@
         "al-theme-color-border-disabled-default": "#3c3c35",
         "al-theme-color-shadow-default": "rgba(19, 19, 17, 0.6)",
         "al-theme-color-shadow-dark": "rgba(19, 19, 17, 0.6)",
-        "al-theme-color-shadow-light": "rgba(231, 229, 222, 0.3)",
+        "al-theme-color-shadow-light": "rgba(213, 211, 204, 0.3)",
         "al-theme-color-shadow-neutral": "rgba(255, 255, 255, 0.3)",
         "al-theme-color-shadow-primary": "rgba(233, 238, 252, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(245, 238, 224, 0.3)",
-        "al-theme-color-shadow-tertiary": "rgba(233, 241, 241, 0.3)",
         "al-theme-color-inverse-100": "#ffffff",
         "al-theme-color-inverse-200": "#f1f0ea",
         "al-theme-color-inverse-300": "#d5d3cc",
@@ -575,9 +394,52 @@
         "al-theme-color-dataviz-muted": "#7c7a70",
         "al-theme-color-header-background": "#1d1d1a",
         "al-theme-color-body-background": "#131311",
-        "al-theme-color-focus-ring": "#8ea6ff"
-      },
-      "altitude:light": {
+        "al-theme-color-focus-ring": "#8ea6ff",
+        "al-color-primary-100": "#e9eefc",
+        "al-color-primary-200": "#d4dff8",
+        "al-color-primary-300": "#a3b5ff",
+        "al-color-primary-400": "#8ea6ff",
+        "al-color-primary-500": "#2e5ce6",
+        "al-color-primary-600": "#2450cc",
+        "al-color-primary-700": "#303d66",
+        "al-color-primary-800": "#2b3a63",
+        "al-color-primary-900": "#0e1834",
+        "al-color-secondary-100": "#f5eee0",
+        "al-color-secondary-200": "#e6dac1",
+        "al-color-secondary-300": "#d5c7aa",
+        "al-color-secondary-400": "#c0b191",
+        "al-color-secondary-500": "#a49981",
+        "al-color-secondary-600": "#958156",
+        "al-color-secondary-700": "#78643b",
+        "al-color-secondary-800": "#534422",
+        "al-color-secondary-900": "#191306",
+        "al-color-info-100": "#dbe5ff",
+        "al-color-info-200": "#b3c7ff",
+        "al-color-info-300": "#8fadff",
+        "al-color-info-400": "#6b93ff",
+        "al-color-info-500": "#4375ff",
+        "al-color-info-600": "#2f62ef",
+        "al-color-info-700": "#2d56ca",
+        "al-color-info-800": "#0c3197",
+        "al-color-info-900": "#000b29",
+        "al-color-success-100": "#e6f4ec",
+        "al-color-success-200": "#cbe8d6",
+        "al-color-success-300": "#8be1b0",
+        "al-color-success-400": "#4cd98a",
+        "al-color-success-500": "#188a4e",
+        "al-color-success-600": "#157b46",
+        "al-color-success-700": "#1a633a",
+        "al-color-success-800": "#1e4a2e",
+        "al-color-success-900": "#14301f",
+        "al-color-warning-100": "#faf1da",
+        "al-color-warning-200": "#eedfb4",
+        "al-color-warning-300": "#f1cc7b",
+        "al-color-warning-400": "#f5b942",
+        "al-color-warning-500": "#996b00",
+        "al-color-warning-600": "#906500",
+        "al-color-warning-700": "#6d510e",
+        "al-color-warning-800": "#4a3c1c",
+        "al-color-warning-900": "#2f2610",
         "al-color-danger-100": "#fdecec",
         "al-color-danger-200": "#f5d2d4",
         "al-color-danger-300": "#ff8b92",
@@ -587,6 +449,19 @@
         "al-color-danger-700": "#bf323c",
         "al-color-danger-800": "#4d2327",
         "al-color-danger-900": "#38191c",
+        "al-color-neutral-100": "#ffffff",
+        "al-color-neutral-200": "#f1f0ea",
+        "al-color-neutral-300": "#d5d3cc",
+        "al-color-neutral-400": "#a5a399",
+        "al-color-neutral-500": "#7c7a70",
+        "al-color-neutral-600": "#6f6b61",
+        "al-color-neutral-700": "#3c3c35",
+        "al-color-neutral-800": "#1d1d1a",
+        "al-color-neutral-850": "#181816",
+        "al-color-neutral-900": "#131311",
+        "al-color-transparent-0": "rgba(0, 0, 0, 0)"
+      },
+      "altitude:light": {
         "al-color-dataviz-blue-200": "#9ec5f4",
         "al-color-dataviz-blue-250": "#86b6ef",
         "al-color-dataviz-blue-300": "#6da7ec",
@@ -611,141 +486,6 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-red-light": "#e34948",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-info-100": "#dbe5ff",
-        "al-color-info-200": "#b3c7ff",
-        "al-color-info-300": "#8fadff",
-        "al-color-info-400": "#6b93ff",
-        "al-color-info-500": "#4375ff",
-        "al-color-info-600": "#2f62ef",
-        "al-color-info-700": "#2d56ca",
-        "al-color-info-800": "#0c3197",
-        "al-color-info-900": "#000b29",
-        "al-color-neutral-100": "#ffffff",
-        "al-color-neutral-200": "#f1f0ea",
-        "al-color-neutral-300": "#d5d3cc",
-        "al-color-neutral-400": "#a5a399",
-        "al-color-neutral-500": "#7c7a70",
-        "al-color-neutral-600": "#6f6b61",
-        "al-color-neutral-700": "#3c3c35",
-        "al-color-neutral-800": "#1d1d1a",
-        "al-color-neutral-850": "#181816",
-        "al-color-neutral-900": "#131311",
-        "al-color-neutral-alpha-100-10": "rgba(255, 255, 255, 0.1)",
-        "al-color-neutral-alpha-100-30": "rgba(255, 255, 255, 0.3)",
-        "al-color-neutral-alpha-100-60": "rgba(255, 255, 255, 0.6)",
-        "al-color-neutral-alpha-100-80": "rgba(255, 255, 255, 0.8)",
-        "al-color-neutral-alpha-300-10": "rgba(231, 229, 222, 0.1)",
-        "al-color-neutral-alpha-300-30": "rgba(231, 229, 222, 0.3)",
-        "al-color-neutral-alpha-300-60": "rgba(231, 229, 222, 0.6)",
-        "al-color-neutral-alpha-300-80": "rgba(231, 229, 222, 0.8)",
-        "al-color-neutral-alpha-500-10": "rgba(124, 122, 112, 0.1)",
-        "al-color-neutral-alpha-500-30": "rgba(124, 122, 112, 0.3)",
-        "al-color-neutral-alpha-500-60": "rgba(124, 122, 112, 0.6)",
-        "al-color-neutral-alpha-500-80": "rgba(124, 122, 112, 0.8)",
-        "al-color-neutral-alpha-900-10": "rgba(19, 19, 17, 0.1)",
-        "al-color-neutral-alpha-900-30": "rgba(19, 19, 17, 0.3)",
-        "al-color-neutral-alpha-900-60": "rgba(19, 19, 17, 0.6)",
-        "al-color-neutral-alpha-900-80": "rgba(19, 19, 17, 0.8)",
-        "al-color-neutral-dark-100": "#d9d9d9",
-        "al-color-neutral-dark-200": "#b0b0b0",
-        "al-color-neutral-dark-300": "#8a8a8a",
-        "al-color-neutral-dark-400": "#616161",
-        "al-color-neutral-dark-500": "#3a3a3a",
-        "al-color-neutral-dark-600": "#2e2e2e",
-        "al-color-neutral-dark-700": "#181818",
-        "al-color-neutral-dark-800": "#101010",
-        "al-color-neutral-dark-900": "#000000",
-        "al-color-neutral-light-100": "#ffffff",
-        "al-color-neutral-light-200": "#f8f8f6",
-        "al-color-neutral-light-300": "#f4f3f1",
-        "al-color-neutral-light-400": "#f2f1ee",
-        "al-color-neutral-light-500": "#edece8",
-        "al-color-neutral-light-600": "#e9e7e2",
-        "al-color-neutral-light-700": "#e6e5e0",
-        "al-color-neutral-light-800": "#e2e0da",
-        "al-color-neutral-light-900": "#bdb39e",
-        "al-color-primary-100": "#e9eefc",
-        "al-color-primary-200": "#d4dff8",
-        "al-color-primary-300": "#a3b5ff",
-        "al-color-primary-400": "#8ea6ff",
-        "al-color-primary-500": "#2e5ce6",
-        "al-color-primary-600": "#2450cc",
-        "al-color-primary-700": "#303d66",
-        "al-color-primary-800": "#2b3a63",
-        "al-color-primary-900": "#0e1834",
-        "al-color-primary-alpha-100-10": "rgba(233, 238, 252, 0.1)",
-        "al-color-primary-alpha-100-30": "rgba(233, 238, 252, 0.3)",
-        "al-color-primary-alpha-100-60": "rgba(233, 238, 252, 0.6)",
-        "al-color-primary-alpha-100-80": "rgba(233, 238, 252, 0.8)",
-        "al-color-primary-alpha-500-10": "rgba(46, 92, 230, 0.1)",
-        "al-color-primary-alpha-500-30": "rgba(46, 92, 230, 0.3)",
-        "al-color-primary-alpha-500-60": "rgba(46, 92, 230, 0.6)",
-        "al-color-primary-alpha-500-80": "rgba(46, 92, 230, 0.8)",
-        "al-color-primary-alpha-900-10": "rgba(14, 24, 52, 0.1)",
-        "al-color-primary-alpha-900-30": "rgba(14, 24, 52, 0.3)",
-        "al-color-primary-alpha-900-60": "rgba(14, 24, 52, 0.6)",
-        "al-color-primary-alpha-900-80": "rgba(14, 24, 52, 0.8)",
-        "al-color-secondary-100": "#f5eee0",
-        "al-color-secondary-200": "#e6dac1",
-        "al-color-secondary-300": "#d5c7aa",
-        "al-color-secondary-400": "#c0b191",
-        "al-color-secondary-500": "#a49981",
-        "al-color-secondary-600": "#958156",
-        "al-color-secondary-700": "#78643b",
-        "al-color-secondary-800": "#534422",
-        "al-color-secondary-900": "#191306",
-        "al-color-secondary-alpha-100-10": "rgba(245, 238, 224, 0.1)",
-        "al-color-secondary-alpha-100-30": "rgba(245, 238, 224, 0.3)",
-        "al-color-secondary-alpha-100-60": "rgba(245, 238, 224, 0.6)",
-        "al-color-secondary-alpha-100-80": "rgba(245, 238, 224, 0.8)",
-        "al-color-secondary-alpha-500-10": "rgba(164, 153, 129, 0.1)",
-        "al-color-secondary-alpha-500-30": "rgba(164, 153, 129, 0.3)",
-        "al-color-secondary-alpha-500-60": "rgba(164, 153, 129, 0.6)",
-        "al-color-secondary-alpha-500-80": "rgba(164, 153, 129, 0.8)",
-        "al-color-secondary-alpha-900-10": "rgba(25, 19, 6, 0.1)",
-        "al-color-secondary-alpha-900-30": "rgba(25, 19, 6, 0.3)",
-        "al-color-secondary-alpha-900-60": "rgba(25, 19, 6, 0.6)",
-        "al-color-secondary-alpha-900-80": "rgba(25, 19, 6, 0.8)",
-        "al-color-success-100": "#e6f4ec",
-        "al-color-success-200": "#cbe8d6",
-        "al-color-success-300": "#8be1b0",
-        "al-color-success-400": "#4cd98a",
-        "al-color-success-500": "#188a4e",
-        "al-color-success-600": "#157b46",
-        "al-color-success-700": "#1a633a",
-        "al-color-success-800": "#1e4a2e",
-        "al-color-success-900": "#14301f",
-        "al-color-tertiary-100": "#e9f1f1",
-        "al-color-tertiary-200": "#d1e1e1",
-        "al-color-tertiary-300": "#bbd3d3",
-        "al-color-tertiary-400": "#a2c2c3",
-        "al-color-tertiary-500": "#8bb3b4",
-        "al-color-tertiary-600": "#649a9b",
-        "al-color-tertiary-700": "#4c7576",
-        "al-color-tertiary-800": "#324d4d",
-        "al-color-tertiary-900": "#0c1213",
-        "al-color-tertiary-alpha-100-10": "rgba(233, 241, 241, 0.1)",
-        "al-color-tertiary-alpha-100-30": "rgba(233, 241, 241, 0.3)",
-        "al-color-tertiary-alpha-100-60": "rgba(233, 241, 241, 0.6)",
-        "al-color-tertiary-alpha-100-80": "rgba(233, 241, 241, 0.8)",
-        "al-color-tertiary-alpha-500-10": "rgba(139, 179, 180, 0.1)",
-        "al-color-tertiary-alpha-500-30": "rgba(139, 179, 180, 0.3)",
-        "al-color-tertiary-alpha-500-60": "rgba(139, 179, 180, 0.6)",
-        "al-color-tertiary-alpha-500-80": "rgba(139, 179, 180, 0.8)",
-        "al-color-tertiary-alpha-900-10": "rgba(12, 18, 19, 0.1)",
-        "al-color-tertiary-alpha-900-30": "rgba(12, 18, 19, 0.3)",
-        "al-color-tertiary-alpha-900-60": "rgba(12, 18, 19, 0.6)",
-        "al-color-tertiary-alpha-900-80": "rgba(12, 18, 19, 0.8)",
-        "al-color-transparent-0": "rgba(0, 0, 0, 0)",
-        "al-color-warning-100": "#faf1da",
-        "al-color-warning-200": "#eedfb4",
-        "al-color-warning-300": "#f1cc7b",
-        "al-color-warning-400": "#f5b942",
-        "al-color-warning-500": "#996b00",
-        "al-color-warning-600": "#906500",
-        "al-color-warning-700": "#6d510e",
-        "al-color-warning-800": "#4a3c1c",
-        "al-color-warning-900": "#2f2610",
         "al-theme-color-background-neutral-weak": "#f1f0ea",
         "al-theme-color-background-neutral-default": "#ffffff",
         "al-theme-color-background-neutral-strong": "#f1f0ea",
@@ -760,11 +500,6 @@
         "al-theme-color-background-secondary-default": "#1d1d1a",
         "al-theme-color-background-secondary-strong": "#6f6b61",
         "al-theme-color-background-secondary-bold": "#7c7a70",
-        "al-theme-color-background-tertiary-faint": "#e9f1f1",
-        "al-theme-color-background-tertiary-weak": "#d1e1e1",
-        "al-theme-color-background-tertiary-default": "#8bb3b4",
-        "al-theme-color-background-tertiary-strong": "#649a9b",
-        "al-theme-color-background-tertiary-bold": "#4c7576",
         "al-theme-color-background-info-faint": "#e9eefc",
         "al-theme-color-background-info-weak": "#e9eefc",
         "al-theme-color-background-info-default": "#2e5ce6",
@@ -804,11 +539,6 @@
         "al-theme-color-content-secondary-default": "#6f6b61",
         "al-theme-color-content-secondary-strong": "#a5a399",
         "al-theme-color-content-secondary-bold": "#1d1d1a",
-        "al-theme-color-content-tertiary-faint": "#d1e1e1",
-        "al-theme-color-content-tertiary-weak": "#bbd3d3",
-        "al-theme-color-content-tertiary-default": "#649a9b",
-        "al-theme-color-content-tertiary-strong": "#4c7576",
-        "al-theme-color-content-tertiary-bold": "#324d4d",
         "al-theme-color-content-info-faint": "#d4dff8",
         "al-theme-color-content-info-weak": "#ffffff",
         "al-theme-color-content-info-default": "#2450cc",
@@ -846,11 +576,6 @@
         "al-theme-color-border-secondary-default": "#1d1d1a",
         "al-theme-color-border-secondary-strong": "#6f6b61",
         "al-theme-color-border-secondary-bold": "#7c7a70",
-        "al-theme-color-border-tertiary-faint": "#e9f1f1",
-        "al-theme-color-border-tertiary-weak": "#d1e1e1",
-        "al-theme-color-border-tertiary-default": "#8bb3b4",
-        "al-theme-color-border-tertiary-strong": "#649a9b",
-        "al-theme-color-border-tertiary-bold": "#4c7576",
         "al-theme-color-border-info-faint": "#e9eefc",
         "al-theme-color-border-info-weak": "#d4dff8",
         "al-theme-color-border-info-default": "#2e5ce6",
@@ -875,11 +600,10 @@
         "al-theme-color-border-disabled-default": "#d5d3cc",
         "al-theme-color-shadow-default": "rgba(19, 19, 17, 0.3)",
         "al-theme-color-shadow-dark": "rgba(19, 19, 17, 0.6)",
-        "al-theme-color-shadow-light": "rgba(231, 229, 222, 0.3)",
+        "al-theme-color-shadow-light": "rgba(213, 211, 204, 0.3)",
         "al-theme-color-shadow-neutral": "rgba(19, 19, 17, 0.3)",
         "al-theme-color-shadow-primary": "rgba(14, 24, 52, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(25, 19, 6, 0.3)",
-        "al-theme-color-shadow-tertiary": "rgba(12, 18, 19, 0.3)",
         "al-theme-color-inverse-100": "#131311",
         "al-theme-color-inverse-200": "#1d1d1a",
         "al-theme-color-inverse-300": "#3c3c35",
@@ -907,9 +631,52 @@
         "al-theme-color-dataviz-muted": "#6f6b61",
         "al-theme-color-header-background": "#f1f0ea",
         "al-theme-color-body-background": "#f1f0ea",
-        "al-theme-color-focus-ring": "#2e5ce6"
-      },
-      "southleft:dark": {
+        "al-theme-color-focus-ring": "#2e5ce6",
+        "al-color-primary-100": "#e9eefc",
+        "al-color-primary-200": "#d4dff8",
+        "al-color-primary-300": "#a3b5ff",
+        "al-color-primary-400": "#8ea6ff",
+        "al-color-primary-500": "#2e5ce6",
+        "al-color-primary-600": "#2450cc",
+        "al-color-primary-700": "#303d66",
+        "al-color-primary-800": "#2b3a63",
+        "al-color-primary-900": "#0e1834",
+        "al-color-secondary-100": "#f5eee0",
+        "al-color-secondary-200": "#e6dac1",
+        "al-color-secondary-300": "#d5c7aa",
+        "al-color-secondary-400": "#c0b191",
+        "al-color-secondary-500": "#a49981",
+        "al-color-secondary-600": "#958156",
+        "al-color-secondary-700": "#78643b",
+        "al-color-secondary-800": "#534422",
+        "al-color-secondary-900": "#191306",
+        "al-color-info-100": "#dbe5ff",
+        "al-color-info-200": "#b3c7ff",
+        "al-color-info-300": "#8fadff",
+        "al-color-info-400": "#6b93ff",
+        "al-color-info-500": "#4375ff",
+        "al-color-info-600": "#2f62ef",
+        "al-color-info-700": "#2d56ca",
+        "al-color-info-800": "#0c3197",
+        "al-color-info-900": "#000b29",
+        "al-color-success-100": "#e6f4ec",
+        "al-color-success-200": "#cbe8d6",
+        "al-color-success-300": "#8be1b0",
+        "al-color-success-400": "#4cd98a",
+        "al-color-success-500": "#188a4e",
+        "al-color-success-600": "#157b46",
+        "al-color-success-700": "#1a633a",
+        "al-color-success-800": "#1e4a2e",
+        "al-color-success-900": "#14301f",
+        "al-color-warning-100": "#faf1da",
+        "al-color-warning-200": "#eedfb4",
+        "al-color-warning-300": "#f1cc7b",
+        "al-color-warning-400": "#f5b942",
+        "al-color-warning-500": "#996b00",
+        "al-color-warning-600": "#906500",
+        "al-color-warning-700": "#6d510e",
+        "al-color-warning-800": "#4a3c1c",
+        "al-color-warning-900": "#2f2610",
         "al-color-danger-100": "#fdecec",
         "al-color-danger-200": "#f5d2d4",
         "al-color-danger-300": "#ff8b92",
@@ -919,6 +686,19 @@
         "al-color-danger-700": "#bf323c",
         "al-color-danger-800": "#4d2327",
         "al-color-danger-900": "#38191c",
+        "al-color-neutral-100": "#ffffff",
+        "al-color-neutral-200": "#f1f0ea",
+        "al-color-neutral-300": "#d5d3cc",
+        "al-color-neutral-400": "#a5a399",
+        "al-color-neutral-500": "#7c7a70",
+        "al-color-neutral-600": "#6f6b61",
+        "al-color-neutral-700": "#3c3c35",
+        "al-color-neutral-800": "#1d1d1a",
+        "al-color-neutral-850": "#181816",
+        "al-color-neutral-900": "#131311",
+        "al-color-transparent-0": "rgba(0, 0, 0, 0)"
+      },
+      "southleft:dark": {
         "al-color-dataviz-blue-200": "#9ec5f4",
         "al-color-dataviz-blue-250": "#86b6ef",
         "al-color-dataviz-blue-300": "#6da7ec",
@@ -943,141 +723,6 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-red-light": "#e34948",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-info-100": "#dbe5ff",
-        "al-color-info-200": "#b3c7ff",
-        "al-color-info-300": "#8fadff",
-        "al-color-info-400": "#6b93ff",
-        "al-color-info-500": "#4375ff",
-        "al-color-info-600": "#2f62ef",
-        "al-color-info-700": "#2d56ca",
-        "al-color-info-800": "#0c3197",
-        "al-color-info-900": "#000b29",
-        "al-color-neutral-100": "#fdfcfa",
-        "al-color-neutral-200": "#f3f1eb",
-        "al-color-neutral-300": "#e2e0da",
-        "al-color-neutral-400": "#cfc9bc",
-        "al-color-neutral-500": "#a49981",
-        "al-color-neutral-600": "#5f5747",
-        "al-color-neutral-700": "#4a453a",
-        "al-color-neutral-800": "#322e26",
-        "al-color-neutral-850": "#232019",
-        "al-color-neutral-900": "#181714",
-        "al-color-neutral-alpha-100-10": "rgba(253, 252, 250, 0.1)",
-        "al-color-neutral-alpha-100-30": "rgba(253, 252, 250, 0.3)",
-        "al-color-neutral-alpha-100-60": "rgba(253, 252, 250, 0.6)",
-        "al-color-neutral-alpha-100-80": "rgba(253, 252, 250, 0.8)",
-        "al-color-neutral-alpha-300-10": "rgba(226, 224, 218, 0.1)",
-        "al-color-neutral-alpha-300-30": "rgba(226, 224, 218, 0.3)",
-        "al-color-neutral-alpha-300-60": "rgba(226, 224, 218, 0.6)",
-        "al-color-neutral-alpha-300-80": "rgba(226, 224, 218, 0.8)",
-        "al-color-neutral-alpha-500-10": "rgba(164, 153, 129, 0.1)",
-        "al-color-neutral-alpha-500-30": "rgba(164, 153, 129, 0.3)",
-        "al-color-neutral-alpha-500-60": "rgba(164, 153, 129, 0.6)",
-        "al-color-neutral-alpha-500-80": "rgba(164, 153, 129, 0.8)",
-        "al-color-neutral-alpha-900-10": "rgba(24, 23, 20, 0.1)",
-        "al-color-neutral-alpha-900-30": "rgba(24, 23, 20, 0.3)",
-        "al-color-neutral-alpha-900-60": "rgba(24, 23, 20, 0.6)",
-        "al-color-neutral-alpha-900-80": "rgba(24, 23, 20, 0.8)",
-        "al-color-neutral-dark-100": "#d9d9d9",
-        "al-color-neutral-dark-200": "#b0b0b0",
-        "al-color-neutral-dark-300": "#8a8a8a",
-        "al-color-neutral-dark-400": "#616161",
-        "al-color-neutral-dark-500": "#3a3a3a",
-        "al-color-neutral-dark-600": "#2e2e2e",
-        "al-color-neutral-dark-700": "#181818",
-        "al-color-neutral-dark-800": "#101010",
-        "al-color-neutral-dark-900": "#000000",
-        "al-color-neutral-light-100": "#ffffff",
-        "al-color-neutral-light-200": "#f8f8f6",
-        "al-color-neutral-light-300": "#f4f3f1",
-        "al-color-neutral-light-400": "#f2f1ee",
-        "al-color-neutral-light-500": "#edece8",
-        "al-color-neutral-light-600": "#e9e7e2",
-        "al-color-neutral-light-700": "#e6e5e0",
-        "al-color-neutral-light-800": "#e2e0da",
-        "al-color-neutral-light-900": "#bdb39e",
-        "al-color-primary-100": "#ffded6",
-        "al-color-primary-200": "#ffb8a8",
-        "al-color-primary-300": "#ff9780",
-        "al-color-primary-400": "#ff7152",
-        "al-color-primary-500": "#f05735",
-        "al-color-primary-600": "#eb2b00",
-        "al-color-primary-700": "#b32100",
-        "al-color-primary-800": "#751600",
-        "al-color-primary-900": "#1f0600",
-        "al-color-primary-alpha-100-10": "rgba(255, 222, 214, 0.1)",
-        "al-color-primary-alpha-100-30": "rgba(255, 222, 214, 0.3)",
-        "al-color-primary-alpha-100-60": "rgba(255, 222, 214, 0.6)",
-        "al-color-primary-alpha-100-80": "rgba(255, 222, 214, 0.8)",
-        "al-color-primary-alpha-500-10": "rgba(240, 87, 53, 0.1)",
-        "al-color-primary-alpha-500-30": "rgba(240, 87, 53, 0.3)",
-        "al-color-primary-alpha-500-60": "rgba(240, 87, 53, 0.6)",
-        "al-color-primary-alpha-500-80": "rgba(240, 87, 53, 0.8)",
-        "al-color-primary-alpha-900-10": "rgba(31, 6, 0, 0.1)",
-        "al-color-primary-alpha-900-30": "rgba(31, 6, 0, 0.3)",
-        "al-color-primary-alpha-900-60": "rgba(31, 6, 0, 0.6)",
-        "al-color-primary-alpha-900-80": "rgba(31, 6, 0, 0.8)",
-        "al-color-secondary-100": "#f5eee0",
-        "al-color-secondary-200": "#e6dac1",
-        "al-color-secondary-300": "#d5c7aa",
-        "al-color-secondary-400": "#c0b191",
-        "al-color-secondary-500": "#a49981",
-        "al-color-secondary-600": "#958156",
-        "al-color-secondary-700": "#78643b",
-        "al-color-secondary-800": "#534422",
-        "al-color-secondary-900": "#191306",
-        "al-color-secondary-alpha-100-10": "rgba(245, 238, 224, 0.1)",
-        "al-color-secondary-alpha-100-30": "rgba(245, 238, 224, 0.3)",
-        "al-color-secondary-alpha-100-60": "rgba(245, 238, 224, 0.6)",
-        "al-color-secondary-alpha-100-80": "rgba(245, 238, 224, 0.8)",
-        "al-color-secondary-alpha-500-10": "rgba(164, 153, 129, 0.1)",
-        "al-color-secondary-alpha-500-30": "rgba(164, 153, 129, 0.3)",
-        "al-color-secondary-alpha-500-60": "rgba(164, 153, 129, 0.6)",
-        "al-color-secondary-alpha-500-80": "rgba(164, 153, 129, 0.8)",
-        "al-color-secondary-alpha-900-10": "rgba(25, 19, 6, 0.1)",
-        "al-color-secondary-alpha-900-30": "rgba(25, 19, 6, 0.3)",
-        "al-color-secondary-alpha-900-60": "rgba(25, 19, 6, 0.6)",
-        "al-color-secondary-alpha-900-80": "rgba(25, 19, 6, 0.8)",
-        "al-color-success-100": "#e6f4ec",
-        "al-color-success-200": "#cbe8d6",
-        "al-color-success-300": "#8be1b0",
-        "al-color-success-400": "#4cd98a",
-        "al-color-success-500": "#188a4e",
-        "al-color-success-600": "#157b46",
-        "al-color-success-700": "#1a633a",
-        "al-color-success-800": "#1e4a2e",
-        "al-color-success-900": "#14301f",
-        "al-color-tertiary-100": "#e9f1f1",
-        "al-color-tertiary-200": "#d1e1e1",
-        "al-color-tertiary-300": "#bbd3d3",
-        "al-color-tertiary-400": "#a2c2c3",
-        "al-color-tertiary-500": "#8bb3b4",
-        "al-color-tertiary-600": "#649a9b",
-        "al-color-tertiary-700": "#4c7576",
-        "al-color-tertiary-800": "#324d4d",
-        "al-color-tertiary-900": "#0c1213",
-        "al-color-tertiary-alpha-100-10": "rgba(233, 241, 241, 0.1)",
-        "al-color-tertiary-alpha-100-30": "rgba(233, 241, 241, 0.3)",
-        "al-color-tertiary-alpha-100-60": "rgba(233, 241, 241, 0.6)",
-        "al-color-tertiary-alpha-100-80": "rgba(233, 241, 241, 0.8)",
-        "al-color-tertiary-alpha-500-10": "rgba(139, 179, 180, 0.1)",
-        "al-color-tertiary-alpha-500-30": "rgba(139, 179, 180, 0.3)",
-        "al-color-tertiary-alpha-500-60": "rgba(139, 179, 180, 0.6)",
-        "al-color-tertiary-alpha-500-80": "rgba(139, 179, 180, 0.8)",
-        "al-color-tertiary-alpha-900-10": "rgba(12, 18, 19, 0.1)",
-        "al-color-tertiary-alpha-900-30": "rgba(12, 18, 19, 0.3)",
-        "al-color-tertiary-alpha-900-60": "rgba(12, 18, 19, 0.6)",
-        "al-color-tertiary-alpha-900-80": "rgba(12, 18, 19, 0.8)",
-        "al-color-transparent-0": "rgba(0, 0, 0, 0)",
-        "al-color-warning-100": "#faf1da",
-        "al-color-warning-200": "#eedfb4",
-        "al-color-warning-300": "#f1cc7b",
-        "al-color-warning-400": "#f5b942",
-        "al-color-warning-500": "#996b00",
-        "al-color-warning-600": "#906500",
-        "al-color-warning-700": "#6d510e",
-        "al-color-warning-800": "#4a3c1c",
-        "al-color-warning-900": "#2f2610",
         "al-theme-color-background-neutral-weak": "#181714",
         "al-theme-color-background-neutral-default": "#232019",
         "al-theme-color-background-neutral-strong": "#322e26",
@@ -1092,11 +737,6 @@
         "al-theme-color-background-secondary-default": "#f3f1eb",
         "al-theme-color-background-secondary-strong": "#cfc9bc",
         "al-theme-color-background-secondary-bold": "#a49981",
-        "al-theme-color-background-tertiary-faint": "#324d4d",
-        "al-theme-color-background-tertiary-weak": "#4c7576",
-        "al-theme-color-background-tertiary-default": "#a2c2c3",
-        "al-theme-color-background-tertiary-strong": "#bbd3d3",
-        "al-theme-color-background-tertiary-bold": "#d1e1e1",
         "al-theme-color-background-info-faint": "#751600",
         "al-theme-color-background-info-weak": "#751600",
         "al-theme-color-background-info-default": "#ff7152",
@@ -1136,11 +776,6 @@
         "al-theme-color-content-secondary-default": "#cfc9bc",
         "al-theme-color-content-secondary-strong": "#a49981",
         "al-theme-color-content-secondary-bold": "#e2e0da",
-        "al-theme-color-content-tertiary-faint": "#4c7576",
-        "al-theme-color-content-tertiary-weak": "#324d4d",
-        "al-theme-color-content-tertiary-default": "#bbd3d3",
-        "al-theme-color-content-tertiary-strong": "#a2c2c3",
-        "al-theme-color-content-tertiary-bold": "#d1e1e1",
         "al-theme-color-content-info-faint": "#b32100",
         "al-theme-color-content-info-weak": "#1f0600",
         "al-theme-color-content-info-default": "#ff9780",
@@ -1178,11 +813,6 @@
         "al-theme-color-border-secondary-default": "#cfc9bc",
         "al-theme-color-border-secondary-strong": "#e2e0da",
         "al-theme-color-border-secondary-bold": "#f3f1eb",
-        "al-theme-color-border-tertiary-faint": "#0c1213",
-        "al-theme-color-border-tertiary-weak": "#324d4d",
-        "al-theme-color-border-tertiary-default": "#a2c2c3",
-        "al-theme-color-border-tertiary-strong": "#bbd3d3",
-        "al-theme-color-border-tertiary-bold": "#d1e1e1",
         "al-theme-color-border-info-faint": "#1f0600",
         "al-theme-color-border-info-weak": "#751600",
         "al-theme-color-border-info-default": "#ff7152",
@@ -1211,7 +841,6 @@
         "al-theme-color-shadow-neutral": "rgba(253, 252, 250, 0.3)",
         "al-theme-color-shadow-primary": "rgba(255, 222, 214, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(245, 238, 224, 0.3)",
-        "al-theme-color-shadow-tertiary": "rgba(233, 241, 241, 0.3)",
         "al-theme-color-inverse-100": "#fdfcfa",
         "al-theme-color-inverse-200": "#f3f1eb",
         "al-theme-color-inverse-300": "#e2e0da",
@@ -1239,9 +868,52 @@
         "al-theme-color-dataviz-muted": "#a49981",
         "al-theme-color-header-background": "#232019",
         "al-theme-color-body-background": "#181714",
-        "al-theme-color-focus-ring": "#f05735"
-      },
-      "southleft:light": {
+        "al-theme-color-focus-ring": "#f05735",
+        "al-color-primary-100": "#ffded6",
+        "al-color-primary-200": "#ffb8a8",
+        "al-color-primary-300": "#ff9780",
+        "al-color-primary-400": "#ff7152",
+        "al-color-primary-500": "#f05735",
+        "al-color-primary-600": "#eb2b00",
+        "al-color-primary-700": "#b32100",
+        "al-color-primary-800": "#751600",
+        "al-color-primary-900": "#1f0600",
+        "al-color-secondary-100": "#f5eee0",
+        "al-color-secondary-200": "#e6dac1",
+        "al-color-secondary-300": "#d5c7aa",
+        "al-color-secondary-400": "#c0b191",
+        "al-color-secondary-500": "#a49981",
+        "al-color-secondary-600": "#958156",
+        "al-color-secondary-700": "#78643b",
+        "al-color-secondary-800": "#534422",
+        "al-color-secondary-900": "#191306",
+        "al-color-info-100": "#dbe5ff",
+        "al-color-info-200": "#b3c7ff",
+        "al-color-info-300": "#8fadff",
+        "al-color-info-400": "#6b93ff",
+        "al-color-info-500": "#4375ff",
+        "al-color-info-600": "#2f62ef",
+        "al-color-info-700": "#2d56ca",
+        "al-color-info-800": "#0c3197",
+        "al-color-info-900": "#000b29",
+        "al-color-success-100": "#e6f4ec",
+        "al-color-success-200": "#cbe8d6",
+        "al-color-success-300": "#8be1b0",
+        "al-color-success-400": "#4cd98a",
+        "al-color-success-500": "#188a4e",
+        "al-color-success-600": "#157b46",
+        "al-color-success-700": "#1a633a",
+        "al-color-success-800": "#1e4a2e",
+        "al-color-success-900": "#14301f",
+        "al-color-warning-100": "#faf1da",
+        "al-color-warning-200": "#eedfb4",
+        "al-color-warning-300": "#f1cc7b",
+        "al-color-warning-400": "#f5b942",
+        "al-color-warning-500": "#996b00",
+        "al-color-warning-600": "#906500",
+        "al-color-warning-700": "#6d510e",
+        "al-color-warning-800": "#4a3c1c",
+        "al-color-warning-900": "#2f2610",
         "al-color-danger-100": "#fdecec",
         "al-color-danger-200": "#f5d2d4",
         "al-color-danger-300": "#ff8b92",
@@ -1251,6 +923,19 @@
         "al-color-danger-700": "#bf323c",
         "al-color-danger-800": "#4d2327",
         "al-color-danger-900": "#38191c",
+        "al-color-neutral-100": "#fdfcfa",
+        "al-color-neutral-200": "#f3f1eb",
+        "al-color-neutral-300": "#e2e0da",
+        "al-color-neutral-400": "#cfc9bc",
+        "al-color-neutral-500": "#a49981",
+        "al-color-neutral-600": "#5f5747",
+        "al-color-neutral-700": "#4a453a",
+        "al-color-neutral-800": "#322e26",
+        "al-color-neutral-850": "#232019",
+        "al-color-neutral-900": "#181714",
+        "al-color-transparent-0": "rgba(0, 0, 0, 0)"
+      },
+      "southleft:light": {
         "al-color-dataviz-blue-200": "#9ec5f4",
         "al-color-dataviz-blue-250": "#86b6ef",
         "al-color-dataviz-blue-300": "#6da7ec",
@@ -1275,141 +960,6 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-red-light": "#e34948",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-info-100": "#dbe5ff",
-        "al-color-info-200": "#b3c7ff",
-        "al-color-info-300": "#8fadff",
-        "al-color-info-400": "#6b93ff",
-        "al-color-info-500": "#4375ff",
-        "al-color-info-600": "#2f62ef",
-        "al-color-info-700": "#2d56ca",
-        "al-color-info-800": "#0c3197",
-        "al-color-info-900": "#000b29",
-        "al-color-neutral-100": "#fdfcfa",
-        "al-color-neutral-200": "#f3f1eb",
-        "al-color-neutral-300": "#e2e0da",
-        "al-color-neutral-400": "#cfc9bc",
-        "al-color-neutral-500": "#a49981",
-        "al-color-neutral-600": "#5f5747",
-        "al-color-neutral-700": "#4a453a",
-        "al-color-neutral-800": "#322e26",
-        "al-color-neutral-850": "#232019",
-        "al-color-neutral-900": "#181714",
-        "al-color-neutral-alpha-100-10": "rgba(253, 252, 250, 0.1)",
-        "al-color-neutral-alpha-100-30": "rgba(253, 252, 250, 0.3)",
-        "al-color-neutral-alpha-100-60": "rgba(253, 252, 250, 0.6)",
-        "al-color-neutral-alpha-100-80": "rgba(253, 252, 250, 0.8)",
-        "al-color-neutral-alpha-300-10": "rgba(226, 224, 218, 0.1)",
-        "al-color-neutral-alpha-300-30": "rgba(226, 224, 218, 0.3)",
-        "al-color-neutral-alpha-300-60": "rgba(226, 224, 218, 0.6)",
-        "al-color-neutral-alpha-300-80": "rgba(226, 224, 218, 0.8)",
-        "al-color-neutral-alpha-500-10": "rgba(164, 153, 129, 0.1)",
-        "al-color-neutral-alpha-500-30": "rgba(164, 153, 129, 0.3)",
-        "al-color-neutral-alpha-500-60": "rgba(164, 153, 129, 0.6)",
-        "al-color-neutral-alpha-500-80": "rgba(164, 153, 129, 0.8)",
-        "al-color-neutral-alpha-900-10": "rgba(24, 23, 20, 0.1)",
-        "al-color-neutral-alpha-900-30": "rgba(24, 23, 20, 0.3)",
-        "al-color-neutral-alpha-900-60": "rgba(24, 23, 20, 0.6)",
-        "al-color-neutral-alpha-900-80": "rgba(24, 23, 20, 0.8)",
-        "al-color-neutral-dark-100": "#d9d9d9",
-        "al-color-neutral-dark-200": "#b0b0b0",
-        "al-color-neutral-dark-300": "#8a8a8a",
-        "al-color-neutral-dark-400": "#616161",
-        "al-color-neutral-dark-500": "#3a3a3a",
-        "al-color-neutral-dark-600": "#2e2e2e",
-        "al-color-neutral-dark-700": "#181818",
-        "al-color-neutral-dark-800": "#101010",
-        "al-color-neutral-dark-900": "#000000",
-        "al-color-neutral-light-100": "#ffffff",
-        "al-color-neutral-light-200": "#f8f8f6",
-        "al-color-neutral-light-300": "#f4f3f1",
-        "al-color-neutral-light-400": "#f2f1ee",
-        "al-color-neutral-light-500": "#edece8",
-        "al-color-neutral-light-600": "#e9e7e2",
-        "al-color-neutral-light-700": "#e6e5e0",
-        "al-color-neutral-light-800": "#e2e0da",
-        "al-color-neutral-light-900": "#bdb39e",
-        "al-color-primary-100": "#ffded6",
-        "al-color-primary-200": "#ffb8a8",
-        "al-color-primary-300": "#ff9780",
-        "al-color-primary-400": "#ff7152",
-        "al-color-primary-500": "#f05735",
-        "al-color-primary-600": "#eb2b00",
-        "al-color-primary-700": "#b32100",
-        "al-color-primary-800": "#751600",
-        "al-color-primary-900": "#1f0600",
-        "al-color-primary-alpha-100-10": "rgba(255, 222, 214, 0.1)",
-        "al-color-primary-alpha-100-30": "rgba(255, 222, 214, 0.3)",
-        "al-color-primary-alpha-100-60": "rgba(255, 222, 214, 0.6)",
-        "al-color-primary-alpha-100-80": "rgba(255, 222, 214, 0.8)",
-        "al-color-primary-alpha-500-10": "rgba(240, 87, 53, 0.1)",
-        "al-color-primary-alpha-500-30": "rgba(240, 87, 53, 0.3)",
-        "al-color-primary-alpha-500-60": "rgba(240, 87, 53, 0.6)",
-        "al-color-primary-alpha-500-80": "rgba(240, 87, 53, 0.8)",
-        "al-color-primary-alpha-900-10": "rgba(31, 6, 0, 0.1)",
-        "al-color-primary-alpha-900-30": "rgba(31, 6, 0, 0.3)",
-        "al-color-primary-alpha-900-60": "rgba(31, 6, 0, 0.6)",
-        "al-color-primary-alpha-900-80": "rgba(31, 6, 0, 0.8)",
-        "al-color-secondary-100": "#f5eee0",
-        "al-color-secondary-200": "#e6dac1",
-        "al-color-secondary-300": "#d5c7aa",
-        "al-color-secondary-400": "#c0b191",
-        "al-color-secondary-500": "#a49981",
-        "al-color-secondary-600": "#958156",
-        "al-color-secondary-700": "#78643b",
-        "al-color-secondary-800": "#534422",
-        "al-color-secondary-900": "#191306",
-        "al-color-secondary-alpha-100-10": "rgba(245, 238, 224, 0.1)",
-        "al-color-secondary-alpha-100-30": "rgba(245, 238, 224, 0.3)",
-        "al-color-secondary-alpha-100-60": "rgba(245, 238, 224, 0.6)",
-        "al-color-secondary-alpha-100-80": "rgba(245, 238, 224, 0.8)",
-        "al-color-secondary-alpha-500-10": "rgba(164, 153, 129, 0.1)",
-        "al-color-secondary-alpha-500-30": "rgba(164, 153, 129, 0.3)",
-        "al-color-secondary-alpha-500-60": "rgba(164, 153, 129, 0.6)",
-        "al-color-secondary-alpha-500-80": "rgba(164, 153, 129, 0.8)",
-        "al-color-secondary-alpha-900-10": "rgba(25, 19, 6, 0.1)",
-        "al-color-secondary-alpha-900-30": "rgba(25, 19, 6, 0.3)",
-        "al-color-secondary-alpha-900-60": "rgba(25, 19, 6, 0.6)",
-        "al-color-secondary-alpha-900-80": "rgba(25, 19, 6, 0.8)",
-        "al-color-success-100": "#e6f4ec",
-        "al-color-success-200": "#cbe8d6",
-        "al-color-success-300": "#8be1b0",
-        "al-color-success-400": "#4cd98a",
-        "al-color-success-500": "#188a4e",
-        "al-color-success-600": "#157b46",
-        "al-color-success-700": "#1a633a",
-        "al-color-success-800": "#1e4a2e",
-        "al-color-success-900": "#14301f",
-        "al-color-tertiary-100": "#e9f1f1",
-        "al-color-tertiary-200": "#d1e1e1",
-        "al-color-tertiary-300": "#bbd3d3",
-        "al-color-tertiary-400": "#a2c2c3",
-        "al-color-tertiary-500": "#8bb3b4",
-        "al-color-tertiary-600": "#649a9b",
-        "al-color-tertiary-700": "#4c7576",
-        "al-color-tertiary-800": "#324d4d",
-        "al-color-tertiary-900": "#0c1213",
-        "al-color-tertiary-alpha-100-10": "rgba(233, 241, 241, 0.1)",
-        "al-color-tertiary-alpha-100-30": "rgba(233, 241, 241, 0.3)",
-        "al-color-tertiary-alpha-100-60": "rgba(233, 241, 241, 0.6)",
-        "al-color-tertiary-alpha-100-80": "rgba(233, 241, 241, 0.8)",
-        "al-color-tertiary-alpha-500-10": "rgba(139, 179, 180, 0.1)",
-        "al-color-tertiary-alpha-500-30": "rgba(139, 179, 180, 0.3)",
-        "al-color-tertiary-alpha-500-60": "rgba(139, 179, 180, 0.6)",
-        "al-color-tertiary-alpha-500-80": "rgba(139, 179, 180, 0.8)",
-        "al-color-tertiary-alpha-900-10": "rgba(12, 18, 19, 0.1)",
-        "al-color-tertiary-alpha-900-30": "rgba(12, 18, 19, 0.3)",
-        "al-color-tertiary-alpha-900-60": "rgba(12, 18, 19, 0.6)",
-        "al-color-tertiary-alpha-900-80": "rgba(12, 18, 19, 0.8)",
-        "al-color-transparent-0": "rgba(0, 0, 0, 0)",
-        "al-color-warning-100": "#faf1da",
-        "al-color-warning-200": "#eedfb4",
-        "al-color-warning-300": "#f1cc7b",
-        "al-color-warning-400": "#f5b942",
-        "al-color-warning-500": "#996b00",
-        "al-color-warning-600": "#906500",
-        "al-color-warning-700": "#6d510e",
-        "al-color-warning-800": "#4a3c1c",
-        "al-color-warning-900": "#2f2610",
         "al-theme-color-background-neutral-weak": "#f3f1eb",
         "al-theme-color-background-neutral-default": "#fdfcfa",
         "al-theme-color-background-neutral-strong": "#e2e0da",
@@ -1424,11 +974,6 @@
         "al-theme-color-background-secondary-default": "#322e26",
         "al-theme-color-background-secondary-strong": "#5f5747",
         "al-theme-color-background-secondary-bold": "#a49981",
-        "al-theme-color-background-tertiary-faint": "#e9f1f1",
-        "al-theme-color-background-tertiary-weak": "#d1e1e1",
-        "al-theme-color-background-tertiary-default": "#8bb3b4",
-        "al-theme-color-background-tertiary-strong": "#649a9b",
-        "al-theme-color-background-tertiary-bold": "#4c7576",
         "al-theme-color-background-info-faint": "#ffded6",
         "al-theme-color-background-info-weak": "#ffded6",
         "al-theme-color-background-info-default": "#f05735",
@@ -1468,11 +1013,6 @@
         "al-theme-color-content-secondary-default": "#5f5747",
         "al-theme-color-content-secondary-strong": "#cfc9bc",
         "al-theme-color-content-secondary-bold": "#322e26",
-        "al-theme-color-content-tertiary-faint": "#d1e1e1",
-        "al-theme-color-content-tertiary-weak": "#bbd3d3",
-        "al-theme-color-content-tertiary-default": "#649a9b",
-        "al-theme-color-content-tertiary-strong": "#4c7576",
-        "al-theme-color-content-tertiary-bold": "#324d4d",
         "al-theme-color-content-info-faint": "#ffb8a8",
         "al-theme-color-content-info-weak": "#fdfcfa",
         "al-theme-color-content-info-default": "#eb2b00",
@@ -1510,11 +1050,6 @@
         "al-theme-color-border-secondary-default": "#322e26",
         "al-theme-color-border-secondary-strong": "#5f5747",
         "al-theme-color-border-secondary-bold": "#a49981",
-        "al-theme-color-border-tertiary-faint": "#e9f1f1",
-        "al-theme-color-border-tertiary-weak": "#d1e1e1",
-        "al-theme-color-border-tertiary-default": "#8bb3b4",
-        "al-theme-color-border-tertiary-strong": "#649a9b",
-        "al-theme-color-border-tertiary-bold": "#4c7576",
         "al-theme-color-border-info-faint": "#ffded6",
         "al-theme-color-border-info-weak": "#ffb8a8",
         "al-theme-color-border-info-default": "#f05735",
@@ -1543,7 +1078,6 @@
         "al-theme-color-shadow-neutral": "rgba(24, 23, 20, 0.3)",
         "al-theme-color-shadow-primary": "rgba(31, 6, 0, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(25, 19, 6, 0.3)",
-        "al-theme-color-shadow-tertiary": "rgba(12, 18, 19, 0.3)",
         "al-theme-color-inverse-100": "#181714",
         "al-theme-color-inverse-200": "#322e26",
         "al-theme-color-inverse-300": "#4a453a",
@@ -1571,7 +1105,72 @@
         "al-theme-color-dataviz-muted": "#5f5747",
         "al-theme-color-header-background": "#e2e0da",
         "al-theme-color-body-background": "#f3f1eb",
-        "al-theme-color-focus-ring": "#f05735"
+        "al-theme-color-focus-ring": "#f05735",
+        "al-color-primary-100": "#ffded6",
+        "al-color-primary-200": "#ffb8a8",
+        "al-color-primary-300": "#ff9780",
+        "al-color-primary-400": "#ff7152",
+        "al-color-primary-500": "#f05735",
+        "al-color-primary-600": "#eb2b00",
+        "al-color-primary-700": "#b32100",
+        "al-color-primary-800": "#751600",
+        "al-color-primary-900": "#1f0600",
+        "al-color-secondary-100": "#f5eee0",
+        "al-color-secondary-200": "#e6dac1",
+        "al-color-secondary-300": "#d5c7aa",
+        "al-color-secondary-400": "#c0b191",
+        "al-color-secondary-500": "#a49981",
+        "al-color-secondary-600": "#958156",
+        "al-color-secondary-700": "#78643b",
+        "al-color-secondary-800": "#534422",
+        "al-color-secondary-900": "#191306",
+        "al-color-info-100": "#dbe5ff",
+        "al-color-info-200": "#b3c7ff",
+        "al-color-info-300": "#8fadff",
+        "al-color-info-400": "#6b93ff",
+        "al-color-info-500": "#4375ff",
+        "al-color-info-600": "#2f62ef",
+        "al-color-info-700": "#2d56ca",
+        "al-color-info-800": "#0c3197",
+        "al-color-info-900": "#000b29",
+        "al-color-success-100": "#e6f4ec",
+        "al-color-success-200": "#cbe8d6",
+        "al-color-success-300": "#8be1b0",
+        "al-color-success-400": "#4cd98a",
+        "al-color-success-500": "#188a4e",
+        "al-color-success-600": "#157b46",
+        "al-color-success-700": "#1a633a",
+        "al-color-success-800": "#1e4a2e",
+        "al-color-success-900": "#14301f",
+        "al-color-warning-100": "#faf1da",
+        "al-color-warning-200": "#eedfb4",
+        "al-color-warning-300": "#f1cc7b",
+        "al-color-warning-400": "#f5b942",
+        "al-color-warning-500": "#996b00",
+        "al-color-warning-600": "#906500",
+        "al-color-warning-700": "#6d510e",
+        "al-color-warning-800": "#4a3c1c",
+        "al-color-warning-900": "#2f2610",
+        "al-color-danger-100": "#fdecec",
+        "al-color-danger-200": "#f5d2d4",
+        "al-color-danger-300": "#ff8b92",
+        "al-color-danger-400": "#ff6d76",
+        "al-color-danger-500": "#d63d47",
+        "al-color-danger-600": "#cc2b36",
+        "al-color-danger-700": "#bf323c",
+        "al-color-danger-800": "#4d2327",
+        "al-color-danger-900": "#38191c",
+        "al-color-neutral-100": "#fdfcfa",
+        "al-color-neutral-200": "#f3f1eb",
+        "al-color-neutral-300": "#e2e0da",
+        "al-color-neutral-400": "#cfc9bc",
+        "al-color-neutral-500": "#a49981",
+        "al-color-neutral-600": "#5f5747",
+        "al-color-neutral-700": "#4a453a",
+        "al-color-neutral-800": "#322e26",
+        "al-color-neutral-850": "#232019",
+        "al-color-neutral-900": "#181714",
+        "al-color-transparent-0": "rgba(0, 0, 0, 0)"
       }
     },
     "collapsedLadders": {
@@ -2475,29 +2074,6 @@
           }
         }
       },
-      "al-theme-color-content-tertiary-weak": {
-        "fill": "al-theme-color-background-tertiary-default",
-        "min": 4.5,
-        "misleadingName": true,
-        "byScope": {
-          "altitude:dark": {
-            "ratio": 4.79,
-            "passes": true
-          },
-          "altitude:light": {
-            "ratio": 1.45,
-            "passes": false
-          },
-          "southleft:dark": {
-            "ratio": 4.79,
-            "passes": true
-          },
-          "southleft:light": {
-            "ratio": 1.45,
-            "passes": false
-          }
-        }
-      },
       "al-theme-color-content-info-weak": {
         "fill": "al-theme-color-background-info-default",
         "min": 4.5,
@@ -2965,63 +2541,63 @@
       {
         "name": "--al-color-danger-100",
         "value": "#fdecec",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #fdecec in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #fdecec in light and dark alike."
       }
     ],
     "color-danger-200": [
       {
         "name": "--al-color-danger-200",
         "value": "#f5d2d4",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f5d2d4 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #f5d2d4 in light and dark alike."
       }
     ],
     "color-danger-300": [
       {
         "name": "--al-color-danger-300",
         "value": "#ff8b92",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #ff8b92 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #ff8b92 in light and dark alike."
       }
     ],
     "color-danger-400": [
       {
         "name": "--al-color-danger-400",
         "value": "#ff6d76",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #ff6d76 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #ff6d76 in light and dark alike."
       }
     ],
     "color-danger-500": [
       {
         "name": "--al-color-danger-500",
         "value": "#d63d47",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #d63d47 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #d63d47 in light and dark alike."
       }
     ],
     "color-danger-600": [
       {
         "name": "--al-color-danger-600",
         "value": "#cc2b36",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #cc2b36 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #cc2b36 in light and dark alike."
       }
     ],
     "color-danger-700": [
       {
         "name": "--al-color-danger-700",
         "value": "#bf323c",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #bf323c in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #bf323c in light and dark alike."
       }
     ],
     "color-danger-800": [
       {
         "name": "--al-color-danger-800",
         "value": "#4d2327",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #4d2327 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #4d2327 in light and dark alike."
       }
     ],
     "color-danger-900": [
       {
         "name": "--al-color-danger-900",
         "value": "#38191c",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #38191c in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #38191c in light and dark alike."
       }
     ],
     "color-dataviz-aqua": [
@@ -3164,817 +2740,392 @@
       {
         "name": "--al-color-info-100",
         "value": "#dbe5ff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #dbe5ff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #dbe5ff in light and dark alike."
       }
     ],
     "color-info-200": [
       {
         "name": "--al-color-info-200",
         "value": "#b3c7ff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #b3c7ff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #b3c7ff in light and dark alike."
       }
     ],
     "color-info-300": [
       {
         "name": "--al-color-info-300",
         "value": "#8fadff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #8fadff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #8fadff in light and dark alike."
       }
     ],
     "color-info-400": [
       {
         "name": "--al-color-info-400",
         "value": "#6b93ff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #6b93ff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #6b93ff in light and dark alike."
       }
     ],
     "color-info-500": [
       {
         "name": "--al-color-info-500",
         "value": "#4375ff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #4375ff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #4375ff in light and dark alike."
       }
     ],
     "color-info-600": [
       {
         "name": "--al-color-info-600",
         "value": "#2f62ef",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2f62ef in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #2f62ef in light and dark alike."
       }
     ],
     "color-info-700": [
       {
         "name": "--al-color-info-700",
         "value": "#2d56ca",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2d56ca in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #2d56ca in light and dark alike."
       }
     ],
     "color-info-800": [
       {
         "name": "--al-color-info-800",
         "value": "#0c3197",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #0c3197 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #0c3197 in light and dark alike."
       }
     ],
     "color-info-900": [
       {
         "name": "--al-color-info-900",
         "value": "#000b29",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #000b29 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #000b29 in light and dark alike."
       }
     ],
     "color-neutral-100": [
       {
         "name": "--al-color-neutral-100",
         "value": "#ffffff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #ffffff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #ffffff in light and dark alike."
       }
     ],
     "color-neutral-200": [
       {
         "name": "--al-color-neutral-200",
         "value": "#f1f0ea",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #f1f0ea in light and dark alike."
       }
     ],
     "color-neutral-300": [
       {
         "name": "--al-color-neutral-300",
         "value": "#d5d3cc",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #d5d3cc in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and dark alike."
       }
     ],
     "color-neutral-400": [
       {
         "name": "--al-color-neutral-400",
         "value": "#a5a399",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #a5a399 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #a5a399 in light and dark alike."
       }
     ],
     "color-neutral-500": [
       {
         "name": "--al-color-neutral-500",
         "value": "#7c7a70",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #7c7a70 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #7c7a70 in light and dark alike."
       }
     ],
     "color-neutral-600": [
       {
         "name": "--al-color-neutral-600",
         "value": "#6f6b61",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #6f6b61 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and dark alike."
       }
     ],
     "color-neutral-700": [
       {
         "name": "--al-color-neutral-700",
         "value": "#3c3c35",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #3c3c35 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #3c3c35 in light and dark alike."
       }
     ],
     "color-neutral-800": [
       {
         "name": "--al-color-neutral-800",
         "value": "#1d1d1a",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #1d1d1a in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #1d1d1a in light and dark alike."
       }
     ],
     "color-neutral-850": [
       {
         "name": "--al-color-neutral-850",
         "value": "#181816",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #181816 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #181816 in light and dark alike."
       }
     ],
     "color-neutral-900": [
       {
         "name": "--al-color-neutral-900",
         "value": "#131311",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #131311 in light and dark alike."
-      }
-    ],
-    "color-neutral-alpha": [
-      {
-        "name": "--al-color-neutral-alpha-100-10",
-        "value": "rgba(255, 255, 255, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-100-30",
-        "value": "rgba(255, 255, 255, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-100-60",
-        "value": "rgba(255, 255, 255, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-100-80",
-        "value": "rgba(255, 255, 255, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-300-10",
-        "value": "rgba(231, 229, 222, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(231, 229, 222, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-300-30",
-        "value": "rgba(231, 229, 222, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(231, 229, 222, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-300-60",
-        "value": "rgba(231, 229, 222, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(231, 229, 222, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-300-80",
-        "value": "rgba(231, 229, 222, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(231, 229, 222, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-500-10",
-        "value": "rgba(124, 122, 112, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(124, 122, 112, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-500-30",
-        "value": "rgba(124, 122, 112, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(124, 122, 112, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-500-60",
-        "value": "rgba(124, 122, 112, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(124, 122, 112, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-500-80",
-        "value": "rgba(124, 122, 112, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(124, 122, 112, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-900-10",
-        "value": "rgba(19, 19, 17, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(19, 19, 17, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-900-30",
-        "value": "rgba(19, 19, 17, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(19, 19, 17, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-900-60",
-        "value": "rgba(19, 19, 17, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(19, 19, 17, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-alpha-900-80",
-        "value": "rgba(19, 19, 17, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(19, 19, 17, 0.8) in light and dark alike."
-      }
-    ],
-    "color-neutral-dark": [
-      {
-        "name": "--al-color-neutral-dark-100",
-        "value": "#d9d9d9",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #d9d9d9 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-200",
-        "value": "#b0b0b0",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #b0b0b0 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-300",
-        "value": "#8a8a8a",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #8a8a8a in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-400",
-        "value": "#616161",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #616161 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-500",
-        "value": "#3a3a3a",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #3a3a3a in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-600",
-        "value": "#2e2e2e",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2e2e2e in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-700",
-        "value": "#181818",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #181818 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-800",
-        "value": "#101010",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #101010 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-dark-900",
-        "value": "#000000",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #000000 in light and dark alike."
-      }
-    ],
-    "color-neutral-light": [
-      {
-        "name": "--al-color-neutral-light-100",
-        "value": "#ffffff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #ffffff in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-200",
-        "value": "#f8f8f6",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f8f8f6 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-300",
-        "value": "#f4f3f1",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f4f3f1 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-400",
-        "value": "#f2f1ee",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f2f1ee in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-500",
-        "value": "#edece8",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #edece8 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-600",
-        "value": "#e9e7e2",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e9e7e2 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-700",
-        "value": "#e6e5e0",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e6e5e0 in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-800",
-        "value": "#e2e0da",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e2e0da in light and dark alike."
-      },
-      {
-        "name": "--al-color-neutral-light-900",
-        "value": "#bdb39e",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #bdb39e in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #131311 in light and dark alike."
       }
     ],
     "color-primary-100": [
       {
         "name": "--al-color-primary-100",
         "value": "#e9eefc",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e9eefc in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and dark alike."
       }
     ],
     "color-primary-200": [
       {
         "name": "--al-color-primary-200",
         "value": "#d4dff8",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #d4dff8 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #d4dff8 in light and dark alike."
       }
     ],
     "color-primary-300": [
       {
         "name": "--al-color-primary-300",
         "value": "#a3b5ff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #a3b5ff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #a3b5ff in light and dark alike."
       }
     ],
     "color-primary-400": [
       {
         "name": "--al-color-primary-400",
         "value": "#8ea6ff",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #8ea6ff in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #8ea6ff in light and dark alike."
       }
     ],
     "color-primary-500": [
       {
         "name": "--al-color-primary-500",
         "value": "#2e5ce6",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2e5ce6 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and dark alike."
       }
     ],
     "color-primary-600": [
       {
         "name": "--al-color-primary-600",
         "value": "#2450cc",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2450cc in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #2450cc in light and dark alike."
       }
     ],
     "color-primary-700": [
       {
         "name": "--al-color-primary-700",
         "value": "#303d66",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #303d66 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #303d66 in light and dark alike."
       }
     ],
     "color-primary-800": [
       {
         "name": "--al-color-primary-800",
         "value": "#2b3a63",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2b3a63 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #2b3a63 in light and dark alike."
       }
     ],
     "color-primary-900": [
       {
         "name": "--al-color-primary-900",
         "value": "#0e1834",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #0e1834 in light and dark alike."
-      }
-    ],
-    "color-primary-alpha": [
-      {
-        "name": "--al-color-primary-alpha-100-10",
-        "value": "rgba(233, 238, 252, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 238, 252, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-100-30",
-        "value": "rgba(233, 238, 252, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 238, 252, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-100-60",
-        "value": "rgba(233, 238, 252, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 238, 252, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-100-80",
-        "value": "rgba(233, 238, 252, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 238, 252, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-500-10",
-        "value": "rgba(46, 92, 230, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(46, 92, 230, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-500-30",
-        "value": "rgba(46, 92, 230, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(46, 92, 230, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-500-60",
-        "value": "rgba(46, 92, 230, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(46, 92, 230, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-500-80",
-        "value": "rgba(46, 92, 230, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(46, 92, 230, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-900-10",
-        "value": "rgba(14, 24, 52, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(14, 24, 52, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-900-30",
-        "value": "rgba(14, 24, 52, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(14, 24, 52, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-900-60",
-        "value": "rgba(14, 24, 52, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(14, 24, 52, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-primary-alpha-900-80",
-        "value": "rgba(14, 24, 52, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(14, 24, 52, 0.8) in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #0e1834 in light and dark alike."
       }
     ],
     "color-secondary-100": [
       {
         "name": "--al-color-secondary-100",
         "value": "#f5eee0",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f5eee0 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #f5eee0 in light and dark alike."
       }
     ],
     "color-secondary-200": [
       {
         "name": "--al-color-secondary-200",
         "value": "#e6dac1",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e6dac1 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #e6dac1 in light and dark alike."
       }
     ],
     "color-secondary-300": [
       {
         "name": "--al-color-secondary-300",
         "value": "#d5c7aa",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #d5c7aa in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #d5c7aa in light and dark alike."
       }
     ],
     "color-secondary-400": [
       {
         "name": "--al-color-secondary-400",
         "value": "#c0b191",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #c0b191 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #c0b191 in light and dark alike."
       }
     ],
     "color-secondary-500": [
       {
         "name": "--al-color-secondary-500",
         "value": "#a49981",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #a49981 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #a49981 in light and dark alike."
       }
     ],
     "color-secondary-600": [
       {
         "name": "--al-color-secondary-600",
         "value": "#958156",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #958156 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #958156 in light and dark alike."
       }
     ],
     "color-secondary-700": [
       {
         "name": "--al-color-secondary-700",
         "value": "#78643b",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #78643b in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #78643b in light and dark alike."
       }
     ],
     "color-secondary-800": [
       {
         "name": "--al-color-secondary-800",
         "value": "#534422",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #534422 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #534422 in light and dark alike."
       }
     ],
     "color-secondary-900": [
       {
         "name": "--al-color-secondary-900",
         "value": "#191306",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #191306 in light and dark alike."
-      }
-    ],
-    "color-secondary-alpha": [
-      {
-        "name": "--al-color-secondary-alpha-100-10",
-        "value": "rgba(245, 238, 224, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(245, 238, 224, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-100-30",
-        "value": "rgba(245, 238, 224, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(245, 238, 224, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-100-60",
-        "value": "rgba(245, 238, 224, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(245, 238, 224, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-100-80",
-        "value": "rgba(245, 238, 224, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(245, 238, 224, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-500-10",
-        "value": "rgba(164, 153, 129, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(164, 153, 129, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-500-30",
-        "value": "rgba(164, 153, 129, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(164, 153, 129, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-500-60",
-        "value": "rgba(164, 153, 129, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(164, 153, 129, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-500-80",
-        "value": "rgba(164, 153, 129, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(164, 153, 129, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-900-10",
-        "value": "rgba(25, 19, 6, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(25, 19, 6, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-900-30",
-        "value": "rgba(25, 19, 6, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(25, 19, 6, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-900-60",
-        "value": "rgba(25, 19, 6, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(25, 19, 6, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-secondary-alpha-900-80",
-        "value": "rgba(25, 19, 6, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(25, 19, 6, 0.8) in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #191306 in light and dark alike."
       }
     ],
     "color-success-100": [
       {
         "name": "--al-color-success-100",
         "value": "#e6f4ec",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e6f4ec in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #e6f4ec in light and dark alike."
       }
     ],
     "color-success-200": [
       {
         "name": "--al-color-success-200",
         "value": "#cbe8d6",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #cbe8d6 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #cbe8d6 in light and dark alike."
       }
     ],
     "color-success-300": [
       {
         "name": "--al-color-success-300",
         "value": "#8be1b0",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #8be1b0 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #8be1b0 in light and dark alike."
       }
     ],
     "color-success-400": [
       {
         "name": "--al-color-success-400",
         "value": "#4cd98a",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #4cd98a in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #4cd98a in light and dark alike."
       }
     ],
     "color-success-500": [
       {
         "name": "--al-color-success-500",
         "value": "#188a4e",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #188a4e in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #188a4e in light and dark alike."
       }
     ],
     "color-success-600": [
       {
         "name": "--al-color-success-600",
         "value": "#157b46",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #157b46 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #157b46 in light and dark alike."
       }
     ],
     "color-success-700": [
       {
         "name": "--al-color-success-700",
         "value": "#1a633a",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #1a633a in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #1a633a in light and dark alike."
       }
     ],
     "color-success-800": [
       {
         "name": "--al-color-success-800",
         "value": "#1e4a2e",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #1e4a2e in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #1e4a2e in light and dark alike."
       }
     ],
     "color-success-900": [
       {
         "name": "--al-color-success-900",
         "value": "#14301f",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #14301f in light and dark alike."
-      }
-    ],
-    "color-tertiary-100": [
-      {
-        "name": "--al-color-tertiary-100",
-        "value": "#e9f1f1",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #e9f1f1 in light and dark alike."
-      }
-    ],
-    "color-tertiary-200": [
-      {
-        "name": "--al-color-tertiary-200",
-        "value": "#d1e1e1",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #d1e1e1 in light and dark alike."
-      }
-    ],
-    "color-tertiary-300": [
-      {
-        "name": "--al-color-tertiary-300",
-        "value": "#bbd3d3",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #bbd3d3 in light and dark alike."
-      }
-    ],
-    "color-tertiary-400": [
-      {
-        "name": "--al-color-tertiary-400",
-        "value": "#a2c2c3",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #a2c2c3 in light and dark alike."
-      }
-    ],
-    "color-tertiary-500": [
-      {
-        "name": "--al-color-tertiary-500",
-        "value": "#8bb3b4",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #8bb3b4 in light and dark alike."
-      }
-    ],
-    "color-tertiary-600": [
-      {
-        "name": "--al-color-tertiary-600",
-        "value": "#649a9b",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #649a9b in light and dark alike."
-      }
-    ],
-    "color-tertiary-700": [
-      {
-        "name": "--al-color-tertiary-700",
-        "value": "#4c7576",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #4c7576 in light and dark alike."
-      }
-    ],
-    "color-tertiary-800": [
-      {
-        "name": "--al-color-tertiary-800",
-        "value": "#324d4d",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #324d4d in light and dark alike."
-      }
-    ],
-    "color-tertiary-900": [
-      {
-        "name": "--al-color-tertiary-900",
-        "value": "#0c1213",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #0c1213 in light and dark alike."
-      }
-    ],
-    "color-tertiary-alpha": [
-      {
-        "name": "--al-color-tertiary-alpha-100-10",
-        "value": "rgba(233, 241, 241, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 241, 241, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-100-30",
-        "value": "rgba(233, 241, 241, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 241, 241, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-100-60",
-        "value": "rgba(233, 241, 241, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 241, 241, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-100-80",
-        "value": "rgba(233, 241, 241, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(233, 241, 241, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-500-10",
-        "value": "rgba(139, 179, 180, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(139, 179, 180, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-500-30",
-        "value": "rgba(139, 179, 180, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(139, 179, 180, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-500-60",
-        "value": "rgba(139, 179, 180, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(139, 179, 180, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-500-80",
-        "value": "rgba(139, 179, 180, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(139, 179, 180, 0.8) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-900-10",
-        "value": "rgba(12, 18, 19, 0.1)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(12, 18, 19, 0.1) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-900-30",
-        "value": "rgba(12, 18, 19, 0.3)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(12, 18, 19, 0.3) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-900-60",
-        "value": "rgba(12, 18, 19, 0.6)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(12, 18, 19, 0.6) in light and dark alike."
-      },
-      {
-        "name": "--al-color-tertiary-alpha-900-80",
-        "value": "rgba(12, 18, 19, 0.8)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(12, 18, 19, 0.8) in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #14301f in light and dark alike."
       }
     ],
     "color-transparent-0": [
       {
         "name": "--al-color-transparent-0",
         "value": "rgba(0, 0, 0, 0)",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to rgba(0, 0, 0, 0) in light and dark alike."
+        "description": "Token in the primitive layer; resolves to rgba(0, 0, 0, 0) in light and dark alike."
       }
     ],
     "color-warning-100": [
       {
         "name": "--al-color-warning-100",
         "value": "#faf1da",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #faf1da in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #faf1da in light and dark alike."
       }
     ],
     "color-warning-200": [
       {
         "name": "--al-color-warning-200",
         "value": "#eedfb4",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #eedfb4 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #eedfb4 in light and dark alike."
       }
     ],
     "color-warning-300": [
       {
         "name": "--al-color-warning-300",
         "value": "#f1cc7b",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f1cc7b in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #f1cc7b in light and dark alike."
       }
     ],
     "color-warning-400": [
       {
         "name": "--al-color-warning-400",
         "value": "#f5b942",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #f5b942 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #f5b942 in light and dark alike."
       }
     ],
     "color-warning-500": [
       {
         "name": "--al-color-warning-500",
         "value": "#996b00",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #996b00 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #996b00 in light and dark alike."
       }
     ],
     "color-warning-600": [
       {
         "name": "--al-color-warning-600",
         "value": "#906500",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #906500 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #906500 in light and dark alike."
       }
     ],
     "color-warning-700": [
       {
         "name": "--al-color-warning-700",
         "value": "#6d510e",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #6d510e in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #6d510e in light and dark alike."
       }
     ],
     "color-warning-800": [
       {
         "name": "--al-color-warning-800",
         "value": "#4a3c1c",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #4a3c1c in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #4a3c1c in light and dark alike."
       }
     ],
     "color-warning-900": [
       {
         "name": "--al-color-warning-900",
         "value": "#2f2610",
-        "description": "Color token in the primitive layer (tier 1), legal in color/background-color/background and 12 more; resolves to #2f2610 in light and dark alike."
+        "description": "Token in the primitive layer; resolves to #2f2610 in light and dark alike."
       }
     ],
     "font-family-editorial": [
@@ -4435,227 +3586,202 @@
     "theme-color-background": [
       {
         "name": "--al-theme-color-background-danger-bold",
-        "value": "var(--al-color-danger-200)",
+        "value": "#f5d2d4",
         "description": "Background fill for the danger role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #bf323c in light and #f5d2d4 in dark; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-danger-default",
-        "value": "var(--al-color-danger-400)",
+        "value": "#ff6d76",
         "description": "Background fill for the danger role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #d63d47 in light and #ff6d76 in dark."
       },
       {
         "name": "--al-theme-color-background-danger-faint",
-        "value": "var(--al-color-danger-800)",
+        "value": "#4d2327",
         "description": "Background fill for the danger role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #fdecec in light and #4d2327 in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-danger-strong",
-        "value": "var(--al-color-danger-300)",
+        "value": "#ff8b92",
         "description": "Background fill for the danger role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #bf323c in light and #ff8b92 in dark; in light it is the SAME value as \"bold\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-danger-weak",
-        "value": "var(--al-color-danger-900)",
+        "value": "#38191c",
         "description": "Background fill for the danger role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #fdecec in light and #38191c in dark; in light it is the SAME value as \"faint\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-disabled-default",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Background fill for the disabled role at emphasis step 1 of 1 (default); resolves to #d5d3cc in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-background-info-bold",
-        "value": "var(--al-color-primary-200)",
+        "value": "#d4dff8",
         "description": "Background fill for the info role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #303d66 in light and #d4dff8 in dark."
       },
       {
         "name": "--al-theme-color-background-info-default",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Background fill for the info role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #2e5ce6 in light and #8ea6ff in dark."
       },
       {
         "name": "--al-theme-color-background-info-faint",
-        "value": "var(--al-color-primary-800)",
+        "value": "#2b3a63",
         "description": "Background fill for the info role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e9eefc in light and #2b3a63 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-info-strong",
-        "value": "var(--al-color-primary-300)",
+        "value": "#a3b5ff",
         "description": "Background fill for the info role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #a3b5ff in dark."
       },
       {
         "name": "--al-theme-color-background-info-weak",
-        "value": "var(--al-color-primary-800)",
+        "value": "#2b3a63",
         "description": "Background fill for the info role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #e9eefc in light and #2b3a63 in dark; in light and dark it is the SAME value as \"faint\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-inverse-default",
-        "value": "var(--al-color-neutral-100)",
+        "value": "#ffffff",
         "description": "Background fill for the inverse role at emphasis step 1 of 2 (default → strong); resolves to #1d1d1a in light and #ffffff in dark; in light and dark it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-inverse-strong",
-        "value": "var(--al-color-neutral-100)",
+        "value": "#ffffff",
         "description": "Background fill for the inverse role at emphasis step 2 of 2 (default → strong); resolves to #1d1d1a in light and #ffffff in dark; in light and dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-neutral-bold",
-        "value": "var(--al-color-neutral-600)",
+        "value": "#6f6b61",
         "description": "Background fill for the neutral role at emphasis step 4 of 4 (weak → default → strong → bold); resolves to #d5d3cc in light and #6f6b61 in dark."
       },
       {
         "name": "--al-theme-color-background-neutral-default",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Background fill for the neutral role at emphasis step 2 of 4 (weak → default → strong → bold); resolves to #ffffff in light and #1d1d1a in dark."
       },
       {
         "name": "--al-theme-color-background-neutral-strong",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Background fill for the neutral role at emphasis step 3 of 4 (weak → default → strong → bold); resolves to #f1f0ea in light and #3c3c35 in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-neutral-weak",
-        "value": "var(--al-color-neutral-900)",
+        "value": "#131311",
         "description": "Background fill for the neutral role at emphasis step 1 of 4 (weak → default → strong → bold); resolves to #f1f0ea in light and #131311 in dark; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-primary-bold",
-        "value": "var(--al-color-primary-200)",
+        "value": "#d4dff8",
         "description": "Background fill for the primary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #303d66 in light and #d4dff8 in dark."
       },
       {
         "name": "--al-theme-color-background-primary-default",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Background fill for the primary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #2e5ce6 in light and #8ea6ff in dark; in dark it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-primary-faint",
-        "value": "var(--al-color-primary-800)",
+        "value": "#2b3a63",
         "description": "Background fill for the primary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e9eefc in light and #2b3a63 in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-primary-strong",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Background fill for the primary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #8ea6ff in dark; in dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-primary-weak",
-        "value": "var(--al-color-primary-700)",
+        "value": "#303d66",
         "description": "Background fill for the primary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #e9eefc in light and #303d66 in dark; in light it is the SAME value as \"faint\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-secondary-bold",
-        "value": "var(--al-color-neutral-500)",
+        "value": "#7c7a70",
         "description": "Background fill for the secondary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #7c7a70 in light and dark alike."
       },
       {
         "name": "--al-theme-color-background-secondary-default",
-        "value": "var(--al-color-neutral-200)",
+        "value": "#f1f0ea",
         "description": "Background fill for the secondary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #1d1d1a in light and #f1f0ea in dark."
       },
       {
         "name": "--al-theme-color-background-secondary-faint",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Background fill for the secondary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #f1f0ea in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-background-secondary-strong",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Background fill for the secondary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #6f6b61 in light and #a5a399 in dark."
       },
       {
         "name": "--al-theme-color-background-secondary-weak",
-        "value": "var(--al-color-neutral-600)",
+        "value": "#6f6b61",
         "description": "Background fill for the secondary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #d5d3cc in light and #6f6b61 in dark."
       },
       {
         "name": "--al-theme-color-background-success-bold",
-        "value": "var(--al-color-success-200)",
+        "value": "#cbe8d6",
         "description": "Background fill for the success role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #1a633a in light and #cbe8d6 in dark."
       },
       {
         "name": "--al-theme-color-background-success-default",
-        "value": "var(--al-color-success-400)",
+        "value": "#4cd98a",
         "description": "Background fill for the success role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #157b46 in light and #4cd98a in dark; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-success-faint",
-        "value": "var(--al-color-success-800)",
+        "value": "#1e4a2e",
         "description": "Background fill for the success role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e6f4ec in light and #1e4a2e in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-success-strong",
-        "value": "var(--al-color-success-300)",
+        "value": "#8be1b0",
         "description": "Background fill for the success role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #157b46 in light and #8be1b0 in dark; in light it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-success-weak",
-        "value": "var(--al-color-success-900)",
+        "value": "#14301f",
         "description": "Background fill for the success role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #e6f4ec in light and #14301f in dark; in light it is the SAME value as \"faint\", so stepping between them changes nothing."
       },
       {
-        "name": "--al-theme-color-background-tertiary-bold",
-        "value": "var(--al-color-tertiary-200)",
-        "description": "Background fill for the tertiary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #4c7576 in light and #d1e1e1 in dark."
-      },
-      {
-        "name": "--al-theme-color-background-tertiary-default",
-        "value": "var(--al-color-tertiary-400)",
-        "description": "Background fill for the tertiary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #8bb3b4 in light and #a2c2c3 in dark."
-      },
-      {
-        "name": "--al-theme-color-background-tertiary-faint",
-        "value": "var(--al-color-tertiary-800)",
-        "description": "Background fill for the tertiary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e9f1f1 in light and #324d4d in dark."
-      },
-      {
-        "name": "--al-theme-color-background-tertiary-strong",
-        "value": "var(--al-color-tertiary-300)",
-        "description": "Background fill for the tertiary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #649a9b in light and #bbd3d3 in dark."
-      },
-      {
-        "name": "--al-theme-color-background-tertiary-weak",
-        "value": "var(--al-color-tertiary-700)",
-        "description": "Background fill for the tertiary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #d1e1e1 in light and #4c7576 in dark."
-      },
-      {
         "name": "--al-theme-color-background-transparent-default",
-        "value": "var(--al-color-transparent-0)",
+        "value": "rgba(0, 0, 0, 0)",
         "description": "Background fill for the transparent role at emphasis step 2 of 3 (weak → default → strong); resolves to rgba(0, 0, 0, 0) in light and dark alike."
       },
       {
         "name": "--al-theme-color-background-transparent-strong",
-        "value": "var(--al-color-neutral-alpha-900-80)",
+        "value": "rgba(19, 19, 17, 0.8)",
         "description": "Background fill for the transparent role at emphasis step 3 of 3 (weak → default → strong); resolves to rgba(19, 19, 17, 0.6) in light and rgba(19, 19, 17, 0.8) in dark."
       },
       {
         "name": "--al-theme-color-background-transparent-weak",
-        "value": "var(--al-color-neutral-alpha-100-10)",
+        "value": "rgba(255, 255, 255, 0.1)",
         "description": "Background fill for the transparent role at emphasis step 1 of 3 (weak → default → strong); resolves to rgba(255, 255, 255, 0.1) in light and dark alike."
       },
       {
         "name": "--al-theme-color-background-warning-bold",
-        "value": "var(--al-color-warning-200)",
+        "value": "#eedfb4",
         "description": "Background fill for the warning role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #6d510e in light and #eedfb4 in dark."
       },
       {
         "name": "--al-theme-color-background-warning-default",
-        "value": "var(--al-color-warning-400)",
+        "value": "#f5b942",
         "description": "Background fill for the warning role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #f5b942 in light and dark alike."
       },
       {
         "name": "--al-theme-color-background-warning-faint",
-        "value": "var(--al-color-warning-800)",
+        "value": "#4a3c1c",
         "description": "Background fill for the warning role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #faf1da in light and #4a3c1c in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-background-warning-strong",
-        "value": "var(--al-color-warning-300)",
+        "value": "#f1cc7b",
         "description": "Background fill for the warning role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #906500 in light and #f1cc7b in dark."
       },
       {
         "name": "--al-theme-color-background-warning-weak",
-        "value": "var(--al-color-warning-900)",
+        "value": "#2f2610",
         "description": "Background fill for the warning role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #faf1da in light and #2f2610 in dark; in light it is the SAME value as \"faint\", so stepping between them changes nothing."
       }
     ],
@@ -4669,421 +3795,371 @@
     "theme-color-border": [
       {
         "name": "--al-theme-color-border-danger-bold",
-        "value": "var(--al-color-danger-200)",
+        "value": "#f5d2d4",
         "description": "Border/stroke colour for the danger role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #bf323c in light and #f5d2d4 in dark."
       },
       {
         "name": "--al-theme-color-border-danger-default",
-        "value": "var(--al-color-danger-400)",
+        "value": "#ff6d76",
         "description": "Border/stroke colour for the danger role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #d63d47 in light and #ff6d76 in dark."
       },
       {
         "name": "--al-theme-color-border-danger-faint",
-        "value": "var(--al-color-danger-900)",
+        "value": "#38191c",
         "description": "Border/stroke colour for the danger role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #fdecec in light and #38191c in dark."
       },
       {
         "name": "--al-theme-color-border-danger-strong",
-        "value": "var(--al-color-danger-300)",
+        "value": "#ff8b92",
         "description": "Border/stroke colour for the danger role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #cc2b36 in light and #ff8b92 in dark."
       },
       {
         "name": "--al-theme-color-border-danger-weak",
-        "value": "var(--al-color-danger-800)",
+        "value": "#4d2327",
         "description": "Border/stroke colour for the danger role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #f5d2d4 in light and #4d2327 in dark."
       },
       {
         "name": "--al-theme-color-border-disabled-default",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Border/stroke colour for the disabled role at emphasis step 1 of 1 (default); resolves to #d5d3cc in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-border-info-bold",
-        "value": "var(--al-color-primary-200)",
+        "value": "#d4dff8",
         "description": "Border/stroke colour for the info role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #303d66 in light and #d4dff8 in dark."
       },
       {
         "name": "--al-theme-color-border-info-default",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Border/stroke colour for the info role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #2e5ce6 in light and #8ea6ff in dark."
       },
       {
         "name": "--al-theme-color-border-info-faint",
-        "value": "var(--al-color-primary-900)",
+        "value": "#0e1834",
         "description": "Border/stroke colour for the info role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e9eefc in light and #0e1834 in dark."
       },
       {
         "name": "--al-theme-color-border-info-strong",
-        "value": "var(--al-color-primary-300)",
+        "value": "#a3b5ff",
         "description": "Border/stroke colour for the info role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #a3b5ff in dark."
       },
       {
         "name": "--al-theme-color-border-info-weak",
-        "value": "var(--al-color-primary-800)",
+        "value": "#2b3a63",
         "description": "Border/stroke colour for the info role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #d4dff8 in light and #2b3a63 in dark."
       },
       {
         "name": "--al-theme-color-border-inverse-default",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Border/stroke colour for the inverse role at emphasis step 1 of 1 (default); resolves to #3c3c35 in light and dark alike."
       },
       {
         "name": "--al-theme-color-border-neutral-bold",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Border/stroke colour for the neutral role at emphasis step 4 of 4 (weak → default → strong → bold); resolves to #6f6b61 in light and #a5a399 in dark."
       },
       {
         "name": "--al-theme-color-border-neutral-default",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Border/stroke colour for the neutral role at emphasis step 2 of 4 (weak → default → strong → bold); resolves to #d5d3cc in light and #3c3c35 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-border-neutral-strong",
-        "value": "var(--al-color-neutral-500)",
+        "value": "#7c7a70",
         "description": "Border/stroke colour for the neutral role at emphasis step 3 of 4 (weak → default → strong → bold); resolves to #7c7a70 in light and dark alike."
       },
       {
         "name": "--al-theme-color-border-neutral-weak",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Border/stroke colour for the neutral role at emphasis step 1 of 4 (weak → default → strong → bold); resolves to #d5d3cc in light and #3c3c35 in dark; in light and dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-border-primary-bold",
-        "value": "var(--al-color-primary-200)",
+        "value": "#d4dff8",
         "description": "Border/stroke colour for the primary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #303d66 in light and #d4dff8 in dark."
       },
       {
         "name": "--al-theme-color-border-primary-default",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Border/stroke colour for the primary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #2e5ce6 in light and #8ea6ff in dark."
       },
       {
         "name": "--al-theme-color-border-primary-faint",
-        "value": "var(--al-color-primary-900)",
+        "value": "#0e1834",
         "description": "Border/stroke colour for the primary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e9eefc in light and #0e1834 in dark."
       },
       {
         "name": "--al-theme-color-border-primary-strong",
-        "value": "var(--al-color-primary-300)",
+        "value": "#a3b5ff",
         "description": "Border/stroke colour for the primary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #a3b5ff in dark."
       },
       {
         "name": "--al-theme-color-border-primary-weak",
-        "value": "var(--al-color-primary-alpha-500-30)",
+        "value": "rgba(46, 92, 230, 0.3)",
         "description": "Border/stroke colour for the primary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to rgba(46, 92, 230, 0.3) in light and dark alike."
       },
       {
         "name": "--al-theme-color-border-secondary-bold",
-        "value": "var(--al-color-neutral-200)",
+        "value": "#f1f0ea",
         "description": "Border/stroke colour for the secondary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #7c7a70 in light and #f1f0ea in dark."
       },
       {
         "name": "--al-theme-color-border-secondary-default",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Border/stroke colour for the secondary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #1d1d1a in light and #a5a399 in dark."
       },
       {
         "name": "--al-theme-color-border-secondary-faint",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Border/stroke colour for the secondary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #f1f0ea in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-border-secondary-strong",
-        "value": "var(--al-color-neutral-300)",
+        "value": "#d5d3cc",
         "description": "Border/stroke colour for the secondary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #6f6b61 in light and #d5d3cc in dark."
       },
       {
         "name": "--al-theme-color-border-secondary-weak",
-        "value": "var(--al-color-neutral-600)",
+        "value": "#6f6b61",
         "description": "Border/stroke colour for the secondary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #d5d3cc in light and #6f6b61 in dark."
       },
       {
         "name": "--al-theme-color-border-success-bold",
-        "value": "var(--al-color-success-200)",
+        "value": "#cbe8d6",
         "description": "Border/stroke colour for the success role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #1a633a in light and #cbe8d6 in dark."
       },
       {
         "name": "--al-theme-color-border-success-default",
-        "value": "var(--al-color-success-400)",
+        "value": "#4cd98a",
         "description": "Border/stroke colour for the success role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #188a4e in light and #4cd98a in dark."
       },
       {
         "name": "--al-theme-color-border-success-faint",
-        "value": "var(--al-color-success-900)",
+        "value": "#14301f",
         "description": "Border/stroke colour for the success role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e6f4ec in light and #14301f in dark."
       },
       {
         "name": "--al-theme-color-border-success-strong",
-        "value": "var(--al-color-success-300)",
+        "value": "#8be1b0",
         "description": "Border/stroke colour for the success role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #157b46 in light and #8be1b0 in dark."
       },
       {
         "name": "--al-theme-color-border-success-weak",
-        "value": "var(--al-color-success-800)",
+        "value": "#1e4a2e",
         "description": "Border/stroke colour for the success role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #cbe8d6 in light and #1e4a2e in dark."
       },
       {
-        "name": "--al-theme-color-border-tertiary-bold",
-        "value": "var(--al-color-tertiary-200)",
-        "description": "Border/stroke colour for the tertiary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #4c7576 in light and #d1e1e1 in dark."
-      },
-      {
-        "name": "--al-theme-color-border-tertiary-default",
-        "value": "var(--al-color-tertiary-400)",
-        "description": "Border/stroke colour for the tertiary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #8bb3b4 in light and #a2c2c3 in dark."
-      },
-      {
-        "name": "--al-theme-color-border-tertiary-faint",
-        "value": "var(--al-color-tertiary-900)",
-        "description": "Border/stroke colour for the tertiary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #e9f1f1 in light and #0c1213 in dark."
-      },
-      {
-        "name": "--al-theme-color-border-tertiary-strong",
-        "value": "var(--al-color-tertiary-300)",
-        "description": "Border/stroke colour for the tertiary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #649a9b in light and #bbd3d3 in dark."
-      },
-      {
-        "name": "--al-theme-color-border-tertiary-weak",
-        "value": "var(--al-color-tertiary-800)",
-        "description": "Border/stroke colour for the tertiary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #d1e1e1 in light and #324d4d in dark."
-      },
-      {
         "name": "--al-theme-color-border-warning-bold",
-        "value": "var(--al-color-warning-200)",
+        "value": "#eedfb4",
         "description": "Border/stroke colour for the warning role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #6d510e in light and #eedfb4 in dark."
       },
       {
         "name": "--al-theme-color-border-warning-default",
-        "value": "var(--al-color-warning-400)",
+        "value": "#f5b942",
         "description": "Border/stroke colour for the warning role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #996b00 in light and #f5b942 in dark."
       },
       {
         "name": "--al-theme-color-border-warning-faint",
-        "value": "var(--al-color-warning-900)",
+        "value": "#2f2610",
         "description": "Border/stroke colour for the warning role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #faf1da in light and #2f2610 in dark."
       },
       {
         "name": "--al-theme-color-border-warning-strong",
-        "value": "var(--al-color-warning-300)",
+        "value": "#f1cc7b",
         "description": "Border/stroke colour for the warning role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #906500 in light and #f1cc7b in dark."
       },
       {
         "name": "--al-theme-color-border-warning-weak",
-        "value": "var(--al-color-warning-800)",
+        "value": "#4a3c1c",
         "description": "Border/stroke colour for the warning role at emphasis step 2 of 5 (faint → weak → default → strong → bold); resolves to #eedfb4 in light and #4a3c1c in dark."
       }
     ],
     "theme-color-content": [
       {
         "name": "--al-theme-color-content-danger-bold",
-        "value": "var(--al-color-danger-200)",
+        "value": "#f5d2d4",
         "description": "Foreground (text/icon) colour for the danger role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #4d2327 in light and #f5d2d4 in dark."
       },
       {
         "name": "--al-theme-color-content-danger-default",
-        "value": "var(--al-color-danger-400)",
+        "value": "#ff6d76",
         "description": "Foreground (text/icon) colour for the danger role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #cc2b36 in light and #ff6d76 in dark; in dark it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-danger-faint",
-        "value": "var(--al-color-danger-700)",
+        "value": "#bf323c",
         "description": "Foreground (text/icon) colour for the danger role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #f5d2d4 in light and #bf323c in dark."
       },
       {
         "name": "--al-theme-color-content-danger-strong",
-        "value": "var(--al-color-danger-400)",
+        "value": "#ff6d76",
         "description": "Foreground (text/icon) colour for the danger role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #bf323c in light and #ff6d76 in dark; in dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-danger-weak",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Foreground (text/icon) colour for the danger role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-danger-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #ffffff in light and #1d1d1a in dark; against al-theme-color-background-danger-default that measures 4.55:1 in light and 6.20:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-disabled-default",
-        "value": "var(--al-color-neutral-500)",
+        "value": "#7c7a70",
         "description": "Foreground (text/icon) colour for the disabled role at emphasis step 1 of 1 (default); resolves to #a5a399 in light and #7c7a70 in dark."
       },
       {
         "name": "--al-theme-color-content-info-bold",
-        "value": "var(--al-color-primary-200)",
+        "value": "#d4dff8",
         "description": "Foreground (text/icon) colour for the info role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #2b3a63 in light and #d4dff8 in dark."
       },
       {
         "name": "--al-theme-color-content-info-default",
-        "value": "var(--al-color-primary-300)",
+        "value": "#a3b5ff",
         "description": "Foreground (text/icon) colour for the info role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #a3b5ff in dark."
       },
       {
         "name": "--al-theme-color-content-info-faint",
-        "value": "var(--al-color-primary-700)",
+        "value": "#303d66",
         "description": "Foreground (text/icon) colour for the info role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #d4dff8 in light and #303d66 in dark."
       },
       {
         "name": "--al-theme-color-content-info-strong",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Foreground (text/icon) colour for the info role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #303d66 in light and #8ea6ff in dark."
       },
       {
         "name": "--al-theme-color-content-info-weak",
-        "value": "var(--al-color-primary-900)",
+        "value": "#0e1834",
         "description": "Foreground (text/icon) colour for the info role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-info-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #ffffff in light and #0e1834 in dark; against al-theme-color-background-info-default that measures 5.54:1 in light and 7.55:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-inverse-default",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Foreground (text/icon) colour for the inverse role at emphasis step 1 of 2 (default → strong); resolves to #ffffff in light and #1d1d1a in dark; in light and dark it is the SAME value as \"strong\", so stepping between them changes nothing; against al-theme-color-background-inverse-default that measures 16.90:1 in light and 16.90:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-inverse-strong",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Foreground (text/icon) colour for the inverse role at emphasis step 2 of 2 (default → strong); resolves to #ffffff in light and #1d1d1a in dark; in light and dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-neutral-default",
-        "value": "var(--al-color-neutral-200)",
+        "value": "#f1f0ea",
         "description": "Foreground (text/icon) colour for the neutral role at emphasis step 3 of 3 (faint → weak → default); resolves to #1d1d1a in light and #f1f0ea in dark."
       },
       {
         "name": "--al-theme-color-content-neutral-faint",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Foreground (text/icon) colour for the neutral role at emphasis step 1 of 3 (faint → weak → default); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-neutral-weak",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Foreground (text/icon) colour for the neutral role at emphasis step 2 of 3 (faint → weak → default); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"faint\", so stepping between them changes nothing; against al-theme-color-background-neutral-default that measures 5.31:1 in light and 6.68:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-primary-bold",
-        "value": "var(--al-color-primary-200)",
+        "value": "#d4dff8",
         "description": "Foreground (text/icon) colour for the primary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #2b3a63 in light and #d4dff8 in dark."
       },
       {
         "name": "--al-theme-color-content-primary-default",
-        "value": "var(--al-color-primary-300)",
+        "value": "#a3b5ff",
         "description": "Foreground (text/icon) colour for the primary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #a3b5ff in dark; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-primary-faint",
-        "value": "var(--al-color-primary-700)",
+        "value": "#303d66",
         "description": "Foreground (text/icon) colour for the primary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #d4dff8 in light and #303d66 in dark."
       },
       {
         "name": "--al-theme-color-content-primary-strong",
-        "value": "var(--al-color-primary-400)",
+        "value": "#8ea6ff",
         "description": "Foreground (text/icon) colour for the primary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #2450cc in light and #8ea6ff in dark; in light it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-primary-weak",
-        "value": "var(--al-color-primary-900)",
+        "value": "#0e1834",
         "description": "Foreground (text/icon) colour for the primary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-primary-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #ffffff in light and #0e1834 in dark; against al-theme-color-background-primary-default that measures 5.54:1 in light and 7.55:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-secondary-bold",
-        "value": "var(--al-color-neutral-300)",
+        "value": "#d5d3cc",
         "description": "Foreground (text/icon) colour for the secondary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #1d1d1a in light and #d5d3cc in dark."
       },
       {
         "name": "--al-theme-color-content-secondary-default",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Foreground (text/icon) colour for the secondary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #6f6b61 in light and #a5a399 in dark."
       },
       {
         "name": "--al-theme-color-content-secondary-faint",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Foreground (text/icon) colour for the secondary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #f1f0ea in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-content-secondary-strong",
-        "value": "var(--al-color-neutral-500)",
+        "value": "#7c7a70",
         "description": "Foreground (text/icon) colour for the secondary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #a5a399 in light and #7c7a70 in dark."
       },
       {
         "name": "--al-theme-color-content-secondary-weak",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Foreground (text/icon) colour for the secondary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-secondary-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #ffffff in light and #1d1d1a in dark; against al-theme-color-background-secondary-default that measures 16.90:1 in light and 14.80:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-success-bold",
-        "value": "var(--al-color-success-200)",
+        "value": "#cbe8d6",
         "description": "Foreground (text/icon) colour for the success role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #1e4a2e in light and #cbe8d6 in dark."
       },
       {
         "name": "--al-theme-color-content-success-default",
-        "value": "var(--al-color-success-400)",
+        "value": "#4cd98a",
         "description": "Foreground (text/icon) colour for the success role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #157b46 in light and #4cd98a in dark; in dark it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-success-faint",
-        "value": "var(--al-color-success-700)",
+        "value": "#1a633a",
         "description": "Foreground (text/icon) colour for the success role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #cbe8d6 in light and #1a633a in dark."
       },
       {
         "name": "--al-theme-color-content-success-strong",
-        "value": "var(--al-color-success-400)",
+        "value": "#4cd98a",
         "description": "Foreground (text/icon) colour for the success role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #1a633a in light and #4cd98a in dark; in dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-success-weak",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Foreground (text/icon) colour for the success role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-success-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #ffffff in light and #1d1d1a in dark; against al-theme-color-background-success-default that measures 5.31:1 in light and 9.33:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
-        "name": "--al-theme-color-content-tertiary-bold",
-        "value": "var(--al-color-tertiary-200)",
-        "description": "Foreground (text/icon) colour for the tertiary role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #324d4d in light and #d1e1e1 in dark."
-      },
-      {
-        "name": "--al-theme-color-content-tertiary-default",
-        "value": "var(--al-color-tertiary-300)",
-        "description": "Foreground (text/icon) colour for the tertiary role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #649a9b in light and #bbd3d3 in dark."
-      },
-      {
-        "name": "--al-theme-color-content-tertiary-faint",
-        "value": "var(--al-color-tertiary-700)",
-        "description": "Foreground (text/icon) colour for the tertiary role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #d1e1e1 in light and #4c7576 in dark."
-      },
-      {
-        "name": "--al-theme-color-content-tertiary-strong",
-        "value": "var(--al-color-tertiary-400)",
-        "description": "Foreground (text/icon) colour for the tertiary role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #4c7576 in light and #a2c2c3 in dark."
-      },
-      {
-        "name": "--al-theme-color-content-tertiary-weak",
-        "value": "var(--al-color-tertiary-800)",
-        "description": "Foreground (text/icon) colour for the tertiary role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-tertiary-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #bbd3d3 in light and #324d4d in dark; against al-theme-color-background-tertiary-default that measures 1.45:1 in light and 4.79:1 in dark, BELOW the 4.5:1 WCAG AA floor."
-      },
-      {
         "name": "--al-theme-color-content-warning-bold",
-        "value": "var(--al-color-warning-200)",
+        "value": "#eedfb4",
         "description": "Foreground (text/icon) colour for the warning role at emphasis step 5 of 5 (faint → weak → default → strong → bold); resolves to #4a3c1c in light and #eedfb4 in dark."
       },
       {
         "name": "--al-theme-color-content-warning-default",
-        "value": "var(--al-color-warning-400)",
+        "value": "#f5b942",
         "description": "Foreground (text/icon) colour for the warning role at emphasis step 3 of 5 (faint → weak → default → strong → bold); resolves to #906500 in light and #f5b942 in dark; in dark it is the SAME value as \"strong\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-warning-faint",
-        "value": "var(--al-color-warning-700)",
+        "value": "#6d510e",
         "description": "Foreground (text/icon) colour for the warning role at emphasis step 1 of 5 (faint → weak → default → strong → bold); resolves to #eedfb4 in light and #6d510e in dark."
       },
       {
         "name": "--al-theme-color-content-warning-strong",
-        "value": "var(--al-color-warning-400)",
+        "value": "#f5b942",
         "description": "Foreground (text/icon) colour for the warning role at emphasis step 4 of 5 (faint → weak → default → strong → bold); resolves to #6d510e in light and #f5b942 in dark; in dark it is the SAME value as \"default\", so stepping between them changes nothing."
       },
       {
         "name": "--al-theme-color-content-warning-weak",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Foreground (text/icon) colour for the warning role at emphasis step 2 of 5 (faint → weak → default → strong → bold); despite the name this is the ink painted ON al-theme-color-background-warning-default, not a muted tint of the hue (26 call sites; see scripts/check-palette-contrast.mjs); resolves to #1d1d1a in light and dark alike; against al-theme-color-background-warning-default that measures 9.57:1 in light and 9.57:1 in dark, clearing the 4.5:1 WCAG AA floor."
       }
     ],
     "theme-color-dataviz": [
       {
         "name": "--al-theme-color-dataviz-categorical-1",
-        "value": "var(--al-color-primary-500)",
+        "value": "#2e5ce6",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #2e5ce6 in light and dark alike."
       },
       {
@@ -5123,17 +4199,17 @@
       },
       {
         "name": "--al-theme-color-dataviz-muted",
-        "value": "var(--al-color-neutral-500)",
+        "value": "#7c7a70",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #6f6b61 in light and #7c7a70 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-negative",
-        "value": "var(--al-color-danger-400)",
+        "value": "#ff6d76",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #cc2b36 in light and #ff6d76 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-positive",
-        "value": "var(--al-color-success-400)",
+        "value": "#4cd98a",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #157b46 in light and #4cd98a in dark."
       },
       {
@@ -5179,54 +4255,54 @@
     "theme-color-inverse": [
       {
         "name": "--al-theme-color-inverse-100",
-        "value": "var(--al-color-neutral-100)",
+        "value": "#ffffff",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #131311 in light and #ffffff in dark."
       },
       {
         "name": "--al-theme-color-inverse-200",
-        "value": "var(--al-color-neutral-200)",
+        "value": "#f1f0ea",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #1d1d1a in light and #f1f0ea in dark."
       },
       {
         "name": "--al-theme-color-inverse-300",
-        "value": "var(--al-color-neutral-300)",
+        "value": "#d5d3cc",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #3c3c35 in light and #d5d3cc in dark."
       },
       {
         "name": "--al-theme-color-inverse-400",
-        "value": "var(--al-color-neutral-400)",
+        "value": "#a5a399",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #6f6b61 in light and #a5a399 in dark."
       },
       {
         "name": "--al-theme-color-inverse-500",
-        "value": "var(--al-color-neutral-500)",
+        "value": "#7c7a70",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #7c7a70 in light and dark alike."
       },
       {
         "name": "--al-theme-color-inverse-600",
-        "value": "var(--al-color-neutral-600)",
+        "value": "#6f6b61",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #a5a399 in light and #6f6b61 in dark."
       },
       {
         "name": "--al-theme-color-inverse-700",
-        "value": "var(--al-color-neutral-700)",
+        "value": "#3c3c35",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #d5d3cc in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-inverse-800",
-        "value": "var(--al-color-neutral-800)",
+        "value": "#1d1d1a",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #1d1d1a in dark."
       },
       {
         "name": "--al-theme-color-inverse-900",
-        "value": "var(--al-color-neutral-900)",
+        "value": "#131311",
         "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #ffffff in light and #131311 in dark."
       }
     ],
     "theme-color-shadow": [
       {
         "name": "--al-theme-color-shadow-dark",
-        "value": "var(--al-color-neutral-alpha-900-60)",
+        "value": "rgba(19, 19, 17, 0.6)",
         "description": "Shadow colour for the dark role; resolves to rgba(19, 19, 17, 0.6) in light and dark alike."
       },
       {
@@ -5236,28 +4312,23 @@
       },
       {
         "name": "--al-theme-color-shadow-light",
-        "value": "var(--al-color-neutral-alpha-300-30)",
-        "description": "Shadow colour for the light role; resolves to rgba(231, 229, 222, 0.3) in light and dark alike."
+        "value": "rgba(213, 211, 204, 0.3)",
+        "description": "Shadow colour for the light role; resolves to rgba(213, 211, 204, 0.3) in light and dark alike."
       },
       {
         "name": "--al-theme-color-shadow-neutral",
-        "value": "var(--al-color-neutral-alpha-100-30)",
+        "value": "rgba(255, 255, 255, 0.3)",
         "description": "Shadow colour for the neutral role; resolves to rgba(19, 19, 17, 0.3) in light and rgba(255, 255, 255, 0.3) in dark."
       },
       {
         "name": "--al-theme-color-shadow-primary",
-        "value": "var(--al-color-primary-alpha-100-30)",
+        "value": "rgba(233, 238, 252, 0.3)",
         "description": "Shadow colour for the primary role; resolves to rgba(14, 24, 52, 0.3) in light and rgba(233, 238, 252, 0.3) in dark."
       },
       {
         "name": "--al-theme-color-shadow-secondary",
-        "value": "var(--al-color-secondary-alpha-100-30)",
+        "value": "rgba(245, 238, 224, 0.3)",
         "description": "Shadow colour for the secondary role; resolves to rgba(25, 19, 6, 0.3) in light and rgba(245, 238, 224, 0.3) in dark."
-      },
-      {
-        "name": "--al-theme-color-shadow-tertiary",
-        "value": "var(--al-color-tertiary-alpha-100-30)",
-        "description": "Shadow colour for the tertiary role; resolves to rgba(12, 18, 19, 0.3) in light and rgba(233, 241, 241, 0.3) in dark."
       }
     ],
     "theme-icon": [

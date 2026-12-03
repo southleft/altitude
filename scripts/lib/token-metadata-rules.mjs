@@ -168,32 +168,17 @@ const TIER1_SCALE = (label) =>
   `ramp — consumed exclusively through tier-2 semantic aliases (theme.*). Do not read one of ` +
   `these directly from component code.`;
 
-/**
- * The post-rename tier-1 ramps are named for the ROLE they back, not the hue
- * they happen to be, and run 100 (lightest) -> 900 (darkest).
- */
-/*
- * NO CURLY BRACES IN DESCRIPTION PROSE.
- *
- * These strings are written into `$description` in the DTCG tree, and Style
- * Dictionary resolves `{...}` inside a token's own fields as a REFERENCE. A
- * shorthand like `theme.color.{background,content,border}.danger-*` therefore
- * reads as a reference to a token named `background,content,border`, which
- * does not exist. Twelve of them failed the whole token build on 2026-09-03 —
- * and because the build deletes styles/dist-v5 before it writes, the failure
- * left no token output at all, which then failed 30 unit tests and every gate
- * downstream of the built CSS. Spell the alternatives out in prose instead.
- */
-const roleRamp = (role, purpose) =>
-  `Tier-1 "${role}" colour ramp — nine stops, 100 (lightest) to 900 (darkest), backing the ` +
-  `${purpose} role. Never referenced directly by a component: always through a tier-2 ` +
-  `theme.color.background / content / border ${role}-* semantic alias, so a brand can repoint the ` +
-  `hue without touching component code.`;
+const v3Ramp = (ramp, purpose) =>
+  `Tier-1 primitive "${ramp}" colour ramp backing the ${purpose} role: 25 (lightest) to 900 (darkest), ` +
+  `no gaps. Rungs marked org.altitude.ramp.generated are derived from their authored neighbours by ` +
+  `scripts/tokens/gen-color-ramps.mjs. Private: never emitted and never read by component code; a ` +
+  `tier-2 semantic token aliases it, so a brand restating the ramp repaints every role.`;
 
-const legacyNeutralRamp = (name, half) =>
-  `LEGACY tier-1 "${name}" ramp (the ${half} of the old split neutral pair). Still emitted so ` +
-  `v1 consumers keep resolving, but no tier-2 token references it, so overriding it changes ` +
-  `nothing in the semantic layer. Use color.neutral.* instead.`;
+const v3Neutral = (scheme) =>
+  `Tier-1 primitive neutral ramp for the ${scheme} colour scheme: 0 (lightest) to 1000 (darkest), no ` +
+  `gaps. Every ${scheme}-scheme semantic token aliases this ramp and no other neutral, so the ${scheme} ` +
+  `scheme's surfaces, ink and rules can be retuned without moving the other scheme. Rungs marked ` +
+  `org.altitude.ramp.generated are derived by scripts/tokens/gen-color-ramps.mjs. Private: never emitted.`;
 
 /*
  * DATA-VISUALIZATION PRIMITIVES. The values are the validated data-viz
@@ -209,12 +194,6 @@ const datavizHue = (hue) =>
   `step is for, not a lighter or darker variant. Never read directly: charts read ` +
   `theme.color.dataviz.categorical.<n>, which picks the step for the current mode and keeps the ` +
   `validated slot order.`;
-
-const alphaRamp = (role) =>
-  `Tier-1 "${role}" alpha overlay scale — a ramp stop at 10/30/60/80% opacity, named ` +
-  `<stop>-<alpha> (e.g. 900-60). Used where a semantic token needs a translucent fill (scrims, ` +
-  `shadow tints, hover washes) that must sit over arbitrary content. Consumed through tier-2 ` +
-  `theme.color.background.transparent-* and theme.color.shadow.* aliases, not read directly.`;
 
 const brandDelta = (brand, ramp) =>
   `Tier-2 BRAND delta: the "${brand}" override of the tier-1 ${ramp} ramp. Lives in ` +
@@ -269,28 +248,19 @@ export const FAMILY_USAGE_RULES = {
   // tokens got NO `org.primer.llm.usage` at all — and the generator dropped
   // them without a word. `generate-token-metadata.mjs` now FAILS on an
   // unmatched family, so this block can no longer rot quietly.
-  'color.danger': roleRamp('danger', 'error/destructive'),
-  'color.info': roleRamp('info', 'informational'),
-  'color.neutral': roleRamp('neutral', 'surface/ink/hairline') +
-    ' ONE ramp serves BOTH modes: light reads it from the top (100 = page, 900 = ink), dark reads it from the bottom. It replaced the split neutral-light/neutral-dark pair — nothing in tier-2 references those two any more.',
-  'color.primary': roleRamp('primary', 'brand-primary'),
-  'color.secondary': roleRamp('secondary', 'brand-secondary'),
-  'color.success': roleRamp('success', 'positive/confirmation'),
-  'color.tertiary': roleRamp('tertiary', 'brand-tertiary'),
-  'color.warning': roleRamp('warning', 'caution'),
-
-  // Legacy split neutral ramps. Still EMITTED (so a v1 consumer's var() keeps
-  // resolving) but referenced by ZERO tier-2 tokens since the role rename —
-  // overriding one is a no-op on the semantic layer. Use `color.neutral`.
-  'color.neutral-dark': legacyNeutralRamp('neutral-dark', 'ink half'),
-  'color.neutral-light': legacyNeutralRamp('neutral-light', 'paper half'),
-
-  // ---- tier-1 alpha overlays ----
-  'color.neutral.alpha': alphaRamp('neutral'),
-  'color.primary.alpha': alphaRamp('primary'),
-  'color.secondary.alpha': alphaRamp('secondary'),
-  'color.tertiary.alpha': alphaRamp('tertiary'),
-  'color.transparent': 'Tier-1 fully-transparent colour (a single member, transparent.0). Exists so a semantic token can alias "no fill" instead of hard-coding `transparent`, which would break the alias chain. Consumed through theme.color.background.transparent-default.',
+  // v3 primitives (.altitude/TOKEN-ARCHITECTURE.md § Tier 1). Private: never
+  // emitted, resolved into the semantic tokens of each project bundle.
+  'primitive.color.brand.primary': v3Ramp('brand.primary', 'brand-primary'),
+  'primitive.color.brand.secondary': v3Ramp('brand.secondary', 'brand-secondary'),
+  'primitive.color.utility.danger': v3Ramp('utility.danger', 'error/destructive'),
+  'primitive.color.utility.info': v3Ramp('utility.info', 'informational'),
+  'primitive.color.utility.success': v3Ramp('utility.success', 'positive/confirmation'),
+  'primitive.color.utility.warning': v3Ramp('utility.warning', 'caution'),
+  'primitive.color.neutral.light': v3Neutral('light'),
+  'primitive.color.neutral.dark': v3Neutral('dark'),
+  'primitive.color':
+    'Tier-1 fully-transparent colour (primitive.color.transparent). Exists so a semantic token can alias ' +
+    '"no fill" instead of hard-coding `transparent`. Private: never emitted.',
 
   // ---- tier-1 data-visualization primitives ----
   'color.dataviz.aqua': datavizHue('aqua'),

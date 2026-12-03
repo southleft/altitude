@@ -287,7 +287,36 @@ export function fullDescription(plan, item, kind = 'variable') {
  * Build the plan. Pure: reads only the token tree and this file's rules.
  * @returns {{ plan: object, errors: string[], warnings: string[] }}
  */
+/**
+ * RENAMES (TOK-25, #113). A token the v3 restructure moved keeps its live
+ * Figma variable: `renameFrom` lists the name the file holds today, found by
+ * joining .altitude/token-rename-map.json (v2 CSS name -> successor) with the
+ * frozen .altitude/token-sync/v2-variable-names.json (v2 CSS name -> live
+ * Figma name). The apply snippet renames that variable in place (same id, so
+ * every binding survives) before it would create anything.
+ */
+function renameIndex(projectId) {
+  const read = (rel) => (existsSync(join(ROOT, rel)) ? JSON.parse(readFileSync(join(ROOT, rel), 'utf8')) : null);
+  const map = read('.altitude/token-rename-map.json');
+  const v2 = read('.altitude/token-sync/v2-variable-names.json');
+  const byPath = new Map();
+  const byCss = new Map();
+  if (!map || !v2 || v2.project !== projectId) return { byPath, byCss };
+  const add = (m, key, oldCss) => {
+    const figma = v2.names[oldCss];
+    if (!figma) return;
+    if (!m.has(key)) m.set(key, new Set());
+    m.get(key).add(figma);
+  };
+  for (const [oldCss, e] of Object.entries(map.entries)) {
+    if (e.status === 'private' && e.path) add(byPath, e.path, oldCss);
+    if (e.status === 'renamed' && e.new) add(byCss, e.new, oldCss);
+  }
+  return { byPath, byCss };
+}
+
 export function buildPlan({ project = resolveProject('altitude'), tokensDir = TOKENS_DIR } = {}) {
+  const renames = renameIndex(project.id);
   const layout = LIVE_LAYOUT[project.id];
   if (!layout) throw Object.assign(new Error(`no LIVE_LAYOUT for project "${project.id}" — the plan only knows the Altitude file's collections`), { code: 2 });
   const errors = [];
@@ -362,6 +391,19 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
         }
         // An alias carries no number, so aliasing a NO_VALUE_SYNC target is fine.
         v = { alias: figmaNameForPath(target) };
+        // COMPOSE_COLOR (the Workiva convention): the alias plus an opacity, as
+        // Figma holds it ({ color, opacity }). An alphaReference to an opacity
+        // variable is carried as an alias, else the 0-100 number.
+        const expression = entry.leaves[codeMode]?.$extensions?.['com.figma.expression'];
+        if (expression?.function === 'COMPOSE_COLOR') {
+          const alphaRef = aliasTarget(expression.alphaReference);
+          v = {
+            compose: {
+              color: v,
+              opacity: alphaRef && variablePaths.has(alphaRef) ? { alias: figmaNameForPath(alphaRef) } : expression.alpha,
+            },
+          };
+        }
       }
       const figmaModes = codeMode === 'default' ? coll.modes : [layout.modes[codeMode]];
       if (!figmaModes.every((m) => coll.modes.includes(m))) {
@@ -400,6 +442,9 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
       createIfMissing,
       source: entry.files.slice().sort().join(', '),
     };
+    const from = new Set([...(renames.byPath.get(entry.path) ?? []), ...(emitted.name ? renames.byCss.get(emitted.name) ?? [] : [])]);
+    from.delete(name);
+    if (from.size) v.renameFrom = [...from].sort();
     const note = codeNote(emitted);
     if (note) v.codeNote = note;
     if (emitted.kind === 'none') v.hiddenFromPublishing = true;
@@ -633,7 +678,9 @@ export function normalizeLive(raw, file) {
       const valuesByMode = {};
       for (const m of coll?.modes ?? []) {
         const val = v.valuesByMode?.[m.id];
-        valuesByMode[m.name] = val && val.type === 'VARIABLE_ALIAS' ? { alias: nameById.get(val.id) ?? val.id } : val;
+        const one = (x) => (x && x.type === 'VARIABLE_ALIAS' ? { alias: nameById.get(x.id) ?? x.id } : x);
+        // A composed colour ({ color, opacity }) normalises both halves the same way.
+        valuesByMode[m.name] = val && typeof val === 'object' && 'color' in val && 'opacity' in val ? { compose: { color: one(val.color), opacity: one(val.opacity) } } : one(val);
       }
       out.variableList.push({
         name: v.name, id: v.id, collection: coll?.name ?? null, collectionId: v.variableCollectionId ?? null, resolvedType: v.resolvedType, scopes: v.scopes,
@@ -838,6 +885,11 @@ export function diffAgainstLive(plan, live) {
 }
 
 function sameLiveValue(type, got, want) {
+  if (want && typeof want === 'object' && 'compose' in want) {
+    const g = got && typeof got === 'object' ? got.compose : null;
+    return !!g && sameLiveValue('COLOR', g.color, want.compose.color) && sameLiveValue('FLOAT', g.opacity, want.compose.opacity);
+  }
+  if (got && typeof got === 'object' && 'compose' in got) return false;
   // Aliases are `{ alias }` on both sides; an RGBA object has its own `a` (alpha) key.
   if (want && typeof want === 'object' && 'alias' in want) return !!got && typeof got === 'object' && got.alias === want.alias;
   if (got && typeof got === 'object' && 'alias' in got) return false;

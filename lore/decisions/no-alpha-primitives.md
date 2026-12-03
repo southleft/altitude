@@ -10,3 +10,5 @@ related: [feature/token-architecture-v3, decision/interaction-states-are-overlay
 **Why:** 52 alpha tokens in tier 1 (plus 28 Southleft restatements), 13 referenced by any token, none read by a component (measured 2026-12-03). Figma can alias a colour variable with transparency, so a per-step alpha token is not needed there either.
 
 **How:** exactly as Workiva's unify-tokens-next, which is proven against Figma: `$value` is one colour alias and `$extensions["com.figma.expression"]` is `{ function: "COMPOSE_COLOR", alpha, alphaReference }`.
+
+**Built (TOK-06, 2026-12-03):** 17 readers converted. The `color/compose` Style Dictionary transform emits `rgba()` and is transitive, so a box-shadow that names a shadow colour keeps the alpha. In Figma a composed colour is `{ color, opacity }` (figma-console-mcp exports it as `composedColor`). One v2 alpha token, `color.neutral.alpha.300-*`, was not rung 300 at an alpha (`#e7e5de`); `shadow-light` moved slightly as a result, declared in the equivalence allowlist.

@@ -83,6 +83,39 @@ goes through one emitter, `emitPairs()`, which applies three rules:
   when the base is a primitive, `color-mix()` over the variable otherwise.
 
 The refactor was verified byte-identical against the previous `dist-v5/`.
+
+### Colour primitives on v3 (TOK-06)
+
+`tier-01-primitive/color.json` holds every colour ramp except data-viz:
+`primitive.color.brand.{primary,secondary}` and
+`primitive.color.utility.{info,success,warning,danger}` (25, 50, 100–900), and
+**one neutral ramp per colour scheme**, `primitive.color.neutral.light` and
+`.dark` (0, 50, 100–900, 950, 1000). Light-scheme semantics alias the light
+ramp, dark-scheme semantics the dark one; both start with identical values, so
+either can now be retuned alone. Southleft restates `brand.primary` and both
+neutral ramps whole in `tier-01-primitive/brand/southleft/color.json`.
+
+- **Re-keyed neutrals.** v2's single ramp (100–900 plus an off-grid 850) maps
+  onto the 13-rung grid: 100→0, 200→100, 300→200, 400–800 unchanged, 850→900,
+  900→950. Values are unchanged; `.altitude/token-rename-map.json` records each
+  old name's new path.
+- **Generated rungs.** A rung with `$extensions["org.altitude.ramp"].generated`
+  is derived from its authored neighbours by `scripts/tokens/gen-color-ramps.mjs`
+  (OKLab mix; white stands in at 0, black at 1000). Retune an authored rung,
+  then run it; `pnpm run check:color-ramps` fails when a generated rung is stale.
+- **No alpha primitives.** The 17 tokens that read one are now `COMPOSE_COLOR`
+  on the solid rung (Workiva convention); the `color/compose` transform emits
+  `rgba()` and is transitive, so a box-shadow naming a shadow colour keeps the
+  alpha. One value moved on purpose: `--al-theme-color-shadow-light` (its alpha
+  primitive was not rung 300; see `.altitude/token-equivalence-allowlist.json`).
+- **Removed:** the tertiary ramp and the 32 tertiary semantic tokens, the
+  alpha ramps, and the legacy `neutral-light` / `neutral-dark` pair (all in
+  `.altitude/token-removals.json` with reasons).
+- **Figma.** Each moved variable carries `renameFrom` in the sync plan (its
+  live name, from the frozen `.altitude/token-sync/v2-variable-names.json`), and
+  the apply snippet renames it in place before creating anything, so bindings
+  survive. Composed colours are written as Figma's `{ color, opacity }`.
+
 `AL_TOKENS_DTCG`, `AL_TOKENS_OUT` and `AL_TOKENS_RENAME_MAP` point the build
 elsewhere; only `pnpm run test:token-pipeline` sets them.
 

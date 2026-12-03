@@ -12,7 +12,7 @@
  * order, plus SEEDED DRIFT the test asserts on:
  *   opacity/40 = 50 (want 40) · animation/duration/2 = 300 (want 200 ms) ·
  *   typography/font-family/editorial = a CSS stack (want one family) ·
- *   theme/color/background/neutral-weak Dark -> color/neutral/800 (want 900) ·
+ *   theme/color/background/neutral-weak Dark -> color/neutral/dark/800 (want dark/950) ·
  *   border/radius/3, a Figma-only variable.
  * So the shapes are the real tool's, not a guess — re-run this when
  * figma-console-mcp changes its export format, then re-run the test.
@@ -54,11 +54,11 @@ function packageRoot() {
 }
 
 const SLICE = [
-  'color/primary/500', 'color/primary/alpha/100-10', 'color/neutral/100', 'color/neutral/200', 'color/neutral/800', 'color/neutral/900',
+  'color/brand/primary/500', 'color/neutral/light/0', 'color/neutral/light/100', 'color/neutral/dark/800', 'color/neutral/dark/950',
   'opacity/40', 'opacity/100', 'typography/font-family/editorial', 'typography/font-family/primary', 'typography/font-size/14',
   'typography/line-height/20', 'typography/letter-spacing/1', 'theme/space/@', 'theme/space/xs', 'theme/border/width/@',
   'animation/duration/2', 'animation/timing/standard', 'animation/timing/ease', 'theme/animation/duration/@',
-  'theme/color/background/neutral-weak', 'theme/color/background/neutral-default', 'theme/color/border/primary-default',
+  'theme/color/background/neutral-weak', 'theme/color/background/neutral-default', 'theme/color/border/primary-default', 'theme/color/border/primary-weak',
   'theme/color/focus-ring', 'breakpoint/md', 'theme/opacity/disabled',
 ];
 
@@ -74,7 +74,14 @@ const collByName = new Map(collections.map((c) => [c.name, c]));
 // data-viz ones added that day, plus the two code-only families it carries.
 const live = plan.variables.filter((v) => (v.createIfMissing && !/dataviz|\/chart\//.test(v.name)) || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round');
 const idOf = new Map(live.map((v, i) => [v.name, `VariableID:2:${i}`]));
-const native = (v, x) => (x && typeof x === 'object' ? { type: 'VARIABLE_ALIAS', id: idOf.get(x.alias) } : v.resolvedType === 'COLOR' ? hexToFigmaRgba(x) : x);
+const native = (v, x) => {
+  // A composed colour (alias + opacity, the Workiva convention) as Figma holds it.
+  if (x && typeof x === 'object' && 'compose' in x) {
+    const o = x.compose.opacity;
+    return { color: native(v, x.compose.color), opacity: o && typeof o === 'object' ? { type: 'VARIABLE_ALIAS', id: idOf.get(o.alias) } : o };
+  }
+  return x && typeof x === 'object' ? { type: 'VARIABLE_ALIAS', id: idOf.get(x.alias) } : v.resolvedType === 'COLOR' ? hexToFigmaRgba(x) : x;
+};
 const variables = live.map((v) => {
   const c = collByName.get(v.collection);
   const values = v.values ?? Object.fromEntries(c.modes.map((m) => [m.name, 9999]));
@@ -89,7 +96,7 @@ const theme = collections.find((c) => c.name === 'Tier 2 | Theme');
 byName.get('opacity/40').valuesByMode['0:0'] = 50;
 byName.get('animation/duration/2').valuesByMode['0:0'] = 300;
 byName.get('typography/font-family/editorial').valuesByMode['0:0'] = 'Georgia, Cambria, serif';
-byName.get('theme/color/background/neutral-weak').valuesByMode[theme.modes.find((m) => m.name === 'Dark').modeId] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/800') };
+byName.get('theme/color/background/neutral-weak').valuesByMode[theme.modes.find((m) => m.name === 'Dark').modeId] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') };
 variables.push({ id: 'VariableID:9:1', name: 'border/radius/3', variableCollectionId: collByName.get('Tier 1 | Primitive').id, resolvedType: 'FLOAT', valuesByMode: { '0:0': 3 }, scopes: [], description: '' });
 
 function exportOf(picked) {

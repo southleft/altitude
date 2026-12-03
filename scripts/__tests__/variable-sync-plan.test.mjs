@@ -78,7 +78,10 @@ console.log('\n1. The plan');
   assert('opacity primitives are percentages, durations ms, font families one family', byName.get('opacity/40').values.Default === 40 && byName.get('animation/duration/2').values.Default === 200 && byName.get('typography/font-family/mono').values.Default === 'IBM Plex Mono');
   assert('tier-1 primitives are offered in no picker', plan.variables.filter((v) => v.path.split('.')[0] !== 'theme').every((v) => v.scopes.length === 0));
   assert('backgrounds scope to fills, content to text/icon paints', byName.get('theme/color/background/neutral-weak').scopes.join() === 'FRAME_FILL,SHAPE_FILL' && byName.get('theme/color/content/neutral-default').scopes.join() === 'TEXT_FILL,SHAPE_FILL,STROKE_COLOR');
-  assert('legacy / code-only / brand-only tokens are never created', ['color/neutral-light/100', 'z-index/100', 'typography/font-family/plex', 'breakpoint/md'].every((n) => byName.get(n)?.createIfMissing === false));
+  assert('code-only / brand-only tokens are never created', ['z-index/100', 'typography/font-family/plex', 'breakpoint/md'].every((n) => byName.get(n)?.createIfMissing === false));
+  assert('a v3 primitive has no CSS name and is hidden from publishing', byName.get('color/brand/primary/500')?.codeSyntax.WEB === null && byName.get('color/brand/primary/500')?.hiddenFromPublishing === true);
+  assert('a moved primitive renames its live variable (v2 name from the frozen index)', byName.get('color/brand/primary/500')?.renameFrom?.join() === 'color/primary/500' && byName.get('color/neutral/light/950')?.renameFrom?.join() === 'color/neutral/900');
+  assert('a ramp the v2 file never had is created, not renamed', byName.get('color/neutral/dark/950')?.createIfMissing === true && !byName.get('color/neutral/dark/950')?.renameFrom);
   assert('the 50% radius is described but its value is not carried', byName.get('border/radius/round')?.valueSync !== true && byName.get('border/radius/round').codeSyntax.WEB === 'var(--al-border-radius-round)');
   assert('every description ends with the code line', plan.variables.every((v) => /\n?(CSS: var\(--al-|Sass: \$al-|No CSS name: )/.test(fullDescription(plan, v) ?? '')));
   assert('effect styles are planned under theme/box-shadow/*, renamed from box-shadow/*', plan.styles.effect.length === 6 && plan.styles.effect.every((s) => s.name.startsWith('theme/box-shadow/') && s.renameFrom[0] === s.name.slice(6)));
@@ -108,7 +111,7 @@ console.log('\n3. figma_import_tokens payload');
   assert('…unless the live file already has it (breakpoints get codeSyntax, never a create)', withLive['tier-1-primitive']?.breakpoint?.md?.$value === 768 && !withLive['tier-1-primitive']?.breakpoint?.sm);
   const theme = payload['tier-2-theme']?.theme?.color?.background?.['neutral-weak'];
   assert('Theme variables stash Light under the Dark primary mode', theme?.$extensions['figma-console-mcp'].primaryMode === 'Dark' && typeof theme.$extensions['figma-console-mcp'].modes?.Light === 'string');
-  assert('aliases are set-qualified like an export', theme?.$value === '{tier-1-colors.color.neutral.900}');
+  assert('aliases are set-qualified like an export', theme?.$value === '{tier-1-colors.color.neutral.dark.950}');
   assert('sets carry the live collection names', payload['tier-1-primitive']?.$extensions['figma-console-mcp'].originalName === 'Tier 1 | Primitive');
 }
 
@@ -122,7 +125,7 @@ console.log('\n4. The apply snippet against a fake Figma file');
   assert(`dry run plans the ${nNew} new data-viz variables`, dry.counts.create === nNew, JSON.stringify(dry.counts));
   assert('dry run plans codeSyntax on every existing variable that has a CSS/Sass name', dry.counts.codeSyntax === plan.variables.filter((v) => !NEW(v.name) && v.codeSyntax.WEB && (v.createIfMissing || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round')).length);
   assert('dry run narrows the ALL_SCOPES variables', dry.scopes.length >= 28 && dry.scopes.every((s) => s.from.includes('ALL_SCOPES')));
-  assert('dry run reports the seeded value drift (literal and alias)', dry.valueDrift.some((d) => d.name === 'opacity/40' && d.live === 50 && d.want === 40) && dry.valueDrift.some((d) => d.name === 'theme/color/background/neutral-weak' && d.mode === 'Dark' && d.live === '{color/neutral/800}'));
+  assert('dry run reports the seeded value drift (literal and alias)', dry.valueDrift.some((d) => d.name === 'opacity/40' && d.live === 50 && d.want === 40) && dry.valueDrift.some((d) => d.name === 'theme/color/background/neutral-weak' && d.mode === 'Dark' && d.live === '{color/neutral/dark/800}'));
   assert('dry run renames 6 effect styles and hides 20 text styles', dry.counts.effectRename === 6 && dry.counts.textHide === 20);
   assert('dry run names the Figma-only variable', dry.liveOnly.some((v) => v.name === 'border/radius/3'));
   assert('dry run has no misses', dry.misses.length === 0, JSON.stringify(dry.misses.slice(0, 3)));
@@ -151,6 +154,34 @@ console.log('\n4. The apply snippet against a fake Figma file');
   assert('inventory snippet is read-only', fresh.mutations() === 0);
   assert('--live diff agrees with the snippet dry run', d.counts.create === dry.counts.create && d.counts.codeSyntax === dry.counts.codeSyntax && d.counts.scopes === dry.counts.scopes && d.counts.description === dry.counts.description && d.counts.valueDrift === dry.counts.valueDrift && d.counts.effectRename === 6,
     JSON.stringify({ live: d.counts, snippet: dry.counts }));
+}
+
+console.log('\n4b. Renames: a moved token keeps its live variable (TOK-25)');
+{
+  const seed = seedLive(plan);
+  const renamed = plan.variables.filter((v) => v.renameFrom && seed.variables.some((x) => x.name === v.name));
+  for (const v of renamed) seed.variables.find((x) => x.name === v.name).name = v.renameFrom[0];
+  const ids = new Map(renamed.map((v) => [v.name, seed.variables.find((x) => x.name === v.renameFrom[0]).id]));
+  const fake = makeFigma(seed);
+  const dry = await run(fake, renderApplySnippet(plan, { dryRun: true, fullDescription }));
+  assert(`dry run renames the ${renamed.length} moved variables and creates none of them`,
+    renamed.length > 0 && dry.counts.rename === renamed.length && !dry.create.some((c) => ids.has(c.name)), JSON.stringify(dry.counts));
+  assert('…does not list the old names as live-only', !dry.liveOnly.some((v) => renamed.some((r) => r.renameFrom.includes(v.name))));
+  assert('…writes nothing', fake.mutations() === 0);
+  const wrote = await run(fake, renderApplySnippet(plan, { dryRun: false, fullDescription }));
+  assert('write renames each in place: the same variable id', renamed.every((v) => fake.vars.find((x) => x.name === v.name)?.id === ids.get(v.name)));
+  assert('…and the read-back verify passes', wrote.verify && wrote.verify.failed.length === 0, JSON.stringify(wrote.verify?.failed?.slice(0, 3)));
+  const again = await run(fake, renderApplySnippet(plan, { dryRun: true, fullDescription }));
+  assert('a second run has nothing to rename', again.counts.rename === 0);
+
+  const seed2 = seedLive(plan);
+  const v0 = renamed[0];
+  const lv = seed2.variables.find((x) => x.name === v0.name);
+  lv.name = v0.renameFrom[0];
+  lv.variableCollectionId = seed2.collections.find((c) => c.name !== v0.collection).id;
+  const fake2 = makeFigma(seed2);
+  const blocked = await run(fake2, renderApplySnippet(plan, { dryRun: true, fullDescription }));
+  assert('an old name in another collection is never renamed across: a named miss', blocked.misses.some((m) => m.kind === 'rename-blocked-placement' && m.name === v0.name));
 }
 
 console.log('\n5. Parts applied in order equal the single snippet');
@@ -439,17 +470,17 @@ console.log('\n12. A planned collection is exactly ONE local collection; variabl
       theme.refused ?? JSON.stringify(theme.report?.counts));
 
     const seed2 = seedLive(plan);
-    const target = seed2.variables.find((v) => v.name === 'color/neutral/900');
+    const target = seed2.variables.find((v) => v.name === 'color/neutral/dark/950');
     seed2.collections.unshift({ id: 'C:L', name: 'Legacy', modes: [{ modeId: 'L:0', name: 'Default' }], defaultModeId: 'L:0' });
-    seed2.variables.unshift({ id: 'VariableID:8:900', name: 'color/neutral/900', resolvedType: 'COLOR', variableCollectionId: 'C:L', valuesByMode: { 'L:0': { r: 0, g: 0, b: 0, a: 1 } }, scopes: [], description: 'stray' });
+    seed2.variables.unshift({ id: 'VariableID:8:900', name: 'color/neutral/dark/950', resolvedType: 'COLOR', variableCollectionId: 'C:L', valuesByMode: { 'L:0': { r: 0, g: 0, b: 0, a: 1 } }, scopes: [], description: 'stray' });
     const fake2 = makeFigma(seed2);
     const fixed = await attempt(fake2, { dryRun: false, fixValues: true, ...themePart });
     const nw = fake2.vars.find((v) => v.name === 'theme/color/background/neutral-weak');
     const dark = seed2.collections.find((c) => c.name === 'Tier 2 | Theme').modes.find((m) => m.name === 'Dark').modeId;
     assert('a part fixes an alias to a target planned in another part IN THAT COLLECTION, never a same-named stray listed first',
       !fixed.refused && !!target && nw.valuesByMode[dark]?.id === target.id &&
-        fixed.report.misses.some((m) => m.kind === 'placement-mismatch' && m.name === 'color/neutral/900' && /is an alias target/.test(m.detail)),
-      fixed.refused ?? JSON.stringify({ dark: nw.valuesByMode[dark], misses: fixed.report.misses.filter((m) => m.name === 'color/neutral/900') }));
+        fixed.report.misses.some((m) => m.kind === 'placement-mismatch' && m.name === 'color/neutral/dark/950' && /is an alias target/.test(m.detail)),
+      fixed.refused ?? JSON.stringify({ dark: nw.valuesByMode[dark], misses: fixed.report.misses.filter((m) => m.name === 'color/neutral/dark/950') }));
   }
 
   // The read-back VERIFY re-reads the file and checks identity BY ID. Here a

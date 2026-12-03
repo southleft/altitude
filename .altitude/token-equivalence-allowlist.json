@@ -1,4 +1,10 @@
 {
   "$comment": "Intended differences for check:token-equivalence (scripts/tokens/check-token-equivalence.mjs). One entry per token whose computed value is MEANT to change during the token restructure: { name, project?, scheme?, axis?, mode?, reason }. An entry that matches nothing fails the gate. Never add an entry to quiet a difference you have not explained.",
-  "allow": []
+  "allow": [
+    {
+      "name": "--al-theme-color-shadow-light",
+      "project": "altitude",
+      "reason": "TOK-06 (#93): the v2 alpha primitive it aliased, color.neutral.alpha.300-30, was #e7e5de at 30%, not neutral.300 (#d5d3cc) at 30% like every other alpha token. Alpha primitives are gone; the token is now neutral.<scheme>.200 (the re-keyed 300) at 30%. No component or app reads it (only theme-engine/, which sets its own)."
+    }
+  ]
 }

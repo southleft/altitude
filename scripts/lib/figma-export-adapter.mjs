@@ -72,6 +72,9 @@ function readSet(setNode, fileMode) {
       const path = ext.leafRemap && k === '@' ? segs : [...segs, k];
       const primary = fileMode ?? ext.primaryMode ?? 'Default';
       const values = { [primary]: child.$value, ...(ext.modes ?? {}) };
+      // A composed colour (alias + opacity): figma-console-mcp writes the
+      // resolved colour as $value and the parts per mode in composedColor.
+      for (const [m, c] of Object.entries(ext.composedColor ?? {})) values[m] = { compose: c };
       out.push({ name: path.join('/'), type: child.$type, values });
     }
   };
@@ -83,12 +86,20 @@ const isRef = (v) => typeof v === 'string' && /^\{[^{}]+\}$/.test(v.trim());
 
 /** A Figma-side value in the plan's vocabulary: aliases become `{a: <Figma name>}`. */
 function figmaSide(value, setSlugs) {
+  if (value && typeof value === 'object' && 'compose' in value) {
+    return { compose: { color: figmaSide(value.compose.color, setSlugs), opacity: figmaSide(value.compose.opacity, setSlugs) } };
+  }
   if (!isRef(value)) return value;
   const parts = value.trim().slice(1, -1).split('.');
   return { alias: (setSlugs.has(parts[0]) ? parts.slice(1) : parts).join('/') };
 }
 
 function sameInFigmaUnits(expected, actual) {
+  if (expected && typeof expected === 'object' && 'compose' in expected) {
+    const a = actual && typeof actual === 'object' ? actual.compose : null;
+    return !!a && sameInFigmaUnits(expected.compose.color, a.color) && sameInFigmaUnits(expected.compose.opacity, a.opacity);
+  }
+  if (actual && typeof actual === 'object' && 'compose' in actual) return false;
   if (expected && typeof expected === 'object') return !!actual && typeof actual === 'object' && actual.alias === expected.alias;
   if (actual && typeof actual === 'object') return false;
   if (typeof expected === 'number') {
@@ -101,7 +112,10 @@ function sameInFigmaUnits(expected, actual) {
   return String(actual) === String(expected);
 }
 
-const show = (v) => (v && typeof v === 'object' && 'alias' in v ? `{${v.alias}}` : typeof v === 'string' ? v : JSON.stringify(v));
+const show = (v) => {
+  if (v && typeof v === 'object' && 'compose' in v) return `compose(${show(v.compose.color)},${show(v.compose.opacity)})`;
+  return v && typeof v === 'object' && 'alias' in v ? `{${v.alias}}` : typeof v === 'string' ? v : JSON.stringify(v);
+};
 
 /**
  * Turn a figma-console export into check-figma-drift entries.
@@ -146,7 +160,13 @@ export function adaptFigmaConsoleExport(raw, { tokensDir }) {
         const want = spec.values[codeMode];
         if (want === undefined) continue; // not carried to Figma (warned by the plan)
         const target = aliasTarget(want);
-        const expected = target ? { alias: figmaNameForPath(target) } : want;
+        let expected = target ? { alias: figmaNameForPath(target) } : want;
+        // COMPOSE_COLOR: Figma holds the alias plus an opacity (the plan's value).
+        const expression = leaf.$extensions?.['com.figma.expression'];
+        if (target && expression?.function === 'COMPOSE_COLOR') {
+          const alphaRef = aliasTarget(expression.alphaReference);
+          expected = { compose: { color: expected, opacity: alphaRef ? { alias: figmaNameForPath(alphaRef) } : expression.alpha } };
+        }
         const actual = actualFor(codeMode);
         if (!actual.length) {
           notes.push(`${fv.name}: code has a ${codeMode} value but the Figma variable has no ${codeMode} mode (${figmaModes.join(', ')})`);

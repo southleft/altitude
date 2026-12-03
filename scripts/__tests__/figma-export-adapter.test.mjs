@@ -63,7 +63,7 @@ if (r) {
     ['theme.opacity.disabled', 'alias, not scaled'],
     ['animation.timing.standard', 'DTCG cubicBezier array vs Figma string'],
     ['breakpoint.md', '768px vs 768'],
-    ['color.primary.alpha.100-10', '8-digit hex with alpha'],
+    ['theme.color.border.primary-weak', 'composed colour: alias + opacity, from composedColor'],
     ['opacity.100', 'percentage'],
   ]) {
     assert(`${path} matches (${why})`, !anywhere(path));
@@ -73,7 +73,7 @@ if (r) {
   assert('a Figma-only variable is missing-in-code', r.missingInCode.length === 1 && r.missingInCode[0].path === 'border.radius.3');
   assert('composite typography / shadow tokens (Figma STYLES) are not reported missing', !r.missingInFigma.some((e) => /^(theme\.)?(typography\.(preset|body|heading|display)|box-shadow)/.test(e.path)));
   assert('a token the fixture does not carry is still missing-in-figma', r.missingInFigma.some((e) => e.path === 'color.dataviz.blue.200'));
-  assert('a token the file never carries by policy is listed, not reported missing', r.notCreatedByPolicy?.some((e) => e.path === 'color.neutral-light.100') && !r.missingInFigma.some((e) => e.path.startsWith('color.neutral-light.') || e.path === 'font-family.plex'));
+  assert('a token the file never carries by policy is listed, not reported missing', r.notCreatedByPolicy?.some((e) => e.path === 'font-family.plex') && !r.missingInFigma.some((e) => e.path === 'font-family.plex'));
 }
 
 console.log(`\n${PASS} passed, ${FAIL} failed`);

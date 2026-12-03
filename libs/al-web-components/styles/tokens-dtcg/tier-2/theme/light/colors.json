@@ -3,7 +3,7 @@
     "color": {
       "background": {
         "neutral-weak": {
-          "$value": "{color.neutral.200}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -40,7 +40,7 @@
           }
         },
         "neutral-default": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -77,7 +77,7 @@
           }
         },
         "neutral-strong": {
-          "$value": "{color.neutral.200}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -114,7 +114,7 @@
           }
         },
         "neutral-bold": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -151,7 +151,7 @@
           }
         },
         "primary-faint": {
-          "$value": "{color.primary.100}",
+          "$value": "{primitive.color.brand.primary.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -188,7 +188,7 @@
           }
         },
         "primary-weak": {
-          "$value": "{color.primary.100}",
+          "$value": "{primitive.color.brand.primary.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -225,7 +225,7 @@
           }
         },
         "primary-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -262,7 +262,7 @@
           }
         },
         "primary-strong": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -299,7 +299,7 @@
           }
         },
         "primary-bold": {
-          "$value": "{color.primary.700}",
+          "$value": "{primitive.color.brand.primary.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -336,7 +336,7 @@
           }
         },
         "secondary-faint": {
-          "$value": "{color.neutral.200}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -373,7 +373,7 @@
           }
         },
         "secondary-weak": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -410,7 +410,7 @@
           }
         },
         "secondary-default": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -447,7 +447,7 @@
           }
         },
         "secondary-strong": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -484,7 +484,7 @@
           }
         },
         "secondary-bold": {
-          "$value": "{color.neutral.500}",
+          "$value": "{primitive.color.neutral.light.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -520,193 +520,8 @@
             }
           }
         },
-        "tertiary-faint": {
-          "$value": "{color.tertiary.100}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "7078b0c3-d30b-4725-9f96-a7c7aa542a71"
-            }
-          }
-        },
-        "tertiary-weak": {
-          "$value": "{color.tertiary.200}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "9d2f0c65-fe2f-42d5-8374-0213af51bb76"
-            }
-          }
-        },
-        "tertiary-default": {
-          "$value": "{color.tertiary.500}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "db56fa80-e7bc-44da-a7b8-d4c387ba4be4"
-            }
-          }
-        },
-        "tertiary-strong": {
-          "$value": "{color.tertiary.600}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "9d8b5625-52e0-462c-9c7b-b11be40bb878"
-            }
-          }
-        },
-        "tertiary-bold": {
-          "$value": "{color.tertiary.700}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "a0a86f5c-9d6f-43aa-b32d-4e3473473afc"
-            }
-          }
-        },
         "info-faint": {
-          "$value": "{color.primary.100}",
+          "$value": "{primitive.color.brand.primary.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -743,7 +558,7 @@
           }
         },
         "info-weak": {
-          "$value": "{color.primary.100}",
+          "$value": "{primitive.color.brand.primary.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -780,7 +595,7 @@
           }
         },
         "info-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -817,7 +632,7 @@
           }
         },
         "info-strong": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -854,7 +669,7 @@
           }
         },
         "info-bold": {
-          "$value": "{color.primary.700}",
+          "$value": "{primitive.color.brand.primary.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -891,7 +706,7 @@
           }
         },
         "success-faint": {
-          "$value": "{color.success.100}",
+          "$value": "{primitive.color.utility.success.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -928,7 +743,7 @@
           }
         },
         "success-weak": {
-          "$value": "{color.success.100}",
+          "$value": "{primitive.color.utility.success.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -965,7 +780,7 @@
           }
         },
         "success-default": {
-          "$value": "{color.success.600}",
+          "$value": "{primitive.color.utility.success.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1002,7 +817,7 @@
           }
         },
         "success-strong": {
-          "$value": "{color.success.600}",
+          "$value": "{primitive.color.utility.success.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1039,7 +854,7 @@
           }
         },
         "success-bold": {
-          "$value": "{color.success.700}",
+          "$value": "{primitive.color.utility.success.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1076,7 +891,7 @@
           }
         },
         "warning-faint": {
-          "$value": "{color.warning.100}",
+          "$value": "{primitive.color.utility.warning.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1113,7 +928,7 @@
           }
         },
         "warning-weak": {
-          "$value": "{color.warning.100}",
+          "$value": "{primitive.color.utility.warning.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1150,7 +965,7 @@
           }
         },
         "warning-default": {
-          "$value": "{color.warning.400}",
+          "$value": "{primitive.color.utility.warning.400}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1187,7 +1002,7 @@
           }
         },
         "warning-strong": {
-          "$value": "{color.warning.600}",
+          "$value": "{primitive.color.utility.warning.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1224,7 +1039,7 @@
           }
         },
         "warning-bold": {
-          "$value": "{color.warning.700}",
+          "$value": "{primitive.color.utility.warning.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1261,7 +1076,7 @@
           }
         },
         "danger-faint": {
-          "$value": "{color.danger.100}",
+          "$value": "{primitive.color.utility.danger.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1298,7 +1113,7 @@
           }
         },
         "danger-weak": {
-          "$value": "{color.danger.100}",
+          "$value": "{primitive.color.utility.danger.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1335,7 +1150,7 @@
           }
         },
         "danger-default": {
-          "$value": "{color.danger.500}",
+          "$value": "{primitive.color.utility.danger.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1372,7 +1187,7 @@
           }
         },
         "danger-strong": {
-          "$value": "{color.danger.700}",
+          "$value": "{primitive.color.utility.danger.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1409,7 +1224,7 @@
           }
         },
         "danger-bold": {
-          "$value": "{color.danger.700}",
+          "$value": "{primitive.color.utility.danger.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1446,7 +1261,7 @@
           }
         },
         "inverse-default": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1483,7 +1298,7 @@
           }
         },
         "inverse-strong": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1523,11 +1338,15 @@
           }
         },
         "transparent-weak": {
-          "$value": "{color.neutral.alpha.100-10}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 10
             },
             "org.primer.llm": {
               "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
@@ -1560,7 +1379,7 @@
           }
         },
         "transparent-default": {
-          "$value": "{color.transparent.0}",
+          "$value": "{primitive.color.transparent}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1597,11 +1416,15 @@
           }
         },
         "transparent-strong": {
-          "$value": "{color.neutral.alpha.900-60}",
+          "$value": "{primitive.color.neutral.light.950}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 60
             },
             "org.primer.llm": {
               "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
@@ -1634,7 +1457,7 @@
           }
         },
         "disabled-default": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1676,7 +1499,7 @@
       },
       "content": {
         "neutral-weak": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1713,7 +1536,7 @@
           }
         },
         "neutral-default": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1750,7 +1573,7 @@
           }
         },
         "neutral-faint": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1787,7 +1610,7 @@
           }
         },
         "primary-faint": {
-          "$value": "{color.primary.200}",
+          "$value": "{primitive.color.brand.primary.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1824,7 +1647,7 @@
           }
         },
         "primary-weak": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1861,7 +1684,7 @@
           }
         },
         "primary-default": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1898,7 +1721,7 @@
           }
         },
         "primary-strong": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1935,7 +1758,7 @@
           }
         },
         "primary-bold": {
-          "$value": "{color.primary.800}",
+          "$value": "{primitive.color.brand.primary.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -1972,7 +1795,7 @@
           }
         },
         "secondary-faint": {
-          "$value": "{color.neutral.200}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2009,7 +1832,7 @@
           }
         },
         "secondary-weak": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2046,7 +1869,7 @@
           }
         },
         "secondary-default": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2083,7 +1906,7 @@
           }
         },
         "secondary-strong": {
-          "$value": "{color.neutral.400}",
+          "$value": "{primitive.color.neutral.light.400}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2120,7 +1943,7 @@
           }
         },
         "secondary-bold": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2156,193 +1979,8 @@
             }
           }
         },
-        "tertiary-faint": {
-          "$value": "{color.tertiary.200}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "35baa7fa-0cb0-44f4-adce-5b18dac2b817"
-            }
-          }
-        },
-        "tertiary-weak": {
-          "$value": "{color.tertiary.300}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "df8349ad-6f23-4918-893e-7c7815f4e74c"
-            }
-          }
-        },
-        "tertiary-default": {
-          "$value": "{color.tertiary.600}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "487d6136-1bea-4d18-9c41-4a2e88d7f2a5"
-            }
-          }
-        },
-        "tertiary-strong": {
-          "$value": "{color.tertiary.700}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "5abb6228-6d78-42d1-88b1-e939422630d4"
-            }
-          }
-        },
-        "tertiary-bold": {
-          "$value": "{color.tertiary.800}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "fe67c84e-622f-4253-a42a-c5199196a151"
-            }
-          }
-        },
         "info-faint": {
-          "$value": "{color.primary.200}",
+          "$value": "{primitive.color.brand.primary.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2379,7 +2017,7 @@
           }
         },
         "info-weak": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2416,7 +2054,7 @@
           }
         },
         "info-default": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2453,7 +2091,7 @@
           }
         },
         "info-strong": {
-          "$value": "{color.primary.700}",
+          "$value": "{primitive.color.brand.primary.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2490,7 +2128,7 @@
           }
         },
         "info-bold": {
-          "$value": "{color.primary.800}",
+          "$value": "{primitive.color.brand.primary.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2527,7 +2165,7 @@
           }
         },
         "success-faint": {
-          "$value": "{color.success.200}",
+          "$value": "{primitive.color.utility.success.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2564,7 +2202,7 @@
           }
         },
         "success-weak": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2601,7 +2239,7 @@
           }
         },
         "success-default": {
-          "$value": "{color.success.600}",
+          "$value": "{primitive.color.utility.success.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2638,7 +2276,7 @@
           }
         },
         "success-strong": {
-          "$value": "{color.success.700}",
+          "$value": "{primitive.color.utility.success.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2675,7 +2313,7 @@
           }
         },
         "success-bold": {
-          "$value": "{color.success.800}",
+          "$value": "{primitive.color.utility.success.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2712,7 +2350,7 @@
           }
         },
         "warning-faint": {
-          "$value": "{color.warning.200}",
+          "$value": "{primitive.color.utility.warning.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2749,7 +2387,7 @@
           }
         },
         "warning-weak": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2786,7 +2424,7 @@
           }
         },
         "warning-default": {
-          "$value": "{color.warning.600}",
+          "$value": "{primitive.color.utility.warning.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2823,7 +2461,7 @@
           }
         },
         "warning-strong": {
-          "$value": "{color.warning.700}",
+          "$value": "{primitive.color.utility.warning.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2860,7 +2498,7 @@
           }
         },
         "warning-bold": {
-          "$value": "{color.warning.800}",
+          "$value": "{primitive.color.utility.warning.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2897,7 +2535,7 @@
           }
         },
         "danger-faint": {
-          "$value": "{color.danger.200}",
+          "$value": "{primitive.color.utility.danger.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2934,7 +2572,7 @@
           }
         },
         "danger-weak": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -2971,7 +2609,7 @@
           }
         },
         "danger-default": {
-          "$value": "{color.danger.600}",
+          "$value": "{primitive.color.utility.danger.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3008,7 +2646,7 @@
           }
         },
         "danger-strong": {
-          "$value": "{color.danger.700}",
+          "$value": "{primitive.color.utility.danger.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3045,7 +2683,7 @@
           }
         },
         "danger-bold": {
-          "$value": "{color.danger.800}",
+          "$value": "{primitive.color.utility.danger.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3082,7 +2720,7 @@
           }
         },
         "inverse-default": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3119,7 +2757,7 @@
           }
         },
         "inverse-strong": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3156,7 +2794,7 @@
           }
         },
         "disabled-default": {
-          "$value": "{color.neutral.400}",
+          "$value": "{primitive.color.neutral.light.400}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3195,7 +2833,7 @@
       },
       "border": {
         "neutral-weak": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3232,7 +2870,7 @@
           }
         },
         "neutral-default": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3269,7 +2907,7 @@
           }
         },
         "neutral-strong": {
-          "$value": "{color.neutral.500}",
+          "$value": "{primitive.color.neutral.light.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3306,7 +2944,7 @@
           }
         },
         "neutral-bold": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3343,7 +2981,7 @@
           }
         },
         "primary-faint": {
-          "$value": "{color.primary.100}",
+          "$value": "{primitive.color.brand.primary.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3380,11 +3018,15 @@
           }
         },
         "primary-weak": {
-          "$value": "{color.primary.alpha.500-30}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
             },
             "org.primer.llm": {
               "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
@@ -3417,7 +3059,7 @@
           }
         },
         "primary-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3454,7 +3096,7 @@
           }
         },
         "primary-strong": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3491,7 +3133,7 @@
           }
         },
         "primary-bold": {
-          "$value": "{color.primary.700}",
+          "$value": "{primitive.color.brand.primary.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3528,7 +3170,7 @@
           }
         },
         "secondary-faint": {
-          "$value": "{color.neutral.200}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3565,7 +3207,7 @@
           }
         },
         "secondary-weak": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3602,7 +3244,7 @@
           }
         },
         "secondary-default": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3639,7 +3281,7 @@
           }
         },
         "secondary-strong": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3676,7 +3318,7 @@
           }
         },
         "secondary-bold": {
-          "$value": "{color.neutral.500}",
+          "$value": "{primitive.color.neutral.light.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3712,193 +3354,8 @@
             }
           }
         },
-        "tertiary-faint": {
-          "$value": "{color.tertiary.100}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "5591294a-1738-484b-9c23-4313d4caed9d"
-            }
-          }
-        },
-        "tertiary-weak": {
-          "$value": "{color.tertiary.200}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "66d3dc94-904c-4f22-9d93-453559ded42c"
-            }
-          }
-        },
-        "tertiary-default": {
-          "$value": "{color.tertiary.500}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "8bbfb3b0-8169-4309-a287-358185086886"
-            }
-          }
-        },
-        "tertiary-strong": {
-          "$value": "{color.tertiary.600}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "8dee778c-680e-4aa7-9976-32528c5a2e39"
-            }
-          }
-        },
-        "tertiary-bold": {
-          "$value": "{color.tertiary.700}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-03"
-            },
-            "com.adobe.id": {
-              "uuid": "31fd2e8c-da61-4b12-88a1-92727e18cf7a"
-            }
-          }
-        },
         "info-faint": {
-          "$value": "{color.primary.100}",
+          "$value": "{primitive.color.brand.primary.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3935,7 +3392,7 @@
           }
         },
         "info-weak": {
-          "$value": "{color.primary.200}",
+          "$value": "{primitive.color.brand.primary.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -3972,7 +3429,7 @@
           }
         },
         "info-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4009,7 +3466,7 @@
           }
         },
         "info-strong": {
-          "$value": "{color.primary.600}",
+          "$value": "{primitive.color.brand.primary.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4046,7 +3503,7 @@
           }
         },
         "info-bold": {
-          "$value": "{color.primary.700}",
+          "$value": "{primitive.color.brand.primary.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4083,7 +3540,7 @@
           }
         },
         "success-faint": {
-          "$value": "{color.success.100}",
+          "$value": "{primitive.color.utility.success.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4120,7 +3577,7 @@
           }
         },
         "success-weak": {
-          "$value": "{color.success.200}",
+          "$value": "{primitive.color.utility.success.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4157,7 +3614,7 @@
           }
         },
         "success-default": {
-          "$value": "{color.success.500}",
+          "$value": "{primitive.color.utility.success.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4194,7 +3651,7 @@
           }
         },
         "success-strong": {
-          "$value": "{color.success.600}",
+          "$value": "{primitive.color.utility.success.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4231,7 +3688,7 @@
           }
         },
         "success-bold": {
-          "$value": "{color.success.700}",
+          "$value": "{primitive.color.utility.success.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4268,7 +3725,7 @@
           }
         },
         "warning-faint": {
-          "$value": "{color.warning.100}",
+          "$value": "{primitive.color.utility.warning.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4305,7 +3762,7 @@
           }
         },
         "warning-weak": {
-          "$value": "{color.warning.200}",
+          "$value": "{primitive.color.utility.warning.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4342,7 +3799,7 @@
           }
         },
         "warning-default": {
-          "$value": "{color.warning.500}",
+          "$value": "{primitive.color.utility.warning.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4379,7 +3836,7 @@
           }
         },
         "warning-strong": {
-          "$value": "{color.warning.600}",
+          "$value": "{primitive.color.utility.warning.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4416,7 +3873,7 @@
           }
         },
         "warning-bold": {
-          "$value": "{color.warning.700}",
+          "$value": "{primitive.color.utility.warning.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4453,7 +3910,7 @@
           }
         },
         "danger-faint": {
-          "$value": "{color.danger.100}",
+          "$value": "{primitive.color.utility.danger.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4490,7 +3947,7 @@
           }
         },
         "danger-weak": {
-          "$value": "{color.danger.200}",
+          "$value": "{primitive.color.utility.danger.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4527,7 +3984,7 @@
           }
         },
         "danger-default": {
-          "$value": "{color.danger.500}",
+          "$value": "{primitive.color.utility.danger.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4564,7 +4021,7 @@
           }
         },
         "danger-strong": {
-          "$value": "{color.danger.600}",
+          "$value": "{primitive.color.utility.danger.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4601,7 +4058,7 @@
           }
         },
         "danger-bold": {
-          "$value": "{color.danger.700}",
+          "$value": "{primitive.color.utility.danger.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4638,7 +4095,7 @@
           }
         },
         "inverse-default": {
-          "$value": "{color.neutral.700}",
+          "$value": "{primitive.color.neutral.light.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4675,7 +4132,7 @@
           }
         },
         "disabled-default": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -4754,11 +4211,15 @@
           }
         },
         "dark": {
-          "$value": "{color.neutral.alpha.900-60}",
+          "$value": "{primitive.color.neutral.light.950}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 60
             },
             "org.primer.llm": {
               "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
@@ -4791,11 +4252,15 @@
           }
         },
         "light": {
-          "$value": "{color.neutral.alpha.300-30}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
             },
             "org.primer.llm": {
               "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
@@ -4828,11 +4293,15 @@
           }
         },
         "neutral": {
-          "$value": "{color.neutral.alpha.900-30}",
+          "$value": "{primitive.color.neutral.light.950}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
             },
             "org.primer.llm": {
               "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
@@ -4865,11 +4334,15 @@
           }
         },
         "primary": {
-          "$value": "{color.primary.alpha.900-30}",
+          "$value": "{primitive.color.brand.primary.900}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
             },
             "org.primer.llm": {
               "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
@@ -4902,11 +4375,15 @@
           }
         },
         "secondary": {
-          "$value": "{color.secondary.alpha.900-30}",
+          "$value": "{primitive.color.brand.secondary.900}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
             },
             "org.primer.llm": {
               "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
@@ -4937,48 +4414,11 @@
               "uuid": "8eb2aef7-d8d3-49d9-a97b-f03cb7e6b0d9"
             }
           }
-        },
-        "tertiary": {
-          "$value": "{color.tertiary.alpha.900-30}",
-          "$type": "color",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "color"
-            },
-            "org.primer.llm": {
-              "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "color",
-                "background-color",
-                "background",
-                "border-color",
-                "border",
-                "outline-color",
-                "outline",
-                "box-shadow",
-                "fill",
-                "stroke",
-                "text-decoration-color",
-                "caret-color",
-                "accent-color",
-                "text-stroke",
-                "scrollbar-color"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-09-01"
-            },
-            "com.adobe.id": {
-              "uuid": "63f665ff-8983-49de-8e8e-8dfcfd3cb233"
-            }
-          }
         }
       },
       "inverse": {
         "100": {
-          "$value": "{color.neutral.900}",
+          "$value": "{primitive.color.neutral.light.950}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5015,7 +4455,7 @@
           }
         },
         "200": {
-          "$value": "{color.neutral.800}",
+          "$value": "{primitive.color.neutral.light.800}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5052,7 +4492,7 @@
           }
         },
         "300": {
-          "$value": "{color.neutral.700}",
+          "$value": "{primitive.color.neutral.light.700}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5089,7 +4529,7 @@
           }
         },
         "400": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5126,7 +4566,7 @@
           }
         },
         "500": {
-          "$value": "{color.neutral.500}",
+          "$value": "{primitive.color.neutral.light.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5163,7 +4603,7 @@
           }
         },
         "600": {
-          "$value": "{color.neutral.400}",
+          "$value": "{primitive.color.neutral.light.400}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5200,7 +4640,7 @@
           }
         },
         "700": {
-          "$value": "{color.neutral.300}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5237,7 +4677,7 @@
           }
         },
         "800": {
-          "$value": "{color.neutral.200}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5274,7 +4714,7 @@
           }
         },
         "900": {
-          "$value": "{color.neutral.100}",
+          "$value": "{primitive.color.neutral.light.0}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5314,7 +4754,7 @@
       "dataviz": {
         "categorical": {
           "1": {
-            "$value": "{color.primary.500}",
+            "$value": "{primitive.color.brand.primary.500}",
             "$type": "color",
             "$extensions": {
               "org.altitude.token": {
@@ -5341,6 +4781,9 @@
                   "text-stroke",
                   "scrollbar-color"
                 ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
               },
               "com.adobe.id": {
                 "uuid": "c7920130-3744-48c1-aef1-601ee2252b15"
@@ -5376,6 +4819,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "1c9522dc-c943-4cea-8cd8-7ef1a13d0821"
               }
@@ -5409,6 +4855,9 @@
                   "text-stroke",
                   "scrollbar-color"
                 ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
               },
               "com.adobe.id": {
                 "uuid": "d8dbdc0d-2f0f-47f5-9e27-73742abc39b9"
@@ -5444,6 +4893,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "7920b087-fb03-4bc3-9c4e-92b497daf678"
               }
@@ -5477,6 +4929,9 @@
                   "text-stroke",
                   "scrollbar-color"
                 ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
               },
               "com.adobe.id": {
                 "uuid": "52311a40-e2d5-4920-8137-6e2476790823"
@@ -5512,6 +4967,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "61f8e598-e96b-4ae4-804d-10dd6bf791d7"
               }
@@ -5546,6 +5004,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "65ffb205-454e-4793-820a-91ad3f422a4e"
               }
@@ -5579,6 +5040,9 @@
                   "text-stroke",
                   "scrollbar-color"
                 ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
               },
               "com.adobe.id": {
                 "uuid": "3e428078-44c5-42ac-b460-6e36c3d05a00"
@@ -5616,6 +5080,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "91323262-cf81-4b81-8a76-386753458d16"
               }
@@ -5649,6 +5116,9 @@
                   "text-stroke",
                   "scrollbar-color"
                 ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
               },
               "com.adobe.id": {
                 "uuid": "3f92508c-1911-459b-ac74-b3338a5305d5"
@@ -5684,6 +5154,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "5034f1b9-a84b-4e2a-aced-b33028687602"
               }
@@ -5717,6 +5190,9 @@
                   "text-stroke",
                   "scrollbar-color"
                 ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
               },
               "com.adobe.id": {
                 "uuid": "e8ab31ba-7b42-482a-835f-46efd035803c"
@@ -5752,6 +5228,9 @@
                   "scrollbar-color"
                 ]
               },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
               "com.adobe.id": {
                 "uuid": "7bb6e5c2-261b-4900-911c-6d86e57a5c09"
               }
@@ -5759,7 +5238,7 @@
           }
         },
         "positive": {
-          "$value": "{color.success.600}",
+          "$value": "{primitive.color.utility.success.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5786,6 +5265,9 @@
                 "text-stroke",
                 "scrollbar-color"
               ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-11-30"
             },
             "com.adobe.id": {
               "uuid": "4e33e7ad-f8b5-470c-b049-4f8d42988bf7"
@@ -5793,7 +5275,7 @@
           }
         },
         "negative": {
-          "$value": "{color.danger.600}",
+          "$value": "{primitive.color.utility.danger.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5820,6 +5302,9 @@
                 "text-stroke",
                 "scrollbar-color"
               ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-11-30"
             },
             "com.adobe.id": {
               "uuid": "185644ea-9aa9-4915-94ae-0f75f9b9a58e"
@@ -5827,7 +5312,7 @@
           }
         },
         "muted": {
-          "$value": "{color.neutral.600}",
+          "$value": "{primitive.color.neutral.light.600}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -5854,6 +5339,9 @@
                 "text-stroke",
                 "scrollbar-color"
               ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-11-30"
             },
             "com.adobe.id": {
               "uuid": "4e96d0a7-c8f0-42dd-9f43-940223ae9dd3"

@@ -26,6 +26,9 @@
  *      nothing is created in it. Every planned variable is resolved IN ITS
  *      PLANNED COLLECTION ID: a same-named variable elsewhere is a named
  *      placement-mismatch and is never written.
+ *   2b. RENAME — a planned variable missing under its name but present under
+ *      a `renameFrom` name in its planned collection is renamed in place (same
+ *      id, bindings kept). Never onto an existing name or across collections.
  *   3. CREATE — a planned variable that is missing and `createIfMissing` is
  *      created in its planned collection, but only when the live file agrees
  *      about placement: the live variable sharing the longest name prefix
@@ -129,6 +132,7 @@ export function packPlan(plan, { collections = null, includeStyles = true, fullD
       x.valueSync === true ? x.values : 0,
       (x.createIfMissing ? 1 : 0) | (x.hiddenFromPublishing === true ? 2 : 0),
       x.codeNote ?? 0,
+      x.renameFrom?.length ? x.renameFrom : 0,
     ];
   });
   // Alias targets this pack does not plan itself (a Theme part aliases the
@@ -226,7 +230,7 @@ const R = {
   file: { key: figma.fileKey, name: figma.root.name },
   dryRun: OPTS.dryRun, fixValues: OPTS.fixValues,
   counts: {},
-  create: [], codeSyntax: [], scopes: [], description: [], hidden: [], valueDrift: [], valuesSet: [],
+  rename: [], create: [], codeSyntax: [], scopes: [], description: [], hidden: [], valueDrift: [], valuesSet: [],
   effectRename: [], effectDescription: [], textHide: [], textDescription: [],
   notInFigma: [], liveOnly: [], misses: [], verify: null,
 };
@@ -308,10 +312,37 @@ for (const [name, where] of elsewhere) {
       ? '; only the one in ' + home + (ours ? ' is written' : ' is an alias target')
       : (ours ? '; nothing is written to it and nothing is created' : '; no alias resolves to it')));
 }
+// 0. RENAME (TOK-25, #113). A planned variable that is missing under its name
+// but present under one of its renameFrom names IN ITS PLANNED COLLECTION (by
+// id) is renamed in place: the same variable id, so every binding, alias and
+// style that points at it survives. Never onto an existing name, never from a
+// name the plan still wants, never across collections: each is a named miss.
+const renamedIds = new Set();
+for (const x of P.v) {
+  const name = x[0];
+  const from = x[9];
+  if (!from || byName.has(name)) continue;
+  const cid = plannedId(P.C[x[1]]);
+  const named = vars.filter((v) => from.indexOf(v.name) >= 0 && !renamedIds.has(v.id));
+  const hits = named.filter((v) => v.variableCollectionId === cid);
+  if (!hits.length) {
+    if (named.length) miss('rename-blocked-placement', name, 'renameFrom ' + named.map((v) => v.name + ' in ' + collLabel(v.variableCollectionId)).join(', '));
+    continue;
+  }
+  if (hits.length > 1) { miss('rename-ambiguous', name, 'more than one live variable to rename from: ' + hits.map((v) => v.name).join(', ')); continue; }
+  const v = hits[0];
+  if (planned.has(v.name)) { miss('rename-blocked-planned', name, v.name + ' is itself a planned variable'); continue; }
+  R.rename.push({ from: v.name, to: name, id: v.id });
+  renamedIds.add(v.id);
+  if (byName.get(v.name) === v) byName.delete(v.name);
+  byName.set(name, v);
+  if (write) v.name = name;
+}
+
 const byId = new Map(vars.map((v) => [v.id, v]));
 const onlyIds = P.only ? P.only.map(plannedId) : null;
 for (const v of vars) {
-  if (planned.has(v.name)) continue;
+  if (planned.has(v.name) || renamedIds.has(v.id)) continue;
   if (onlyIds && onlyIds.indexOf(v.variableCollectionId) < 0) continue;
   R.liveOnly.push({ name: v.name, collection: (collById.get(v.variableCollectionId) || {}).name || null, collectionId: v.variableCollectionId });
 }
@@ -357,7 +388,24 @@ function hexRgba(h) {
   const n = (i) => parseInt(s.slice(i, i + 2), 16) / 255;
   return { r: n(0), g: n(2), b: n(4), a: s.length === 8 ? n(6) : 1 };
 }
+// A COMPOSED colour (COMPOSE_COLOR, the Workiva convention): Figma holds
+// { color: <alias or rgba>, opacity: <0-100 or alias> } — the shape
+// unify-tokens-next's figma-sync-check reads back. The plan writes
+// { compose: { color: { alias } | '#hex', opacity: n | { alias } } }.
+function composeParts(c) {
+  const part = (x, isColor) => {
+    if (x && typeof x === 'object' && 'alias' in x) {
+      const t = byName.get(x.alias);
+      return t ? { value: figma.variables.createVariableAlias(t) } : { error: 'alias target missing: ' + x.alias };
+    }
+    return { value: isColor ? hexRgba(x) : x };
+  };
+  const color = part(c.color, true);
+  const opacity = part(c.opacity, false);
+  return color.error || opacity.error ? { error: color.error || opacity.error } : { value: { color: color.value, opacity: opacity.value } };
+}
 function nativeValue(type, want) {
+  if (want && typeof want === 'object' && 'compose' in want) return composeParts(want.compose);
   if (want && typeof want === 'object' && 'alias' in want) {
     const t = byName.get(want.alias);
     if (!t) return { error: 'alias target missing: ' + want.alias };
@@ -367,6 +415,12 @@ function nativeValue(type, want) {
   return { value: want };
 }
 function sameValue(type, live, want) {
+  if (want && typeof want === 'object' && 'compose' in want) {
+    if (!live || typeof live !== 'object' || !('color' in live) || !('opacity' in live)) return false;
+    const c = want.compose;
+    const op = c.opacity && typeof c.opacity === 'object' ? sameValue('FLOAT', live.opacity, c.opacity) : typeof live.opacity === 'number' && Math.abs(live.opacity - c.opacity) <= 1e-3;
+    return sameValue('COLOR', live.color, c.color) && op;
+  }
   if (want && typeof want === 'object' && 'alias' in want) {
     // The SAME variable the plan resolves the target to (its planned
     // collection) — not merely one carrying that name.
@@ -383,6 +437,7 @@ function sameValue(type, live, want) {
   return live === want;
 }
 const shown = (type, live) => {
+  if (live && typeof live === 'object' && 'color' in live && 'opacity' in live) return 'compose(' + shown('COLOR', live.color) + ',' + shown('FLOAT', live.opacity) + ')';
   if (live && live.type === 'VARIABLE_ALIAS') return '{' + ((byId.get(live.id) || {}).name || live.id) + '}';
   if (type === 'COLOR' && live && typeof live === 'object') {
     const h = (n) => Math.round(n * 255).toString(16).padStart(2, '0').toUpperCase();
@@ -390,7 +445,10 @@ const shown = (type, live) => {
   }
   return live;
 };
-const wantShown = (want) => (want && typeof want === 'object' && 'alias' in want ? '{' + want.alias + '}' : want);
+const wantShown = (want) => {
+  if (want && typeof want === 'object' && 'compose' in want) return 'compose(' + wantShown(want.compose.color) + ',' + wantShown(want.compose.opacity) + ')';
+  return want && typeof want === 'object' && 'alias' in want ? '{' + want.alias + '}' : want;
+};
 
 // 2. VALUES — created variables get every mode; existing ones are compared.
 const createdNames = new Set(created.map((x) => x[0]));
@@ -402,7 +460,8 @@ for (const pass of ['literal', 'alias']) {
     if (!v) continue;
     const c = plannedColl.get(P.C[ci]); // byName holds only variables in this very collection (by id)
     for (const [mode, want] of Object.entries(values)) {
-      const isAlias = want && typeof want === 'object' && 'alias' in want;
+      // A composed colour names an alias too, so it waits for the alias pass.
+      const isAlias = want && typeof want === 'object' && ('alias' in want || 'compose' in want);
       if ((pass === 'alias') !== isAlias) continue;
       const mid = modeId(c, mode);
       if (!mid) { miss('mode-missing', name, mode + ' in ' + c.name); continue; }
@@ -710,6 +769,7 @@ if (write) {
 R.counts = {
   planned: P.v.length,
   live: vars.length,
+  rename: R.rename.length,
   create: R.create.length,
   codeSyntax: R.codeSyntax.length,
   scopes: R.scopes.length,
@@ -734,7 +794,7 @@ R.counts = {
 const foPending = OPTS.deleteFigmaOnly
   ? R.figmaOnly.filter((f) => f.status === 'unbound' || f.status === 'deleted' || (f.status === 'bound' && f.nearest)).length
   : 0;
-R.counts.changes = R.counts.create + R.counts.codeSyntax + R.counts.scopes + R.counts.description + R.counts.hidden +
+R.counts.changes = R.counts.rename + R.counts.create + R.counts.codeSyntax + R.counts.scopes + R.counts.description + R.counts.hidden +
   R.counts.effectRename + R.counts.effectDescription + R.counts.textHide + R.counts.textDescription +
   (OPTS.fixValues ? R.counts.valueDrift : 0) + foPending;
 return R;`;

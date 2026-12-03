@@ -251,7 +251,39 @@ function tokenOriginalValue(token) {
 // list below omits `cubicBezier/css` and `time/seconds`; the arrays are turned
 // into CSS by `formatCubicBezierValue()` instead. Do not add those transforms
 // back without diffing `dist-v5/`.
-const V3_SHAPE_TRANSFORMS = ['attribute/cti', 'name/kebab', 'color/css'];
+const V3_SHAPE_TRANSFORMS = ['attribute/cti', 'name/kebab', 'color/css', 'color/compose'];
+
+/*
+ * COMPOSE_COLOR (the Workiva convention, .altitude/TOKEN-ARCHITECTURE.md
+ * § Translucent colours): `$value` is one colour alias and
+ * `$extensions["com.figma.expression"].alpha` (0-100) is its opacity.
+ *
+ * A TRANSITIVE value transform, so it runs on the resolved base and every
+ * token that references this one (a box-shadow composite naming a shadow
+ * colour) receives the translucent value, not the bare base. Written as
+ * `rgba(r, g, b, a)`, the same text `color/css` produced for the alpha
+ * primitives this replaces. Filters on the expression, so it is a no-op for
+ * every other token.
+ */
+StyleDictionary.registerTransform({
+  name: 'color/compose',
+  type: 'value',
+  transitive: true,
+  filter: (token) => token.$extensions?.['com.figma.expression']?.function === 'COMPOSE_COLOR',
+  transform: (token) => {
+    const { alpha } = token.$extensions['com.figma.expression'];
+    if (typeof alpha !== 'number' || alpha < 0 || alpha > 100) {
+      throw new Error(`[tokens:v5] ${token.path.join('.')}: COMPOSE_COLOR alpha must be 0-100, found ${JSON.stringify(alpha)}`);
+    }
+    const value = String(tokenValue(token)).trim();
+    const hex = /^#([0-9a-f]{6})$/i.exec(value);
+    const rgb = hex
+      ? [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16))
+      : /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value)?.slice(1, 4).map(Number);
+    if (!rgb) throw new Error(`[tokens:v5] ${token.path.join('.')}: COMPOSE_COLOR base must resolve to an opaque colour, found ${value}`);
+    return `rgba(${rgb.join(', ')}, ${alpha / 100})`;
+  },
+});
 
 StyleDictionary.registerTransformGroup({ name: 'css-v3-shape', transforms: V3_SHAPE_TRANSFORMS });
 StyleDictionary.registerTransformGroup({ name: 'scss-v3-shape', transforms: V3_SHAPE_TRANSFORMS });
@@ -294,8 +326,9 @@ function renderRule(pairs, { selector = ':root', layer = null } = {}) {
 //
 // 3. COMPOSED COLOURS. A colour carrying
 //    `$extensions["com.figma.expression"] = { function: "COMPOSE_COLOR", alpha }`
-//    (the Workiva convention) emits its base at that alpha: a hex8 literal when
-//    the base is a primitive, `color-mix()` over the variable otherwise.
+//    (the Workiva convention) emits its base at that alpha: `rgba()` when the
+//    base is a primitive (the color/compose transform), `color-mix()` over the
+//    variable otherwise.
 
 const renameMap = existsSync(RENAME_MAP) ? JSON.parse(await fs.readFile(RENAME_MAP, 'utf8')) : { entries: {} };
 const legacyByName = new Map(); // emitted v3 name -> [v2 names]
@@ -313,13 +346,6 @@ for (const [oldName, e] of Object.entries(renameMap.entries)) {
 const isPrimitive = (token) => token.path[0] === 'primitive';
 /** Tokens whose references are written as var() (v2 `theme.*`, v3 semantic / recipe). */
 const writesReferences = (token) => token.name.includes('theme') || token.path[0] === 'semantic' || token.path[0] === 'recipe';
-
-function hexWithAlpha(hex, alpha) {
-  const m = /^#([0-9a-f]{6})$/i.exec(String(hex).trim());
-  if (!m) throw new Error(`[tokens:v5] COMPOSE_COLOR base must resolve to #rrggbb, found ${JSON.stringify(hex)}`);
-  const a = Math.round((alpha / 100) * 255).toString(16).padStart(2, '0');
-  return `#${m[1].toLowerCase()}${a}`;
-}
 
 /** [emittedName, value] for one token, before references and companions. */
 function formatToken(token) {
@@ -361,9 +387,10 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
     let referenceName = null;
     if (expression?.function === 'COMPOSE_COLOR') {
       const [ref] = getReferences(tokenOriginalValue(token), dictionary.tokens, { usesDtcg: true });
-      value = ref && !isPrimitive(ref)
-        ? `color-mix(in srgb, var(--${themePrefix}-${ref.name}) ${expression.alpha}%, transparent)`
-        : hexWithAlpha(tokenValue(token), expression.alpha);
+      // A primitive base is private, so keep the value color/compose resolved.
+      if (ref && !isPrimitive(ref)) {
+        value = `color-mix(in srgb, var(--${themePrefix}-${ref.name}) ${expression.alpha}%, transparent)`;
+      }
     } else if (writesReferences(token) && options.outputReferences) {
       const origValue = tokenOriginalValue(token);
       if (usesReferences(origValue)) {

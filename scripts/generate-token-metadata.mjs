@@ -189,6 +189,17 @@ function annotate(node, segs, ctx) {
     const axis = existing['org.altitude.axis'];
     if (axis) ext['org.altitude.axis'] = axis;
 
+    // AUTHORED tier-1 / tier-2 intent from the v3 token architecture
+    // (.altitude/TOKEN-ARCHITECTURE.md), carried verbatim for the same reason:
+    //   org.altitude.ramp     { generated: true } marks a ramp rung whose value
+    //                         scripts/tokens/gen-color-ramps.mjs derives
+    //   com.figma.expression  { function: "COMPOSE_COLOR", alpha } makes a
+    //                         translucent colour (the Workiva convention); the
+    //                         emitted value changes if it is dropped
+    for (const key of ['org.altitude.ramp', 'com.figma.expression']) {
+      if (existing[key]) ext[key] = existing[key];
+    }
+
     const usage = FAMILY_USAGE_RULES[family];
     // A family with no rule gets NO usage string and used to be dropped without
     // a word. That silence is what let the 2026-08 token rename leave 19

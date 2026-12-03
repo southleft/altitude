@@ -58,6 +58,14 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   Object.freeze(['color.brand.paper.', 'color/neutral/paper/']),
   Object.freeze(['color.brand.ink.', 'color/neutral/ink/']),
   Object.freeze(['theme.border.radius.role-', 'theme/border/radius/role/']),
+  // v3 primitives (.altitude/TOKEN-ARCHITECTURE.md): the `primitive.` root is
+  // the collection's job ("Tier 1 | …"), not part of the variable name. Listed
+  // per family, never as a bare `primitive.` -> `` rule, so the inverse below
+  // cannot claim every unprefixed Figma name. After the v2 rows on purpose.
+  Object.freeze(['primitive.color.brand.', 'color/brand/']),
+  Object.freeze(['primitive.color.utility.', 'color/utility/']),
+  Object.freeze(['primitive.color.neutral.', 'color/neutral/']),
+  Object.freeze(['primitive.color.transparent', 'color/transparent']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */
@@ -132,6 +140,14 @@ export function cssKebab(segments, prefix = 'al') {
  *   `syntax` is what a designer pastes: `var(--al-x)` for CSS, `$al-x` for SCSS.
  */
 export function emittedNameForPath(codePath, { cssType } = {}) {
+  if (codePath.startsWith('primitive.')) {
+    return {
+      kind: 'none',
+      name: null,
+      syntax: null,
+      reason: 'a v3 primitive is private: never emitted, resolved into the semantic tokens of each project bundle (.altitude/TOKEN-ARCHITECTURE.md § Tier 1)',
+    };
+  }
   const base = cssKebab(codePath.split('.'));
   if (base.endsWith('-italic') || base.endsWith('-underline')) {
     return {

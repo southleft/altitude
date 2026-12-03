@@ -48,10 +48,12 @@ function flatten(node, prefix, out) {
 /** Which tier and code mode a token file contributes, from its path under tokens-dtcg/. */
 export function fileContext(rel) {
   const parts = rel.split('/');
-  const tier = Number(parts[0].replace('tier-', '')) || null;
+  // v2 `tier-1/`, v3 `tier-01-primitive/` (.altitude/TOKEN-ARCHITECTURE.md).
+  const tier = Number(/^tier-0?(\d+)/.exec(parts[0])?.[1]) || null;
   if (parts[1] === 'axis') return { kind: 'axis', tier, axis: parts[2], mode: parts[3]?.replace(/\.json$/, '') };
-  if (parts[1] === 'brand') return { kind: 'brand', tier, brand: parts[2], mode: parts[3] === 'mode' ? parts[4] : 'default' };
+  if (parts[1] === 'brand') return { kind: 'brand', tier, brand: parts[2], mode: parts[3] === 'mode' || parts[3] === 'color-scheme' ? parts[4]?.replace(/\.json$/, '') : 'default' };
   if (parts[1] === 'theme') return { kind: 'base', tier, mode: parts[2] };
+  if (parts[1] === 'color-scheme') return { kind: 'base', tier, mode: parts[2].replace(/\.json$/, '') };
   return { kind: 'base', tier, mode: 'default' };
 }
 

@@ -75,6 +75,12 @@ export function makeFigma({ fileKey, fileName, collections, variables, effectSty
       if (!c.modes.some((m) => m.modeId === modeId)) throw new Error(`mode ${modeId} not in ${c.name}`);
       if (value && value.type === 'VARIABLE_ALIAS') {
         if (!vars.some((v) => v.id === value.id)) throw new Error('alias to unknown variable');
+      } else if (this.resolvedType === 'COLOR' && value && typeof value === 'object' && 'color' in value && 'opacity' in value) {
+        // A composed colour (Figma's alias-with-opacity, read back by unify-tokens-next as
+        // { color, opacity }): the colour is an alias or rgba, the opacity 0-100 or an alias.
+        const okColor = value.color?.type === 'VARIABLE_ALIAS' || typeof value.color?.r === 'number';
+        const okOpacity = value.opacity?.type === 'VARIABLE_ALIAS' || (typeof value.opacity === 'number' && value.opacity >= 0 && value.opacity <= 100);
+        if (!okColor || !okOpacity) throw new Error('composed COLOR needs { color: alias|rgba, opacity: 0-100|alias }');
       } else if (this.resolvedType === 'COLOR' && !(value && typeof value.r === 'number')) throw new Error('COLOR needs rgba');
       else if (this.resolvedType === 'FLOAT' && typeof value !== 'number') throw new Error('FLOAT needs a number');
       else if (this.resolvedType === 'STRING' && typeof value !== 'string') throw new Error('STRING needs a string');
@@ -142,14 +148,20 @@ export function makeFigma({ fileKey, fileName, collections, variables, effectSty
 }
 
 export const NEW = (name) => /dataviz|\/chart\//.test(name);
-const ALL_SCOPES_LIVE = (name) => /^color\/tertiary\/\d+$/.test(name) || /^(theme\/)?animation\/(duration|timing)\//.test(name);
+const ALL_SCOPES_LIVE = (name) => /^color\/utility\/info\/\d+$/.test(name) || /^(theme\/)?animation\/(duration|timing)\//.test(name);
 
 export function seedLive(plan, { fileKey = plan.figma.fileKey, fileName = plan.figma.fileName } = {}) {
   const collections = plan.layout.collections.map((c, i) => ({ id: `C:${i}`, name: c.name, modes: c.modes.map((m, j) => ({ modeId: `${i}:${j}`, name: m })), defaultModeId: `${i}:0` }));
   const collByName = new Map(collections.map((c) => [c.name, c]));
   const live = plan.variables.filter((v) => (!NEW(v.name) && v.createIfMissing) || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round');
   const idOf = new Map(live.map((v, i) => [v.name, `VariableID:1:${i}`]));
-  const native = (v, x) => (x && typeof x === 'object' ? { type: 'VARIABLE_ALIAS', id: idOf.get(x.alias) } : v.resolvedType === 'COLOR' ? hexToFigmaRgba(x) : x);
+  const native = (v, x) => {
+    if (x && typeof x === 'object' && 'compose' in x) {
+      const c = x.compose;
+      return { color: native(v, c.color), opacity: c.opacity && typeof c.opacity === 'object' ? { type: 'VARIABLE_ALIAS', id: idOf.get(c.opacity.alias) } : c.opacity };
+    }
+    return x && typeof x === 'object' ? { type: 'VARIABLE_ALIAS', id: idOf.get(x.alias) } : v.resolvedType === 'COLOR' ? hexToFigmaRgba(x) : x;
+  };
   const variables = live.map((v) => {
     const c = collByName.get(v.collection);
     const values = v.values ?? Object.fromEntries(c.modes.map((m) => [m.name, 9999]));
@@ -161,7 +173,7 @@ export function seedLive(plan, { fileKey = plan.figma.fileKey, fileName = plan.f
   });
   const byName = new Map(variables.map((v) => [v.name, v]));
   byName.get('opacity/40').valuesByMode['0:0'] = 50; // literal drift
-  byName.get('theme/color/background/neutral-weak').valuesByMode[`${collections.findIndex((c) => c.name === 'Tier 2 | Theme')}:0`] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/800') }; // Dark alias drift
+  byName.get('theme/color/background/neutral-weak').valuesByMode[`${collections.findIndex((c) => c.name === 'Tier 2 | Theme')}:0`] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') }; // Dark alias drift
   variables.push({ id: 'VariableID:7:1', name: 'border/radius/3', resolvedType: 'FLOAT', variableCollectionId: collByName.get('Tier 1 | Primitive').id, valuesByMode: { '0:0': 3 }, scopes: [], description: '' });
   return {
     fileKey, fileName, collections, variables,

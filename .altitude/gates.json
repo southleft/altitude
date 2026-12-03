@@ -847,6 +847,22 @@
       "note": "Presence only; check:token-equivalence owns values. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
+      "id": "check:color-ramps",
+      "npmScript": "check:color-ramps",
+      "command": "pnpm run check:color-ramps",
+      "purpose": "Generated rungs of every tier-1 colour ramp must equal what gen-color-ramps.mjs derives from their authored neighbours.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-usage",
       "npmScript": "check:token-usage",
       "command": "pnpm run check:token-usage",

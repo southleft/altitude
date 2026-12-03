@@ -3,7 +3,7 @@
     "color": {
       "background": {
         "primary-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -40,7 +40,7 @@
           }
         },
         "primary-strong": {
-          "$value": "{color.primary.400}",
+          "$value": "{primitive.color.brand.primary.400}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -79,7 +79,7 @@
       },
       "content": {
         "primary-weak": {
-          "$value": "{color.primary.900}",
+          "$value": "{primitive.color.brand.primary.900}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -116,7 +116,7 @@
           }
         },
         "primary-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -153,7 +153,7 @@
           }
         },
         "primary-strong": {
-          "$value": "{color.primary.400}",
+          "$value": "{primitive.color.brand.primary.400}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -192,7 +192,7 @@
       },
       "border": {
         "primary-default": {
-          "$value": "{color.primary.500}",
+          "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -231,11 +231,15 @@
       },
       "shadow": {
         "default": {
-          "$value": "{color.neutral.alpha.300-30}",
+          "$value": "{primitive.color.neutral.light.200}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
             },
             "org.primer.llm": {
               "usage": "Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime."
