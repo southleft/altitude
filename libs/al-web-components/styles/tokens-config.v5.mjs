@@ -19,6 +19,15 @@ import { usesReferences, getReferences } from 'style-dictionary/utils';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SD_ROOT = __dirname; // .../libs/al-web-components/styles
 const WORKSPACE_ROOT = path.resolve(SD_ROOT, '..'); // .../libs/al-web-components
+const REPO_ROOT = path.resolve(WORKSPACE_ROOT, '../..');
+
+// Overridable so a self-test can build a copy of the tree into a temp dir
+// (scripts/__tests__/token-pipeline-tiers.test.mjs). Unset in every real build.
+const DTCG = process.env.AL_TOKENS_DTCG ? path.resolve(process.env.AL_TOKENS_DTCG) : `${SD_ROOT}/tokens-dtcg`;
+const OUT = process.env.AL_TOKENS_OUT ? path.resolve(process.env.AL_TOKENS_OUT) : 'dist-v5';
+const RENAME_MAP = process.env.AL_TOKENS_RENAME_MAP
+  ? path.resolve(process.env.AL_TOKENS_RENAME_MAP)
+  : path.join(REPO_ROOT, '.altitude/token-rename-map.json');
 
 const themePrefix = 'al';
 const themeFontWeightRegular = '400';
@@ -266,54 +275,116 @@ function renderRule(pairs, { selector = ':root', layer = null } = {}) {
   return `@layer ${layer} {\n  ${selector} {\n${decls}\n  }\n}\n`;
 }
 
+// ---------- v3 tiers: private primitives, legacy names, composed colours ----------
+//
+// The v3 architecture (.altitude/TOKEN-ARCHITECTURE.md) changes three things
+// about what a token EMITS, and all three live here so every format agrees:
+//
+// 1. PRIVATE PRIMITIVES. A token under the `primitive.` root is never emitted,
+//    and a reference to one is written as the resolved value instead of
+//    `var(--al-primitive-…)`. The value is resolved per build, which is what
+//    lets a brand restate a ramp and have its own bundle.
+//
+// 2. LEGACY NAMES. Every v2 name in .altitude/token-rename-map.json whose
+//    token has moved keeps being emitted, with the SAME value text as its
+//    successor, beside it in the same block. Same text, not `var(new)`: the
+//    project bundle's mode blocks restate only declarations whose text differs
+//    between modes, so an alias would not flip inside a nested data-al-mode.
+//    A legacy name is skipped while its v2 token still exists (no duplicates).
+//
+// 3. COMPOSED COLOURS. A colour carrying
+//    `$extensions["com.figma.expression"] = { function: "COMPOSE_COLOR", alpha }`
+//    (the Workiva convention) emits its base at that alpha: a hex8 literal when
+//    the base is a primitive, `color-mix()` over the variable otherwise.
+
+const renameMap = existsSync(RENAME_MAP) ? JSON.parse(await fs.readFile(RENAME_MAP, 'utf8')) : { entries: {} };
+const legacyByName = new Map(); // emitted v3 name -> [v2 names]
+const legacyByPrimitive = new Map(); // primitive dot-path -> [v2 names]
+for (const [oldName, e] of Object.entries(renameMap.entries)) {
+  if (e.status === 'renamed' && e.new) {
+    if (!legacyByName.has(e.new)) legacyByName.set(e.new, []);
+    legacyByName.get(e.new).push(oldName);
+  } else if (e.status === 'private' && e.path) {
+    if (!legacyByPrimitive.has(e.path)) legacyByPrimitive.set(e.path, []);
+    legacyByPrimitive.get(e.path).push(oldName);
+  }
+}
+
+const isPrimitive = (token) => token.path[0] === 'primitive';
+/** Tokens whose references are written as var() (v2 `theme.*`, v3 semantic / recipe). */
+const writesReferences = (token) => token.name.includes('theme') || token.path[0] === 'semantic' || token.path[0] === 'recipe';
+
+function hexWithAlpha(hex, alpha) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if (!m) throw new Error(`[tokens:v5] COMPOSE_COLOR base must resolve to #rrggbb, found ${JSON.stringify(hex)}`);
+  const a = Math.round((alpha / 100) * 255).toString(16).padStart(2, '0');
+  return `#${m[1].toLowerCase()}${a}`;
+}
+
+/** [emittedName, value] for one token, before references and companions. */
+function formatToken(token) {
+  const v = tokenValue(token);
+  if (token.name.includes('font-weight')) return [token.name, formatFontWeightValue(v)];
+  if (token.name.includes('typography')) {
+    return [token.name.endsWith('-regular') ? token.name.replace('-regular', '') : token.name, formatTypographyValue(v)];
+  }
+  if (token.name.includes('box-shadow')) return [token.name, formatBoxShadowValue(v)];
+  return [token.name, formatCubicBezierValue(v)];
+}
+
+/**
+ * The `[--name, value]` pairs a dictionary contributes, in the v3 rules above.
+ * `spaceToRem` keeps the CSS format's v2 behaviour (px space scale -> rem),
+ * which the flat JSON never had.
+ */
+function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
+  const live = dictionary.allTokens.filter(
+    (token) =>
+      !token.name.endsWith('-italic') &&
+      !token.name.endsWith('-underline') &&
+      (breakpoints || !token.name.includes('breakpoint'))
+  );
+  const native = new Set(live.filter((t) => !isPrimitive(t)).map((t) => `--${themePrefix}-${formatToken(t)[0]}`));
+  const legacy = (names, value) =>
+    (names ?? []).filter((n) => !native.has(n)).map((n) => [n, value]);
+
+  return live.flatMap((token) => {
+    const [name, formatted] = formatToken(token);
+    let value = formatted;
+    if (spaceToRem && !token.name.includes('base') && token.name.includes('space') && typeof tokenValue(token) === 'string') {
+      value = formatSpaceValue(tokenValue(token));
+    }
+
+    if (isPrimitive(token)) return legacy(legacyByPrimitive.get(token.path.join('.')), value);
+
+    const expression = token.$extensions?.['com.figma.expression'];
+    let referenceName = null;
+    if (expression?.function === 'COMPOSE_COLOR') {
+      const [ref] = getReferences(tokenOriginalValue(token), dictionary.tokens, { usesDtcg: true });
+      value = ref && !isPrimitive(ref)
+        ? `color-mix(in srgb, var(--${themePrefix}-${ref.name}) ${expression.alpha}%, transparent)`
+        : hexWithAlpha(tokenValue(token), expression.alpha);
+    } else if (writesReferences(token) && options.outputReferences) {
+      const origValue = tokenOriginalValue(token);
+      if (usesReferences(origValue)) {
+        const refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
+        refs.forEach((ref) => {
+          if (isPrimitive(ref)) return; // private: keep the resolved value
+          const refName = ref.name.endsWith('-regular') ? ref.name.replace('-regular', '') : ref.name;
+          referenceName = refName;
+          value = `var(--${themePrefix}-${refName})`;
+        });
+      }
+    }
+    const primary = `--${themePrefix}-${name}`;
+    return [[primary, value], ...companionsFor(token, primary, referenceName), ...legacy(legacyByName.get(primary), value)];
+  });
+}
+
 StyleDictionary.registerFormat({
   name: 'tokens',
   format: ({ dictionary, options }) => {
-    const pairs = dictionary.allTokens
-      .filter(
-        (token) =>
-          !token.name.endsWith('-italic') &&
-          !token.name.endsWith('-underline') &&
-          !token.name.includes('breakpoint')
-      )
-      .flatMap((token) => {
-        let name;
-        let value = tokenValue(token);
-
-        if (token.name.includes('font-weight')) {
-          name = token.name;
-          value = formatFontWeightValue(tokenValue(token));
-        } else if (token.name.includes('typography')) {
-          name = token.name.endsWith('-regular') ? token.name.replace('-regular', '') : token.name;
-          value = formatTypographyValue(tokenValue(token));
-        } else if (token.name.includes('box-shadow')) {
-          name = token.name;
-          value = formatBoxShadowValue(tokenValue(token));
-        } else if (!token.name.includes('base') && token.name.includes('space')) {
-          name = token.name;
-          value = formatSpaceValue(tokenValue(token));
-        } else {
-          name = token.name;
-          value = formatCubicBezierValue(tokenValue(token));
-        }
-
-        // Captured so the composite companions below can be emitted as
-        // references too, instead of copies of the resolved literal.
-        let referenceName = null;
-        if (token.name.includes('theme') && options.outputReferences) {
-          const origValue = tokenOriginalValue(token);
-          if (usesReferences(origValue)) {
-            const refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
-            refs.forEach((ref) => {
-              const refName = ref.name.endsWith('-regular') ? ref.name.replace('-regular', '') : ref.name;
-              referenceName = refName;
-              value = `var(--${themePrefix}-${refName})`;
-            });
-          }
-        }
-        const primary = `--${themePrefix}-${name}`;
-        return [[primary, value], ...companionsFor(token, primary, referenceName)];
-      });
+    const pairs = emitPairs(dictionary, options, { spaceToRem: true, breakpoints: false });
 
     // R2 — scoped (host) emission is a DELTA, not a copy.
     //
@@ -362,46 +433,9 @@ StyleDictionary.registerFormat({
 StyleDictionary.registerFormat({
   name: 'al-json-flat',
   format: ({ dictionary, options }) => {
-    const entries = dictionary.allTokens
-      .filter((token) => !token.name.endsWith('-italic') && !token.name.endsWith('-underline'))
-      .flatMap((token) => {
-        let name;
-        let value;
-        if (token.name.includes('font-weight')) {
-          name = token.name;
-          value = formatFontWeightValue(tokenValue(token));
-        } else if (token.name.includes('typography')) {
-          name = token.name.endsWith('-regular') ? token.name.replace('-regular', '') : token.name;
-          value = formatTypographyValue(tokenValue(token));
-        } else if (token.name.includes('box-shadow')) {
-          name = token.name;
-          value = formatBoxShadowValue(tokenValue(token));
-        } else {
-          name = token.name;
-          value = formatCubicBezierValue(tokenValue(token));
-        }
-
-        // Captured so the composite companions below can be emitted as
-        // references too, instead of copies of the resolved literal.
-        let referenceName = null;
-        if (token.name.includes('theme') && options.outputReferences) {
-          const origValue = tokenOriginalValue(token);
-          if (usesReferences(origValue)) {
-            const refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
-            refs.forEach((ref) => {
-              const refName = ref.name.endsWith('-regular') ? ref.name.replace('-regular', '') : ref.name;
-              referenceName = refName;
-              value = `var(--${themePrefix}-${refName})`;
-            });
-          }
-        }
-        // companionsFor returns `--al-…` CSS custom-property names; this
-        // format keys on the bare `al-…` name, so strip the leading `--`.
-        return [
-          [`${themePrefix}-${name}`, value],
-          ...companionsFor(token, `--${themePrefix}-${name}`, referenceName).map(([n, v]) => [n.slice(2), v]),
-        ];
-      });
+    // Keyed on the bare `al-…` name. Breakpoints are kept here; the CSS format
+    // drops them because they are Sass-only.
+    const entries = emitPairs(dictionary, options, { spaceToRem: false, breakpoints: true }).map(([n, v]) => [n.slice(2), v]);
 
     const variables = entries
       .map(([name, value], index) => `  "${name}": "${value}"${index === entries.length - 1 ? '' : ','}`)
@@ -413,11 +447,23 @@ StyleDictionary.registerFormat({
 
 // ---------- per-theme / per-brand config ----------
 
+// v3 tier roots (.altitude/TOKEN-ARCHITECTURE.md). Non-recursive on purpose,
+// like the v2 globs: brand and colour-scheme files are added explicitly so a
+// brand never leaks into the base build and only one scheme is in a build.
+// Both shapes load side by side while the migration moves tokens across.
+const V3_BASE = (themeName) => [
+  `${DTCG}/tier-01-primitive/*.json`,
+  `${DTCG}/tier-02-semantic/*.json`,
+  `${DTCG}/tier-02-semantic/color-scheme/${themeName}.json`,
+  `${DTCG}/tier-03-recipe/*.json`,
+];
+
 const themeSources = (themeName) => [
-  `${SD_ROOT}/tokens-dtcg/tier-1/*.json`,
-  `${SD_ROOT}/tokens-dtcg/tier-2/*.json`,
-  `${SD_ROOT}/tokens-dtcg/tier-2/theme/${themeName}/*.json`,
-  `${SD_ROOT}/tokens-dtcg/tier-3/theme/${themeName}/*.json`,
+  `${DTCG}/tier-1/*.json`,
+  `${DTCG}/tier-2/*.json`,
+  `${DTCG}/tier-2/theme/${themeName}/*.json`,
+  `${DTCG}/tier-3/theme/${themeName}/*.json`,
+  ...V3_BASE(themeName),
 ];
 
 const themeConfig = (themeName, { withCore = false } = {}) => {
@@ -441,7 +487,7 @@ const themeConfig = (themeName, { withCore = false } = {}) => {
   const platforms = {
     css: {
       transformGroup: 'css-v3-shape',
-      buildPath: 'dist-v5/css/theme/',
+      buildPath: `${OUT}/css/theme/`,
       files: [
         {
           destination: `tokens-${themeName}.css`,
@@ -452,14 +498,14 @@ const themeConfig = (themeName, { withCore = false } = {}) => {
     },
     scss: {
       transformGroup: 'scss-v3-shape',
-      buildPath: 'dist-v5/scss/theme/',
+      buildPath: `${OUT}/scss/theme/`,
       files: scssFiles,
     },
   };
   if (withCore) {
     platforms.json = {
       transformGroup: 'scss-v3-shape',
-      buildPath: 'dist-v5/',
+      buildPath: `${OUT}/`,
       files: [
         {
           destination: 'tokens.json',
@@ -478,17 +524,18 @@ const themeConfig = (themeName, { withCore = false } = {}) => {
 };
 
 const brandIncludes = (themeName) => [
-    `${SD_ROOT}/tokens-dtcg/tier-1/*.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/animations.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/borders.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/icons.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/layout.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/opacity.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/shadows.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/spacing.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/typography.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-2/theme/${themeName}/*.json`,
-    `${SD_ROOT}/tokens-dtcg/tier-3/theme/${themeName}/*.json`,
+    `${DTCG}/tier-1/*.json`,
+    `${DTCG}/tier-2/animations.json`,
+    `${DTCG}/tier-2/borders.json`,
+    `${DTCG}/tier-2/icons.json`,
+    `${DTCG}/tier-2/layout.json`,
+    `${DTCG}/tier-2/opacity.json`,
+    `${DTCG}/tier-2/shadows.json`,
+    `${DTCG}/tier-2/spacing.json`,
+    `${DTCG}/tier-2/typography.json`,
+    `${DTCG}/tier-2/theme/${themeName}/*.json`,
+    `${DTCG}/tier-3/theme/${themeName}/*.json`,
+    ...V3_BASE(themeName),
 ];
 
 // Brand deltas only — the full token surface comes from `brandIncludes` above.
@@ -523,10 +570,18 @@ const brandIncludes = (themeName) => [
 // there for exactly this case). No other brand file, the delta-splitter, or
 // the `theme.scss` `@use` order needed to change.
 const brandSources = (brandName, themeName) => {
-  const files = [`${SD_ROOT}/tokens-dtcg/tier-2/brand/${brandName}/*.json`];
+  const files = [
+    `${DTCG}/tier-2/brand/${brandName}/*.json`,
+    // v3: a brand restates whole primitive ramps, plus a sparse tier-2 rebind
+    // per colour scheme (.altitude/TOKEN-ARCHITECTURE.md § Brands).
+    `${DTCG}/tier-01-primitive/brand/${brandName}/*.json`,
+    `${DTCG}/tier-02-semantic/brand/${brandName}/*.json`,
+  ];
   if (themeName) {
-    const modeFile = `${SD_ROOT}/tokens-dtcg/tier-2/brand/${brandName}/mode/${themeName}/colors.json`;
+    const modeFile = `${DTCG}/tier-2/brand/${brandName}/mode/${themeName}/colors.json`;
     if (existsSync(modeFile)) files.push(modeFile);
+    const schemeFile = `${DTCG}/tier-02-semantic/brand/${brandName}/color-scheme/${themeName}.json`;
+    if (existsSync(schemeFile)) files.push(schemeFile);
   }
   return files;
 };
@@ -539,7 +594,7 @@ const brandConfig = (themeName, brandName) => ({
   platforms: {
     css: {
       transformGroup: 'css-v3-shape',
-      buildPath: `dist-v5/css/brand/`,
+      buildPath: `${OUT}/css/brand/`,
       files: [
         {
           destination: `tokens-${brandName}-${themeName}.css`,
@@ -550,7 +605,7 @@ const brandConfig = (themeName, brandName) => ({
     },
     scss: {
       transformGroup: 'scss-v3-shape',
-      buildPath: `dist-v5/scss/brand/`,
+      buildPath: `${OUT}/scss/brand/`,
       files: [
         {
           destination: `tokens-${brandName}-${themeName}.scss`,
@@ -600,7 +655,7 @@ const brandConfig = (themeName, brandName) => ({
 // rather than combined with brand/mode. The checker lints these generated files directly
 // (it used to only read `components/<name>/<name>.scss`, which `@use` hides).
 
-const HOST_DIR = 'dist-v5/scss/host';
+const HOST_DIR = `${OUT}/scss/host`;
 
 /** Parse `--name: value;` out of an emitted artifact. */
 async function readDeclarations(file) {
@@ -668,9 +723,9 @@ function hostPlatform(destination, selector, { onlyNames = null, omitEqualTo = n
 //   "omit"     emit nothing (the property inherits / falls back). Used for the
 //              default shape mode, pill's untouched `indicator`, and the motion
 //              `transition` composites, which are design-tool data only.
-const AXIS_DIR = `${SD_ROOT}/tokens-dtcg/tier-2/axis`;
+const AXIS_DIR = `${DTCG}/tier-2/axis`;
 /** Under the host dir so the legacy mirror skips it, like the brand/mode partials. */
-const AXIS_HOST_DIR = 'dist-v5/scss/host/axis';
+const AXIS_HOST_DIR = `${OUT}/scss/host/axis`;
 const AXES = [
   {
     axis: 'density',
@@ -933,7 +988,7 @@ async function buildAxes({ baseSources }) {
   }
 
   await checkMotionUses();
-  await fs.writeFile('dist-v5/axes.json', JSON.stringify(manifest, null, 2) + '\n');
+  await fs.writeFile(`${OUT}/axes.json`, JSON.stringify(manifest, null, 2) + '\n');
   return partials;
 }
 
@@ -991,7 +1046,7 @@ async function build() {
   process.chdir(SD_ROOT);
 
   // Clean previous v5 output so deletions surface.
-  await fs.rm('dist-v5', { recursive: true, force: true });
+  await fs.rm(OUT, { recursive: true, force: true });
 
   const themes = ['light', 'dark'];
   // Which mode `:root` carries in a project bundle. Dark, matching what
@@ -1035,7 +1090,7 @@ async function build() {
 
   const themeDecls = Object.fromEntries(
     await Promise.all(
-      themes.map(async (t) => [t, await readDeclarations(`dist-v5/css/theme/tokens-${t}.css`)])
+      themes.map(async (t) => [t, await readDeclarations(`${OUT}/css/theme/tokens-${t}.css`)])
     )
   );
 
@@ -1105,7 +1160,7 @@ async function build() {
   for (const [brand, brandModes] of byBrand) {
     const deltas = new Map();
     for (const theme of brandModes) {
-      const bundle = await readDeclarations(`dist-v5/css/brand/tokens-${brand}-${theme}.css`);
+      const bundle = await readDeclarations(`${OUT}/css/brand/tokens-${brand}-${theme}.css`);
       const d = new Map();
       for (const [name, value] of bundle) {
         if (themeDecls[theme].get(name) !== value) d.set(name, value);
@@ -1273,13 +1328,13 @@ async function build() {
   //     ANY depth, so a subtree can carry its own mode, and custom properties
   //     inherit through shadow boundaries from whatever element matched. That is
   //     what keeps scoped theming working once the palette leaves <al-theme>.
-  const PROJECT_DIR = 'dist-v5/css/project';
+  const PROJECT_DIR = `${OUT}/css/project`;
   await fs.mkdir(PROJECT_DIR, { recursive: true });
   const projectNames = [...new Set(brands.map((b) => b.brand))];
   for (const project of projectNames) {
     const perMode = Object.fromEntries(
       await Promise.all(
-        themes.map(async (t) => [t, await readDeclarations(`dist-v5/css/brand/tokens-${project}-${t}.css`)])
+        themes.map(async (t) => [t, await readDeclarations(`${OUT}/css/brand/tokens-${project}-${t}.css`)])
       )
     );
     const base = perMode[DEFAULT_MODE];
@@ -1304,7 +1359,7 @@ async function build() {
   }
 
   console.log(
-    `[tokens:v5] build complete → libs/al-web-components/styles/dist-v5/ ` +
+    `[tokens:v5] build complete → ${OUT}/ ` +
       `(${order.length} scoped host partial(s), ${axisPartials.length} axis partial(s), ` +
       `${projectBundles.length} project bundle(s): ${projectBundles.join(', ')})`
   );

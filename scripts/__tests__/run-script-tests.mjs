@@ -73,6 +73,7 @@ const RUN_ELSEWHERE = {
     'fails against the known-open al-header/al-footer public-surface gaps; check:brand-conformance is warning-only',
   'open-pencil-github-oauth.test.mjs': 'runs in .github/workflows/open-pencil.yml',
   'open-pencil-site-access.test.mjs': 'runs in .github/workflows/open-pencil.yml',
+  'token-pipeline-tiers.test.mjs': 'needs style-dictionary (a dependency); runs as test:token-pipeline',
 };
 
 const results = [];

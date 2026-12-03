@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/**
+ * Self-test for the v3 tier support in
+ * libs/al-web-components/styles/tokens-config.v5.mjs (TOK-04, #91).
+ *
+ * Builds a COPY of the real token tree, plus one fixture token in each v3
+ * tier root, into a temp dir (AL_TOKENS_DTCG / AL_TOKENS_OUT /
+ * AL_TOKENS_RENAME_MAP), then reads the emitted files. Asserts the rules in
+ * .altitude/TOKEN-ARCHITECTURE.md as the build actually applies them:
+ *
+ *   - a v3 token's name follows its path (`semantic.fixture.gap.@` ->
+ *     --al-semantic-fixture-gap) in every output;
+ *   - primitives are private: no `--al-primitive-*` anywhere, and a reference
+ *     to one is written as its value;
+ *   - semantic and recipe references stay var() chains;
+ *   - the colour scheme file of each build is the one that applies, and the
+ *     project bundle's mode block restates what differs;
+ *   - a brand restating a primitive changes that brand's bundle only;
+ *   - COMPOSE_COLOR emits the base at its alpha;
+ *   - legacy names from the rename map are emitted beside their successor with
+ *     the same value, and are skipped while their v2 token still exists.
+ *
+ * Needs `pnpm install` (style-dictionary). About 15 s.
+ *
+ * Run: node scripts/__tests__/token-pipeline-tiers.test.mjs
+ */
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const STYLES = join(ROOT, 'libs/al-web-components/styles');
+
+let PASS = 0;
+let FAIL = 0;
+function ok(cond, label) {
+  if (cond) PASS += 1;
+  else FAIL += 1;
+  console.log(`  ${cond ? 'ok' : 'NOT OK'} - ${label}`);
+}
+
+const tmp = mkdtempSync(join(tmpdir(), 'al-token-tiers-'));
+const dtcg = join(tmp, 'tokens-dtcg');
+const out = join(tmp, 'out');
+cpSync(join(STYLES, 'tokens-dtcg'), dtcg, { recursive: true });
+
+const ext = (cssType) => ({ 'org.altitude.token': { cssType } });
+const color = (v, extra = {}) => ({ $value: v, $type: 'color', $extensions: { ...ext('color'), ...extra } });
+const write = (rel, json) => {
+  mkdirSync(dirname(join(dtcg, rel)), { recursive: true });
+  writeFileSync(join(dtcg, rel), JSON.stringify(json, null, 2));
+};
+
+write('tier-01-primitive/fixture.json', {
+  primitive: {
+    fixture: {
+      space: { 12: { $value: '12px', $type: 'dimension', $extensions: ext('spacing') } },
+      color: { 100: color('#eeeeee'), 500: color('#123456'), 900: color('#000000') },
+    },
+  },
+});
+write('tier-02-semantic/fixture.json', {
+  semantic: { fixture: { gap: { '@': { $value: '{primitive.fixture.space.12}', $type: 'dimension', $extensions: ext('spacing') } } } },
+});
+const film = (base) => color(base, { 'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8 } });
+for (const [scheme, ink] of [['light', 500], ['dark', 100]]) {
+  write(`tier-02-semantic/color-scheme/${scheme}.json`, {
+    semantic: {
+      fixture: {
+        ink: { '@': color(`{primitive.fixture.color.${ink}}`) },
+        film: film('{primitive.fixture.color.900}'),
+        tint: color('{semantic.fixture.ink.@}', { 'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 50 } }),
+      },
+    },
+  });
+}
+write('tier-03-recipe/fixture.json', {
+  recipe: { fixture: { slot: { $value: '{semantic.fixture.gap.@}', $type: 'dimension', $extensions: ext('spacing') } } },
+});
+write('tier-01-primitive/brand/southleft/fixture.json', {
+  primitive: { fixture: { color: { 100: color('#fafafa'), 500: color('#abcdef'), 900: color('#111111') } } },
+});
+
+const map = JSON.parse(readFileSync(join(ROOT, '.altitude/token-rename-map.json'), 'utf8'));
+map.entries['--al-theme-fixture-gap'] = { status: 'renamed', new: '--al-semantic-fixture-gap' };
+map.entries['--al-fixture-color-500'] = { status: 'private', path: 'primitive.fixture.color.500', new: null };
+// A v2 name whose v2 token still exists: must NOT be emitted twice.
+map.entries['--al-theme-space'] = { status: 'renamed', new: '--al-semantic-fixture-gap' };
+const mapFile = join(tmp, 'rename-map.json');
+writeFileSync(mapFile, JSON.stringify(map));
+
+const run = spawnSync(process.execPath, [join(STYLES, 'tokens-config.v5.mjs')], {
+  encoding: 'utf8',
+  env: { ...process.env, AL_TOKENS_DTCG: dtcg, AL_TOKENS_OUT: out, AL_TOKENS_RENAME_MAP: mapFile },
+});
+console.log('\nbuild');
+ok(run.status === 0, `the build succeeds${run.status === 0 ? '' : `\n${run.stdout}\n${run.stderr}`}`);
+if (run.status !== 0) process.exit(1);
+
+const read = (rel) => readFileSync(join(out, rel), 'utf8');
+const decl = (css, name) => {
+  const all = [...css.matchAll(new RegExp(`^\\s*${name.replace(/[-]/g, '\\-')}:\\s*(.*);\\s*$`, 'gm'))].map((m) => m[1]);
+  return all;
+};
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+
+const dark = read('css/theme/tokens-dark.css');
+const light = read('css/theme/tokens-light.css');
+const json = JSON.parse(read('tokens.json'));
+const altitude = read('css/project/altitude.css');
+const southleft = read('css/project/southleft.css');
+
+console.log('\nnames follow the path, `@` dropped');
+ok(decl(dark, '--al-semantic-fixture-gap')[0] === '12px', '--al-semantic-fixture-gap is emitted with the resolved primitive value');
+ok(json['al-semantic-fixture-gap'] === '12px', 'and is in tokens.json');
+ok(decl(dark, '--al-recipe-fixture-slot')[0] === 'var(--al-semantic-fixture-gap)', 'a recipe slot stays a var() to its semantic token');
+
+console.log('\nprimitives are private');
+const leaks = walk(out).filter((f) => readFileSync(f, 'utf8').includes('--al-primitive-') || readFileSync(f, 'utf8').includes('al-primitive-'));
+ok(leaks.length === 0, `no output names a primitive${leaks.length ? `: ${leaks.join(', ')}` : ''}`);
+
+console.log('\ncolour schemes');
+ok(decl(light, '--al-semantic-fixture-ink')[0] === '#123456' && decl(dark, '--al-semantic-fixture-ink')[0] === '#eeeeee', 'each theme build reads its own colour-scheme file');
+ok(/\[data-al-mode='light'\] \{[^}]*--al-semantic-fixture-ink: #123456;/.test(altitude), 'the project bundle restates the scheme delta under [data-al-mode=light]');
+
+console.log('\nbrands restate primitives');
+ok(/:root, \[data-al-project='southleft'\] \{[^}]*--al-semantic-fixture-ink: #fafafa;/.test(southleft), 'southleft dark resolves its own ramp');
+ok(/\[data-al-mode='light'\] \{[^}]*--al-semantic-fixture-ink: #abcdef;/.test(southleft), 'southleft light resolves its own ramp');
+ok(!altitude.includes('#abcdef') && !dark.includes('#abcdef'), 'the brand ramp does not leak into altitude or the base build');
+
+console.log('\nCOMPOSE_COLOR');
+ok(decl(dark, '--al-semantic-fixture-film')[0] === '#00000014', 'a primitive base emits hex8 at the alpha (8% -> 14)');
+ok(decl(dark, '--al-semantic-fixture-tint')[0] === 'color-mix(in srgb, var(--al-semantic-fixture-ink) 50%, transparent)', 'a semantic base emits color-mix over the variable');
+
+console.log('\nlegacy names');
+ok(decl(dark, '--al-theme-fixture-gap')[0] === '12px', 'a renamed v2 name is emitted with its successor\'s value');
+ok(decl(dark, '--al-fixture-color-500').length === 1 && decl(light, '--al-fixture-color-500')[0] === '#123456', 'a private v2 primitive keeps its name with the literal');
+ok(/:root, \[data-al-project='southleft'\] \{[^}]*--al-fixture-color-500: #abcdef;/.test(southleft), 'and resolves per brand');
+ok(decl(dark, '--al-theme-space').length === 1, 'a legacy name is not emitted again while its v2 token exists');
+ok(json['al-theme-fixture-gap'] === '12px', 'legacy names are in tokens.json');
+
+rmSync(tmp, { recursive: true, force: true });
+console.log(`\n${PASS} passed, ${FAIL} failed`);
+process.exit(FAIL === 0 ? 0 : 1);

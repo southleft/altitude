@@ -815,6 +815,22 @@
       "note": "Reports EQUIVALENCE NOT RUN while no renamed token is emitted (before TOK-04). Not in CI yet: wired in TOK-24 (#111)."
     },
     {
+      "id": "test:token-pipeline",
+      "npmScript": "test:token-pipeline",
+      "command": "pnpm run test:token-pipeline",
+      "purpose": "Self-test for the v3 tier support in tokens-config.v5.mjs: one fixture token per tier root, built into a temp dir, asserting names, private primitives, scheme and brand placement, COMPOSE_COLOR and legacy names.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-usage",
       "npmScript": "check:token-usage",
       "command": "pnpm run check:token-usage",

@@ -61,6 +61,29 @@ pnpm run check:token-tiers          # tier rules vs .altitude/token-grammar.json
 pnpm run check:token-equivalence    # computed values in Chromium vs .altitude/baselines/tokens/computed.json (needs build:tokens)
 ```
 
+### v3 tier roots in the build (TOK-04)
+
+`tokens-config.v5.mjs` loads the v3 folders beside the v2 ones while tokens
+move across: `tier-01-primitive/*.json`, `tier-02-semantic/*.json`,
+`tier-02-semantic/color-scheme/<scheme>.json` (one per theme build),
+`tier-03-recipe/*.json`, and per brand `tier-01-primitive/brand/<brand>/` plus
+`tier-02-semantic/brand/<brand>/[color-scheme/<scheme>.json]`. Every format
+goes through one emitter, `emitPairs()`, which applies three rules:
+
+- **Primitives are private.** A `primitive.*` token is never emitted, and a
+  reference to one is written as its resolved value, per build, so a brand's
+  restated ramp lands in that brand's bundle only.
+- **Legacy names.** Each name in `.altitude/token-rename-map.json` whose token
+  has moved is emitted beside its successor with the same value text (not
+  `var()`, so mode blocks still restate it), and skipped while its v2 token
+  still exists.
+- **`COMPOSE_COLOR`.** A translucent colour emits its base at its alpha: hex8
+  when the base is a primitive, `color-mix()` over the variable otherwise.
+
+The refactor was verified byte-identical against the previous `dist-v5/`.
+`AL_TOKENS_DTCG`, `AL_TOKENS_OUT` and `AL_TOKENS_RENAME_MAP` point the build
+elsewhere; only `pnpm run test:token-pipeline` sets them.
+
 `build:tokens` starts at `node ./styles/tokens-config.v5.mjs` — there is no
 conversion step in front of it any more. There is no `build:tokens:v5` alias.
 

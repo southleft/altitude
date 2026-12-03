@@ -3,7 +3,7 @@ title: Token architecture tooling
 status: draft
 summary: Grammar file, rename-map generator and tier validator that define and gate the four-tier token architecture.
 aliases: []
-code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs]
+code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs]
 depends_on: []
 related: []
 verified: 2026-12-03T09:08
@@ -21,7 +21,7 @@ Defines the four-tier token architecture as data and gates the migration toward 
 - `scripts/tokens/capture-computed-tokens.mjs` measures every custom property in Chromium per project x scheme x nesting x axis mode; `check-token-equivalence.mjs` compares with `.altitude/baselines/tokens/computed.json`.
 
 ## Boundaries
-The token build itself is `libs/al-web-components/styles/tokens-config.v5.mjs` ([[decision/extend-token-pipeline]]). The feature and its issues: [[feature/token-architecture-v3]].
+The token build itself is `libs/al-web-components/styles/tokens-config.v5.mjs` ([[decision/extend-token-pipeline]]); its v3 rules (private primitives, legacy names, COMPOSE_COLOR) live in `emitPairs()` there and are proven by `scripts/__tests__/token-pipeline-tiers.test.mjs`. The feature and its issues: [[feature/token-architecture-v3]].
 
 ## Gotchas
 - The validator resolves both v2 folder names (`tier-1/`) and v3 ones (`tier-01-primitive/`), and looks ramps up at their v2 paths too (`legacyRampPaths`). Both shims go with the v2 roots in TOK-24.
