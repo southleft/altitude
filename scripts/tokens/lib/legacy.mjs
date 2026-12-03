@@ -44,7 +44,10 @@ export function coverage({ renameMap, declared }) {
     // A name declared only on some projects is a hole for the others.
     // An axis role token is declared by <al-theme> for every project, and a
     // brand may also set it on :root, so axis/Sass presence covers all projects.
-    const fullyKept = where.length === projects.length || declared.axis.has(name) || declared.sass.has(name);
+    // A design-tool-only axis token (the motion transition composites) is never
+    // emitted as CSS under any name; its successor recorded in axes.json is it.
+    const viaSuccessor = e.status === 'renamed' && declared.axis.has(e.new);
+    const fullyKept = where.length === projects.length || declared.axis.has(name) || declared.sass.has(name) || viaSuccessor;
     if (fullyKept) kept += 1;
     else missing.push({ name, status: e.status, declaredIn: where });
   }

@@ -153,15 +153,14 @@ function rule(name) {
   if ((m = p.match(/^theme-layout-height-(header|chart-(?:sm|md|lg)|sparkline-(?:sm|md))$/))) return renamed(`semantic.size.height.${m[1]}`, { issue: 'TOK-11' });
   if (p === 'theme-opacity-disabled') return renamed('semantic.opacity.disabled', { axis: 'contrast', issue: 'TOK-11' });
   if (p === 'theme-opacity-dataviz-area') return renamed('semantic.opacity.data-viz-area', { issue: 'TOK-11' });
-  // The un-roled motion tokens are the fallback behind the role tokens
-  // (`var(--…-duration-role-base, var(--…-duration))`). They merge into the
-  // role, which is value-neutral in `full` and `reduced` but NOT in
-  // `expressive`, where only the role tokens move. Recorded so the equivalence
-  // gate (TOK-03) allowlists exactly this and nothing else.
-  const UNROLED = { intendedChange: 'motion=expressive: the un-roled token did not follow the axis; its role successor does.' };
-  if ((m = p.match(/^theme-animation-duration(?:-(long))?$/))) return renamed(`semantic.animation.duration.${m[1] ? 'slow' : 'base'}`, { axis: 'motion', ...UNROLED, issue: 'TOK-11' });
+  // The un-roled motion tokens are the :root fallback behind the role tokens
+  // (`var(--…-duration-role-base, var(--…-duration))`), which have no :root
+  // value by design (AXES.md §2.3). They keep their own names, `@` and `long`,
+  // rather than merging into a role: a merge would change their value under
+  // motion="expressive", where only the role tokens move.
+  if ((m = p.match(/^theme-animation-duration(?:-(long))?$/))) return renamed(`semantic.animation.duration.${m[1] ? 'long' : '@'}`, { axis: 'motion', issue: 'TOK-11' });
   if ((m = p.match(/^theme-animation-duration-role-(fast|base|slow)$/))) return renamed(`semantic.animation.duration.${m[1]}`, { axis: 'motion', issue: 'TOK-11' });
-  if (p === 'theme-animation-timing') return renamed('semantic.animation.easing.standard', { axis: 'motion', ...UNROLED, issue: 'TOK-11' });
+  if (p === 'theme-animation-timing') return renamed('semantic.animation.easing.@', { axis: 'motion', issue: 'TOK-11' });
   if ((m = p.match(/^theme-animation-timing-role-(standard|emphasized)$/))) return renamed(`semantic.animation.easing.${m[1]}`, { axis: 'motion', issue: 'TOK-11' });
   if ((m = p.match(/^theme-animation-transition-(hover|expand|overlay|emphasis)$/))) return renamed(`semantic.animation.transition.${m[1]}`, { axis: 'motion', issue: 'TOK-11' });
   if (p === 'theme-prefix') return removed('Sass-only helper ($al-theme-prefix), not a token.', { issue: 'TOK-04' });
@@ -222,8 +221,8 @@ function rule(name) {
   if ((m = p.match(/^animation-duration-(\d+)$/))) return priv(`primitive.animation.duration.${Number(m[1]) * 100}`, { note: 'Re-keyed from x100ms to the ms value.', issue: 'TOK-08' });
   if ((m = p.match(/^animation-timing-([a-z-]+)$/))) return priv(`primitive.animation.easing.${m[1]}`, { issue: 'TOK-08' });
   if ((m = p.match(/^animation-distance-(sm|md|lg)$/))) return priv(`primitive.space.${{ sm: 8, md: 24, lg: 64 }[m[1]]}`, { note: 'Joins the space ramp; the legacy name keeps its px value.', issue: 'TOK-07' });
-  if ((m = p.match(/^box-shadow-([a-z0-9-]+)$/))) {
-    return priv('primitive.effect.shadow', { note: `Composite "${m[1]}" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.`, issue: 'TOK-08' });
+  if (/^box-shadow-[a-z0-9-]+$/.test(p)) {
+    return removed('No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.', { use: 'semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}', issue: 'TOK-11' });
   }
   if (p.startsWith('typography-preset-')) return typography(p.slice('typography-preset-'.length), name);
 

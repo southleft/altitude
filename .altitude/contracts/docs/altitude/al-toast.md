@@ -150,7 +150,7 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-fill | `--al-theme-color-content-danger-default` | `theme/color/content/danger-default` |
+| --al-icon-fill | `--al-theme-color-content-danger-default` | `theme/color/content/danger/@` |
 
 #### `success`
 
@@ -160,7 +160,7 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-fill | `--al-theme-color-content-success-default` | `theme/color/content/success-default` |
+| --al-icon-fill | `--al-theme-color-content-success-default` | `theme/color/content/success/@` |
 
 #### `warning`
 
@@ -170,7 +170,7 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-fill | `--al-theme-color-content-warning-default` | `theme/color/content/warning-default` |
+| --al-icon-fill | `--al-theme-color-content-warning-default` | `theme/color/content/warning/@` |
 
 ## Code
 

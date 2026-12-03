@@ -10,6 +10,7 @@
 //
 // Both are read-only inputs. This module never writes to either.
 
+import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATHS, HINTS, requireFile } from './paths.mjs';
@@ -34,7 +35,7 @@ export function loadFlatTokens() {
 /** Recursively flatten a DTCG token tree into {name, value, type} leaves. */
 function flattenDtcg(node, pathSegs, out) {
   if (node && typeof node === 'object' && '$value' in node) {
-    out.push({ name: `al-${pathSegs.join('-')}`, value: node.$value, type: node.$type });
+    out.push({ name: nameFromSegments(pathSegs), value: node.$value, type: node.$type });
     return;
   }
   if (!node || typeof node !== 'object') return;
@@ -114,14 +115,47 @@ export function loadDtcgIndex() {
     }
   }
 
+  // v3 tiers (.altitude/TOKEN-ARCHITECTURE.md): primitives are tier 1, a
+  // brand restates them (tier 1 + brand), semantics are tier 2 with one file
+  // per colour scheme. Axis mode files stay out, as above.
+  for (const f of jsonFilesIn(join(root, 'tier-01-primitive'))) records.push(...flattenFile(f, 1, {}));
+  for (const f of jsonFilesIn(join(root, 'tier-02-semantic'))) records.push(...flattenFile(f, 2, {}));
+  const schemeDir = join(root, 'tier-02-semantic', 'color-scheme');
+  for (const f of jsonFilesIn(schemeDir)) records.push(...flattenFile(f, 2, { mode: f.slice(schemeDir.length + 1, -'.json'.length) }));
+  for (const [tierDir, tierNum] of [['tier-01-primitive', 1], ['tier-02-semantic', 2]]) {
+    const v3Brands = join(root, tierDir, 'brand');
+    if (!existsSync(v3Brands)) continue;
+    for (const brand of readdirSync(v3Brands)) {
+      for (const { file, segments } of jsonFilesUnder(join(v3Brands, brand))) {
+        const schemeIdx = segments.indexOf('color-scheme');
+        const mode = schemeIdx >= 0 ? file.split('/').pop().replace(/\.json$/, '') : undefined;
+        records.push(...flattenFile(file, tierNum, mode ? { brand, mode } : { brand }));
+      }
+    }
+  }
+
+  // A v2 name is answered as the token it moved to (same value, same scope).
+  const successors = v2Successors();
+  if (successors.size) {
+    const byName = new Map();
+    for (const r of records) {
+      if (!byName.has(r.name)) byName.set(r.name, []);
+      byName.get(r.name).push(r);
+    }
+    for (const [oldName, newName] of successors) {
+      if (byName.has(oldName)) continue;
+      for (const r of byName.get(newName) ?? []) records.push({ ...r, name: oldName, successor: newName });
+    }
+  }
+
   dtcgCache = records;
   return records;
 }
 
 /** "{a.b.c}" -> "al-a-b-c" (a whole-string DTCG alias reference). */
 function refToName(value) {
-  const m = /^\{([\w.-]+)\}$/.exec(String(value));
-  return m ? `al-${m[1].replace(/\./g, '-')}` : null;
+  const m = /^\{([\w.@-]+)\}$/.exec(String(value));
+  return m ? nameFromSegments(m[1].split('.')) : null;
 }
 
 /** Best-effort alias resolution within a (brand, mode) scope, depth-capped. */
@@ -142,8 +176,10 @@ function buildScopeMap(records, { brand, mode }) {
   for (const r of records) {
     if (r.tier === 2 && !r.brand && !r.mode) map.set(r.name, r.value);
   }
-  if (brand) for (const r of records) if (r.tier === 2 && r.brand === brand) map.set(r.name, r.value);
-  if (mode) for (const r of records) if (r.tier === 2 && r.mode === mode) map.set(r.name, r.value);
+  if (brand) for (const r of records) if (r.tier === 1 && r.brand === brand && !r.mode) map.set(r.name, r.value);
+  if (brand) for (const r of records) if (r.tier === 2 && r.brand === brand && !r.mode) map.set(r.name, r.value);
+  if (mode) for (const r of records) if (r.tier === 2 && r.mode === mode && !r.brand) map.set(r.name, r.value);
+  if (brand && mode) for (const r of records) if (r.tier === 2 && r.brand === brand && r.mode === mode) map.set(r.name, r.value);
   if (mode) for (const r of records) if (r.tier === 3 && r.mode === mode) map.set(r.name, r.value);
   return map;
 }

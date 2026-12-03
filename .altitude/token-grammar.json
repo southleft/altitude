@@ -7,9 +7,12 @@
       "tier": 1,
       "root": "primitive",
       "cssPrefix": "--al-primitive-",
-      "public": false,
+      "public": true,
       "references": [],
-      "rawValues": true
+      "rawValues": true,
+      "emitted": true,
+      "readable": false,
+      "note": "Emitted as --al-primitive-* so the runtime theme engine can write them and semantic tokens can be var() chains to them; never read by component or app CSS (tier lint)."
     },
     "semantic": {
       "tier": 2,
@@ -23,7 +26,11 @@
       "sameTierReferences": [
         "semantic.effect.box-shadow",
         "semantic.animation.transition"
-      ]
+      ],
+      "rawValueExceptions": [
+        "currentColor"
+      ],
+      "rawValueExceptionsNote": "CSS keywords with no primitive: contrast=\"more\" sets the neutral border to currentColor."
     },
     "recipe": {
       "tier": 3,
@@ -586,14 +593,18 @@
       },
       "animation.duration": {
         "named": [
+          "@",
+          "long",
           "fast",
           "base",
           "slow"
         ],
-        "axis": "motion"
+        "axis": "motion",
+        "note": "@ and long are the :root values; fast / base / slow are the role tokens only an <al-theme motion> rule declares."
       },
       "animation.easing": {
         "named": [
+          "@",
           "standard",
           "emphasized",
           "entrance",

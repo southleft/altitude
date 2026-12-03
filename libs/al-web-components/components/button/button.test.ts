@@ -327,7 +327,10 @@ describe('al-button', () => {
         }
       }
       expect(failures).toEqual([]);
-    });
+      // 40 fixtures x hover in two full design-system bundles: 14.4s of the
+      // default 15s in a full-suite run before the v3 token bundles grew
+      // (measured 2026-12-03), so it gets its own budget.
+    }, 30_000);
 
     it('keeps the primary edge on a pressed tertiary button while it is hovered', async () => {
       // The pressed-tertiary rule ties with the tertiary hover rule (0,3,0) and wins by

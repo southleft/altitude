@@ -128,6 +128,7 @@ const show = (v) => {
 export function adaptFigmaConsoleExport(raw, { tokensDir }) {
   const notes = [];
   const { byPath } = loadTokenIndex({ tokensDir });
+  const knownPaths = new Set(byPath.keys());
   const fileMode = raw.$extensions?.[MCP]?.fileMode;
   const setSlugs = new Set(Object.keys(raw).filter((k) => !k.startsWith('$')));
   const entries = [];
@@ -137,7 +138,7 @@ export function adaptFigmaConsoleExport(raw, { tokensDir }) {
     const setName = setNode.$extensions?.[MCP]?.originalName ?? setKey;
     for (const fv of readSet(setNode, fileMode)) {
       const figmaModes = Object.keys(fv.values);
-      const path = pathForFigmaName(fv.name);
+      const path = pathForFigmaName(fv.name, knownPaths);
       const entry = byPath.get(path);
       const spec = entry && !isStyleToken(entry) ? figmaSpecFor(entry) : null;
 

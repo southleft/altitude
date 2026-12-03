@@ -183,7 +183,7 @@ export function seedLive(plan, { fileKey = plan.figma.fileKey, fileName = plan.f
   });
   const byName = new Map(variables.map((v) => [v.name, v]));
   byName.get('opacity/40').valuesByMode['0:0'] = 50; // literal drift
-  byName.get('color/background/weak').valuesByMode[`${collections.findIndex((c) => c.name === 'Tier 2 | Theme')}:0`] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') }; // Dark alias drift
+  byName.get('theme/color/background/weak').valuesByMode[`${collections.findIndex((c) => c.name === 'Tier 2 | Theme')}:0`] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') }; // Dark alias drift
   variables.push({ id: 'VariableID:7:1', name: 'border/radius/3', resolvedType: 'FLOAT', variableCollectionId: collByName.get('Tier 1 | Primitive').id, valuesByMode: { '0:0': 3 }, scopes: [], description: '' });
   return {
     fileKey, fileName, collections, variables,

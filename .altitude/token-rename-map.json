@@ -4,25 +4,13 @@
   "source": ".altitude/baselines/tokens/v2-names.json",
   "summary": {
     "total": 670,
-    "private": 192,
+    "private": 179,
+    "removed": 124,
     "renamed": 207,
-    "removed": 111,
     "restructured": 160,
-    "mergedTargets": 4
+    "mergedTargets": 1
   },
   "merged": {
-    "--al-semantic-animation-duration-base": [
-      "--al-theme-animation-duration",
-      "--al-theme-animation-duration-role-base"
-    ],
-    "--al-semantic-animation-duration-slow": [
-      "--al-theme-animation-duration-long",
-      "--al-theme-animation-duration-role-slow"
-    ],
-    "--al-semantic-animation-easing-standard": [
-      "--al-theme-animation-timing",
-      "--al-theme-animation-timing-role-standard"
-    ],
     "--al-semantic-color-background-weak": [
       "--al-theme-color-background-neutral-weak",
       "--al-theme-color-body-background"
@@ -233,95 +221,95 @@
       "issue": "TOK-07"
     },
     "--al-box-shadow-16": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"16\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-2": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"2\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-32": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"32\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-4": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"4\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-48": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"48\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-8": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"8\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-hard-2": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"hard-2\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-hard-4": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"hard-4\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-none": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"none\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-overlay": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"overlay\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-overlay-lg": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"overlay-lg\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-overlay-xl": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"overlay-xl\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-box-shadow-raised": {
-      "status": "private",
+      "status": "removed",
       "new": null,
-      "path": "primitive.effect.shadow",
-      "note": "Composite \"raised\" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.",
-      "issue": "TOK-08"
+      "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite naming a semantic colour broke the tier rule.",
+      "use": "semantic.effect.box-shadow.{xs,sm,@,md,lg,xl}",
+      "issue": "TOK-11"
     },
     "--al-breakpoint-lg": {
       "status": "renamed",
@@ -1761,18 +1749,16 @@
     },
     "--al-theme-animation-duration": {
       "status": "renamed",
-      "new": "--al-semantic-animation-duration-base",
-      "path": "semantic.animation.duration.base",
+      "new": "--al-semantic-animation-duration",
+      "path": "semantic.animation.duration.@",
       "axis": "motion",
-      "intendedChange": "motion=expressive: the un-roled token did not follow the axis; its role successor does.",
       "issue": "TOK-11"
     },
     "--al-theme-animation-duration-long": {
       "status": "renamed",
-      "new": "--al-semantic-animation-duration-slow",
-      "path": "semantic.animation.duration.slow",
+      "new": "--al-semantic-animation-duration-long",
+      "path": "semantic.animation.duration.long",
       "axis": "motion",
-      "intendedChange": "motion=expressive: the un-roled token did not follow the axis; its role successor does.",
       "issue": "TOK-11"
     },
     "--al-theme-animation-duration-role-base": {
@@ -1798,10 +1784,9 @@
     },
     "--al-theme-animation-timing": {
       "status": "renamed",
-      "new": "--al-semantic-animation-easing-standard",
-      "path": "semantic.animation.easing.standard",
+      "new": "--al-semantic-animation-easing",
+      "path": "semantic.animation.easing.@",
       "axis": "motion",
-      "intendedChange": "motion=expressive: the un-roled token did not follow the axis; its role successor does.",
       "issue": "TOK-11"
     },
     "--al-theme-animation-timing-role-emphasized": {

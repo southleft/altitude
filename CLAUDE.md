@@ -85,8 +85,7 @@ no longer emits one.
   **DTCG** tree (`$value`/`$type`), the only token source you edit, and public API (the
   `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and its
   converter `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
-  FROM these tokens (`scripts/build-figma-payload.mjs` — manually invoked, no `pnpm run` alias or
-  CI step), never the reverse.
+  FROM these tokens (`pnpm run parity:tokens-plan`, renaming variables in place), never the reverse.
 - **Every token carries two types:** `$type` (the DTCG type, deliberately coarse — `sizing`,
   `spacing`, `borderRadius`, `borderWidth`, `fontSizes` and `lineHeights` all collapse to
   `dimension`) and `$extensions["org.altitude.token"].cssType` (the CSS surface it is authored for,

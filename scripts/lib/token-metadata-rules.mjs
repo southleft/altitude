@@ -263,7 +263,6 @@ export const FAMILY_USAGE_RULES = {
   // families no longer exist in the tree): `base`, `icon`, `layout.max-width`,
   // `space`, `theme.layout.width`. A rule matching nothing is dead weight that
   // reads as documentation; generate-token-metadata.mjs now warns about them.
-  'box-shadow': TIER1_SCALE('elevation') + ' Composite (x/y/blur/spread/color). The colour sub-value is resolved and baked into each emitted value at build time, so a theme.color.shadow token cannot retint a shadow at runtime.',
   breakpoint: TIER1_SCALE('breakpoint') + ' Consumed by al-scss-vars as Sass breakpoint() function inputs, not as CSS custom properties — do not expect a `--al-breakpoint-*` var() reader.',
   'primitive.typography.font-family': TIER1_SCALE('font-family') + ' `primary` is the v2 UI face (Public Sans); `mono` leads with IBM Plex Mono and carries the metadata layer (table headers, token names, timestamps). `plex` exists so the southleft brand can keep IBM Plex Sans after `primary` moved — it is not a face for new work.',
   'primitive.typography.font-size': TIER1_SCALE('font-size'),
@@ -287,6 +286,10 @@ export const FAMILY_USAGE_RULES = {
   // tokens got NO `org.primer.llm.usage` at all — and the generator dropped
   // them without a word. `generate-token-metadata.mjs` now FAILS on an
   // unmatched family, so this block can no longer rot quietly.
+  'primitive.effect.shadow.offset-x': TIER1_SCALE('shadow-offset') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
+  'primitive.effect.shadow.offset-y': TIER1_SCALE('shadow-offset') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
+  'primitive.effect.shadow.blur': TIER1_SCALE('shadow-blur') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
+  'primitive.effect.shadow.spread': TIER1_SCALE('shadow-spread') + ' Value-keyed px (negative spread pulls the shadow in); semantic.effect.box-shadow composes it.',
   'primitive.space': TIER1_SCALE('space') + ' Value-keyed (space.16 is 16px), no gaps. Every semantic space token and density mode aliases it.',
   'primitive.size': TIER1_SCALE('size') + ' Value-keyed (size.40 is 40px): control heights, icon sizes, max-widths, chart and header heights.',
   'primitive.border.radius': TIER1_SCALE('border-radius') + ' Value-keyed (radius.8 is 8px); 999 is the pill, round is 50%.',
@@ -337,15 +340,11 @@ export const FAMILY_USAGE_RULES = {
 
   // ---- tier-2 data visualization (charts) ----
 
-  'theme.icon': 'Icon box sizes, xs through xxxl plus the unsuffixed default. Legal CSS surface: width, height (set together on <al-icon>).',
-  'theme.layout.height': 'Fixed shell height. header: the app-header bar, read by <al-header> as the fallback of its min-block-size. Chart plot heights live one level down, in theme.layout.height.chart, and sparkline heights in theme.layout.height.sparkline. Legal CSS surface: height, min-height, block-size.',
-  'theme.layout.height.chart': 'Plot height for charts at their sm / md / lg sizes: the drawing area (marks plus axes and tick labels), not the heading, legend or data-table view around it. sm suits compact cards and side panels, md is the default card chart, lg a hero chart such as a price chart with a volume pane. Legal CSS surface: height, block-size, min-height.',
-  'theme.layout.height.sparkline': 'Height of the word-sized trend line drawn by <al-sparkline> at its sm / md sizes: sm (24px) sits inside a table row or beside a value in running text, md (40px) under a stat value or in a KPI tile. The whole box is the line, so there is no axis or label area inside it. Never a chart plot height (that is theme.layout.height.chart). Legal CSS surface: height, block-size, min-height.',
-  'theme.layout.max-width': 'Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant="constrained"> for its size steps. Legal CSS surface: max-width.',
-  'theme.opacity': 'disabled: 0.40 at contrast="normal", raised to 1.00 (tier-1 opacity.100) at contrast="more". Both values are the modes of the contrast axis, tier-2/axis/contrast/normal.json and more.json, emitted as <al-theme> host rules. Legal CSS surface: opacity, on any component signalling a disabled state. The chart area wash lives one level down, in theme.opacity.dataviz.',
-  'theme.opacity.dataviz': 'area: the fill opacity of a chart area wash. <al-line-chart> and <al-sparkline> paint an area as the series colour at this opacity (0.1), so the line stays the strongest mark and gridlines still read through the fill. It does not move with the contrast axis. Never a disabled state (that is theme.opacity.disabled) and never text. Legal CSS surface: fill-opacity on an SVG area, opacity on a chart mark.',
-  'theme.size': 'Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size.',
-  'theme.space': 'Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap.',
+  'semantic.size.icon': 'Icon box sizes, xs through xxxl plus the unsuffixed default. Legal CSS surface: width, height (set together on <al-icon>).',
+  'semantic.size.max-width': 'Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant="constrained"> for its size steps. Legal CSS surface: max-width.',
+  'semantic.opacity': 'disabled: 0.40 at contrast="normal", raised to 1.00 (tier-1 opacity.100) at contrast="more". Both values are the modes of the contrast axis, tier-2/axis/contrast/normal.json and more.json, emitted as <al-theme> host rules. Legal CSS surface: opacity, on any component signalling a disabled state. The chart area wash lives one level down, in theme.opacity.dataviz.',
+  'semantic.size.height': 'Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size.',
+  'semantic.space': 'Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap.',
 
   // ---- tier-2 typography roles ----
   'theme.typography.body.lg': typographyRole('body', 'lg'),
@@ -360,15 +359,12 @@ export const FAMILY_USAGE_RULES = {
   'theme.typography.heading.sm': typographyRole('heading', 'sm'),
 
   // ---- tier-2 shape/motion/elevation roles ----
-  'theme.border.radius': 'Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius.',
-  'theme.border.width': 'Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width.',
-  'theme.box-shadow': 'Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow.',
-  'theme.animation.duration': 'Semantic motion durations (the unsuffixed default and long), aliasing tier-1 animation.duration.*. They are the fallback of the motion-axis duration roles: the motion mixins read var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), with -long behind slow. Legal CSS surface: animation-duration, transition-duration.',
-  'theme.animation.timing': 'Single semantic easing-curve role, same var(--role, var(--legacy)) wiring as duration. Legal CSS surface: animation-timing-function, transition-timing-function.',
-  'theme.animation.duration.role': 'Motion-axis duration ROLES (fast: micro-interactions such as hover and press; base: disclosure and in-place change; slow: overlays entering or leaving). Defined only in the motion axis modes, tier-2/axis/motion/<mode>.json, and emitted as <al-theme> host rules — never on :root (.altitude/AXES.md §2.3). Always read with the legacy fallback: var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), or -long for slow. See .altitude/MOTION.md. Legal CSS surface: animation-duration, transition-duration.',
-  'theme.animation.timing.role': 'Motion-axis easing ROLES (standard: every ordinary transition; emphasized: a change that should draw the eye). Defined only in tier-2/axis/motion/<mode>.json, emitted as <al-theme> host rules, never on :root. Read as var(--al-theme-animation-timing-role-<role>, var(--al-theme-animation-timing)). See .altitude/MOTION.md. Legal CSS surface: animation-timing-function, transition-timing-function.',
-  'theme.animation.transition': 'Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md.',
-  'theme.border.radius.role': 'Shape-axis corner-radius ROLES (action: buttons and interactive controls; control: form-control boxes; surface: containers; indicator: avatars and badge dots). Defined only in tier-2/axis/shape/<mode>.json and emitted as <al-theme> host rules, never on :root, so the brand-aware fallback each component writes wins when shape is unset: var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius<-step>)). Legal CSS surface: border-radius.',
+  'semantic.border.radius': 'Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius.',
+  'semantic.border.width': 'Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width.',
+  'semantic.effect.box-shadow': 'Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow.',
+  'semantic.animation.duration': 'Semantic motion durations (the unsuffixed default and long), aliasing tier-1 animation.duration.*. They are the fallback of the motion-axis duration roles: the motion mixins read var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), with -long behind slow. Legal CSS surface: animation-duration, transition-duration.',
+  'semantic.animation.easing': 'Single semantic easing-curve role, same var(--role, var(--legacy)) wiring as duration. Legal CSS surface: animation-timing-function, transition-timing-function.',
+  'semantic.animation.transition': 'Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md.',
 
   // ---- tier-3 ----
 };

@@ -8,11 +8,11 @@
       "default": false
     }
   },
-  "theme": {
+  "semantic": {
     "animation": {
       "duration": {
         "@": {
-          "$value": "0s",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -36,7 +36,7 @@
           }
         },
         "long": {
-          "$value": "0s",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -59,135 +59,131 @@
             }
           }
         },
-        "role": {
-          "fast": {
-            "$value": "0s",
-            "$type": "duration",
-            "$extensions": {
-              "org.altitude.token": {
-                "cssType": "other"
-              },
-              "org.primer.llm": {
-                "usage": "Motion-axis duration ROLES (fast: micro-interactions such as hover and press; base: disclosure and in-place change; slow: overlays entering or leaving). Defined only in the motion axis modes, tier-2/axis/motion/<mode>.json, and emitted as <al-theme> host rules — never on :root (.altitude/AXES.md §2.3). Always read with the legacy fallback: var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), or -long for slow. See .altitude/MOTION.md. Legal CSS surface: animation-duration, transition-duration."
-              },
-              "com.salesforce.styling": {
-                "cssProperties": [
-                  "animation-duration",
-                  "transition-duration"
-                ]
-              },
-              "com.atlassian.token": {
-                "introduced": "2026-10-06"
-              },
-              "com.adobe.id": {
-                "uuid": "fa2481ac-2557-470a-ac67-61673cc174d0"
-              }
+        "fast": {
+          "$value": "{primitive.animation.duration.0}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations (the unsuffixed default and long), aliasing tier-1 animation.duration.*. They are the fallback of the motion-axis duration roles: the motion mixins read var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), with -long behind slow. Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "fa2481ac-2557-470a-ac67-61673cc174d0"
             }
-          },
-          "base": {
-            "$value": "0s",
-            "$type": "duration",
-            "$extensions": {
-              "org.altitude.token": {
-                "cssType": "other"
-              },
-              "org.primer.llm": {
-                "usage": "Motion-axis duration ROLES (fast: micro-interactions such as hover and press; base: disclosure and in-place change; slow: overlays entering or leaving). Defined only in the motion axis modes, tier-2/axis/motion/<mode>.json, and emitted as <al-theme> host rules — never on :root (.altitude/AXES.md §2.3). Always read with the legacy fallback: var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), or -long for slow. See .altitude/MOTION.md. Legal CSS surface: animation-duration, transition-duration."
-              },
-              "com.salesforce.styling": {
-                "cssProperties": [
-                  "animation-duration",
-                  "transition-duration"
-                ]
-              },
-              "com.atlassian.token": {
-                "introduced": "2026-10-06"
-              },
-              "com.adobe.id": {
-                "uuid": "8fbdc6cd-c074-4639-907c-887b1ab26be2"
-              }
+          }
+        },
+        "base": {
+          "$value": "{primitive.animation.duration.0}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations (the unsuffixed default and long), aliasing tier-1 animation.duration.*. They are the fallback of the motion-axis duration roles: the motion mixins read var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), with -long behind slow. Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "8fbdc6cd-c074-4639-907c-887b1ab26be2"
             }
-          },
-          "slow": {
-            "$value": "0s",
-            "$type": "duration",
-            "$extensions": {
-              "org.altitude.token": {
-                "cssType": "other"
-              },
-              "org.primer.llm": {
-                "usage": "Motion-axis duration ROLES (fast: micro-interactions such as hover and press; base: disclosure and in-place change; slow: overlays entering or leaving). Defined only in the motion axis modes, tier-2/axis/motion/<mode>.json, and emitted as <al-theme> host rules — never on :root (.altitude/AXES.md §2.3). Always read with the legacy fallback: var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), or -long for slow. See .altitude/MOTION.md. Legal CSS surface: animation-duration, transition-duration."
-              },
-              "com.salesforce.styling": {
-                "cssProperties": [
-                  "animation-duration",
-                  "transition-duration"
-                ]
-              },
-              "com.atlassian.token": {
-                "introduced": "2026-10-06"
-              },
-              "com.adobe.id": {
-                "uuid": "23537b3e-e148-4c82-926c-94b38a86970f"
-              }
+          }
+        },
+        "slow": {
+          "$value": "{primitive.animation.duration.0}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations (the unsuffixed default and long), aliasing tier-1 animation.duration.*. They are the fallback of the motion-axis duration roles: the motion mixins read var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), with -long behind slow. Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "23537b3e-e148-4c82-926c-94b38a86970f"
             }
           }
         }
       },
-      "timing": {
-        "role": {
-          "standard": {
-            "$value": "{theme.animation.timing.@}",
-            "$type": "cubicBezier",
-            "$extensions": {
-              "org.altitude.token": {
-                "cssType": "other"
-              },
-              "org.altitude.axis": {
-                "css": "initial"
-              },
-              "org.primer.llm": {
-                "usage": "Motion-axis easing ROLES (standard: every ordinary transition; emphasized: a change that should draw the eye). Defined only in tier-2/axis/motion/<mode>.json, emitted as <al-theme> host rules, never on :root. Read as var(--al-theme-animation-timing-role-<role>, var(--al-theme-animation-timing)). See .altitude/MOTION.md. Legal CSS surface: animation-timing-function, transition-timing-function."
-              },
-              "com.salesforce.styling": {
-                "cssProperties": [
-                  "animation-timing-function",
-                  "transition-timing-function"
-                ]
-              },
-              "com.atlassian.token": {
-                "introduced": "2026-10-06"
-              },
-              "com.adobe.id": {
-                "uuid": "1024faa3-d801-4669-8735-a661b3f7a9d4"
-              }
+      "easing": {
+        "standard": {
+          "$value": "{primitive.animation.easing.cubic-bezier}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "initial"
+            },
+            "org.primer.llm": {
+              "usage": "Single semantic easing-curve role, same var(--role, var(--legacy)) wiring as duration. Legal CSS surface: animation-timing-function, transition-timing-function."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-timing-function",
+                "transition-timing-function"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "1024faa3-d801-4669-8735-a661b3f7a9d4"
             }
-          },
-          "emphasized": {
-            "$value": "{theme.animation.timing.@}",
-            "$type": "cubicBezier",
-            "$extensions": {
-              "org.altitude.token": {
-                "cssType": "other"
-              },
-              "org.altitude.axis": {
-                "css": "initial"
-              },
-              "org.primer.llm": {
-                "usage": "Motion-axis easing ROLES (standard: every ordinary transition; emphasized: a change that should draw the eye). Defined only in tier-2/axis/motion/<mode>.json, emitted as <al-theme> host rules, never on :root. Read as var(--al-theme-animation-timing-role-<role>, var(--al-theme-animation-timing)). See .altitude/MOTION.md. Legal CSS surface: animation-timing-function, transition-timing-function."
-              },
-              "com.salesforce.styling": {
-                "cssProperties": [
-                  "animation-timing-function",
-                  "transition-timing-function"
-                ]
-              },
-              "com.atlassian.token": {
-                "introduced": "2026-10-06"
-              },
-              "com.adobe.id": {
-                "uuid": "fac418e4-055a-4c80-9fef-cd6d15e8b1f0"
-              }
+          }
+        },
+        "emphasized": {
+          "$value": "{primitive.animation.easing.cubic-bezier}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "initial"
+            },
+            "org.primer.llm": {
+              "usage": "Single semantic easing-curve role, same var(--role, var(--legacy)) wiring as duration. Legal CSS surface: animation-timing-function, transition-timing-function."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-timing-function",
+                "transition-timing-function"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "fac418e4-055a-4c80-9fef-cd6d15e8b1f0"
             }
           }
         }
@@ -195,9 +191,9 @@
       "transition": {
         "hover": {
           "$value": {
-            "duration": "{theme.animation.duration.role.fast}",
+            "duration": "{semantic.animation.duration.fast}",
             "delay": "0s",
-            "timingFunction": "{theme.animation.timing.role.standard}"
+            "timingFunction": "{semantic.animation.easing.standard}"
           },
           "$type": "transition",
           "$extensions": {
@@ -225,9 +221,9 @@
         },
         "expand": {
           "$value": {
-            "duration": "{theme.animation.duration.role.base}",
+            "duration": "{semantic.animation.duration.base}",
             "delay": "0s",
-            "timingFunction": "{theme.animation.timing.role.standard}"
+            "timingFunction": "{semantic.animation.easing.standard}"
           },
           "$type": "transition",
           "$extensions": {
@@ -255,9 +251,9 @@
         },
         "overlay": {
           "$value": {
-            "duration": "{theme.animation.duration.role.slow}",
+            "duration": "{semantic.animation.duration.slow}",
             "delay": "0s",
-            "timingFunction": "{theme.animation.timing.role.standard}"
+            "timingFunction": "{semantic.animation.easing.standard}"
           },
           "$type": "transition",
           "$extensions": {
@@ -285,9 +281,9 @@
         },
         "emphasis": {
           "$value": {
-            "duration": "{theme.animation.duration.role.base}",
+            "duration": "{semantic.animation.duration.base}",
             "delay": "0s",
-            "timingFunction": "{theme.animation.timing.role.emphasized}"
+            "timingFunction": "{semantic.animation.easing.emphasized}"
           },
           "$type": "transition",
           "$extensions": {

@@ -65,30 +65,30 @@ console.log('\n1. The plan');
   assert('is deterministic (two builds serialize identically)', planJson(buildPlan().plan) === planJson(plan));
   assert('planJson parses back to the plan', JSON.stringify(JSON.parse(planJson(plan))) === JSON.stringify(plan));
   const byName = new Map(plan.variables.map((v) => [v.name, v]));
-  const dv = byName.get('color/data-viz/categorical/2');
+  const dv = byName.get('theme/color/data-viz/categorical/2');
   assert('data-viz categorical slot is a Tier 2 | Theme variable', dv?.collection === 'Tier 2 | Theme');
   assert('…aliasing the per-mode tier-1 primitives', dv?.values?.Light?.alias === 'color/data-viz/orange/300' && dv?.values?.Dark?.alias === 'color/data-viz/orange/400');
   assert('data-viz primitives live in Tier 1 | Colors', byName.get('color/data-viz/blue/50')?.collection === 'Tier 1 | Colors' && byName.get('color/data-viz/blue/50').values.Default === '#9EC5F4');
-  assert('chart heights live in Tier 1 | Primitive, aliasing the px size primitive', byName.get('theme/layout/height/chart/md')?.collection === 'Tier 1 | Primitive' && byName.get('theme/layout/height/chart/md').values.Default?.alias === 'size/240' && byName.get('size/240')?.values.Default === 240);
-  assert('codeSyntax drops the @ segment', byName.get('theme/space/@')?.codeSyntax.WEB === 'var(--al-theme-space)');
-  assert('typography primitives keep the typography/ folder, with no CSS name (private)', byName.get('typography/font-size/14')?.codeSyntax.WEB === null && byName.get('typography/font-size/14').values.Default === 14);
+  assert('chart heights live in Tier 1 | Primitive, aliasing the px size primitive', byName.get('theme/size/height/chart-md')?.collection === 'Tier 1 | Primitive' && byName.get('theme/size/height/chart-md').values.Default?.alias === 'size/240' && byName.get('size/240')?.values.Default === 240);
+  assert('codeSyntax drops the @ segment', byName.get('theme/space/@')?.codeSyntax.WEB === 'var(--al-semantic-space)');
+  assert('typography primitives keep the typography/ folder and their --al-primitive-* name', byName.get('typography/font-size/14')?.codeSyntax.WEB === 'var(--al-primitive-typography-font-size-14)' && byName.get('typography/font-size/14').values.Default === 14);
   assert('breakpoints carry their Sass name', byName.get('breakpoint/md')?.codeSyntax.WEB === '$al-breakpoint-md');
   const italic = byName.get('typography/font-style/italic');
   assert('a token the build never emits gets no codeSyntax and is hidden from publishing', italic?.codeSyntax.WEB === null && italic.hiddenFromPublishing === true);
   assert('…and a live variable with no CSS name still renames in place (frozen byPath)', italic?.renameFrom?.join() === 'typography/font-weight/italic');
   assert('opacity primitives are percentages, durations ms, font families one family', byName.get('opacity/40').values.Default === 40 && byName.get('animation/duration/200').values.Default === 200 && byName.get('typography/font-family/mono').values.Default === 'IBM Plex Mono');
   assert('tier-1 primitives are offered in no picker', plan.variables.filter((v) => !['theme', 'semantic'].includes(v.path.split('.')[0])).every((v) => v.scopes.length === 0));
-  assert('backgrounds scope to fills, content to text/icon paints', byName.get('color/background/weak').scopes.join() === 'FRAME_FILL,SHAPE_FILL' && byName.get('color/content/@').scopes.join() === 'TEXT_FILL,SHAPE_FILL,STROKE_COLOR');
+  assert('backgrounds scope to fills, content to text/icon paints', byName.get('theme/color/background/weak').scopes.join() === 'FRAME_FILL,SHAPE_FILL' && byName.get('theme/color/content/@').scopes.join() === 'TEXT_FILL,SHAPE_FILL,STROKE_COLOR');
   assert('code-only / brand-only tokens are never created', ['z-index/100', 'typography/font-family/plex', 'breakpoint/md'].every((n) => byName.get(n)?.createIfMissing === false));
-  assert('a v3 primitive has no CSS name and is hidden from publishing', byName.get('color/brand/primary/500')?.codeSyntax.WEB === null && byName.get('color/brand/primary/500')?.hiddenFromPublishing === true);
+  assert('a v3 primitive carries its --al-primitive-* name and stays out of every picker', byName.get('color/brand/primary/500')?.codeSyntax.WEB === 'var(--al-primitive-color-brand-primary-500)' && byName.get('color/brand/primary/500')?.scopes.length === 0);
   assert('a moved primitive renames its live variable (v2 name from the frozen index)', byName.get('color/brand/primary/500')?.renameFrom?.join() === 'color/primary/500' && byName.get('color/neutral/light/950')?.renameFrom?.join() === 'color/neutral/900');
   assert('a ramp the v2 file never had is created, not renamed', byName.get('color/neutral/dark/950')?.createIfMissing === true && !byName.get('color/neutral/dark/950')?.renameFrom);
-  assert('the 50% radius is described but its value is not carried', byName.get('border/radius/round')?.valueSync !== true && byName.get('border/radius/round').codeSyntax.WEB === null);
+  assert('the 50% radius is described but its value is not carried', byName.get('border/radius/round')?.valueSync !== true && byName.get('border/radius/round').codeSyntax.WEB === 'var(--al-primitive-border-radius-round)');
   assert('every description ends with the code line', plan.variables.every((v) => /\n?(CSS: var\(--al-|Sass: \$al-|No CSS name: )/.test(fullDescription(plan, v) ?? '')));
   assert('effect styles are planned under theme/box-shadow/*, renamed from box-shadow/*', plan.styles.effect.length === 6 && plan.styles.effect.every((s) => s.name.startsWith('theme/box-shadow/') && s.renameFrom[0] === s.name.slice(6)));
   const hide = plan.styles.text.filter((s) => s.action === 'hide');
   assert('the 20 italic/underline text styles are hidden with a _ prefix', hide.length === 20 && hide.every((s) => s.hiddenName === `_${s.name}` && /\/(italic|underline)$/.test(s.name)));
-  assert('every planned Figma name maps back to its code path', plan.variables.every((v) => pathForFigmaName(v.name) === v.path && figmaNameForPath(v.path) === v.name));
+  assert('every planned Figma name maps back to its code path', plan.variables.every((v) => pathForFigmaName(v.name, new Set(plan.variables.map((x) => x.path))) === v.path && figmaNameForPath(v.path) === v.name));
 }
 
 console.log('\n2. CSS naming (Style Dictionary name/kebab + the tokens format filters)');
@@ -110,7 +110,7 @@ console.log('\n3. figma_import_tokens payload');
   assert('never carries a token the plan does not create (the import would create it)', !payload['tier-1-primitive']?.['z-index'] && !payload['tier-1-colors']?.color?.['neutral-light'] && !payload['tier-1-primitive']?.breakpoint);
   const withLive = importTokensPayload(plan, { liveNames: new Set(['breakpoint/md']) }).payload;
   assert('…unless the live file already has it (breakpoints get codeSyntax, never a create)', withLive['tier-1-primitive']?.breakpoint?.md?.$value === 768 && !withLive['tier-1-primitive']?.breakpoint?.sm);
-  const theme = payload['tier-2-theme']?.color?.background?.weak;
+  const theme = payload['tier-2-theme']?.theme?.color?.background?.weak;
   assert('Theme variables stash Light under the Dark primary mode', theme?.$extensions['figma-console-mcp'].primaryMode === 'Dark' && typeof theme.$extensions['figma-console-mcp'].modes?.Light === 'string');
   assert('aliases are set-qualified like an export', theme?.$value === '{tier-1-colors.color.neutral.dark.950}');
   assert('sets carry the live collection names', payload['tier-1-primitive']?.$extensions['figma-console-mcp'].originalName === 'Tier 1 | Primitive');
@@ -126,7 +126,7 @@ console.log('\n4. The apply snippet against a fake Figma file');
   assert(`dry run plans the ${nNew} new data-viz variables`, dry.counts.create === nNew, JSON.stringify(dry.counts));
   assert('dry run plans codeSyntax on every existing variable that has a CSS/Sass name', dry.counts.codeSyntax === plan.variables.filter((v) => !NEW(v.name) && v.codeSyntax.WEB && (v.createIfMissing || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round')).length);
   assert('dry run narrows the ALL_SCOPES variables', dry.scopes.length >= 28 && dry.scopes.every((s) => s.from.includes('ALL_SCOPES')));
-  assert('dry run reports the seeded value drift (literal and alias)', dry.valueDrift.some((d) => d.name === 'opacity/40' && d.live === 50 && d.want === 40) && dry.valueDrift.some((d) => d.name === 'color/background/weak' && d.mode === 'Dark' && d.live === '{color/neutral/dark/800}'));
+  assert('dry run reports the seeded value drift (literal and alias)', dry.valueDrift.some((d) => d.name === 'opacity/40' && d.live === 50 && d.want === 40) && dry.valueDrift.some((d) => d.name === 'theme/color/background/weak' && d.mode === 'Dark' && d.live === '{color/neutral/dark/800}'));
   assert('dry run renames 6 effect styles and hides 20 text styles', dry.counts.effectRename === 6 && dry.counts.textHide === 20);
   assert('dry run names the Figma-only variable', dry.liveOnly.some((v) => v.name === 'border/radius/3'));
   assert('dry run has no misses', dry.misses.length === 0, JSON.stringify(dry.misses.slice(0, 3)));
@@ -134,7 +134,7 @@ console.log('\n4. The apply snippet against a fake Figma file');
   const wrote = await run(fake, renderApplySnippet(plan, { dryRun: false, fullDescription }));
   assert('write verifies every property it wrote', wrote.verify && wrote.verify.failed.length === 0 && wrote.verify.checked > 400, JSON.stringify(wrote.verify?.failed?.slice(0, 5)));
   const v = new Map(fake.vars.map((x) => [x.name, x]));
-  const c2 = v.get('color/data-viz/categorical/2');
+  const c2 = v.get('theme/color/data-viz/categorical/2');
   assert('created a Tier 2 | Theme variable with per-mode aliases to variables created in the same run', c2 && c2.variableCollectionId === 'C:2' && Object.values(c2.valuesByMode).every((x) => x.type === 'VARIABLE_ALIAS') && c2.codeSyntax.WEB === 'var(--al-semantic-color-data-viz-categorical-2)');
   const blue = v.get('color/data-viz/blue/50');
   assert('created a primitive with the right colour and no picker scopes', blue && Math.abs(blue.valuesByMode['1:0'].r - 0x9e / 255) < 1e-9 && blue.scopes.length === 0);
@@ -281,7 +281,7 @@ console.log('\n9. Placement: a planned variable resolves in its PLANNED collecti
   const stray = fake.vars.find((x) => x.id === 'VariableID:8:1');
   const real = fake.vars.find((x) => x.name === 'theme/space/md' && x.variableCollectionId !== 'C:L');
   assert('the stray twin receives none of the plan\'s writes', stray.description === 'stray' && Object.keys(stray.codeSyntax).length === 0);
-  assert('the real one in its planned collection does', real.codeSyntax.WEB === 'var(--al-theme-space-md)');
+  assert('the real one in its planned collection does', real.codeSyntax.WEB === 'var(--al-semantic-space-md)');
   assert('the read-back verify is clean (it read the RIGHT object back)', wrote.verify.failed.length === 0, JSON.stringify(wrote.verify.failed.slice(0, 3)));
 
   // Probe 2: an existing planned variable moved by hand into the wrong collection.
@@ -476,7 +476,7 @@ console.log('\n12. A planned collection is exactly ONE local collection; variabl
     seed2.variables.unshift({ id: 'VariableID:8:900', name: 'color/neutral/dark/950', resolvedType: 'COLOR', variableCollectionId: 'C:L', valuesByMode: { 'L:0': { r: 0, g: 0, b: 0, a: 1 } }, scopes: [], description: 'stray' });
     const fake2 = makeFigma(seed2);
     const fixed = await attempt(fake2, { dryRun: false, fixValues: true, ...themePart });
-    const nw = fake2.vars.find((v) => v.name === 'color/background/weak');
+    const nw = fake2.vars.find((v) => v.name === 'theme/color/background/weak');
     const dark = seed2.collections.find((c) => c.name === 'Tier 2 | Theme').modes.find((m) => m.name === 'Dark').modeId;
     assert('a part fixes an alias to a target planned in another part IN THAT COLLECTION, never a same-named stray listed first',
       !fixed.refused && !!target && nw.valuesByMode[dark]?.id === target.id &&

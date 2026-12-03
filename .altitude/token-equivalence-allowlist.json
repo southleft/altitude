@@ -15,6 +15,51 @@
       "name": "--al-theme-color-body-background",
       "nest": "nested",
       "reason": "TOK-10 (#97), intended FIX of the known nested-scheme defect (.altitude/TOKENS.md, \"Alias tier-1 primitives, not another tier-2 token\"): the v2 token aliased another semantic token, so inside a nested data-al-mode it kept the OUTER scheme's value. Its successor aliases the primitive per scheme, so it now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-box-shadow",
+      "nest": "nested",
+      "reason": "TOK-11 (#98), intended FIX of the nested-scheme defect: v2 theme.box-shadow.* aliased a tier-1 composite (var(--al-box-shadow-*)), so the project bundle never restated it per mode and a nested data-al-mode kept the OUTER scheme's shadow tint. The v3 composite is emitted per scheme, so the tint now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-box-shadow-xs",
+      "nest": "nested",
+      "reason": "TOK-11 (#98), intended FIX of the nested-scheme defect: v2 theme.box-shadow.* aliased a tier-1 composite (var(--al-box-shadow-*)), so the project bundle never restated it per mode and a nested data-al-mode kept the OUTER scheme's shadow tint. The v3 composite is emitted per scheme, so the tint now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-box-shadow-sm",
+      "nest": "nested",
+      "reason": "TOK-11 (#98), intended FIX of the nested-scheme defect: v2 theme.box-shadow.* aliased a tier-1 composite (var(--al-box-shadow-*)), so the project bundle never restated it per mode and a nested data-al-mode kept the OUTER scheme's shadow tint. The v3 composite is emitted per scheme, so the tint now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-box-shadow-md",
+      "nest": "nested",
+      "reason": "TOK-11 (#98), intended FIX of the nested-scheme defect: v2 theme.box-shadow.* aliased a tier-1 composite (var(--al-box-shadow-*)), so the project bundle never restated it per mode and a nested data-al-mode kept the OUTER scheme's shadow tint. The v3 composite is emitted per scheme, so the tint now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-box-shadow-lg",
+      "nest": "nested",
+      "reason": "TOK-11 (#98), intended FIX of the nested-scheme defect: v2 theme.box-shadow.* aliased a tier-1 composite (var(--al-box-shadow-*)), so the project bundle never restated it per mode and a nested data-al-mode kept the OUTER scheme's shadow tint. The v3 composite is emitted per scheme, so the tint now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-box-shadow-xl",
+      "nest": "nested",
+      "reason": "TOK-11 (#98), intended FIX of the nested-scheme defect: v2 theme.box-shadow.* aliased a tier-1 composite (var(--al-box-shadow-*)), so the project bundle never restated it per mode and a nested data-al-mode kept the OUTER scheme's shadow tint. The v3 composite is emitted per scheme, so the tint now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-space-sm",
+      "axis": "density",
+      "reason": "TOK-11 (#98), intended: v2 wrote the density axis modes as px literals while the :root space scale has always been rem. Both now resolve through primitive.space (rem), so density=compact/cozy match the default density: the same pixels at a 16px root, and they now scale with the user's font size."
+    },
+    {
+      "name": "--al-theme-space-md",
+      "axis": "density",
+      "reason": "TOK-11 (#98), intended: v2 wrote the density axis modes as px literals while the :root space scale has always been rem. Both now resolve through primitive.space (rem), so density=compact/cozy match the default density: the same pixels at a 16px root, and they now scale with the user's font size."
+    },
+    {
+      "name": "--al-theme-space-lg",
+      "axis": "density",
+      "reason": "TOK-11 (#98), intended: v2 wrote the density axis modes as px literals while the :root space scale has always been rem. Both now resolve through primitive.space (rem), so density=compact/cozy match the default density: the same pixels at a 16px root, and they now scale with the user's font size."
     }
   ]
 }

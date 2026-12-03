@@ -535,7 +535,11 @@ if (consoleExport) {
   const codePaths = new Set(allCodeEntries.map((e) => e.path));
   for (const e of allFigmaEntries) {
     if (codePaths.has(e.path)) continue;
-    const rooted = ['primitive', 'semantic', 'recipe'].map((r) => `${r}.${e.path}`).find((p) => codePaths.has(p));
+    // …and a semantic token keeps Figma's `theme/` folder (theme/space/xs is semantic.space.xs).
+    const rooted = [
+      ...['primitive', 'semantic', 'recipe'].map((r) => `${r}.${e.path}`),
+      e.path.startsWith('theme.') ? `semantic.${e.path.slice('theme.'.length)}` : null,
+    ].find((p) => p && codePaths.has(p));
     if (rooted) e.path = rooted;
   }
 }

@@ -73,6 +73,9 @@ export function configurePaths(repoRoot = DEFAULT_REPO_ROOT) {
     tokensJsonFallback: join(WC_ROOT, 'styles', 'dist', 'tokens.json'),
     aliasesJsonFallback: join(WC_ROOT, 'styles', 'dist', 'aliases.json'),
     tokensDtcgDir: join(WC_ROOT, 'styles', 'tokens-dtcg'),
+    // v2 -> v3 token names (.altitude/TOKEN-ARCHITECTURE.md). Optional: read
+    // only to answer for a v2 name during the migration.
+    tokenRenameMap: join(REPO_ROOT, '.altitude', 'token-rename-map.json'),
     migrationJson: join(REPO_ROOT, '.altitude', 'migration.json'),
     componentsDir: join(WC_ROOT, 'components'),
     iconCatalog: join(WC_ROOT, 'components', 'icon', 'catalog.ts'),

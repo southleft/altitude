@@ -18,7 +18,7 @@ the emitted name: `semantic.space.@` is `--al-semantic-space`,
 
 | Tier | Root | Emitted as | Public | May reference | Holds |
 |---|---|---|---|---|---|
-| 1 Primitive | `primitive.*` | not emitted | no | nothing | raw values in complete ramps |
+| 1 Primitive | `primitive.*` | `--al-primitive-*` | emitted, never read | nothing | raw values in complete ramps |
 | 2 Semantic | `semantic.*` | `--al-semantic-*` | yes | tier 1 | roles |
 | 3 Recipe | `recipe.*` | `--al-recipe-*` | assign only | tier 2 | role sets several components wear |
 | 4 Component | generated | `--al-component-*` | yes | falls back to 3 or 2 | escape hatches |
@@ -34,9 +34,12 @@ To place a new value, walk down and stop at the first tier that fits:
 
 ## Tier 1: primitives
 
-- **Private.** Primitives are not in any shipped bundle, and component or app
-  CSS never reads one. The build resolves them into the semantic tokens of each
-  project bundle.
+- **Emitted, never read** (decided 2026-12-03, Mortar's model). Primitives
+  are emitted as `--al-primitive-*` and every semantic token is a `var()` chain
+  to one, so the runtime theme engine re-themes a page by writing primitives.
+  No component or app CSS may read a primitive; the tier lint enforces that.
+  Nested schemes stay correct because each scheme aliases its own neutral ramp,
+  so the alias text differs per scheme and every mode block restates it.
 - **The key is the value** for dimension ramps: `primitive.space.16` is 16px,
   `primitive.animation.duration.200` is 200ms. If a key and its value disagree,
   that is a defect. Colour ramps are keyed by step.
@@ -205,8 +208,8 @@ retunes `neutral`. Semantic aliases are shared, so every role follows.
 - A tier-2 rebind is the exception, for a role that needs a different rung in
   that brand (red and blue do not share lightness at the same step). It is
   colour-only, present in every scheme, and carries a reason.
-- Because primitives are private, a brand resolves into its own
-  `project/<id>.css` at build time. One design system per page, as today.
+- A brand's restated ramps land in its own `project/<id>.css`. One design
+  system per page, as today.
 
 ## Figma
 
@@ -227,12 +230,12 @@ name that no rule matches fails the generator.
 
 | Status | Count | Meaning |
 |---|---|---|
-| `renamed` | 208 | public → public, same value; aliased by the compat sheet |
-| `private` | 210 | a tier-1 primitive; no public successor |
+| `renamed` | 207 | public → public, same value; emitted beside its successor through v3 |
+| `private` | 179 | a v2 primitive name; its successor is `--al-primitive-*`, which components may not read |
 | `restructured` | 160 | typography shorthands; replaced by a recipe mixin |
-| `removed` | 92 | alpha primitives, tertiary, inverse; each with a reason |
+| `removed` | 124 | alpha primitives, tertiary, inverse, unread composites; each with a reason |
 
-Three renames are flagged `intendedChange`: the un-roled motion tokens
-(`--al-theme-animation-duration`, `-long`, `--al-theme-animation-timing`) merge
-into their role tokens, which changes their value under `motion="expressive"`
-only.
+No rename changes a value. The un-roled motion tokens keep their own names
+(`semantic.animation.duration.@`, `.long`, `semantic.animation.easing.@`)
+beside the role tokens rather than merging into them, which would have changed
+their value under `motion="expressive"`.

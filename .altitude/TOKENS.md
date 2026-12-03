@@ -72,9 +72,12 @@ move across: `tier-01-primitive/*.json`, `tier-02-semantic/*.json`,
 `tier-02-semantic/brand/<brand>/[color-scheme/<scheme>.json]`. Every format
 goes through one emitter, `emitPairs()`, which applies three rules:
 
-- **Primitives are private.** A `primitive.*` token is never emitted, and a
-  reference to one is written as its resolved value, per build, so a brand's
-  restated ramp lands in that brand's bundle only.
+- **Primitives are emitted, never read.** A `primitive.*` token is emitted as
+  `--al-primitive-*` and a semantic token that aliases it is a `var()` chain
+  (decided 2026-12-03, after TOK-04 first inlined them: inlining broke the
+  runtime theme engine, which re-themes by writing primitives). A brand's
+  restated ramp lands in that brand's bundle only. Reading a primitive from
+  component or app CSS is a lint error (TOK-12).
 - **Legacy names.** Each name in `.altitude/token-rename-map.json` whose token
   has moved is emitted beside its successor with the same value text (not
   `var()`, so mode blocks still restate it), and skipped while its v2 token

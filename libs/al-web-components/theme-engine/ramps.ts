@@ -59,19 +59,10 @@ export const ACCENT_C = [0.037, 0.082, 0.123, 0.165, 0.213, 0.219, 0.186, 0.171,
 export const SECONDARY_L = [0.951, 0.891, 0.834, 0.765, 0.686, 0.611, 0.513, 0.394, 0.19];
 export const SECONDARY_C = [0.02, 0.036, 0.042, 0.047, 0.036, 0.064, 0.063, 0.054, 0.026];
 
-/**
- * Tertiary, measured from `--al-color-tertiary-*`. New here because tier-2 now
- * references `{color.tertiary.*}` 32 times (background/content/border), so a
- * derived theme that emitted no tertiary ramp left a third of the semantic
- * colour layer sitting on the stock hue.
- */
-export const TERTIARY_L = [0.952, 0.898, 0.849, 0.791, 0.738, 0.649, 0.533, 0.399, 0.176];
-export const TERTIARY_C = [0.009, 0.017, 0.026, 0.034, 0.043, 0.057, 0.046, 0.033, 0.01];
 
 /** The 500 stop is the anchor `scaleChroma()` normalises each curve against. */
 export const ACCENT_PEAK_C = ACCENT_C[4]; // 0.213
 export const SECONDARY_PEAK_C = SECONDARY_C[4]; // 0.036
-export const TERTIARY_PEAK_C = TERTIARY_C[4]; // 0.043
 
 /** Index of a stop number within a ramp array. */
 export const stopIndex = (stop: number) => STOPS.indexOf(stop as (typeof STOPS)[number]);
@@ -138,7 +129,7 @@ export const MODE_SEMANTICS = {
     '--al-theme-color-background-neutral-weak': 'var(--al-color-neutral-900)',
     '--al-theme-color-background-inverse-default': 'var(--al-color-neutral-100)',
     '--al-theme-color-background-success-default': 'var(--al-color-success-400)',
-    '--al-theme-color-background-transparent-strong': 'var(--al-color-neutral-alpha-900-80)',
+    '--al-theme-color-background-transparent-strong': 'color-mix(in srgb, var(--al-color-neutral-900) 80%, transparent)',
     '--al-theme-color-border-neutral-default': 'var(--al-color-neutral-700)',
     '--al-theme-color-border-neutral-weak': 'var(--al-color-neutral-700)',
     '--al-theme-color-border-inverse-default': 'var(--al-color-neutral-700)',
@@ -146,7 +137,6 @@ export const MODE_SEMANTICS = {
     '--al-theme-color-content-neutral-weak': 'var(--al-color-neutral-400)',
     '--al-theme-color-content-inverse-default': 'var(--al-color-neutral-800)',
     '--al-theme-color-content-inverse-strong': 'var(--al-color-neutral-800)',
-    '--al-theme-color-header-background': 'var(--al-theme-color-background-neutral-default)',
     // The engine paints one shadow colour per mode (see engine.ts's elevation
     // block); tier-2 dark routes shadow.default through shadow.dark, so the
     // alias below matches the shipped sheet exactly.
@@ -159,7 +149,7 @@ export const MODE_SEMANTICS = {
     '--al-theme-color-background-neutral-weak': 'var(--al-color-neutral-200)',
     '--al-theme-color-background-inverse-default': 'var(--al-color-neutral-800)',
     '--al-theme-color-background-success-default': 'var(--al-color-success-600)',
-    '--al-theme-color-background-transparent-strong': 'var(--al-color-neutral-alpha-900-60)',
+    '--al-theme-color-background-transparent-strong': 'color-mix(in srgb, var(--al-color-neutral-900) 60%, transparent)',
     '--al-theme-color-border-neutral-default': 'var(--al-color-neutral-300)',
     '--al-theme-color-border-neutral-weak': 'var(--al-color-neutral-300)',
     '--al-theme-color-border-inverse-default': 'var(--al-color-neutral-700)',
@@ -167,7 +157,6 @@ export const MODE_SEMANTICS = {
     '--al-theme-color-content-neutral-weak': 'var(--al-color-neutral-600)',
     '--al-theme-color-content-inverse-default': 'var(--al-color-neutral-100)',
     '--al-theme-color-content-inverse-strong': 'var(--al-color-neutral-100)',
-    '--al-theme-color-header-background': 'var(--al-theme-color-background-neutral-strong)',
     // Tier-2 light routes shadow.default through shadow.NEUTRAL rather than
     // shadow.light. The engine writes a single derived colour for the mode and
     // aliases BOTH names to it (see engine.ts), so this points at the one the

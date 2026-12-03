@@ -176,22 +176,22 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon-lg` | `theme/icon/lg` |
-| --al-icon-width | `--al-theme-icon-lg` | `theme/icon/lg` |
+| --al-icon-height | `--al-theme-icon-lg` | `theme/size/icon/lg` |
+| --al-icon-width | `--al-theme-icon-lg` | `theme/size/icon/lg` |
 
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon` | `theme/icon/@` |
-| --al-icon-width | `--al-theme-icon` | `theme/icon/@` |
+| --al-icon-height | `--al-theme-icon` | `theme/size/icon/@` |
+| --al-icon-width | `--al-theme-icon` | `theme/size/icon/@` |
 
 #### `xs`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon` | `theme/icon/@` |
-| --al-icon-width | `--al-theme-icon` | `theme/icon/@` |
+| --al-icon-height | `--al-theme-icon` | `theme/size/icon/@` |
+| --al-icon-width | `--al-theme-icon` | `theme/size/icon/@` |
 
 ## Code
 

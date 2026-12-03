@@ -141,50 +141,50 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 #### `danger`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
+| background | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
 | border-radius | `--al-theme-border-radius-pill` | `theme/border/radius/pill` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 | font-size | `--al-font-size-12` | `typography/font-size/12` |
 | font-weight | `--al-font-weight-medium` | `typography/font-weight/medium` |
 | gap | `--al-theme-space-xs` | `theme/space/xs` |
-| min-height | `--al-theme-size-control-sm` | `theme/size/control-sm` |
+| min-height | `--al-theme-size-control-sm` | `theme/size/height/sm` |
 
 #### `neutral`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-theme-color-background-neutral-strong` | `theme/color/background/strong` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 #### `primary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-primary-default` | `theme/color/background/primary-default` |
-| color | `--al-theme-color-content-primary-weak` | `theme/color/content/primary-weak` |
+| background-color | `--al-theme-color-background-primary-default` | `theme/color/background/primary/@` |
+| color | `--al-theme-color-content-primary-weak` | `theme/color/content/on/primary/@` |
 
 #### `secondary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-secondary-default` | `theme/color/background/secondary-default` |
-| color | `--al-theme-color-content-secondary-weak` | `theme/color/content/secondary-weak` |
+| background-color | `--al-theme-color-background-secondary-default` | `theme/color/background/secondary/@` |
+| color | `--al-theme-color-content-secondary-weak` | `theme/color/content/on/secondary/@` |
 
 #### `tertiary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| border-color | `--al-theme-color-border-neutral-default` | `theme/color/border/neutral-default` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
+| border-color | `--al-theme-color-border-neutral-default` | `theme/color/border/@` |
 | border-width | `--al-theme-border-width` | `theme/border/width/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 ## Code
 

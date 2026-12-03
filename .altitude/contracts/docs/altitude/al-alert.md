@@ -162,17 +162,17 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-fill | `--al-theme-color-content-danger-default` | `theme/color/content/danger-default` |
+| --al-icon-fill | `--al-theme-color-content-danger-default` | `theme/color/content/danger/@` |
 
 #### `info`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/@` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/weak` |
 | border-radius | `--al-theme-border-radius-md` | `theme/border/radius/md` |
 | border-width | `--al-theme-border-width` | `theme/border/width/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 #### `success`
 
@@ -182,7 +182,7 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-fill | `--al-theme-color-content-success-default` | `theme/color/content/success-default` |
+| --al-icon-fill | `--al-theme-color-content-success-default` | `theme/color/content/success/@` |
 
 #### `warning`
 
@@ -192,7 +192,7 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-fill | `--al-theme-color-content-warning-default` | `theme/color/content/warning-default` |
+| --al-icon-fill | `--al-theme-color-content-warning-default` | `theme/color/content/warning/@` |
 
 ## Code
 

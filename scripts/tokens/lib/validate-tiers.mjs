@@ -142,7 +142,7 @@ export function validate({ files, grammar }) {
     const rule = grammar.tiers[home];
     const refs = refsOf(t.node.$value);
     const composed = t.node.$extensions?.['com.figma.expression']?.function === 'COMPOSE_COLOR';
-    if (rule.rawValues === false && isRaw(t.node.$value)) {
+    if (rule.rawValues === false && isRaw(t.node.$value) && !(rule.rawValueExceptions ?? []).includes(t.node.$value)) {
       fail('tier-boundary', t.file, t.path, `raw value ${JSON.stringify(t.node.$value)} in tier ${rule.tier}; alias a tier-${rule.tier - 1} token`);
     }
     if (rule.rawValues === true && refs.length && !composed) {

@@ -1,7 +1,7 @@
 {
-  "theme": {
+  "semantic": {
     "space": {
-      "xxxs": {
+      "3xs": {
         "$value": "{primitive.space.2}",
         "$type": "dimension",
         "$extensions": {
@@ -34,7 +34,7 @@
           }
         }
       },
-      "xxs": {
+      "2xs": {
         "$value": "{primitive.space.4}",
         "$type": "dimension",
         "$extensions": {
@@ -265,7 +265,7 @@
           }
         }
       },
-      "xxl": {
+      "2xl": {
         "$value": "{primitive.space.32}",
         "$type": "dimension",
         "$extensions": {
@@ -298,7 +298,7 @@
           }
         }
       },
-      "xxxl": {
+      "3xl": {
         "$value": "{primitive.space.36}",
         "$type": "dimension",
         "$extensions": {
@@ -331,7 +331,7 @@
           }
         }
       },
-      "super": {
+      "4xl": {
         "$value": "{primitive.space.64}",
         "$type": "dimension",
         "$extensions": {
@@ -366,87 +366,89 @@
       }
     },
     "size": {
-      "control-sm": {
-        "$value": "{primitive.size.32}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "sizing"
-          },
-          "org.primer.llm": {
-            "usage": "Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "width",
-              "height",
-              "min-width",
-              "min-height",
-              "max-width",
-              "max-height"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-08-31"
-          },
-          "com.adobe.id": {
-            "uuid": "ff2e11f1-b704-4deb-afee-3bb83d1a38c6"
+      "height": {
+        "sm": {
+          "$value": "{primitive.size.32}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "sizing"
+            },
+            "org.primer.llm": {
+              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "width",
+                "height",
+                "min-width",
+                "min-height",
+                "max-width",
+                "max-height"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-31"
+            },
+            "com.adobe.id": {
+              "uuid": "ff2e11f1-b704-4deb-afee-3bb83d1a38c6"
+            }
           }
-        }
-      },
-      "control": {
-        "$value": "{primitive.size.40}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "sizing"
-          },
-          "org.primer.llm": {
-            "usage": "Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "width",
-              "height",
-              "min-width",
-              "min-height",
-              "max-width",
-              "max-height"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-08-31"
-          },
-          "com.adobe.id": {
-            "uuid": "19c7d291-3a18-432f-9afb-26dae5bd5d9a"
+        },
+        "@": {
+          "$value": "{primitive.size.40}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "sizing"
+            },
+            "org.primer.llm": {
+              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "width",
+                "height",
+                "min-width",
+                "min-height",
+                "max-width",
+                "max-height"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-31"
+            },
+            "com.adobe.id": {
+              "uuid": "19c7d291-3a18-432f-9afb-26dae5bd5d9a"
+            }
           }
-        }
-      },
-      "control-lg": {
-        "$value": "{primitive.size.48}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "sizing"
-          },
-          "org.primer.llm": {
-            "usage": "Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "width",
-              "height",
-              "min-width",
-              "min-height",
-              "max-width",
-              "max-height"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-08-31"
-          },
-          "com.adobe.id": {
-            "uuid": "f583077e-c937-4626-8e09-e572a9fbf555"
+        },
+        "lg": {
+          "$value": "{primitive.size.48}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "sizing"
+            },
+            "org.primer.llm": {
+              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "width",
+                "height",
+                "min-width",
+                "min-height",
+                "max-width",
+                "max-height"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-31"
+            },
+            "com.adobe.id": {
+              "uuid": "f583077e-c937-4626-8e09-e572a9fbf555"
+            }
           }
         }
       }

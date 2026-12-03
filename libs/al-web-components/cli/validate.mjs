@@ -418,6 +418,22 @@ function loadTokenContract(opts = {}) {
       for (const k of Object.keys(raw)) names.add(k.startsWith('--') ? k : `--${k}`);
       exact = names.size > 0;
     } catch { /* unreadable built token set — fall through to DTCG */ }
+    // tokens.json is the base build only. A name only a design system's bundle
+    // or an <al-theme> axis rule declares (a brand-only token, the v2 name of
+    // an axis role token during the v3 migration) is just as real: read the
+    // shipped project bundles and axes.json beside it.
+    const dir = dirname(tokensPath);
+    for (const projectDir of [join(dir, 'css/project'), join(dir, 'project')]) {
+      try {
+        for (const f of readdirSync(projectDir).filter((x) => x.endsWith('.css'))) {
+          for (const m of readFileSync(join(projectDir, f), 'utf8').matchAll(/(--al-[a-z0-9-]+)\s*:/g)) names.add(m[1]);
+        }
+      } catch { /* no bundles beside this token set */ }
+    }
+    try {
+      const axes = JSON.parse(readFileSync(join(dir, 'axes.json'), 'utf8')).axes ?? {};
+      for (const def of Object.values(axes)) for (const rule of def.rules ?? []) for (const n of Object.keys(rule.declarations ?? {})) names.add(n);
+    } catch { /* no axes manifest beside this token set */ }
   }
   let groupPrefixes = new Set();
   let compositeGroups = new Set();

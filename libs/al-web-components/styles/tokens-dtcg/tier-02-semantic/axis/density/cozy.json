@@ -1,16 +1,49 @@
 {
-  "$description": "The default density, and what the :root bundle carries (tier-2/spacing.json). No host rule is emitted for it; the token build fails if these values drift from tier-2/spacing.json.",
+  "$description": "<al-theme density=\"cozy\">. Between compact and the comfortable default.",
   "$extensions": {
     "org.altitude.axis": {
       "axis": "density",
       "attribute": "density",
-      "mode": "comfortable",
-      "default": true
+      "mode": "cozy",
+      "default": false
     }
   },
-  "theme": {
+  "semantic": {
     "space": {
       "sm": {
+        "$value": "{primitive.space.8}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "spacing"
+          },
+          "org.primer.llm": {
+            "usage": "Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "margin",
+              "padding",
+              "gap",
+              "row-gap",
+              "column-gap",
+              "grid-gap",
+              "top",
+              "right",
+              "bottom",
+              "left",
+              "inset"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-10-06"
+          },
+          "com.adobe.id": {
+            "uuid": "dd2a8129-344b-4ec7-acbd-3bb3037569ff"
+          }
+        }
+      },
+      "md": {
         "$value": "{primitive.space.12}",
         "$type": "dimension",
         "$extensions": {
@@ -39,45 +72,12 @@
             "introduced": "2026-10-06"
           },
           "com.adobe.id": {
-            "uuid": "06e13174-19af-443c-9784-f66b69721f7b"
-          }
-        }
-      },
-      "md": {
-        "$value": "{primitive.space.20}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "spacing"
-          },
-          "org.primer.llm": {
-            "usage": "Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "margin",
-              "padding",
-              "gap",
-              "row-gap",
-              "column-gap",
-              "grid-gap",
-              "top",
-              "right",
-              "bottom",
-              "left",
-              "inset"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-10-06"
-          },
-          "com.adobe.id": {
-            "uuid": "40e541ee-3689-4e0a-98a5-a99fdc311352"
+            "uuid": "cd1d79e1-1d55-407e-88cb-5e29a8c4e059"
           }
         }
       },
       "lg": {
-        "$value": "{primitive.space.24}",
+        "$value": "{primitive.space.16}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -105,7 +105,7 @@
             "introduced": "2026-10-06"
           },
           "com.adobe.id": {
-            "uuid": "c65edf52-500b-425d-a7c9-9b5702f9b942"
+            "uuid": "2de8f2f7-a60b-4600-9065-9d585a6cefdc"
           }
         }
       }

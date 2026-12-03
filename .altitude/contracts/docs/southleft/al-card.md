@@ -256,10 +256,10 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
-| border-radius | `--al-theme-border-radius-role-surface` | `theme/border/radius/role/surface` |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/@` |
+| border-radius | `--al-theme-border-radius-role-surface` | `theme/border/radius/surface` |
 | box-shadow | `--al-theme-box-shadow` | `theme/box-shadow/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 | gap | `--al-theme-space-xs` | `theme/space/xs` |
 | padding | `--al-theme-space` | `theme/space/@` |
 
@@ -267,7 +267,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
+| background | `--al-theme-color-background-neutral-strong` | `theme/color/background/strong` |
 | border | `--al-theme-border-width` | `theme/border/width/@` |
 | border-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
 
@@ -275,14 +275,14 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/weak` |
 
 #### `tool`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | --al-card-padding | `--al-theme-space-xl` | `theme/space/xl` |
-| background | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
+| background | `--al-theme-color-background-neutral-strong` | `theme/color/background/strong` |
 | border | `--al-theme-border-width` | `theme/border/width/@` |
 | border-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
 | gap | `--al-theme-space-sm` | `theme/space/sm` |
@@ -291,7 +291,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/weak` |
 
 ## Code
 

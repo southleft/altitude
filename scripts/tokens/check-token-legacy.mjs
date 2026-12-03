@@ -14,9 +14,6 @@
  *                                      is deliberate and carries its reason in
  *                                      the map.
  *
- * Also fails when any built file names a primitive (`al-primitive-*`):
- * primitives are private, so such a reference resolves to nothing.
- *
  * Values are check:token-equivalence's job; this is presence only, so it needs
  * no browser. Needs build:tokens.
  */
@@ -45,16 +42,9 @@ const declared = declaredNames({
 const renameMap = JSON.parse(fs.readFileSync(path.join(ROOT, '.altitude/token-rename-map.json'), 'utf8'));
 const r = coverage({ renameMap, declared });
 
-// Primitives are private: no built file may name one. A leak is a var() to a
-// property nothing declares, which computes to nothing (TOK-07 found one in the
-// axis rules).
-const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const leaks = walk(V5).filter((f) => fs.readFileSync(f, 'utf8').includes('al-primitive-'));
-for (const f of leaks) console.error(`  PRIVATE PRIMITIVE NAMED in ${path.relative(ROOT, f)}`);
-
 console.log(`check:token-legacy: ${r.kept} v2 names still declared, ${r.gone} removed, ${r.pending.length} removals pending, ${r.missing.length} missing`);
 for (const m of r.missing.slice(0, 40)) {
   console.error(`  MISSING ${m.name} (${m.status})${m.declaredIn.length ? ` — only in ${m.declaredIn.join(', ')}` : ''}`);
 }
 if (r.missing.length > 40) console.error(`  …and ${r.missing.length - 40} more`);
-process.exit(r.missing.length || leaks.length ? 1 : 0);
+process.exit(r.missing.length ? 1 : 0);

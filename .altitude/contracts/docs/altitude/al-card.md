@@ -139,11 +139,11 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/@` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/weak` |
 | border-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
 | border-width | `--al-theme-border-width` | `theme/border/width/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 ### Per-`layout`
 

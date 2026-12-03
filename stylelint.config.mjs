@@ -169,13 +169,13 @@ export default {
  * They have no `:root` value by design (`.altitude/AXES.md` §2.3), so the
  * digest above never lists them, and the rules are generated into
  * `styles/dist-v5/`, which is gitignored and skipped. Read the TRACKED source
- * instead — `styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json` — so a bare
+ * instead — `styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` — so a bare
  * clone lints the same as a built one. A token every mode marks
  * `css: "omit"` (the motion `transition` composites) is never declared, so it
  * stays unknown: reading it through var() is a real mistake.
  */
 function axisCustomProperties() {
-  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg', 'tier-2', 'axis');
+  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg', 'tier-02-semantic', 'axis');
   const declared = {};
   const walk = (node, segs) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
@@ -194,6 +194,14 @@ function axisCustomProperties() {
       for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
         walk(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')), []);
       }
+    }
+  }
+  // The axis rules also declare each token's v2 name (.altitude/token-rename-map.json),
+  // so a component still reading it during the migration is not "unknown".
+  const mapFile = path.join(REPO_ROOT, '.altitude', 'token-rename-map.json');
+  if (fs.existsSync(mapFile)) {
+    for (const [oldName, e] of Object.entries(JSON.parse(fs.readFileSync(mapFile, 'utf8')).entries)) {
+      if (e.status === 'renamed' && e.new in declared) declared[oldName] ??= declared[e.new];
     }
   }
   return { 'custom-properties': declared };

@@ -152,7 +152,10 @@ export const LIVE_LAYOUT = Object.freeze({
       Object.freeze({ prefix: 'color/', collection: 'Tier 1 | Colors' }),
       Object.freeze({ prefix: '', collection: 'Tier 1 | Primitive' }),
     ]),
-    pathPlacement: Object.freeze([Object.freeze({ prefix: 'semantic.color.', collection: 'Tier 2 | Theme' })]),
+    pathPlacement: Object.freeze([
+      Object.freeze({ prefix: 'semantic.color.', collection: 'Tier 2 | Theme' }),
+      Object.freeze({ prefix: 'semantic.animation.', collection: 'Tier 2 | Theme' }),
+    ]),
     /** Code mode -> Figma mode. A single-valued token takes every mode of its collection. */
     modes: Object.freeze({ light: 'Light', dark: 'Dark' }),
   }),
@@ -210,6 +213,12 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'theme.color.inverse', scopes: ['TEXT_FILL', 'FRAME_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'Legal CSS surface: color, background-color, border-color' },
   { prefix: 'theme.color.shadow', scopes: ['EFFECT_COLOR'], why: 'shadow tints the box-shadow composites embed' },
   { prefix: 'theme.color.dataviz', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'chart mark colour only (bars, areas, lines, points); labels use content tokens' },
+  { prefix: 'semantic.space', scopes: ['GAP'], why: 'Legal CSS surface: margin, padding, gap' },
+  { prefix: 'semantic.size', scopes: ['WIDTH_HEIGHT'], why: 'control and icon heights, max-widths, chart plot heights: width, height' },
+  { prefix: 'semantic.border.radius', scopes: ['CORNER_RADIUS'], why: 'Legal CSS surface: border-radius' },
+  { prefix: 'semantic.border.width', scopes: ['STROKE_FLOAT'], why: 'Legal CSS surface: border-width, outline-width' },
+  { prefix: 'semantic.opacity', scopes: ['OPACITY'], why: 'Legal CSS surface: opacity' },
+  { prefix: 'semantic.animation', scopes: [], why: 'durations and easings: no Figma property can bind a variable to a transition' },
   { prefix: 'theme.space', scopes: ['GAP'], why: 'Legal CSS surface: margin, padding, gap' },
   { prefix: 'theme.size', scopes: ['WIDTH_HEIGHT'], why: 'control heights: width, height' },
   { prefix: 'theme.layout', scopes: ['WIDTH_HEIGHT'], why: 'Legal CSS surface: max-width (and chart plot heights)' },
@@ -366,7 +375,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
 
     if (isStyleToken(entry)) {
       // Tier-2 composites are the file's styles; tier-1 composites are what they alias.
-      if (entry.tier === 2 && entry.cssType === 'boxShadow' && under(entry.path, 'theme.box-shadow')) {
+      if (entry.tier === 2 && entry.cssType === 'boxShadow' && (under(entry.path, 'theme.box-shadow') || under(entry.path, 'semantic.effect.box-shadow'))) {
         const { name, legacy } = effectStyleNamesForPath(entry.path);
         const description = addDesc(figmaTokenDescription(entry.path, leaf));
         styles.effect.push({ name, path: entry.path, renameFrom: legacy, css: emitted.syntax, description });
@@ -642,6 +651,15 @@ export function crossCheckContracts(plan, root = ROOT) {
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.contract.json')).sort()) {
     walk(JSON.parse(readFileSync(join(dir, f), 'utf8')));
   }
+  // A contract written before a token moved names the v2 CSS name; the rename
+  // map says which v3 name that is (the token is still emitted under both).
+  const mapFile = join(root, '.altitude/token-rename-map.json');
+  const successor = existsSync(mapFile) ? JSON.parse(readFileSync(mapFile, 'utf8')).entries : {};
+  const cssOfPath = (p) => `--al-${p.split('.').filter((s) => s !== '@').join('-')}`;
+  const sameToken = (contractCss, planCss) => {
+    const e = successor[contractCss];
+    return contractCss === planCss || e?.new === planCss || (e?.status === 'private' && !!e.path && cssOfPath(e.path) === planCss);
+  };
   const disagree = [];
   const unknown = [];
   for (const { code, figma } of pairs.values()) {
@@ -649,7 +667,7 @@ export function crossCheckContracts(plan, root = ROOT) {
       unknown.push(`${code} => ${figma}`);
       continue;
     }
-    if (want.get(figma) !== code) disagree.push(`${figma}: contract ${code}, plan ${want.get(figma)}`);
+    if (!sameToken(code, want.get(figma))) disagree.push(`${figma}: contract ${code}, plan ${want.get(figma)}`);
   }
   return { compared: pairs.size, disagree: disagree.sort(), unknownFigmaNames: unknown.sort() };
 }

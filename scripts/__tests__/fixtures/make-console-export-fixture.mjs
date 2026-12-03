@@ -58,8 +58,8 @@ const SLICE = [
   'opacity/40', 'opacity/100', 'typography/font-family/editorial', 'typography/font-family/primary', 'typography/font-size/14',
   'typography/line-height/20', 'typography/letter-spacing/1', 'theme/space/@', 'theme/space/xs', 'theme/border/width/@',
   'animation/duration/200', 'animation/easing/standard', 'animation/easing/ease', 'theme/animation/duration/@',
-  'color/background/weak', 'color/background/@', 'color/border/primary/@', 'color/border/primary/weak',
-  'color/border/focus-ring', 'breakpoint/md', 'theme/opacity/disabled',
+  'theme/color/background/weak', 'theme/color/background/@', 'theme/color/border/primary/@', 'theme/color/border/primary/weak',
+  'theme/color/border/focus-ring', 'breakpoint/md', 'theme/opacity/disabled',
 ];
 
 const root = packageRoot();
@@ -96,7 +96,7 @@ const theme = collections.find((c) => c.name === 'Tier 2 | Theme');
 byName.get('opacity/40').valuesByMode['0:0'] = 50;
 byName.get('animation/duration/200').valuesByMode['0:0'] = 300;
 byName.get('typography/font-family/editorial').valuesByMode['0:0'] = 'Georgia, Cambria, serif';
-byName.get('color/background/weak').valuesByMode[theme.modes.find((m) => m.name === 'Dark').modeId] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') };
+byName.get('theme/color/background/weak').valuesByMode[theme.modes.find((m) => m.name === 'Dark').modeId] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') };
 variables.push({ id: 'VariableID:9:1', name: 'border/radius/3', variableCollectionId: collByName.get('Tier 1 | Primitive').id, resolvedType: 'FLOAT', valuesByMode: { '0:0': 3 }, scopes: [], description: '' });
 
 function exportOf(picked) {

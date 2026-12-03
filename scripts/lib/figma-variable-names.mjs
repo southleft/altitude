@@ -56,15 +56,13 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   // the collection's job ("Tier 1 | …"), not part of the variable name. Listed
   // per family, never as a bare `primitive.` -> `` rule, so the inverse below
   // cannot claim every unprefixed Figma name. After the v2 rows on purpose.
-  // v3 semantic colour: the `semantic.` root goes too. The specific families
-  // come first so the inverse below cannot read a semantic data-viz slot or a
-  // transparent fill as the primitive of the same folder.
-  Object.freeze(['semantic.color.data-viz.categorical.', 'color/data-viz/categorical/']),
-  Object.freeze(['semantic.color.data-viz.sequential.', 'color/data-viz/sequential/']),
-  Object.freeze(['semantic.color.data-viz.positive', 'color/data-viz/positive']),
-  Object.freeze(['semantic.color.data-viz.negative', 'color/data-viz/negative']),
-  Object.freeze(['semantic.color.data-viz.muted', 'color/data-viz/muted']),
-  Object.freeze(['semantic.color.transparent.', 'color/transparent/']),
+  // v3 semantics keep the live file's `theme/` folder, which is what tells a
+  // semantic variable from a primitive in the same collection (`theme/border/
+  // radius/round` vs `border/radius/round`). Only names whose STRUCTURE changed
+  // rename (`theme/color/background/primary-default` -> `.../primary/@`); the
+  // shadow effect styles keep `theme/box-shadow/*` outright.
+  Object.freeze(['semantic.effect.', 'theme/']),
+  Object.freeze(['semantic.', 'theme/']),
   Object.freeze(['primitive.color.brand.', 'color/brand/']),
   Object.freeze(['primitive.color.utility.', 'color/utility/']),
   Object.freeze(['primitive.color.neutral.', 'color/neutral/']),
@@ -77,8 +75,7 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   Object.freeze(['primitive.z-index.', 'z-index/']),
   Object.freeze(['primitive.typography.', 'typography/']),
   Object.freeze(['primitive.animation.', 'animation/']),
-  // Last: the generic semantic colour rule, after every primitive `color/` row.
-  Object.freeze(['semantic.color.', 'color/']),
+  Object.freeze(['primitive.effect.', 'effect/']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */
@@ -90,11 +87,13 @@ export function figmaNameForPath(codePath) {
 }
 
 /** Inverse of figmaNameForPath: `typography/font-size/14` -> `font-size.14`. */
-export function pathForFigmaName(name) {
-  for (const [code, figma] of FIGMA_NAME_PREFIXES) {
-    if (name.startsWith(figma)) return code + name.slice(figma.length).replace(/\//g, '.');
-  }
-  return name.replace(/\//g, '.');
+export function pathForFigmaName(name, known = null) {
+  // Every row whose Figma prefix matches is a candidate, in table order. With
+  // `known` (the real code paths), the first candidate that exists wins: v3
+  // reuses folder names across tiers, so `space/xs` and `space/8` share one.
+  const candidates = FIGMA_NAME_PREFIXES.filter(([, figma]) => name.startsWith(figma)).map(([code, figma]) => code + name.slice(figma.length).replace(/\//g, '.'));
+  candidates.push(name.replace(/\//g, '.'));
+  return (known && candidates.find((p) => known.has(p))) ?? candidates[0];
 }
 
 /**
@@ -116,6 +115,10 @@ export function textStyleNameForPath(codePath) {
  */
 export function effectStyleNamesForPath(codePath) {
   const name = figmaNameForPath(codePath);
+  // v3 semantic.effect.box-shadow.<rung> -> effect/box-shadow/<rung>, renamed
+  // in place from the v2 style names.
+  const v3 = /^semantic\.effect\.box-shadow\.(.+)$/.exec(codePath);
+  if (v3) return { name, legacy: [`box-shadow/${v3[1]}`] };
   const legacy = name.replace(/^theme\//, '');
   return { name, legacy: legacy === name ? [] : [legacy] };
 }
@@ -153,14 +156,6 @@ export function cssKebab(segments, prefix = 'al') {
  *   `syntax` is what a designer pastes: `var(--al-x)` for CSS, `$al-x` for SCSS.
  */
 export function emittedNameForPath(codePath, { cssType } = {}) {
-  if (codePath.startsWith('primitive.')) {
-    return {
-      kind: 'none',
-      name: null,
-      syntax: null,
-      reason: 'a v3 primitive is private: never emitted, resolved into the semantic tokens of each project bundle (.altitude/TOKEN-ARCHITECTURE.md § Tier 1)',
-    };
-  }
   const base = cssKebab(codePath.split('.'));
   if (base.endsWith('-italic') || base.endsWith('-underline')) {
     return {

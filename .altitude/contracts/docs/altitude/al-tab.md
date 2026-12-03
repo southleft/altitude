@@ -151,7 +151,7 @@ and arrow-key navigation in `<al-tabs>` skips over it.
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
 
 #### `disabled`
 
@@ -163,7 +163,7 @@ and arrow-key navigation in `<al-tabs>` skips over it.
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/@` |
 
 ## Code
 

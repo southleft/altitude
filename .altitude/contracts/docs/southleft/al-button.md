@@ -279,71 +279,71 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| color | `--al-theme-color-content-neutral-weak` | `theme/color/content/neutral-weak` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
+| color | `--al-theme-color-content-neutral-weak` | `theme/color/content/weak` |
 
 #### `neutral`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-theme-color-background-neutral-strong` | `theme/color/background/strong` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-bold` | `theme/color/background/neutral-bold` |
+| background-color | `--al-theme-color-background-neutral-bold` | `theme/color/background/stronger` |
 
 #### `primary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-primary-default` | `theme/color/background/primary-default` |
-| color | `--al-theme-color-content-primary-weak` | `theme/color/content/primary-weak` |
+| background-color | `--al-theme-color-background-primary-default` | `theme/color/background/primary/@` |
+| color | `--al-theme-color-content-primary-weak` | `theme/color/content/on/primary/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-primary-strong` | `theme/color/background/primary-strong` |
+| background-color | `--al-theme-color-background-primary-strong` | `theme/color/background/primary/strong` |
 
 #### `secondary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-secondary-default` | `theme/color/background/secondary-default` |
-| color | `--al-theme-color-content-secondary-weak` | `theme/color/content/secondary-weak` |
+| background-color | `--al-theme-color-background-secondary-default` | `theme/color/background/secondary/@` |
+| color | `--al-theme-color-content-secondary-weak` | `theme/color/content/on/secondary/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-secondary-strong` | `theme/color/background/secondary-strong` |
+| background-color | `--al-theme-color-background-secondary-strong` | `theme/color/background/secondary/strong` |
 
 #### `tertiary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| border-color | `--al-theme-color-border-neutral-default` | `theme/color/border/neutral-default` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
+| border-color | `--al-theme-color-border-neutral-default` | `theme/color/border/@` |
 | border-width | `--al-theme-border-width` | `theme/border/width/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-theme-color-content-neutral-default` | `theme/color/content/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
-| color | `--al-theme-color-content-neutral-weak` | `theme/color/content/neutral-weak` |
+| background-color | `--al-theme-color-background-transparent-default` | `theme/color/transparent/none` |
+| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/weak` |
+| color | `--al-theme-color-content-neutral-weak` | `theme/color/content/weak` |
 
 ### Per-state, variant-agnostic (`state`)
 
@@ -360,21 +360,21 @@ _No events declared._
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | font-size | `--al-font-size-16` | `typography/font-size/16` |
-| min-height | `--al-theme-size-control-lg` | `theme/size/control-lg` |
+| min-height | `--al-theme-size-control-lg` | `theme/size/height/lg` |
 
 #### `md`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | font-size | `--al-font-size-14` | `typography/font-size/14` |
-| min-height | `--al-theme-size-control` | `theme/size/control` |
+| min-height | `--al-theme-size-control` | `theme/size/height/@` |
 
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | font-size | `--al-font-size-12` | `typography/font-size/12` |
-| min-height | `--al-theme-size-control-sm` | `theme/size/control-sm` |
+| min-height | `--al-theme-size-control-sm` | `theme/size/height/sm` |
 
 ## Code
 
