@@ -6,7 +6,7 @@ aliases: []
 code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs, scripts/__tests__/token-legacy.test.mjs, .altitude/baselines/tokens/v2-names.json, .altitude/token-sync/v2-variable-names.json]
 depends_on: []
 related: []
-verified: 2026-12-03T09:08
+verified: 2026-12-03T10:08
 ---
 
 # Token architecture tooling

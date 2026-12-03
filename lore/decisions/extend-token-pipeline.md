@@ -4,6 +4,7 @@ status: draft
 summary: tokens-config.v5.mjs gains tier rules, recipe mixins and the Tier 4 emitter; Mortar's token-build.js is not adopted.
 code: [libs/al-web-components/styles/tokens-config.v5.mjs]
 related: [feature/token-architecture-v3]
+verified: 2026-12-03T10:08
 ---
 
 **Chose:** extend the existing Style Dictionary v5 config (Kelsey, 2026-12-03).
