@@ -148,7 +148,7 @@ export function makeFigma({ fileKey, fileName, collections, variables, effectSty
 }
 
 export const NEW = (name) => /dataviz|data-viz|\/chart\//.test(name);
-const ALL_SCOPES_LIVE = (name) => /^color\/utility\/info\/\d+$/.test(name) || /^(theme\/)?animation\/(duration|timing)\//.test(name);
+const ALL_SCOPES_LIVE = (name) => /^color\/utility\/info\/\d+$/.test(name) || /^(theme\/)?animation\/(duration|timing|easing)\//.test(name);
 
 export function seedLive(plan, { fileKey = plan.figma.fileKey, fileName = plan.figma.fileName } = {}) {
   const collections = plan.layout.collections.map((c, i) => ({ id: `C:${i}`, name: c.name, modes: c.modes.map((m, j) => ({ modeId: `${i}:${j}`, name: m })), defaultModeId: `${i}:0` }));

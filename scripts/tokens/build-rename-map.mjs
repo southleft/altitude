@@ -208,7 +208,12 @@ function rule(name) {
   if ((m = p.match(/^breakpoint-([a-z]+)$/))) return renamed(`semantic.size.breakpoint.${need(BREAKPOINT, m[1], name)}`, { note: 'Emitted as @custom-media, not as a custom property.', issue: 'TOK-11' });
   if ((m = p.match(/^font-size-(\d+)$/))) return priv(`primitive.typography.font-size.${m[1]}`, { issue: 'TOK-08' });
   if ((m = p.match(/^line-height-(\d+)$/))) return priv(`primitive.typography.line-height.${m[1]}`, { issue: 'TOK-08' });
-  if ((m = p.match(/^font-weight-([a-z]+)$/))) return priv(`primitive.typography.font-weight.${need(WEIGHT, m[1], name)}`, { issue: 'TOK-08' });
+  // Named, not value-keyed: the live Figma variables are STRING style names
+  // ("SemiBold"), and a variable cannot change resolvedType in place.
+  if ((m = p.match(/^font-weight-([a-z]+)$/))) {
+    need(WEIGHT, m[1], name); // an unknown weight name throws
+    return priv(`primitive.typography.font-weight.${m[1]}`, { issue: 'TOK-08' });
+  }
   if ((m = p.match(/^font-family-([a-z]+)$/))) return priv(`primitive.typography.font-family.${m[1]}`, { issue: 'TOK-08' });
   if ((m = p.match(/^letter-spacing-(\d+)$/))) return priv(`primitive.typography.letter-spacing.${m[1]}`, { issue: 'TOK-08' });
   if ((m = p.match(/^text-decoration-([a-z]+)$/))) return priv(`primitive.typography.text-decoration.${m[1]}`, { issue: 'TOK-08' });

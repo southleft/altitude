@@ -346,16 +346,6 @@
         "valueKeyed": true,
         "brandOwned": true
       },
-      "typography.font-weight": {
-        "valueKeyed": true,
-        "required": [
-          400,
-          500,
-          600,
-          700
-        ],
-        "brandOwned": true
-      },
       "animation.duration": {
         "valueKeyed": true,
         "unit": "ms",
@@ -386,21 +376,23 @@
       }
     },
     "namedFamilies": [
-      "typography.font-family",
-      "typography.font-style",
-      "typography.letter-spacing",
-      "typography.text-decoration",
-      "typography.text-transform",
       "animation.easing",
       "border.style",
-      "color.transparent"
+      "color.transparent",
+      "typography.font-family",
+      "typography.font-style",
+      "typography.font-weight",
+      "typography.letter-spacing",
+      "typography.text-decoration",
+      "typography.text-transform"
     ],
     "forbidden": {
       "color.*.alpha": "No alpha primitives. A translucent colour is a tier-2 token: base alias + COMPOSE_COLOR (see semantic.composedColor).",
       "color.tertiary": "Dropped 2026-12-03: no reader. The button/chip `tertiary` variant is an emphasis level and reads neutral tokens.",
       "typography.preset": "Composites are tier-3 recipes."
     },
-    "schemeRamps": "Each colour scheme reads its own neutral ramp: the light scheme's semantic tokens alias primitive.color.neutral.light, the dark scheme's alias primitive.color.neutral.dark. Both run lightest (0) to darkest (1000)."
+    "schemeRamps": "Each colour scheme reads its own neutral ramp: the light scheme's semantic tokens alias primitive.color.neutral.light, the dark scheme's alias primitive.color.neutral.dark. Both run lightest (0) to darkest (1000).",
+    "namedFamiliesNote": "typography.font-weight is named (regular / medium / semibold / bold), not value-keyed: the live Figma variables are STRING style names and a variable cannot change type in place."
   },
   "semantic": {
     "color": {

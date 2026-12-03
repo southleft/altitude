@@ -99,10 +99,10 @@ console.log('\n3. Structured fixture — value-drift, possible-renames, missing-
     assert('value-drift: prefixed alias NOT flagged (Figma alias prefix normalized away)', !normalized);
 
     // rename identity
-    const rename = report.possibleRenames.find((r) => r.from === 'font-family.editorial');
+    const rename = report.possibleRenames.find((r) => r.from === 'primitive.typography.font-family.editorial');
     assert('possible-renames: font-family.editorial detected as a rename', !!rename);
     if (rename) assert('possible-renames: renamed to typography.font-family.legacy-editorial', rename.to === 'typography.font-family.legacy-editorial');
-    assert('possible-renames: renamed pair excluded from missing-in-figma', !report.missingInFigma.some((e) => e.path === 'font-family.editorial'));
+    assert('possible-renames: renamed pair excluded from missing-in-figma', !report.missingInFigma.some((e) => e.path === 'primitive.typography.font-family.editorial'));
     assert('possible-renames: renamed pair excluded from missing-in-code', !report.missingInCode.some((e) => e.path === 'typography.font-family.legacy-editorial'));
 
     // plain add/remove (not renames — values don't match anything on the other side)

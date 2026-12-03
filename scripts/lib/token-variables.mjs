@@ -153,7 +153,7 @@ export const NOT_CREATED_IN_FIGMA = Object.freeze([
   Object.freeze({ prefix: 'z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
   Object.freeze({ prefix: 'primitive.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
   Object.freeze({ prefix: 'breakpoint', why: 'code-only (FIGMA-SYNC.md rule 3): a viewport width, not a design value; Sass-only in code' }),
-  Object.freeze({ prefix: 'font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
+  Object.freeze({ prefix: 'primitive.typography.font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
 ]);
 
 /** Why a token is never created in Figma, or null. */

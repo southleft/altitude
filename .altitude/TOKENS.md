@@ -84,7 +84,27 @@ goes through one emitter, `emitPairs()`, which applies three rules:
 
 The refactor was verified byte-identical against the previous `dist-v5/`.
 
-### Dimension primitives on v3 (TOK-07)
+### Typography and motion primitives on v3 (TOK-08)
+
+`tier-01-primitive/typography.json`: `primitive.typography.{font-family,
+font-size, line-height, font-weight, font-style, letter-spacing,
+text-decoration}`. `tier-01-primitive/animation.json`:
+`primitive.animation.duration.<ms>` (re-keyed from ×100 ms: `duration.2` is
+now `duration.200`, value still `0.2s`) and `primitive.animation.easing.*` (was
+`animation.timing.*`).
+
+- **Font weights stay named** (`regular / medium / semibold / bold`), not
+  value-keyed: the live Figma variables are STRING style names and a variable
+  cannot change type in place. `italic` moved to `font-style.italic`.
+- The emitter picks the composite typography formatter by `$type`, not by
+  name: the v3 atoms carry `typography` in their names too.
+- The `typography.preset.*` composites stay in `tier-1/typography.json` until
+  the typography recipe (TOK-19) replaces them; they reference the v3 atoms.
+- **Shadows move with the semantic elevation work (TOK-11)**: the tier-1
+  `box-shadow.*` composites reference a tier-2 colour, so splitting them into
+  geometry primitives belongs with `semantic.effect.box-shadow`.
+
+
 
 Value-keyed ramps (the key is the value) in `tier-01-primitive/`:
 `space` (0–160px, no gaps), `size` (every control, icon, max-width, chart and

@@ -49,12 +49,6 @@
  * scripts/figma-atoms/token-map.mjs ALIASES — the plan checks that it does.
  */
 export const FIGMA_NAME_PREFIXES = Object.freeze([
-  Object.freeze(['font-size.', 'typography/font-size/']),
-  Object.freeze(['line-height.', 'typography/line-height/']),
-  Object.freeze(['font-family.', 'typography/font-family/']),
-  Object.freeze(['font-weight.', 'typography/font-weight/']),
-  Object.freeze(['letter-spacing.', 'typography/letter-spacing/']),
-  Object.freeze(['text-decoration.', 'typography/text-decoration/']),
   Object.freeze(['color.brand.paper.', 'color/neutral/paper/']),
   Object.freeze(['color.brand.ink.', 'color/neutral/ink/']),
   Object.freeze(['theme.border.radius.role-', 'theme/border/radius/role/']),
@@ -72,6 +66,8 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   Object.freeze(['primitive.border.', 'border/']),
   Object.freeze(['primitive.opacity.', 'opacity/']),
   Object.freeze(['primitive.z-index.', 'z-index/']),
+  Object.freeze(['primitive.typography.', 'typography/']),
+  Object.freeze(['primitive.animation.', 'animation/']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */

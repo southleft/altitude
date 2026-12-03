@@ -313,6 +313,11 @@ function renameIndex(projectId) {
     if (e.status === 'private' && e.path) add(byPath, e.path, oldCss);
     if (e.status === 'renamed' && e.new) add(byCss, e.new, oldCss);
   }
+  // Live variables that never had a CSS name, keyed by v3 path.
+  for (const [path, figma] of Object.entries(v2.byPath ?? {})) {
+    if (!byPath.has(path)) byPath.set(path, new Set());
+    byPath.get(path).add(figma);
+  }
   return { byPath, byCss };
 }
 

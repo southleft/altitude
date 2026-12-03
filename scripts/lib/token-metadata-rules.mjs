@@ -107,6 +107,7 @@ export const TYPE_CSS_PROPERTIES = {
   lineHeights: ['line-height', 'font'],
   fontFamilies: ['font-family', 'font'],
   fontWeights: ['font-weight', 'font'],
+  fontStyle: ['font-style', 'font'],
   opacity: ['opacity'],
   letterSpacing: ['letter-spacing'],
   textDecoration: ['text-decoration'],
@@ -147,7 +148,7 @@ export const TYPE_CSS_PROPERTY_ROOTS = {
 export function otherTypeCssProperties(pathStr) {
   if (pathStr.includes('animation.duration')) return ['animation-duration', 'transition-duration'];
   if (pathStr.includes('animation.distance')) return ['transform'];
-  if (pathStr.includes('animation.timing')) return ['animation-timing-function', 'transition-timing-function'];
+  if (pathStr.includes('animation.timing') || pathStr.includes('animation.easing')) return ['animation-timing-function', 'transition-timing-function'];
   if (pathStr.includes('animation.transition')) return ['transition'];
   if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index')) return ['z-index'];
   return [];
@@ -155,7 +156,7 @@ export function otherTypeCssProperties(pathStr) {
 export function otherTypeCssPropertyRoots(pathStr) {
   if (pathStr.includes('animation.duration')) return ['animation-duration', 'transition-duration'];
   if (pathStr.includes('animation.distance')) return ['transform'];
-  if (pathStr.includes('animation.timing')) return ['animation-timing-function', 'transition-timing-function', 'animation', 'transition'];
+  if (pathStr.includes('animation.timing') || pathStr.includes('animation.easing')) return ['animation-timing-function', 'transition-timing-function', 'animation', 'transition'];
   if (pathStr.includes('animation.transition')) return ['transition'];
   if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index')) return ['z-index'];
   return [];
@@ -218,21 +219,22 @@ const typographyPreset = (size) =>
 /** family dot-path -> usage string. Omit rather than pad — see file header. */
 export const FAMILY_USAGE_RULES = {
   // ---- tier-1 primitive scales (structural rule, parameterized by role) ----
-  'animation.duration': TIER1_SCALE('motion-duration'),
-  'animation.timing': TIER1_SCALE('easing-curve'),
+  'primitive.animation.duration': TIER1_SCALE('motion-duration') + ' Keyed by milliseconds (duration.200 is 0.2s).',
+  'primitive.animation.easing': TIER1_SCALE('easing-curve'),
   // PRUNED 2026-09-02 (307106f0 folded them into the theme layer, so these
   // families no longer exist in the tree): `base`, `icon`, `layout.max-width`,
   // `space`, `theme.layout.width`. A rule matching nothing is dead weight that
   // reads as documentation; generate-token-metadata.mjs now warns about them.
   'box-shadow': TIER1_SCALE('elevation') + ' Composite (x/y/blur/spread/color). The colour sub-value is resolved and baked into each emitted value at build time, so a theme.color.shadow token cannot retint a shadow at runtime.',
   breakpoint: TIER1_SCALE('breakpoint') + ' Consumed by al-scss-vars as Sass breakpoint() function inputs, not as CSS custom properties — do not expect a `--al-breakpoint-*` var() reader.',
-  'font-family': TIER1_SCALE('font-family') + ' `primary` is the v2 UI face (Public Sans); `mono` leads with IBM Plex Mono and carries the metadata layer (table headers, token names, timestamps). `plex` exists so the southleft brand can keep IBM Plex Sans after `primary` moved — it is not a face for new work.',
-  'font-size': TIER1_SCALE('font-size'),
-  'font-weight': TIER1_SCALE('font-weight'),
-  'letter-spacing': TIER1_SCALE('letter-spacing') + ' Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md.',
-  'line-height': TIER1_SCALE('line-height'),
+  'primitive.typography.font-family': TIER1_SCALE('font-family') + ' `primary` is the v2 UI face (Public Sans); `mono` leads with IBM Plex Mono and carries the metadata layer (table headers, token names, timestamps). `plex` exists so the southleft brand can keep IBM Plex Sans after `primary` moved — it is not a face for new work.',
+  'primitive.typography.font-size': TIER1_SCALE('font-size'),
+  'primitive.typography.font-style': TIER1_SCALE('font-style') + ' Only `italic`; the italic presets name it, and they are authored but never emitted.',
+  'primitive.typography.font-weight': TIER1_SCALE('font-weight'),
+  'primitive.typography.letter-spacing': TIER1_SCALE('letter-spacing') + ' Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md.',
+  'primitive.typography.line-height': TIER1_SCALE('line-height'),
   'primitive.opacity': TIER1_SCALE('opacity') + ' Keyed 0-100, valued 0-1. The contrast axis switches semantic disabled opacity between primitive.opacity.40 (normal) and .100 (more).',
-  'text-decoration': TIER1_SCALE('text-decoration') + ' Only the -underline typography presets carry a non-none value, and every emitter filters the -italic and -underline presets out of its output, so no emitted token references this family.',
+  'primitive.typography.text-decoration': TIER1_SCALE('text-decoration') + ' Only the -underline typography presets carry a non-none value, and every emitter filters the -italic and -underline presets out of its output, so no emitted token references this family.',
   'primitive.z-index': TIER1_SCALE('stacking-order') + ' 0-1000 in steps of 100, plus top and bottom.',
 
   // ---- tier-1 color ramps ----

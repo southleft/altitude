@@ -41,8 +41,8 @@ export const REM_PX = 16;
  * ahead of the motion work that will use them (decision 2026-09-05).
  */
 export const MOTION_AS = Object.freeze({
-  FLOAT_MS: Object.freeze(['animation.duration', 'theme.animation.duration']),
-  STRING_VERBATIM: Object.freeze(['animation.timing', 'theme.animation.timing']),
+  FLOAT_MS: Object.freeze(['animation.duration', 'theme.animation.duration', 'primitive.animation.duration']),
+  STRING_VERBATIM: Object.freeze(['animation.timing', 'theme.animation.timing', 'primitive.animation.easing']),
 });
 
 /** Authored `cssType` (see scripts/lib/dtcg-token.mjs) → Figma resolvedType.
@@ -66,6 +66,7 @@ export const FIGMA_TYPE = Object.freeze({
   textDecoration: 'STRING',
   textCase: 'STRING',
   borderStyle: 'STRING',
+  fontStyle: 'STRING',
 });
 
 /** Real tokens, but styles rather than variables. */

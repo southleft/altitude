@@ -351,7 +351,9 @@ const writesReferences = (token) => token.name.includes('theme') || token.path[0
 function formatToken(token) {
   const v = tokenValue(token);
   if (token.name.includes('font-weight')) return [token.name, formatFontWeightValue(v)];
-  if (token.name.includes('typography')) {
+  // Composite presets only. Keyed on $type, not the name: the v3 atoms
+  // (primitive.typography.font-size.*) carry `typography` in their name too.
+  if (token.$type === 'typography') {
     return [token.name.endsWith('-regular') ? token.name.replace('-regular', '') : token.name, formatTypographyValue(v)];
   }
   if (token.name.includes('box-shadow')) return [token.name, formatBoxShadowValue(v)];
