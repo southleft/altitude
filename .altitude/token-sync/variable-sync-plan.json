@@ -347,19 +347,19 @@
     }
   ],
   "summary": {
-    "variables": 613,
+    "variables": 614,
     "byCollection": {
-      "Tier 1 | Primitive": 289,
+      "Tier 1 | Primitive": 290,
       "Tier 1 | Colors": 173,
       "Tier 2 | Theme": 151
     },
     "codeSyntax": {
-      "css": 605,
+      "css": 606,
       "scss": 6,
       "none": 2
     },
     "createIfMissing": 541,
-    "notCreated": 71,
+    "notCreated": 72,
     "valueSyncOff": 5,
     "hiddenFromPublishing": 2,
     "effectStyles": 6,
@@ -368,7 +368,7 @@
       "hide": 20
     },
     "notInFigma": {
-      "styleTokens": 85,
+      "styleTokens": 86,
       "axisRoleTokens": 13,
       "brandOverrideFiles": 6
     },
@@ -605,6 +605,7 @@
     {"name":"opacity/70","path":"primitive.opacity.70","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-opacity-70)"},"scopes":[],"description":"44b631382275","values":{"Default":70},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/opacity.json"},
     {"name":"opacity/80","path":"primitive.opacity.80","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-opacity-80)"},"scopes":[],"description":"44b631382275","values":{"Default":80},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/opacity.json"},
     {"name":"opacity/90","path":"primitive.opacity.90","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-opacity-90)"},"scopes":[],"description":"44b631382275","values":{"Default":90},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/opacity.json"},
+    {"name":"recipe/dropdown-panel/background-color","path":"recipe.dropdown-panel.background-color","collection":"Tier 1 | Primitive","resolvedType":"COLOR","codeSyntax":{"WEB":"var(--al-recipe-dropdown-panel-background-color)"},"scopes":[],"description":"44073a6e875a","values":{"Default":{"alias":"theme/color/background/@"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/dropdown-panel.json"},
     {"name":"recipe/focus-ring/color","path":"recipe.focus-ring.color","collection":"Tier 1 | Primitive","resolvedType":"COLOR","codeSyntax":{"WEB":"var(--al-recipe-focus-ring-color)"},"scopes":["STROKE_COLOR"],"description":"44073a6e875a","values":{"Default":{"alias":"theme/color/border/focus-ring"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/focus-ring.json"},
     {"name":"recipe/focus-ring/inset/offset","path":"recipe.focus-ring.inset.offset","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-recipe-focus-ring-inset-offset)"},"scopes":["STROKE_FLOAT"],"description":"8f28e5ffdab5","values":{"Default":{"alias":"theme/border/width/md"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/focus-ring.json"},
     {"name":"recipe/focus-ring/offset","path":"recipe.focus-ring.offset","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-recipe-focus-ring-offset)"},"scopes":["STROKE_FLOAT"],"description":"8f28e5ffdab5","values":{"Default":{"alias":"theme/border/width/md"}},"valueSync":true,"createIfMissing":false,"source":"tier-03-recipe/focus-ring.json"},
@@ -1088,6 +1089,7 @@
       "primitive.effect.shadow.spread.-12",
       "primitive.effect.shadow.spread.-8",
       "primitive.effect.shadow.spread.0",
+      "recipe.dropdown-panel.box-shadow",
       "recipe.overlay.box-shadow",
       "typography.preset.body-lg.bold",
       "typography.preset.body-lg.italic",
@@ -1194,6 +1196,7 @@
       {"path":"primitive.z-index.900","name":"z-index/900","why":"code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property"},
       {"path":"primitive.z-index.bottom","name":"z-index/bottom","why":"code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property"},
       {"path":"primitive.z-index.top","name":"z-index/top","why":"code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property"},
+      {"path":"recipe.dropdown-panel.background-color","name":"recipe/dropdown-panel/background-color","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
       {"path":"recipe.focus-ring.color","name":"recipe/focus-ring/color","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
       {"path":"recipe.focus-ring.inset.offset","name":"recipe/focus-ring/inset/offset","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},
       {"path":"recipe.focus-ring.offset","name":"recipe/focus-ring/offset","why":"Tier 3 belongs in a \"Tier 3 | Recipes\" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)"},

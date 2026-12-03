@@ -171,6 +171,7 @@ _None._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
+| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
 | border-radius | `--al-semantic-border-radius-md` | `theme/border/radius/md` |
 | box-shadow | `--al-semantic-effect-box-shadow-lg` | `theme/box-shadow/lg` |
 

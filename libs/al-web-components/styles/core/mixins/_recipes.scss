@@ -19,6 +19,11 @@
   @return $value;
 }
 
+@mixin al-recipe-dropdown-panel($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)));
+  box-shadow: -al-recipe-hook($hooks, box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)));
+}
+
 @mixin al-recipe-focus-ring($hooks: ()) {
   outline-color: -al-recipe-hook($hooks, outline-color, var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring)));
   outline-width: -al-recipe-hook($hooks, outline-width, var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md)));

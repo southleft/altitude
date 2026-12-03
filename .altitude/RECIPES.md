@@ -118,5 +118,5 @@ create it.
 | `form-control` | #102 | input, textarea, range (through `al-input`); select, search, combobox, date pickers (through their inner `<al-input>`); input-stepper's box (frame only, `$hooks` keeps `--al-input-stepper-block-size`) |
 | `form-control.selection` | #103 | checkbox, radio (box, mark, hover halo, checked / invalid / disabled). Toggle keeps its own track and thumb roles. |
 | `overlay` | #104 | dialog, command palette (fill, shadow, stacking, rounded corners, backdrop); drawer (square: no `rounded`). The palette keeps its lighter `lg` shadow. |
-| `dropdown-panel` | #105 | |
+| `dropdown-panel` | #105 | dropdown-panel, popover container and its menu variant (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). Radius and stacking stay per component; items and tooltip are not on it yet (#105 notes). |
 | `typography` | #106 | |

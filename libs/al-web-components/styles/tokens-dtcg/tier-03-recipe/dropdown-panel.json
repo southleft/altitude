@@ -1,0 +1,54 @@
+{
+  "recipe": {
+    "dropdown-panel": {
+      "background-color": {
+        "$value": "{semantic.color.background.@}",
+        "$type": "color",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "color"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "color",
+              "background-color",
+              "background",
+              "border-color",
+              "border",
+              "outline-color",
+              "outline",
+              "box-shadow",
+              "fill",
+              "stroke",
+              "text-decoration-color",
+              "caret-color",
+              "accent-color",
+              "text-stroke",
+              "scrollbar-color"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "36de7363-44bf-4fa5-a29e-59e2ea47e908"
+          }
+        }
+      },
+      "box-shadow": {
+        "$value": "{semantic.effect.box-shadow.lg}",
+        "$type": "shadow",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "boxShadow"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "box-shadow"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "f2ea9faa-ad16-4436-85c8-ded64b5a3746"
+          }
+        }
+      }
+    }
+  }
+}

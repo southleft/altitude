@@ -70,9 +70,8 @@
     gap: var(--al-semantic-space);
     padding: var(--al-popover-container-padding, #{var(--al-semantic-space)} #{var(--al-semantic-space)}#{var(--al-semantic-space)} #{var(--al-semantic-space)});
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
-    box-shadow: var(--al-semantic-effect-box-shadow-lg);
+    @include al-recipe-dropdown-panel; /* fill and lift, shared with dropdown-panel */
     z-index: var(--al-semantic-z-index-popover);
-    background-color: var(--al-semantic-color-background);
     // The surface's own content colour, so the heading and slotted copy never
     // inherit the trigger region's colour (light-on-light from an inverse
     // region fails WCAG 1.4.3). Same pairing as al-dialog, al-card and al-tooltip.
@@ -119,7 +118,7 @@
     .al-c-popover--menu & {
       padding: 0;
       border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-md));
-      box-shadow: var(--al-semantic-effect-box-shadow-lg); /* v2: a real overlay gets the overlay shadow */
+      @include al-recipe-dropdown-panel; /* v2: a real overlay gets the panel lift */
     }
 
     /**
