@@ -25,7 +25,8 @@
  * every wearer follows. Same model as the Tier 4 component tokens.
  *
  * MIXINS. One per object that holds slots directly, named from its path with
- * `recipe` and `state` dropped:
+ * `recipe` and `state` dropped. Each takes an optional `$hooks` map (property ->
+ * a component's own hook name) that puts that hook in front of the slot:
  *   recipe.form-control.*                   @mixin al-recipe-form-control
  *   recipe.form-control.state.hover.*       @mixin al-recipe-form-control-hover
  *   recipe.dropdown-panel.item.*            @mixin al-recipe-dropdown-panel-item
@@ -75,7 +76,7 @@ export function recipeSlots(files) {
 
 function declaration({ path, property, targets, negate }) {
   const chain = [cssVar(path), ...targets.map(cssVar)].reduceRight((inner, name) => (inner ? `var(${name}, ${inner})` : `var(${name})`), '');
-  return `  ${property}: ${negate ? `calc(-1 * ${chain})` : chain};`;
+  return `  ${property}: -al-recipe-hook($hooks, ${property}, ${negate ? `calc(-1 * ${chain})` : chain});`;
 }
 
 /** The generated `_recipes.scss` text. */
@@ -102,9 +103,22 @@ export function renderRecipeMixins(files) {
     '// Each declaration reads its slot, falling back to the semantic token the',
     '// recipe assigns, so the default re-resolves inside a nested scheme or',
     '// <al-theme> axis and a page can assign any slot to restyle every wearer.',
+    '//',
+    '// `$hooks` keeps a component\'s own v2 hook in front of the recipe:',
+    '//   @include al-recipe-form-control((background-color: --al-input-background));',
+    '// sets background-color: var(--al-input-background, <slot>, <semantic>).',
+    '',
+    "@use 'sass:map';",
+    '',
+    '@function -al-recipe-hook($hooks, $property, $value) {',
+    '  @if map.has-key($hooks, $property) {',
+    '    @return var(#{map.get($hooks, $property)}, #{$value});',
+    '  }',
+    '  @return $value;',
+    '}',
   ];
   for (const [mixin, list] of [...byMixin].sort(([a], [b]) => a.localeCompare(b))) {
-    out.push('', `@mixin ${mixin}() {`, ...list.map(declaration), '}');
+    out.push('', `@mixin ${mixin}($hooks: ()) {`, ...list.map(declaration), '}');
   }
   return { text: out.join('\n') + '\n', slots, findings };
 }

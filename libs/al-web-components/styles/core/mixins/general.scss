@@ -72,26 +72,24 @@
   line-height: 1;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--al-input-min-height, var(--al-semantic-size-height));
   appearance: none;
   outline: none;
-  padding: 0 var(--al-semantic-space-sm);
-  border-width: var(--al-semantic-border-width);
-  border-style: solid;
-  /* Control boundary: WCAG 1.4.11 needs 3:1 against the surface — the field fill
-   * sits ~1.1:1 on the page, so this border is what identifies the control. */
-  border-color: var(--al-semantic-color-border-strong);
-  border-radius: var(--al-semantic-border-radius);
-  color: var(--al-semantic-color-content);
-  /**
-   * v2: a field is a SURFACE, not a hole. It was transparent, so it took
-   * whatever sat behind it; on the warm paper page that made the field and the
-   * page the same colour and left the border doing all the work. This is also
-   * what the floating label's background patch matches against
-   * (input.scss / textarea.scss `--al-input-label-background`), so the two must
-   * name the same token or the patch shows as a seam across the top border.
+  padding-block: 0;
+  /*
+   * The field itself is the form-control recipe (tokens-dtcg/tier-03-recipe/
+   * form-control.json; .altitude/RECIPES.md): fill, boundary, radius (the
+   * shape axis's `control` role), height, ink and inset. The v2 hooks stay in
+   * front of their slots.
+   *
+   * Control boundary: WCAG 1.4.11 needs 3:1 against the surface, and the field
+   * fill sits ~1.1:1 on the page, so the border-strong edge is what identifies
+   * the control. The fill is a SURFACE, not a hole: it is also what the
+   * floating label's background patch matches against (input.scss /
+   * textarea.scss `--al-input-label-background`), so the two must name the
+   * same token or the patch shows as a seam across the top border.
    */
-  background-color: var(--al-input-background, var(--al-semantic-color-background));
+  @include al-recipe-form-control((min-height: --al-input-min-height, background-color: --al-input-background));
+  @include al-recipe-form-control-text;
   transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), box-shadow var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 
   ~ *  {
@@ -108,7 +106,7 @@
    * - Prevents hover while others states are present
    */
   &:hover:not(:active, :focus, :focus-visible, :disabled) {
-    border-color: var(--al-semantic-color-border-stronger);
+    @include al-recipe-form-control-hover;
   }
 
   /**
@@ -122,9 +120,10 @@
     /**
      * v2 focus: a 1px primary edge plus a 3px soft halo of the same hue. The
      * halo is decoration — the solid 1px edge is the indicator that carries the
-     * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not.
+     * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not. The halo is
+     * a box-shadow ring, which no single token slot can state.
      */
-    border-color: var(--al-semantic-color-border-primary);
+    @include al-recipe-form-control-focus;
     box-shadow: 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak);
     outline: none;
   }
@@ -132,20 +131,17 @@
   /**
    * Disabled state
    *
-   * The edge is the RESTING control boundary (border-neutral-strong), dimmed by
-   * the disabled opacity like the rest of the field. A control edge takes a
-   * border token, never a content (text) token: content-neutral-default here
-   * drew the disabled edge in the text colour, which in dark mode (near-white
-   * at 40%) composited to almost the brightness of an ENABLED edge, so a
-   * disabled field's outline did not read as disabled. Decision 2026-11-29 #14;
-   * ADJUDICATION 2026-11-25 §1. Stated explicitly rather than inherited from
-   * the resting rule, so `:active` cannot repaint it.
+   * The edge is the RESTING control boundary (border-strong), dimmed by the
+   * disabled opacity like the rest of the field. A control edge takes a border
+   * token, never a content (text) token: the text colour here drew the
+   * disabled edge almost as bright as an ENABLED edge in dark mode, so a
+   * disabled field's outline did not read as disabled. Decision 2026-11-29
+   * #14; ADJUDICATION 2026-11-25 §1. Stated explicitly rather than inherited
+   * from the resting rule, so `:active` cannot repaint it.
    */
   &:disabled {
     cursor: not-allowed;
-    opacity: var(--al-semantic-opacity-disabled);
-    color: var(--al-semantic-color-content);
-    border-color: var(--al-semantic-color-border-strong);
+    @include al-recipe-form-control-disabled;
 
     ~ * {
       color: var(--al-semantic-color-content);
@@ -157,7 +153,7 @@
    * Placeholder text
    */
   &::placeholder {
-    color: var(--al-semantic-color-content-weak);
+    @include al-recipe-form-control-placeholder;
   }
 
   /**
@@ -165,7 +161,7 @@
    */
   .al-is-error &,
   .al-is-error &:hover:not(:active, :focus, :focus-visible, :disabled, :read-only) {
-    border-color: var(--al-semantic-color-border-danger);
+    @include al-recipe-form-control-invalid;
     box-shadow: 0px 0px 0px 1px var(--al-semantic-color-border-danger);
   }
 }

@@ -163,6 +163,10 @@ export default {
           // `color-mix()` is the same case one level down: its arguments are
           // token references or `currentColor`, and mixing them is the point.
           '/^color-mix\\(/',
+          // The generated recipe mixins (styles/core/mixins/_recipes.scss) wrap
+          // every value in this Sass helper; its arguments are var() chains
+          // the generator writes from token aliases, never a literal.
+          '/^-al-recipe-hook\\(/',
         ],
         disableFix: false,
       },

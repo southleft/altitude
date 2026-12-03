@@ -5,14 +5,62 @@
 // Each declaration reads its slot, falling back to the semantic token the
 // recipe assigns, so the default re-resolves inside a nested scheme or
 // <al-theme> axis and a page can assign any slot to restyle every wearer.
+//
+// `$hooks` keeps a component's own v2 hook in front of the recipe:
+//   @include al-recipe-form-control((background-color: --al-input-background));
+// sets background-color: var(--al-input-background, <slot>, <semantic>).
 
-@mixin al-recipe-focus-ring() {
-  outline-color: var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring));
-  outline-width: var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md));
-  outline-style: var(--al-recipe-focus-ring-style, var(--al-semantic-border-style-solid));
-  outline-offset: var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md));
+@use 'sass:map';
+
+@function -al-recipe-hook($hooks, $property, $value) {
+  @if map.has-key($hooks, $property) {
+    @return var(#{map.get($hooks, $property)}, #{$value});
+  }
+  @return $value;
 }
 
-@mixin al-recipe-focus-ring-inset() {
-  outline-offset: calc(-1 * var(--al-recipe-focus-ring-inset-offset, var(--al-semantic-border-width-md)));
+@mixin al-recipe-focus-ring($hooks: ()) {
+  outline-color: -al-recipe-hook($hooks, outline-color, var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring)));
+  outline-width: -al-recipe-hook($hooks, outline-width, var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md)));
+  outline-style: -al-recipe-hook($hooks, outline-style, var(--al-recipe-focus-ring-style, var(--al-semantic-border-style-solid)));
+  outline-offset: -al-recipe-hook($hooks, outline-offset, var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md)));
+}
+
+@mixin al-recipe-focus-ring-inset($hooks: ()) {
+  outline-offset: -al-recipe-hook($hooks, outline-offset, calc(-1 * var(--al-recipe-focus-ring-inset-offset, var(--al-semantic-border-width-md))));
+}
+
+@mixin al-recipe-form-control($hooks: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-background-color, var(--al-semantic-color-background)));
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-border-color, var(--al-semantic-color-border-strong)));
+  border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-form-control-border-width, var(--al-semantic-border-width)));
+  border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid)));
+  border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))));
+  min-height: -al-recipe-hook($hooks, min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)));
+}
+
+@mixin al-recipe-form-control-disabled($hooks: ()) {
+  opacity: -al-recipe-hook($hooks, opacity, var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled)));
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-state-disabled-border-color, var(--al-semantic-color-border-strong)));
+}
+
+@mixin al-recipe-form-control-focus($hooks: ()) {
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary)));
+}
+
+@mixin al-recipe-form-control-hover($hooks: ()) {
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-stronger)));
+}
+
+@mixin al-recipe-form-control-invalid($hooks: ()) {
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-state-invalid-border-color, var(--al-semantic-color-border-danger)));
+}
+
+@mixin al-recipe-form-control-placeholder($hooks: ()) {
+  color: -al-recipe-hook($hooks, color, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)));
+}
+
+@mixin al-recipe-form-control-text($hooks: ()) {
+  color: -al-recipe-hook($hooks, color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)));
+  padding-inline: -al-recipe-hook($hooks, padding-inline, var(--al-recipe-form-control-text-padding-inline, var(--al-semantic-space-sm)));
 }

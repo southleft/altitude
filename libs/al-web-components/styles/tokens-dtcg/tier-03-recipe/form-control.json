@@ -1,0 +1,404 @@
+{
+  "recipe": {
+    "form-control": {
+      "background-color": {
+        "$value": "{semantic.color.background.@}",
+        "$type": "color",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "color"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "color",
+              "background-color",
+              "background",
+              "border-color",
+              "border",
+              "outline-color",
+              "outline",
+              "box-shadow",
+              "fill",
+              "stroke",
+              "text-decoration-color",
+              "caret-color",
+              "accent-color",
+              "text-stroke",
+              "scrollbar-color"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "29992f62-ac3f-4e9b-80ab-f9bd482778fc"
+          }
+        }
+      },
+      "border-color": {
+        "$value": "{semantic.color.border.strong}",
+        "$type": "color",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "color"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "color",
+              "background-color",
+              "background",
+              "border-color",
+              "border",
+              "outline-color",
+              "outline",
+              "box-shadow",
+              "fill",
+              "stroke",
+              "text-decoration-color",
+              "caret-color",
+              "accent-color",
+              "text-stroke",
+              "scrollbar-color"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "2aed9fdf-9d0d-4a1f-a86e-43effb9e7786"
+          }
+        }
+      },
+      "border-width": {
+        "$value": "{semantic.border.width.@}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "borderWidth"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "border-width",
+              "outline-width",
+              "border",
+              "border-top",
+              "border-right",
+              "border-bottom",
+              "border-left",
+              "border-block",
+              "border-block-start",
+              "border-block-end",
+              "border-inline",
+              "border-inline-start",
+              "border-inline-end",
+              "outline"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "922589d9-cb78-4989-95a4-9622e12253e4"
+          }
+        }
+      },
+      "border-style": {
+        "$value": "{semantic.border.style.solid}",
+        "$type": "strokeStyle",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "borderStyle"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "border-style",
+              "outline-style",
+              "border",
+              "outline"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "475513d9-a715-4a28-bd90-e7966eeebc54"
+          }
+        }
+      },
+      "border-radius": {
+        "$value": "{semantic.border.radius.control}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "borderRadius"
+          },
+          "org.altitude.recipe": {
+            "fallback": "{semantic.border.radius.@}"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "border-radius"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "bf8d2024-b4c0-4413-a901-29787cf56b5d"
+          }
+        }
+      },
+      "min-height": {
+        "$value": "{semantic.size.height.@}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "sizing"
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "width",
+              "height",
+              "min-width",
+              "min-height",
+              "max-width",
+              "max-height"
+            ]
+          },
+          "com.adobe.id": {
+            "uuid": "5217f551-9951-404c-8b22-f129d21abcc3"
+          }
+        }
+      },
+      "text": {
+        "color": {
+          "$value": "{semantic.color.content.@}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "b0a06bd8-e9be-4d96-a7e8-2dc13342deb2"
+            }
+          }
+        },
+        "padding-inline": {
+          "$value": "{semantic.space.sm}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "spacing"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "margin",
+                "padding",
+                "gap",
+                "row-gap",
+                "column-gap",
+                "grid-gap",
+                "top",
+                "right",
+                "bottom",
+                "left",
+                "inset"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "1545b1f9-9dcc-4dde-86a7-1b3d92c6843b"
+            }
+          }
+        }
+      },
+      "placeholder": {
+        "color": {
+          "$value": "{semantic.color.content.weak}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "1acd7001-eb1e-4d4d-8947-bba19d96bcef"
+            }
+          }
+        }
+      },
+      "state": {
+        "hover": {
+          "border-color": {
+            "$value": "{semantic.color.border.stronger}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "7d75b03a-ccef-4b54-ac2f-5d8472cde758"
+              }
+            }
+          }
+        },
+        "focus": {
+          "border-color": {
+            "$value": "{semantic.color.border.primary.@}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "13f8ebfa-0b45-4829-adcc-208e98f05378"
+              }
+            }
+          }
+        },
+        "disabled": {
+          "opacity": {
+            "$value": "{semantic.opacity.disabled}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "opacity"
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "opacity"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "b330bc1f-47ed-49f3-ab6b-84fe68d4e2a2"
+              }
+            }
+          },
+          "border-color": {
+            "$value": "{semantic.color.border.strong}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "3926c27e-937e-4c0e-b46e-6ec22fd13749"
+              }
+            }
+          }
+        },
+        "invalid": {
+          "border-color": {
+            "$value": "{semantic.color.border.danger.@}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.adobe.id": {
+                "uuid": "4235f855-2f84-49da-a6ec-ae05dd265834"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

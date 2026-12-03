@@ -47,18 +47,18 @@
   .al-c-input-stepper__body {
     display: flex;
     align-items: stretch;
-    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong); /* control boundary, 3:1 (WCAG 1.4.11) */
-    border-radius: var(--al-semantic-border-radius);
-    background-color: var(--al-semantic-color-background);
-    block-size: var(--al-input-stepper-block-size, 40px);
+    /* The form-control recipe's frame: boundary (3:1, WCAG 1.4.11), fill,
+     * radius and height. The text inset belongs to the middle segment. */
+    @include al-recipe-form-control((min-height: --al-input-stepper-block-size));
+    block-size: var(--al-input-stepper-block-size, var(--al-semantic-size-height));
     overflow: hidden;
 
     .al-is-error & {
-      border-color: var(--al-semantic-color-border-danger);
+      @include al-recipe-form-control-invalid;
     }
 
     .al-is-disabled & {
-      opacity: var(--al-semantic-opacity-disabled);
+      @include al-recipe-form-control-disabled;
     }
 
     /**
@@ -72,7 +72,7 @@
      * is (0,5,0) and would otherwise beat `.al-is-error &` (0,2,0).
      */
     .al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within) {
-      border-color: var(--al-semantic-color-border-stronger);
+      @include al-recipe-form-control-hover;
     }
 
     /**
@@ -81,7 +81,7 @@
      * as a separate control from the two buttons flanking it.
      */
     &:focus-within {
-      border-color: var(--al-semantic-color-border-primary);
+      @include al-recipe-form-control-focus;
       box-shadow: 0 0 0 3px var(--al-semantic-color-border-primary-weak);
     }
   }

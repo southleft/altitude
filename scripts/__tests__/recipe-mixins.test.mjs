@@ -26,10 +26,10 @@ console.log('\nmixin shape');
     },
   });
   ok(findings.length === 0, 'a valid recipe has no findings');
-  ok(text.includes('@mixin al-recipe-form-control() {'), 'one mixin per object that holds slots, named from its path');
-  ok(text.includes('border-radius: var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)));'), 'reads the slot, then the semantic, then the fallback; @ is dropped from the name');
-  ok(text.includes('@mixin al-recipe-form-control-hover() {') && text.includes('border-color: var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-strong));'), '`state` is dropped from the mixin name but kept in the slot name');
-  ok(text.includes('outline-offset: calc(-1 * var(--al-recipe-form-control-inset-offset, var(--al-semantic-border-width-md)));'), '`property` overrides the slot key and `negate` wraps the chain');
+  ok(text.includes('@mixin al-recipe-form-control($hooks: ()) {'), 'one mixin per object that holds slots, named from its path');
+  ok(text.includes('border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))));'), 'reads the slot, then the semantic, then the fallback; @ is dropped from the name');
+  ok(text.includes('@mixin al-recipe-form-control-hover($hooks: ()) {') && text.includes('border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-strong)));'), '`state` is dropped from the mixin name but kept in the slot name');
+  ok(text.includes('outline-offset: -al-recipe-hook($hooks, outline-offset, calc(-1 * var(--al-recipe-form-control-inset-offset, var(--al-semantic-border-width-md))));'), '`property` overrides the slot key and `negate` wraps the chain');
   ok(!/^\s*--al-recipe-[a-z-]+\s*:/m.test(text), 'no slot is ever declared');
 }
 
