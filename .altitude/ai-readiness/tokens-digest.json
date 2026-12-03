@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 561,
+  "total": 685,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "fontSizeNamingScheme": "numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)",
@@ -28,7 +28,7 @@
       "semibold"
     ],
     "themeTokensPrefix": "--al-theme-* (single layer of indirection over the --al-color-* / --al-font-size-* primitives)",
-    "primitiveTokensPrefix": "--al-animation-*, --al-border-*, --al-box-*, --al-breakpoint-*, --al-color-*, --al-font-*, --al-letter-*, --al-line-*, --al-opacity-*, --al-text-*, --al-typography-*, --al-z-*",
+    "primitiveTokensPrefix": "--al-animation-*, --al-border-*, --al-box-*, --al-breakpoint-*, --al-color-*, --al-font-*, --al-letter-*, --al-line-*, --al-opacity-*, --al-semantic-*, --al-text-*, --al-typography-*, --al-z-*",
     "contentColorSuffixesByRole": {
       "danger": [
         "bold",
@@ -225,7 +225,102 @@
     ],
     "values": {
       "altitude:dark": {
+        "al-theme-color-background-inverse-default": "#ffffff",
+        "al-theme-color-background-inverse-strong": "#ffffff",
+        "al-theme-color-content-inverse-default": "#1d1d1a",
+        "al-theme-color-content-inverse-strong": "#1d1d1a",
+        "al-theme-color-border-inverse-default": "#3c3c35",
+        "al-color-primary-100": "#e9eefc",
+        "al-color-primary-200": "#d4dff8",
+        "al-color-primary-300": "#a3b5ff",
+        "al-color-primary-400": "#8ea6ff",
+        "al-color-primary-500": "#2e5ce6",
+        "al-color-primary-600": "#2450cc",
+        "al-color-primary-700": "#303d66",
+        "al-color-primary-800": "#2b3a63",
+        "al-color-primary-900": "#0e1834",
+        "al-color-secondary-100": "#f5eee0",
+        "al-color-secondary-200": "#e6dac1",
+        "al-color-secondary-300": "#d5c7aa",
+        "al-color-secondary-400": "#c0b191",
+        "al-color-secondary-500": "#a49981",
+        "al-color-secondary-600": "#958156",
+        "al-color-secondary-700": "#78643b",
+        "al-color-secondary-800": "#534422",
+        "al-color-secondary-900": "#191306",
+        "al-color-info-100": "#dbe5ff",
+        "al-color-info-200": "#b3c7ff",
+        "al-color-info-300": "#8fadff",
+        "al-color-info-400": "#6b93ff",
+        "al-color-info-500": "#4375ff",
+        "al-color-info-600": "#2f62ef",
+        "al-color-info-700": "#2d56ca",
+        "al-color-info-800": "#0c3197",
+        "al-color-info-900": "#000b29",
+        "al-color-success-100": "#e6f4ec",
+        "al-color-success-200": "#cbe8d6",
+        "al-color-success-300": "#8be1b0",
+        "al-color-success-400": "#4cd98a",
+        "al-color-success-500": "#188a4e",
+        "al-color-success-600": "#157b46",
+        "al-color-success-700": "#1a633a",
+        "al-color-success-800": "#1e4a2e",
+        "al-color-success-900": "#14301f",
+        "al-color-warning-100": "#faf1da",
+        "al-color-warning-200": "#eedfb4",
+        "al-color-warning-300": "#f1cc7b",
+        "al-color-warning-400": "#f5b942",
+        "al-color-warning-500": "#996b00",
+        "al-color-warning-600": "#906500",
+        "al-color-warning-700": "#6d510e",
+        "al-color-warning-800": "#4a3c1c",
+        "al-color-warning-900": "#2f2610",
+        "al-color-danger-100": "#fdecec",
+        "al-color-danger-200": "#f5d2d4",
+        "al-color-danger-300": "#ff8b92",
+        "al-color-danger-400": "#ff6d76",
+        "al-color-danger-500": "#d63d47",
+        "al-color-danger-600": "#cc2b36",
+        "al-color-danger-700": "#bf323c",
+        "al-color-danger-800": "#4d2327",
+        "al-color-danger-900": "#38191c",
+        "al-color-neutral-100": "#ffffff",
+        "al-color-neutral-200": "#f1f0ea",
+        "al-color-neutral-300": "#d5d3cc",
+        "al-color-neutral-400": "#a5a399",
+        "al-color-neutral-500": "#7c7a70",
+        "al-color-neutral-600": "#6f6b61",
+        "al-color-neutral-700": "#3c3c35",
+        "al-color-neutral-800": "#1d1d1a",
+        "al-color-neutral-850": "#181816",
+        "al-color-neutral-900": "#131311",
+        "al-color-transparent-0": "rgba(0, 0, 0, 0)",
+        "al-color-dataviz-blue-200": "#9ec5f4",
+        "al-color-dataviz-blue-250": "#86b6ef",
+        "al-color-dataviz-blue-300": "#6da7ec",
+        "al-color-dataviz-blue-350": "#5598e7",
+        "al-color-dataviz-blue-400": "#3987e5",
+        "al-color-dataviz-blue-450": "#2a78d6",
+        "al-color-dataviz-blue-500": "#256abf",
+        "al-color-dataviz-blue-550": "#1c5cab",
+        "al-color-dataviz-blue-600": "#184f95",
+        "al-color-dataviz-blue-650": "#104281",
+        "al-color-dataviz-orange-light": "#eb6834",
+        "al-color-dataviz-orange-dark": "#d95926",
+        "al-color-dataviz-aqua-light": "#1baf7a",
+        "al-color-dataviz-aqua-dark": "#199e70",
+        "al-color-dataviz-yellow-light": "#eda100",
+        "al-color-dataviz-yellow-dark": "#c98500",
+        "al-color-dataviz-magenta-light": "#e87ba4",
+        "al-color-dataviz-magenta-dark": "#d55181",
+        "al-color-dataviz-green-dark": "#0ca30c",
+        "al-color-dataviz-green-light": "#008300",
+        "al-color-dataviz-violet-dark": "#9085e9",
+        "al-color-dataviz-violet-light": "#6250d6",
+        "al-color-dataviz-red-dark": "#e66767",
+        "al-color-dataviz-red-light": "#e34948",
         "al-theme-color-background-neutral-weak": "#131311",
+        "al-theme-color-body-background": "#131311",
         "al-theme-color-background-neutral-default": "#1d1d1a",
         "al-theme-color-background-neutral-strong": "#3c3c35",
         "al-theme-color-background-neutral-bold": "#6f6b61",
@@ -259,47 +354,43 @@
         "al-theme-color-background-danger-default": "#ff6d76",
         "al-theme-color-background-danger-strong": "#ff8b92",
         "al-theme-color-background-danger-bold": "#f5d2d4",
-        "al-theme-color-background-inverse-default": "#ffffff",
-        "al-theme-color-background-inverse-strong": "#ffffff",
+        "al-theme-color-background-disabled-default": "#3c3c35",
         "al-theme-color-background-transparent-weak": "rgba(255, 255, 255, 0.1)",
         "al-theme-color-background-transparent-default": "rgba(0, 0, 0, 0)",
         "al-theme-color-background-transparent-strong": "rgba(19, 19, 17, 0.8)",
-        "al-theme-color-background-disabled-default": "#3c3c35",
         "al-theme-color-content-neutral-weak": "#a5a399",
         "al-theme-color-content-neutral-default": "#f1f0ea",
         "al-theme-color-content-neutral-faint": "#a5a399",
         "al-theme-color-content-primary-faint": "#303d66",
-        "al-theme-color-content-primary-weak": "#0e1834",
         "al-theme-color-content-primary-default": "#a3b5ff",
         "al-theme-color-content-primary-strong": "#8ea6ff",
         "al-theme-color-content-primary-bold": "#d4dff8",
-        "al-theme-color-content-secondary-faint": "#3c3c35",
+        "al-theme-color-content-primary-weak": "#0e1834",
         "al-theme-color-content-secondary-weak": "#1d1d1a",
+        "al-theme-color-content-info-weak": "#0e1834",
+        "al-theme-color-content-success-weak": "#1d1d1a",
+        "al-theme-color-content-warning-weak": "#1d1d1a",
+        "al-theme-color-content-danger-weak": "#1d1d1a",
+        "al-theme-color-content-secondary-faint": "#3c3c35",
         "al-theme-color-content-secondary-default": "#a5a399",
         "al-theme-color-content-secondary-strong": "#7c7a70",
         "al-theme-color-content-secondary-bold": "#d5d3cc",
         "al-theme-color-content-info-faint": "#303d66",
-        "al-theme-color-content-info-weak": "#0e1834",
         "al-theme-color-content-info-default": "#a3b5ff",
         "al-theme-color-content-info-strong": "#8ea6ff",
         "al-theme-color-content-info-bold": "#d4dff8",
         "al-theme-color-content-success-faint": "#1a633a",
-        "al-theme-color-content-success-weak": "#1d1d1a",
         "al-theme-color-content-success-default": "#4cd98a",
         "al-theme-color-content-success-strong": "#4cd98a",
         "al-theme-color-content-success-bold": "#cbe8d6",
         "al-theme-color-content-warning-faint": "#6d510e",
-        "al-theme-color-content-warning-weak": "#1d1d1a",
         "al-theme-color-content-warning-default": "#f5b942",
         "al-theme-color-content-warning-strong": "#f5b942",
         "al-theme-color-content-warning-bold": "#eedfb4",
         "al-theme-color-content-danger-faint": "#bf323c",
-        "al-theme-color-content-danger-weak": "#1d1d1a",
         "al-theme-color-content-danger-default": "#ff6d76",
         "al-theme-color-content-danger-strong": "#ff6d76",
         "al-theme-color-content-danger-bold": "#f5d2d4",
-        "al-theme-color-content-inverse-default": "#1d1d1a",
-        "al-theme-color-content-inverse-strong": "#1d1d1a",
         "al-theme-color-content-disabled-default": "#7c7a70",
         "al-theme-color-border-neutral-weak": "#3c3c35",
         "al-theme-color-border-neutral-default": "#3c3c35",
@@ -335,23 +426,14 @@
         "al-theme-color-border-danger-default": "#ff6d76",
         "al-theme-color-border-danger-strong": "#ff8b92",
         "al-theme-color-border-danger-bold": "#f5d2d4",
-        "al-theme-color-border-inverse-default": "#3c3c35",
         "al-theme-color-border-disabled-default": "#3c3c35",
+        "al-theme-color-focus-ring": "#8ea6ff",
         "al-theme-color-shadow-default": "rgba(19, 19, 17, 0.6)",
         "al-theme-color-shadow-dark": "rgba(19, 19, 17, 0.6)",
         "al-theme-color-shadow-light": "rgba(213, 211, 204, 0.3)",
         "al-theme-color-shadow-neutral": "rgba(255, 255, 255, 0.3)",
         "al-theme-color-shadow-primary": "rgba(233, 238, 252, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(245, 238, 224, 0.3)",
-        "al-theme-color-inverse-100": "#ffffff",
-        "al-theme-color-inverse-200": "#f1f0ea",
-        "al-theme-color-inverse-300": "#d5d3cc",
-        "al-theme-color-inverse-400": "#a5a399",
-        "al-theme-color-inverse-500": "#7c7a70",
-        "al-theme-color-inverse-600": "#6f6b61",
-        "al-theme-color-inverse-700": "#3c3c35",
-        "al-theme-color-inverse-800": "#1d1d1a",
-        "al-theme-color-inverse-900": "#131311",
         "al-theme-color-dataviz-categorical-1": "#2e5ce6",
         "al-theme-color-dataviz-categorical-2": "#d95926",
         "al-theme-color-dataviz-categorical-3": "#199e70",
@@ -367,10 +449,14 @@
         "al-theme-color-dataviz-sequential-5": "#9ec5f4",
         "al-theme-color-dataviz-positive": "#4cd98a",
         "al-theme-color-dataviz-negative": "#ff6d76",
-        "al-theme-color-dataviz-muted": "#7c7a70",
-        "al-theme-color-header-background": "#1d1d1a",
-        "al-theme-color-body-background": "#131311",
-        "al-theme-color-focus-ring": "#8ea6ff",
+        "al-theme-color-dataviz-muted": "#7c7a70"
+      },
+      "altitude:light": {
+        "al-theme-color-background-inverse-default": "#1d1d1a",
+        "al-theme-color-background-inverse-strong": "#1d1d1a",
+        "al-theme-color-content-inverse-default": "#ffffff",
+        "al-theme-color-content-inverse-strong": "#ffffff",
+        "al-theme-color-border-inverse-default": "#3c3c35",
         "al-color-primary-100": "#e9eefc",
         "al-color-primary-200": "#d4dff8",
         "al-color-primary-300": "#a3b5ff",
@@ -459,10 +545,9 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-violet-light": "#6250d6",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-dataviz-red-light": "#e34948"
-      },
-      "altitude:light": {
+        "al-color-dataviz-red-light": "#e34948",
         "al-theme-color-background-neutral-weak": "#f1f0ea",
+        "al-theme-color-body-background": "#f1f0ea",
         "al-theme-color-background-neutral-default": "#ffffff",
         "al-theme-color-background-neutral-strong": "#f1f0ea",
         "al-theme-color-background-neutral-bold": "#d5d3cc",
@@ -496,47 +581,43 @@
         "al-theme-color-background-danger-default": "#d63d47",
         "al-theme-color-background-danger-strong": "#bf323c",
         "al-theme-color-background-danger-bold": "#bf323c",
-        "al-theme-color-background-inverse-default": "#1d1d1a",
-        "al-theme-color-background-inverse-strong": "#1d1d1a",
+        "al-theme-color-background-disabled-default": "#d5d3cc",
         "al-theme-color-background-transparent-weak": "rgba(255, 255, 255, 0.1)",
         "al-theme-color-background-transparent-default": "rgba(0, 0, 0, 0)",
         "al-theme-color-background-transparent-strong": "rgba(19, 19, 17, 0.6)",
-        "al-theme-color-background-disabled-default": "#d5d3cc",
         "al-theme-color-content-neutral-weak": "#6f6b61",
         "al-theme-color-content-neutral-default": "#1d1d1a",
         "al-theme-color-content-neutral-faint": "#6f6b61",
         "al-theme-color-content-primary-faint": "#d4dff8",
-        "al-theme-color-content-primary-weak": "#ffffff",
         "al-theme-color-content-primary-default": "#2450cc",
         "al-theme-color-content-primary-strong": "#2450cc",
         "al-theme-color-content-primary-bold": "#2b3a63",
-        "al-theme-color-content-secondary-faint": "#f1f0ea",
+        "al-theme-color-content-primary-weak": "#ffffff",
         "al-theme-color-content-secondary-weak": "#ffffff",
+        "al-theme-color-content-info-weak": "#ffffff",
+        "al-theme-color-content-success-weak": "#ffffff",
+        "al-theme-color-content-warning-weak": "#1d1d1a",
+        "al-theme-color-content-danger-weak": "#ffffff",
+        "al-theme-color-content-secondary-faint": "#f1f0ea",
         "al-theme-color-content-secondary-default": "#6f6b61",
         "al-theme-color-content-secondary-strong": "#a5a399",
         "al-theme-color-content-secondary-bold": "#1d1d1a",
         "al-theme-color-content-info-faint": "#d4dff8",
-        "al-theme-color-content-info-weak": "#ffffff",
         "al-theme-color-content-info-default": "#2450cc",
         "al-theme-color-content-info-strong": "#303d66",
         "al-theme-color-content-info-bold": "#2b3a63",
         "al-theme-color-content-success-faint": "#cbe8d6",
-        "al-theme-color-content-success-weak": "#ffffff",
         "al-theme-color-content-success-default": "#157b46",
         "al-theme-color-content-success-strong": "#1a633a",
         "al-theme-color-content-success-bold": "#1e4a2e",
         "al-theme-color-content-warning-faint": "#eedfb4",
-        "al-theme-color-content-warning-weak": "#1d1d1a",
         "al-theme-color-content-warning-default": "#906500",
         "al-theme-color-content-warning-strong": "#6d510e",
         "al-theme-color-content-warning-bold": "#4a3c1c",
         "al-theme-color-content-danger-faint": "#f5d2d4",
-        "al-theme-color-content-danger-weak": "#ffffff",
         "al-theme-color-content-danger-default": "#cc2b36",
         "al-theme-color-content-danger-strong": "#bf323c",
         "al-theme-color-content-danger-bold": "#4d2327",
-        "al-theme-color-content-inverse-default": "#ffffff",
-        "al-theme-color-content-inverse-strong": "#ffffff",
         "al-theme-color-content-disabled-default": "#a5a399",
         "al-theme-color-border-neutral-weak": "#d5d3cc",
         "al-theme-color-border-neutral-default": "#d5d3cc",
@@ -572,23 +653,14 @@
         "al-theme-color-border-danger-default": "#d63d47",
         "al-theme-color-border-danger-strong": "#cc2b36",
         "al-theme-color-border-danger-bold": "#bf323c",
-        "al-theme-color-border-inverse-default": "#3c3c35",
         "al-theme-color-border-disabled-default": "#d5d3cc",
+        "al-theme-color-focus-ring": "#2e5ce6",
         "al-theme-color-shadow-default": "rgba(19, 19, 17, 0.3)",
         "al-theme-color-shadow-dark": "rgba(19, 19, 17, 0.6)",
         "al-theme-color-shadow-light": "rgba(213, 211, 204, 0.3)",
         "al-theme-color-shadow-neutral": "rgba(19, 19, 17, 0.3)",
         "al-theme-color-shadow-primary": "rgba(14, 24, 52, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(25, 19, 6, 0.3)",
-        "al-theme-color-inverse-100": "#131311",
-        "al-theme-color-inverse-200": "#1d1d1a",
-        "al-theme-color-inverse-300": "#3c3c35",
-        "al-theme-color-inverse-400": "#6f6b61",
-        "al-theme-color-inverse-500": "#7c7a70",
-        "al-theme-color-inverse-600": "#a5a399",
-        "al-theme-color-inverse-700": "#d5d3cc",
-        "al-theme-color-inverse-800": "#f1f0ea",
-        "al-theme-color-inverse-900": "#ffffff",
         "al-theme-color-dataviz-categorical-1": "#2e5ce6",
         "al-theme-color-dataviz-categorical-2": "#eb6834",
         "al-theme-color-dataviz-categorical-3": "#1baf7a",
@@ -604,19 +676,23 @@
         "al-theme-color-dataviz-sequential-5": "#104281",
         "al-theme-color-dataviz-positive": "#157b46",
         "al-theme-color-dataviz-negative": "#cc2b36",
-        "al-theme-color-dataviz-muted": "#6f6b61",
-        "al-theme-color-header-background": "#f1f0ea",
-        "al-theme-color-body-background": "#f1f0ea",
-        "al-theme-color-focus-ring": "#2e5ce6",
-        "al-color-primary-100": "#e9eefc",
-        "al-color-primary-200": "#d4dff8",
-        "al-color-primary-300": "#a3b5ff",
-        "al-color-primary-400": "#8ea6ff",
-        "al-color-primary-500": "#2e5ce6",
-        "al-color-primary-600": "#2450cc",
-        "al-color-primary-700": "#303d66",
-        "al-color-primary-800": "#2b3a63",
-        "al-color-primary-900": "#0e1834",
+        "al-theme-color-dataviz-muted": "#6f6b61"
+      },
+      "southleft:dark": {
+        "al-theme-color-background-inverse-default": "#fdfcfa",
+        "al-theme-color-background-inverse-strong": "#fdfcfa",
+        "al-theme-color-content-inverse-default": "#322e26",
+        "al-theme-color-content-inverse-strong": "#322e26",
+        "al-theme-color-border-inverse-default": "#4a453a",
+        "al-color-primary-100": "#ffded6",
+        "al-color-primary-200": "#ffb8a8",
+        "al-color-primary-300": "#ff9780",
+        "al-color-primary-400": "#ff7152",
+        "al-color-primary-500": "#f05735",
+        "al-color-primary-600": "#eb2b00",
+        "al-color-primary-700": "#b32100",
+        "al-color-primary-800": "#751600",
+        "al-color-primary-900": "#1f0600",
         "al-color-secondary-100": "#f5eee0",
         "al-color-secondary-200": "#e6dac1",
         "al-color-secondary-300": "#d5c7aa",
@@ -662,16 +738,16 @@
         "al-color-danger-700": "#bf323c",
         "al-color-danger-800": "#4d2327",
         "al-color-danger-900": "#38191c",
-        "al-color-neutral-100": "#ffffff",
-        "al-color-neutral-200": "#f1f0ea",
-        "al-color-neutral-300": "#d5d3cc",
-        "al-color-neutral-400": "#a5a399",
-        "al-color-neutral-500": "#7c7a70",
-        "al-color-neutral-600": "#6f6b61",
-        "al-color-neutral-700": "#3c3c35",
-        "al-color-neutral-800": "#1d1d1a",
-        "al-color-neutral-850": "#181816",
-        "al-color-neutral-900": "#131311",
+        "al-color-neutral-100": "#fdfcfa",
+        "al-color-neutral-200": "#f3f1eb",
+        "al-color-neutral-300": "#e2e0da",
+        "al-color-neutral-400": "#cfc9bc",
+        "al-color-neutral-500": "#a49981",
+        "al-color-neutral-600": "#5f5747",
+        "al-color-neutral-700": "#4a453a",
+        "al-color-neutral-800": "#322e26",
+        "al-color-neutral-850": "#232019",
+        "al-color-neutral-900": "#181714",
         "al-color-transparent-0": "rgba(0, 0, 0, 0)",
         "al-color-dataviz-blue-200": "#9ec5f4",
         "al-color-dataviz-blue-250": "#86b6ef",
@@ -696,10 +772,9 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-violet-light": "#6250d6",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-dataviz-red-light": "#e34948"
-      },
-      "southleft:dark": {
+        "al-color-dataviz-red-light": "#e34948",
         "al-theme-color-background-neutral-weak": "#181714",
+        "al-theme-color-body-background": "#181714",
         "al-theme-color-background-neutral-default": "#232019",
         "al-theme-color-background-neutral-strong": "#322e26",
         "al-theme-color-background-neutral-bold": "#4a453a",
@@ -733,47 +808,43 @@
         "al-theme-color-background-danger-default": "#ff6d76",
         "al-theme-color-background-danger-strong": "#ff8b92",
         "al-theme-color-background-danger-bold": "#f5d2d4",
-        "al-theme-color-background-inverse-default": "#fdfcfa",
-        "al-theme-color-background-inverse-strong": "#fdfcfa",
+        "al-theme-color-background-disabled-default": "#4a453a",
         "al-theme-color-background-transparent-weak": "rgba(253, 252, 250, 0.1)",
         "al-theme-color-background-transparent-default": "rgba(0, 0, 0, 0)",
         "al-theme-color-background-transparent-strong": "rgba(24, 23, 20, 0.8)",
-        "al-theme-color-background-disabled-default": "#4a453a",
         "al-theme-color-content-neutral-weak": "#a49981",
         "al-theme-color-content-neutral-default": "#fdfcfa",
         "al-theme-color-content-neutral-faint": "#cfc9bc",
         "al-theme-color-content-primary-faint": "#b32100",
-        "al-theme-color-content-primary-weak": "#1f0600",
         "al-theme-color-content-primary-default": "#f05735",
         "al-theme-color-content-primary-strong": "#ff7152",
         "al-theme-color-content-primary-bold": "#ffb8a8",
-        "al-theme-color-content-secondary-faint": "#4a453a",
+        "al-theme-color-content-primary-weak": "#1f0600",
         "al-theme-color-content-secondary-weak": "#322e26",
+        "al-theme-color-content-info-weak": "#1f0600",
+        "al-theme-color-content-success-weak": "#322e26",
+        "al-theme-color-content-warning-weak": "#322e26",
+        "al-theme-color-content-danger-weak": "#322e26",
+        "al-theme-color-content-secondary-faint": "#4a453a",
         "al-theme-color-content-secondary-default": "#cfc9bc",
         "al-theme-color-content-secondary-strong": "#a49981",
         "al-theme-color-content-secondary-bold": "#e2e0da",
         "al-theme-color-content-info-faint": "#b32100",
-        "al-theme-color-content-info-weak": "#1f0600",
         "al-theme-color-content-info-default": "#ff9780",
         "al-theme-color-content-info-strong": "#ff7152",
         "al-theme-color-content-info-bold": "#ffb8a8",
         "al-theme-color-content-success-faint": "#1a633a",
-        "al-theme-color-content-success-weak": "#322e26",
         "al-theme-color-content-success-default": "#4cd98a",
         "al-theme-color-content-success-strong": "#4cd98a",
         "al-theme-color-content-success-bold": "#cbe8d6",
         "al-theme-color-content-warning-faint": "#6d510e",
-        "al-theme-color-content-warning-weak": "#322e26",
         "al-theme-color-content-warning-default": "#f5b942",
         "al-theme-color-content-warning-strong": "#f5b942",
         "al-theme-color-content-warning-bold": "#eedfb4",
         "al-theme-color-content-danger-faint": "#bf323c",
-        "al-theme-color-content-danger-weak": "#322e26",
         "al-theme-color-content-danger-default": "#ff6d76",
         "al-theme-color-content-danger-strong": "#ff6d76",
         "al-theme-color-content-danger-bold": "#f5d2d4",
-        "al-theme-color-content-inverse-default": "#322e26",
-        "al-theme-color-content-inverse-strong": "#322e26",
         "al-theme-color-content-disabled-default": "#a49981",
         "al-theme-color-border-neutral-weak": "#4a453a",
         "al-theme-color-border-neutral-default": "#4a453a",
@@ -809,23 +880,14 @@
         "al-theme-color-border-danger-default": "#ff6d76",
         "al-theme-color-border-danger-strong": "#ff8b92",
         "al-theme-color-border-danger-bold": "#f5d2d4",
-        "al-theme-color-border-inverse-default": "#4a453a",
         "al-theme-color-border-disabled-default": "#4a453a",
+        "al-theme-color-focus-ring": "#f05735",
         "al-theme-color-shadow-default": "rgba(226, 224, 218, 0.3)",
         "al-theme-color-shadow-dark": "rgba(24, 23, 20, 0.6)",
         "al-theme-color-shadow-light": "rgba(226, 224, 218, 0.3)",
         "al-theme-color-shadow-neutral": "rgba(253, 252, 250, 0.3)",
         "al-theme-color-shadow-primary": "rgba(255, 222, 214, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(245, 238, 224, 0.3)",
-        "al-theme-color-inverse-100": "#fdfcfa",
-        "al-theme-color-inverse-200": "#f3f1eb",
-        "al-theme-color-inverse-300": "#e2e0da",
-        "al-theme-color-inverse-400": "#cfc9bc",
-        "al-theme-color-inverse-500": "#a49981",
-        "al-theme-color-inverse-600": "#5f5747",
-        "al-theme-color-inverse-700": "#4a453a",
-        "al-theme-color-inverse-800": "#322e26",
-        "al-theme-color-inverse-900": "#181714",
         "al-theme-color-dataviz-categorical-1": "#f05735",
         "al-theme-color-dataviz-categorical-2": "#3987e5",
         "al-theme-color-dataviz-categorical-3": "#199e70",
@@ -841,10 +903,14 @@
         "al-theme-color-dataviz-sequential-5": "#9ec5f4",
         "al-theme-color-dataviz-positive": "#4cd98a",
         "al-theme-color-dataviz-negative": "#ff6d76",
-        "al-theme-color-dataviz-muted": "#a49981",
-        "al-theme-color-header-background": "#232019",
-        "al-theme-color-body-background": "#181714",
-        "al-theme-color-focus-ring": "#f05735",
+        "al-theme-color-dataviz-muted": "#a49981"
+      },
+      "southleft:light": {
+        "al-theme-color-background-inverse-default": "#322e26",
+        "al-theme-color-background-inverse-strong": "#322e26",
+        "al-theme-color-content-inverse-default": "#fdfcfa",
+        "al-theme-color-content-inverse-strong": "#fdfcfa",
+        "al-theme-color-border-inverse-default": "#4a453a",
         "al-color-primary-100": "#ffded6",
         "al-color-primary-200": "#ffb8a8",
         "al-color-primary-300": "#ff9780",
@@ -933,10 +999,9 @@
         "al-color-dataviz-violet-dark": "#9085e9",
         "al-color-dataviz-violet-light": "#6250d6",
         "al-color-dataviz-red-dark": "#e66767",
-        "al-color-dataviz-red-light": "#e34948"
-      },
-      "southleft:light": {
+        "al-color-dataviz-red-light": "#e34948",
         "al-theme-color-background-neutral-weak": "#f3f1eb",
+        "al-theme-color-body-background": "#f3f1eb",
         "al-theme-color-background-neutral-default": "#fdfcfa",
         "al-theme-color-background-neutral-strong": "#e2e0da",
         "al-theme-color-background-neutral-bold": "#cfc9bc",
@@ -970,47 +1035,43 @@
         "al-theme-color-background-danger-default": "#d63d47",
         "al-theme-color-background-danger-strong": "#bf323c",
         "al-theme-color-background-danger-bold": "#bf323c",
-        "al-theme-color-background-inverse-default": "#322e26",
-        "al-theme-color-background-inverse-strong": "#322e26",
+        "al-theme-color-background-disabled-default": "#e2e0da",
         "al-theme-color-background-transparent-weak": "rgba(253, 252, 250, 0.1)",
         "al-theme-color-background-transparent-default": "rgba(0, 0, 0, 0)",
         "al-theme-color-background-transparent-strong": "rgba(24, 23, 20, 0.6)",
-        "al-theme-color-background-disabled-default": "#e2e0da",
         "al-theme-color-content-neutral-weak": "#5f5747",
         "al-theme-color-content-neutral-default": "#181714",
         "al-theme-color-content-neutral-faint": "#5f5747",
         "al-theme-color-content-primary-faint": "#ffb8a8",
-        "al-theme-color-content-primary-weak": "#1f0600",
         "al-theme-color-content-primary-default": "#f05735",
         "al-theme-color-content-primary-strong": "#ff7152",
         "al-theme-color-content-primary-bold": "#751600",
-        "al-theme-color-content-secondary-faint": "#f3f1eb",
+        "al-theme-color-content-primary-weak": "#1f0600",
         "al-theme-color-content-secondary-weak": "#fdfcfa",
+        "al-theme-color-content-info-weak": "#fdfcfa",
+        "al-theme-color-content-success-weak": "#fdfcfa",
+        "al-theme-color-content-warning-weak": "#322e26",
+        "al-theme-color-content-danger-weak": "#fdfcfa",
+        "al-theme-color-content-secondary-faint": "#f3f1eb",
         "al-theme-color-content-secondary-default": "#5f5747",
         "al-theme-color-content-secondary-strong": "#cfc9bc",
         "al-theme-color-content-secondary-bold": "#322e26",
         "al-theme-color-content-info-faint": "#ffb8a8",
-        "al-theme-color-content-info-weak": "#fdfcfa",
         "al-theme-color-content-info-default": "#eb2b00",
         "al-theme-color-content-info-strong": "#b32100",
         "al-theme-color-content-info-bold": "#751600",
         "al-theme-color-content-success-faint": "#cbe8d6",
-        "al-theme-color-content-success-weak": "#fdfcfa",
         "al-theme-color-content-success-default": "#157b46",
         "al-theme-color-content-success-strong": "#1a633a",
         "al-theme-color-content-success-bold": "#1e4a2e",
         "al-theme-color-content-warning-faint": "#eedfb4",
-        "al-theme-color-content-warning-weak": "#322e26",
         "al-theme-color-content-warning-default": "#906500",
         "al-theme-color-content-warning-strong": "#6d510e",
         "al-theme-color-content-warning-bold": "#4a3c1c",
         "al-theme-color-content-danger-faint": "#f5d2d4",
-        "al-theme-color-content-danger-weak": "#fdfcfa",
         "al-theme-color-content-danger-default": "#cc2b36",
         "al-theme-color-content-danger-strong": "#bf323c",
         "al-theme-color-content-danger-bold": "#4d2327",
-        "al-theme-color-content-inverse-default": "#fdfcfa",
-        "al-theme-color-content-inverse-strong": "#fdfcfa",
         "al-theme-color-content-disabled-default": "#cfc9bc",
         "al-theme-color-border-neutral-weak": "#cfc9bc",
         "al-theme-color-border-neutral-default": "#cfc9bc",
@@ -1046,23 +1107,14 @@
         "al-theme-color-border-danger-default": "#d63d47",
         "al-theme-color-border-danger-strong": "#cc2b36",
         "al-theme-color-border-danger-bold": "#bf323c",
-        "al-theme-color-border-inverse-default": "#4a453a",
         "al-theme-color-border-disabled-default": "#e2e0da",
+        "al-theme-color-focus-ring": "#f05735",
         "al-theme-color-shadow-default": "rgba(226, 224, 218, 0.3)",
         "al-theme-color-shadow-dark": "rgba(24, 23, 20, 0.6)",
         "al-theme-color-shadow-light": "rgba(226, 224, 218, 0.3)",
         "al-theme-color-shadow-neutral": "rgba(24, 23, 20, 0.3)",
         "al-theme-color-shadow-primary": "rgba(31, 6, 0, 0.3)",
         "al-theme-color-shadow-secondary": "rgba(25, 19, 6, 0.3)",
-        "al-theme-color-inverse-100": "#181714",
-        "al-theme-color-inverse-200": "#322e26",
-        "al-theme-color-inverse-300": "#4a453a",
-        "al-theme-color-inverse-400": "#5f5747",
-        "al-theme-color-inverse-500": "#a49981",
-        "al-theme-color-inverse-600": "#cfc9bc",
-        "al-theme-color-inverse-700": "#e2e0da",
-        "al-theme-color-inverse-800": "#f3f1eb",
-        "al-theme-color-inverse-900": "#fdfcfa",
         "al-theme-color-dataviz-categorical-1": "#f05735",
         "al-theme-color-dataviz-categorical-2": "#2a78d6",
         "al-theme-color-dataviz-categorical-3": "#1baf7a",
@@ -1078,99 +1130,7 @@
         "al-theme-color-dataviz-sequential-5": "#104281",
         "al-theme-color-dataviz-positive": "#157b46",
         "al-theme-color-dataviz-negative": "#cc2b36",
-        "al-theme-color-dataviz-muted": "#5f5747",
-        "al-theme-color-header-background": "#e2e0da",
-        "al-theme-color-body-background": "#f3f1eb",
-        "al-theme-color-focus-ring": "#f05735",
-        "al-color-primary-100": "#ffded6",
-        "al-color-primary-200": "#ffb8a8",
-        "al-color-primary-300": "#ff9780",
-        "al-color-primary-400": "#ff7152",
-        "al-color-primary-500": "#f05735",
-        "al-color-primary-600": "#eb2b00",
-        "al-color-primary-700": "#b32100",
-        "al-color-primary-800": "#751600",
-        "al-color-primary-900": "#1f0600",
-        "al-color-secondary-100": "#f5eee0",
-        "al-color-secondary-200": "#e6dac1",
-        "al-color-secondary-300": "#d5c7aa",
-        "al-color-secondary-400": "#c0b191",
-        "al-color-secondary-500": "#a49981",
-        "al-color-secondary-600": "#958156",
-        "al-color-secondary-700": "#78643b",
-        "al-color-secondary-800": "#534422",
-        "al-color-secondary-900": "#191306",
-        "al-color-info-100": "#dbe5ff",
-        "al-color-info-200": "#b3c7ff",
-        "al-color-info-300": "#8fadff",
-        "al-color-info-400": "#6b93ff",
-        "al-color-info-500": "#4375ff",
-        "al-color-info-600": "#2f62ef",
-        "al-color-info-700": "#2d56ca",
-        "al-color-info-800": "#0c3197",
-        "al-color-info-900": "#000b29",
-        "al-color-success-100": "#e6f4ec",
-        "al-color-success-200": "#cbe8d6",
-        "al-color-success-300": "#8be1b0",
-        "al-color-success-400": "#4cd98a",
-        "al-color-success-500": "#188a4e",
-        "al-color-success-600": "#157b46",
-        "al-color-success-700": "#1a633a",
-        "al-color-success-800": "#1e4a2e",
-        "al-color-success-900": "#14301f",
-        "al-color-warning-100": "#faf1da",
-        "al-color-warning-200": "#eedfb4",
-        "al-color-warning-300": "#f1cc7b",
-        "al-color-warning-400": "#f5b942",
-        "al-color-warning-500": "#996b00",
-        "al-color-warning-600": "#906500",
-        "al-color-warning-700": "#6d510e",
-        "al-color-warning-800": "#4a3c1c",
-        "al-color-warning-900": "#2f2610",
-        "al-color-danger-100": "#fdecec",
-        "al-color-danger-200": "#f5d2d4",
-        "al-color-danger-300": "#ff8b92",
-        "al-color-danger-400": "#ff6d76",
-        "al-color-danger-500": "#d63d47",
-        "al-color-danger-600": "#cc2b36",
-        "al-color-danger-700": "#bf323c",
-        "al-color-danger-800": "#4d2327",
-        "al-color-danger-900": "#38191c",
-        "al-color-neutral-100": "#fdfcfa",
-        "al-color-neutral-200": "#f3f1eb",
-        "al-color-neutral-300": "#e2e0da",
-        "al-color-neutral-400": "#cfc9bc",
-        "al-color-neutral-500": "#a49981",
-        "al-color-neutral-600": "#5f5747",
-        "al-color-neutral-700": "#4a453a",
-        "al-color-neutral-800": "#322e26",
-        "al-color-neutral-850": "#232019",
-        "al-color-neutral-900": "#181714",
-        "al-color-transparent-0": "rgba(0, 0, 0, 0)",
-        "al-color-dataviz-blue-200": "#9ec5f4",
-        "al-color-dataviz-blue-250": "#86b6ef",
-        "al-color-dataviz-blue-300": "#6da7ec",
-        "al-color-dataviz-blue-350": "#5598e7",
-        "al-color-dataviz-blue-400": "#3987e5",
-        "al-color-dataviz-blue-450": "#2a78d6",
-        "al-color-dataviz-blue-500": "#256abf",
-        "al-color-dataviz-blue-550": "#1c5cab",
-        "al-color-dataviz-blue-600": "#184f95",
-        "al-color-dataviz-blue-650": "#104281",
-        "al-color-dataviz-orange-light": "#eb6834",
-        "al-color-dataviz-orange-dark": "#d95926",
-        "al-color-dataviz-aqua-light": "#1baf7a",
-        "al-color-dataviz-aqua-dark": "#199e70",
-        "al-color-dataviz-yellow-light": "#eda100",
-        "al-color-dataviz-yellow-dark": "#c98500",
-        "al-color-dataviz-magenta-light": "#e87ba4",
-        "al-color-dataviz-magenta-dark": "#d55181",
-        "al-color-dataviz-green-dark": "#0ca30c",
-        "al-color-dataviz-green-light": "#008300",
-        "al-color-dataviz-violet-dark": "#9085e9",
-        "al-color-dataviz-violet-light": "#6250d6",
-        "al-color-dataviz-red-dark": "#e66767",
-        "al-color-dataviz-red-light": "#e34948"
+        "al-theme-color-dataviz-muted": "#5f5747"
       }
     },
     "collapsedLadders": {
@@ -2005,6 +1965,29 @@
       ]
     },
     "inkContrast": {
+      "al-theme-color-content-inverse-default": {
+        "fill": "al-theme-color-background-inverse-default",
+        "min": 4.5,
+        "misleadingName": false,
+        "byScope": {
+          "altitude:dark": {
+            "ratio": 16.9,
+            "passes": true
+          },
+          "altitude:light": {
+            "ratio": 16.9,
+            "passes": true
+          },
+          "southleft:dark": {
+            "ratio": 13.18,
+            "passes": true
+          },
+          "southleft:light": {
+            "ratio": 13.18,
+            "passes": true
+          }
+        }
+      },
       "al-theme-color-content-neutral-weak": {
         "fill": "al-theme-color-background-neutral-default",
         "min": 4.5,
@@ -2163,29 +2146,6 @@
           "southleft:light": {
             "ratio": 4.44,
             "passes": false
-          }
-        }
-      },
-      "al-theme-color-content-inverse-default": {
-        "fill": "al-theme-color-background-inverse-default",
-        "min": 4.5,
-        "misleadingName": false,
-        "byScope": {
-          "altitude:dark": {
-            "ratio": 16.9,
-            "passes": true
-          },
-          "altitude:light": {
-            "ratio": 16.9,
-            "passes": true
-          },
-          "southleft:dark": {
-            "ratio": 13.18,
-            "passes": true
-          },
-          "southleft:light": {
-            "ratio": 13.18,
-            "passes": true
           }
         }
       }
@@ -3471,6 +3431,690 @@
         "description": "Token in the primitive layer; resolves to 0.8 in light and dark alike."
       }
     ],
+    "semantic-color-background": [
+      {
+        "name": "--al-semantic-color-background",
+        "value": "#1d1d1a",
+        "description": "Token in the primitive layer; resolves to #ffffff in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-danger",
+        "value": "#ff6d76",
+        "description": "Token in the primitive layer; resolves to #d63d47 in light and #ff6d76 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-danger-strong",
+        "value": "#ff8b92",
+        "description": "Token in the primitive layer; resolves to #bf323c in light and #ff8b92 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-danger-stronger",
+        "value": "#f5d2d4",
+        "description": "Token in the primitive layer; resolves to #bf323c in light and #f5d2d4 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-danger-weak",
+        "value": "#38191c",
+        "description": "Token in the primitive layer; resolves to #fdecec in light and #38191c in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-danger-weaker",
+        "value": "#4d2327",
+        "description": "Token in the primitive layer; resolves to #fdecec in light and #4d2327 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-disabled",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-info",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-info-strong",
+        "value": "#a3b5ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #a3b5ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-info-stronger",
+        "value": "#d4dff8",
+        "description": "Token in the primitive layer; resolves to #303d66 in light and #d4dff8 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-info-weak",
+        "value": "#2b3a63",
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and #2b3a63 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-info-weaker",
+        "value": "#2b3a63",
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and #2b3a63 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-primary",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-primary-strong",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-primary-stronger",
+        "value": "#d4dff8",
+        "description": "Token in the primitive layer; resolves to #303d66 in light and #d4dff8 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-primary-weak",
+        "value": "#303d66",
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and #303d66 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-primary-weaker",
+        "value": "#2b3a63",
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and #2b3a63 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-secondary",
+        "value": "#f1f0ea",
+        "description": "Token in the primitive layer; resolves to #1d1d1a in light and #f1f0ea in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-secondary-strong",
+        "value": "#a5a399",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #a5a399 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-secondary-stronger",
+        "value": "#7c7a70",
+        "description": "Token in the primitive layer; resolves to #7c7a70 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-background-secondary-weak",
+        "value": "#6f6b61",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #6f6b61 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-secondary-weaker",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #f1f0ea in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-strong",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #f1f0ea in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-stronger",
+        "value": "#6f6b61",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #6f6b61 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-success",
+        "value": "#4cd98a",
+        "description": "Token in the primitive layer; resolves to #157b46 in light and #4cd98a in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-success-strong",
+        "value": "#8be1b0",
+        "description": "Token in the primitive layer; resolves to #157b46 in light and #8be1b0 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-success-stronger",
+        "value": "#cbe8d6",
+        "description": "Token in the primitive layer; resolves to #1a633a in light and #cbe8d6 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-success-weak",
+        "value": "#14301f",
+        "description": "Token in the primitive layer; resolves to #e6f4ec in light and #14301f in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-success-weaker",
+        "value": "#1e4a2e",
+        "description": "Token in the primitive layer; resolves to #e6f4ec in light and #1e4a2e in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-warning",
+        "value": "#f5b942",
+        "description": "Token in the primitive layer; resolves to #f5b942 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-background-warning-strong",
+        "value": "#f1cc7b",
+        "description": "Token in the primitive layer; resolves to #906500 in light and #f1cc7b in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-warning-stronger",
+        "value": "#eedfb4",
+        "description": "Token in the primitive layer; resolves to #6d510e in light and #eedfb4 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-warning-weak",
+        "value": "#2f2610",
+        "description": "Token in the primitive layer; resolves to #faf1da in light and #2f2610 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-warning-weaker",
+        "value": "#4a3c1c",
+        "description": "Token in the primitive layer; resolves to #faf1da in light and #4a3c1c in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-weak",
+        "value": "#131311",
+        "description": "Token in the primitive layer; resolves to #f1f0ea in light and #131311 in dark."
+      }
+    ],
+    "semantic-color-border": [
+      {
+        "name": "--al-semantic-color-border",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-danger",
+        "value": "#ff6d76",
+        "description": "Token in the primitive layer; resolves to #d63d47 in light and #ff6d76 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-danger-strong",
+        "value": "#ff8b92",
+        "description": "Token in the primitive layer; resolves to #cc2b36 in light and #ff8b92 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-danger-stronger",
+        "value": "#f5d2d4",
+        "description": "Token in the primitive layer; resolves to #bf323c in light and #f5d2d4 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-danger-weak",
+        "value": "#4d2327",
+        "description": "Token in the primitive layer; resolves to #f5d2d4 in light and #4d2327 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-danger-weaker",
+        "value": "#38191c",
+        "description": "Token in the primitive layer; resolves to #fdecec in light and #38191c in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-disabled",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-focus-ring",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-info",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-info-strong",
+        "value": "#a3b5ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #a3b5ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-info-stronger",
+        "value": "#d4dff8",
+        "description": "Token in the primitive layer; resolves to #303d66 in light and #d4dff8 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-info-weak",
+        "value": "#2b3a63",
+        "description": "Token in the primitive layer; resolves to #d4dff8 in light and #2b3a63 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-info-weaker",
+        "value": "#0e1834",
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and #0e1834 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-primary",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-primary-strong",
+        "value": "#a3b5ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #a3b5ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-primary-stronger",
+        "value": "#d4dff8",
+        "description": "Token in the primitive layer; resolves to #303d66 in light and #d4dff8 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-primary-weak",
+        "value": "rgba(46, 92, 230, 0.3)",
+        "description": "Token in the primitive layer; resolves to rgba(46, 92, 230, 0.3) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-border-primary-weaker",
+        "value": "#0e1834",
+        "description": "Token in the primitive layer; resolves to #e9eefc in light and #0e1834 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-secondary",
+        "value": "#a5a399",
+        "description": "Token in the primitive layer; resolves to #1d1d1a in light and #a5a399 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-secondary-strong",
+        "value": "#d5d3cc",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #d5d3cc in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-secondary-stronger",
+        "value": "#f1f0ea",
+        "description": "Token in the primitive layer; resolves to #7c7a70 in light and #f1f0ea in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-secondary-weak",
+        "value": "#6f6b61",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #6f6b61 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-secondary-weaker",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #f1f0ea in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-strong",
+        "value": "#7c7a70",
+        "description": "Token in the primitive layer; resolves to #7c7a70 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-border-stronger",
+        "value": "#a5a399",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #a5a399 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-success",
+        "value": "#4cd98a",
+        "description": "Token in the primitive layer; resolves to #188a4e in light and #4cd98a in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-success-strong",
+        "value": "#8be1b0",
+        "description": "Token in the primitive layer; resolves to #157b46 in light and #8be1b0 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-success-stronger",
+        "value": "#cbe8d6",
+        "description": "Token in the primitive layer; resolves to #1a633a in light and #cbe8d6 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-success-weak",
+        "value": "#1e4a2e",
+        "description": "Token in the primitive layer; resolves to #cbe8d6 in light and #1e4a2e in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-success-weaker",
+        "value": "#14301f",
+        "description": "Token in the primitive layer; resolves to #e6f4ec in light and #14301f in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-warning",
+        "value": "#f5b942",
+        "description": "Token in the primitive layer; resolves to #996b00 in light and #f5b942 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-warning-strong",
+        "value": "#f1cc7b",
+        "description": "Token in the primitive layer; resolves to #906500 in light and #f1cc7b in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-warning-stronger",
+        "value": "#eedfb4",
+        "description": "Token in the primitive layer; resolves to #6d510e in light and #eedfb4 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-warning-weak",
+        "value": "#4a3c1c",
+        "description": "Token in the primitive layer; resolves to #eedfb4 in light and #4a3c1c in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-warning-weaker",
+        "value": "#2f2610",
+        "description": "Token in the primitive layer; resolves to #faf1da in light and #2f2610 in dark."
+      },
+      {
+        "name": "--al-semantic-color-border-weak",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #d5d3cc in light and #3c3c35 in dark."
+      }
+    ],
+    "semantic-color-content": [
+      {
+        "name": "--al-semantic-color-content",
+        "value": "#f1f0ea",
+        "description": "Token in the primitive layer; resolves to #1d1d1a in light and #f1f0ea in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-danger",
+        "value": "#ff6d76",
+        "description": "Token in the primitive layer; resolves to #cc2b36 in light and #ff6d76 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-danger-strong",
+        "value": "#ff6d76",
+        "description": "Token in the primitive layer; resolves to #bf323c in light and #ff6d76 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-danger-stronger",
+        "value": "#f5d2d4",
+        "description": "Token in the primitive layer; resolves to #4d2327 in light and #f5d2d4 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-danger-weaker",
+        "value": "#bf323c",
+        "description": "Token in the primitive layer; resolves to #f5d2d4 in light and #bf323c in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-disabled",
+        "value": "#7c7a70",
+        "description": "Token in the primitive layer; resolves to #a5a399 in light and #7c7a70 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-info",
+        "value": "#a3b5ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #a3b5ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-info-strong",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #303d66 in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-info-stronger",
+        "value": "#d4dff8",
+        "description": "Token in the primitive layer; resolves to #2b3a63 in light and #d4dff8 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-info-weaker",
+        "value": "#303d66",
+        "description": "Token in the primitive layer; resolves to #d4dff8 in light and #303d66 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-danger",
+        "value": "#1d1d1a",
+        "description": "Token in the primitive layer; resolves to #ffffff in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-info",
+        "value": "#0e1834",
+        "description": "Token in the primitive layer; resolves to #ffffff in light and #0e1834 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-primary",
+        "value": "#0e1834",
+        "description": "Token in the primitive layer; resolves to #ffffff in light and #0e1834 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-secondary",
+        "value": "#1d1d1a",
+        "description": "Token in the primitive layer; resolves to #ffffff in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-success",
+        "value": "#1d1d1a",
+        "description": "Token in the primitive layer; resolves to #ffffff in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-warning",
+        "value": "#1d1d1a",
+        "description": "Token in the primitive layer; resolves to #1d1d1a in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-content-primary",
+        "value": "#a3b5ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #a3b5ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-primary-strong",
+        "value": "#8ea6ff",
+        "description": "Token in the primitive layer; resolves to #2450cc in light and #8ea6ff in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-primary-stronger",
+        "value": "#d4dff8",
+        "description": "Token in the primitive layer; resolves to #2b3a63 in light and #d4dff8 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-primary-weaker",
+        "value": "#303d66",
+        "description": "Token in the primitive layer; resolves to #d4dff8 in light and #303d66 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-secondary",
+        "value": "#a5a399",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #a5a399 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-secondary-strong",
+        "value": "#7c7a70",
+        "description": "Token in the primitive layer; resolves to #a5a399 in light and #7c7a70 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-secondary-stronger",
+        "value": "#d5d3cc",
+        "description": "Token in the primitive layer; resolves to #1d1d1a in light and #d5d3cc in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-secondary-weaker",
+        "value": "#3c3c35",
+        "description": "Token in the primitive layer; resolves to #f1f0ea in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-success",
+        "value": "#4cd98a",
+        "description": "Token in the primitive layer; resolves to #157b46 in light and #4cd98a in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-success-strong",
+        "value": "#4cd98a",
+        "description": "Token in the primitive layer; resolves to #1a633a in light and #4cd98a in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-success-stronger",
+        "value": "#cbe8d6",
+        "description": "Token in the primitive layer; resolves to #1e4a2e in light and #cbe8d6 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-success-weaker",
+        "value": "#1a633a",
+        "description": "Token in the primitive layer; resolves to #cbe8d6 in light and #1a633a in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-warning",
+        "value": "#f5b942",
+        "description": "Token in the primitive layer; resolves to #906500 in light and #f5b942 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-warning-strong",
+        "value": "#f5b942",
+        "description": "Token in the primitive layer; resolves to #6d510e in light and #f5b942 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-warning-stronger",
+        "value": "#eedfb4",
+        "description": "Token in the primitive layer; resolves to #4a3c1c in light and #eedfb4 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-warning-weaker",
+        "value": "#6d510e",
+        "description": "Token in the primitive layer; resolves to #eedfb4 in light and #6d510e in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-weak",
+        "value": "#a5a399",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #a5a399 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-weaker",
+        "value": "#a5a399",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #a5a399 in dark."
+      }
+    ],
+    "semantic-color-data": [
+      {
+        "name": "--al-semantic-color-data-viz-categorical-1",
+        "value": "#2e5ce6",
+        "description": "Token in the primitive layer; resolves to #2e5ce6 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-2",
+        "value": "#d95926",
+        "description": "Token in the primitive layer; resolves to #eb6834 in light and #d95926 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-3",
+        "value": "#199e70",
+        "description": "Token in the primitive layer; resolves to #1baf7a in light and #199e70 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-4",
+        "value": "#c98500",
+        "description": "Token in the primitive layer; resolves to #eda100 in light and #c98500 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-5",
+        "value": "#d55181",
+        "description": "Token in the primitive layer; resolves to #e87ba4 in light and #d55181 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-6",
+        "value": "#0ca30c",
+        "description": "Token in the primitive layer; resolves to #008300 in light and #0ca30c in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-7",
+        "value": "#9085e9",
+        "description": "Token in the primitive layer; resolves to #6250d6 in light and #9085e9 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-categorical-8",
+        "value": "#e66767",
+        "description": "Token in the primitive layer; resolves to #e34948 in light and #e66767 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-muted",
+        "value": "#7c7a70",
+        "description": "Token in the primitive layer; resolves to #6f6b61 in light and #7c7a70 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-negative",
+        "value": "#ff6d76",
+        "description": "Token in the primitive layer; resolves to #cc2b36 in light and #ff6d76 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-positive",
+        "value": "#4cd98a",
+        "description": "Token in the primitive layer; resolves to #157b46 in light and #4cd98a in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-sequential-1",
+        "value": "#184f95",
+        "description": "Token in the primitive layer; resolves to #86b6ef in light and #184f95 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-sequential-2",
+        "value": "#256abf",
+        "description": "Token in the primitive layer; resolves to #5598e7 in light and #256abf in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-sequential-3",
+        "value": "#3987e5",
+        "description": "Token in the primitive layer; resolves to #2a78d6 in light and #3987e5 in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-sequential-4",
+        "value": "#6da7ec",
+        "description": "Token in the primitive layer; resolves to #1c5cab in light and #6da7ec in dark."
+      },
+      {
+        "name": "--al-semantic-color-data-viz-sequential-5",
+        "value": "#9ec5f4",
+        "description": "Token in the primitive layer; resolves to #104281 in light and #9ec5f4 in dark."
+      }
+    ],
+    "semantic-color-interaction": [
+      {
+        "name": "--al-semantic-color-interaction-hover",
+        "value": "rgba(255, 255, 255, 0.05)",
+        "description": "Token in the primitive layer; resolves to rgba(0, 0, 0, 0.05) in light and rgba(255, 255, 255, 0.05) in dark."
+      },
+      {
+        "name": "--al-semantic-color-interaction-hover-weak",
+        "value": "rgba(0, 0, 0, 0.2)",
+        "description": "Token in the primitive layer; resolves to rgba(255, 255, 255, 0.2) in light and rgba(0, 0, 0, 0.2) in dark."
+      },
+      {
+        "name": "--al-semantic-color-interaction-pressed",
+        "value": "rgba(255, 255, 255, 0.2)",
+        "description": "Token in the primitive layer; resolves to rgba(0, 0, 0, 0.1) in light and rgba(255, 255, 255, 0.2) in dark."
+      },
+      {
+        "name": "--al-semantic-color-interaction-pressed-weak",
+        "value": "rgba(0, 0, 0, 0.3)",
+        "description": "Token in the primitive layer; resolves to rgba(255, 255, 255, 0.3) in light and rgba(0, 0, 0, 0.3) in dark."
+      }
+    ],
+    "semantic-color-shadow": [
+      {
+        "name": "--al-semantic-color-shadow",
+        "value": "rgba(19, 19, 17, 0.6)",
+        "description": "Token in the primitive layer; resolves to rgba(19, 19, 17, 0.3) in light and rgba(19, 19, 17, 0.6) in dark."
+      },
+      {
+        "name": "--al-semantic-color-shadow-neutral",
+        "value": "rgba(255, 255, 255, 0.3)",
+        "description": "Token in the primitive layer; resolves to rgba(19, 19, 17, 0.3) in light and rgba(255, 255, 255, 0.3) in dark."
+      },
+      {
+        "name": "--al-semantic-color-shadow-primary",
+        "value": "rgba(233, 238, 252, 0.3)",
+        "description": "Token in the primitive layer; resolves to rgba(14, 24, 52, 0.3) in light and rgba(233, 238, 252, 0.3) in dark."
+      },
+      {
+        "name": "--al-semantic-color-shadow-secondary",
+        "value": "rgba(245, 238, 224, 0.3)",
+        "description": "Token in the primitive layer; resolves to rgba(25, 19, 6, 0.3) in light and rgba(245, 238, 224, 0.3) in dark."
+      },
+      {
+        "name": "--al-semantic-color-shadow-strong",
+        "value": "rgba(19, 19, 17, 0.6)",
+        "description": "Token in the primitive layer; resolves to rgba(19, 19, 17, 0.6) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-shadow-weak",
+        "value": "rgba(213, 211, 204, 0.3)",
+        "description": "Token in the primitive layer; resolves to rgba(213, 211, 204, 0.3) in light and dark alike."
+      }
+    ],
+    "semantic-color-transparent": [
+      {
+        "name": "--al-semantic-color-transparent-backdrop",
+        "value": "rgba(19, 19, 17, 0.8)",
+        "description": "Token in the primitive layer; resolves to rgba(19, 19, 17, 0.6) in light and rgba(19, 19, 17, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-transparent-none",
+        "value": "rgba(0, 0, 0, 0)",
+        "description": "Token in the primitive layer; resolves to rgba(0, 0, 0, 0) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-transparent-weak",
+        "value": "rgba(255, 255, 255, 0.1)",
+        "description": "Token in the primitive layer; resolves to rgba(255, 255, 255, 0.1) in light and dark alike."
+      }
+    ],
     "text-decoration-none": [
       {
         "name": "--al-text-decoration-none",
@@ -3788,8 +4432,8 @@
     "theme-color-body": [
       {
         "name": "--al-theme-color-body-background",
-        "value": "var(--al-theme-color-background-neutral-weak)",
-        "description": "Color token in the semantic theme layer (tier 3), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #131311 in dark."
+        "value": "#131311",
+        "description": "Token in the semantic theme layer; resolves to #f1f0ea in light and #131311 in dark."
       }
     ],
     "theme-color-border": [
@@ -4160,143 +4804,89 @@
       {
         "name": "--al-theme-color-dataviz-categorical-1",
         "value": "#2e5ce6",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #2e5ce6 in light and dark alike."
+        "description": "Token in the semantic theme layer; resolves to #2e5ce6 in light and dark alike."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-2",
         "value": "#d95926",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #eb6834 in light and #d95926 in dark."
+        "description": "Token in the semantic theme layer; resolves to #eb6834 in light and #d95926 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-3",
         "value": "#199e70",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #1baf7a in light and #199e70 in dark."
+        "description": "Token in the semantic theme layer; resolves to #1baf7a in light and #199e70 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-4",
         "value": "#c98500",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #eda100 in light and #c98500 in dark."
+        "description": "Token in the semantic theme layer; resolves to #eda100 in light and #c98500 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-5",
         "value": "#d55181",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #e87ba4 in light and #d55181 in dark."
+        "description": "Token in the semantic theme layer; resolves to #e87ba4 in light and #d55181 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-6",
         "value": "#0ca30c",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #008300 in light and #0ca30c in dark."
+        "description": "Token in the semantic theme layer; resolves to #008300 in light and #0ca30c in dark."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-7",
         "value": "#9085e9",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #6250d6 in light and #9085e9 in dark."
+        "description": "Token in the semantic theme layer; resolves to #6250d6 in light and #9085e9 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-categorical-8",
         "value": "#e66767",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #e34948 in light and #e66767 in dark."
+        "description": "Token in the semantic theme layer; resolves to #e34948 in light and #e66767 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-muted",
         "value": "#7c7a70",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #6f6b61 in light and #7c7a70 in dark."
+        "description": "Token in the semantic theme layer; resolves to #6f6b61 in light and #7c7a70 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-negative",
         "value": "#ff6d76",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #cc2b36 in light and #ff6d76 in dark."
+        "description": "Token in the semantic theme layer; resolves to #cc2b36 in light and #ff6d76 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-positive",
         "value": "#4cd98a",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #157b46 in light and #4cd98a in dark."
+        "description": "Token in the semantic theme layer; resolves to #157b46 in light and #4cd98a in dark."
       },
       {
         "name": "--al-theme-color-dataviz-sequential-1",
         "value": "#184f95",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #86b6ef in light and #184f95 in dark."
+        "description": "Token in the semantic theme layer; resolves to #86b6ef in light and #184f95 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-sequential-2",
         "value": "#256abf",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #5598e7 in light and #256abf in dark."
+        "description": "Token in the semantic theme layer; resolves to #5598e7 in light and #256abf in dark."
       },
       {
         "name": "--al-theme-color-dataviz-sequential-3",
         "value": "#3987e5",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #2a78d6 in light and #3987e5 in dark."
+        "description": "Token in the semantic theme layer; resolves to #2a78d6 in light and #3987e5 in dark."
       },
       {
         "name": "--al-theme-color-dataviz-sequential-4",
         "value": "#6da7ec",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #1c5cab in light and #6da7ec in dark."
+        "description": "Token in the semantic theme layer; resolves to #1c5cab in light and #6da7ec in dark."
       },
       {
         "name": "--al-theme-color-dataviz-sequential-5",
         "value": "#9ec5f4",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #104281 in light and #9ec5f4 in dark."
+        "description": "Token in the semantic theme layer; resolves to #104281 in light and #9ec5f4 in dark."
       }
     ],
     "theme-color-focus": [
       {
         "name": "--al-theme-color-focus-ring",
-        "value": "var(--al-theme-color-border-primary-default)",
-        "description": "Color token in the semantic theme layer (tier 3), legal in color/background-color/background and 12 more; resolves to #2e5ce6 in light and #8ea6ff in dark."
-      }
-    ],
-    "theme-color-header": [
-      {
-        "name": "--al-theme-color-header-background",
-        "value": "var(--al-theme-color-background-neutral-default)",
-        "description": "Color token in the semantic theme layer (tier 3), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #1d1d1a in dark."
-      }
-    ],
-    "theme-color-inverse": [
-      {
-        "name": "--al-theme-color-inverse-100",
-        "value": "#ffffff",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #131311 in light and #ffffff in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-200",
-        "value": "#f1f0ea",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #1d1d1a in light and #f1f0ea in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-300",
-        "value": "#d5d3cc",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #3c3c35 in light and #d5d3cc in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-400",
-        "value": "#a5a399",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #6f6b61 in light and #a5a399 in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-500",
-        "value": "#7c7a70",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #7c7a70 in light and dark alike."
-      },
-      {
-        "name": "--al-theme-color-inverse-600",
-        "value": "#6f6b61",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #a5a399 in light and #6f6b61 in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-700",
-        "value": "#3c3c35",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #d5d3cc in light and #3c3c35 in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-800",
-        "value": "#1d1d1a",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #1d1d1a in dark."
-      },
-      {
-        "name": "--al-theme-color-inverse-900",
-        "value": "#131311",
-        "description": "Color token in the semantic theme layer (tier 2), legal in color/background-color/background and 12 more; resolves to #ffffff in light and #131311 in dark."
+        "value": "#8ea6ff",
+        "description": "Token in the semantic theme layer; resolves to #2e5ce6 in light and #8ea6ff in dark."
       }
     ],
     "theme-color-shadow": [
@@ -4307,7 +4897,7 @@
       },
       {
         "name": "--al-theme-color-shadow-default",
-        "value": "var(--al-theme-color-shadow-dark)",
+        "value": "rgba(19, 19, 17, 0.6)",
         "description": "Shadow colour for the default role; resolves to rgba(19, 19, 17, 0.3) in light and rgba(19, 19, 17, 0.6) in dark."
       },
       {

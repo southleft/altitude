@@ -130,7 +130,7 @@ export function packPlan(plan, { collections = null, includeStyles = true, fullD
       S.id(x.scopes),
       base ? D.id(base) : -1,
       x.valueSync === true ? x.values : 0,
-      (x.createIfMissing ? 1 : 0) | (x.hiddenFromPublishing === true ? 2 : 0),
+      (x.createIfMissing ? 1 : 0) | (x.hiddenFromPublishing === true ? 2 : 0) | (x.placedByPath ? 4 : 0),
       x.codeNote ?? 0,
       x.renameFrom?.length ? x.renameFrom : 0,
     ];
@@ -371,7 +371,8 @@ for (const x of P.v) {
   if (elsewhere.has(name)) continue; // a named placement-mismatch: never created beside it
   if (!(flags & 1)) { R.notInFigma.push(name); continue; }
   if (!okColl.has(cn)) { miss('create-blocked-collection', name, cn); continue; }
-  const inferred = inferredCollectionIds(name);
+  // flag 4: the plan placed it by code path, so live neighbours do not vote.
+  const inferred = flags & 4 ? [] : inferredCollectionIds(name);
   if (inferred.length && inferred.indexOf(plannedId(cn)) < 0) { miss('create-blocked-placement', name, 'plan ' + collLabel(plannedId(cn)) + ', live neighbours in ' + inferred.map(collLabel).join(', ')); continue; }
   if (values === 0) { miss('create-blocked-no-value', name, 'value is not carried to Figma'); continue; }
   R.create.push({ name, collection: cn, type });

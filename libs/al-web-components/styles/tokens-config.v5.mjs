@@ -973,7 +973,14 @@ async function buildAxes({ baseSources }) {
         mode: rule.mode,
         selector: rule.selector,
         media: rule.media ?? null,
-        declarations: Object.fromEntries(decls.map((t) => [t.name, t.declared])),
+        // Legacy v2 names travel with their successor in the axis rules too,
+        // or a component still reading the v2 name would miss the axis.
+        declarations: Object.fromEntries(
+          decls.flatMap((t) => [
+            [t.name, t.declared],
+            ...(legacyByName.get(t.name) ?? []).filter((n) => !decls.some((d) => d.name === n)).map((n) => [n, t.declared]),
+          ])
+        ),
       };
     });
 

@@ -43,6 +43,7 @@ function allowed(allow, name, key) {
       a.name === name &&
       (!a.project || a.project === ctx.project) &&
       (!a.scheme || a.scheme === ctx.scheme) &&
+      (!a.nest || a.nest === ctx.nest) &&
       (!a.axis || (a.axis === ctx.axis && (!a.mode || a.mode === ctx.mode))),
   );
 }

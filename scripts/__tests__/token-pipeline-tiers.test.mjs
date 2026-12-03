@@ -25,7 +25,7 @@
  * Run: node scripts/__tests__/token-pipeline-tiers.test.mjs
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,9 +48,19 @@ cpSync(join(STYLES, 'tokens-dtcg'), dtcg, { recursive: true });
 
 const ext = (cssType) => ({ 'org.altitude.token': { cssType } });
 const color = (v, extra = {}) => ({ $value: v, $type: 'color', $extensions: { ...ext('color'), ...extra } });
+/** Deep-merge a fixture into the copied file, so real tokens in it survive. */
+const merge = (into, from) => {
+  for (const [k, v] of Object.entries(from)) {
+    if (v && typeof v === 'object' && !('$value' in v) && into[k] && typeof into[k] === 'object') merge(into[k], v);
+    else into[k] = v;
+  }
+  return into;
+};
 const write = (rel, json) => {
-  mkdirSync(dirname(join(dtcg, rel)), { recursive: true });
-  writeFileSync(join(dtcg, rel), JSON.stringify(json, null, 2));
+  const file = join(dtcg, rel);
+  mkdirSync(dirname(file), { recursive: true });
+  const base = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  writeFileSync(file, JSON.stringify(merge(base, json), null, 2));
 };
 
 write('tier-01-primitive/fixture.json', {

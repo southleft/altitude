@@ -27,33 +27,29 @@
   },
   "Color Scheme": {
     "Light": {
-      "theme": {
-        "color": {
-          "background": {
-            "neutral-weak": {
-              "$value": "{color.neutral.light.100}",
-              "$type": "color"
-            },
-            "neutral-default": {
-              "$value": "{Primitive.color.neutral.light.0}",
-              "$type": "color"
-            },
-            "neutral-strong": {
-              "$value": "{color.neutral.light.400}",
-              "$type": "color"
-            }
+      "color": {
+        "background": {
+          "weak": {
+            "$value": "{color.neutral.light.100}",
+            "$type": "color"
+          },
+          "@": {
+            "$value": "{Primitive.color.neutral.light.0}",
+            "$type": "color"
+          },
+          "strong": {
+            "$value": "{color.neutral.light.400}",
+            "$type": "color"
           }
         }
       }
     },
     "Dark": {
-      "theme": {
-        "color": {
-          "background": {
-            "neutral-weak": {
-              "$value": "{color.neutral.dark.700}",
-              "$type": "color"
-            }
+      "color": {
+        "background": {
+          "weak": {
+            "$value": "{color.neutral.dark.700}",
+            "$type": "color"
           }
         }
       }

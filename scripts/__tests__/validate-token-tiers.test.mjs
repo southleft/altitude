@@ -58,9 +58,9 @@ function good() {
           background: { '@': color('{primitive.color.neutral.0}'), danger: { '@': color('{primitive.color.neutral.500}') } },
           content: { on: { danger: { '@': color('{primitive.color.neutral.0}') } } },
           interaction: {
-            hover: color('{primitive.color.neutral.1000}', {
+            hover: { '@': color('{primitive.color.neutral.1000}', {
               'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8, alphaReference: '{semantic.opacity.hover}' },
-            }),
+            }) },
           },
         },
       },
@@ -71,9 +71,9 @@ function good() {
           background: { '@': color('{primitive.color.neutral.1000}'), danger: { '@': color('{primitive.color.neutral.500}') } },
           content: { on: { danger: { '@': color('{primitive.color.neutral.1000}') } } },
           interaction: {
-            hover: color('{primitive.color.neutral.0}', {
+            hover: { '@': color('{primitive.color.neutral.0}', {
               'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8, alphaReference: '{semantic.opacity.hover}' },
-            }),
+            }) },
           },
         },
       },
@@ -237,7 +237,7 @@ console.log('\nname-collision');
 console.log('\ncomposed-color');
 {
   const set = (f, e, value) => {
-    const t = f['tier-02-semantic/color-scheme/light.json'].semantic.color.interaction.hover;
+    const t = f['tier-02-semantic/color-scheme/light.json'].semantic.color.interaction.hover['@'];
     if (value) t.$value = value;
     t.$extensions['com.figma.expression'] = e;
   };

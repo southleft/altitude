@@ -5,10 +5,10 @@
   "summary": {
     "total": 670,
     "private": 192,
-    "renamed": 208,
-    "removed": 110,
+    "renamed": 207,
+    "removed": 111,
     "restructured": 160,
-    "mergedTargets": 5
+    "mergedTargets": 4
   },
   "merged": {
     "--al-semantic-animation-duration-base": [
@@ -22,10 +22,6 @@
     "--al-semantic-animation-easing-standard": [
       "--al-theme-animation-timing",
       "--al-theme-animation-timing-role-standard"
-    ],
-    "--al-semantic-color-background": [
-      "--al-theme-color-background-neutral-default",
-      "--al-theme-color-header-background"
     ],
     "--al-semantic-color-background-weak": [
       "--al-theme-color-background-neutral-weak",
@@ -2858,11 +2854,11 @@
       "issue": "TOK-14"
     },
     "--al-theme-color-header-background": {
-      "status": "renamed",
-      "new": "--al-semantic-color-background",
-      "path": "semantic.color.background.@",
-      "note": "Old tier-3 alias of background.neutral-default; the header itself gets --al-component-header-background.",
-      "issue": "TOK-13"
+      "status": "removed",
+      "new": null,
+      "reason": "No reader: al-header paints with its own hook (--al-header-background, then --al-component-header-background). It was also two different rungs per scheme (light neutral-strong, dark neutral-default), so no single semantic name could carry it.",
+      "use": "--al-component-header-background (TOK-20) or semantic.color.background.@",
+      "issue": "TOK-10"
     },
     "--al-theme-color-inverse-100": {
       "status": "removed",

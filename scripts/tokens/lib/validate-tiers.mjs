@@ -271,8 +271,9 @@ export function validate({ files, grammar }) {
     const allowed = property === 'content' && rest[0] === 'on' ? ['@', 'disabled'] : color.variants[property];
     if (allowed && !allowed.includes(variant)) fail('naming-grammar', t.file, t.path, `variant "${variant}" is not one of ${allowed.join(', ')}`);
     const roleSegs = rest.slice(rest[0] === 'on' ? 1 : 0, -1);
+    const roles = color.rolesByProperty?.[property] ?? color.roles;
     for (const r of roleSegs) {
-      if (!color.roles.includes(r) && !color.forbiddenRoles[r]) fail('naming-grammar', t.file, t.path, `role "${r}" is not one of ${color.roles.join(', ')}`);
+      if (!roles.includes(r) && !color.forbiddenRoles[r]) fail('naming-grammar', t.file, t.path, `role "${r}" is not one of ${roles.join(', ')}`);
     }
   }
 

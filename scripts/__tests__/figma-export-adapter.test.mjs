@@ -50,7 +50,7 @@ if (r) {
   assert('opacity.40: Figma 50 where code means 40%', /^50 \[Figma units; code expects 40\]$/.test(drift('primitive.opacity.40', 'primitive:-:default')?.figma ?? ''));
   assert('animation.duration.200: 300 ms where code says 0.2s', /code expects 200\]/.test(drift('primitive.animation.duration.200')?.figma ?? ''));
   assert('font-family.editorial: a CSS stack where Figma needs one family', /code expects Georgia\]$/.test(drift('primitive.typography.font-family.editorial')?.figma ?? ''));
-  assert('neutral-weak drifts in DARK only (Light read from $extensions.modes)', !!drift('theme.color.background.neutral-weak', 'theme:-:dark') && !drift('theme.color.background.neutral-weak', 'theme:-:light'));
+  assert('neutral-weak drifts in DARK only (Light read from $extensions.modes)', !!drift('semantic.color.background.weak', 'theme:-:dark') && !drift('semantic.color.background.weak', 'theme:-:light'));
 
   console.log('\n3. No false drift on the shapes that used to break it');
   for (const [path, why] of [
@@ -59,11 +59,11 @@ if (r) {
     ['theme.space.@', '"@" group-default leaf'],
     ['theme.border.width.@', 'set-qualified alias to a typography-free path'],
     ['theme.animation.duration.@', 'single-valued token in a Dark/Light collection'],
-    ['theme.color.focus-ring', 'tier-3 token in Tier 2 | Theme'],
+    ['semantic.color.border.focus-ring', 'tier-3 token in Tier 2 | Theme'],
     ['theme.opacity.disabled', 'alias, not scaled'],
     ['animation.timing.standard', 'DTCG cubicBezier array vs Figma string'],
     ['breakpoint.md', '768px vs 768'],
-    ['theme.color.border.primary-weak', 'composed colour: alias + opacity, from composedColor'],
+    ['semantic.color.border.primary.weak', 'composed colour: alias + opacity, from composedColor'],
     ['primitive.opacity.100', 'percentage'],
   ]) {
     assert(`${path} matches (${why})`, !anywhere(path));

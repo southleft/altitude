@@ -12,7 +12,7 @@
  * order, plus SEEDED DRIFT the test asserts on:
  *   opacity/40 = 50 (want 40) · animation/duration/200 = 300 (want 200 ms) ·
  *   typography/font-family/editorial = a CSS stack (want one family) ·
- *   theme/color/background/neutral-weak Dark -> color/neutral/dark/800 (want dark/950) ·
+ *   color/background/weak Dark -> color/neutral/dark/800 (want dark/950) ·
  *   border/radius/3, a Figma-only variable.
  * So the shapes are the real tool's, not a guess — re-run this when
  * figma-console-mcp changes its export format, then re-run the test.
@@ -58,8 +58,8 @@ const SLICE = [
   'opacity/40', 'opacity/100', 'typography/font-family/editorial', 'typography/font-family/primary', 'typography/font-size/14',
   'typography/line-height/20', 'typography/letter-spacing/1', 'theme/space/@', 'theme/space/xs', 'theme/border/width/@',
   'animation/duration/200', 'animation/easing/standard', 'animation/easing/ease', 'theme/animation/duration/@',
-  'theme/color/background/neutral-weak', 'theme/color/background/neutral-default', 'theme/color/border/primary-default', 'theme/color/border/primary-weak',
-  'theme/color/focus-ring', 'breakpoint/md', 'theme/opacity/disabled',
+  'color/background/weak', 'color/background/@', 'color/border/primary/@', 'color/border/primary/weak',
+  'color/border/focus-ring', 'breakpoint/md', 'theme/opacity/disabled',
 ];
 
 const root = packageRoot();
@@ -96,7 +96,7 @@ const theme = collections.find((c) => c.name === 'Tier 2 | Theme');
 byName.get('opacity/40').valuesByMode['0:0'] = 50;
 byName.get('animation/duration/200').valuesByMode['0:0'] = 300;
 byName.get('typography/font-family/editorial').valuesByMode['0:0'] = 'Georgia, Cambria, serif';
-byName.get('theme/color/background/neutral-weak').valuesByMode[theme.modes.find((m) => m.name === 'Dark').modeId] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') };
+byName.get('color/background/weak').valuesByMode[theme.modes.find((m) => m.name === 'Dark').modeId] = { type: 'VARIABLE_ALIAS', id: idOf.get('color/neutral/dark/800') };
 variables.push({ id: 'VariableID:9:1', name: 'border/radius/3', variableCollectionId: collByName.get('Tier 1 | Primitive').id, resolvedType: 'FLOAT', valuesByMode: { '0:0': 3 }, scopes: [], description: '' });
 
 function exportOf(picked) {

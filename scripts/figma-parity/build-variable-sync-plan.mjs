@@ -152,6 +152,7 @@ export const LIVE_LAYOUT = Object.freeze({
       Object.freeze({ prefix: 'color/', collection: 'Tier 1 | Colors' }),
       Object.freeze({ prefix: '', collection: 'Tier 1 | Primitive' }),
     ]),
+    pathPlacement: Object.freeze([Object.freeze({ prefix: 'semantic.color.', collection: 'Tier 2 | Theme' })]),
     /** Code mode -> Figma mode. A single-valued token takes every mode of its collection. */
     modes: Object.freeze({ light: 'Light', dark: 'Dark' }),
   }),
@@ -192,6 +193,14 @@ export const FIGMA_ONLY = Object.freeze({
 // new family must be given a surface, never a silent ALL_SCOPES.
 export const SCOPE_RULES = Object.freeze([
   { tier: 1, scopes: [], why: 'tier-1 primitive: consumed through a tier-2 alias, never bound directly' },
+  // v3 semantic colour (.altitude/TOKEN-ARCHITECTURE.md § Colour). Same surfaces as v2.
+  { prefix: 'semantic.color.background', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Legal CSS surface: background-color, background' },
+  { prefix: 'semantic.color.content', scopes: ['TEXT_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'Legal CSS surface: color, fill, stroke (text and icon glyphs)' },
+  { prefix: 'semantic.color.border', scopes: ['STROKE_COLOR'], why: 'Legal CSS surface: border-color, border, outline-color (focus-ring included)' },
+  { prefix: 'semantic.color.shadow', scopes: ['EFFECT_COLOR'], why: 'shadow tints the box-shadow composites embed' },
+  { prefix: 'semantic.color.transparent', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'translucent fills: washes and the modal backdrop' },
+  { prefix: 'semantic.color.interaction', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'hover / pressed films laid over a fill' },
+  { prefix: 'semantic.color.data-viz', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'chart mark colour only (bars, areas, lines, points); labels use content tokens' },
   { prefix: 'theme.color.background', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Legal CSS surface: background-color, background' },
   { prefix: 'theme.color.header', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'an app-header surface background (tier-3 alias of a background role)' },
   { prefix: 'theme.color.body', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'the page canvas background (tier-3 alias of a background role)' },
@@ -258,7 +267,11 @@ function scopeRuleFor(entry) {
   return SCOPE_RULES.find((r) => r.prefix && under(entry.path, r.prefix)) ?? null;
 }
 
-function collectionFor(layout, name) {
+function collectionFor(layout, name, path) {
+  // v3 semantic colour shares the `color/` folder name with the primitives, so
+  // it is placed by CODE path first (per-scheme values need the Light/Dark collection).
+  const byPath = (layout.pathPlacement ?? []).find((p) => path.startsWith(p.prefix));
+  if (byPath) return byPath.collection;
   return layout.placement.find((p) => name.startsWith(p.prefix)).collection;
 }
 
@@ -380,7 +393,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
     }
 
     const name = figmaNameForPath(entry.path);
-    const collection = collectionFor(layout, name);
+    const collection = collectionFor(layout, name, entry.path);
     const coll = collByName.get(collection);
 
     // Values per FIGMA mode, in Figma units; aliases by Figma name.
@@ -448,6 +461,9 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
       createIfMissing,
       source: entry.files.slice().sort().join(', '),
     };
+    // Placed by CODE path (pathPlacement): the plan, not the live neighbours,
+    // decides the collection, because v3 reuses folder names across tiers.
+    if ((layout.pathPlacement ?? []).some((p) => entry.path.startsWith(p.prefix))) v.placedByPath = true;
     const from = new Set([...(renames.byPath.get(entry.path) ?? []), ...(emitted.name ? renames.byCss.get(emitted.name) ?? [] : [])]);
     from.delete(name);
     if (from.size) v.renameFrom = [...from].sort();

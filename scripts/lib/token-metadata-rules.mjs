@@ -217,7 +217,45 @@ const typographyPreset = (size) =>
   `theme.typography.* role aliases (body/heading/display) — never read directly by component code.`;
 
 /** family dot-path -> usage string. Omit rather than pad — see file header. */
+/*
+ * v3 SEMANTIC COLOUR (.altitude/TOKEN-ARCHITECTURE.md § Colour). One rule per
+ * family, generated over the closed role list rather than typed 40 times, so a
+ * role added to the grammar cannot ship without a usage line.
+ */
+const SEMANTIC_ROLES = ['primary', 'secondary', 'info', 'success', 'warning', 'danger'];
+const LADDER = '`weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name)';
+const semanticColourRules = () => {
+  const r = {
+    'semantic.color.background':
+      `Tier-2 surface fill on the neutral ladder, ${LADDER}. background.@ is the card surface, background.weak the page canvas. ` +
+      'Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth.',
+    'semantic.color.content':
+      `Tier-2 text and icon colour on the neutral ladder, ${LADDER}. content.@ is body copy, content.weak secondary text.`,
+    'semantic.color.border':
+      `Tier-2 border and divider colour on the neutral ladder, ${LADDER}; plus focus-ring, the focus indicator (draw it with the focus-ring recipe). ` +
+      'At contrast="more" border.@ becomes currentColor.',
+    'semantic.color.shadow': 'Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR).',
+    'semantic.color.transparent': 'Tier-2 translucent fills: none (no fill), weak (a light wash), backdrop (the scrim behind a modal).',
+    'semantic.color.data-viz': 'Polarity and de-emphasis mark colours for charts: positive, negative, muted.',
+    'semantic.color.data-viz.categorical': 'Series identity colours for charts, slots 1-8, assigned in order and never cycled. Slot 1 is the brand primary.',
+    'semantic.color.data-viz.sequential': 'One-hue magnitude ramp for charts; sequential.1 is the lowest value and sits nearest the surface.',
+    'semantic.color.interaction.hover': 'Hover film laid over any fill (never a step up the emphasis ladder): @ darkens a light surface or lightens a dark one; weak is the opposite film for filled surfaces.',
+    'semantic.color.interaction.pressed': 'Pressed film laid over any fill: same @ / weak pairing as hover, stronger.',
+  };
+  for (const prop of ['background', 'content', 'border']) {
+    r[`semantic.color.${prop}.disabled`] = `Tier-2 disabled ${prop} colour. Prefer semantic.opacity.disabled on the whole control.`;
+    for (const role of SEMANTIC_ROLES) {
+      r[`semantic.color.${prop}.${role}`] = `Tier-2 ${role} ${prop} colour, ${LADDER}. The role name is the component variant value.`;
+    }
+  }
+  for (const role of SEMANTIC_ROLES) {
+    r[`semantic.color.content.on.${role}`] = `Tier-2 ink on a filled ${role} surface (background.${role}.@): content.on.${role}.@. check:palette-contrast measures the pair.`;
+  }
+  return r;
+};
+
 export const FAMILY_USAGE_RULES = {
+  ...semanticColourRules(),
   // ---- tier-1 primitive scales (structural rule, parameterized by role) ----
   'primitive.animation.duration': TIER1_SCALE('motion-duration') + ' Keyed by milliseconds (duration.200 is 0.2s).',
   'primitive.animation.easing': TIER1_SCALE('easing-curve'),
@@ -294,18 +332,11 @@ export const FAMILY_USAGE_RULES = {
 
   // ---- tier-2 semantic color roles ----
   'theme.color.background': 'Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap.',
-  'theme.color.body': 'Tier-3 theme-level alias: the page canvas background, aliasing theme.color.background.neutral-weak. One member per mode (light/dark).',
   'theme.color.border': 'Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast="more" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled.',
   'theme.color.content': 'Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour.',
 
   // ---- tier-2 data visualization (charts) ----
-  'theme.color.dataviz.categorical': 'Series identity colours for charts, slots 1-8. Assign them IN ORDER to series 1..N — never cycled, never skipped, and never re-assigned when a filter hides a series (colour follows the entity, not its rank). Slot 1 is the brand primary (color.primary.500 in both modes); a brand whose primary shares a hue family with another slot restates that slot (southleft: slot 2 is blue, not orange). A 9th series never gets a new colour: fold the remainder into "Other" (theme.color.dataviz.muted) or split the chart into small multiples. The slot ORDER is what makes the set colour-blind safe: every ADJACENT pair is validated per mode for stacked segments, grouped bars and neighbouring lines. Charts where any two marks can touch (scatter, bubble, maps) are validated for slots 1-3 only, so cap them at three series. In light mode slots 3-5 measure below 3:1 against the card surface (on the page canvas some brands add slot 2), so a chart that uses them shows direct labels or its data-table view; scripts/check-dataviz-palette.mjs holds this list to the measured values. Mark colour only: values, labels and legend text use theme.color.content.* tokens.',
-  'theme.color.dataviz.sequential': 'Magnitude ramp in one blue hue: sequential.1 is the lowest value, sequential.5 the highest. Each mode takes its own steps so the low end recedes toward the surface (light: pale to deep; dark: deep to pale). Use it for heatmaps, choropleths and other continuous scales, and, on a card surface, for discrete ordered marks such as funnel stages or tiers: adjacent steps are at least 0.06 apart in OKLCH lightness and the step nearest the surface clears 2:1 on the card (on the light page canvas it does not, so ordinal marks belong on a card). Never for series identity (use categorical) and never for signed values (use positive / negative).',
-  'theme.color.dataviz': 'Polarity and de-emphasis mark colours for charts. positive: gains, up candles, bars above a baseline. negative: losses, down candles, bars below it. Each resolves to the same tier-1 step as theme.color.content.success-default / danger-default in that mode, so a mark and its delta text agree. The pair is NOT colour-blind safe on hue alone (under deuteranopia it falls to the 6-8 ΔE floor band), so always pair polarity with a sign, arrow or shape cue such as hollow vs filled candles. muted: a neutral gray for the "Other" bucket, a comparison or previous-period series, and de-emphasised marks; it clears 3:1 on the card and page surfaces in both modes. Use these when a series MEANS gain or loss and categorical for plain series, never both in one chart. Mark colour only: text uses theme.color.content.* tokens.',
 
-  'theme.color.inverse': 'Tier-2 inverse neutral scale (100-900) — the neutral ramp read from the OPPOSITE end to the current mode, so a surface can be deliberately inverted (dark card on a light page, light tooltip on a dark one) without a component hard-coding which physical ramp end that is. Legal CSS surface: color, background-color, border-color. Nine members per mode.',
-  'theme.color.header': 'Tier-3 theme-level alias for an app-header background: background.neutral-strong in light mode, background.neutral-default in dark. <al-header> does not read it — the component paints var(--al-header-background, var(--al-theme-color-background-neutral-default)) — so to retint a header set its --al-header-background hook, for example to var(--al-theme-color-header-background).',
-  'theme.color.shadow': 'Shadow tint colours (default, dark, light, neutral and the primary / secondary / tertiary hues) that the box-shadow composites embed. The token build resolves the tint and bakes it into each --al-box-shadow-* value, so reading or overriding one of these through var() does not retint a shadow at runtime.',
   'theme.icon': 'Icon box sizes, xs through xxxl plus the unsuffixed default. Legal CSS surface: width, height (set together on <al-icon>).',
   'theme.layout.height': 'Fixed shell height. header: the app-header bar, read by <al-header> as the fallback of its min-block-size. Chart plot heights live one level down, in theme.layout.height.chart, and sparkline heights in theme.layout.height.sparkline. Legal CSS surface: height, min-height, block-size.',
   'theme.layout.height.chart': 'Plot height for charts at their sm / md / lg sizes: the drawing area (marks plus axes and tick labels), not the heading, legend or data-table view around it. sm suits compact cards and side panels, md is the default card chart, lg a hero chart such as a price chart with a volume pane. Legal CSS surface: height, block-size, min-height.',
@@ -340,7 +371,6 @@ export const FAMILY_USAGE_RULES = {
   'theme.border.radius.role': 'Shape-axis corner-radius ROLES (action: buttons and interactive controls; control: form-control boxes; surface: containers; indicator: avatars and badge dots). Defined only in tier-2/axis/shape/<mode>.json and emitted as <al-theme> host rules, never on :root, so the brand-aware fallback each component writes wins when shape is unset: var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius<-step>)). Legal CSS surface: border-radius.',
 
   // ---- tier-3 ----
-  'theme.color': 'Tier-3 theme-level alias: focus-ring, the focus-indicator colour (aliases theme.color.border.primary-default), restatable per brand and mode. Consumed by the al-focus() / al-focus-inset() mixins as `outline: var(--al-theme-border-width-md) solid var(--al-theme-color-focus-ring)`. Legal CSS surface: outline, outline-color, border-color.',
 };
 
 // ---------------------------------------------------------------------------

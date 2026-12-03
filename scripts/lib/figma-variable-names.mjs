@@ -56,6 +56,15 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   // the collection's job ("Tier 1 | …"), not part of the variable name. Listed
   // per family, never as a bare `primitive.` -> `` rule, so the inverse below
   // cannot claim every unprefixed Figma name. After the v2 rows on purpose.
+  // v3 semantic colour: the `semantic.` root goes too. The specific families
+  // come first so the inverse below cannot read a semantic data-viz slot or a
+  // transparent fill as the primitive of the same folder.
+  Object.freeze(['semantic.color.data-viz.categorical.', 'color/data-viz/categorical/']),
+  Object.freeze(['semantic.color.data-viz.sequential.', 'color/data-viz/sequential/']),
+  Object.freeze(['semantic.color.data-viz.positive', 'color/data-viz/positive']),
+  Object.freeze(['semantic.color.data-viz.negative', 'color/data-viz/negative']),
+  Object.freeze(['semantic.color.data-viz.muted', 'color/data-viz/muted']),
+  Object.freeze(['semantic.color.transparent.', 'color/transparent/']),
   Object.freeze(['primitive.color.brand.', 'color/brand/']),
   Object.freeze(['primitive.color.utility.', 'color/utility/']),
   Object.freeze(['primitive.color.neutral.', 'color/neutral/']),
@@ -68,6 +77,8 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   Object.freeze(['primitive.z-index.', 'z-index/']),
   Object.freeze(['primitive.typography.', 'typography/']),
   Object.freeze(['primitive.animation.', 'animation/']),
+  // Last: the generic semantic colour rule, after every primitive `color/` row.
+  Object.freeze(['semantic.color.', 'color/']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */

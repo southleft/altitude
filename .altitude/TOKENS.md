@@ -84,7 +84,35 @@ goes through one emitter, `emitPairs()`, which applies three rules:
 
 The refactor was verified byte-identical against the previous `dist-v5/`.
 
-### Typography and motion primitives on v3 (TOK-08)
+### Semantic colour on v3 (TOK-10)
+
+`tier-02-semantic/color-scheme/{light,dark}.json` hold every semantic colour,
+`semantic.color.<property>[.<role>].<variant>` with `@` defaults (grammar in
+`TOKEN-ARCHITECTURE.md`). Each scheme aliases its own neutral ramp
+(`primitive.color.neutral.light` / `.dark`), and every token aliases a
+primitive directly: the v2 aliases between semantic tokens (focus ring, body
+background, shadow default) were resolved per scheme.
+
+- **Emitted:** `--al-semantic-color-*`, plus every v2 `--al-theme-color-*` name
+  with the same value (rename map), in the bundles and in the axis rules.
+- **New:** `semantic.color.interaction.{hover,pressed}.{@,weak}` films
+  (Mortar values, `COMPOSE_COLOR`) and `content.on.<role>` (was
+  `content.<role>-weak`).
+- **Fixed:** inside a nested `data-al-mode`, `--al-theme-color-focus-ring` and
+  `--al-theme-color-body-background` now flip with the scheme (they kept the
+  outer value before). Declared in `.altitude/token-equivalence-allowlist.json`.
+- **Removed:** the tier-2 `inverse.100–900` ramp and `header.background` (no
+  readers; two different rungs per scheme). The `inverse` role tokens stay in
+  `tier-2/theme/<scheme>/colors.json` until their readers move (TOK-12).
+- **Southleft** colour overrides moved to
+  `tier-02-semantic/brand/southleft/color-scheme/{light,dark}.json`, plus a
+  focus-ring rebind (its primary border is rung 500).
+- `check:token-equivalence` now compares pairs: 10,480 comparisons, 0 drift.
+- **Figma:** 240 in-place renames planned, `theme/color/…` → `color/…` in
+  `Tier 2 | Theme` (placed by code path, since v3 reuses the `color/` folder
+  name across tiers).
+
+
 
 `tier-01-primitive/typography.json`: `primitive.typography.{font-family,
 font-size, line-height, font-weight, font-style, letter-spacing,

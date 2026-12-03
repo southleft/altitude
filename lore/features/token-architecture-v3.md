@@ -31,3 +31,4 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-03: TOK-06 (#93) colour ramps moved (data-viz still to do); Figma renames-in-place and composed colours built (part of TOK-25, #113).
 - 2026-12-03: TOK-07 (#94) dimension primitives moved; equivalence gate hardened (empty-now is drift), legacy gate fails on any primitive name in built output.
 - 2026-12-03: TOK-08 (#95) typography atoms and motion primitives moved; shadows deferred to TOK-11 (#98).
+- 2026-12-03: TOK-10 (#97) semantic colour on v3 with @ defaults, per-scheme neutral ramps, films, content.on pairings; nested-scheme defect fixed; 240 Figma renames planned.

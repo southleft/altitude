@@ -114,7 +114,9 @@ function themeColor(rest, name) {
   if ((m = rest.match(/^dataviz-(categorical|sequential)-(\d+)$/))) return renamed(`semantic.color.data-viz.${m[1]}.${m[2]}`, { issue: 'TOK-10' });
   if ((m = rest.match(/^dataviz-(positive|negative|muted)$/))) return renamed(`semantic.color.data-viz.${m[1]}`, { issue: 'TOK-10' });
   if (rest === 'body-background') return renamed('semantic.color.background.weak', { note: 'Old tier-3 alias of background.neutral-weak.', issue: 'TOK-13' });
-  if (rest === 'header-background') return renamed('semantic.color.background.@', { note: 'Old tier-3 alias of background.neutral-default; the header itself gets --al-component-header-background.', issue: 'TOK-13' });
+  if (rest === 'header-background') {
+    return removed('No reader: al-header paints with its own hook (--al-header-background, then --al-component-header-background). It was also two different rungs per scheme (light neutral-strong, dark neutral-default), so no single semantic name could carry it.', { use: '--al-component-header-background (TOK-20) or semantic.color.background.@', issue: 'TOK-10' });
+  }
   if (rest === 'focus-ring') return renamed('semantic.color.border.focus-ring', { note: 'Assign --al-recipe-focus-ring-color to restyle the ring.', issue: 'TOK-14' });
   throw new Error(`build-rename-map: no rule for ${name}`);
 }

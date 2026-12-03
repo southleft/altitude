@@ -5,6 +5,16 @@
       "name": "--al-theme-color-shadow-light",
       "project": "altitude",
       "reason": "TOK-06 (#93): the v2 alpha primitive it aliased, color.neutral.alpha.300-30, was #e7e5de at 30%, not neutral.300 (#d5d3cc) at 30% like every other alpha token. Alpha primitives are gone; the token is now neutral.<scheme>.200 (the re-keyed 300) at 30%. No component or app reads it (only theme-engine/, which sets its own)."
+    },
+    {
+      "name": "--al-theme-color-focus-ring",
+      "nest": "nested",
+      "reason": "TOK-10 (#97), intended FIX of the known nested-scheme defect (.altitude/TOKENS.md, \"Alias tier-1 primitives, not another tier-2 token\"): the v2 token aliased another semantic token, so inside a nested data-al-mode it kept the OUTER scheme's value. Its successor aliases the primitive per scheme, so it now flips. Root contexts are unchanged."
+    },
+    {
+      "name": "--al-theme-color-body-background",
+      "nest": "nested",
+      "reason": "TOK-10 (#97), intended FIX of the known nested-scheme defect (.altitude/TOKENS.md, \"Alias tier-1 primitives, not another tier-2 token\"): the v2 token aliased another semantic token, so inside a nested data-al-mode it kept the OUTER scheme's value. Its successor aliases the primitive per scheme, so it now flips. Root contexts are unchanged."
     }
   ]
 }
