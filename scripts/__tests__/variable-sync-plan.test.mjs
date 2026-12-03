@@ -77,7 +77,7 @@ console.log('\n1. The plan');
   assert('a token the build never emits gets no codeSyntax and is hidden from publishing', italic?.codeSyntax.WEB === null && italic.hiddenFromPublishing === true);
   assert('…and a live variable with no CSS name still renames in place (frozen byPath)', italic?.renameFrom?.join() === 'typography/font-weight/italic');
   assert('opacity primitives are percentages, durations ms, font families one family', byName.get('opacity/40').values.Default === 40 && byName.get('animation/duration/200').values.Default === 200 && byName.get('typography/font-family/mono').values.Default === 'IBM Plex Mono');
-  assert('tier-1 primitives are offered in no picker', plan.variables.filter((v) => !['theme', 'semantic'].includes(v.path.split('.')[0])).every((v) => v.scopes.length === 0));
+  assert('tier-1 primitives are offered in no picker', plan.variables.filter((v) => !['theme', 'semantic', 'recipe'].includes(v.path.split('.')[0])).every((v) => v.scopes.length === 0));
   assert('backgrounds scope to fills, content to text/icon paints', byName.get('theme/color/background/weak').scopes.join() === 'FRAME_FILL,SHAPE_FILL' && byName.get('theme/color/content/@').scopes.join() === 'TEXT_FILL,SHAPE_FILL,STROKE_COLOR');
   assert('code-only / brand-only tokens are never created', ['z-index/100', 'typography/font-family/plex', 'breakpoint/md'].every((n) => byName.get(n)?.createIfMissing === false));
   assert('a v3 primitive carries its --al-primitive-* name and stays out of every picker', byName.get('color/brand/primary/500')?.codeSyntax.WEB === 'var(--al-primitive-color-brand-primary-500)' && byName.get('color/brand/primary/500')?.scopes.length === 0);

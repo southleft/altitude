@@ -198,7 +198,9 @@ function annotate(node, segs, ctx) {
     //                         emitted value changes if it is dropped
     //   org.altitude.brand    { reason } on a brand's tier-2 rebind; required
     //                         by check:token-tiers (brand-rebind)
-    for (const key of ['org.altitude.ramp', 'com.figma.expression', 'org.altitude.brand']) {
+    //   org.altitude.recipe   { property, fallback, negate } on a Tier 3 slot;
+    //                         the generated mixins change if it is dropped
+    for (const key of ['org.altitude.ramp', 'com.figma.expression', 'org.altitude.brand', 'org.altitude.recipe']) {
       if (existing[key]) ext[key] = existing[key];
     }
 

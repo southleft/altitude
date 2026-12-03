@@ -269,7 +269,10 @@
     "//check:skills": "Fails when .claude/skills/altitude-facts/GENERATED-FACTS.md has drifted from its sources — same discipline as check:llms and check:mcp-docs, applied to the agent skill instead of a doc page.",
     "//check:ruleset-contexts": "Are the main ruleset's required checks the jobs that actually run? GitHub matches a required check by its check-run NAME, and validates nothing: rename a job and the old context is still required, so the PR waits forever while every visible check is green. Add a job and forget the ruleset, and a red job blocks nothing. Both directions are checked. Needs the network (reads the live ruleset via gh) and falls back to the checked-in .github/rulesets/main.json, printing a NAMED not-verified line when neither is reachable.",
     "check:ruleset-contexts": "node scripts/check-ruleset-contexts.mjs",
-    "check:skills": "node scripts/build-agent-skill.mjs --check"
+    "check:skills": "node scripts/build-agent-skill.mjs --check",
+    "tokens:recipes": "node scripts/tokens/gen-recipe-mixins.mjs",
+    "check:recipe-mixins": "node scripts/tokens/gen-recipe-mixins.mjs --check",
+    "test:recipes": "node scripts/__tests__/recipe-browser.test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",

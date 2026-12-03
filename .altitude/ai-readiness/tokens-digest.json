@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1128,
+  "total": 1131,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "fontSizeNamingScheme": "numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)",
@@ -5340,6 +5340,23 @@
         "name": "--al-semantic-border-radius-xs",
         "value": "var(--al-primitive-border-radius-4)",
         "description": "Token in the primitive layer; resolves to 4px in light and dark alike."
+      }
+    ],
+    "semantic-border-style": [
+      {
+        "name": "--al-semantic-border-style-dashed",
+        "value": "var(--al-primitive-border-style-dashed)",
+        "description": "Token in the primitive layer; resolves to dashed in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-border-style-dotted",
+        "value": "var(--al-primitive-border-style-dotted)",
+        "description": "Token in the primitive layer; resolves to dotted in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-border-style-solid",
+        "value": "var(--al-primitive-border-style-solid)",
+        "description": "Token in the primitive layer; resolves to solid in light and dark alike."
       }
     ],
     "semantic-border-width": [

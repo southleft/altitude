@@ -217,6 +217,7 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'semantic.size', scopes: ['WIDTH_HEIGHT'], why: 'control and icon heights, max-widths, chart plot heights: width, height' },
   { prefix: 'semantic.border.radius', scopes: ['CORNER_RADIUS'], why: 'Legal CSS surface: border-radius' },
   { prefix: 'semantic.border.width', scopes: ['STROKE_FLOAT'], why: 'Legal CSS surface: border-width, outline-width' },
+  { prefix: 'semantic.border.style', scopes: [], why: 'border / outline style: no Figma property binds a variable to stroke style' },
   { prefix: 'semantic.opacity', scopes: ['OPACITY'], why: 'Legal CSS surface: opacity' },
   { prefix: 'semantic.animation', scopes: [], why: 'durations and easings: no Figma property can bind a variable to a transition' },
   { prefix: 'semantic.z-index', scopes: [], why: 'stacking order: code-only, never created in Figma (NOT_CREATED_IN_FIGMA)' },
@@ -224,6 +225,10 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'semantic.typography.font-size', scopes: ['FONT_SIZE'], why: 'Legal CSS surface: font-size' },
   { prefix: 'semantic.typography.line-height', scopes: ['LINE_HEIGHT'], why: 'Legal CSS surface: line-height' },
   { prefix: 'semantic.typography.font-weight', scopes: ['FONT_STYLE'], why: 'Legal CSS surface: font-weight (Figma holds the style name, e.g. "Bold")' },
+  // Tier 3 recipes (.altitude/RECIPES.md): a slot binds where its CSS property does.
+  { prefix: 'recipe.focus-ring.color', scopes: ['STROKE_COLOR'], why: 'outline-color' },
+  { prefix: 'recipe.focus-ring.style', scopes: [], why: 'outline-style: no Figma property binds a variable to stroke style' },
+  { prefix: 'recipe.focus-ring', scopes: ['STROKE_FLOAT'], why: 'outline-width, outline-offset' },
   { prefix: 'theme.space', scopes: ['GAP'], why: 'Legal CSS surface: margin, padding, gap' },
   { prefix: 'theme.size', scopes: ['WIDTH_HEIGHT'], why: 'control heights: width, height' },
   { prefix: 'theme.layout', scopes: ['WIDTH_HEIGHT'], why: 'Legal CSS surface: max-width (and chart plot heights)' },
@@ -601,6 +606,10 @@ export function builtNames(root = ROOT) {
   ];
   const names = new Set();
   for (const f of sources) for (const n of declaredNames(readFileSync(f, 'utf8'))) names.add(n);
+  // Recipe slots are never declared (.altitude/RECIPES.md): a slot exists when
+  // the generated mixins read it.
+  const recipes = join(lib, 'styles/core/mixins/_recipes.scss');
+  if (existsSync(recipes)) for (const m of readFileSync(recipes, 'utf8').matchAll(/var\((--al-recipe-[a-z0-9-]+)/g)) names.add(m[1]);
   return { names, sources: sources.map(rel) };
 }
 

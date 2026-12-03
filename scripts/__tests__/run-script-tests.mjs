@@ -64,6 +64,7 @@ const SUITE = [
   'loose-variant-cleanup.test.mjs',
   'validate-token-tiers.test.mjs',
   'stylelint-altitude-tiers.test.mjs',
+  'recipe-mixins.test.mjs',
   'token-equivalence.test.mjs',
   'token-legacy.test.mjs',
 ];
@@ -76,6 +77,7 @@ const RUN_ELSEWHERE = {
   'open-pencil-github-oauth.test.mjs': 'runs in .github/workflows/open-pencil.yml',
   'open-pencil-site-access.test.mjs': 'runs in .github/workflows/open-pencil.yml',
   'token-pipeline-tiers.test.mjs': 'needs style-dictionary (a dependency); runs as test:token-pipeline',
+  'recipe-browser.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
 };
 
 const results = [];

@@ -171,11 +171,13 @@ A recipe names the semantic roles several components wear together:
 `typography`.
 
 - Every slot is a single alias to one tier-2 token.
-- **Assignable, never readable.** A page or brand may set
+- **Assignable, never readable, never declared.** A page sets
   `--al-recipe-form-control-border-radius` on `:root` or a subtree and every
   wearer follows. Component source wears a recipe through a generated SCSS
   mixin (`@include al-recipe-form-control;`) and never writes
-  `var(--al-recipe-…)` itself.
+  `var(--al-recipe-…)` itself. No stylesheet declares a slot: the mixin reads
+  `var(--al-recipe-<slot>, var(--al-semantic-…))`, so the default resolves at
+  the wearer and follows a nested scheme. Details: [`RECIPES.md`](./RECIPES.md).
 - Create one when two or more components hand-assemble the same roles, or when
   one change should move many components. One component's need is tier 4.
 

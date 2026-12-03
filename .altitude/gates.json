@@ -831,6 +831,22 @@
       "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
+      "id": "test:recipes",
+      "npmScript": "test:recipes",
+      "command": "pnpm run test:recipes",
+      "purpose": "Recipe slots, proven in Chromium on the built bundles: unassigned they re-resolve in a nested scheme; assigned on a subtree or :root they restyle every wearer.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-legacy",
       "npmScript": "check:token-legacy",
       "command": "pnpm run check:token-legacy",
@@ -851,6 +867,22 @@
       "npmScript": "check:color-ramps",
       "command": "pnpm run check:color-ramps",
       "purpose": "Generated rungs of every tier-1 colour ramp must equal what gen-color-ramps.mjs derives from their authored neighbours.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "check:recipe-mixins",
+      "npmScript": "check:recipe-mixins",
+      "command": "pnpm run check:recipe-mixins",
+      "purpose": "styles/core/mixins/_recipes.scss must equal what gen-recipe-mixins.mjs generates from the Tier 3 recipes, and every slot must alias a semantic token with a CSS property.",
       "purposeSource": "package.json-comment",
       "needs": [
         "none"

@@ -12,7 +12,8 @@
  *     --al-semantic-fixture-gap) in every output;
  *   - primitives are emitted as `--al-primitive-*` and a semantic token is a
  *     var() chain to one (emitted, never read: the tier lint guards readers);
- *   - semantic and recipe references stay var() chains;
+ *   - semantic references stay var() chains; recipe slots are never declared
+ *     (the generated mixins read them with a semantic fallback);
  *   - the colour scheme file of each build is the one that applies, and the
  *     project bundle's mode block restates what differs;
  *   - a brand restating a primitive changes that brand's bundle only;
@@ -135,7 +136,7 @@ const southleft = read('css/project/southleft.css');
 console.log('\nnames follow the path, `@` dropped');
 ok(decl(dark, '--al-semantic-fixture-gap')[0] === 'var(--al-primitive-fixture-space-12)', '--al-semantic-fixture-gap is a var() chain to its primitive');
 ok(json['al-semantic-fixture-gap'] === 'var(--al-primitive-fixture-space-12)', 'and is in tokens.json');
-ok(decl(dark, '--al-recipe-fixture-slot')[0] === 'var(--al-semantic-fixture-gap)', 'a recipe slot stays a var() to its semantic token');
+ok(decl(dark, '--al-recipe-fixture-slot').length === 0 && !('al-recipe-fixture-slot' in json), 'a recipe slot is never declared (it re-resolves at the wearer; RECIPES.md)');
 
 console.log('\nprimitives are emitted');
 ok(decl(dark, '--al-primitive-fixture-space-12')[0] === '0.75rem' && json['al-primitive-fixture-space-12'] === '12px', 'a primitive is emitted under --al-primitive-* (space in rem in CSS, px in tokens.json, as v2 did)');

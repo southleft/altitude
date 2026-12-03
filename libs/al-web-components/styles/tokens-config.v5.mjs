@@ -508,7 +508,10 @@ const V3_BASE = (themeName) => [
   `${DTCG}/tier-01-primitive/*.json`,
   `${DTCG}/tier-02-semantic/*.json`,
   `${DTCG}/tier-02-semantic/color-scheme/${themeName}.json`,
-  `${DTCG}/tier-03-recipe/*.json`,
+  // tier-03-recipe/ is NOT a source: recipe slots are never declared. The
+  // generated mixins read them with a semantic fallback, so the default
+  // re-resolves in a nested scheme (scripts/tokens/gen-recipe-mixins.mjs,
+  // .altitude/RECIPES.md).
 ];
 
 const themeSources = (themeName) => [

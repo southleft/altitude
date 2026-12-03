@@ -17,6 +17,7 @@ graph LR
     decision_no_alpha_primitives["decision/no-alpha-primitives"]:::draft
     decision_no_inverse_tokens["decision/no-inverse-tokens"]:::draft
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
+    decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
@@ -44,6 +45,9 @@ graph LR
   decision_no_alpha_primitives --- decision_interaction_states_are_overlay_films
   decision_no_inverse_tokens --- feature_token_architecture_v3
   decision_primitives_are_private --- feature_token_architecture_v3
+  decision_recipe_slots_are_never_declared --- concept_recipe
+  decision_recipe_slots_are_never_declared --- decision_primitives_are_private
+  decision_recipe_slots_are_never_declared --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- decision_token_conventions_follow_workiva
   decision_token_conventions_follow_workiva --- feature_token_architecture_v3
@@ -51,6 +55,7 @@ graph LR
   concept_component_token --- feature_token_architecture_v3
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
+  decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12
   classDef superseded fill:#f3f4f6,stroke:#9ca3af,color:#6b7280,stroke-dasharray:4 3

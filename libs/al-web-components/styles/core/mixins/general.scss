@@ -3,6 +3,7 @@
 \*------------------------------------ */
 
 @use './typography' as *;
+@use './recipes' as *;
 
 /* ------------------------------------*\
   #VISIBILITY
@@ -228,21 +229,18 @@
 \*------------------------------------ */
 
 /**
- * Visible focus outline for elements.
- *
- * `--al-semantic-color-border-focus-ring` is a REAL tier-3 token (tokens/tier-3/theme/
- * {light,dark}/colors.json), so no hardcoded fallback belongs here. It used to
- * read `var(--al-semantic-color-border-focus-ring, var(--al-semantic-color-border-primary))`
- * against a name the pipeline never emitted — the fallback always won, which put
- * the focus-ring colour outside design-system control: no brand, mode or
- * `<al-theme>` host could restate it.
+ * Visible focus outline: the focus-ring recipe (tokens-dtcg/tier-03-recipe/
+ * focus-ring.json; .altitude/RECIPES.md). A page restyles every focus ring by
+ * assigning a slot, e.g. `--al-recipe-focus-ring-width: 3px`. A component that
+ * draws the ring inside its edge uses `al-focus-inset`, or assigns
+ * `--al-recipe-focus-ring-offset` on itself when the ring is drawn by a part
+ * that wears `al-focus`.
  */
 @mixin al-focus() {
-  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
-  outline-offset: var(--al-focus-outline-offset, var(--al-semantic-border-width-md));
+  @include al-recipe-focus-ring;
 }
 
 @mixin al-focus-inset() {
-  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
-  outline-offset: calc(#{var(--al-semantic-border-width-md)} * -1);
+  @include al-recipe-focus-ring;
+  @include al-recipe-focus-ring-inset;
 }
