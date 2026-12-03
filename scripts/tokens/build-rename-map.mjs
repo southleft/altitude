@@ -200,7 +200,7 @@ function rule(name) {
   }
   if (p === 'color-transparent-0') return priv('primitive.color.transparent', { issue: 'TOK-06' });
   if ((m = p.match(/^border-radius-(\d+|round)$/))) return priv(`primitive.border.radius.${m[1]}`, { issue: 'TOK-07' });
-  if (p === 'border-radius-pill') return priv('primitive.border.radius.9999', { issue: 'TOK-07' });
+  if (p === 'border-radius-pill') return priv('primitive.border.radius.999', { note: 'The pill radius is 999px, so its key is 999.', issue: 'TOK-07' });
   if ((m = p.match(/^border-width-(\d+)$/))) return priv(`primitive.border.width.${m[1]}`, { issue: 'TOK-07' });
   if ((m = p.match(/^opacity-(\d+)$/))) return priv(`primitive.opacity.${m[1]}`, { issue: 'TOK-07' });
   if ((m = p.match(/^z-index-(\d+)$/))) return priv(`primitive.z-index.${m[1]}`, { issue: 'TOK-07' });
@@ -214,7 +214,7 @@ function rule(name) {
   if ((m = p.match(/^text-decoration-([a-z]+)$/))) return priv(`primitive.typography.text-decoration.${m[1]}`, { issue: 'TOK-08' });
   if ((m = p.match(/^animation-duration-(\d+)$/))) return priv(`primitive.animation.duration.${Number(m[1]) * 100}`, { note: 'Re-keyed from x100ms to the ms value.', issue: 'TOK-08' });
   if ((m = p.match(/^animation-timing-([a-z-]+)$/))) return priv(`primitive.animation.easing.${m[1]}`, { issue: 'TOK-08' });
-  if ((m = p.match(/^animation-distance-(sm|md|lg)$/))) return priv(`primitive.space.${{ sm: 8, md: 24, lg: 64 }[m[1]]}`, { note: 'Joins the space ramp.', issue: 'TOK-08' });
+  if ((m = p.match(/^animation-distance-(sm|md|lg)$/))) return priv(`primitive.space.${{ sm: 8, md: 24, lg: 64 }[m[1]]}`, { note: 'Joins the space ramp; the legacy name keeps its px value.', issue: 'TOK-07' });
   if ((m = p.match(/^box-shadow-([a-z0-9-]+)$/))) {
     return priv('primitive.effect.shadow', { note: `Composite "${m[1]}" is split into offset / blur / spread primitives; the composite becomes semantic.effect.box-shadow.<rung>.`, issue: 'TOK-08' });
   }

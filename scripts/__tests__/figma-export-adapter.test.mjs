@@ -47,7 +47,7 @@ if (r) {
 
   console.log('\n2. Exactly the seeded value drift, in Figma units');
   assert('4 value drifts', r.valueDrift.length === 4);
-  assert('opacity.40: Figma 50 where code means 40%', /^50 \[Figma units; code expects 40\]$/.test(drift('opacity.40', 'primitive:-:default')?.figma ?? ''));
+  assert('opacity.40: Figma 50 where code means 40%', /^50 \[Figma units; code expects 40\]$/.test(drift('primitive.opacity.40', 'primitive:-:default')?.figma ?? ''));
   assert('animation.duration.2: 300 ms where code says 0.2s', /code expects 200\]/.test(drift('animation.duration.2')?.figma ?? ''));
   assert('font-family.editorial: a CSS stack where Figma needs one family', /code expects Georgia\]$/.test(drift('font-family.editorial')?.figma ?? ''));
   assert('neutral-weak drifts in DARK only (Light read from $extensions.modes)', !!drift('theme.color.background.neutral-weak', 'theme:-:dark') && !drift('theme.color.background.neutral-weak', 'theme:-:light'));
@@ -64,13 +64,13 @@ if (r) {
     ['animation.timing.standard', 'DTCG cubicBezier array vs Figma string'],
     ['breakpoint.md', '768px vs 768'],
     ['theme.color.border.primary-weak', 'composed colour: alias + opacity, from composedColor'],
-    ['opacity.100', 'percentage'],
+    ['primitive.opacity.100', 'percentage'],
   ]) {
     assert(`${path} matches (${why})`, !anywhere(path));
   }
 
   console.log('\n4. Scope of the comparison');
-  assert('a Figma-only variable is missing-in-code', r.missingInCode.length === 1 && r.missingInCode[0].path === 'border.radius.3');
+  assert('a Figma-only variable is missing-in-code', r.missingInCode.length === 1 && r.missingInCode[0].path === 'primitive.border.radius.3');
   assert('composite typography / shadow tokens (Figma STYLES) are not reported missing', !r.missingInFigma.some((e) => /^(theme\.)?(typography\.(preset|body|heading|display)|box-shadow)/.test(e.path)));
   assert('a token the fixture does not carry is still missing-in-figma', r.missingInFigma.some((e) => e.path === 'primitive.color.data-viz.blue.50'));
   assert('a token the file never carries by policy is listed, not reported missing', r.notCreatedByPolicy?.some((e) => e.path === 'font-family.plex') && !r.missingInFigma.some((e) => e.path === 'font-family.plex'));

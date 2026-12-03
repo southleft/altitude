@@ -69,9 +69,11 @@ export function compare({ baseline, current, renameMap, allow = [] }) {
     for (const name of names) {
       const was = norm(valueIn(baseline, key, name));
       const now = norm(valueIn(current, key, name));
-      // An old name the build no longer emits is the compat sheet's concern
-      // (TOK-05), reported there; here only a CHANGED value is drift.
-      if (now === '' || was === now) continue;
+      if (was === now) continue;
+      // Empty where there was a value is drift too (a var() to a name nothing
+      // declares computes to nothing), unless the rename map removed the name
+      // on purpose: check:token-legacy owns that list.
+      if (now === '' && renameMap.entries[name]?.status === 'removed') continue;
       const a = allowed(allow, name, key);
       if (a) used.add(a);
       else drift.push({ key, name, was, now });

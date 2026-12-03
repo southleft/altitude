@@ -226,6 +226,7 @@ const VALID_SCOPES = Object.freeze({
 /** Values a Figma FLOAT cannot carry honestly (scripts/build-figma-payload.mjs WRONG_AS_FLOAT). */
 const NO_VALUE_SYNC = Object.freeze({
   'border.radius.round': '50% is a pill; as a bare Figma FLOAT it would read as a 50px radius',
+  'primitive.border.radius.round': '50% is a pill; as a bare Figma FLOAT it would read as a 50px radius',
 });
 
 /**

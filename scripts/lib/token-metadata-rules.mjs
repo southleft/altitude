@@ -85,6 +85,7 @@ export const TYPE_CSS_PROPERTIES = {
   // section (accordion-panel, banner, dialog, tabs, command-palette and
   // others all set a border-width token on `border-top`/`border-bottom`/
   // `border-block-start` etc., not the bare `border-width` property).
+  borderStyle: ['border-style', 'outline-style', 'border', 'outline'],
   borderWidth: [
     'border-width',
     'outline-width',
@@ -126,6 +127,7 @@ export const TYPE_CSS_PROPERTY_ROOTS = {
   spacing: ['margin', 'padding', 'gap', 'top', 'right', 'bottom', 'left', 'inset'],
   borderRadius: ['border-radius'],
   borderWidth: ['border-width', 'outline-width'],
+  borderStyle: ['border-style', 'outline-style'],
   boxShadow: ['box-shadow'],
   fontSizes: ['font-size', 'font'],
   lineHeights: ['line-height', 'font'],
@@ -147,7 +149,7 @@ export function otherTypeCssProperties(pathStr) {
   if (pathStr.includes('animation.distance')) return ['transform'];
   if (pathStr.includes('animation.timing')) return ['animation-timing-function', 'transition-timing-function'];
   if (pathStr.includes('animation.transition')) return ['transition'];
-  if (pathStr.startsWith('z-index')) return ['z-index'];
+  if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index')) return ['z-index'];
   return [];
 }
 export function otherTypeCssPropertyRoots(pathStr) {
@@ -155,7 +157,7 @@ export function otherTypeCssPropertyRoots(pathStr) {
   if (pathStr.includes('animation.distance')) return ['transform'];
   if (pathStr.includes('animation.timing')) return ['animation-timing-function', 'transition-timing-function', 'animation', 'transition'];
   if (pathStr.includes('animation.transition')) return ['transition'];
-  if (pathStr.startsWith('z-index')) return ['z-index'];
+  if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index')) return ['z-index'];
   return [];
 }
 
@@ -216,15 +218,12 @@ const typographyPreset = (size) =>
 /** family dot-path -> usage string. Omit rather than pad — see file header. */
 export const FAMILY_USAGE_RULES = {
   // ---- tier-1 primitive scales (structural rule, parameterized by role) ----
-  'animation.distance': TIER1_SCALE('motion-distance'),
   'animation.duration': TIER1_SCALE('motion-duration'),
   'animation.timing': TIER1_SCALE('easing-curve'),
   // PRUNED 2026-09-02 (307106f0 folded them into the theme layer, so these
   // families no longer exist in the tree): `base`, `icon`, `layout.max-width`,
   // `space`, `theme.layout.width`. A rule matching nothing is dead weight that
   // reads as documentation; generate-token-metadata.mjs now warns about them.
-  'border.radius': TIER1_SCALE('border-radius'),
-  'border.width': TIER1_SCALE('border-width'),
   'box-shadow': TIER1_SCALE('elevation') + ' Composite (x/y/blur/spread/color). The colour sub-value is resolved and baked into each emitted value at build time, so a theme.color.shadow token cannot retint a shadow at runtime.',
   breakpoint: TIER1_SCALE('breakpoint') + ' Consumed by al-scss-vars as Sass breakpoint() function inputs, not as CSS custom properties — do not expect a `--al-breakpoint-*` var() reader.',
   'font-family': TIER1_SCALE('font-family') + ' `primary` is the v2 UI face (Public Sans); `mono` leads with IBM Plex Mono and carries the metadata layer (table headers, token names, timestamps). `plex` exists so the southleft brand can keep IBM Plex Sans after `primary` moved — it is not a face for new work.',
@@ -232,9 +231,9 @@ export const FAMILY_USAGE_RULES = {
   'font-weight': TIER1_SCALE('font-weight'),
   'letter-spacing': TIER1_SCALE('letter-spacing') + ' Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md.',
   'line-height': TIER1_SCALE('line-height'),
-  opacity: TIER1_SCALE('opacity') + ' The contrast axis switches theme.opacity.disabled between opacity.40 (contrast="normal") and opacity.100 (contrast="more").',
+  'primitive.opacity': TIER1_SCALE('opacity') + ' Keyed 0-100, valued 0-1. The contrast axis switches semantic disabled opacity between primitive.opacity.40 (normal) and .100 (more).',
   'text-decoration': TIER1_SCALE('text-decoration') + ' Only the -underline typography presets carry a non-none value, and every emitter filters the -italic and -underline presets out of its output, so no emitted token references this family.',
-  'z-index': TIER1_SCALE('stacking-order'),
+  'primitive.z-index': TIER1_SCALE('stacking-order') + ' 0-1000 in steps of 100, plus top and bottom.',
 
   // ---- tier-1 color ramps ----
   //
@@ -248,6 +247,11 @@ export const FAMILY_USAGE_RULES = {
   // tokens got NO `org.primer.llm.usage` at all — and the generator dropped
   // them without a word. `generate-token-metadata.mjs` now FAILS on an
   // unmatched family, so this block can no longer rot quietly.
+  'primitive.space': TIER1_SCALE('space') + ' Value-keyed (space.16 is 16px), no gaps. Every semantic space token and density mode aliases it.',
+  'primitive.size': TIER1_SCALE('size') + ' Value-keyed (size.40 is 40px): control heights, icon sizes, max-widths, chart and header heights.',
+  'primitive.border.radius': TIER1_SCALE('border-radius') + ' Value-keyed (radius.8 is 8px); 999 is the pill, round is 50%.',
+  'primitive.border.width': TIER1_SCALE('border-width') + ' Value-keyed (width.1 is 1px).',
+  'primitive.border.style': TIER1_SCALE('border-style') + ' The CSS border-style keywords a semantic border style may alias.',
   // v3 primitives (.altitude/TOKEN-ARCHITECTURE.md § Tier 1). Private: never
   // emitted, resolved into the semantic tokens of each project bundle.
   'primitive.color.brand.primary': v3Ramp('brand.primary', 'brand-primary'),

@@ -67,6 +67,11 @@ export const FIGMA_NAME_PREFIXES = Object.freeze([
   Object.freeze(['primitive.color.neutral.', 'color/neutral/']),
   Object.freeze(['primitive.color.transparent', 'color/transparent']),
   Object.freeze(['primitive.color.data-viz.', 'color/data-viz/']),
+  Object.freeze(['primitive.space.', 'space/']),
+  Object.freeze(['primitive.size.', 'size/']),
+  Object.freeze(['primitive.border.', 'border/']),
+  Object.freeze(['primitive.opacity.', 'opacity/']),
+  Object.freeze(['primitive.z-index.', 'z-index/']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */

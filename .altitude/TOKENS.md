@@ -84,7 +84,27 @@ goes through one emitter, `emitPairs()`, which applies three rules:
 
 The refactor was verified byte-identical against the previous `dist-v5/`.
 
-### Colour primitives on v3 (TOK-06)
+### Dimension primitives on v3 (TOK-07)
+
+Value-keyed ramps (the key is the value) in `tier-01-primitive/`:
+`space` (0–160px, no gaps), `size` (every control, icon, max-width, chart and
+header height in use), `border.radius` (0–32 plus 999 for the pill and
+`round` = 50%), `border.width` (0–4), `border.style` (solid / dashed / dotted),
+`opacity` (keyed 0–100, valued 0–1) and `z-index` (0–1000 plus top / bottom).
+Tier 2 no longer holds a raw pixel: `theme.space.*`, the density axis,
+`theme.icon.*`, `theme.size.control*` and `theme.layout.*` alias these.
+
+- `animation.distance.{sm,md,lg}` folded into `space.{8,24,64}`; the legacy
+  names keep their px text because the emitter formats a legacy name by the
+  v2 rule for THAT name (only `space` names became rem).
+- Axis rules inline a primitive's value (`var(--al-primitive-…)` would resolve
+  to nothing). `check:token-legacy` now fails if any built file names a
+  primitive, and `check:token-equivalence` treats "had a value, now empty" as
+  drift: the first version of this change slipped a primitive `var()` into
+  `axes.json` past a gate that skipped empty values.
+- Breakpoints are untouched until TOK-11 (they are Sass variables).
+
+
 
 `tier-01-primitive/color.json` holds every colour ramp:
 `primitive.color.brand.{primary,secondary}` and

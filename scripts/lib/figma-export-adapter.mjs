@@ -52,7 +52,8 @@ export function isFigmaConsoleExport(raw) {
 /** The checker's code-side bucket for a token file (mirrors contextFor() in check-figma-drift.mjs). */
 function bucketForFile(rel) {
   const parts = rel.split('/');
-  if (parts[0] === 'tier-1') return 'primitive';
+  if (/^tier-0?1(-primitive)?$/.test(parts[0])) return 'primitive';
+  if (parts[1] === 'color-scheme') return 'theme';
   if (parts[1] === 'theme') return parts[0] === 'tier-3' ? 'composed' : 'theme';
   return 'semantic';
 }

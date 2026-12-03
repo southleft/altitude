@@ -148,8 +148,10 @@ function* jsonFiles(dir) {
 /** Derive {collection, mode, brand} from a token file's path under TOKENS_DIR. */
 function contextFor(relFile) {
   const parts = relFile.split('/');
-  const tier = parts[0];
-  if (tier === 'tier-1') return { collection: 'primitive', mode: 'default', brand: null };
+  // v3 folders (.altitude/TOKEN-ARCHITECTURE.md) normalise to the v2 names.
+  const tier = parts[0].replace(/^tier-0?(\d+)(-[a-z]+)?$/, 'tier-$1');
+  if (parts[1] === 'color-scheme') return { collection: 'theme', mode: parts[2].replace(/\.json$/, ''), brand: null };
+  if (tier === 'tier-1' && parts[1] !== 'brand') return { collection: 'primitive', mode: 'default', brand: null };
   if (parts[1] === 'theme') {
     return { collection: tier === 'tier-3' ? 'composed' : 'theme', mode: parts[2], brand: null };
   }
@@ -190,7 +192,7 @@ function loadCodeEntries(tokensDir) {
     // (compact/cozy/comfortable all name theme.space.sm). Figma has no axis
     // collections yet, so reading them as `semantic` would report the
     // non-default modes as drift. Code-only until they are pushed.
-    if (rel.startsWith('tier-2/axis/')) continue;
+    if (rel.startsWith('tier-2/axis/') || rel.startsWith('tier-02-semantic/axis/')) continue;
     const ctx = contextFor(rel);
     const json = JSON.parse(readFileSync(file, 'utf8'));
     flattenTokenTree(json, '', ctx, rel, out);
@@ -528,6 +530,14 @@ if (consoleExport) {
   adapterNotes = adapted.notes;
 } else {
   allFigmaEntries = parseFigmaExport(figmaRaw);
+  // Figma names drop the v3 tier root (`opacity/40` is primitive.opacity.40):
+  // a structured export path that only exists under a root is that token.
+  const codePaths = new Set(allCodeEntries.map((e) => e.path));
+  for (const e of allFigmaEntries) {
+    if (codePaths.has(e.path)) continue;
+    const rooted = ['primitive', 'semantic', 'recipe'].map((r) => `${r}.${e.path}`).find((p) => codePaths.has(p));
+    if (rooted) e.path = rooted;
+  }
 }
 const figmaEntries = allFigmaEntries.filter(inProjectScope);
 const scopedFigmaEntries = figmaEntries.filter((e) => e.collection !== 'unknown');

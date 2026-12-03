@@ -4,7 +4,7 @@
       "width": {
         "@": {
           "comment": "1px, not 2. southleft.com draws every rule as a hairline — the header underline, the section rules, the card outlines, the footer's top border are all 1px there. The brand shipped 2px, which doubled every one of them; at 1440 the header underline measured 2px against the reference's 1px. `md` stays 4px for the deliberately heavy accents.",
-          "$value": "{border.width.1}",
+          "$value": "{primitive.border.width.1}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -40,7 +40,7 @@
           }
         },
         "md": {
-          "$value": "{border.width.4}",
+          "$value": "{primitive.border.width.4}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -78,7 +78,7 @@
       },
       "radius": {
         "xs": {
-          "$value": "{border.radius.2}",
+          "$value": "{primitive.border.radius.2}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -101,7 +101,7 @@
           }
         },
         "@": {
-          "$value": "{border.radius.2}",
+          "$value": "{primitive.border.radius.2}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -124,7 +124,7 @@
           }
         },
         "md": {
-          "$value": "{border.radius.4}",
+          "$value": "{primitive.border.radius.4}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -147,7 +147,7 @@
           }
         },
         "lg": {
-          "$value": "{border.radius.4}",
+          "$value": "{primitive.border.radius.4}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -170,7 +170,7 @@
           }
         },
         "role-surface": {
-          "$value": "{border.radius.4}",
+          "$value": "{primitive.border.radius.4}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -193,7 +193,7 @@
           }
         },
         "role-action": {
-          "$value": "{border.radius.pill}",
+          "$value": "{primitive.border.radius.999}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {

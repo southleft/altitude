@@ -28,7 +28,7 @@
                     "literal": "#8EA6FF"
                   }
                 },
-                "variableId": "VariableID:2:42"
+                "variableId": "VariableID:2:46"
               }
             },
             "$type": "color",
@@ -46,7 +46,7 @@
                     "literal": "#2E5CE6"
                   }
                 },
-                "variableId": "VariableID:2:44"
+                "variableId": "VariableID:2:48"
               }
             },
             "$type": "color",
@@ -68,7 +68,7 @@
                     "literal": "#1D1D1A"
                   }
                 },
-                "variableId": "VariableID:2:70"
+                "variableId": "VariableID:2:74"
               }
             },
             "$type": "color",
@@ -86,7 +86,7 @@
                     "literal": "#131311"
                   }
                 },
-                "variableId": "VariableID:2:72"
+                "variableId": "VariableID:2:76"
               }
             },
             "$type": "color",
@@ -106,7 +106,7 @@
                     "literal": "#FFFFFF"
                   }
                 },
-                "variableId": "VariableID:2:73"
+                "variableId": "VariableID:2:77"
               }
             },
             "$type": "color",
@@ -124,7 +124,7 @@
                     "literal": "#F1F0EA"
                   }
                 },
-                "variableId": "VariableID:2:74"
+                "variableId": "VariableID:2:78"
               }
             },
             "$type": "color",
@@ -155,7 +155,7 @@
                   "literal": 300
                 }
               },
-              "variableId": "VariableID:2:5"
+              "variableId": "VariableID:2:2"
             }
           },
           "$type": "duration",
@@ -175,7 +175,7 @@
                   "literal": "ease"
                 }
               },
-              "variableId": "VariableID:2:11"
+              "variableId": "VariableID:2:8"
             }
           },
           "$type": "string",
@@ -193,7 +193,7 @@
                   "literal": "cubic-bezier(0.45,0.05,0.25,0.95)"
                 }
               },
-              "variableId": "VariableID:2:18"
+              "variableId": "VariableID:2:15"
             }
           },
           "$type": "string",
@@ -234,7 +234,7 @@
                   "literal": 1
                 }
               },
-              "variableId": "VariableID:2:29"
+              "variableId": "VariableID:2:33"
             }
           },
           "$type": "dimension",
@@ -255,7 +255,7 @@
                 "literal": 768
               }
             },
-            "variableId": "VariableID:2:33"
+            "variableId": "VariableID:2:37"
           }
         },
         "$type": "dimension",
@@ -275,7 +275,7 @@
                 "literal": 50
               }
             },
-            "variableId": "VariableID:2:135"
+            "variableId": "VariableID:2:142"
           }
         },
         "$type": "number",
@@ -293,11 +293,49 @@
                 "literal": 100
               }
             },
-            "variableId": "VariableID:2:133"
+            "variableId": "VariableID:2:137"
           }
         },
         "$type": "number",
         "$value": 100
+      }
+    },
+    "space": {
+      "8": {
+        "$description": "old description",
+        "$extensions": {
+          "figma-console-mcp": {
+            "collectionId": "VariableCollectionId:1:0",
+            "figmaResolvedType": "FLOAT",
+            "lastSyncedAt": "2026-11-29T00:00:00.000Z",
+            "lastSyncedValue": {
+              "Default": {
+                "literal": 8
+              }
+            },
+            "variableId": "VariableID:2:190"
+          }
+        },
+        "$type": "dimension",
+        "$value": 8
+      },
+      "16": {
+        "$description": "old description",
+        "$extensions": {
+          "figma-console-mcp": {
+            "collectionId": "VariableCollectionId:1:0",
+            "figmaResolvedType": "FLOAT",
+            "lastSyncedAt": "2026-11-29T00:00:00.000Z",
+            "lastSyncedValue": {
+              "Default": {
+                "literal": 16
+              }
+            },
+            "variableId": "VariableID:2:177"
+          }
+        },
+        "$type": "dimension",
+        "$value": 16
       }
     },
     "theme": {
@@ -318,7 +356,7 @@
                 "scopes": [
                   "STROKE_FLOAT"
                 ],
-                "variableId": "VariableID:2:147"
+                "variableId": "VariableID:2:203"
               }
             },
             "$type": "dimension",
@@ -342,7 +380,7 @@
               "scopes": [
                 "OPACITY"
               ],
-              "variableId": "VariableID:2:299"
+              "variableId": "VariableID:2:355"
             }
           },
           "$type": "number",
@@ -359,17 +397,17 @@
               "lastSyncedAt": "2026-11-29T00:00:00.000Z",
               "lastSyncedValue": {
                 "Default": {
-                  "literal": 16
+                  "reference": "{tier-1-primitive.space.16}"
                 }
               },
               "scopes": [
                 "GAP"
               ],
-              "variableId": "VariableID:2:303"
+              "variableId": "VariableID:2:359"
             }
           },
           "$type": "dimension",
-          "$value": 16
+          "$value": "{tier-1-primitive.space.16}"
         },
         "xs": {
           "$description": "old description",
@@ -380,17 +418,17 @@
               "lastSyncedAt": "2026-11-29T00:00:00.000Z",
               "lastSyncedValue": {
                 "Default": {
-                  "literal": 8
+                  "reference": "{tier-1-primitive.space.8}"
                 }
               },
               "scopes": [
                 "GAP"
               ],
-              "variableId": "VariableID:2:309"
+              "variableId": "VariableID:2:365"
             }
           },
           "$type": "dimension",
-          "$value": 8
+          "$value": "{tier-1-primitive.space.8}"
         }
       }
     },
@@ -408,7 +446,7 @@
                   "literal": "Georgia, Cambria, serif"
                 }
               },
-              "variableId": "VariableID:2:314"
+              "variableId": "VariableID:2:370"
             }
           },
           "$type": "fontFamily",
@@ -426,7 +464,7 @@
                   "literal": "Public Sans"
                 }
               },
-              "variableId": "VariableID:2:318"
+              "variableId": "VariableID:2:374"
             }
           },
           "$type": "fontFamily",
@@ -446,7 +484,7 @@
                   "literal": 14
                 }
               },
-              "variableId": "VariableID:2:325"
+              "variableId": "VariableID:2:381"
             }
           },
           "$type": "dimension",
@@ -466,7 +504,7 @@
                   "literal": 1
                 }
               },
-              "variableId": "VariableID:2:342"
+              "variableId": "VariableID:2:398"
             }
           },
           "$type": "dimension",
@@ -486,7 +524,7 @@
                   "literal": 20
                 }
               },
-              "variableId": "VariableID:2:346"
+              "variableId": "VariableID:2:402"
             }
           },
           "$type": "dimension",
@@ -524,7 +562,7 @@
                   "Light": "{tier-1-primitive.animation.duration.2}"
                 },
                 "primaryMode": "Dark",
-                "variableId": "VariableID:2:137"
+                "variableId": "VariableID:2:193"
               }
             },
             "$type": "duration",
@@ -557,7 +595,7 @@
                   "FRAME_FILL",
                   "SHAPE_FILL"
                 ],
-                "variableId": "VariableID:2:164"
+                "variableId": "VariableID:2:220"
               }
             },
             "$type": "color",
@@ -586,7 +624,7 @@
                   "FRAME_FILL",
                   "SHAPE_FILL"
                 ],
-                "variableId": "VariableID:2:166"
+                "variableId": "VariableID:2:222"
               }
             },
             "$type": "color",
@@ -616,7 +654,7 @@
                 "scopes": [
                   "STROKE_COLOR"
                 ],
-                "variableId": "VariableID:2:208"
+                "variableId": "VariableID:2:264"
               }
             },
             "$type": "color",
@@ -672,7 +710,7 @@
                 "scopes": [
                   "STROKE_COLOR"
                 ],
-                "variableId": "VariableID:2:211"
+                "variableId": "VariableID:2:267"
               }
             },
             "$type": "color",
@@ -701,7 +739,7 @@
               "scopes": [
                 "STROKE_COLOR"
               ],
-              "variableId": "VariableID:2:263"
+              "variableId": "VariableID:2:319"
             }
           },
           "$type": "color",

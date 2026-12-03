@@ -62,7 +62,10 @@ console.log('\ndrift');
   ok(compare({ baseline: baseline(), current: gone, renameMap: map() }).drift.some((d) => d.name === '(context)'), 'a context that disappeared is drift');
   const removed = baseline();
   delete removed.base.a['--al-theme-dur'];
-  ok(compare({ baseline: baseline(), current: removed, renameMap: map() }).drift.length === 0, 'an old name no longer emitted is not drift (the compat gate owns that)');
+  ok(compare({ baseline: baseline(), current: removed, renameMap: map() }).drift.some((d) => d.name === '--al-theme-dur'), 'an old name that now computes to nothing is drift (e.g. a var() to a name nothing declares)');
+  const m2 = map();
+  m2.entries['--al-theme-dur'] = { status: 'removed', reason: 'x' };
+  ok(compare({ baseline: baseline(), current: removed, renameMap: m2 }).drift.length === 0, '…unless the rename map removed it on purpose');
 }
 
 console.log('\nequivalence');

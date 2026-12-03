@@ -214,8 +214,9 @@ export function validate({ files, grammar }) {
     if (spec.valueKeyed) {
       let prev = -Infinity;
       for (const k of numericKeys) {
-        const v = numeric(ramp.rungs.get(String(k)).node.$value);
-        if (v === null) continue;
+        const raw = numeric(ramp.rungs.get(String(k)).node.$value);
+        if (raw === null) continue;
+        const v = spec.valueScale ? Math.round((raw / spec.valueScale) * 1e6) / 1e6 : raw;
         if (v !== k) fail('ramp-completeness', file, `${ramp.at}.${k}`, `key ${k} does not equal its value ${v}`);
         if (v <= prev) fail('ramp-completeness', file, `${ramp.at}.${k}`, 'ramp is not ascending');
         prev = v;

@@ -67,7 +67,7 @@ console.log('\n3. Structured fixture — value-drift, possible-renames, missing-
 
   if (report) {
     // value-drift: primitive opacity.40 (code 0.4 vs figma 0.5)
-    const opacityDrift = report.valueDrift.find((d) => d.path === 'opacity.40' && d.context === 'primitive:-:default');
+    const opacityDrift = report.valueDrift.find((d) => d.path === 'primitive.opacity.40' && d.context === 'primitive:-:default');
     assert('value-drift: opacity.40 flagged (code 0.4 vs figma 0.5)', !!opacityDrift);
     if (opacityDrift) assert('value-drift: reports both raw values side by side', opacityDrift.code === '0.4' && opacityDrift.figma === '0.5');
 
@@ -106,7 +106,7 @@ console.log('\n3. Structured fixture — value-drift, possible-renames, missing-
     assert('possible-renames: renamed pair excluded from missing-in-code', !report.missingInCode.some((e) => e.path === 'typography.font-family.legacy-editorial'));
 
     // plain add/remove (not renames — values don't match anything on the other side)
-    assert('missing-in-figma: opacity.100 (real code token, not mirrored in the fixture)', report.missingInFigma.some((e) => e.path === 'opacity.100' && e.context === 'primitive:-:default'));
+    assert('missing-in-figma: opacity.100 (real code token, not mirrored in the fixture)', report.missingInFigma.some((e) => e.path === 'primitive.opacity.100' && e.context === 'primitive:-:default'));
     assert('missing-in-code: opacity.87 (figma-only, no code counterpart)', report.missingInCode.some((e) => e.path === 'opacity.87' && e.context === 'primitive:-:default'));
 
     // brand scoping symmetry: the default project is "altitude", so

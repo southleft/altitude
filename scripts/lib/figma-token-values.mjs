@@ -65,6 +65,7 @@ export const FIGMA_TYPE = Object.freeze({
   fontWeights: 'STRING',
   textDecoration: 'STRING',
   textCase: 'STRING',
+  borderStyle: 'STRING',
 });
 
 /** Real tokens, but styles rather than variables. */

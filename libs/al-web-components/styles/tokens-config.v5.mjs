@@ -373,6 +373,18 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
   const native = new Set(live.filter((t) => !isPrimitive(t)).map((t) => `--${themePrefix}-${formatToken(t)[0]}`));
   const legacy = (names, value) =>
     (names ?? []).filter((n) => !native.has(n)).map((n) => [n, value]);
+  // A legacy name is written the way the v2 build wrote THAT name: the px ->
+  // rem conversion keys on the name (`space`), so `--al-theme-space-xs` stays
+  // 0.5rem while `--al-animation-distance-sm`, now primitive.space.8, stays 8px.
+  const legacyFor = (names, token, value) =>
+    (names ?? [])
+      .filter((n) => !native.has(n))
+      .map((n) => {
+        const raw = tokenValue(token);
+        const rem = spaceToRem && typeof raw === 'string' && /^-?[\d.]+px$/.test(raw.trim());
+        if (!rem) return [n, value];
+        return [n, n.includes('space') && !n.includes('base') ? formatSpaceValue(raw) : raw];
+      });
 
   return live.flatMap((token) => {
     const [name, formatted] = formatToken(token);
@@ -381,7 +393,7 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
       value = formatSpaceValue(tokenValue(token));
     }
 
-    if (isPrimitive(token)) return legacy(legacyByPrimitive.get(token.path.join('.')), value);
+    if (isPrimitive(token)) return legacyFor(legacyByPrimitive.get(token.path.join('.')), token, value);
 
     const expression = token.$extensions?.['com.figma.expression'];
     let referenceName = null;
@@ -905,7 +917,8 @@ async function buildAxes({ baseSources }) {
               throw new Error(`[tokens:v5] ${spec.axis}/${mode}.json#${t.path.join('.')}: an axis value is a literal or ONE whole alias`);
             }
             const [ref] = getReferences(original, dict.tokens, { usesDtcg: true });
-            declared = `var(--${themePrefix}-${ref.name})`;
+            // A primitive is private (never emitted), so its value is inlined.
+            declared = isPrimitive(ref) ? cssLiteral(t.$value) : `var(--${themePrefix}-${ref.name})`;
           } else if (original && typeof original === 'object' && !Array.isArray(original)) {
             throw new Error(`[tokens:v5] ${spec.axis}/${mode}.json#${t.path.join('.')}: composite values must be css:"omit"`);
           } else {

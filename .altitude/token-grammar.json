@@ -281,7 +281,7 @@
           20,
           24,
           32,
-          9999
+          999
         ],
         "named": [
           "round"
@@ -314,7 +314,9 @@
           80,
           90,
           100
-        ]
+        ],
+        "valueScale": 0.01,
+        "note": "Keyed 0-100, valued 0-1 (the v2 emission); the validator compares value / valueScale with the key."
       },
       "z-index": {
         "valueKeyed": true,
@@ -330,6 +332,10 @@
           800,
           900,
           1000
+        ],
+        "named": [
+          "top",
+          "bottom"
         ]
       },
       "typography.font-size": {
@@ -370,6 +376,13 @@
       "effect.shadow.spread": {
         "valueKeyed": true,
         "brandOwned": true
+      },
+      "border.style": {
+        "named": [
+          "solid",
+          "dashed",
+          "dotted"
+        ]
       }
     },
     "namedFamilies": [
