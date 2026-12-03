@@ -2,49 +2,15 @@
   "semantic": {
     "border": {
       "width": {
-        "@": {
-          "comment": "1px, not 2. southleft.com draws every rule as a hairline — the header underline, the section rules, the card outlines, the footer's top border are all 1px there. The brand shipped 2px, which doubled every one of them; at 1440 the header underline measured 2px against the reference's 1px. `md` stays 4px for the deliberately heavy accents.",
-          "$value": "{primitive.border.width.1}",
-          "$type": "dimension",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "borderWidth"
-            },
-            "org.primer.llm": {
-              "usage": "Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "border-width",
-                "outline-width",
-                "border",
-                "border-top",
-                "border-right",
-                "border-bottom",
-                "border-left",
-                "border-block",
-                "border-block-start",
-                "border-block-end",
-                "border-inline",
-                "border-inline-start",
-                "border-inline-end",
-                "outline"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-07-28"
-            },
-            "com.adobe.id": {
-              "uuid": "02709d4f-53ef-455f-bbf2-125521dae338"
-            }
-          }
-        },
         "md": {
           "$value": "{primitive.border.width.4}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "borderWidth"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft draws its heavier border at 4px."
             },
             "org.primer.llm": {
               "usage": "Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width."
@@ -84,6 +50,9 @@
             "org.altitude.token": {
               "cssType": "borderRadius"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft shape: 2px and 4px radii on surfaces and controls, pill actions."
+            },
             "org.primer.llm": {
               "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
             },
@@ -106,6 +75,9 @@
           "$extensions": {
             "org.altitude.token": {
               "cssType": "borderRadius"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft shape: 2px and 4px radii on surfaces and controls, pill actions."
             },
             "org.primer.llm": {
               "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
@@ -130,6 +102,9 @@
             "org.altitude.token": {
               "cssType": "borderRadius"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft shape: 2px and 4px radii on surfaces and controls, pill actions."
+            },
             "org.primer.llm": {
               "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
             },
@@ -152,6 +127,9 @@
           "$extensions": {
             "org.altitude.token": {
               "cssType": "borderRadius"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft shape: 2px and 4px radii on surfaces and controls, pill actions."
             },
             "org.primer.llm": {
               "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
@@ -176,6 +154,9 @@
             "org.altitude.token": {
               "cssType": "borderRadius"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft shape: 2px and 4px radii on surfaces and controls, pill actions."
+            },
             "org.primer.llm": {
               "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
             },
@@ -198,6 +179,9 @@
           "$extensions": {
             "org.altitude.token": {
               "cssType": "borderRadius"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft shape: 2px and 4px radii on surfaces and controls, pill actions."
             },
             "org.primer.llm": {
               "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."

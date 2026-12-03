@@ -3,6 +3,18 @@
 > **Scope.** What a `brand` token set is allowed to override, which overrides
 > actually reach a rendered component, and which ones are silently inert.
 > Companion to [`TOKENS.md`](./TOKENS.md), which covers the pipeline itself.
+>
+> **v3 layout (TOK-09, 2026-12-03).** §3–§6 below describe the v3 token tree
+> (`.altitude/TOKEN-ARCHITECTURE.md`). §1, §2 and §7–§9 still quote v2 paths
+> and names; their rewrite is #110. Until then, read v2 paths through this map:
+>
+> | v2 | v3 |
+> |---|---|
+> | `tier-2/brand/<b>/color-primitives.json` | `tier-01-primitive/brand/<b>/color.json` (whole ramps) |
+> | `tier-2/brand/<b>/mode/<m>/colors.json`, `colors.json` | `tier-02-semantic/brand/<b>/color-scheme/<m>.json` |
+> | `tier-2/brand/<b>/borders.json`, `shadows.json` | `tier-02-semantic/brand/<b>/border.json`, `effect.json` |
+> | `tier-2/brand/<b>/typography-primitives.json` | unchanged until the typography recipe (#106) |
+> | `theme.*` paths | `semantic.*` (legacy `--al-theme-*` names still emitted) |
 
 A brand in Altitude is **the whole look**, not the accent hue. Since 2026-09-10
 (#42) a brand is not an attribute: it is a design system's token set, built
@@ -198,33 +210,23 @@ Preset → mixin traffic, so you know which presets are worth overriding:
 
 ## 3. Shadows recompute per brand
 
-`tokens-dtcg/tier-1/shadows.json` colours every drop-shadow stop with
-`{theme.color.shadow.default}` — a **tier-2** reference from a tier-1 token
-(pre-existing inversion). The `--al-box-shadow-N` literals are therefore
-recomputed at build time from whatever `theme.color.shadow.default` resolves to
-in that bundle, so a brand can re-tint every shadow by overriding that single
-colour token.
+Each `semantic.effect.box-shadow.*` is composed from geometry primitives
+(`primitive.effect.shadow.{offset-x,offset-y,blur,spread}`) and the colour
+`semantic.color.shadow.@` through COMPOSE_COLOR alphas. A brand re-tints every
+shadow by rebinding that one colour per scheme (Southleft does), and reshapes
+them by rebinding `semantic.effect.box-shadow.*` in `effect.json`.
 
 ---
 
 ## 4. Spacing: what a brand may touch
 
-| Token | Owner | Reason |
-|---|---|---|
-| `theme.space.xxxs` (11) | **brand** | |
-| `theme.space.xxs` (50) | **brand** | |
-| `theme.space.xs` (88) | **brand** | |
-| `theme.space.@` (84) | **brand** | |
-| `theme.space.sm` (22) | **density** | `tokens-dtcg/tier-2/axis/density/*.json` |
-| `theme.space.md` (5) | **density** | `tokens-dtcg/tier-2/axis/density/*.json` |
-| `theme.space.lg` (11) | **density** | `tokens-dtcg/tier-2/axis/density/*.json` |
+`semantic.space.{sm,md,lg}` are owned by the density axis
+(`tier-02-semantic/axis/density/*.json`). A `:host([density=…])` declaration on
+`<al-theme>` outranks the brand bundle's `:root` block, so a brand rebind of
+them is dead the moment `density` is written. The rest of the space ladder is
+free.
 
-A `:host([density=…])` declaration on `<al-theme>` outranks the brand bundle's
-`:root` block, so brand overrides of `sm`/`md`/`lg` are dead the moment the
-`density` attribute is written. Luckily the density axis owns the three
-least-used spacing tokens; the four highest-traffic ones are free.
-
-**Rule: a brand set must not contain `theme.space.{sm,md,lg}`.**
+**Rule: a brand set must not rebind `semantic.space.{sm,md,lg}`.**
 
 ---
 
@@ -232,60 +234,56 @@ least-used spacing tokens; the four highest-traffic ones are free.
 
 | Axis | Owns | Where |
 |---|---|---|
-| `mode` | every token whose value differs between light and dark (most of `theme.color.*`) | the `[data-al-mode='light']` / `[data-al-mode='dark']` blocks of `project/<brand>.css`, built from `tokens-dtcg/tier-2/theme/<mode>/`, `tier-3/theme/<mode>/` and the brand's `mode/<mode>/` files; `<al-theme>` mirrors `mode` onto itself as `data-al-mode` |
-| `density` | `theme.space.{sm,md,lg}` | `tokens-dtcg/tier-2/axis/density/` |
-| `contrast` | `theme.color.border.neutral-default`, `theme.opacity.disabled` | `tokens-dtcg/tier-2/axis/contrast/` |
-| `motion` | legacy `theme.animation.duration.{@,long}` + the `-role-{fast,base,slow}` / `-timing-role-{standard,emphasized}` tokens (spec 2026-08-20-token-axes-expansion) | `tokens-dtcg/tier-2/axis/motion/` |
-| `shape` | `theme.border.radius.role.{action,control,surface,indicator}` (spec 2026-08-20-token-axes-expansion) | `tokens-dtcg/tier-2/axis/shape/` |
-| `brand` | everything else in §1.1 | `styles/tokens-dtcg/tier-2/brand/<brand>/*.json` |
+| `mode` | every token whose value differs between light and dark (most of `semantic.color.*`) | the `[data-al-mode]` blocks of `project/<brand>.css`, built from `tier-02-semantic/color-scheme/<mode>.json` and the brand's `color-scheme/<mode>.json`; `<al-theme>` mirrors `mode` onto itself as `data-al-mode` |
+| `density` | `semantic.space.{sm,md,lg}` | `tier-02-semantic/axis/density/` |
+| `contrast` | `semantic.color.border.@`, `semantic.opacity.disabled` | `tier-02-semantic/axis/contrast/` |
+| `motion` | `semantic.animation.{duration,easing,transition}.*` | `tier-02-semantic/axis/motion/` |
+| `shape` | `semantic.border.radius.{action,control,surface,indicator}` | `tier-02-semantic/axis/shape/` |
+| `brand` | its tier-1 ramps, plus sparse tier-2 rebinds | `tier-01-primitive/brand/<brand>/`, `tier-02-semantic/brand/<brand>/` |
 
 `shape` and the `motion` role tokens are documented in full in
 [`AXES.md`](./AXES.md) — that file, not this section, is the source of truth
-for how they compose with `brand` (the "brand-as-recipe" rule) and why they
-carry no tier-2 `:root` default of their own.
+for how they compose with `brand` (the "brand-as-recipe" rule).
 
 ---
 
 ## 6. The brand contract (R3)
 
-A brand token set lives in
-`libs/al-web-components/styles/tokens-dtcg/tier-2/brand/<brand>/` and may contain:
+A brand differs from Altitude by its **primitives**; the semantic aliases are
+shared. `check:token-tiers` enforces every rule marked ✓
+(`brand-completeness`, `brand-rebind`; `.altitude/token-grammar.json` § brand).
 
-| File | Token paths | Tier |
+| Where | What | Tier |
 |---|---|---|
-| `colors.json` | `theme.color.*` | tier-2 semantic |
-| `borders.json` | `theme.border.{radius,width}.*` | tier-2 semantic |
-| `spacing.json` | `theme.space.{xxxs,xxs,xs,@}` **only** | tier-2 semantic |
-| `shadows.json` | `theme.box-shadow.*` | tier-2 semantic |
-| `typography-primitives.json` | `typography.preset.N.*` | **tier-1 — the documented exception (§2)** |
+| `tier-01-primitive/brand/<brand>/*.json` | whole restated ramps from the brand-owned units: `color.brand.*`, `color.utility.*`, `color.neutral.{light,dark}`, plus any `brandOwned` ramp in the grammar | 1 |
+| `tier-02-semantic/brand/<brand>/color-scheme/{light,dark}.json` | colour rebinds, per scheme | 2 |
+| `tier-02-semantic/brand/<brand>/{border,effect}.json` | radius, border-width and shadow rebinds (value-keyed primitives cannot be restated, so shape differences are rebinds) | 2 |
+| `tier-2/brand/<brand>/typography-primitives.json` | type presets, until #106 turns them into recipe slots | v2 exception (§2) |
 
 Rules:
 
-1. **Reference, never literal.** Every brand value must be a `{…}` reference to
-   a tier-1 primitive. If the primitive you need does not exist, add it to
-   `tokens-dtcg/tier-1/*.json` — additively, never renaming or re-valuing an
-   existing stop.
-2. **Typography goes through tier-1 presets** (§2). A `theme.typography.*`
-   override is inert; never write one.
-3. **No `theme.space.{sm,md,lg}`** (§4).
-4. **No `theme.border.radius.sm`** — zero consumers (§1.2).
-5. **Leave `theme.border.radius.round` at 50%** unless you intend square
-   avatars, toggles and spinners.
-6. **Tracking goes through the preset too** — a preset's `letterSpacing` is
-   emitted as its `-letter-spacing` companion property, which the typography
-   mixins read (§2). (Until the companion existed, tracking was dropped and
-   this rule said it was not a lever.)
-7. `altitude` is the **neutral reference**. It is what an adopter renders with
-   only `css/main.css` loaded (whose `:root` carries the base dark tokens), so
-   its bundles must stay byte-identical to the base theme bundles apart from
-   additive tokens. Do not give altitude character.
-8. **Overriding the primary ramp changes the chart palette.** Categorical slot
-   1 (`theme.color.dataviz.categorical.1`) is `color.primary.500`. If the new
-   primary shares a hue family with another categorical slot, restate that slot
-   in `mode/<mode>/colors.json` with a `color.dataviz.*` primitive — southleft's
-   orange-red primary displaces slot 2's orange with `color.dataviz.blue.450`
-   (light) / `.400` (dark). `pnpm run check:dataviz-palette` fails until the set
-   is legible again (see `TOKENS.md` § Data-visualization tokens).
+1. ✓ **A ramp is restated whole or not at all**, so a brand cannot leave a gap.
+2. ✓ **Only brand-owned units at tier 1.** A one-off brand value is a rebind.
+3. ✓ **A rebind names a path the base defines** (a semantic, scheme or axis
+   file) and aliases a primitive; never a literal.
+4. ✓ **A rebind carries a reason**:
+   `$extensions["org.altitude.brand"].reason`.
+5. ✓ **No inert rebinds.** A path equal to the base in every scheme is deleted.
+6. ✓ **Both scheme files carry the same paths** (mode-parity). A rebind needed
+   in one scheme restates the base alias in the other, with the reason
+   "Restates the base alias…".
+7. ✓ **Never a recipe slot or a component token.**
+8. **No `semantic.space.{sm,md,lg}`** (§4).
+9. `altitude` is the **neutral reference**: it has no brand files. Do not give
+   it character.
+10. **Overriding the primary ramp changes the chart palette.** Categorical slot
+    1 is the brand primary. If it shares a hue family with another slot, rebind
+    that slot per scheme: Southleft's red primary moves slot 2 from orange to
+    `primitive.color.data-viz.blue.{500,400}`. `pnpm run check:dataviz-palette`
+    fails until the set is legible again.
+11. **Measure contrast after changing a ramp.** A red primary does not have
+    blue's lightness: `pnpm run check:palette-contrast` measures
+    `background.primary` against `content.on.primary` per brand and scheme.
 
 ---
 

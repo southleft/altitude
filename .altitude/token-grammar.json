@@ -729,7 +729,7 @@
     }
   },
   "brand": {
-    "rule": "A brand restates tier-1 units. Tier-2 rebinds are sparse, colour-only, present in every scheme, each with a reason. A brand never sets a recipe slot or a component token.",
+    "rule": "A brand restates tier-1 units (the brand-owned ramps). Tier-2 rebinds are sparse: each names a path the base defines, carries $extensions[\"org.altitude.brand\"].reason, and changes the value in at least one scheme; a brand scheme file carries the same paths in every scheme. Non-colour rebinds (radius, border width, shadow) are allowed because those primitives are value-keyed, so a brand cannot restate them. A brand never sets a recipe slot or a component token.",
     "completeness": "A brand-owned ramp (primitive.ramps[*].brandOwned) is restated whole or not at all.",
     "brands": [
       "altitude",

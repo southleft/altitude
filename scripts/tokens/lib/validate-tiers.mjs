@@ -26,6 +26,7 @@ export const CHECKS = [
   'name-collision',
   'composed-color',
   'brand-completeness',
+  'brand-rebind',
   'recipe-integrity',
 ];
 
@@ -238,6 +239,52 @@ export function validate({ files, grammar }) {
         fail('brand-completeness', [...mine.rungs.values()][0].file, mine.at, `brand "${brand}" restates this ramp without rung(s): ${lacking.join(', ')}; restate it whole or not at all`);
       }
     }
+    // A brand's primitives are restated units only: a one-off brand primitive
+    // is a value with no ramp, which is what tier 2 rebinds are for.
+    const ownedUnits = rampNames.filter(([, s]) => s.brandOwned).map(([n]) => `primitive.${n}.`);
+    for (const t of tokens.filter((x) => x.brand === brand && x.tier === 'primitive')) {
+      if (!ownedUnits.some((u) => t.path.startsWith(u))) fail('brand-completeness', t.file, t.path, `brand "${brand}" sets a primitive outside the brand-owned units (token-grammar.json primitive.ramps[*].brandOwned)`);
+    }
+  }
+
+  // ---- brand-rebind ------------------------------------------------------
+  // A tier-2 brand override is a REBIND: it names a path the base already
+  // defines (a semantic file, a scheme file or an axis mode), says why, and
+  // changes something. Per scheme, the brand's mode files must carry the same
+  // paths (mode-parity), so a rebind needed in one scheme restates the base
+  // alias in the other; a path equal to the base in every scheme is inert.
+  const recipeRoot = grammar.tiers.recipe.root;
+  const baseValues = new Map(); // path -> Map(scheme|'' -> json)
+  for (const t of tokens) {
+    if (t.brand || t.tier !== 'semantic') continue;
+    const scheme = t.mode?.group.endsWith(':scheme') ? t.mode.mode : '';
+    if (!baseValues.has(t.path)) baseValues.set(t.path, new Map());
+    baseValues.get(t.path).set(scheme, JSON.stringify(t.node.$value));
+  }
+  const rebinds = new Map(); // brand|path -> [{ t, scheme }]
+  for (const t of tokens) {
+    if (!t.brand || t.tier !== 'semantic' || roots[t.path.split('.')[0]] !== 'semantic') continue;
+    if (t.path.startsWith(`${recipeRoot}.`) || t.path.startsWith('component.')) {
+      fail('brand-rebind', t.file, t.path, 'a brand never sets a recipe slot or a component token');
+      continue;
+    }
+    const base = baseValues.get(t.path);
+    if (!base) {
+      fail('brand-rebind', t.file, t.path, 'rebinds a path the base does not define');
+      continue;
+    }
+    if (!t.node.$extensions?.['org.altitude.brand']?.reason) fail('brand-rebind', t.file, t.path, 'a brand rebind carries $extensions["org.altitude.brand"].reason');
+    const key = `${t.brand}|${t.path}`;
+    if (!rebinds.has(key)) rebinds.set(key, []);
+    rebinds.get(key).push({ t, scheme: t.mode?.mode ?? '' });
+  }
+  for (const list of rebinds.values()) {
+    const base = baseValues.get(list[0].t.path);
+    const same = list.every(({ t, scheme }) => {
+      const b = base.get(scheme) ?? base.get('') ?? [...base.values()][0];
+      return b === JSON.stringify(t.node.$value);
+    });
+    if (same) fail('brand-rebind', list[0].t.file, list[0].t.path, 'inert: equals the base value in every scheme it is set; delete it');
   }
 
   // ---- naming-grammar ----------------------------------------------------

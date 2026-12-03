@@ -1428,6 +1428,13 @@
       "file": "tier-1/shadows.json",
       "date": "2026-12-03",
       "reason": "No reader. Elevation is semantic.effect.box-shadow.*, composed from primitive.effect.shadow.* geometry; a tier-1 composite that names a semantic colour breaks the tier rule."
+    },
+    {
+      "uuid": "02709d4f-53ef-455f-bbf2-125521dae338",
+      "path": "semantic.border.width.@",
+      "file": "tier-02-semantic/brand/southleft/border.json",
+      "date": "2026-12-03",
+      "reason": "Inert Southleft rebind: it restated the base alias ({primitive.border.width.1}), so the brand renders the same without it. TOK-09 brand-rebind check forbids inert rebinds."
     }
   ]
 }

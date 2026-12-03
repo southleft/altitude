@@ -196,7 +196,9 @@ function annotate(node, segs, ctx) {
     //   com.figma.expression  { function: "COMPOSE_COLOR", alpha } makes a
     //                         translucent colour (the Workiva convention); the
     //                         emitted value changes if it is dropped
-    for (const key of ['org.altitude.ramp', 'com.figma.expression']) {
+    //   org.altitude.brand    { reason } on a brand's tier-2 rebind; required
+    //                         by check:token-tiers (brand-rebind)
+    for (const key of ['org.altitude.ramp', 'com.figma.expression', 'org.altitude.brand']) {
       if (existing[key]) ext[key] = existing[key];
     }
 

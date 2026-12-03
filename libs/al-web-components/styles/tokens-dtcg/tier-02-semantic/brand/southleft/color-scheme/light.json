@@ -10,6 +10,9 @@
               "org.altitude.token": {
                 "cssType": "color"
               },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
               "org.primer.llm": {
                 "usage": "Tier-2 primary background colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
               },
@@ -46,6 +49,9 @@
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
               },
               "org.primer.llm": {
                 "usage": "Tier-2 primary background colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
@@ -85,6 +91,9 @@
             "org.altitude.token": {
               "cssType": "color"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 surface fill on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). background.@ is the card surface, background.weak the page canvas. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth."
             },
@@ -122,6 +131,9 @@
             "org.altitude.token": {
               "cssType": "color"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 surface fill on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). background.@ is the card surface, background.weak the page canvas. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth."
             },
@@ -151,6 +163,46 @@
               "uuid": "7b94b830-c1f8-40c8-b558-d552b2a2fe4b"
             }
           }
+        },
+        "@": {
+          "$value": "{primitive.color.neutral.light.0}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). background.@ is the card surface, background.weak the page canvas. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2024-03-14"
+            },
+            "com.adobe.id": {
+              "uuid": "fa47796e-10bf-435d-a58d-001125308f10"
+            }
+          }
         }
       },
       "content": {
@@ -162,6 +214,9 @@
               "$extensions": {
                 "org.altitude.token": {
                   "cssType": "color"
+                },
+                "org.altitude.brand": {
+                  "reason": "Ink on the Southleft primary fill is primary 900 in both schemes (Altitude: neutral 0 in light)."
                 },
                 "org.primer.llm": {
                   "usage": "Tier-2 ink on a filled primary surface (background.primary.@): content.on.primary.@. check:palette-contrast measures the pair."
@@ -203,6 +258,9 @@
               "org.altitude.token": {
                 "cssType": "color"
               },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
               "org.primer.llm": {
                 "usage": "Tier-2 primary content colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
               },
@@ -239,6 +297,9 @@
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
               },
               "org.primer.llm": {
                 "usage": "Tier-2 primary content colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
@@ -278,6 +339,9 @@
             "org.altitude.token": {
               "cssType": "color"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 text and icon colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). content.@ is body copy, content.weak secondary text."
             },
@@ -307,6 +371,46 @@
               "uuid": "68c9aa79-98aa-41d7-b497-b27d150c1818"
             }
           }
+        },
+        "weak": {
+          "$value": "{primitive.color.neutral.light.600}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 text and icon colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). content.@ is body copy, content.weak secondary text."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2024-03-14"
+            },
+            "com.adobe.id": {
+              "uuid": "f30f962b-d868-4e67-b8ef-068d9f52b987"
+            }
+          }
         }
       },
       "border": {
@@ -317,6 +421,9 @@
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
               },
               "org.primer.llm": {
                 "usage": "Tier-2 primary border colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
@@ -356,6 +463,9 @@
             "org.altitude.token": {
               "cssType": "color"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
             },
@@ -392,6 +502,9 @@
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
               "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
@@ -430,6 +543,9 @@
             "org.altitude.token": {
               "cssType": "color"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
             },
@@ -467,6 +583,9 @@
             "org.altitude.token": {
               "cssType": "color"
             },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
             },
@@ -500,10 +619,12 @@
         "focus-ring": {
           "$value": "{primitive.color.brand.primary.500}",
           "$type": "color",
-          "$description": "Brand rebind: southleft draws its primary border on rung 500, and the focus ring follows it (as it did in v2, where it aliased border.primary-default).",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
             },
             "org.primer.llm": {
               "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
@@ -548,6 +669,9 @@
               "function": "COMPOSE_COLOR",
               "alpha": 30
             },
+            "org.altitude.brand": {
+              "reason": "Southleft shadows are a light neutral tint, not near-black."
+            },
             "org.primer.llm": {
               "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
             },
@@ -587,6 +711,9 @@
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Slot 1 is the brand primary (red for Southleft), so slot 2 moves from orange to blue to stay apart from it."
               },
               "org.primer.llm": {
                 "usage": "Series identity colours for charts, slots 1-8, assigned in order and never cycled. Slot 1 is the brand primary."
