@@ -6,7 +6,7 @@ priority: now
 summary: Restructure tokens into primitive, semantic, recipe and generated component tiers, matching Mortar, Figma and Workiva, with a validation layer.
 code: [libs/al-web-components/styles/tokens-dtcg/, libs/al-web-components/styles/tokens-config.v5.mjs]
 related: [decision/token-names-renamed-with-compat, decision/token-conventions-follow-workiva, decision/extend-token-pipeline, concept/recipe, concept/component-token]
-verified: 2026-12-03T09:11
+verified: 2026-12-03T09:34
 ---
 
 ## Why
@@ -27,3 +27,4 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-03: naming decisions settled in #88 (danger, emphasis ladder, private primitives, no inverse, overlay films). Figma mapping groundwork added as TOK-25: variables are renamed in place by token uuid and synced per tier issue.
 - 2026-12-03: building.
 - 2026-12-03: TOK-01, TOK-02, TOK-03 built on branch `tokens` (uncommitted): spec + grammar + rename map (670 names), tier validator in no-regress mode (806 findings baselined), computed-value baseline (80 contexts) and equivalence gate.
+- 2026-12-03: TOK-04 (#91) committed: build loads v3 tier roots, primitives private, legacy names emitted, output byte-identical. TOK-05 (#92): check:token-legacy + codemod:token-rename.

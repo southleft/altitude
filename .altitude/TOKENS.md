@@ -59,6 +59,8 @@ adds three gates. None changes what the build emits yet:
 pnpm run check:token-rename-map     # .altitude/token-rename-map.json is current (old -> new for all 670 emitted names)
 pnpm run check:token-tiers          # tier rules vs .altitude/token-grammar.json; --no-regress against tier-findings.json
 pnpm run check:token-equivalence    # computed values in Chromium vs .altitude/baselines/tokens/computed.json (needs build:tokens)
+pnpm run check:token-legacy         # every v2 name still declared, or deliberately removed (needs build:tokens)
+pnpm run codemod:token-rename       # dry run: call sites the rename map can move; --write applies (TOK-12)
 ```
 
 ### v3 tier roots in the build (TOK-04)

@@ -64,6 +64,7 @@ const SUITE = [
   'loose-variant-cleanup.test.mjs',
   'validate-token-tiers.test.mjs',
   'token-equivalence.test.mjs',
+  'token-legacy.test.mjs',
 ];
 
 /** Self-tests that live here but run somewhere else, and why. */

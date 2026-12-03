@@ -3,7 +3,7 @@ title: Token architecture tooling
 status: draft
 summary: Grammar file, rename-map generator and tier validator that define and gate the four-tier token architecture.
 aliases: []
-code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs]
+code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs, scripts/__tests__/token-legacy.test.mjs]
 depends_on: []
 related: []
 verified: 2026-12-03T09:08
@@ -18,6 +18,7 @@ Defines the four-tier token architecture as data and gates the migration toward 
 - `.altitude/token-grammar.json` is the hand-authored source for the closed lists (tiers, ramps and required rungs, colour properties/roles/variants, ladders, recipes, Figma collections). `.altitude/TOKEN-ARCHITECTURE.md` explains them.
 - `scripts/tokens/build-rename-map.mjs` generates `.altitude/token-rename-map.json` from the tracked token snapshot: one entry per old name, status `renamed | private | restructured | removed`. A name no rule matches throws.
 - `scripts/tokens/lib/validate-tiers.mjs` is the pure rule set; `validate-token-tiers.mjs` runs it on the real tree. It runs `--no-regress` against `.altitude/baselines/tokens/tier-findings.json` until the migration lands.
+- `scripts/tokens/check-token-legacy.mjs` checks every non-removed v2 name is still declared in every project bundle; `codemod-token-rename.mjs` rewrites `renamed` call sites and reports the rest. Both use `scripts/tokens/lib/legacy.mjs`.
 - `scripts/tokens/capture-computed-tokens.mjs` measures every custom property in Chromium per project x scheme x nesting x axis mode; `check-token-equivalence.mjs` compares with `.altitude/baselines/tokens/computed.json`.
 
 ## Boundaries
