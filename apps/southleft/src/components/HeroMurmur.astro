@@ -59,7 +59,7 @@
       // mode switch or a derived theme repaints correctly — and so this file
       // stays clear of the altitude-only gate's no-hex rule.
       ctx.strokeStyle = accent
-        ? cssVar('--al-color-danger-500') || cssVar('--al-semantic-color-background-primary')
+        ? cssVar('--al-primitive-color-utility-danger-500') || cssVar('--al-semantic-color-background-primary')
         : cssVar('--al-semantic-color-border-weak');
       ctx.fillStyle = ctx.strokeStyle;
       ctx.globalAlpha = accent ? 0.5 : 0.55;

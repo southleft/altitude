@@ -163,25 +163,25 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 #### `bottom-right`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 #### `top-left`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 #### `top-right`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 ## Code
 

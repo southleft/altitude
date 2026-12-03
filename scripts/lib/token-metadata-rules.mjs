@@ -150,7 +150,7 @@ export function otherTypeCssProperties(pathStr) {
   if (pathStr.includes('animation.distance')) return ['transform'];
   if (pathStr.includes('animation.timing') || pathStr.includes('animation.easing')) return ['animation-timing-function', 'transition-timing-function'];
   if (pathStr.includes('animation.transition')) return ['transition'];
-  if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index')) return ['z-index'];
+  if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index') || pathStr.startsWith('semantic.z-index')) return ['z-index'];
   return [];
 }
 export function otherTypeCssPropertyRoots(pathStr) {
@@ -158,7 +158,7 @@ export function otherTypeCssPropertyRoots(pathStr) {
   if (pathStr.includes('animation.distance')) return ['transform'];
   if (pathStr.includes('animation.timing') || pathStr.includes('animation.easing')) return ['animation-timing-function', 'transition-timing-function', 'animation', 'transition'];
   if (pathStr.includes('animation.transition')) return ['transition'];
-  if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index')) return ['z-index'];
+  if (pathStr.startsWith('z-index') || pathStr.startsWith('primitive.z-index') || pathStr.startsWith('semantic.z-index')) return ['z-index'];
   return [];
 }
 
@@ -344,6 +344,12 @@ export const FAMILY_USAGE_RULES = {
   'semantic.size.max-width': 'Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant="constrained"> for its size steps. Legal CSS surface: max-width.',
   'semantic.opacity': 'disabled: 0.40 at contrast="normal", raised to 1.00 (tier-1 opacity.100) at contrast="more". Both values are the modes of the contrast axis, tier-2/axis/contrast/normal.json and more.json, emitted as <al-theme> host rules. Legal CSS surface: opacity, on any component signalling a disabled state. The chart area wash lives one level down, in theme.opacity.dataviz.',
   'semantic.size.height': 'Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size.',
+  'semantic.z-index': 'Stacking order by role. Page layers: base, dropdown and sticky (400), fixed, modal-backdrop, popover and toast (500), modal, tooltip and top (above everything). Several roles share a number because they keep their v2 values; pick by role, not by number. Legal CSS surface: z-index.',
+  'semantic.z-index.raised': 'A part lifted over its neighbours inside a component (a focused control, a slider thumb, a pinned header row, a badge over its anchor): @ 100, strong 200, stronger 300, strongest 400. Shadow DOM does not isolate stacking, so these still compete with page layers. Legal CSS surface: z-index.',
+  'semantic.typography.font-family': 'Type face by role: primary (UI), secondary (display), mono (metadata: table headers, token names, timestamps). Legal CSS surface: font-family. A whole text style is a typography preset (recipe, #106); read an atom only to set one property.',
+  'semantic.typography.font-size': 'Font-size ladder, 2xs (10px) to 4xl (48px), @ = 16px body. Legal CSS surface: font-size. A whole text style is a typography preset (recipe, #106); read an atom only to set one property.',
+  'semantic.typography.line-height': 'Line-height ladder, 2xs (14px) to 4xl (52px), @ = 24px body. Legal CSS surface: line-height.',
+  'semantic.typography.font-weight': 'Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight.',
   'semantic.space': 'Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap.',
 
   // ---- tier-2 typography roles ----
@@ -362,8 +368,9 @@ export const FAMILY_USAGE_RULES = {
   'semantic.border.radius': 'Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius.',
   'semantic.border.width': 'Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width.',
   'semantic.effect.box-shadow': 'Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow.',
-  'semantic.animation.duration': 'Semantic motion durations (the unsuffixed default and long), aliasing tier-1 animation.duration.*. They are the fallback of the motion-axis duration roles: the motion mixins read var(--al-theme-animation-duration-role-<role>, var(--al-theme-animation-duration)), with -long behind slow. Legal CSS surface: animation-duration, transition-duration.',
-  'semantic.animation.easing': 'Single semantic easing-curve role, same var(--role, var(--legacy)) wiring as duration. Legal CSS surface: animation-timing-function, transition-timing-function.',
+  'semantic.animation.duration': 'Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration.',
+  'semantic.animation.easing': 'Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function.',
+  'semantic.animation.distance': 'Travel distance for the motion presets (sm 8px, md 24px, lg 64px). Override one on an element to change how far it moves. Legal CSS surface: translate, transform.',
   'semantic.animation.transition': 'Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md.',
 
   // ---- tier-3 ----

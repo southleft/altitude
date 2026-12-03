@@ -118,8 +118,8 @@ const fixtureStyles = html`
     }
     .term {
       background: var(--sl-art-ink-deepest);
-      color: var(--al-color-neutral-200);
-      border: var(--al-semantic-border-width) solid var(--al-color-neutral-700);
+      color: var(--al-primitive-color-neutral-light-100);
+      border: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-700);
       border-radius: var(--al-semantic-border-radius-md);
       font-family: var(--sl-font-mono, 'IBM Plex Mono', monospace);
       line-height: 1.7;
@@ -130,8 +130,8 @@ const fixtureStyles = html`
       align-items: center;
       gap: var(--al-semantic-space-xs);
       padding: var(--al-semantic-space-sm) var(--al-semantic-space);
-      border-block-end: var(--al-semantic-border-width) solid var(--al-color-neutral-800);
-      background: var(--al-color-neutral-900);
+      border-block-end: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-800);
+      background: var(--al-primitive-color-neutral-light-950);
     }
     .term__dot {
       inline-size: 0.625rem;
@@ -139,13 +139,13 @@ const fixtureStyles = html`
       border-radius: var(--al-semantic-border-radius-action);
     }
     .term__dot--1 {
-      background: var(--al-color-danger-500);
+      background: var(--al-primitive-color-utility-danger-500);
     }
     .term__dot--2 {
-      background: var(--al-color-neutral-500);
+      background: var(--al-primitive-color-neutral-light-500);
     }
     .term__dot--3 {
-      background: var(--al-color-primary-400);
+      background: var(--al-primitive-color-brand-primary-400);
     }
     .term__title {
       margin-inline-start: auto;
@@ -160,19 +160,19 @@ const fixtureStyles = html`
       white-space: pre-wrap;
     }
     .term__prompt {
-      color: var(--al-color-danger-500);
+      color: var(--al-primitive-color-utility-danger-500);
     }
     .term__cmd {
-      color: var(--al-color-neutral-100);
+      color: var(--al-primitive-color-neutral-light-0);
     }
     .term__out {
-      color: var(--al-color-neutral-500);
+      color: var(--al-primitive-color-neutral-light-500);
     }
     .term__ok {
-      color: var(--al-color-success-500);
+      color: var(--al-primitive-color-utility-success-500);
     }
     .term__key {
-      color: var(--al-color-primary-400);
+      color: var(--al-primitive-color-brand-primary-400);
     }
   </style>
 `;

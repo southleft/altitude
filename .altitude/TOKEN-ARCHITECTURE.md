@@ -239,3 +239,35 @@ No rename changes a value. The un-roled motion tokens keep their own names
 (`semantic.animation.duration.@`, `.long`, `semantic.animation.easing.@`)
 beside the role tokens rather than merging into them, which would have changed
 their value under `motion="expressive"`.
+
+## Enforcement in source (TOK-12)
+
+`pnpm lint:styles` runs four tier rules (`scripts/stylelint/altitude-tiers.mjs`):
+
+| Rule | Fails on |
+|---|---|
+| `altitude/primitive-ref` | a `var()` read of `--al-primitive-*` |
+| `altitude/recipe-ref` | a `var()` read of `--al-recipe-*` outside the generated recipe mixins |
+| `altitude/legacy-token` | a v2 name, read or written (components read v3 names, so writing a v2 name reaches nothing) |
+| `altitude/legacy-typography` | a v2 typography shorthand; a warning until the typography recipe (#106) |
+
+A disable must carry its reason (`-- <why>`). The one standing disable is the
+Southleft site's fixed art palette (#115).
+
+Successors chosen during the consumer migration, beyond the rename map:
+
+- `semantic.z-index.*` roles keep every v2 value: `raised` (@ 100 … strongest
+  400) for parts lifted inside a component; `dropdown` and `sticky` 400;
+  `fixed`, `modal-backdrop`, `popover` and `toast` 500; `modal`, `tooltip` and
+  `top` at the primitive top.
+- `semantic.typography.{font-family,font-size,line-height,font-weight}` atoms
+  for single-property reads. Letter-spacing atoms wait for #106 (the primitive
+  emits `%`, which `letter-spacing` cannot use).
+- `semantic.animation.duration.{short,cinematic}`,
+  `easing.{entrance,exit,gentle,decelerate}` and `distance.{sm,md,lg}` are the
+  `:root` fallbacks of the motion runtime. Distances now emit rem (`0.5rem`
+  where v2 emitted `8px`): equal at a 16px root.
+- Inverse: a solid contrast fill moved to `background.secondary`, the opposite
+  ink to `content.on.secondary` (equal to the old inverse content everywhere).
+  The one visible change is the range thumb in dark schemes, `#ffffff` →
+  `#f1f0ea`.

@@ -173,10 +173,11 @@ describe('al-segmented-bar', () => {
     });
     const darkInks = geometry(el).segments.map((s) => s.label?.ink);
     // The unit-test page carries only the dark token bundle, so switching to light is simulated
-    // the way the light bundle does it for the two inks: content-neutral turns dark and
-    // content-inverse light. The mode attribute is what tells the chart to measure again.
-    theme.style.setProperty('--al-semantic-color-content', 'var(--al-color-neutral-800)');
-    theme.style.setProperty('--al-theme-color-content-inverse-default', 'var(--al-color-neutral-100)');
+    // the way the light bundle does it for the two inks: content turns dark and
+    // content-on-secondary (the opposite ink) light. The mode attribute is what tells the chart
+    // to measure again.
+    theme.style.setProperty('--al-semantic-color-content', 'var(--al-primitive-color-neutral-light-800)');
+    theme.style.setProperty('--al-semantic-color-content-on-secondary', 'var(--al-primitive-color-neutral-light-0)');
     theme.setAttribute('mode', 'light');
     await frame();
     await settle(el);

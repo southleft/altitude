@@ -188,7 +188,7 @@ const TIERS = [
   {
     id: '1',
     title: 'Raw values',
-    where: '--al-animation-{duration,timing,distance}-*',
+    where: '--al-semantic-animation-{duration,easing,distance}-*',
     body: 'The rungs everything else is built from. Pure CSS, no opinion about when to use which. Retuned in the DTCG token sources.',
     count: durations.length + curves.length + distances.length,
     unit: 'tokens',
@@ -196,7 +196,7 @@ const TIERS = [
   {
     id: '2',
     title: 'Theme roles',
-    where: '--al-theme-animation-*-role-*',
+    where: '--al-semantic-animation-{duration,easing}-{fast,base,slow,standard,emphasized}',
     body: 'Three duration slots (fast, base, slow) and two curves (standard, emphasized), repointed by the <al-theme motion> axis. This is the layer a component reads.',
     count: axis.properties.filter((p) => p.role).length,
     unit: 'role tokens',
@@ -420,7 +420,7 @@ const TIERS = [
         is how the library itself authors them and is not part of the published package; the CSS
         beside it is what a consumer writes, and needs no mixin. Either way it
         expands at the call site, which is what keeps it axis-aware: a{' '}
-        <code>--al-theme-animation-use-*</code> token declared on <code>:root</code> would resolve
+        <code>--al-semantic-animation-use-*</code> token declared on <code>:root</code> would resolve
         its <code>var()</code> chain once, at <code>:root</code>, and go blind to every{' '}
         <code>&lt;al-theme motion&gt;</code> below it.
       </p>
@@ -522,7 +522,7 @@ const TIERS = [
       <p class="t-body-md motion-lede">
         How far a thing moves. Referenced by the keyframe presets rather than baked into them, so a
         wrapper can retune intensity locally with{' '}
-        <code>style="--al-animation-distance-md: 48px"</code> and no new preset.
+        <code>style="--al-semantic-animation-distance-md: 48px"</code> and no new preset.
       </p>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
       <div class="scale-list-wrap">

@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1078,
+  "total": 1128,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "fontSizeNamingScheme": "numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)",
@@ -5239,6 +5239,23 @@
         "description": "Token in the primitive layer; resolves to 99999 in light and dark alike."
       }
     ],
+    "semantic-animation-distance": [
+      {
+        "name": "--al-semantic-animation-distance-lg",
+        "value": "var(--al-primitive-space-64)",
+        "description": "Token in the primitive layer; resolves to 4rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-distance-md",
+        "value": "var(--al-primitive-space-24)",
+        "description": "Token in the primitive layer; resolves to 1.5rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-distance-sm",
+        "value": "var(--al-primitive-space-8)",
+        "description": "Token in the primitive layer; resolves to 0.5rem in light and dark alike."
+      }
+    ],
     "semantic-animation-duration": [
       {
         "name": "--al-semantic-animation-duration",
@@ -5246,9 +5263,19 @@
         "description": "Token in the primitive layer; resolves to 0.2s in light and dark alike."
       },
       {
+        "name": "--al-semantic-animation-duration-cinematic",
+        "value": "var(--al-primitive-animation-duration-1200)",
+        "description": "Token in the primitive layer; resolves to 1.2s in light and dark alike."
+      },
+      {
         "name": "--al-semantic-animation-duration-long",
         "value": "var(--al-primitive-animation-duration-400)",
         "description": "Token in the primitive layer; resolves to 0.4s in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-duration-short",
+        "value": "var(--al-primitive-animation-duration-100)",
+        "description": "Token in the primitive layer; resolves to 0.1s in light and dark alike."
       }
     ],
     "semantic-animation-easing": [
@@ -5256,6 +5283,26 @@
         "name": "--al-semantic-animation-easing",
         "value": "var(--al-primitive-animation-easing-cubic-bezier)",
         "description": "Token in the primitive layer; resolves to cubic-bezier(0.15,0.99,0.18,0.99) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-easing-decelerate",
+        "value": "var(--al-primitive-animation-easing-emphasized)",
+        "description": "Token in the primitive layer; resolves to cubic-bezier(0.2,0,0,1) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-easing-entrance",
+        "value": "var(--al-primitive-animation-easing-entrance)",
+        "description": "Token in the primitive layer; resolves to cubic-bezier(0,0,0.2,1) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-easing-exit",
+        "value": "var(--al-primitive-animation-easing-exit)",
+        "description": "Token in the primitive layer; resolves to cubic-bezier(0.5,0,1,1) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-easing-gentle",
+        "value": "var(--al-primitive-animation-easing-gentle)",
+        "description": "Token in the primitive layer; resolves to cubic-bezier(0.76,0,0.24,1) in light and dark alike."
       }
     ],
     "semantic-border-radius": [
@@ -6248,6 +6295,217 @@
         "name": "--al-semantic-space-xs",
         "value": "var(--al-primitive-space-8)",
         "description": "Token in the primitive layer; resolves to 0.5rem in light and dark alike."
+      }
+    ],
+    "semantic-typography-font": [
+      {
+        "name": "--al-semantic-typography-font-family-mono",
+        "value": "var(--al-primitive-typography-font-family-mono)",
+        "description": "Token in the primitive layer; resolves to IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-family-primary",
+        "value": "var(--al-primitive-typography-font-family-primary)",
+        "description": "Token in the primitive layer; resolves to Public Sans in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-family-secondary",
+        "value": "var(--al-primitive-typography-font-family-secondary)",
+        "description": "Token in the primitive layer; resolves to Agrandir in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size",
+        "value": "var(--al-primitive-typography-font-size-16)",
+        "description": "Token in the primitive layer; resolves to 16px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-2xl",
+        "value": "var(--al-primitive-typography-font-size-32)",
+        "description": "Token in the primitive layer; resolves to 32px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-2xs",
+        "value": "var(--al-primitive-typography-font-size-10)",
+        "description": "Token in the primitive layer; resolves to 10px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-3xl",
+        "value": "var(--al-primitive-typography-font-size-36)",
+        "description": "Token in the primitive layer; resolves to 36px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-4xl",
+        "value": "var(--al-primitive-typography-font-size-48)",
+        "description": "Token in the primitive layer; resolves to 48px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-lg",
+        "value": "var(--al-primitive-typography-font-size-24)",
+        "description": "Token in the primitive layer; resolves to 24px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-md",
+        "value": "var(--al-primitive-typography-font-size-20)",
+        "description": "Token in the primitive layer; resolves to 20px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-sm",
+        "value": "var(--al-primitive-typography-font-size-14)",
+        "description": "Token in the primitive layer; resolves to 14px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-xl",
+        "value": "var(--al-primitive-typography-font-size-28)",
+        "description": "Token in the primitive layer; resolves to 28px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-xs",
+        "value": "var(--al-primitive-typography-font-size-12)",
+        "description": "Token in the primitive layer; resolves to 12px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-bold",
+        "value": "var(--al-primitive-typography-font-weight-bold)",
+        "description": "Token in the primitive layer; resolves to 700 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-medium",
+        "value": "var(--al-primitive-typography-font-weight-medium)",
+        "description": "Token in the primitive layer; resolves to 500 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-regular",
+        "value": "var(--al-primitive-typography-font-weight)",
+        "description": "Token in the primitive layer; resolves to var(--al-primitive-typography-font-weight) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-semibold",
+        "value": "var(--al-primitive-typography-font-weight-semibold)",
+        "description": "Token in the primitive layer; resolves to 600 in light and dark alike."
+      }
+    ],
+    "semantic-typography-line": [
+      {
+        "name": "--al-semantic-typography-line-height",
+        "value": "var(--al-primitive-typography-line-height-24)",
+        "description": "Token in the primitive layer; resolves to 24px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-2xl",
+        "value": "var(--al-primitive-typography-line-height-40)",
+        "description": "Token in the primitive layer; resolves to 40px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-2xs",
+        "value": "var(--al-primitive-typography-line-height-14)",
+        "description": "Token in the primitive layer; resolves to 14px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-3xl",
+        "value": "var(--al-primitive-typography-line-height-44)",
+        "description": "Token in the primitive layer; resolves to 44px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-4xl",
+        "value": "var(--al-primitive-typography-line-height-52)",
+        "description": "Token in the primitive layer; resolves to 52px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-lg",
+        "value": "var(--al-primitive-typography-line-height-32)",
+        "description": "Token in the primitive layer; resolves to 32px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-md",
+        "value": "var(--al-primitive-typography-line-height-28)",
+        "description": "Token in the primitive layer; resolves to 28px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-sm",
+        "value": "var(--al-primitive-typography-line-height-20)",
+        "description": "Token in the primitive layer; resolves to 20px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-xl",
+        "value": "var(--al-primitive-typography-line-height-36)",
+        "description": "Token in the primitive layer; resolves to 36px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-xs",
+        "value": "var(--al-primitive-typography-line-height-16)",
+        "description": "Token in the primitive layer; resolves to 16px in light and dark alike."
+      }
+    ],
+    "semantic-z-index": [
+      {
+        "name": "--al-semantic-z-index-base",
+        "value": "var(--al-primitive-z-index-0)",
+        "description": "Token in the primitive layer; resolves to 0 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-dropdown",
+        "value": "var(--al-primitive-z-index-400)",
+        "description": "Token in the primitive layer; resolves to 400 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-fixed",
+        "value": "var(--al-primitive-z-index-500)",
+        "description": "Token in the primitive layer; resolves to 500 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-modal",
+        "value": "var(--al-primitive-z-index-top)",
+        "description": "Token in the primitive layer; resolves to 99999 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-modal-backdrop",
+        "value": "var(--al-primitive-z-index-500)",
+        "description": "Token in the primitive layer; resolves to 500 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-popover",
+        "value": "var(--al-primitive-z-index-500)",
+        "description": "Token in the primitive layer; resolves to 500 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-raised",
+        "value": "var(--al-primitive-z-index-100)",
+        "description": "Token in the primitive layer; resolves to 100 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-raised-strong",
+        "value": "var(--al-primitive-z-index-200)",
+        "description": "Token in the primitive layer; resolves to 200 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-raised-stronger",
+        "value": "var(--al-primitive-z-index-300)",
+        "description": "Token in the primitive layer; resolves to 300 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-raised-strongest",
+        "value": "var(--al-primitive-z-index-400)",
+        "description": "Token in the primitive layer; resolves to 400 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-sticky",
+        "value": "var(--al-primitive-z-index-400)",
+        "description": "Token in the primitive layer; resolves to 400 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-toast",
+        "value": "var(--al-primitive-z-index-500)",
+        "description": "Token in the primitive layer; resolves to 500 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-tooltip",
+        "value": "var(--al-primitive-z-index-top)",
+        "description": "Token in the primitive layer; resolves to 99999 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-top",
+        "value": "var(--al-primitive-z-index-top)",
+        "description": "Token in the primitive layer; resolves to 99999 in light and dark alike."
       }
     ],
     "text-decoration-none": [

@@ -89,14 +89,14 @@
    *    stays visible to tap.
    * 2. `visibility` switches with no delay on open (focus can move in at
    *    once) and only after the slide on close.
-   * 3. Above the sticky al-header (`--al-z-index-400`); after the backdrop in
-   *    the DOM, so it paints over it at the same index.
+   * 3. Above the sticky al-header (`--al-semantic-z-index-sticky`); after the
+   *    backdrop in the DOM, so it paints over it at the same value (500).
    */
   .al-c-side-nav__panel {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
-    z-index: var(--al-z-index-500); /* 3 */
+    z-index: var(--al-semantic-z-index-fixed); /* 3 */
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -129,7 +129,7 @@
   .al-c-side-nav__backdrop {
     position: fixed;
     inset: 0;
-    z-index: var(--al-z-index-500);
+    z-index: var(--al-semantic-z-index-modal-backdrop);
     background-color: var(--al-semantic-color-transparent-backdrop);
     opacity: 0;
     visibility: hidden;

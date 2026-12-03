@@ -1,7 +1,8 @@
+/* stylelint-disable altitude/primitive-ref -- fixed art palette (always-dark terminal and playground panels, swatches) that no semantic token keeps in both schemes; moving it to scheme-scoped semantics is #115 */
 /* App-layout CSS — spec 2026-08-20-southleft-example-app, T1.
  *
  * ALTITUDE-ONLY RULE: this file may only declare GRID / POSITIONING rules
- * (container widths, sticky header, section rhythm via `--al-theme-space-*`).
+ * (container widths, sticky header, section rhythm via `--al-semantic-space-*`).
  * No hardcoded colors, radii, fonts or shadows — those all come from the
  * `southleft` brand tokens through the `.al-u-*` utility classes and the
  * al-* components themselves. `scripts/check-altitude-only.mjs` greps this
@@ -142,7 +143,7 @@ body {
   --sl-border-faint: color-mix(in srgb, var(--al-semantic-color-border-weak) 55%, transparent);
   --sl-grid-line: color-mix(in srgb, var(--al-semantic-color-border-weak) 45%, transparent);
   /* T12 audit-2 (A4) — self-hosted IBM Plex Mono (public/fonts/, @font-face
-   * in fonts.css), NOT the generic Altitude `--al-font-family-mono` token
+   * in fonts.css), NOT the generic Altitude `--al-semantic-typography-font-family-mono` token
    * (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` — the
    * `southleft` brand recipe doesn't override it with IBM Plex Mono, a
    * token-authoring gap documented not fixed here). Every mono surface in
@@ -179,7 +180,7 @@ body {
 }
 
 al-theme[mode='light'] .sl-announcement {
-  background: var(--al-color-neutral-300);
+  background: var(--al-primitive-color-neutral-light-200);
 }
 
 .sl-announcement:hover {
@@ -692,7 +693,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   display: block;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
-  color: var(--al-color-neutral-500);
+  color: var(--al-primitive-color-neutral-light-500);
   margin-block-end: var(--al-semantic-space-xs);
 }
 
@@ -742,7 +743,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-swatch:has(input:checked) {
-  border-color: var(--al-color-neutral-100);
+  border-color: var(--al-primitive-color-neutral-light-0);
   outline: 2px solid var(--sl-art-ink-deepest);
   outline-offset: 2px;
 }
@@ -756,8 +757,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
   display: inline-block;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
-  color: var(--al-color-neutral-500);
-  border: 1px solid var(--al-color-neutral-700);
+  color: var(--al-primitive-color-neutral-light-500);
+  border: 1px solid var(--al-primitive-color-neutral-light-700);
   border-radius: var(--al-semantic-border-radius-action);
   padding: 0.35rem 0.8rem;
   transition:
@@ -767,13 +768,13 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-pill:hover span {
-  color: var(--al-color-neutral-100);
+  color: var(--al-primitive-color-neutral-light-0);
 }
 
 .sl-pg-pill:has(input:checked) span {
   color: var(--sl-art-ink-deepest);
-  background: var(--al-color-neutral-100);
-  border-color: var(--al-color-neutral-100);
+  background: var(--al-primitive-color-neutral-light-0);
+  border-color: var(--al-primitive-color-neutral-light-0);
 }
 
 .sl-pg-pill:has(input:focus-visible) span {
@@ -783,7 +784,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 
 .sl-pg-slider input[type='range'] {
   width: 100%;
-  accent-color: var(--al-color-primary-500);
+  accent-color: var(--al-primitive-color-brand-primary-500);
 }
 
 .sl-pg-note {
@@ -804,11 +805,11 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-reset:hover {
-  color: var(--al-color-neutral-100);
+  color: var(--al-primitive-color-neutral-light-0);
 }
 
 .sl-pg-apply {
-  border-block-start: 1px solid var(--al-color-neutral-800);
+  border-block-start: 1px solid var(--al-primitive-color-neutral-light-800);
   padding-block-start: var(--al-semantic-space);
   display: flex;
   flex-direction: column;
@@ -826,7 +827,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   font-family: var(--sl-font-mono);
   font-weight: 500;
   color: var(--sl-art-ink-deepest);
-  background: var(--al-color-neutral-100);
+  background: var(--al-primitive-color-neutral-light-0);
   border: 0;
   border-radius: var(--al-semantic-border-radius-action);
   padding: 0.55rem 1.2rem;
@@ -835,20 +836,20 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-apply-btn:hover {
-  background: var(--al-color-neutral-300);
+  background: var(--al-primitive-color-neutral-light-200);
 }
 
 /* ---- Stage (local preview) ---- */
 .sl-pg-stage {
-  --pg-accent: var(--al-color-primary-500);
+  --pg-accent: var(--al-primitive-color-brand-primary-500);
   --pg-radius: 4px;
   --pg-space: 1;
   --pg-wdth: 125;
   --pg-bg: var(--sl-art-ink-deepest);
-  --pg-surface: var(--al-color-neutral-850);
-  --pg-fg: var(--al-color-neutral-100);
-  --pg-fg-muted: var(--al-color-neutral-500);
-  --pg-border: var(--al-color-neutral-700);
+  --pg-surface: var(--al-primitive-color-neutral-light-900);
+  --pg-fg: var(--al-primitive-color-neutral-light-0);
+  --pg-fg-muted: var(--al-primitive-color-neutral-light-500);
+  --pg-border: var(--al-primitive-color-neutral-light-700);
 
   display: flex;
   flex-direction: column;
@@ -865,11 +866,11 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-stage[data-pg-mode='light'] {
-  --pg-bg: var(--al-color-neutral-200);
-  --pg-surface: var(--al-color-neutral-100);
-  --pg-fg: var(--al-color-neutral-900);
-  --pg-fg-muted: var(--al-color-neutral-600);
-  --pg-border: var(--al-color-neutral-400);
+  --pg-bg: var(--al-primitive-color-neutral-light-100);
+  --pg-surface: var(--al-primitive-color-neutral-light-0);
+  --pg-fg: var(--al-primitive-color-neutral-light-950);
+  --pg-fg-muted: var(--al-primitive-color-neutral-light-600);
+  --pg-border: var(--al-primitive-color-neutral-light-400);
 }
 
 .sl-pg-app {
@@ -933,7 +934,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 
 .sl-pg-heading {
   margin: 0;
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   line-height: 1.1;
   font-variation-settings: 'wght' 600, 'wdth' var(--pg-wdth);
@@ -960,7 +961,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-stat strong {
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: 1.5rem;
   font-variation-settings: 'wght' 600, 'wdth' var(--pg-wdth);
   color: var(--pg-accent);
@@ -1049,7 +1050,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 al-theme[mode='light'] .sl-pg-readout {
-  color: var(--al-color-neutral-600);
+  color: var(--al-primitive-color-neutral-light-600);
 }
 
 .sl-pg-act2 {
@@ -1166,7 +1167,7 @@ al-theme[mode='light'] .sl-pg-readout {
 }
 
 .sl-quote-card__glyph {
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: 3rem;
   line-height: 1;
   color: var(--al-semantic-color-content-primary);
@@ -1174,7 +1175,7 @@ al-theme[mode='light'] .sl-pg-readout {
 
 .sl-quote-card__quote {
   margin: var(--al-semantic-space-xs) 0 0;
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: 1.25rem;
   line-height: 1.35;
   font-variation-settings: 'wght' 450, 'wdth' 105;
@@ -1189,7 +1190,7 @@ al-theme[mode='light'] .sl-pg-readout {
 }
 
 al-theme[mode='light'] .sl-quote-card__attribution {
-  color: var(--al-color-neutral-600);
+  color: var(--al-primitive-color-neutral-light-600);
 }
 
 .sl-quote-card__name {
@@ -1229,7 +1230,7 @@ al-theme[mode='light'] .sl-quote-card__attribution {
 }
 
 al-theme[mode='light'] .sl-section-rule {
-  color: var(--al-color-neutral-600);
+  color: var(--al-primitive-color-neutral-light-600);
 }
 
 .sl-section-rule::before,
@@ -1422,7 +1423,7 @@ al-theme[mode='light'] .sl-section-rule {
 .sl-hero__lead-copy {
   display: block;
   max-width: 42rem; /* max-w-2xl */
-  --al-text-block-font: var(--sl-text-lead) / 1.55 var(--al-font-family-primary, 'IBM Plex Sans', sans-serif);
+  --al-text-block-font: var(--sl-text-lead) / 1.55 var(--al-semantic-typography-font-family-primary, 'IBM Plex Sans', sans-serif);
   color: var(--al-semantic-color-content-weak);
 }
 
@@ -1504,8 +1505,8 @@ al-theme[mode='light'] .sl-section-rule {
  * -------------------------------------------------------------------- */
 .sl-terminal {
   background: var(--sl-art-ink-deepest);
-  color: var(--al-color-neutral-200);
-  border: var(--al-semantic-border-width) solid var(--al-color-neutral-700);
+  color: var(--al-primitive-color-neutral-light-100);
+  border: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-700);
   border-radius: var(--al-semantic-border-radius-md);
   font-family: var(--sl-font-mono);
   line-height: 1.7;
@@ -1517,8 +1518,8 @@ al-theme[mode='light'] .sl-section-rule {
   align-items: center;
   gap: var(--al-semantic-space-xs);
   padding: var(--al-semantic-space-sm) var(--al-semantic-space);
-  border-block-end: var(--al-semantic-border-width) solid var(--al-color-neutral-800);
-  background: var(--al-color-neutral-900);
+  border-block-end: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-800);
+  background: var(--al-primitive-color-neutral-light-950);
 }
 
 .sl-terminal__dot {
@@ -1528,15 +1529,15 @@ al-theme[mode='light'] .sl-section-rule {
 }
 
 .sl-terminal__dot--1 {
-  background: var(--al-color-primary-500);
+  background: var(--al-primitive-color-brand-primary-500);
 }
 
 .sl-terminal__dot--2 {
-  background: var(--al-color-neutral-500);
+  background: var(--al-primitive-color-neutral-light-500);
 }
 
 .sl-terminal__dot--3 {
-  background: var(--al-color-info-500);
+  background: var(--al-primitive-color-utility-info-500);
 }
 
 .sl-terminal__title {
@@ -1552,23 +1553,23 @@ al-theme[mode='light'] .sl-section-rule {
 }
 
 .sl-terminal__prompt {
-  color: var(--al-color-primary-500);
+  color: var(--al-primitive-color-brand-primary-500);
 }
 
 .sl-terminal__cmd {
-  color: var(--al-color-neutral-100);
+  color: var(--al-primitive-color-neutral-light-0);
 }
 
 .sl-terminal__out {
-  color: var(--al-color-neutral-500);
+  color: var(--al-primitive-color-neutral-light-500);
 }
 
 .sl-terminal__ok {
-  color: var(--al-color-success-500);
+  color: var(--al-primitive-color-utility-success-500);
 }
 
 .sl-terminal__key {
-  color: var(--al-color-info-500);
+  color: var(--al-primitive-color-utility-info-500);
 }
 
 /* Logo wall — matches v5's `.logo-wall-img` treatment exactly (global.css
@@ -1654,7 +1655,7 @@ al-theme[mode='dark'] .sl-logo-wall {
   position: fixed;
   inset-block-end: var(--al-semantic-space-lg);
   inset-inline-end: var(--al-semantic-space-lg);
-  z-index: var(--al-z-index-top, 999);
+  z-index: var(--al-semantic-z-index-top, 999);
   display: none;
 }
 

@@ -151,8 +151,8 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 | background | `--al-semantic-color-transparent-none` | `theme/color/transparent/none` |
 | border-radius | `--al-semantic-border-radius-pill` | `theme/border/radius/pill` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
-| font-size | `--al-font-size-12` | `typography/font-size/12` |
-| font-weight | `--al-font-weight-medium` | `typography/font-weight/medium` |
+| font-size | `--al-semantic-typography-font-size-xs` | `theme/typography/font-size/xs` |
+| font-weight | `--al-semantic-typography-font-weight-medium` | `theme/typography/font-weight/medium` |
 | gap | `--al-semantic-space-xs` | `theme/space/xs` |
 | min-height | `--al-semantic-size-height-sm` | `theme/size/height/sm` |
 

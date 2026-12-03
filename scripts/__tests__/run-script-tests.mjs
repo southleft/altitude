@@ -63,6 +63,7 @@ const SUITE = [
   'canvas-effect-bindings.test.mjs',
   'loose-variant-cleanup.test.mjs',
   'validate-token-tiers.test.mjs',
+  'stylelint-altitude-tiers.test.mjs',
   'token-equivalence.test.mjs',
   'token-legacy.test.mjs',
 ];

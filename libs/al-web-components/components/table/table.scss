@@ -108,8 +108,8 @@
      * typography include on purpose: that mixin emits the `font` shorthand,
      * which resets font-family, so a family declared above it is discarded.
      */
-    font-family: var(--al-font-family-mono);
-    font-size: var(--al-font-size-12);
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-xs);
     text-transform: uppercase;
     letter-spacing: 0.06em;
 
@@ -117,7 +117,7 @@
     background-color: var(--al-semantic-color-background-weak);
     position: sticky; /* 1 */
     inset-block-start: 0;
-    z-index: var(--al-z-index-100);
+    z-index: var(--al-semantic-z-index-raised);
   }
 
   .al-c-table__cell--sortable {
@@ -186,7 +186,7 @@
    * Body rows
    * - Their own stacking context, so nothing in a cell can paint or take
    *   clicks above the pinned header row. A row checkbox's native input is
-   *   `z-index: var(--al-z-index-100)` (checkbox.scss) inside a flex item, the
+   *   `z-index: var(--al-semantic-z-index-raised)` (checkbox.scss) inside a flex item, the
    *   same level as the sticky header cells, and later in tree order: without
    *   this, a row scrolled under the header took the click aimed at "Select
    *   all rows", and its focus ring painted over the header.

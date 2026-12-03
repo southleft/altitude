@@ -34,6 +34,7 @@ const rootArg = argv.includes('--root') ? path.resolve(argv[argv.indexOf('--root
 
 const CODE_ROOTS = [
   'libs/al-web-components/components',
+  'libs/al-web-components/fixtures',
   'libs/al-web-components/styles',
   'libs/al-web-components/directives',
   'libs/al-web-components/controllers',

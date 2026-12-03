@@ -41,7 +41,7 @@
      */
     &.al-is-active::after {
       background-color: var(--al-semantic-color-transparent-backdrop);
-      z-index: var(--al-z-index-500);
+      z-index: var(--al-semantic-z-index-modal-backdrop);
     }
   }
 
@@ -60,7 +60,7 @@
     box-shadow: var(--al-semantic-effect-box-shadow-xl);
     transition: transform var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transform: translateX(-100%);
-    z-index: var(--al-z-index-top);
+    z-index: var(--al-semantic-z-index-modal);
     opacity: 0;
     visibility: hidden;
 

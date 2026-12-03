@@ -31,7 +31,7 @@
 
     &.al-is-active::after {
       pointer-events: all;
-      z-index: var(--al-z-index-500);
+      z-index: var(--al-semantic-z-index-modal-backdrop);
       background-color: var(--al-semantic-color-transparent-backdrop);
     }
   }
@@ -74,7 +74,7 @@
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
     box-shadow: var(--al-semantic-effect-box-shadow-lg);
     background-color: var(--al-semantic-color-background);
-    z-index: var(--al-z-index-top);
+    z-index: var(--al-semantic-z-index-modal);
     overflow: hidden;
 
     @media all and (max-width: $al-breakpoint-sm) {

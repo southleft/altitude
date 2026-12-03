@@ -39,14 +39,14 @@ al-theme {
   position: absolute;
   inset-block-start: -3rem;
   inset-inline-start: 0.5rem;
-  /* al-header sits at --al-z-index-400 (a real token value of 400, well
+  /* al-header sits at --al-semantic-z-index-sticky (a real token value of 400, well
    * above a plain "100") — the skip link needs to out-rank it to be visible
    * over the sticky header once focused, not just be positioned correctly
    * underneath it. */
-  z-index: calc(var(--al-z-index-400, 400) + 1);
+  z-index: calc(var(--al-semantic-z-index-sticky, 400) + 1);
   padding: var(--al-semantic-space-xs) var(--al-semantic-space);
-  background-color: var(--al-theme-color-background-inverse-default);
-  color: var(--al-theme-color-content-inverse-default);
+  background-color: var(--al-semantic-color-background-secondary);
+  color: var(--al-semantic-color-content-on-secondary);
   border-radius: var(--al-semantic-border-radius);
   text-decoration: none;
   transition: inset-block-start 0.15s ease;

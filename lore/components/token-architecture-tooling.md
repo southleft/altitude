@@ -3,10 +3,10 @@ title: Token architecture tooling
 status: draft
 summary: Grammar file, rename-map generator and tier validator that define and gate the four-tier token architecture.
 aliases: []
-code: [scripts/tokens/, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs, scripts/__tests__/token-legacy.test.mjs, .altitude/baselines/tokens/v2-names.json, .altitude/token-sync/v2-variable-names.json]
+code: [scripts/tokens/, scripts/stylelint/altitude-tiers.mjs, scripts/__tests__/stylelint-altitude-tiers.test.mjs, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs, scripts/__tests__/token-legacy.test.mjs, .altitude/baselines/tokens/v2-names.json, .altitude/token-sync/v2-variable-names.json]
 depends_on: []
 related: []
-verified: 2026-12-03T11:08
+verified: 2026-12-03T11:50
 ---
 
 # Token architecture tooling
@@ -22,6 +22,8 @@ Defines the four-tier token architecture as data and gates the migration toward 
 - `scripts/tokens/gen-color-ramps.mjs` fills generated colour rungs (OKLab, `--check` gates staleness).
 - Figma sync: `scripts/figma-parity/build-variable-sync-plan.mjs` adds `renameFrom` from `.altitude/token-sync/v2-variable-names.json` (frozen) + the rename map; `variable-sync-snippet.mjs` renames in place and writes composed colours as `{ color, opacity }`.
 - `scripts/tokens/capture-computed-tokens.mjs` measures every custom property in Chromium per project x scheme x nesting x axis mode; `check-token-equivalence.mjs` compares with `.altitude/baselines/tokens/computed.json`.
+
+- `scripts/stylelint/altitude-tiers.mjs` is the source-side enforcement: four stylelint rules (primitive-ref, recipe-ref, legacy-token, legacy-typography) wired into `stylelint.config.mjs`, proven by its self-test.
 
 ## Boundaries
 The token build itself is `libs/al-web-components/styles/tokens-config.v5.mjs` ([[decision/extend-token-pipeline]]); its v3 rules (private primitives, legacy names, COMPOSE_COLOR) live in `emitPairs()` there and are proven by `scripts/__tests__/token-pipeline-tiers.test.mjs`. The feature and its issues: [[feature/token-architecture-v3]].

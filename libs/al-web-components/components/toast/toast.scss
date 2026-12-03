@@ -15,12 +15,12 @@
   .al-c-toast {
     /* v2 canvas: 13px medium on the ink surface. */
     @include al-theme-typography-body-sm;
-    font-size: var(--al-font-size-12);
-    font-weight: var(--al-font-weight-medium);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    font-weight: var(--al-semantic-typography-font-weight-medium);
     line-height: 1;
     position: relative;
     display: none;
-    z-index: var(--al-z-index-500);
+    z-index: var(--al-semantic-z-index-toast);
     width: 100%;
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-md));
     background-color: var(--al-semantic-color-background);

@@ -421,7 +421,7 @@ export class ALRange extends ALElement {
    * @internal
    */
   upperRangeOnInput(e: Event) {
-    this.upperRangeLabelContainer.style.zIndex = 'var(--al-z-index-300)';
+    this.upperRangeLabelContainer.style.zIndex = 'var(--al-semantic-z-index-raised-stronger)';
     this.upperRangeValue = Number((e.target as HTMLInputElement).value !== '' ? (e.target as HTMLInputElement).value : '0');
     const percentage = this.calculatePercentage(+this.upperRangeValue);
     this.setUpperPercentageRangeLabel(percentage);
@@ -499,7 +499,7 @@ export class ALRange extends ALElement {
    * @internal
    */
   lowerRangeOnInput(evt: Event) {
-    this.lowerRangeLabelContainer.style.zIndex = 'var(--al-z-index-300)';
+    this.lowerRangeLabelContainer.style.zIndex = 'var(--al-semantic-z-index-raised-stronger)';
     this.lowerRangeValue = Number((evt.target as HTMLInputElement).value !== '' ? (evt.target as HTMLInputElement).value : '0');
 
     const lowerVal = this.lowerRangeValue;
@@ -568,7 +568,7 @@ export class ALRange extends ALElement {
    */
   toggleZIndexonLowerRange() {
     if (!(this.upperRangeValue - this.lowerRangeValue <= 3)) {
-      this.lowerRangeLabelContainer.style.zIndex = `var(--al-z-index-300)`;
+      this.lowerRangeLabelContainer.style.zIndex = `var(--al-semantic-z-index-raised-stronger)`;
     }
     if (this.upperRangeValue !== this.lowerRangeValue) {
       if (this.lowerRange.classList.contains('al-c-range__input-lower-active-thumb')) {
@@ -584,7 +584,7 @@ export class ALRange extends ALElement {
    */
   toggleZIndexonUppserRange() {
     if (!(this.upperRangeValue - this.lowerRangeValue <= 2)) {
-      this.upperRangeLabelContainer.style.zIndex = `var(--al-z-index-300)`;
+      this.upperRangeLabelContainer.style.zIndex = `var(--al-semantic-z-index-raised-stronger)`;
     }
     if (this.upperRangeValue !== this.lowerRangeValue) {
       if (this.upperRange.classList.contains('al-c-range__input-upper-active-thumb')) {

@@ -27,6 +27,12 @@
  * degrade to "everything is unknown" (or crash) on a fresh checkout, which is
  * exactly the class of failure the rule exists to prevent.
  *
+ * PLUS THE TOKEN TIERS (TOK-12). scripts/stylelint/altitude-tiers.mjs adds
+ * altitude/primitive-ref (never read a primitive), altitude/recipe-ref (never
+ * read a recipe slot), altitude/legacy-token (no v2 name, read or written) and
+ * altitude/legacy-typography (the v2 type shorthands; a warning until #106).
+ * A disable must carry a reason (`-- <why>`).
+ *
  * SCOPE. Whatever file list is passed on the command line; `ignoreFiles` below
  * only removes generated output. The npm scripts define the two real scopes.
  *
@@ -110,8 +116,16 @@ export default {
     // component.
     '.altitude/visual-compare/**',
   ],
-  plugins: ['stylelint-declaration-strict-value', 'stylelint-value-no-unknown-custom-properties'],
+  plugins: ['stylelint-declaration-strict-value', 'stylelint-value-no-unknown-custom-properties', './scripts/stylelint/altitude-tiers.mjs'],
+  // A disable must say why: `-- <reason>` after the rule name.
+  reportDescriptionlessDisables: true,
   rules: {
+    // The token tiers (.altitude/TOKEN-ARCHITECTURE.md; scripts/stylelint/altitude-tiers.mjs).
+    'altitude/primitive-ref': true,
+    'altitude/recipe-ref': [true, { allowFiles: ['styles/core/mixins/_recipes\\.scss$'] }],
+    'altitude/legacy-token': true,
+    // Warning until the typography recipe (#106) gives these readers a successor.
+    'altitude/legacy-typography': [true, { severity: 'warning' }],
     'scale-unlimited/declaration-strict-value': [
       COLOR_PROPERTIES,
       {

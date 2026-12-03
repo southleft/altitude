@@ -36,7 +36,7 @@
      */
     &.al-is-active::after {
       pointer-events: all;
-      z-index: var(--al-z-index-500);
+      z-index: var(--al-semantic-z-index-modal-backdrop);
       background-color: var(--al-semantic-color-transparent-backdrop);
     }
   }
@@ -67,7 +67,7 @@
     gap: var(--al-semantic-space-lg);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
     box-shadow: var(--al-semantic-effect-box-shadow-xl);
-    z-index: var(--al-z-index-top);
+    z-index: var(--al-semantic-z-index-modal);
     background-color: var(--al-semantic-color-background);
     color: var(--al-semantic-color-content); /* 1 */
     word-break: break-word;
@@ -116,7 +116,7 @@
     background-color: var(--al-semantic-color-background);
     border-bottom: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
     padding: var(--al-semantic-space);
-    z-index: var(--al-z-index-100);
+    z-index: var(--al-semantic-z-index-raised);
   }
 
   /**
@@ -159,7 +159,7 @@
     background-color: var(--al-semantic-color-background);
     border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
     padding: var(--al-semantic-space);
-    z-index: var(--al-z-index-100);
+    z-index: var(--al-semantic-z-index-raised);
   }
 
   /**

@@ -359,21 +359,21 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| font-size | `--al-font-size-16` | `typography/font-size/16` |
+| font-size | `--al-semantic-typography-font-size` | `theme/typography/font-size/@` |
 | min-height | `--al-semantic-size-height-lg` | `theme/size/height/lg` |
 
 #### `md`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| font-size | `--al-font-size-14` | `typography/font-size/14` |
+| font-size | `--al-semantic-typography-font-size-sm` | `theme/typography/font-size/sm` |
 | min-height | `--al-semantic-size-height` | `theme/size/height/@` |
 
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| font-size | `--al-font-size-12` | `typography/font-size/12` |
+| font-size | `--al-semantic-typography-font-size-xs` | `theme/typography/font-size/xs` |
 | min-height | `--al-semantic-size-height-sm` | `theme/size/height/sm` |
 
 ## Code

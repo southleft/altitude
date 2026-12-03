@@ -597,10 +597,12 @@
           "long",
           "fast",
           "base",
-          "slow"
+          "slow",
+          "short",
+          "cinematic"
         ],
         "axis": "motion",
-        "note": "@ and long are the :root values; fast / base / slow are the role tokens only an <al-theme motion> rule declares."
+        "note": "@ and long are the :root values; fast / base / slow are the role tokens only an <al-theme motion> rule declares. short (100ms) and cinematic (1200ms) are :root values for the motion runtime fallbacks."
       },
       "animation.easing": {
         "named": [
@@ -609,9 +611,12 @@
           "emphasized",
           "entrance",
           "exit",
-          "linear"
+          "linear",
+          "gentle",
+          "decelerate"
         ],
-        "axis": "motion"
+        "axis": "motion",
+        "note": "@, entrance, exit, gentle and decelerate are :root values; standard and emphasized are role tokens only an <al-theme motion> rule declares. decelerate is the primitive emphasized curve under a name the axis does not own."
       },
       "animation.transition": {
         "named": [
@@ -636,17 +641,26 @@
       "z-index": {
         "named": [
           "base",
-          "hover",
+          "raised",
           "dropdown",
           "sticky",
           "fixed",
           "modal-backdrop",
           "modal",
           "popover",
-          "tooltip",
           "toast",
+          "tooltip",
           "top"
-        ]
+        ],
+        "note": "raised is a ladder (@ strong stronger strongest = 100..400): a part lifted over its neighbours inside a component. The page layers keep their v2 values, so several roles share a number (dropdown and sticky 400; fixed, modal-backdrop, popover and toast 500; modal, tooltip and top at primitive top)."
+      },
+      "animation.distance": {
+        "named": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "note": "Travel distance for motion presets (motion/presets.ts); a page overrides one to change how far an element moves."
       }
     },
     "modes": {

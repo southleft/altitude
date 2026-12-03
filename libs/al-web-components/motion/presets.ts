@@ -4,11 +4,11 @@
  * Ported from the Southleft WP starter kit's `motion-choreography.js`
  * (`MOTION_DESIGN.md` §4.3). Two changes on the way in:
  *
- * 1. Travel distances reference `--al-animation-distance-{sm,md,lg}` (added to
- *    `styles/tokens/tier-1/animations.json` by this spec) instead of the source
+ * 1. Travel distances reference `--al-semantic-animation-distance-{sm,md,lg}`
+ *    (`tokens-dtcg/tier-02-semantic/animation.json`) instead of the source
  *    system's `--motion-travel-*`. WAAPI resolves custom properties against the
  *    element being animated, so a wrapper can still retune intensity locally
- *    with `style="--al-animation-distance-md: 48px"` and no new preset.
+ *    with `style="--al-semantic-animation-distance-md: 48px"` and no new preset.
  * 2. The scrim colour is an overridable custom property rather than a hardcoded
  *    rgba, matching Altitude's `var(--al-<thing>-<prop>, <fallback>)` escape
  *    hatch convention (see `button.scss:26`).
@@ -30,9 +30,9 @@ export type MultiFramePreset = Array<Record<string, string | number>>;
 
 export type KeyframePreset = TwoFramePreset | MultiFramePreset;
 
-const SM = 'var(--al-animation-distance-sm, 8px)';
-const MD = 'var(--al-animation-distance-md, 24px)';
-const LG = 'var(--al-animation-distance-lg, 64px)';
+const SM = 'var(--al-semantic-animation-distance-sm, 8px)';
+const MD = 'var(--al-semantic-animation-distance-md, 24px)';
+const LG = 'var(--al-semantic-animation-distance-lg, 64px)';
 const SCRIM = 'var(--al-motion-scrim-color, rgba(0, 0, 0, 0.34))';
 
 export const keyframePresets: Record<string, KeyframePreset> = {

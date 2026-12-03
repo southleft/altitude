@@ -258,7 +258,7 @@
      * `<al-heading>`. Only the top-level slotted node is reachable from here,
      * which is exactly the node the heading is. */
     ::slotted([slot='header']) {
-      font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+      font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
       font-size: 2rem;
       font-weight: 600;
       line-height: 1.1;
@@ -510,7 +510,7 @@
   .al-c-card__excerpt {
     margin: 0;
     color: var(--al-semantic-color-content-weak);
-    font-size: var(--al-font-size-14);
+    font-size: var(--al-semantic-typography-font-size-sm);
     line-height: 1.6;
     display: -webkit-box;
     -webkit-line-clamp: var(--al-card-line-clamp, 3);

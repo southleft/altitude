@@ -70,7 +70,7 @@
       width: var(--al-range-thumb-size);
       height: var(--al-range-thumb-size);
       border-radius: 50%;
-      background-color: var(--al-theme-color-background-inverse-default);
+      background-color: var(--al-semantic-color-background-secondary);
       appearance: none;
       margin-block-start: calc(var(--al-range-thumb-size) / -2 + var(--al-range-track-height) / 2);
       cursor: grab;
@@ -80,7 +80,7 @@
        */
       .al-c-range__input & {
         position: relative;
-        z-index: var(--al-z-index-200);
+        z-index: var(--al-semantic-z-index-raised-strong);
         appearance: none;
         pointer-events: all;
       }
@@ -105,7 +105,7 @@
      * Hover state on handle
      */
     &:enabled::-webkit-slider-thumb:hover {
-      background-color: var(--al-theme-color-background-inverse-default);
+      background-color: var(--al-semantic-color-background-secondary);
     }
 
     /**
@@ -126,14 +126,14 @@
      * Active state on handle
      */
     &:enabled::-webkit-slider-thumb:active {
-      background-color: var(--al-theme-color-background-inverse-default);
+      background-color: var(--al-semantic-color-background-secondary);
       cursor: grabbing;
       outline: none;
     }
 
     &.al-c-range-output-active {
       &::-webkit-slider-thumb {
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
         cursor: grabbing;
         outline: none;
       }
@@ -173,7 +173,7 @@
       height: var(--al-range-thumb-size);
       width: var(--al-range-thumb-size);
       border-radius: 50%;
-      background-color: var(--al-theme-color-background-inverse-default);
+      background-color: var(--al-semantic-color-background-secondary);
       border: none;
       cursor: pointer;
     }
@@ -182,7 +182,7 @@
      * Applies hover state to the handle on the input range
      */
     &:enabled::-moz-range-thumb:hover {
-      background-color: var(--al-theme-color-background-inverse-default);
+      background-color: var(--al-semantic-color-background-secondary);
     }
 
     /**
@@ -203,7 +203,7 @@
      * Applies active state to the handle on the input range
      */
     &:enabled::-moz-range-thumb:active {
-      background-color: var(--al-theme-color-background-inverse-default);
+      background-color: var(--al-semantic-color-background-secondary);
       cursor: grabbing;
       outline: none;
     }
@@ -258,7 +258,7 @@
     overflow: visible;
     min-width: 30px;
     width: max-content;
-    z-index: var(--al-z-index-200);
+    z-index: var(--al-semantic-z-index-raised-strong);
     background-color: var(--al-semantic-color-background-strong);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
     color: var(--al-semantic-color-content);
@@ -278,7 +278,7 @@
      * read directly, as al-textarea does for its 20px line.
      */
     @include al-theme-typography-body-xs;
-    line-height: var(--al-line-height-16);
+    line-height: var(--al-semantic-typography-line-height-xs);
 
     &:after {
       content: '';
@@ -307,7 +307,7 @@
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
     padding: var(--al-semantic-space-xs);
     position: relative;
-    z-index: var(--al-z-index-200);
+    z-index: var(--al-semantic-z-index-raised-strong);
     text-align: center;
   }
 
@@ -374,8 +374,8 @@
         width: var(--al-range-thumb-size);
         height: var(--al-range-thumb-size);
         border-radius: 50%;
-        background-color: var(--al-theme-color-background-inverse-default);
-        z-index: var(--al-z-index-200);
+        background-color: var(--al-semantic-color-background-secondary);
+        z-index: var(--al-semantic-z-index-raised-strong);
         cursor: pointer;
         appearance: none;
         pointer-events: all;
@@ -385,7 +385,7 @@
        * Thumb styling on active state
        */
       &:active::-webkit-slider-thumb {
-        z-index: var(--al-z-index-200);
+        z-index: var(--al-semantic-z-index-raised-strong);
         @include al-focus;
       }
 
@@ -395,14 +395,14 @@
       &:enabled:focus-visible::-webkit-slider-thumb {
         @include al-focus;
 
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
       }
 
       /**
        * Applies hover state to the handle on the double range
        */
       &:enabled::-webkit-slider-thumb:hover {
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
       }
 
       /**
@@ -410,7 +410,7 @@
        */
       &:enabled::-webkit-slider-thumb:active {
         outline: none;
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
       }
 
       /**
@@ -418,11 +418,11 @@
        */
       &::-moz-range-thumb {
         position: relative;
-        z-index: var(--al-z-index-200);
+        z-index: var(--al-semantic-z-index-raised-strong);
         width: var(--al-range-thumb-size);
         height: var(--al-range-thumb-size);
         border-radius: 50%;
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
         appearance: none;
         pointer-events: all;
       }
@@ -445,16 +445,16 @@
        * Applies hover state to the handle on the double range
        */
       &:enabled::-moz-range-thumb:hover {
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
       }
 
       &::-ms-thumb {
         position: relative;
-        z-index: var(--al-z-index-200);
+        z-index: var(--al-semantic-z-index-raised-strong);
         width: var(--al-range-thumb-size);
         height: var(--al-range-thumb-size);
         border-radius: 50%;
-        background-color: var(--al-theme-color-background-inverse-default);
+        background-color: var(--al-semantic-color-background-secondary);
         cursor: pointer;
         appearance: none;
         pointer-events: all;
@@ -479,7 +479,7 @@
 
   .al-c-range__input-lower-active-thumb,
   .al-c-range__input-upper-active-thumb {
-    z-index: var(--al-z-index-200);
+    z-index: var(--al-semantic-z-index-raised-strong);
   }
 
   /**
@@ -488,7 +488,7 @@
   .al-c-range__input-color {
     position: absolute;
     display: block;
-    z-index: var(--al-z-index-100);
+    z-index: var(--al-semantic-z-index-raised);
     width: 100%;
     height: 0.25rem;
     background-color: var(--al-semantic-color-background-primary);

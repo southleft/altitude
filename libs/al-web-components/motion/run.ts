@@ -215,8 +215,8 @@ export function animatePreset(
   const cache = createCache();
   const motion =
     options.motion ??
-    'var(--al-semantic-animation-duration-slow, var(--al-animation-duration-4)) ' +
-      'var(--al-semantic-animation-easing-emphasized, var(--al-animation-timing-emphasized))';
+    'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) ' +
+      'var(--al-semantic-animation-easing-emphasized, var(--al-semantic-animation-easing-decelerate))';
 
   const { duration, easing } = resolveTransition(motion, el, cache);
   const delay = isReducedMotion(el, cache) ? 0 : toMsResolved(options.delay ?? '0ms', el, cache);
