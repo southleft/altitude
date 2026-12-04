@@ -19,33 +19,29 @@ interface Props {
   }[];
 }
 
+import DocsTable from './DocsTable.astro';
+
 const { rows } = Astro.props;
+
+// An <al-table> from JSON: one row per property, the deprecation note (when
+// there is one) leading its description.
+const columns = [
+  { key: 'name', label: 'Prop' },
+  { key: 'type', label: 'Type', isWrapping: true },
+  { key: 'default', label: 'Default' },
+  { key: 'description', label: 'Description', isWrapping: true },
+];
+const data = rows.map((row) => ({
+  name: row.name,
+  type: row.type,
+  default: row.default,
+  description: [row.deprecated && `Deprecated: ${row.deprecated}`, row.description].filter(Boolean).join(' '),
+}));
 ---
 
 {
   rows.length ? (
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head">
-        <span>PROP</span>
-        <span>TYPE</span>
-        <span>DEFAULT</span>
-      </div>
-      {rows.map((row) => (
-        <div class="spec-table__row" data-deprecated={row.deprecated ? '' : undefined}>
-          <span class="spec-table__name">
-            {row.name}
-            {/* A deprecated name still works — it says so, and says what to use. */}
-            {row.deprecated && <al-badge variant="danger">deprecated</al-badge>}
-          </span>
-          <span class="spec-table__type">
-            {row.type}
-            {row.deprecated && <span class="spec-table__desc"><strong>Deprecated — {row.deprecated}</strong></span>}
-            {row.description && <span class="spec-table__desc">{row.description}</span>}
-          </span>
-          <span class="spec-table__default">{row.default}</span>
-        </div>
-      ))}
-    </div>
+    <DocsTable class="props-table" caption="Properties" columns={columns} rows={data} />
   ) : (
     <p class="empty-note">THIS COMPONENT DECLARES NO PUBLIC PROPERTIES IN THE MANIFEST.</p>
   )

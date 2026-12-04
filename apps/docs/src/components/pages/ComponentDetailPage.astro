@@ -22,6 +22,7 @@ import ParityPanel from '../ParityPanel.astro';
 import ChecksPanel from '../ChecksPanel.astro';
 import GuidancePanel from '../GuidancePanel.astro';
 import DocsSection from '../DocsSection.astro';
+import DocsTable from '../DocsTable.astro';
 import { getCollection } from 'astro:content';
 import { exampleFor } from '../../lib/examples.mjs';
 import { figmaLinkFor } from '../../lib/parity.mjs';
@@ -271,20 +272,11 @@ const installPaths = [
     <DocsSection id="slots" label="SLOTS" meta={String(component.slots.length)}>
       {
         component.slots.length ? (
-          // EXEMPT: .spec-table rows are TABULAR data semantics, not section
-          // arrangement — kept as CSS grid throughout this page.
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>SLOT</span>
-              <span>DESCRIPTION</span>
-            </div>
-            {pairTable(component.slots).map((row) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{row.name}</span>
-                <span class="spec-table__type">{row.description || '—'}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Slots"
+            columns={[{ key: 'name', label: 'Slot' }, { key: 'description', label: 'Description', isWrapping: true }]}
+            rows={pairTable(component.slots).map((row) => ({ name: row.name, description: row.description || '—' }))}
+          />
         ) : (
           <p class="empty-note">THIS COMPONENT DECLARES NO SLOTS IN THE MANIFEST.</p>
         )
@@ -294,20 +286,15 @@ const installPaths = [
     <DocsSection id="events" label="EVENTS" meta={String(component.events.length)}>
       {
         component.events.length ? (
-          <div class="spec-table spec-table--props">
-            <div class="spec-table__head">
-              <span>EVENT</span>
-              <span>DESCRIPTION</span>
-              <span>TYPE</span>
-            </div>
-            {component.events.map((event) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{event.name}</span>
-                <span class="spec-table__type">{event.description || '—'}</span>
-                <span class="spec-table__default">{event.type}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Events"
+            columns={[
+              { key: 'name', label: 'Event' },
+              { key: 'description', label: 'Description', isWrapping: true },
+              { key: 'type', label: 'Type', isWrapping: true },
+            ]}
+            rows={component.events.map((event) => ({ name: event.name, description: event.description || '—', type: event.type }))}
+          />
         ) : (
           <p class="empty-note">THIS COMPONENT DECLARES NO EVENTS IN THE MANIFEST.</p>
         )
@@ -317,18 +304,11 @@ const installPaths = [
     {
       component.cssParts.length > 0 && (
         <DocsSection id="css-parts" label="CSS PARTS" meta={String(component.cssParts.length)}>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>PART</span>
-              <span>DESCRIPTION</span>
-            </div>
-            {component.cssParts.map((part) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{part.name}</span>
-                <span class="spec-table__type">{part.description || '—'}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="CSS parts"
+            columns={[{ key: 'name', label: 'Part' }, { key: 'description', label: 'Description', isWrapping: true }]}
+            rows={component.cssParts.map((part) => ({ name: part.name, description: part.description || '—' }))}
+          />
         </DocsSection>
       )
     }
@@ -347,38 +327,30 @@ const installPaths = [
             only; to restyle every component that shares a role, change the semantic token or assign
             a <al-link href={href('/recipes')}>recipe</al-link> slot instead. A name not listed here does nothing.
           </p>
-          {/* EXEMPT: TABULAR rows (R4). */}
-          <div class="spec-table hook-table" data-component-tokens={componentTokens.length}>
-            <div class="spec-table__head">
-              <span>HOOK</span>
-              <span>PART</span>
-              <span>VARIANTS</span>
-              <span>STATES</span>
-              <span>PROPERTY</span>
-              <span>FALLBACK</span>
-            </div>
-            {componentTokens.map((hook) => (
-              <div class="spec-table__row" data-hook={hook.name}>
-                <span class="spec-table__name">{hook.name}</span>
-                <span class="spec-table__default">{hook.part ?? '—'}</span>
-                <span class="spec-table__default">{hook.variants.length ? hook.variants.join(', ') : '—'}</span>
-                <span class="spec-table__default">{hook.states.length ? hook.states.join(', ') : 'rest'}</span>
-                <span class="spec-table__default">{hook.property}</span>
-                <span class="spec-table__type">
-                  {hook.fallbacks.map((fallback, i) => (
-                    <span class="hook-fallback">
-                      {i > 0 && <span class="spec-table__desc">or, in another rule:</span>}
-                      {fallback}
-                    </span>
-                  ))}
-                  {hook.fallbackKind === 'recipe' && <span class="spec-table__desc">through a recipe slot</span>}
-                  {hook.legacyHooks.length > 0 && (
-                    <span class="spec-table__desc">wraps the v2 hook {hook.legacyHooks.join(', ')}</span>
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Component tokens"
+            data-component-tokens={componentTokens.length}
+            columns={[
+              { key: 'name', label: 'Hook', isWrapping: true },
+              { key: 'part', label: 'Part' },
+              { key: 'variants', label: 'Variants', isWrapping: true },
+              { key: 'states', label: 'States', isWrapping: true },
+              { key: 'property', label: 'Property' },
+              { key: 'fallback', label: 'Fallback', isWrapping: true },
+            ]}
+            rows={componentTokens.map((hook) => ({
+              name: hook.name,
+              part: hook.part ?? '—',
+              variants: hook.variants.length ? hook.variants.join(', ') : '—',
+              states: hook.states.length ? hook.states.join(', ') : 'rest',
+              property: hook.property,
+              fallback: [
+                hook.fallbacks.join(' — or, in another rule: '),
+                hook.fallbackKind === 'recipe' ? '(through a recipe slot)' : '',
+                hook.legacyHooks.length ? `(wraps the v2 hook ${hook.legacyHooks.join(', ')})` : '',
+              ].filter(Boolean).join(' '),
+            }))}
+          />
         </>
       ) : (
         <p class="empty-note">
@@ -402,25 +374,19 @@ const installPaths = [
               named below it; prefer setting that token.
             </p>
           )}
-          <div class="spec-table spec-table--props">
-            <div class="spec-table__head">
-              <span>PROPERTY</span>
-              <span>DESCRIPTION</span>
-              <span>DEFAULT</span>
-            </div>
-            {authoredProperties.map((prop) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">
-                  {prop.name}
-                  {successors.has(prop.name) && (
-                    <span class="spec-table__desc mono">inside {successors.get(prop.name).join(', ')}</span>
-                  )}
-                </span>
-                <span class="spec-table__type">{prop.description || '—'}</span>
-                <span class="spec-table__default">{prop.default}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="CSS custom properties"
+            columns={[
+              { key: 'name', label: 'Property' },
+              { key: 'description', label: 'Description', isWrapping: true },
+              { key: 'default', label: 'Default', isWrapping: true },
+            ]}
+            rows={authoredProperties.map((prop) => ({
+              name: prop.name,
+              description: [prop.description || '—', successors.has(prop.name) ? `Inside ${successors.get(prop.name).join(', ')}.` : ''].filter(Boolean).join(' '),
+              default: prop.default,
+            }))}
+          />
         </DocsSection>
       )
     }
@@ -428,23 +394,23 @@ const installPaths = [
     {
       component.methods.length > 0 && (
         <DocsSection id="methods" label="PUBLIC METHODS" meta={String(component.methods.length)}>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>METHOD</span>
-              <span>DESCRIPTION</span>
-            </div>
-            {component.methods.map((method) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">
-                  {method.name}(){method.deprecated && <al-badge variant="danger">deprecated</al-badge>}
-                </span>
-                <span class="spec-table__type">
-                  {method.deprecated && <strong>Deprecated — {method.deprecated} </strong>}
-                  {method.description || '—'}
-                </span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Public methods"
+            columns={[
+              { key: 'name', label: 'Method' },
+              // A status column only when a method is deprecated: a column of "current" says nothing.
+              ...(component.methods.some((method) => method.deprecated)
+                ? [{ key: 'status', label: 'Status', cellType: 'badge', statusKey: 'tone' }]
+                : []),
+              { key: 'description', label: 'Description', isWrapping: true },
+            ]}
+            rows={component.methods.map((method) => ({
+              name: `${method.name}()`,
+              status: method.deprecated ? 'deprecated' : 'current',
+              tone: method.deprecated ? 'danger' : 'neutral',
+              description: [method.deprecated && `Deprecated: ${method.deprecated}.`, method.description || '—'].filter(Boolean).join(' '),
+            }))}
+          />
         </DocsSection>
       )
     }
@@ -510,23 +476,6 @@ const installPaths = [
     margin-top: calc(-1 * var(--al-semantic-space-lg));
   }
 
-  .hook-table .spec-table__head,
-  .hook-table .spec-table__row {
-    grid-template-columns: minmax(0, 1.6fr) 90px 90px 80px 110px minmax(0, 1.6fr);
-    align-items: start;
-  }
-
-  .hook-fallback {
-    display: block;
-  }
-
-  @media (max-width: 1000px) {
-    .hook-table .spec-table__head,
-    .hook-table .spec-table__row {
-      grid-template-columns: 1fr;
-      gap: var(--al-semantic-space-2xs);
-    }
-  }
 
   .detail-source {
     padding: var(--al-semantic-space-md) 0 var(--al-semantic-space-4xl);

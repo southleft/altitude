@@ -42,7 +42,7 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-component-accordion-panel-body-inner-padding",
+      "--al-component-accordion-panel-body-content-padding",
       "--al-component-accordion-panel-button-background-hover",
       "--al-component-accordion-panel-button-gap",
       "--al-component-accordion-panel-button-opacity-disabled",
@@ -6502,7 +6502,7 @@
       {
         "name": "columns",
         "type": "Array<ALTableColumn>",
-        "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from"
+        "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `isWrapping` (boolean): the column's cells wrap onto several lines instead of staying on one, for prose such as descriptions. Other columns never wrap; pair it with `width` to set how wide the prose runs.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holdin"
       },
       {
         "name": "data",

@@ -10,6 +10,7 @@
  * All of it through `lib/token-tiers.mjs`; nothing here names a recipe.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import { recipeTiers } from '../../lib/token-tiers.mjs';
 
@@ -127,39 +128,23 @@ const sameOrPair = (light: string | null, dark: string | null) =>
                     : `${wearersIn(mixin.wearers).length} WEARERS`}
                 </span>
               </div>
-              <div class="spec-table slot-table">
-                <div class="spec-table__head">
-                  <span>SLOT (ASSIGN)</span>
-                  <span>SETS</span>
-                  <span>FALLS BACK TO</span>
-                  <span>VALUE (LIGHT / DARK)</span>
-                </div>
-                {mixin.slots.map((slot: any) => (
-                  <div class="spec-table__row">
-                    <span class="spec-table__name">
-                      {slot.cssVar}
-                      <span class="spec-table__desc mono">{slot.path}</span>
-                    </span>
-                    <span class="spec-table__default">
-                      {slot.property}
-                      {slot.negate && <span class="spec-table__desc">negated: calc(-1 * …)</span>}
-                    </span>
-                    <span class="spec-table__type">
-                      {slot.targets.map((target: any, i: number) => (
-                        <span class="slot-target">
-                          {i > 0 && <span class="spec-table__desc">then</span>}
-                          {target.path}
-                          <span class="spec-table__desc mono">{target.cssVar}</span>
-                        </span>
-                      ))}
-                    </span>
-                    <span class="spec-table__default">
-                      {slot.targets.map((target: any) => sameOrPair(target.light, target.dark)).find((v: string) => v !== '—') ??
-                        'set by an axis'}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <DocsTable
+                caption={`Slots of ${mixin.mixin}`}
+                columns={[
+                  { key: 'slot', label: 'Slot (assign)', isWrapping: true },
+                  { key: 'sets', label: 'Sets' },
+                  { key: 'fallsBack', label: 'Falls back to', isWrapping: true },
+                  { key: 'value', label: 'Value (light / dark)', isWrapping: true },
+                ]}
+                rows={mixin.slots.map((slot: any) => ({
+                  slot: `${slot.cssVar} (${slot.path})`,
+                  sets: slot.negate ? `${slot.property} (negated)` : slot.property,
+                  fallsBack: slot.targets.map((target: any) => `${target.path} (${target.cssVar})`).join(', then '),
+                  value:
+                    slot.targets.map((target: any) => sameOrPair(target.light, target.dark)).find((v: string) => v !== '—') ??
+                    'set by an axis',
+                }))}
+              />
             </div>
           ))}
         </section>
@@ -186,15 +171,6 @@ const sameOrPair = (light: string | null, dark: string | null) =>
     margin-bottom: var(--al-semantic-space-4xl);
   }
 
-  .recipes-toc__item {
-    display: flex;
-    justify-content: space-between;
-    padding: var(--al-semantic-space-xs) 0;
-    border-top: 1px solid var(--al-semantic-color-border-weak);
-    color: var(--al-semantic-color-content);
-    text-decoration: none;
-  }
-
   .recipe {
     margin-bottom: var(--al-semantic-space-4xl);
     scroll-margin-top: 80px;
@@ -218,26 +194,4 @@ const sameOrPair = (light: string | null, dark: string | null) =>
     gap: var(--al-semantic-space);
   }
 
-  .slot-table {
-    margin-bottom: var(--al-semantic-space-sm);
-  }
-
-  /* EXEMPT: TABULAR rows (R4) — slot / property / fallback / value. */
-  .slot-table .spec-table__head,
-  .slot-table .spec-table__row {
-    grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .slot-target {
-    display: block;
-  }
-
-  @media (max-width: 1000px) {
-    .slot-table .spec-table__head,
-    .slot-table .spec-table__row {
-      grid-template-columns: 1fr;
-      gap: var(--al-semantic-space-2xs);
-    }
-  }
 </style>

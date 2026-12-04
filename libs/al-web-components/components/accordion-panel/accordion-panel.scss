@@ -79,11 +79,14 @@
    *    panel is exactly as tall as its content. It used to animate max-height
    *    to 100vh, which cut off nothing but let a panel taller than the screen
    *    spill over the panels below it.
+   * 3. The one column may shrink below its content's width, so wide content
+   *    (a table) scrolls inside itself instead of widening the panel.
    */
   .al-c-accordion-panel__body {
     margin: 0;
     display: grid;
     grid-template-rows: 0fr; /* 2 */
+    grid-template-columns: minmax(0, 1fr); /* 3 */
     visibility: hidden; /* 1 */
     transition: grid-template-rows var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), visibility var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 

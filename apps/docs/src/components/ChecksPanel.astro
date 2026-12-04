@@ -22,6 +22,7 @@
  */
 import { a11yFor, A11Y_REPORT, A11Y_MANUAL_AVAILABLE } from '../lib/a11y.mjs';
 import DocsSection from './DocsSection.astro';
+import DocsTable from './DocsTable.astro';
 
 interface Props {
   /** The component record — the panel needs its library, not only its slug. */
@@ -79,31 +80,24 @@ const STATE_TONE = {
           story-fixture run, because that is the assumed one everywhere else on
           the site — an unannotated table would be read as full story coverage. */}
       {checks.surfaceNote && <p class="empty-note" data-a11y-surface-note>{checks.surfaceNote}</p>}
-      <div class="spec-table spec-table--checks">
-        <div class="spec-table__head">
-          <span>CHECK</span>
-          <span>EVIDENCE</span>
-          <span>DETAIL</span>
-          <span>RESULT</span>
-        </div>
-        {checks.rows.map((row) => (
-          <div class="spec-table__row" data-a11y-row={row.id}>
-            <span class="spec-table__name">{row.label}</span>
-            <span class="spec-table__default">{row.evidence}</span>
-            <span class="spec-table__type">
-              {row.detail || '—'}
-              {row.rules.length > 0 && (
-                <span class="spec-table__desc">
-                  {row.rules.map((rule) => `${rule.id} (${rule.nodes})`).join(', ')}
-                </span>
-              )}
-            </span>
-            <al-badge variant={BADGE[STATE_TONE[row.state] as keyof typeof BADGE]} data-a11y-state={row.state}>
-              {STATE_LABEL[row.state]}
-            </al-badge>
-          </div>
-        ))}
-      </div>
+      <DocsTable
+        caption="Accessibility checks"
+        columns={[
+          { key: 'label', label: 'Check' },
+          { key: 'evidence', label: 'Evidence' },
+          { key: 'detail', label: 'Detail', isWrapping: true },
+          { key: 'result', label: 'Result', cellType: 'badge', statusKey: 'tone' },
+        ]}
+        rows={checks.rows.map((row) => ({
+          label: row.label,
+          evidence: row.evidence,
+          detail: [row.detail || '—', row.rules.map((rule) => `${rule.id} (${rule.nodes})`).join(', ')]
+            .filter(Boolean)
+            .join(' · '),
+          result: STATE_LABEL[row.state],
+          tone: BADGE[STATE_TONE[row.state] as keyof typeof BADGE],
+        }))}
+      />
 
       <p class="checks__meta micro">
         MEASURED {A11Y_REPORT.generated.slice(0, 10)} · {checks.storyCount} STORIES · AXE{' '}
@@ -143,23 +137,20 @@ const STATE_TONE = {
           NO CONTRAST VIOLATIONS ACROSS THIS COMPONENT’S {checks.storyCount} STORIES.
         </p>
       ) : (
-        <div class="spec-table spec-table--props" data-a11y-contrast="violations">
-          <div class="spec-table__head">
-            <span>RULE</span>
-            <span>WHERE</span>
-            <span>ELEMENTS</span>
-          </div>
-          {checks.contrastViolations.map((rule) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{rule.id}</span>
-              <span class="spec-table__type">
-                {rule.help}
-                <span class="spec-table__desc">{rule.stories.join(', ')}</span>
-              </span>
-              <span class="spec-table__default">{rule.nodes}</span>
-            </div>
-          ))}
-        </div>
+        <DocsTable
+          caption="Colour contrast violations"
+          data-a11y-contrast="violations"
+          columns={[
+            { key: 'id', label: 'Rule' },
+            { key: 'where', label: 'Where', isWrapping: true },
+            { key: 'nodes', label: 'Elements', cellType: 'numeric' },
+          ]}
+          rows={checks.contrastViolations.map((rule) => ({
+            id: rule.id,
+            where: `${rule.help} In ${rule.stories.join(', ')}.`,
+            nodes: rule.nodes,
+          }))}
+        />
       )}
     </div>
   )
@@ -169,17 +160,6 @@ const STATE_TONE = {
 <style>
   .checks {
     margin-bottom: var(--al-semantic-space-3xl);
-  }
-
-  .spec-table--checks .spec-table__head,
-  .spec-table--checks .spec-table__row {
-    grid-template-columns: 170px 120px minmax(0, 1fr) 110px;
-  }
-
-  .spec-table--checks .spec-table__name {
-    color: var(--al-semantic-color-content);
-    font-family: var(--al-semantic-typography-font-family-primary);
-    font-size: var(--al-semantic-typography-font-size-sm);
   }
 
   .checks__meta {

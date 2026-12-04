@@ -59,9 +59,15 @@
   /**
    * The generated <table> element
    */
+  /*
+   * min-content, not max-content: a one-line (nowrap) cell's min-content IS
+   * its whole text, so ordinary columns size exactly as before, while an
+   * `isWrapping` column may shrink to fit and wrap. With max-content a prose
+   * column forced the table as wide as its longest sentence.
+   */
   .al-c-table__table {
     width: 100%;
-    min-width: max-content;
+    min-width: min-content;
     border-collapse: collapse;
     background-color: var(--al-semantic-color-background);
   }
@@ -90,6 +96,17 @@
     color: var(--al-semantic-color-content);
     text-align: start;
     white-space: nowrap;
+  }
+
+  /**
+   * A prose column (`isWrapping`): its cells wrap between words. break-word,
+   * not anywhere: it still breaks a word too long for the column, but keeps
+   * the longest word as the column's minimum width, so the table cannot crush
+   * a column to one character per line.
+   */
+  .al-c-table__cell--wrap {
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 
   /**

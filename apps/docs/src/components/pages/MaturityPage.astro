@@ -25,6 +25,7 @@
  * omitting the panel.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   MANIFEST_PATH,
@@ -62,9 +63,6 @@ const tierLabel = new Map<string, string>(
 const phaseTone = (status: string | null) =>
   status === 'deprecated' ? 'danger' : status ? 'info' : 'neutral';
 
-/** `true → ●`, `false → ○`, `null → —`. The glyph is repeated in the label. */
-const FLAG = { true: '●', false: '○', null: '—' } as const;
-const flagOf = (value: boolean | null) => FLAG[String(value) as keyof typeof FLAG];
 const flagWord = (value: boolean | null) => (value === null ? 'no answer' : value ? 'yes' : 'no');
 ---
 
@@ -117,29 +115,26 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     </div>
     {
       MIGRATION_MANIFEST.available ? (
-        <div class="spec-table spec-table--props">
-          <div class="spec-table__head">
-            <span>STATE</span>
-            <span>MEANS</span>
-            <span>COUNT</span>
-          </div>
-          {MIGRATION_STATES.map((state: any) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{state.id}</span>
-              <span class="spec-table__type">{state.note ?? '—'}</span>
-              <span class="spec-table__default">{summary.states.find((s: any) => s.id === state.id)?.count ?? 0}</span>
-            </div>
-          ))}
-          {summary.capabilities.map((capability: any) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{capability.id}</span>
-              <span class="spec-table__type">{capability.note ?? '—'}</span>
-              <span class="spec-table__default">
-                {capability.count} / {capability.of}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DocsTable
+          caption="V2 migration states"
+          columns={[
+            { key: 'id', label: 'State' },
+            { key: 'means', label: 'Means', isWrapping: true },
+            { key: 'count', label: 'Count', isNumeric: true },
+          ]}
+          rows={[
+            ...MIGRATION_STATES.map((state: any) => ({
+              id: state.id,
+              means: state.note ?? '—',
+              count: String(summary.states.find((s: any) => s.id === state.id)?.count ?? 0),
+            })),
+            ...summary.capabilities.map((capability: any) => ({
+              id: capability.id,
+              means: capability.note ?? '—',
+              count: `${capability.count} / ${capability.of}`,
+            })),
+          ]}
+        />
       ) : (
         <p class="empty-note">{MIGRATION_MANIFEST.reason}</p>
       )
@@ -170,52 +165,35 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 
     <div class="section-rule">
       <span>THE MATRIX — {summary.total} COMPONENTS</span>
-      <span>● YES · ○ NO · — NO ANSWER</span>
+      <span>YES · NO · — NO ANSWER</span>
     </div>
-    <div class="mat-table" style={`--mat-flags: ${MIGRATION_CAPABILITIES.length}`}>
-      <div class="mat-table__head">
-        <span>COMPONENT</span>
-        <span>TIER</span>
-        <span>LIFECYCLE</span>
-        <span>MIGRATION</span>
-        {MIGRATION_CAPABILITIES.map((capability: any) => (
-          <span title={capability.note ?? undefined}>{capability.id}</span>
-        ))}
-        <span>A11Y</span>
-      </div>
-      {
-        rows.map((row: any) => (
-          <div class="mat-table__row">
-            <span class="mat-table__name">
-              <al-link href={href(`/components/${row.slug}`)}>{row.name}</al-link>
-              <span class="mat-table__tag">{row.tag}</span>
-            </span>
-            <span class="mat-table__cell">{tierLabel.get(row.tier) ?? row.tier}</span>
-            <span class="mat-table__cell">
-              <al-badge variant={phaseTone(row.status)}>{row.status ?? 'undeclared'}</al-badge>
-            </span>
-            <span class="mat-table__cell">{row.state ?? '—'}{row.expiry ? ` → ${row.expiry}` : ''}</span>
-            {MIGRATION_CAPABILITIES.map((capability: any) => (
-              <span
-                class={`mat-table__cell mat-flag${row.capabilities[capability.id] === true ? ' is-yes' : ''}`}
-              >
-                <span aria-hidden="true">{flagOf(row.capabilities[capability.id])}</span>
-                <span class="al-u-is-vishidden">
-                  {capability.id}: {flagWord(row.capabilities[capability.id])}
-                </span>
-              </span>
-            ))}
-            <span class="mat-table__cell">
-              {row.a11y.measured
-                ? row.a11y.open
-                  ? `${row.a11y.open} open`
-                  : `clean${row.a11y.unrecorded ? ` · ${row.a11y.unrecorded} unrecorded` : ''}`
-                : 'not measured'}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption={`Maturity of all ${summary.total} components`}
+      columns={[
+        { key: 'name', label: 'Component', cellType: 'link', hrefKey: 'href' },
+        { key: 'tag', label: 'Tag' },
+        { key: 'tier', label: 'Tier' },
+        { key: 'lifecycle', label: 'Lifecycle', cellType: 'badge', statusKey: 'tone' },
+        { key: 'migration', label: 'Migration' },
+        ...MIGRATION_CAPABILITIES.map((capability: any) => ({ key: `cap-${capability.id}`, label: capability.id })),
+        { key: 'a11y', label: 'A11y' },
+      ]}
+      rows={rows.map((row: any) => ({
+        name: row.name,
+        href: href(`/components/${row.slug}`),
+        tag: row.tag,
+        tier: tierLabel.get(row.tier) ?? row.tier,
+        lifecycle: row.status ?? 'undeclared',
+        tone: phaseTone(row.status),
+        migration: `${row.state ?? '—'}${row.expiry ? ` → ${row.expiry}` : ''}`,
+        ...Object.fromEntries(MIGRATION_CAPABILITIES.map((capability: any) => [`cap-${capability.id}`, flagWord(row.capabilities[capability.id])])),
+        a11y: row.a11y.measured
+          ? row.a11y.open
+            ? `${row.a11y.open} open`
+            : `clean${row.a11y.unrecorded ? ` · ${row.a11y.unrecorded} unrecorded` : ''}`
+          : 'not measured',
+      }))}
+    />
 
     {
       unanswered.length > 0 && (
@@ -224,18 +202,11 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
             <span>ROWS WITH NO MIGRATION ANSWER — {unanswered.length}</span>
             <span>WHY, RATHER THAN A BLANK</span>
           </div>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>COMPONENT</span>
-              <span>WHY</span>
-            </div>
-            {unanswered.map((row: any) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{row.tag}</span>
-                <span class="spec-table__type">{row.untrackedReason}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Rows with no migration answer"
+            columns={[{ key: 'tag', label: 'Component' }, { key: 'why', label: 'Why', isWrapping: true }]}
+            rows={unanswered.map((row: any) => ({ tag: row.tag, why: row.untrackedReason }))}
+          />
         </>
       )
     }

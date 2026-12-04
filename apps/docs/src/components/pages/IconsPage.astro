@@ -49,6 +49,7 @@
  * was not already doing.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   ICONS,
@@ -223,24 +224,19 @@ import 'altitude-web-components/components/icon/lazy';`;
       against the catalog above MISSES, so a legacy name can never shadow a real Phosphor icon —
       which is what the warning on one row below is about.
     </p>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head">
-        <span>DEPRECATED ELEMENT</span>
-        <span>REPLACEMENT</span>
-        <span>NOTE</span>
-      </div>
-      {
-        LEGACY_ELEMENTS.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">{`<${row.element}>`}</span>
-            <span class="spec-table__type">{`<al-icon name="${row.replacement}">`}</span>
-            <span class="spec-table__default">
-              {row.shadowed ? `name="${row.legacy}" is a different Phosphor icon` : '—'}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Deprecated icon elements"
+      columns={[
+        { key: 'element', label: 'Deprecated element' },
+        { key: 'replacement', label: 'Replacement' },
+        { key: 'note', label: 'Note', isWrapping: true },
+      ]}
+      rows={LEGACY_ELEMENTS.map((row) => ({
+        element: `<${row.element}>`,
+        replacement: `<al-icon name="${row.replacement}">`,
+        note: row.shadowed ? `name="${row.legacy}" is a different Phosphor icon` : '—',
+      }))}
+    />
     <p class="t-body-sm icons-foot">
       Rendered under <code class="mono">{`project/${project.id}.css`}</code>. An icon
       inherits <code class="mono">currentColor</code>, so it takes whatever content colour the theme

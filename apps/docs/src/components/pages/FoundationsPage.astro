@@ -18,6 +18,7 @@
  */
 import Shell from '../../layouts/Shell.astro';
 import DocsSection from '../DocsSection.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import { brandOverrides, breakpointScale } from '../../lib/tokens.mjs';
 import {
@@ -92,27 +93,23 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
       system's stylesheet, <code class="mono">project/{project.id}.css</code>.
     </p>
 
-    <!-- spec-table is TABULAR data (R4 exemption) — stays CSS grid. -->
-    <div class="spec-table tier-table" data-tiers={tiers.length}>
-      <div class="spec-table__head">
-        <span>TIER</span>
-        <span>CSS NAME</span>
-        <span>TOKENS</span>
-        <span>RULE</span>
-      </div>
-      {
-        tiers.map((tier: any) => (
-          <div class="spec-table__row" data-tier={tier.tier}>
-            <span class="spec-table__name">
-              <al-link href={`#tier-${tier.tier}`}>{tier.tier} · {tier.label}</al-link>
-            </span>
-            <span class="spec-table__default">{tier.prefix}</span>
-            <span class="spec-table__default">{tier.count}</span>
-            <span class="spec-table__type">{tier.rule}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="The four token tiers"
+      data-tiers={tiers.length}
+      columns={[
+        { key: 'tier', label: 'Tier', cellType: 'link', hrefKey: 'href' },
+        { key: 'prefix', label: 'CSS name' },
+        { key: 'count', label: 'Tokens', isNumeric: true },
+        { key: 'rule', label: 'Rule', isWrapping: true },
+      ]}
+      rows={tiers.map((tier: any) => ({
+        tier: `${tier.tier} · ${tier.label}`,
+        href: `#tier-${tier.tier}`,
+        prefix: tier.prefix,
+        count: String(tier.count),
+        rule: tier.rule,
+      }))}
+    />
 
     <div class="section-rule">
       <span>BRAND — {project.brand.toUpperCase()}</span>
@@ -128,23 +125,21 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     </p>
     {
       overrides.properties.length > 0 && (
-        <div class="spec-table spec-table--props">
-          <div class="spec-table__head">
-            <span>PROPERTY</span>
-            <span>THIS SYSTEM (LIGHT / DARK)</span>
-            <span>REFERENCE (LIGHT / DARK)</span>
-          </div>
-          {overrides.properties.map((property: any) => (
-            <div class="spec-table__row" data-differs-in={property.modes.join(' ')}>
-              <span class="spec-table__name">
-                {property.name}
-                <span class="spec-table__desc">differs in {property.modes.join(' + ')}</span>
-              </span>
-              <span class="spec-table__type">{property.value}</span>
-              <span class="spec-table__default">{property.base ?? '—'}</span>
-            </div>
-          ))}
-        </div>
+        <DocsTable
+          caption="Tokens this design system resolves differently"
+          columns={[
+            { key: 'name', label: 'Property', isWrapping: true },
+            { key: 'modes', label: 'Differs in' },
+            { key: 'value', label: 'This system (light / dark)', isWrapping: true },
+            { key: 'base', label: 'Reference (light / dark)', isWrapping: true },
+          ]}
+          rows={overrides.properties.map((property: any) => ({
+            name: property.name,
+            modes: property.modes.join(' + '),
+            value: property.value,
+            base: property.base ?? '—',
+          }))}
+        />
       )
     }
 
@@ -367,18 +362,11 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
             Not CSS custom properties: a custom property cannot be read in a media query, so no
             stylesheet emits one. Use the value in the query itself.
           </p>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>STEP</span>
-              <span>VALUE</span>
-            </div>
-            {breakpoints.map((row: any) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{row.path ?? row.name}</span>
-                <span class="spec-table__type">{row.value}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Breakpoints"
+            columns={[{ key: 'step', label: 'Step' }, { key: 'value', label: 'Value' }]}
+            rows={breakpoints.map((row: any) => ({ step: row.path ?? row.name, value: row.value }))}
+          />
         </DocsSection>
       )
     }
@@ -397,28 +385,22 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
       <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
       falls back to the semantic token, resolved where it is worn.
     </p>
-    <div class="spec-table recipe-table">
-      <div class="spec-table__head">
-        <span>RECIPE</span>
-        <span>MIXINS</span>
-        <span>SLOTS</span>
-        <span>WORN BY</span>
-      </div>
-      {
-        recipes.map((recipe: any) => (
-          <div class="spec-table__row" data-recipe={recipe.name}>
-            <span class="spec-table__name">
-              <al-link href={`${href('/recipes')}#recipe-${recipe.name}`}>recipe.{recipe.name}</al-link>
-            </span>
-            <span class="spec-table__default">{recipe.mixins.length}</span>
-            <span class="spec-table__default">{recipe.slotCount}</span>
-            <span class="spec-table__type">
-              {recipe.wearers.filter((slug: string) => inScope.has(slug)).length} components
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Recipes"
+      columns={[
+        { key: 'name', label: 'Recipe', cellType: 'link', hrefKey: 'href' },
+        { key: 'mixins', label: 'Mixins', isNumeric: true },
+        { key: 'slots', label: 'Slots', isNumeric: true },
+        { key: 'wornBy', label: 'Worn by' },
+      ]}
+      rows={recipes.map((recipe: any) => ({
+        name: `recipe.${recipe.name}`,
+        href: `${href('/recipes')}#recipe-${recipe.name}`,
+        mixins: String(recipe.mixins.length),
+        slots: String(recipe.slotCount),
+        wornBy: `${recipe.wearers.filter((slug: string) => inScope.has(slug)).length} components`,
+      }))}
+    />
 
     <!-- ============================================================ TIER 4 -->
     <div class="section-rule tier-rule" id="tier-4">
@@ -468,18 +450,6 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
 
   .tier-rule-note {
     margin-bottom: var(--al-semantic-space-xl);
-  }
-
-  /* EXEMPT: TABULAR rows (R4) — four columns of tier facts. */
-  .tier-table .spec-table__head,
-  .tier-table .spec-table__row {
-    grid-template-columns: 150px 170px 70px minmax(0, 1fr);
-  }
-
-  /* EXEMPT: TABULAR rows (R4). */
-  .recipe-table .spec-table__head,
-  .recipe-table .spec-table__row {
-    grid-template-columns: 200px 80px 80px minmax(0, 1fr);
   }
 
   .tok-table {
@@ -656,10 +626,6 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   }
 
   @media (max-width: 1000px) {
-    .tier-table .spec-table__head,
-    .tier-table .spec-table__row,
-    .recipe-table .spec-table__head,
-    .recipe-table .spec-table__row,
     .tok-table .spec-table__head,
     .tok-table .spec-table__row,
     .type-roles .spec-table__head,

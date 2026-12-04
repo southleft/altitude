@@ -29,6 +29,7 @@
  *     `reduced` actually do": it stops everything.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   CHOREOGRAPHY_COUNT,
@@ -383,20 +384,15 @@ const TIERS = [
             </p>
             {
               brandMotion.properties.length > 0 && (
-                <div class="spec-table spec-table--props">
-                  <div class="spec-table__head">
-                    <span>PROPERTY</span>
-                    <span>THIS SYSTEM (LIGHT / DARK)</span>
-                    <span>REFERENCE</span>
-                  </div>
-                  {brandMotion.properties.map((property) => (
-                    <div class="spec-table__row">
-                      <span class="spec-table__name">{property.name}</span>
-                      <span class="spec-table__type">{property.value}</span>
-                      <span class="spec-table__default">{property.base ?? '—'}</span>
-                    </div>
-                  ))}
-                </div>
+                <DocsTable
+                  caption="Motion tokens this design system resolves differently"
+                  columns={[
+                    { key: 'name', label: 'Property', isWrapping: true },
+                    { key: 'value', label: 'This system (light / dark)', isWrapping: true },
+                    { key: 'base', label: 'Reference', isWrapping: true },
+                  ]}
+                  rows={brandMotion.properties.map((property) => ({ name: property.name, value: property.value, base: property.base ?? '—' }))}
+                />
               )
             }
             <p class="t-body-sm motion-note">

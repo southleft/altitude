@@ -30,6 +30,7 @@
  * this page can actually prevent.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   breakpoints,
@@ -66,6 +67,10 @@ const tier2 = typography.filter((row) => row.tier === 2);
 /** `align-items: center` — the rule body, flattened onto one line. */
 const declarations = (row: { declarations: { property: string; value: string }[] }) =>
   row.declarations.map((d) => `${d.property}: ${d.value}`).join('; ');
+const CLASS_DECLARES = [
+  { key: 'className', label: 'Class' },
+  { key: 'declares', label: 'Declares', isWrapping: true },
+];
 
 const RESPONSIVE_SAMPLE = `<div class="al-u-grid cols:6@md cols:3@lg al-u-gap-lg">
   <div>1</div>
@@ -163,17 +168,11 @@ const fullLayout = [
       <span>GRID — {grid.columns} TRACKS</span>
       <span>{alignment.length} ALIGNMENT CLASSES</span>
     </div>
-    <div class="spec-table spec-table--pair">
-      <div class="spec-table__head"><span>CLASS</span><span>DECLARES</span></div>
-      {
-        alignment.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">{declarations(row)}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Grid alignment classes"
+      columns={CLASS_DECLARES}
+      rows={alignment.map((row) => ({ className: `.${row.className}`, declares: declarations(row) }))}
+    />
 
     <div class="section-rule">
       <span>GRID — GENERATED CLASSES</span>
@@ -184,21 +183,19 @@ const fullLayout = [
       <code class="mono">col:8@md</code> is a real class and so is
       <code class="mono">col:8</code>. Breakpoints stack: the widest matching one wins.
     </p>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>PATTERN</span><span>WHAT IT DOES</span><span>EMITS</span></div>
-      {
-        grid.families.map((family) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">{family.pattern}</span>
-            <span class="spec-table__type">
-              {family.summary}
-              <span class="spec-table__desc">on {family.on}</span>
-            </span>
-            <span class="spec-table__default">{family.emits}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Grid class families"
+      columns={[
+        { key: 'pattern', label: 'Pattern' },
+        { key: 'summary', label: 'What it does', isWrapping: true },
+        { key: 'emits', label: 'Emits', isWrapping: true },
+      ]}
+      rows={grid.families.map((family) => ({
+        pattern: family.pattern,
+        summary: `${family.summary} On ${family.on}.`,
+        emits: family.emits,
+      }))}
+    />
 
     <al-heading tagName="h2" variant="sm" isBold class="util-h2">Implicit columns</al-heading>
     <p class="t-body-md util-lede">
@@ -277,36 +274,32 @@ const fullLayout = [
       resolved through the same token layer Foundations reads, so it is what this brand actually
       renders — not what the SCSS literally says.
     </p>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>CLASS</span><span>TOKEN</span><span>VALUE</span></div>
-      {
-        gaps.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">
-              {row.token ? `--${row.token}` : row.declared}
-              {row.mismatch && (
-                <span class="spec-table__desc">
-                  Note: the name implies --{row.mismatch}, which exists in the token layer. This
-                  class reads --{row.token}; the two are documented as they are declared, not as
-                  they read.
-                </span>
-              )}
-            </span>
-            <span class="spec-table__default">{row.value}</span>
-          </div>
-        ))
-      }
-      {
-        gapMods.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">modifier — combine with any size above</span>
-            <span class="spec-table__default">{declarations(row)}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Gap classes"
+      columns={[
+        { key: 'className', label: 'Class' },
+        { key: 'token', label: 'Token', isWrapping: true },
+        { key: 'value', label: 'Value', isWrapping: true },
+      ]}
+      rows={[
+        ...gaps.map((row) => ({
+          className: `.${row.className}`,
+          token: [
+            row.token ? `--${row.token}` : row.declared,
+            row.mismatch &&
+              `Note: the name implies --${row.mismatch}, which exists in the token layer. This class reads --${row.token}; the two are documented as they are declared, not as they read.`,
+          ]
+            .filter(Boolean)
+            .join(' '),
+          value: row.value,
+        })),
+        ...gapMods.map((row) => ({
+          className: `.${row.className}`,
+          token: 'modifier — combine with any size above',
+          value: declarations(row),
+        })),
+      ]}
+    />
     <!-- ARRANGEMENT IS <al-layout> (R4) for the two DEMO PANELS side by
          side; .util-demo keeps the box-model, the al-u-gap-* children inside
          are the utility classes being documented (see the EXEMPT note above). -->
@@ -390,20 +383,14 @@ const fullLayout = [
       <span>VISIBILITY — {visibility.length}</span>
       <span>NO SUBSTITUTE FOR SEMANTICS</span>
     </div>
-    <div class="spec-table spec-table--pair">
-      <div class="spec-table__head"><span>CLASS</span><span>DECLARES</span></div>
-      {
-        visibility.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">
-              {declarations(row)}
-              {row.via && <span class="spec-table__desc">via the {row.via} mixin</span>}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Visibility classes"
+      columns={CLASS_DECLARES}
+      rows={visibility.map((row) => ({
+        className: `.${row.className}`,
+        declares: row.via ? `${declarations(row)} (via the ${row.via} mixin)` : declarations(row),
+      }))}
+    />
     <p class="t-body-sm util-foot">
       <code class="mono">.al-u-is-vishidden</code> keeps content in the accessibility tree while
       removing it visually — it is for labels a screen reader needs and a sighted reader does not,
