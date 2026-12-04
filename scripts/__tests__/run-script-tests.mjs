@@ -67,6 +67,7 @@ const SUITE = [
   'recipe-mixins.test.mjs',
   'component-tokens.test.mjs',
   'component-token-proof.test.mjs',
+  'token-describe.test.mjs',
   'token-equivalence.test.mjs',
   'token-legacy.test.mjs',
 ];

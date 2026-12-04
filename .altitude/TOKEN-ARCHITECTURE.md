@@ -1,8 +1,8 @@
 # Token architecture (v3 target)
 
-> **Status (2026-12-03): in progress.** Tier 1 and semantic colour are on v3
-> (see [`TOKENS.md`](./TOKENS.md) for each step); non-colour semantics,
-> recipes and component tokens are still to come. This file is the specification the migration
+> **Status (2026-12-04): built, not yet released.** All four tiers are on v3
+> (see [`TOKENS.md`](./TOKENS.md) for each step); the v2 names stay as
+> generated aliases until the release (#111) and the Figma rename is #113. This file is the specification the migration
 > works toward (GitHub milestone "Token architecture v3", epic #112). The lists
 > live in [`token-grammar.json`](./token-grammar.json), which the validator
 > reads; this file explains them and does not restate them.

@@ -10,7 +10,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
+              "usage": "LEGACY (v2) inverse fill: inverse-default and inverse-strong only, kept so v2 consumers keep working and removed in the v3 release (#111). v3 has no inverse role (decision no-inverse-tokens): give the region the other colour scheme (data-al-mode) and read semantic.color.background."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -47,7 +47,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap."
+              "usage": "LEGACY (v2) inverse fill: inverse-default and inverse-strong only, kept so v2 consumers keep working and removed in the v3 release (#111). v3 has no inverse role (decision no-inverse-tokens): give the region the other colour scheme (data-al-mode) and read semantic.color.background."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -89,7 +89,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
+              "usage": "LEGACY (v2) inverse ink: inverse-default and inverse-strong only, removed in #111. Give the region the other colour scheme and read semantic.color.content."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -126,7 +126,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour."
+              "usage": "LEGACY (v2) inverse ink: inverse-default and inverse-strong only, removed in #111. Give the region the other colour scheme and read semantic.color.content."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -165,7 +165,7 @@
               "cssType": "color"
             },
             "org.primer.llm": {
-              "usage": "Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast=\"more\" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled."
+              "usage": "LEGACY (v2) inverse border: inverse-default only, removed in #111. Give the region the other colour scheme and read semantic.color.border."
             },
             "com.salesforce.styling": {
               "cssProperties": [

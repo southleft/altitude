@@ -18,6 +18,7 @@ import Logo from '../Logo.astro';
 import { A11Y_REPORT } from '../../lib/a11y.mjs';
 import { PARITY_STATUS, totalsForProject } from '../../lib/parity.mjs';
 import { brandOverrides } from '../../lib/tokens.mjs';
+import { tierSummary } from '../../lib/token-tiers.mjs';
 import { SITE } from '../../lib/site.mjs';
 import { DEFAULT_CONTEXT } from '../../lib/context.mjs';
 import { COMPONENT_COUNT } from '../../lib/registry.mjs';
@@ -49,9 +50,12 @@ const examplesOf = (tier) =>
     .map((component) => component.name)
     .join(', ');
 
+/** The token layer's tiers (v3: primitive, semantic, recipe, component), counted, not typed. */
+const tierCount = tierSummary(context).length;
+
 const stats = [
   { value: registry.count, label: 'COMPONENTS' },
-  { value: 3, label: 'TOKEN TIERS' },
+  { value: tierCount, label: 'TOKEN TIERS' },
   { value: 2, label: 'THEMES' },
   { value: registry.stats.icons, label: 'ICON GLYPHS' },
 ];
@@ -64,7 +68,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   <div class="topbar">
     <span>{site.fullName.toUpperCase()}</span>
     <span class="micro--blue"
-      >{registry.count} COMPONENTS — 2 THEMES — 3 TOKEN TIERS</span
+      >{registry.count} COMPONENTS — 2 THEMES — {tierCount} TOKEN TIERS</span
     >
     <span>BY {SITE.vendor}</span>
   </div>

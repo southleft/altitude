@@ -74,7 +74,7 @@ donts:
     `contrast="more"` region.
   - >-
     Don't expect `density` to shrink every gap. It moves only the
-    `--al-theme-space-sm`, `-md` and `-lg` steps, and `<al-layout>` reads
+    `--al-semantic-space-sm`, `-md` and `-lg` steps, and `<al-layout>` reads
     other steps for `gap="sm"` and `gap="md"`. Under `compact`, a `gap="lg"`
     (12px) renders smaller than a `gap="md"` (16px).
   - >-
@@ -92,7 +92,7 @@ accessibility:
     animation, such as the skeleton pulse and the spinner, do not read those
     tokens.
   - >-
-    `contrast="more"` sets `--al-theme-opacity-disabled` to 1, so disabled
+    `contrast="more"` sets `--al-semantic-opacity-disabled` to 1, so disabled
     content clears AA text contrast at the cost of no longer looking dimmed.
   - >-
     A mode change is visual only and is not announced. Mode is not meaning:
@@ -131,12 +131,12 @@ sources:
     note: >-
       The measured case where `contrast="more"` on a host carrying a mode or a
       project scope loses to the stylesheet's own block.
-  - path: libs/al-web-components/styles/tokens-dtcg/tier-2/axis/density/compact.json
+  - path: libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/density/compact.json
     contains: Tightens the three density-owned spacing roles
     note: >-
       Density retunes only the sm, md and lg spacing roles.
   - path: libs/al-web-components/components/layout/layout.scss
-    contains: 'gap: var(--al-theme-space);'
+    contains: 'gap: var(--al-semantic-space);'
     note: >-
       `gap="md"` reads the unsuffixed space step, which density does not move.
   - path: .altitude/SSR.md

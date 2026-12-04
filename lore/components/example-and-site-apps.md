@@ -17,9 +17,12 @@ Apps that consume Altitude: the docs site (`apps/docs`, deployed), southleft.com
 ## How it works
 Apps load `css/main.css` then a project bundle and read semantic tokens. Plain-CSS type is built from the role tokens `semantic.typography.<role>.<size>.*` (no v2 shorthand names).
 
+The docs site presents tokens by tier (issue #110): `apps/docs/src/lib/token-tiers.mjs` reads the DTCG tree (paths with `@`, scheme and axis ownership), the project bundle (values), `_recipes.scss` (mixins), component SCSS (recipe wearers), `.altitude/component-tokens.json` (Tier 4 hooks) and the rename map (to keep v2 names out of what it teaches). Foundations shows all four tiers, `/recipes` every slot, each component page a "Component tokens" table, and `llms-tokens.txt` lists v2 names only in a "do not write" appendix.
+
 ## Boundaries
 Component styles: [[component/component-library-styles]]. Tokens: [[component/token-architecture-tooling]].
 
 ## Gotchas
 - The Southleft site reads colour primitives on purpose (fixed art palette) under one reasoned stylelint disable; moving it to scheme-scoped semantics is #115.
+- `pnpm --filter al-app-docs build` fails in this checkout at prerender (`cookie`, `github-slugger` resolve to stale copies hoisted in the root `node_modules`); temporarily linking astro's own deps into `apps/docs/node_modules` makes it pass (2026-12-04).
 - `apps/enhance` (retired) and `apps/open-pencil` (separate Bun workspace) are skipped by the token codemod.

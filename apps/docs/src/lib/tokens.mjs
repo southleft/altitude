@@ -366,6 +366,18 @@ export function tokenValuesFor(project) {
 /* ---------------------------------------------------------- brand overrides */
 
 /**
+ * V3 NAMES ONLY (2026-12-04, issue #110). Through the v3 release the bundles
+ * emit every v2 name (`--al-theme-*`, `--al-color-*` …) beside its successor,
+ * so a brand delta read from all rows listed each difference twice and taught
+ * the v2 spelling. Every emitted name is either a v3 tier name or an entry in
+ * `.altitude/token-rename-map.json` (measured: no third kind), so the prefix is
+ * an exact partition. Tier 3 and Tier 4 are never declared by a bundle, so only
+ * Tier 1 and Tier 2 can appear here.
+ */
+const V3_NAME = /^al-(primitive|semantic)-/;
+const v3Rows = (rows) => rows.filter((row) => V3_NAME.test(row.name));
+
+/**
  * What ONE design system changes about the token layer — the properties whose
  * resolved value, in light or in dark, differs from the REFERENCE system's.
  *
@@ -397,7 +409,7 @@ export function brandOverrides(project, reference) {
       isReference: true,
       reference: null,
       file: own.file,
-      compared: own.count,
+      compared: v3Rows(own.rows).length,
       properties: [],
       reason:
         `This is the reference design system: ${own.file} is the base bundle, plus a light and a dark block. ` +
@@ -406,7 +418,7 @@ export function brandOverrides(project, reference) {
   }
   const theirs = new Map(tokenValuesFor(reference).rows.map((row) => [row.name, row]));
   const differs = (a, b) => normalizeLength(a ?? '') !== normalizeLength(b ?? '');
-  const properties = own.rows
+  const properties = v3Rows(own.rows)
     .map((row) => {
       const ref = theirs.get(row.name);
       const light = differs(row.light.value, ref?.light.value);
@@ -430,7 +442,7 @@ export function brandOverrides(project, reference) {
     isReference: false,
     reference,
     file: own.file,
-    compared: own.count,
+    compared: v3Rows(own.rows).length,
     properties,
     reason: properties.length
       ? null

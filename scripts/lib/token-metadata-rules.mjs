@@ -168,20 +168,21 @@ export function otherTypeCssPropertyRoots(pathStr) {
 
 const TIER1_SCALE = (label) =>
   `Tier-1 ${label} primitive scale. Has no design meaning of its own, only its position in the ` +
-  `ramp — consumed exclusively through tier-2 semantic aliases (theme.*). Do not read one of ` +
-  `these directly from component code.`;
+  `ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as ` +
+  `--al-primitive-* so a theme can write it, never read by component or app CSS ` +
+  `(stylelint altitude/primitive-ref).`;
 
 const v3Ramp = (ramp, purpose) =>
   `Tier-1 primitive "${ramp}" colour ramp backing the ${purpose} role: 25 (lightest) to 900 (darkest), ` +
   `no gaps. Rungs marked org.altitude.ramp.generated are derived from their authored neighbours by ` +
-  `scripts/tokens/gen-color-ramps.mjs. Private: never emitted and never read by component code; a ` +
-  `tier-2 semantic token aliases it, so a brand restating the ramp repaints every role.`;
+  `scripts/tokens/gen-color-ramps.mjs. Private: emitted as --al-primitive-* but never read by component ` +
+  `code; a tier-2 semantic token aliases it, so a brand restating the ramp repaints every role.`;
 
 const v3Neutral = (scheme) =>
   `Tier-1 primitive neutral ramp for the ${scheme} colour scheme: 0 (lightest) to 1000 (darkest), no ` +
   `gaps. Every ${scheme}-scheme semantic token aliases this ramp and no other neutral, so the ${scheme} ` +
   `scheme's surfaces, ink and rules can be retuned without moving the other scheme. Rungs marked ` +
-  `org.altitude.ramp.generated are derived by scripts/tokens/gen-color-ramps.mjs. Private: never emitted.`;
+  `org.altitude.ramp.generated are derived by scripts/tokens/gen-color-ramps.mjs. Private: emitted, never read.`;
 
 /*
  * DATA-VISUALIZATION PRIMITIVES. The values are the validated data-viz
@@ -196,25 +197,18 @@ const datavizRamp = (hue) =>
   `lightness ladder every data-viz hue shares (blue's ten rungs define it). The categorical and ` +
   `sequential steps charts use are authored and validated (scripts/check-dataviz-palette.mjs); ` +
   `rungs marked org.altitude.ramp.generated fill the ladder. Private: charts read ` +
-  `theme.color.dataviz.*, which picks the step for the current mode and keeps the validated slot order.`;
-
-const brandDelta = (brand, ramp) =>
-  `Tier-2 BRAND delta: the "${brand}" override of the tier-1 ${ramp} ramp. Lives in ` +
-  `tokens-dtcg/tier-2/brand/${brand}/ and is emitted only into that brand's scoped ` +
-  `\`:host([brand=${brand}])\` partial — it does not exist in the base :root bundle. Never read ` +
-  `directly; the semantic layer above it is identical to the base brand's.`;
+  `semantic.color.data-viz.*, which picks the step for the current mode and keeps the validated slot order.`;
 
 const typographyRole = (role, size) =>
-  `Tier-2 semantic type-scale entry: the "${role}" role at "${size}" size, in regular, medium, ` +
-  `semibold and bold weights (italic and underline sub-variants are authored but never emitted). ` +
-  `Emitted as a \`font\` shorthand plus a -letter-spacing companion. Apply it through the ` +
-  `typography Sass mixins in styles/core/mixins/typography.scss, which set both, rather than ` +
-  `reading the bare custom property in component CSS.`;
+  `LEGACY (v2) type-scale entry: the "${role}" role at "${size}" size, emitted as the ` +
+  `--al-theme-typography-${role}-${size}-* \`font\` shorthands so v2 consumers keep working; removed ` +
+  `in the v3 release (#111). New work wears the typography recipe (al-theme-typography-* mixins, ` +
+  `recipe.typography.*), which reads semantic.typography.${role}.${size}.`;
 
 const typographyPreset = (size) =>
   `Tier-1 composite preset at ${size}px: bundles fontFamily/fontWeight/fontSize/lineHeight/` +
-  `letterSpacing/textDecoration for one physical size. Referenced only by tier-2 ` +
-  `theme.typography.* role aliases (body/heading/display) — never read directly by component code.`;
+  `letterSpacing/textDecoration for one physical size. LEGACY (v2): referenced only by the v2 ` +
+  `theme.typography.* shorthands and removed with them in #111; v3 type is semantic.typography.*.`;
 
 /** family dot-path -> usage string. Omit rather than pad — see file header. */
 /*
@@ -307,7 +301,7 @@ export const FAMILY_USAGE_RULES = {
   'primitive.color.neutral.dark': v3Neutral('dark'),
   'primitive.color':
     'Tier-1 fully-transparent colour (primitive.color.transparent). Exists so a semantic token can alias ' +
-    '"no fill" instead of hard-coding `transparent`. Private: never emitted.',
+    '"no fill" instead of hard-coding `transparent`. Private: emitted, never read.',
 
   // ---- tier-1 data-visualization primitives ----
   'primitive.color.data-viz.aqua': datavizRamp('aqua'),
@@ -318,8 +312,6 @@ export const FAMILY_USAGE_RULES = {
   'primitive.color.data-viz.red': datavizRamp('red'),
   'primitive.color.data-viz.violet': datavizRamp('violet'),
   'primitive.color.data-viz.yellow': datavizRamp('yellow'),
-
-  // ---- tier-1 brand deltas (tier-2/brand/southleft) ----
 
   // ---- tier-1 typography presets ----
   'typography.preset.body-xs': typographyPreset(12),
@@ -333,16 +325,16 @@ export const FAMILY_USAGE_RULES = {
   'typography.preset.display-md': typographyPreset(44),
   'typography.preset.display-lg': typographyPreset(48),
 
-  // ---- tier-2 semantic color roles ----
-  'theme.color.background': 'Fill colour for a surface (button, card, panel, badge background). Legal CSS surface: background-color, background. Members: neutral on weak / default / strong / bold (default is the card surface, weak the page canvas); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default and inverse-strong; transparent weak / default / strong; disabled-default. disabled-default and inverse-strong are DEPRECATED — see their `com.atlassian.token` entries; disabled state is expressed with theme.opacity.disabled, not a colour swap.',
-  'theme.color.border': 'Border/divider colour. Legal CSS surface: border-color, border, outline-color. Members: neutral on weak / default / strong / bold (strong is the form-control boundary and clears 3:1 against the surface; weak and default are decorative hairlines); each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold; inverse-default; disabled-default. At contrast="more" neutral-default becomes currentColor. disabled-default is DEPRECATED — see its `com.atlassian.token` entry; disabled state is expressed with theme.opacity.disabled.',
-  'theme.color.content': 'Text/icon foreground colour. Legal CSS surface: color, fill, stroke. Members: neutral on default / weak / faint; each hue role (primary, secondary, tertiary, info, success, warning, danger) on faint → weak → default → strong → bold, where <hue>-weak is the ink painted ON background.<hue>-default (a button or badge label), not a muted tint of the hue; inverse-default and inverse-strong; disabled-default, the disabled label colour.',
+  // ---- v2 inverse colours (tier-2/theme/<scheme>/colors.json), the last v2 colour file ----
+  'theme.color.background': 'LEGACY (v2) inverse fill: inverse-default and inverse-strong only, kept so v2 consumers keep working and removed in the v3 release (#111). v3 has no inverse role (decision no-inverse-tokens): give the region the other colour scheme (data-al-mode) and read semantic.color.background.',
+  'theme.color.border': 'LEGACY (v2) inverse border: inverse-default only, removed in #111. Give the region the other colour scheme and read semantic.color.border.',
+  'theme.color.content': 'LEGACY (v2) inverse ink: inverse-default and inverse-strong only, removed in #111. Give the region the other colour scheme and read semantic.color.content.',
 
   // ---- tier-2 data visualization (charts) ----
 
   'semantic.size.icon': 'Icon box sizes, xs through xxxl plus the unsuffixed default. Legal CSS surface: width, height (set together on <al-icon>).',
   'semantic.size.max-width': 'Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant="constrained"> for its size steps. Legal CSS surface: max-width.',
-  'semantic.opacity': 'disabled: 0.40 at contrast="normal", raised to 1.00 (tier-1 opacity.100) at contrast="more". Both values are the modes of the contrast axis, tier-2/axis/contrast/normal.json and more.json, emitted as <al-theme> host rules. Legal CSS surface: opacity, on any component signalling a disabled state. The chart area wash lives one level down, in theme.opacity.dataviz.',
+  'semantic.opacity': 'disabled: 0.40 at contrast="normal", raised to 1.00 (tier-1 opacity.100) at contrast="more". Both values are the modes of the contrast axis, tier-2/axis/contrast/normal.json and more.json, emitted as <al-theme> host rules. Legal CSS surface: opacity, on any component signalling a disabled state. The chart area wash lives one level down, in semantic.opacity.data-viz.',
   'semantic.size.height': 'Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size.',
   'semantic.z-index': 'Stacking order by role. Page layers: base, dropdown and sticky (400), fixed, modal-backdrop, popover and toast (500), modal, tooltip and top (above everything). Several roles share a number because they keep their v2 values; pick by role, not by number. Legal CSS surface: z-index.',
   'semantic.z-index.raised': 'A part lifted over its neighbours inside a component (a focused control, a slider thumb, a pinned header row, a badge over its anchor): @ 100, strong 200, stronger 300, strongest 400. Shadow DOM does not isolate stacking, so these still compete with page layers. Legal CSS surface: z-index.',
@@ -376,7 +368,7 @@ export const FAMILY_USAGE_RULES = {
   'theme.typography.heading.sm': typographyRole('heading', 'sm'),
 
   // ---- tier-2 shape/motion/elevation roles ----
-  'semantic.border.radius': 'Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-theme-border-radius-role-<role>, var(--al-theme-border-radius-<step>)), so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius.',
+  'semantic.border.radius': 'Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius.',
   'semantic.border.width': 'Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width.',
   'semantic.effect.box-shadow': 'Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow.',
   'semantic.animation.duration': 'Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration.',

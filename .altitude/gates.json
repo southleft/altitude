@@ -782,6 +782,22 @@
       "note": "Inputs are tracked files (.altitude/baselines/tokens/snapshot.json, .altitude/token-grammar.json). Not in CI yet: wired with the rest of the token-architecture gates in TOK-24 (#111)."
     },
     {
+      "id": "check:migration-table",
+      "npmScript": "check:migration-table",
+      "command": "pnpm run check:migration-table",
+      "purpose": "Drift gate for the generated v2→v3 token table in MIGRATION.md §12: regenerates it from the rename map and byte-compares.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Input is .altitude/token-rename-map.json. Not in CI yet: wired with the rest of the token-architecture gates in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-tiers",
       "npmScript": "check:token-tiers",
       "command": "pnpm run check:token-tiers",

@@ -29,6 +29,7 @@ import { guidanceFor } from '../../lib/guidance.mjs';
 import { REACT_PACKAGE } from '../../lib/registration.mjs';
 import { unreleasedSentence } from '../../lib/packages.mjs';
 import { inlineHtml } from '../../lib/inline.mjs';
+import { componentTokensFor, legacyHookSuccessors } from '../../lib/token-tiers.mjs';
 
 interface Props {
   /** The design-system context this page belongs to (lib/context.mjs). */
@@ -78,6 +79,17 @@ const lede = component.summary || guidance?.purpose || '';
 const pkg = project.npmPackage;
 const fromLayer = Boolean(project.brandLayer && component.libraryWorkspace === project.brandLayer.workspace);
 const replacesBase = fromLayer && Object.keys(project.brandLayer.supersedes ?? {}).includes(component.tag);
+/*
+ * TIER 4 — this component's generated `--al-component-*` hooks, read from
+ * `.altitude/component-tokens.json` (the build's own manifest). The v2
+ * hand-written hooks in the CEM's cssProperties still work — each sits inside
+ * a generated chain — so that table names the hook that now wraps it.
+ */
+const componentTokens = componentTokensFor(component);
+const successors = legacyHookSuccessors(component);
+/** The hand-written hooks: everything in the CEM that is not a generated Tier 4 name. */
+const authoredProperties = component.cssProperties.filter((prop) => !prop.name.startsWith('--al-component-'));
+
 const installPaths = [
   {
     label: 'PLAIN HTML / ASTRO / SVELTE / ANGULAR — FLAG INLINE IN <HEAD>, BEFORE ANY MODULE',
@@ -316,22 +328,89 @@ const installPaths = [
       )
     }
 
+    <DocsSection
+      id="component-tokens"
+      label="COMPONENT TOKENS"
+      meta={componentTokens.length ? `${componentTokens.length} HOOKS` : 'NONE'}
+    >
+      {componentTokens.length ? (
+        <>
+          <p class="t-body-sm detail-js-note">
+            Tier 4: generated from this component's stylesheet, never authored, and unset by every
+            stylesheet — so an unset hook renders the fallback exactly. Set one on{' '}
+            <code class="mono">:root</code>, an ancestor or the element to override this component
+            only; to restyle every component that shares a role, change the semantic token or assign
+            a <a href={href('/recipes')}>recipe</a> slot instead. A name not listed here does nothing.
+          </p>
+          {/* EXEMPT: TABULAR rows (R4). */}
+          <div class="spec-table hook-table" data-component-tokens={componentTokens.length}>
+            <div class="spec-table__head">
+              <span>HOOK</span>
+              <span>PART</span>
+              <span>VARIANTS</span>
+              <span>STATES</span>
+              <span>PROPERTY</span>
+              <span>FALLBACK</span>
+            </div>
+            {componentTokens.map((hook) => (
+              <div class="spec-table__row" data-hook={hook.name}>
+                <span class="spec-table__name">{hook.name}</span>
+                <span class="spec-table__default">{hook.part ?? '—'}</span>
+                <span class="spec-table__default">{hook.variants.length ? hook.variants.join(', ') : '—'}</span>
+                <span class="spec-table__default">{hook.states.length ? hook.states.join(', ') : 'rest'}</span>
+                <span class="spec-table__default">{hook.property}</span>
+                <span class="spec-table__type">
+                  {hook.fallbacks.map((fallback, i) => (
+                    <span class="hook-fallback">
+                      {i > 0 && <span class="spec-table__desc">or, in another rule:</span>}
+                      {fallback}
+                    </span>
+                  ))}
+                  {hook.fallbackKind === 'recipe' && <span class="spec-table__desc">through a recipe slot</span>}
+                  {hook.legacyHooks.length > 0 && (
+                    <span class="spec-table__desc">wraps the v2 hook {hook.legacyHooks.join(', ')}</span>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p class="empty-note">
+          {component.libraryWorkspace === '@southleft/al-web-components'
+            ? 'NO DECLARATION IN THIS COMPONENT READS A TOKEN, SO THE BUILD GENERATED NO HOOK.'
+            : 'THE BRAND LAYER HAS NO GENERATED COMPONENT TOKENS YET; IT ROLLS OUT SEPARATELY.'}
+        </p>
+      )}
+    </DocsSection>
+
     {
-      component.cssProperties.length > 0 && (
+      authoredProperties.length > 0 && (
         <DocsSection
           id="css-properties"
           label="CSS CUSTOM PROPERTIES"
-          meta={String(component.cssProperties.length)}
+          meta={String(authoredProperties.length)}
         >
+          {successors.size > 0 && (
+            <p class="t-body-sm detail-js-note">
+              Hand-written v2 hooks. Each still works through v3, inside the generated component token
+              named below it; prefer setting that token.
+            </p>
+          )}
           <div class="spec-table spec-table--props">
             <div class="spec-table__head">
               <span>PROPERTY</span>
               <span>DESCRIPTION</span>
               <span>DEFAULT</span>
             </div>
-            {component.cssProperties.map((prop) => (
+            {authoredProperties.map((prop) => (
               <div class="spec-table__row">
-                <span class="spec-table__name">{prop.name}</span>
+                <span class="spec-table__name">
+                  {prop.name}
+                  {successors.has(prop.name) && (
+                    <span class="spec-table__desc mono">inside {successors.get(prop.name).join(', ')}</span>
+                  )}
+                </span>
                 <span class="spec-table__type">{prop.description || '—'}</span>
                 <span class="spec-table__default">{prop.default}</span>
               </div>
@@ -423,6 +502,24 @@ const installPaths = [
 
   .detail-deprecated {
     margin-top: -24px;
+  }
+
+  .hook-table .spec-table__head,
+  .hook-table .spec-table__row {
+    grid-template-columns: minmax(0, 1.6fr) 90px 90px 80px 110px minmax(0, 1.6fr);
+    align-items: start;
+  }
+
+  .hook-fallback {
+    display: block;
+  }
+
+  @media (max-width: 1000px) {
+    .hook-table .spec-table__head,
+    .hook-table .spec-table__row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
   }
 
   .detail-source {

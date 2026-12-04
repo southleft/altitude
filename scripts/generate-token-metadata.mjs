@@ -152,11 +152,12 @@ function cssPropertiesFor(type, pathStr) {
   return TYPE_CSS_PROPERTIES[type] ?? [];
 }
 
-function prefixRule(family) {
+/** The longest ruled prefix of `family`, as its key (the dead-rule report needs the key, not the text). */
+function prefixRuleKey(family) {
   const segs = family.split('.');
   for (let i = segs.length - 1; i > 1; i -= 1) {
-    const rule = FAMILY_USAGE_RULES[segs.slice(0, i).join('.')];
-    if (rule) return rule;
+    const key = segs.slice(0, i).join('.');
+    if (FAMILY_USAGE_RULES[key]) return key;
   }
   return undefined;
 }
@@ -216,14 +217,15 @@ function annotate(node, segs, ctx) {
     // Exact family first. A recipe (which nests parts and states) and the type
     // scale (semantic.typography.<role>.<size>) are covered by one rule on
     // their root, the longest ruled prefix.
-    const usage = FAMILY_USAGE_RULES[family] ?? (/^(recipe|semantic\.typography)\./.test(family) ? prefixRule(family) : undefined);
+    const ruleKey = FAMILY_USAGE_RULES[family] ? family : /^(recipe|semantic\.typography)\./.test(family) ? prefixRuleKey(family) : undefined;
+    const usage = ruleKey && FAMILY_USAGE_RULES[ruleKey];
     // A family with no rule gets NO usage string and used to be dropped without
     // a word. That silence is what let the 2026-08 token rename leave 19
     // families / 184 tokens undocumented for a week. Collected here, failed on
     // in main().
     if (usage) {
       ext['org.primer.llm'] = { usage };
-      ctx.matchedFamilies.add(family);
+      ctx.matchedFamilies.add(ruleKey);
     } else {
       ctx.unmatchedFamilies.set(family, (ctx.unmatchedFamilies.get(family) ?? 0) + 1);
     }

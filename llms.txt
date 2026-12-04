@@ -76,10 +76,14 @@ You MUST follow these. Each names a failure mode observed in generated code.
 From `.altitude/ai-readiness/tokens-digest.json`; each has been observed being
 invented because it looks like it should exist.
 
-- `--al-theme-focus-ring-*`
-- `--al-theme-transition-duration-* (use --al-animation-duration-*)`
-- `--al-theme-color-content-neutral-bold`
-- `--al-theme-color-content-default-weaker`
+- `--al-semantic-color-*-default (the default rung has no suffix: --al-semantic-color-content)`
+- `--al-semantic-color-*-inverse* (no inverse role: apply the opposite colour scheme)`
+- `--al-semantic-color-*-tertiary* (no tertiary colour role)`
+- `--al-semantic-color-*-error* (the role is danger)`
+- `--al-semantic-color-*-faint (the ladder is weakest … strongest)`
+- `--al-semantic-color-*-bold (the ladder is weakest … strongest)`
+- `--al-recipe-* read with var() (recipes are assigned, never read: wear the mixin)`
+- `124 removed v2 names (alpha primitives, inverse, tertiary, …): each is in the tokens digest's notExistDoNotInvent with what to use instead`
 
 ## Install
 
@@ -217,10 +221,14 @@ Measured on rendered pages and asserted against source when this file is built.
 ## Tokens (1168)
 
 - Prefix: `--al-`.
-- Semantic layer: --al-theme-* (single layer of indirection over the --al-color-* / --al-font-size-* primitives).
-- Primitive layer: --al-animation-*, --al-border-*, --al-breakpoint-*, --al-color-*, --al-font-*, --al-letter-*, --al-line-*, --al-opacity-*, --al-primitive-*, --al-semantic-*, --al-text-*, --al-typography-*, --al-z-*.
-- Font sizes: numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl).
-- Font weights: --al-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black).
+- Primitive: --al-primitive-* — raw values in complete ramps; emitted so a theme can write them, never read by component or app CSS (stylelint altitude/primitive-ref).
+- Semantic: --al-semantic-* — what a value is FOR; the names to use. The `@` default has no suffix (--al-semantic-space, --al-semantic-color-content).
+- Recipe: --al-recipe-* — roles several components wear together (.altitude/RECIPES.md); never declared, assign one to restyle every wearer, never read it.
+- Component: --al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component.
+- Legacy: v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.
+- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>).
+- Font weights: --al-semantic-typography-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black).
+- Colour emphasis: weakest → weaker → weak → @ (the default, no suffix) → strong → stronger → strongest. --al-semantic-color-content-on-<role> is the ink painted on --al-semantic-color-background-<role> (button and badge labels). palette.inkContrast carries the measured ratio for every such pair. (In v2 that ink was the misleadingly named content.<role>-weak.)
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at https://altitude.pages.dev/docs/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value

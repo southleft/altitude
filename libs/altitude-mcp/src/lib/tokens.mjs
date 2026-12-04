@@ -134,6 +134,19 @@ export function loadDtcgIndex() {
     }
   }
 
+  // Tier 3: recipe slots. Never declared in CSS; each names the semantic token
+  // a wearer falls back to (.altitude/RECIPES.md).
+  for (const f of jsonFilesIn(join(root, 'tier-03-recipe'))) records.push(...flattenFile(f, 3, {}).map((r) => ({ ...r, kind: 'recipe-slot' })));
+  // Tier 4: generated component hooks, from the build's manifest. Undefined
+  // until a consumer sets one; `value` is what the component renders unset.
+  if (existsSync(PATHS.componentTokens)) {
+    for (const [component, { hooks }] of Object.entries(JSON.parse(readFileSync(PATHS.componentTokens, 'utf8')).components)) {
+      for (const h of hooks) {
+        records.push({ name: h.name.slice(2), value: h.fallbacks[0], type: 'component-hook', tier: 4, kind: 'component-hook', component, property: h.property, part: h.part ?? null, variants: h.variants ?? [], states: h.states ?? [] });
+      }
+    }
+  }
+
   // A v2 name is answered as the token it moved to (same value, same scope).
   const successors = v2Successors();
   if (successors.size) {
@@ -181,6 +194,7 @@ function buildScopeMap(records, { brand, mode }) {
   if (mode) for (const r of records) if (r.tier === 2 && r.mode === mode && !r.brand) map.set(r.name, r.value);
   if (brand && mode) for (const r of records) if (r.tier === 2 && r.brand === brand && r.mode === mode) map.set(r.name, r.value);
   if (mode) for (const r of records) if (r.tier === 3 && r.mode === mode) map.set(r.name, r.value);
+  for (const r of records) if (r.kind === 'recipe-slot') map.set(r.name, r.value);
   return map;
 }
 
@@ -219,8 +233,12 @@ export function queryTokens({ tier, brand, mode, name, limit = 200 } = {}) {
       brand: r.brand ?? null,
       mode: r.mode ?? null,
       rawValue: r.value,
-      resolvedValue: resolved.unresolved ? null : resolved.value,
+      resolvedValue: r.kind === 'component-hook' ? null : resolved.unresolved ? null : resolved.value,
       type: r.type ?? null,
+      ...(r.kind === 'recipe-slot' ? { use: 'assign on :root or a subtree to restyle every wearer; never read it with var()' } : {}),
+      ...(r.kind === 'component-hook'
+        ? { component: r.component, property: r.property, part: r.part, variants: r.variants, states: r.states, use: 'set on :root, an ancestor or the element to override this component; unset, it renders rawValue' }
+        : {}),
     };
   });
   return { count: out.length, totalMatched: filtered.length, tokens: out };

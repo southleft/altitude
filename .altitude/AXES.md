@@ -8,8 +8,12 @@
 > stylesheet's token set, never an attribute.
 > `shape` and `motion` were added by spec `2026-08-20-token-axes-expansion`,
 > modeled on southleft/figma's "Hyper Token" collections (Shape, Motion,
-> Appearance). Since 2026-10 density/contrast/motion/shape are mode files under
-> `styles/tokens-dtcg/tier-2/axis/` rather than hand-written CSS (§2). The
+> Appearance). Since 2026-10 density/contrast/motion/shape are mode files
+> rather than hand-written CSS (§2); since v3 they live under
+> `styles/tokens-dtcg/tier-02-semantic/axis/` and name `semantic.*` paths
+> (`--al-semantic-*`). The v2 role names (`--al-theme-border-radius-role-*`,
+> `--al-theme-animation-duration-role-*`, …) are legacy: still emitted beside
+> their successors, never written in new code. The
 > motion system built on the motion axis is [`MOTION.md`](./MOTION.md).
 > Companion to [`BRANDS.md`](./BRANDS.md) (what a `brand` may override) and
 > [`TOKENS.md`](./TOKENS.md) (the pipeline itself).
@@ -54,7 +58,7 @@ the literal declarations that used to be hand-written in
 carries no axis value at all.
 
 ```
-styles/tokens-dtcg/tier-2/axis/
+styles/tokens-dtcg/tier-02-semantic/axis/
   density/   compact.json   cozy.json        comfortable.json (default)
   contrast/  normal.json (default)            more.json
   motion/    full.json (default)   reduced.json   expressive.json
@@ -63,14 +67,17 @@ styles/tokens-dtcg/tier-2/axis/
 
 One directory per axis, one file per attribute value. Every file of an axis
 names the same token paths (the paths of the custom properties it sets, e.g.
-`theme.space.sm` → `--al-theme-space-sm`), so a canvas tool can import each
-directory as ONE variable collection whose modes are the files. The file root
-carries `$extensions["org.altitude.axis"] = { axis, attribute, mode, default }`.
-Exactly one mode per axis is `default: true`.
+`semantic.space.sm` → `--al-semantic-space-sm`), so a canvas tool can import
+each directory as ONE variable collection whose modes are the files. The file
+root carries `$extensions["org.altitude.axis"] = { axis, attribute, mode, default }`.
+Exactly one mode per axis is `default: true`. Each emitted rule declares the
+v3 name and, beside it with the same value, the v2 name from
+`.altitude/token-rename-map.json`.
 
 The axis directory is deliberately outside every `:root` build
-(`tier-2/*.json` is a non-recursive glob): an axis is a scoped override, and
-two of them carry role tokens that must never get a `:root` default (§2.3).
+(`tier-02-semantic/*.json` is a non-recursive glob): an axis is a scoped
+override, and two of them carry role tokens that must never get a `:root`
+default (§2.3).
 
 ### 2.0 How a mode file becomes CSS
 
@@ -115,20 +122,21 @@ mixin. `check-css-layers.js` lints the partials (0,3,0 budget, no `:root`, must
 stay unlayered, must be loaded inside theme.scss's layer), and
 `gate:token-usage` counts their declarations through `axes.json`.
 
-**Importer contract.** Collection = `tokens-dtcg/tier-2/axis/<axis>/`; mode =
-file name; default = the file whose root extension says `default: true`;
+**Importer contract.** Collection = `tokens-dtcg/tier-02-semantic/axis/<axis>/`;
+mode = file name; default = the file whose root extension says `default: true`;
 variables = the token paths, named by the usual `--al-<path>` rule (`@` is
-dropped). A mode may be **sparse**: `contrast/normal.json` does not name
-`theme.color.border.neutral-default`, meaning "the base value applies" (in
-`axes.json` that mode's value is `null`). Values resolve against the default
-brand in dark mode; `currentColor` (contrast `more`) is a CSS keyword with no
+dropped). Every mode names every path; a token marked `css: "omit"` (for
+example `semantic.color.border.@` in `contrast/normal.json`) is emitted as
+nothing, so "the base value applies", and its `$value` is importer data.
+Values resolve against the default brand in dark mode; `currentColor` (contrast `more`) is a CSS keyword with no
 DTCG colour form. Durations are DTCG `duration` strings (`0.2s`), easings DTCG
 `cubicBezier` arrays, transitions DTCG `transition` composites.
 
 ### 2.0.1 Why no per-brand axis files
 
-`styles/tokens-dtcg/tier-2/brand/<brand>/` (the brand contract, `BRANDS.md`
-§6) has no `shape` or `motion` entry and never should: adding one would make
+A brand's files (`tier-01-primitive/brand/<brand>/` and
+`tier-02-semantic/brand/<brand>/`, the brand contract in `BRANDS.md` §6) have
+no `shape` or `motion` file and never should: adding one would make
 the axes multiply (2 brands × 3 shapes × 3 motions = a combinatorial file
 explosion) instead of compose. The axis rules are brand-agnostic by
 construction — a direct `:host` declaration beats inheritance whatever the
@@ -142,37 +150,38 @@ independent dials. (The `:host([brand][mode])` blocks that once sat on the
 Four ROLE tokens, one per usage category a component's border-radius falls
 into:
 
-| Role | Meaning | Components wired so far |
-|---|---|---|
-| `--al-theme-border-radius-role-action` | buttons, interactive controls | `button.scss` |
-| `--al-theme-border-radius-role-control` | form control boxes | `checkbox.scss` (outer box) |
-| `--al-theme-border-radius-role-surface` | containers | `card.scss`, `dialog.scss`, `popover.scss`, `accordion.scss` |
-| `--al-theme-border-radius-role-indicator` | avatars, badge dots | `avatar.scss`, `badge.scss` |
+| Role (v3) | v2 name (legacy) | Meaning | Components that read it (2026-12-04) |
+|---|---|---|---|
+| `--al-semantic-border-radius-action` | `--al-theme-border-radius-role-action` | buttons, interactive controls | button, link, breadcrumbs-item, pagination-item |
+| `--al-semantic-border-radius-control` | `--al-theme-border-radius-role-control` | form control boxes | checkbox, radio, range, toggle-button, menu-item, side-nav, side-nav-item, link |
+| `--al-semantic-border-radius-surface` | `--al-theme-border-radius-role-surface` | containers | card, popover, dropdown-panel, menu, tooltip, toast, alert, accordion, table, calendar, date pickers, stat, file-upload, chart-element, range, side-nav-item |
+| `--al-semantic-border-radius-indicator` | `--al-theme-border-radius-role-indicator` | avatars, badge dots | avatar, badge, skeleton, stepper-item |
 
 `default` (no `shape` attribute) is intentionally NOT "the role tokens at
-their own baseline value" — **the role tokens have no tier-2 `:root`
-definition at all.** A wired component reads:
+their own baseline value" — **the role tokens have no `:root` definition in
+the base bundle.** A wired component reads:
 
 ```scss
-border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius));
+border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius));
 ```
 
-With no `shape` set, `--al-theme-border-radius-role-action` is genuinely
+With no `shape` set, `--al-semantic-border-radius-action` is genuinely
 absent from the cascade, so the CSS fallback (`var()`'s second argument)
 resolves — the SAME per-brand token the component read before it adopted the
 role token. That token is already brand-aware, so `shape="default"` costs
 nothing: every brand renders byte-identical to before — except a brand that
-sets a role token itself (southleft does; `BRANDS.md` records the
-contradiction). `shape/default.json`
-still gives each role a `$value` (the most common fallback: `{theme.border.radius.@}`,
-or `.round` for `indicator`) marked `css: "omit"`, so an importer has a default
+sets a role token itself (southleft rebinds `action` and `surface` in
+`tier-02-semantic/brand/southleft/border.json`; `BRANDS.md` §9.1 records the
+contradiction). `shape/default.json` still gives each role a `$value`
+(`{primitive.border.radius.6}`, Altitude's `semantic.border.radius.@`, or
+`.round` for `indicator`) marked `css: "omit"`, so an importer has a default
 column; the real fallback is chosen per call site.
 
-`sharp` and `pill` set the role tokens directly, using tier-1
-`{border.radius.0}` / `{border.radius.pill}` (`999px`, clamped by the CSS
-`border-radius` algorithm to a true stadium — deliberately NOT
-`border-radius.round`, which is `50%` and draws an ellipse on anything that
-isn't square).
+`sharp` and `pill` set the role tokens directly, using
+`{primitive.border.radius.0}` / `{primitive.border.radius.999}` (`999px`,
+clamped by the CSS `border-radius` algorithm to a true stadium — deliberately
+NOT `primitive.border.radius.round`, which is `50%` and draws an ellipse on
+anything that isn't square).
 
 `indicator` (avatar, badge dot) is left out of `pill` (`css: "omit"`): those
 elements already resolve to `50%`, and layering a 999px pill radius on an
@@ -181,23 +190,29 @@ avatar is a legitimate shape statement at the brutalist end of the axis).
 
 ### 2.2 Motion (`<al-theme motion="full|reduced|expressive">`)
 
-Seven tokens per mode — the legacy tier-2 pair and five ROLE tokens — plus four
+Seven tokens per mode — the un-roled pair and five ROLE tokens — plus four
 use-case composites (`.altitude/MOTION.md`):
 
-| Token | Meaning |
-|---|---|
-| `--al-theme-animation-duration` / `-long` | legacy pair, still read by components that predate the roles, and the roles' fallback |
-| `--al-theme-animation-duration-role-fast` | micro-interactions |
-| `--al-theme-animation-duration-role-base` | typical transitions |
-| `--al-theme-animation-duration-role-slow` | large surface open/close |
-| `--al-theme-animation-timing-role-standard` | default easing |
-| `--al-theme-animation-timing-role-emphasized` | emphasis easing |
-
-| Mode | Durations (legacy, fast/base/slow) | Easing roles |
+| Token (v3) | v2 name (legacy) | Meaning |
 |---|---|---|
-| `full` (default) | 0.2s / 0.4s; roles `initial` → fall back to the legacy pair | `initial` → fall back to `theme.animation.timing` |
+| `--al-semantic-animation-duration` / `-long` | `--al-theme-animation-duration` / `-long` | the un-roled pair, and the roles' fallback |
+| `--al-semantic-animation-duration-fast` | `--al-theme-animation-duration-role-fast` | micro-interactions |
+| `--al-semantic-animation-duration-base` | `--al-theme-animation-duration-role-base` | typical transitions |
+| `--al-semantic-animation-duration-slow` | `--al-theme-animation-duration-role-slow` | large surface open/close |
+| `--al-semantic-animation-easing-standard` | `--al-theme-animation-timing-role-standard` | default easing |
+| `--al-semantic-animation-easing-emphasized` | `--al-theme-animation-timing-role-emphasized` | emphasis easing |
+
+Components read `var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration))`
+and `var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing))`.
+(The `al-motion-transition()` mixin in `styles/core/mixins/motion.scss` still
+interpolates the v2 role names as its first `var()`; it works because the axis
+rules declare both.)
+
+| Mode | Durations (un-roled pair; fast/base/slow) | Easing roles |
+|---|---|---|
+| `full` (default) | 0.2s / 0.4s; roles `initial` → fall back to the pair | `initial` → fall back to `semantic.animation.easing.@` |
 | `reduced` | all `0s` | `initial` (moot at 0s) |
-| `expressive` | 0.2s / 0.4s; roles 0.3s / 0.6s / 0.8s | tier-1 `spring` |
+| `expressive` | 0.2s / 0.4s; roles 0.3s / 0.6s / 0.8s | `primitive.animation.easing.spring` |
 
 OS `prefers-reduced-motion` still wins over an explicit `motion="expressive"`
 choice exactly as it wins over the unset default — only `motion="full"` opts
@@ -225,6 +240,11 @@ could not run as written; it was deleted on 2026-11-29. No live check covers
 these nesting cases.)
 
 ### 2.3 Why role tokens have no tier-2 `:root` default
+
+(Written in v2 names. In v3 the same rule holds for
+`semantic.border.radius.{action,…}` and `semantic.animation.{duration,easing}.<role>`;
+a brand rebind in `tier-02-semantic/brand/<brand>/` is a `:root` declaration
+on purpose, which is the southleft exception in `BRANDS.md` §9.1.)
 
 The first draft gave role tokens a tier-2 default that SELF-REFERENCED the
 brand-aware legacy token (e.g. `theme.border.radius.role.action:
@@ -256,15 +276,16 @@ files sit outside every `:root` build, and why a `default`-mode role token's
 
 ### 2.4 Density (`<al-theme density="compact|cozy|comfortable">`)
 
-Owns `theme.space.{sm,md,lg}` (`.altitude/BRANDS.md` §4-5): compact 4/8/12px,
-cozy 8/12/16px, comfortable 12/20/24px. `comfortable` is the `:root` ramp, so
-it has no rule — naming the default costs nothing. (It used to have one that
-wrote `--al-theme-space-md: 1rem` while the bundle said `20px`, so the axis
-could not be written at its own default without reflowing the page.)
+Owns `semantic.space.{sm,md,lg}` (`--al-semantic-space-sm` …; `.altitude/BRANDS.md`
+§4-5): compact 4/8/12px, cozy 8/12/16px, comfortable 12/20/24px. `comfortable`
+is the `:root` ramp, so it has no rule — naming the default costs nothing. (It
+used to have one that wrote `--al-theme-space-md: 1rem` while the bundle said
+`20px`, so the axis could not be written at its own default without
+reflowing the page.)
 
-Known inconsistency, preserved for byte-identity: the `:root` ramp is emitted
-in `rem` (`0.75rem`), the compact/cozy overrides in `px`, exactly as the
-hand-written rules were. They agree at a 16px root font size only.
+Until v3 the `:root` ramp was emitted in `rem` and the compact/cozy overrides
+in `px`. Both now alias `primitive.space.*`, which emits `rem`, so they agree
+at any root font size.
 
 ### 2.5 Contrast (`<al-theme contrast="normal|more">`)
 
@@ -273,11 +294,12 @@ explicit opt-in. WCAG 2.x SC 1.4.3/1.4.11 exempt disabled UI from contrast
 requirements; axe flags them anyway, and the accessibility report measures the
 DEFAULT (`contrast` unset), which `more` does not move.
 
-`theme.opacity.disabled` is where those findings concentrate (component call
-sites dim disabled content instead of switching colour). On the v2 palette the
-worst realistic pairing — `field-note.scss`'s disabled text,
-`content.default-weak` over `background.default-weak` — needs alpha ≥ 0.96 to
-reach 4.5:1, so `more` uses `{opacity.100}`:
+`semantic.opacity.disabled` (`--al-semantic-opacity-disabled`) is where those
+findings concentrate (component call sites dim disabled content instead of
+switching colour). On the v2 palette the worst realistic pairing —
+`field-note.scss`'s disabled text, `content.default-weak` over
+`background.default-weak` (v3 `content.weak` over `background.weak`) — needs
+alpha ≥ 0.96 to reach 4.5:1, so `more` uses `{primitive.opacity.100}`:
 
 | alpha | 0.40 | 0.80 | 0.90 | 1.00 |
 |---|---|---|---|---|
@@ -294,8 +316,9 @@ attribute, so a `[contrast='normal']` rule would only match a hand-written
 attribute, and a bare inner `<al-theme>` nested inside `contrast="more"` would
 inherit the raised value with nothing to override it (reproduced live).
 
-`theme.color.border.neutral-default` has NO reset, which is why
-`contrast/normal.json` is sparse. The token varies by mode AND brand and every
+`semantic.color.border.@` (`--al-semantic-color-border`, v2
+`--al-theme-color-border-neutral-default`) has NO reset, which is why
+`contrast/normal.json` marks it `css: "omit"`. The token varies by mode AND brand and every
 consumer reads it with no `var()` fallback, so neither remedy works: `initial`
 would leave consumers with CSS's own initial value (`transparent` for
 `background-color` — dividers would vanish), and a restated value would bake
@@ -308,12 +331,13 @@ declarations CSS lets the outer (document) context win before specificity is
 even compared. Measured 2026-11-29 against the built bundles: on
 `<al-theme mode="light" contrast="more">`, the project stylesheet's
 `[data-al-mode='light']` block — which matches the same element, because the
-host mirrors `mode` onto itself — keeps `--al-theme-color-border-neutral-default`
-at its light value instead of `currentColor` (`--al-theme-opacity-disabled` does
-reach 1, since no mode block declares it). On a host that also carries
-`data-al-project` — the docs site's shell — `contrast="more"` changes nothing at
-all: the `[data-al-project]` block re-declares `--al-theme-opacity-disabled`
-(0.4) on that element. Set `contrast` on a nested `<al-theme>` that carries
+host mirrors `mode` onto itself — keeps the border colour
+(`--al-theme-color-border-neutral-default` then; `--al-semantic-color-border`
+now, declared in the same blocks) at its light value instead of `currentColor`
+(the disabled opacity does reach 1, since no mode block declares it). On a host
+that also carries `data-al-project` — the docs site's shell — `contrast="more"`
+changes nothing at all: the `[data-al-project]` block re-declares the disabled
+opacity (0.4) on that element. Set `contrast` on a nested `<al-theme>` that carries
 neither attribute itself.
 
 ## 3. Recipe presets — RETIRED 2026-08-25
@@ -346,11 +370,14 @@ any more.
 
 `engine.ts`'s `buildTheme()` already derives a `RADIUS_SCALES` /
 `MOTION_SCALES` tuple per personality (`personalities.ts`) and writes it as
-tier-1 primitive overrides (`--al-border-radius-N`, `--al-animation-duration-N`).
+primitive overrides (`--al-border-radius-N`, `--al-animation-duration-N`).
 This spec APPENDS (does not change any exported signature) a second set of
-writes, using the SAME already-computed tuple, into the new role token names
+writes, using the SAME already-computed tuple, into the role token names
 — so an AI-derived theme drives `shape`/`motion`-wired components exactly as
-if an authored `shape`/`motion` preset had. Because `apply.ts` writes the AI
+if an authored `shape`/`motion` preset had. The engine names all of these in
+v2 terms; `theme-engine/v3-names.ts` adds each v3 successor
+(`--al-primitive-border-radius-N`, `--al-semantic-border-radius-action`, …)
+with the same value, because components read the v3 names (`AI-THEME.md`). Because `apply.ts` writes the AI
 palette as literal (already-resolved) inline values directly onto every live
 `<al-theme>` element, none of the inheritance/self-reference trap in §2.3
 applies here: an inline literal value inherits correctly as-is, and an inline
@@ -394,7 +421,7 @@ needed no axis-specific change — only a rebaseline
 `--al-animation-timing-{emphasized,spring}`).
 
 **Axes as tokens (2026-10).** Moving density/contrast/motion/shape into
-`tokens-dtcg/tier-2/axis/` was verified as a no-op on the shipped CSS: the
+`tokens-dtcg/tier-2/axis/` (since v3, `tier-02-semantic/axis/`) was verified as a no-op on the shipped CSS: the
 compressed compile of `components/theme/theme.scss` is byte-identical before
 and after, and every pre-existing file under `styles/dist-v5/` is unchanged.
 The token snapshot moved only by the new `axes.json` manifest (it is

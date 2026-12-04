@@ -37,6 +37,8 @@
 // turns out to contain; an alias pointing at a role that stopped existing
 // simply stops resolving, and says so.
 
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PATHS, HINTS } from './paths.mjs';
 // The digest readers live in token-detail.mjs, not here, so the dependency runs
 // one way (resolve -> detail) and there is no import cycle: `queryTokensDetailed`
@@ -47,8 +49,20 @@ import { loadTokenMetadata, loadTokenDigest, loadTokenDescriptions } from './tok
 
 export { loadTokenDigest, loadTokenDescriptions };
 
-/** Weakest to strongest, as the token tree names it. Order is load-bearing. */
-export const EMPHASIS_ORDER = Object.freeze(['faint', 'weak', 'default', 'strong', 'bold']);
+/**
+ * Weakest to strongest, as the v3 token tree names it (.altitude/TOKEN-ARCHITECTURE.md).
+ * Order is load-bearing. `@` is the default rung and has no name segment:
+ * `--al-semantic-color-border` IS border's `@` rung.
+ */
+export const EMPHASIS_ORDER = Object.freeze(['weakest', 'weaker', 'weak', '@', 'strong', 'stronger', 'strongest']);
+
+/** Words a caller may use for the `@` rung. */
+const DEFAULT_WORDS = new Set(['@', 'default', 'base', 'normal', 'regular']);
+
+/** The ladder for a surface + role (the neutral ladder has no role segment). */
+const ladderKeyOf = (surface, role) => `al-semantic-color-${surface}${role === 'neutral' ? '' : `-${role}`}`;
+/** One rung's token name. */
+const rungOf = (key, step) => (step === '@' ? key : `${key}-${step}`);
 
 /**
  * INTENT ALIASES — the words a caller uses for a surface, mapped to the segment
@@ -186,11 +200,15 @@ export function loadPalette() {
   return palette;
 }
 
-/** `al-theme-color-<surface>-<role>-<emphasis>` -> its parts, or null. */
+/** `al-semantic-color-<surface>[-<role>][-<step>]` -> its parts, or null. */
 function parseColourToken(name) {
-  const m = /^al-theme-color-([a-z]+)-(.+)-(faint|weak|default|strong|bold)$/.exec(name);
+  const m = /^al-semantic-color-(background|content|border|shadow)(?:-(.+))?$/.exec(name);
   if (!m) return null;
-  return { surface: m[1], role: m[2], emphasis: m[3] };
+  let tail = m[2] ? m[2].split('-') : [];
+  const last = tail[tail.length - 1];
+  const emphasis = EMPHASIS_ORDER.includes(last) && last !== '@' ? last : '@';
+  if (emphasis !== '@') tail = tail.slice(0, -1);
+  return { surface: m[1], role: tail.join('-') || 'neutral', emphasis };
 }
 
 /**
@@ -215,6 +233,32 @@ export function buildVocabulary(palette, brand) {
     }
   }
   return { modes, surfaces };
+}
+
+/**
+ * The recipe slots whose default is this semantic token (.altitude/RECIPES.md):
+ * assigning one restyles every component that wears the recipe, which is
+ * usually what a caller choosing a colour for "all form fields" wants.
+ */
+function recipesWearing(token) {
+  const dir = join(PATHS.tokensDtcgDir, 'tier-03-recipe');
+  if (!existsSync(dir)) return [];
+  const out = [];
+  const css = (path) => `--al-${path.split('.').filter((x) => x !== '@').join('-')}`;
+  const walk = (node, segs) => {
+    for (const [k, v] of Object.entries(node ?? {})) {
+      if (k.startsWith('$') || !v || typeof v !== 'object') continue;
+      if ('$value' in v) {
+        const target = /^\{(semantic\.[^}]+)\}$/.exec(String(v.$value))?.[1];
+        if (target && css(target) === `--${token}`) {
+          const mixin = `al-recipe-${segs.filter((x, i) => !(i === 0 && x === 'recipe') && x !== 'state').join('-')}`;
+          out.push({ slot: css([...segs, k].join('.')), mixin, property: v.$extensions?.['org.altitude.recipe']?.property ?? k });
+        }
+      } else walk(v, [...segs, k]);
+    }
+  };
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) walk(JSON.parse(readFileSync(join(dir, f), 'utf8')), []);
+  return out;
 }
 
 /** Every brand the digest carries a bundle for. */
@@ -306,26 +350,26 @@ export function resolveTokenIntent(intent = {}) {
   }
 
   const present = EMPHASIS_ORDER.filter((e) => roles.get(role).has(e));
-  const ladderKey = `al-theme-color-${surface}-${role}`;
-  const valueOf = (step, mode) => palette.values[`${brand}:${mode}`]?.[`${ladderKey}-${step}`];
+  const ladderKey = ladderKeyOf(surface, role);
+  const valueOf = (step, mode) => palette.values[`${brand}:${mode}`]?.[rungOf(ladderKey, step)];
   const valuesFor = (step) => Object.fromEntries(modes.map((m) => [m, valueOf(step, m)]));
 
   // --- baseline rung ------------------------------------------------------
-  const rawEmphasis = norm(intent.emphasis);
+  const rawEmphasis = DEFAULT_WORDS.has(norm(intent.emphasis)) ? '@' : norm(intent.emphasis);
   let baselineStep;
   let relativeDelta = 0;
   if (rawEmphasis && present.includes(rawEmphasis)) {
     baselineStep = rawEmphasis;
   } else if (rawEmphasis && rawEmphasis in RELATIVE_EMPHASIS) {
-    baselineStep = present.includes('default') ? 'default' : present[Math.floor(present.length / 2)];
+    baselineStep = present.includes('@') ? '@' : present[Math.floor(present.length / 2)];
     relativeDelta = RELATIVE_EMPHASIS[rawEmphasis];
   } else if (rawEmphasis && EMPHASIS_ORDER.includes(rawEmphasis)) {
     // A real rung name, but this role does not ship it.
     warnings.push(
       `${ladderKey} has no "${rawEmphasis}" rung (it ships ${present.join(', ')}); started from ` +
-        `"${present.includes('default') ? 'default' : present[0]}" instead.`,
+        `"${present.includes('@') ? '@' : present[0]}" instead.`,
     );
-    baselineStep = present.includes('default') ? 'default' : present[0];
+    baselineStep = present.includes('@') ? '@' : present[0];
   } else if (rawEmphasis) {
     return {
       error: `Unrecognised emphasis "${intent.emphasis}".`,
@@ -334,7 +378,7 @@ export function resolveTokenIntent(intent = {}) {
       relativeWords: Object.keys(RELATIVE_EMPHASIS),
     };
   } else {
-    baselineStep = present.includes('default') ? 'default' : present[Math.floor(present.length / 2)];
+    baselineStep = present.includes('@') ? '@' : present[Math.floor(present.length / 2)];
   }
 
   // --- state delta --------------------------------------------------------
@@ -382,18 +426,18 @@ export function resolveTokenIntent(intent = {}) {
       if (identicalModes.length === modes.length) {
         collapsedSkips.push({ step: candidateStep, sameAs: anchorStep, modes: identicalModes });
         nearMisses.push({
-          token: `${ladderKey}-${candidateStep}`,
+          token: rungOf(ladderKey, candidateStep),
           values: candidateValues,
           why:
-            `identical to ${ladderKey}-${anchorStep} in ${identicalModes.join(' and ')} — ` +
+            `identical to ${rungOf(ladderKey, anchorStep)} in ${identicalModes.join(' and ')} — ` +
             'this rung of the ladder does not move, so choosing it would be a no-op',
         });
         continue; // does not count as a step
       }
       if (identicalModes.length > 0) {
         warnings.push(
-          `${ladderKey}-${candidateStep} is a real step in ${modes.filter((m) => !identicalModes.includes(m)).join(' and ')} ` +
-            `but identical to ${ladderKey}-${anchorStep} in ${identicalModes.join(' and ')} — ` +
+          `${rungOf(ladderKey, candidateStep)} is a real step in ${modes.filter((m) => !identicalModes.includes(m)).join(' and ')} ` +
+            `but identical to ${rungOf(ladderKey, anchorStep)} in ${identicalModes.join(' and ')} — ` +
             'the emphasis change is invisible in that mode.',
         );
       }
@@ -409,7 +453,7 @@ export function resolveTokenIntent(intent = {}) {
   }
 
   const chosenStep = present[index];
-  const token = `${ladderKey}-${chosenStep}`;
+  const token = rungOf(ladderKey, chosenStep);
   const values = valuesFor(chosenStep);
 
   // --- the property allow-list -------------------------------------------
@@ -436,12 +480,12 @@ export function resolveTokenIntent(intent = {}) {
     if (expectedSurface && expectedSurface !== surface) {
       warnings.push(
         `surface "${surface}" contradicts property "${property}", which paints the ${expectedSurface} surface — ` +
-          `did you mean al-theme-color-${expectedSurface}-${role}-${chosenStep}?`,
+          `did you mean ${rungOf(ladderKeyOf(expectedSurface, role), chosenStep)}?`,
       );
       nearMisses.push({
-        token: `al-theme-color-${expectedSurface}-${role}-${chosenStep}`,
+        token: rungOf(ladderKeyOf(expectedSurface, role), chosenStep),
         values: Object.fromEntries(
-          modes.map((m) => [m, palette.values[`${brand}:${m}`]?.[`al-theme-color-${expectedSurface}-${role}-${chosenStep}`]]),
+          modes.map((m) => [m, palette.values[`${brand}:${m}`]?.[rungOf(ladderKeyOf(expectedSurface, role), chosenStep)]]),
         ),
         why: `the surface implied by property "${property}", which is not the surface that was asked for`,
       });
@@ -459,7 +503,7 @@ export function resolveTokenIntent(intent = {}) {
     warnings.push(
       `${token} reads backwards: across 26 call sites it is the INK PAINTED ON ${ink.fill} (button and ` +
         'badge labels), not a muted tint of the hue. For muted body text ask for role "neutral" with ' +
-        'emphasis "weaker" instead.',
+        'emphasis "weak" instead.',
     );
   }
 
@@ -485,7 +529,7 @@ export function resolveTokenIntent(intent = {}) {
   for (const offset of [-1, 1]) {
     const nIdx = index + offset;
     if (nIdx < 0 || nIdx >= present.length) continue;
-    const nToken = `${ladderKey}-${present[nIdx]}`;
+    const nToken = rungOf(ladderKey, present[nIdx]);
     if (nToken === token) continue;
     if (nearMisses.some((n) => n.token === nToken)) continue;
     const nValues = valuesFor(present[nIdx]);
@@ -533,6 +577,7 @@ export function resolveTokenIntent(intent = {}) {
   return {
     token,
     cssVar: `var(--${token})`,
+    recipes: recipesWearing(token),
     values,
     brand,
     modes,

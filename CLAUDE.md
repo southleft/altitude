@@ -114,7 +114,7 @@ no longer emits one.
   `<html>`, since `<al-theme>` does not repaint the page background.
 - `<al-theme mode density contrast motion shape>` (`components/theme/theme.ts`, `display: contents`)
   is the scoped axis host and carries no palette. It mirrors `mode` onto itself as `data-al-mode`;
-  the other four axes are DTCG mode files (`tokens-dtcg/tier-2/axis/<axis>/<mode>.json`) emitted
+  the other four axes are DTCG mode files (`tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`) emitted
   as the `:host([…])` partials `theme.scss` loads. A nested host inherits every axis it does not
   set, `mode` included, except `contrast`, which resets to `normal`. A document rule matching the
   same element beats the axis rules: on a host that also carries `data-al-project`,

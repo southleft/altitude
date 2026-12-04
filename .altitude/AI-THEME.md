@@ -44,23 +44,41 @@ panel input
 
 ## Why re-pointing tier-1 primitives is the whole trick
 
-Altitude's tier-2/tier-3 semantic tokens already indirect through tier-1:
+Altitude's semantic tokens are `var()` chains to primitives (v3: primitives
+are emitted, never read; `TOKEN-ARCHITECTURE.md` § Tier 1):
 
 ```css
---al-theme-color-background-primary-default: var(--al-color-brand-blue-500);
---al-theme-color-content-primary-default:    var(--al-color-brand-blue-500);
---al-theme-color-border-primary-default:     var(--al-color-brand-blue-500);
+--al-semantic-color-background-primary: var(--al-primitive-color-brand-primary-500);
+--al-semantic-color-border-primary:     var(--al-primitive-color-brand-primary-500);
 ```
 
-So overriding ~36 tier-1 primitives re-skins all 48 semantic colour tokens for
-free. The same holds for shape and motion:
+So overriding the primitives re-skins every semantic colour token that reads
+them. The same holds for shape and motion:
 
 | Override | Drives |
 | --- | --- |
-| `--al-border-radius-{2,4,6,8}` | `--al-theme-border-radius{,-sm,-md,-lg}` |
-| `--al-border-width-{1,2,4}` | `--al-theme-border-width{,-md,-lg}` |
-| `--al-box-shadow-{2..48}` | `--al-theme-box-shadow{-xs..-xl}` |
-| `--al-animation-duration-{2..8}` | `--al-theme-animation-duration{,-long}` |
+| `--al-primitive-border-radius-{2,4,6,8,round}` | `--al-semantic-border-radius{,-xs,-sm,-md,-lg,-round}` (whichever rung each aliases) |
+| `--al-primitive-border-width-{1,2,4}` | `--al-semantic-border-width{,-md,-lg}` |
+| `--al-primitive-animation-duration-{200,400}` | `--al-semantic-animation-duration{,-long}` |
+
+The engine also writes the shape and motion role tokens directly
+(`--al-semantic-border-radius-{action,control,surface,indicator}`,
+`--al-semantic-animation-duration-{fast,base,slow}`,
+`--al-semantic-animation-easing-{standard,emphasized}`), which `AXES.md` §4
+explains. Elevation is not derived: the engine's `elevation` dial wrote the v2
+`--al-box-shadow-*` composites, which no semantic token read, so it is not
+applied; wiring it to `semantic.effect.box-shadow` is #98.
+
+**v2 and v3 names.** The engine solves and names its palette in v2 terms
+(`--al-color-primary-500`, `--al-theme-color-background-neutral-default`, …).
+`withV3Names()` in `theme-engine/v3-names.ts` then adds every v3 successor
+with the same value: a v2 primitive gains its `--al-primitive-*` name (a v2
+neutral rung seeds both `neutral.light` and `neutral.dark`, re-keyed onto the
+0–1000 grid), and the semantic names the engine writes directly gain their
+`--al-semantic-*` name from a table. Components read the v3 names, so without
+that step a derived theme would reach nothing. `v3-names.test.ts` checks every
+name the engine writes against `.altitude/token-rename-map.json`, so the two
+cannot drift.
 
 The generated ramps **preserve Altitude's measured OKLCH lightness curves**
 (sampled from `.altitude/baselines/tokens/snapshot.json` into `ramps.ts`) and
@@ -79,9 +97,11 @@ Re-pointing primitives is mode-agnostic, but *which* primitive a semantic token
 reads is not:
 
 ```css
-/* dark sheet */   --al-theme-color-background-neutral-default: var(--al-color-neutral-dark-700);
-/* light sheet */  --al-theme-color-background-neutral-default: var(--al-color-neutral-light-600);
+/* dark block */   --al-semantic-color-background: var(--al-primitive-color-neutral-dark-800);
+/* light block */  --al-semantic-color-background: var(--al-primitive-color-neutral-light-0);
 ```
+
+(v3 makes this sharper: each scheme reads its own neutral ramp.)
 
 Only one sheet is ever loaded — the library's own
 `libs/al-web-components/styles/main.scss` hard-codes the dark one
@@ -90,7 +110,8 @@ mode would solve its ramps against light role
 stops while the page still read the dark mapping, and render inverted: dark
 canvas, light ink, and receipts vouching for pairs nobody sees.
 
-`MODE_SEMANTICS` in `ramps.ts` holds the 16 semantic tokens that differ between
+`MODE_SEMANTICS` in `ramps.ts` holds the 15 semantic tokens (in v2 names;
+`withV3Names()` adds the v3 successors the table knows) that differ between
 the two sheets, and the engine emits the whole block for the chosen mode every
 time. That makes a derived theme self-contained — it lands the same way
 whichever sheet a consumer happens to have loaded, and is what lets a prompt
@@ -107,6 +128,7 @@ libs/al-web-components/
     types.ts                                 Direction / Theme / Receipt contract
     oklch.ts                                 OKLab math, WCAG contrast, the solver
     ramps.ts                                 Altitude's measured tonal skeleton
+    v3-names.ts                              v2 name -> v3 successors (withV3Names)
     personalities.ts                         shape + motion presets
     engine.ts                                buildTheme() — seed, merge, solve
     apply.ts                                 client-side inline-prop applicator

@@ -349,14 +349,14 @@ async function main() {
       arguments: { surface: 'background', role: 'neutral', emphasis: 'stronger' },
     });
     const data = parseToolJson(res);
-    ok(typeof data.token === 'string' && data.token.startsWith('al-theme-color-background-neutral-'), `one token returned (${data.token})`);
+    ok(typeof data.token === 'string' && data.token.startsWith('al-semantic-color-background'), `one token returned (${data.token})`);
     ok(data.cssVar === `var(--${data.token})`, 'the ready-to-paste custom property is included');
     ok(!!data.values?.light && !!data.values?.dark, 'resolved value in BOTH modes, not just the default build');
     ok(typeof data.reason === 'string' && data.reason.length > 0, 'the choice carries a reason');
     ok(Array.isArray(data.nearMisses) && data.nearMisses.length > 0, 'the tokens it beat are named');
     ok(data.nearMisses.every((n) => n.token !== data.token), 'no near miss is the recommendation itself');
-    // background.neutral in LIGHT is weak=#f1f0ea, default=#ffffff,
-    // strong=#f1f0ea — weak and strong are the same colour. The tool must say so.
+    // The neutral background ladder in LIGHT: weak and strong are the same
+    // colour (#f1f0ea either side of the #ffffff @ rung). The tool must say so.
     ok(
       data.ladder?.collapsed?.some((c) => c.mode === 'light' && c.steps.includes('weak') && c.steps.includes('strong')),
       'the non-monotonic ladder is reported, not silently papered over',
@@ -372,7 +372,7 @@ async function main() {
     const data = parseToolJson(res);
     // "fill" -> background and "error" -> danger are INTENT aliases; hover is
     // one rung up, which is what button.scss actually paints.
-    ok(data.token === 'al-theme-color-background-danger-strong', `alias + state resolved to ${data.token}`);
+    ok(data.token === 'al-semantic-color-background-danger-strong', `alias + state resolved to ${data.token}`);
     ok(data.propertyCheck?.inAllowList === true, 'the CSS property was checked against the token allow-list');
   }
 

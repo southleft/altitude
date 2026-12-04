@@ -19,8 +19,10 @@
  * Every entry has a `status`:
  *   renamed       public -> public, same value. Aliasable 1:1 by the compat
  *                 sheet (TOK-05). `new` is the custom property.
- *   private       a tier-1 primitive. Primitives are not emitted, so `new` is
- *                 null and `path` is where the value lives. Compat inlines it.
+ *   private       a tier-1 primitive. Primitives are emitted as
+ *                 --al-primitive-* but never read by component or app CSS
+ *                 (decision primitives-are-private), so `new` is null and
+ *                 `path` is where the value lives. Compat inlines it.
  *   restructured  no single successor property (a `font` shorthand becomes
  *                 five recipe slots). `use` says what to write instead.
  *   removed       deliberately gone. `reason` says why, `use` what replaces it.

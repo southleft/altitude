@@ -1,0 +1,241 @@
+---
+/**
+ * Recipes — Tier 3 of the token layer, rendered for ONE design system
+ * (`.altitude/RECIPES.md`; issue #110).
+ *
+ * Every recipe in `tokens-dtcg/tier-03-recipe/*.json`, each mixin the build
+ * generates from it (checked against `styles/core/mixins/_recipes.scss`), each
+ * slot with the semantic token it falls back to and that token's value under
+ * this system's stylesheet, and the components whose SCSS wears the mixin.
+ * All of it through `lib/token-tiers.mjs`; nothing here names a recipe.
+ */
+import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
+import { recipeTiers } from '../../lib/token-tiers.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const { site, href, registry } = context;
+
+const recipes = recipeTiers(context.project);
+const slotCount = recipes.reduce((n: number, r: any) => n + r.slotCount, 0);
+const mixinCount = recipes.reduce((n: number, r: any) => n + r.mixins.length, 0);
+const inScope = new Set(registry.components.map((c: any) => c.slug));
+const wearersIn = (slugs: string[]) => slugs.filter((slug) => inScope.has(slug));
+const sameOrPair = (light: string | null, dark: string | null) =>
+  light === null ? '—' : light === dark ? light : `${light} / ${dark}`;
+---
+
+<Shell
+  context={context}
+  title="Recipes"
+  description={`The ${site.fullName} recipes (token tier 3) — ${recipes.length} recipes, ${mixinCount} mixins, ${slotCount} slots.`}
+  active="recipes"
+>
+  <div class="page">
+    <div class="micro">{indexEyebrow('recipes')}</div>
+    <h1 class="t-page-title">Recipes</h1>
+    <p class="t-body-md recipes-lede">
+      Tier 3 of the token layer (<a href={`${href('/foundations')}#tier-3`}>Foundations</a> has all four).
+      A recipe names the semantic roles several components wear together — one focus ring, one field
+      treatment, one overlay surface. {recipes.length} recipes, {mixinCount} generated mixins,
+      {slotCount} slots.
+    </p>
+
+    <div class="section-rule"><span>HOW A RECIPE WORKS</span><span>ASSIGN · NEVER READ</span></div>
+    <!-- spec-table is TABULAR data (R4 exemption) — stays CSS grid. -->
+    <div class="spec-table spec-table--pair recipes-rules">
+      <div class="spec-table__row">
+        <span class="spec-table__name">Wear</span>
+        <span class="spec-table__type">
+          Component SCSS includes the generated mixin (<code class="mono">@include al-recipe-focus-ring;</code>).
+          Each declaration reads <code class="mono">var(--al-recipe-&lt;slot&gt;, var(--al-semantic-…))</code>,
+          so the default resolves at the wearer and follows a nested scheme or axis.
+        </span>
+      </div>
+      <div class="spec-table__row">
+        <span class="spec-table__name">Assign</span>
+        <span class="spec-table__type">
+          A page or app sets a slot on <code class="mono">:root</code> or a subtree and every wearer
+          there follows: <code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>.
+          Assign a colour slot inside the scheme it is for, or to a value no scheme changes.
+        </span>
+      </div>
+      <div class="spec-table__row">
+        <span class="spec-table__name">Never read</span>
+        <span class="spec-table__type">
+          No stylesheet writes <code class="mono">var(--al-recipe-…)</code> by hand
+          (<code class="mono">altitude/recipe-ref</code> fails it), and none declares a slot: a
+          declared <code class="mono">var()</code> would resolve on <code class="mono">:root</code> and
+          keep the outer scheme's colour inside a nested one.
+        </span>
+      </div>
+      <div class="spec-table__row">
+        <span class="spec-table__name">Who changes them</span>
+        <span class="spec-table__type">
+          Pages and apps. Brands and themes do not: they change primitives, and the recipes follow.
+          To override one component only, set its <a href={`${href('/foundations')}#tier-4`}>component token</a>.
+        </span>
+      </div>
+    </div>
+
+    <nav class="recipes-toc" aria-label="Recipes">
+      {
+        recipes.map((recipe: any) => (
+          <a class="recipes-toc__item" href={`#recipe-${recipe.name}`}>
+            <span class="mono">recipe.{recipe.name}</span>
+            <span class="micro">{recipe.slotCount} SLOTS</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      recipes.map((recipe: any) => (
+        <section class="recipe" id={`recipe-${recipe.name}`} data-recipe={recipe.name}>
+          <div class="section-rule">
+            <span>RECIPE.{recipe.name.toUpperCase()}</span>
+            <span>
+              {recipe.mixins.length} {recipe.mixins.length === 1 ? 'MIXIN' : 'MIXINS'} · {recipe.slotCount} SLOTS
+            </span>
+          </div>
+          {recipe.usage && <p class="t-body-sm recipe-usage">{recipe.usage}</p>}
+          <p class="t-body-sm recipe-usage">
+            Source: <code class="mono">tokens-dtcg/{recipe.file}</code>. Worn in this system by{' '}
+            {wearersIn(recipe.wearers).length === 0
+              ? 'no component stylesheet directly'
+              : wearersIn(recipe.wearers).map((slug: string, i: number) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={href(`/components/${slug}`)}>{slug}</a>
+                  </>
+                ))}
+            .
+          </p>
+          {recipe.mixins.map((mixin: any) => (
+            <div class="recipe-mixin" data-mixin={mixin.mixin} data-generated={String(mixin.generated)}>
+              <div class="recipe-mixin__head">
+                <code class="mono">@include {mixin.mixin};</code>
+                <span class="micro">
+                  {mixin.generated === false
+                    ? 'NOT IN _recipes.scss — RUN pnpm tokens:recipes'
+                    : `${wearersIn(mixin.wearers).length} WEARERS`}
+                </span>
+              </div>
+              <div class="spec-table slot-table">
+                <div class="spec-table__head">
+                  <span>SLOT (ASSIGN)</span>
+                  <span>SETS</span>
+                  <span>FALLS BACK TO</span>
+                  <span>VALUE (LIGHT / DARK)</span>
+                </div>
+                {mixin.slots.map((slot: any) => (
+                  <div class="spec-table__row">
+                    <span class="spec-table__name">
+                      {slot.cssVar}
+                      <span class="spec-table__desc mono">{slot.path}</span>
+                    </span>
+                    <span class="spec-table__default">
+                      {slot.property}
+                      {slot.negate && <span class="spec-table__desc">negated: calc(-1 * …)</span>}
+                    </span>
+                    <span class="spec-table__type">
+                      {slot.targets.map((target: any, i: number) => (
+                        <span class="slot-target">
+                          {i > 0 && <span class="spec-table__desc">then</span>}
+                          {target.path}
+                          <span class="spec-table__desc mono">{target.cssVar}</span>
+                        </span>
+                      ))}
+                    </span>
+                    <span class="spec-table__default">
+                      {slot.targets.map((target: any) => sameOrPair(target.light, target.dark)).find((v: string) => v !== '—') ??
+                        'set by an axis'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</Shell>
+
+<style>
+  .recipes-lede {
+    margin: 0 0 44px;
+    max-width: 640px;
+  }
+
+  .recipes-rules {
+    margin-bottom: 36px;
+  }
+
+  /* EXEMPT: a wrapping index of in-page links — decorative, kept as CSS. */
+  .recipes-toc {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0 24px;
+    margin-bottom: 52px;
+  }
+
+  .recipes-toc__item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-top: 1px solid var(--line-weak);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .recipe {
+    margin-bottom: 52px;
+    scroll-margin-top: 80px;
+  }
+
+  .recipe-usage {
+    margin: 0 0 16px;
+    max-width: 680px;
+    color: var(--fg-weak);
+  }
+
+  .recipe-mixin {
+    margin: 24px 0 0;
+  }
+
+  /* EXEMPT: single-line header bar (mixin + count). */
+  .recipe-mixin__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .slot-table {
+    margin-bottom: 12px;
+  }
+
+  /* EXEMPT: TABULAR rows (R4) — slot / property / fallback / value. */
+  .slot-table .spec-table__head,
+  .slot-table .spec-table__row {
+    grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .slot-target {
+    display: block;
+  }
+
+  @media (max-width: 1000px) {
+    .slot-table .spec-table__head,
+    .slot-table .spec-table__row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

@@ -19,8 +19,23 @@
 > **Status (2026-10-06):** All six `<al-theme>` axes are token-driven.
 > `density`, `contrast`, `motion` and `shape` used to be literal declarations
 > hand-written in `components/theme/theme.scss`; they are now DTCG mode files
-> under `styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json`, emitted by the same
-> config. See §"Axis mode files" and [`AXES.md`](./AXES.md) §2.
+> (today under `styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`),
+> emitted by the same config. See §"Axis mode files" and [`AXES.md`](./AXES.md) §2.
+>
+> **Status (2026-12-04): v3 token architecture.** The source is the four-tier
+> tree of [`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md):
+> `tier-01-primitive/` (emitted as `--al-primitive-*`, never read),
+> `tier-02-semantic/` (`--al-semantic-*`, the public API, with `color-scheme/`,
+> `axis/` and `brand/<brand>/`), `tier-03-recipe/` (worn through generated
+> mixins, never declared) and generated `--al-component-*` hooks. Every v2
+> name is still emitted beside its successor ([`token-rename-map.json`](./token-rename-map.json);
+> consumer table in `MIGRATION.md` §12). Five v2 files remain until the v3
+> release (#111): `tier-1/typography.json` and `tier-2/typography.json` (the
+> legacy preset and role shorthands), `tier-1/breakpoints.json` (the Sass
+> `$al-breakpoint-*`), `tier-2/theme/<scheme>/colors.json` (the five `inverse`
+> role tokens) and `tier-2/brand/southleft/typography-primitives.json` (the
+> brand's legacy preset shorthands). Sections below that quote `theme.*` paths
+> or `--al-theme-*` names are history unless they say otherwise.
 
 ## Overview
 
@@ -28,7 +43,7 @@
 |---|---|---|
 | Editable source | `libs/al-web-components/styles/tokens-dtcg/**.json` | DTCG `$value`/`$type`. Tracked, hand-authored. **This is what you edit** — there is no other token source. Also published as the package's `./tokens-dtcg/*` subpath export, so it is public API. |
 | Build config | `libs/al-web-components/styles/tokens-config.v5.mjs` | The sole config. Its `themes` and `brands` arrays decide which files are emitted; its `AXES` table decides which selector each axis mode is written under. |
-| Axis mode files | `libs/al-web-components/styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json` | `density`, `contrast`, `motion`, `shape` — one file per `<al-theme>` attribute value. Outside every `:root` build; emitted as `dist-v5/scss/host/axis/<axis>.scss` (loaded by `theme.scss`) and recorded in `dist-v5/axes.json`. |
+| Axis mode files | `libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` | `density`, `contrast`, `motion`, `shape` — one file per `<al-theme>` attribute value. Outside every `:root` build; emitted as `dist-v5/scss/host/axis/<axis>.scss` (loaded by `theme.scss`) and recorded in `dist-v5/axes.json`. |
 | Primary output | `libs/al-web-components/styles/dist-v5/` | What Style Dictionary actually writes. Wiped and rebuilt on every run. |
 | Legacy mirror | `libs/al-web-components/styles/dist/` | A **byte-copy** of `dist-v5/` made by `scripts/copy-tokens-to-legacy-dist.js`, so pre-T6.1 `styles/dist/...` import paths keep resolving. Gitignored. |
 
@@ -52,21 +67,27 @@ node scripts/generate-token-metadata.mjs    # (re)write the $extensions blocks i
 node scripts/check-token-metadata.mjs       # drift gate for those $extensions blocks
 ```
 
-The four-tier restructure (target: [`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md))
-adds three gates. None changes what the build emits yet:
+The four-tier architecture ([`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md))
+has its own gates:
 
 ```bash
 pnpm run check:token-rename-map     # .altitude/token-rename-map.json is current (old -> new for all 670 emitted names)
+pnpm run check:migration-table      # MIGRATION.md §12's table equals the rename map (pnpm run tokens:migration-table rewrites it)
 pnpm run check:token-tiers          # tier rules vs .altitude/token-grammar.json; --no-regress against tier-findings.json
 pnpm run check:token-equivalence    # computed values in Chromium vs .altitude/baselines/tokens/computed.json (needs build:tokens)
 pnpm run check:token-legacy         # every v2 name still declared, or deliberately removed (needs build:tokens)
+pnpm run check:color-ramps          # generated colour rungs are current (node scripts/tokens/gen-color-ramps.mjs regenerates)
+pnpm run check:recipe-mixins        # styles/core/mixins/_recipes.scss equals what tier-03-recipe/ generates (RECIPES.md)
+pnpm run check:component-tokens     # .altitude/component-tokens.json equals the generated Tier 4 hooks (COMPONENT-TOKENS.md)
+pnpm run test:component-tokens      # the Tier 4 proof on the story fixture
+pnpm lint:styles                    # the altitude/* tier rules: no primitive read, no recipe read, no v2 name
 pnpm run codemod:token-rename       # dry run: call sites the rename map can move; --write applies (TOK-12)
 ```
 
 ### v3 tier roots in the build (TOK-04)
 
-`tokens-config.v5.mjs` loads the v3 folders beside the v2 ones while tokens
-move across: `tier-01-primitive/*.json`, `tier-02-semantic/*.json`,
+`tokens-config.v5.mjs` loads the v3 folders beside the five remaining v2 files
+(Status, above): `tier-01-primitive/*.json`, `tier-02-semantic/*.json`,
 `tier-02-semantic/color-scheme/<scheme>.json` (one per theme build),
 `tier-03-recipe/*.json`, and per brand `tier-01-primitive/brand/<brand>/` plus
 `tier-02-semantic/brand/<brand>/[color-scheme/<scheme>.json]`. Every format
@@ -105,8 +126,10 @@ background, shadow default) were resolved per scheme.
   `--al-theme-color-body-background` now flip with the scheme (they kept the
   outer value before). Declared in `.altitude/token-equivalence-allowlist.json`.
 - **Removed:** the tier-2 `inverse.100–900` ramp and `header.background` (no
-  readers; two different rungs per scheme). The `inverse` role tokens stay in
-  `tier-2/theme/<scheme>/colors.json` until their readers move (TOK-12).
+  readers; two different rungs per scheme). The five `inverse` role tokens
+  still sit in `tier-2/theme/<scheme>/colors.json`, emitting only their v2
+  names; v3 has no inverse tokens (an inverted region applies the opposite
+  scheme), and the rename map lists them as removed.
 - **Southleft** colour overrides moved to
   `tier-02-semantic/brand/southleft/color-scheme/{light,dark}.json`, plus a
   focus-ring rebind (its primary border is rung 500).
@@ -129,11 +152,13 @@ now `duration.200`, value still `0.2s`) and `primitive.animation.easing.*` (was
   cannot change type in place. `italic` moved to `font-style.italic`.
 - The emitter picks the composite typography formatter by `$type`, not by
   name: the v3 atoms carry `typography` in their names too.
-- The `typography.preset.*` composites stay in `tier-1/typography.json` until
-  the typography recipe (TOK-19) replaces them; they reference the v3 atoms.
-- **Shadows move with the semantic elevation work (TOK-11)**: the tier-1
-  `box-shadow.*` composites reference a tier-2 colour, so splitting them into
-  geometry primitives belongs with `semantic.effect.box-shadow`.
+- The `typography.preset.*` composites still sit in `tier-1/typography.json`
+  (and the `theme.typography.*` shorthands in `tier-2/typography.json`), but
+  only to emit the v2 `--al-typography-preset-*` / `--al-theme-typography-*`
+  names. Components wear the typography recipe (TOK-19), which reads
+  `semantic.typography.<role>.<size>.*` (`RECIPES.md`).
+- **Shadows** are `semantic.effect.box-shadow.*`, composed from
+  `primitive.effect.shadow.*` geometry and `semantic.color.shadow.*` (TOK-11).
 
 
 
@@ -142,18 +167,23 @@ Value-keyed ramps (the key is the value) in `tier-01-primitive/`:
 header height in use), `border.radius` (0–32 plus 999 for the pill and
 `round` = 50%), `border.width` (0–4), `border.style` (solid / dashed / dotted),
 `opacity` (keyed 0–100, valued 0–1) and `z-index` (0–1000 plus top / bottom).
-Tier 2 no longer holds a raw pixel: `theme.space.*`, the density axis,
-`theme.icon.*`, `theme.size.control*` and `theme.layout.*` alias these.
+Tier 2 no longer holds a raw pixel: `semantic.space.*`, the density axis,
+`semantic.size.{icon,height,max-width}.*` (v2 `theme.icon.*`,
+`theme.size.control*`, `theme.layout.*`) alias these.
 
 - `animation.distance.{sm,md,lg}` folded into `space.{8,24,64}`; the legacy
   names keep their px text because the emitter formats a legacy name by the
   v2 rule for THAT name (only `space` names became rem).
-- Axis rules inline a primitive's value (`var(--al-primitive-…)` would resolve
-  to nothing). `check:token-legacy` now fails if any built file names a
-  primitive, and `check:token-equivalence` treats "had a value, now empty" as
-  drift: the first version of this change slipped a primitive `var()` into
-  `axes.json` past a gate that skipped empty values.
-- Breakpoints are untouched until TOK-11 (they are Sass variables).
+- When this landed, primitives were not emitted, so axis rules inlined a
+  primitive's value. Since primitives are emitted (2026-12-03) the axis rules
+  read `var(--al-primitive-…)` like every other semantic declaration.
+  `check:token-equivalence` treats "had a value, now empty" as drift: the
+  first version of this change slipped a primitive `var()` into `axes.json`
+  past a gate that skipped empty values.
+- Breakpoints are still the Sass `$al-breakpoint-*` variables from
+  `tier-1/breakpoints.json`. The rename map names
+  `--al-semantic-size-breakpoint-*` (as `@custom-media`) as their successor;
+  the build does not emit it yet.
 
 
 
@@ -200,23 +230,23 @@ conversion step in front of it any more. There is no `build:tokens:v5` alias.
 
 ## Token families at a glance
 
-The names a component most often reaches for, outside the colour ramps (whose
-roles and rungs AGENTS.md § "Tokens you may reference" covers). Checked against
-`.altitude/ai-readiness/tokens-digest.json` on 2026-11-29 and moved here from
-AGENTS.md on 2026-11-30. **The digest wins if they disagree** — its
-`conventions.fontSizeStops` / `fontWeightNames` and its `groups` are generated
-from the build.
+The semantic names a component most often reaches for, outside colour
+(`semantic.color.<property>[.<role>].<variant>`, `TOKEN-ARCHITECTURE.md`
+§ Colour). Read back from `dist-v5/css/project/altitude.css` on 2026-12-04.
+Never read a `--al-primitive-*` name: `altitude/primitive-ref` fails it.
 
 | Family | Names |
 |---|---|
-| Font size | `--al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112}` — numeric only: no `-18`, no t-shirt sizes (`-sm` / `-md` / `-lg` / `-2xl`) |
-| Font weight | `--al-font-weight-{regular,medium,semibold,bold}` — no `-light`, `-heavy`, `-black` |
-| Border width | semantic `--al-theme-border-width` (1px), `-md`, `-lg`; primitives `--al-border-width-{1,2,4}` |
-| Border radius | `--al-theme-border-radius`, `-xs`, `-sm`, `-md`, `-lg`, `-pill`, `-round` (`-round` is 50%: a circle, not a pill) |
-| Spacing | `--al-theme-space` (1rem), `-xxxs`, `-xxs`, `-xs` (0.5rem), `-sm`, `-md`, `-lg`, `-xl`, `-xxl`, `-xxxl`, `-super`; `-sm` / `-md` / `-lg` move with `density` |
-| Animation duration | semantic `--al-theme-animation-duration`, `-long`; primitives `--al-animation-duration-{1,2,3,4,6,8,12}` (×100ms) |
-| Animation timing | semantic `--al-theme-animation-timing`; primitives `--al-animation-timing-{ease,linear,cubic-bezier,standard,emphasized,entrance,exit,gentle,spring}` |
-| Focus ring | `--al-theme-color-focus-ring` is a real colour token; draw the ring with the `al-focus` mixin rather than an outline of your own |
+| Font size | `--al-semantic-typography-font-size` (16px), `-2xs` (10) `-xs` (12) `-sm` (14) `-md` (20) `-lg` (24) `-xl` (28) `-2xl` (32) `-3xl` (36) `-4xl` (48). For text, prefer a type role through the typography recipe (`@include al-theme-typography-body-md;`) |
+| Font weight | `--al-semantic-typography-font-weight-{regular,medium,semibold,bold}` |
+| Letter spacing | `--al-semantic-typography-letter-spacing-{normal,wide,wider}` |
+| Border width | `--al-semantic-border-width` (1px), `-md`, `-lg` |
+| Border radius | `--al-semantic-border-radius`, `-xs`, `-sm`, `-md`, `-lg`, `-pill`, `-round` (`-round` is 50%: a circle, not a pill); shape roles `-action`, `-control`, `-surface`, `-indicator` exist only under a `shape` attribute, so read them with a fallback (`AXES.md` §2.1) |
+| Spacing | `--al-semantic-space` (1rem), `-3xs`, `-2xs`, `-xs` (0.5rem), `-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `-3xl`, `-4xl`; `-sm` / `-md` / `-lg` move with `density` |
+| Size | `--al-semantic-size-icon[-<rung>]`, `--al-semantic-size-height[-sm\|-lg]` (controls), `--al-semantic-size-max-width[-<rung>]` |
+| Animation | `--al-semantic-animation-duration`, `-long`, `-short`, `-cinematic`; `--al-semantic-animation-easing`, `-entrance`, `-exit`, `-gentle`, `-decelerate`; transitions through the `al-motion-transition()` mixin |
+| Elevation | `--al-semantic-effect-box-shadow[-xs\|-sm\|-md\|-lg\|-xl]` |
+| Focus ring | wear the `focus-ring` recipe (`al-focus` / `al-focus-inset`); its colour is `--al-semantic-color-border-focus-ring` |
 
 ## The two types every token carries
 
@@ -240,13 +270,14 @@ Every new token needs a `cssType` (`pull_request_template.md:25`).
 
 ## DTCG `$type` conformance
 
-**904 of 910 tokens** carry a spec-conformant `$type` (counted 2026-10-06,
-axis mode files included). The remaining 6 are authored on a non-DTCG type
-rather than mislabelled, because DTCG cannot express them:
+**904 of 910 tokens** carried a spec-conformant `$type` when counted
+(2026-10-06, v2 tree, axis mode files included; not recounted on v3). The
+rest are authored on a non-DTCG type rather than mislabelled, because DTCG
+cannot express them:
 
-| Tokens | `$type` | Why it cannot be mapped |
+| Tokens (2026-10-06) | `$type` | Why it cannot be mapped |
 |---|---|---|
-| 2 | `other` (`animation.timing.ease` / `.linear`) | CSS keywords. DTCG `cubicBezier` could spell them as arrays, but the emitted value would change from `ease` to `cubic-bezier(...)`. |
+| 2 | `other` (`primitive.animation.easing.ease` / `.linear`, v2 `animation.timing.*`) | CSS keywords. DTCG `cubicBezier` could spell them as arrays, but the emitted value would change from `ease` to `cubic-bezier(...)`. |
 | 2 | `letterSpacing` | DTCG `dimension` admits only `px`/`rem`; these are percentages of the font size (`1%`), which is what Figma exports and what the typography composite means. |
 | 2 | `textDecoration` | DTCG has no equivalent type. |
 
@@ -283,6 +314,12 @@ If you add a token type, check whether it activates a dormant transform before
 assuming a rename is cosmetic.
 
 ## Composite typography: the sub-values the `font` shorthand drops
+
+> **v3:** this section describes the v2 preset shorthands, which are still
+> emitted for compatibility. Components no longer read them: the typography
+> recipe sets longhands from `semantic.typography.<role>.<size>.*` and tracking
+> from `--al-semantic-typography-letter-spacing-*` (`RECIPES.md`), so nothing
+> below is dropped on the v3 path.
 
 A `typography` token authors five sub-values. The CSS `font` shorthand can carry
 three of them, and `formatTypographyValue` emits exactly that shorthand — so
@@ -334,19 +371,21 @@ rules (read from `axes.json`) rather than the `:root` bundle; and a component
 
 ## Axis mode files
 
-`tokens-dtcg/tier-2/axis/<axis>/<mode>.json` — 11 files, 57 tokens. Each file
+`tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` — 11 files. Each file
 names the token paths of the custom properties its axis sets, so the same name
-(`--al-theme-space-sm`) gets one value per mode; the file root carries
+(`--al-semantic-space-sm`) gets one value per mode; the file root carries
 `$extensions["org.altitude.axis"] = { axis, attribute, mode, default }`. A token
 may carry `$extensions["org.altitude.axis"].css` (`"initial"` or `"omit"`) to
 emit something other than its `$value`; `generate:token-metadata` preserves it.
+Each rule declares the v3 name and, beside it, the v2 name from the rename map
+(`--al-theme-space-sm`, `--al-theme-border-radius-role-action`, …).
 
 | Axis | Modes (default first) | Tokens |
 |---|---|---|
-| density | comfortable, compact, cozy | `theme.space.{sm,md,lg}` |
-| contrast | normal, more | `theme.opacity.disabled`, `theme.color.border.neutral-default` (`more` only) |
-| motion | full, reduced, expressive | `theme.animation.duration.{@,long}`, `.duration.role.{fast,base,slow}`, `.timing.role.{standard,emphasized}`, `.transition.{hover,expand,overlay,emphasis}` |
-| shape | default, sharp, pill | `theme.border.radius.role.{action,control,surface,indicator}` |
+| density | comfortable, compact, cozy | `semantic.space.{sm,md,lg}` |
+| contrast | normal, more | `semantic.opacity.disabled`, `semantic.color.border.@` (`more` only; `omit` in `normal`) |
+| motion | full, reduced, expressive | `semantic.animation.duration.{@,long,fast,base,slow}`, `.easing.{standard,emphasized}`, `.transition.{hover,expand,overlay,emphasis}` |
+| shape | default, sharp, pill | `semantic.border.radius.{action,control,surface,indicator}` |
 
 The build resolves each file against the dark `:root` sources and fails on any
 drift between a default mode and `:root`, on an unreachable mode, and on motion
@@ -367,44 +406,47 @@ tokens must not have a `:root` value. An importer reads the axis tree or
 
 ## Data-visualization tokens
 
-Charts read the tier-2 names below. The tier-1 primitives behind them
-(`color.dataviz.<hue>.light|dark`, `color.dataviz.blue.200-650`) are never
-read directly. Usage rules for each family are in
+Charts read the semantic names below (v2 `--al-theme-color-dataviz-*` and
+`--al-theme-layout-height-chart-*` are still emitted beside them). The
+primitives behind them, `primitive.color.data-viz.<hue>.{50…900}`, are never
+read. Usage rules for each family are in
 `scripts/lib/token-metadata-rules.mjs` (written to `org.primer.llm.usage`).
 
 | CSS custom property | Varies by mode | For |
 |---|---|---|
-| `--al-theme-color-dataviz-categorical-1` … `-8` | yes | Series identity, assigned in order and never cycled. Slot 1 is `color.primary.500`. |
-| `--al-theme-color-dataviz-sequential-1` … `-5` | yes | One-hue magnitude ramp; `-1` is the lowest value and sits nearest the surface. |
-| `--al-theme-color-dataviz-positive` / `-negative` | yes | Gain / loss marks: the same tier-1 steps as `content.success-default` / `content.danger-default`. |
-| `--al-theme-color-dataviz-muted` | yes | The "Other" bucket, comparison series, de-emphasised marks. |
-| `--al-theme-layout-height-chart-sm` / `-md` / `-lg` | no | Plot height of a chart at each size (160 / 240 / 360px). |
+| `--al-semantic-color-data-viz-categorical-1` … `-8` | yes | Series identity, assigned in order and never cycled. Slot 1 is `primitive.color.brand.primary.500`. |
+| `--al-semantic-color-data-viz-sequential-1` … `-5` | yes | One-hue magnitude ramp; `-1` is the lowest value and sits nearest the surface. |
+| `--al-semantic-color-data-viz-positive` / `-negative` | yes | Gain / loss marks: the same rungs as `semantic.color.content.success` / `.danger`. |
+| `--al-semantic-color-data-viz-muted` | yes | The "Other" bucket, comparison series, de-emphasised marks. |
+| `--al-semantic-size-height-chart-sm` / `-md` / `-lg` | no | Plot height of a chart at each size (160 / 240 / 360px). |
 
 **The palette is a set and is gated as one.** Slot order is what makes it
 colour-blind safe, and slot 1 is each brand's primary, so retuning a primary
 can break the palette without touching a dataviz token. Southleft is the case
 in point: its orange-red primary landed next to slot 2's orange (ΔE 3.2 normal
-vision, 1.3 deuteranopia), so the brand restates slot 2 as blue in
-`tier-2/brand/southleft/mode/<mode>/colors.json`.
+vision, 1.3 deuteranopia), so the brand rebinds slot 2 to
+`primitive.color.data-viz.blue.{500,400}` (light, dark) in
+`tier-02-semantic/brand/southleft/color-scheme/<scheme>.json`.
 `pnpm run check:dataviz-palette` measures every emitted brand × mode bundle
 (lightness band, chroma floor, adjacent-pair colour-vision and normal-vision
 separation, slots 1-3 all-pairs, the sequential ramp, polarity and muted
 contrast) and runs in CI after `build:tokens`. Its `RELIEF` list, the slots
 below 3:1 on the card surface (light mode: 3, 4, 5), must match the
 `theme.color.dataviz.categorical` usage text; those slots need direct labels or
-the chart's table view.
+the chart's table view. (The script measures the v2
+`--al-theme-color-dataviz-*` names, which carry the same values.)
 
 **Alias tier-1 primitives, not another tier-2 token.** The project bundle's
 `[data-al-mode]` blocks restate only the declarations whose text differs
 between modes, and a custom property inherits its computed value. An alias
-such as `var(--al-theme-color-content-success-default)` reads the same in both
+such as `var(--al-semantic-color-content-success)` reads the same in both
 modes, so it is never restated, and a nested `data-al-mode` subtree keeps the
-outer mode's colour. Measured in Chromium against `css/project/altitude.css`:
-inside `<div data-al-mode="light">` on a dark root,
-`--al-theme-color-border-primary-default` flips to `#2e5ce6` but the tier-3
-`--al-theme-color-focus-ring` stays `#8ea6ff`, and
-`--al-theme-color-body-background` stays `#131311`. The dataviz tokens alias
-tier-1 steps per mode, so they flip correctly.
+outer mode's colour. Measured in Chromium on the v2 tree: inside
+`<div data-al-mode="light">` on a dark root, the primary border flipped to
+`#2e5ce6` but the focus ring (then a tier-3 alias) stayed `#8ea6ff`, and the
+body background stayed `#131311`. v3 resolved those aliases per scheme
+(TOK-10, "Fixed" above). The data-viz tokens alias primitives per scheme, so
+they flip correctly.
 
 ## Rebaselining after a token change
 
@@ -540,8 +582,9 @@ The snapshot was regenerated for the token-debt pass. Two things moved:
 2. **One inherited value drift, now accepted.** `--al-theme-border-width` on
    the southleft brand reads `var(--al-border-width-1)` where the old baseline
    recorded `var(--al-border-width-2)`. That is the deliberate hairline change
-   documented in the `comment` field of
-   `styles/tokens-dtcg/tier-2/brand/southleft/borders.json` ("southleft.com draws
+   documented in the `comment` field of the then
+   `styles/tokens-dtcg/tier-2/brand/southleft/borders.json` (since v3,
+   `tier-02-semantic/brand/southleft/border.json`) ("southleft.com draws
    every rule as a hairline ... the brand shipped 2px, which doubled every one
    of them"). It landed in `7961425` together with a snapshot regeneration that
    evidently ran against a stale `styles/dist/`, so `test:tokens` had been
@@ -579,9 +622,10 @@ Non-obvious, and worth keeping so a future agent doesn't unwind it while
 "modernizing":
 
 1. **Source format**: DTCG (`$value`/`$type`), hand-authored. The tree *shape*
-   is what the `--al-*` names are derived from, so `{color.neutral.light.800}`
-   aliases resolve and the emitted name follows the path. Renaming a group
-   renames the public custom property.
+   is what the `--al-*` names are derived from, so
+   `{primitive.color.neutral.light.800}` aliases resolve and the emitted name
+   follows the path (`@` dropped). Renaming a group renames the public custom
+   property, which is why every rename goes through the rename map.
 2. **Custom transform groups (`css-v3-shape`, `scss-v3-shape`)**: SD v5's
    built-in `css`/`scss` groups inject DTCG shorthand transforms
    (`typography/css/shorthand`, `shadow/css/shorthand`, `fontFamily/css`, …)

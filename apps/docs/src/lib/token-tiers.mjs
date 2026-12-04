@@ -1,0 +1,620 @@
+/**
+ * The token layer BY TIER — the v3 architecture (`.altitude/TOKEN-ARCHITECTURE.md`),
+ * as the Foundations page, the Recipes page, each component page and
+ * `llms-tokens.txt` present it.
+ *
+ *   Tier 1  primitive.*   --al-primitive-*   emitted, never read
+ *   Tier 2  semantic.*    --al-semantic-*    the public variable API (`@` = the default, dropped from the name)
+ *   Tier 3  recipe.*      --al-recipe-*      assigned, never read, never declared; worn through generated mixins
+ *   Tier 4  generated     --al-component-*   one component's escape hatch
+ *
+ * NOTHING HERE IS A LIST. Every row is read from an artifact:
+ *
+ *   the DTCG source tree   `libs/al-web-components/styles/tokens-dtcg/`  — which tokens exist, their
+ *                          dotted path (with `@`), which file / scheme / axis owns them, what they alias
+ *   the project bundle     `project/<id>.css` via `tokenValuesFor()` (tokens.mjs) — what each resolves
+ *                          to, per design system and per mode
+ *   the recipe mixins      `styles/core/mixins/_recipes.scss` (generated) — proof a mixin exists
+ *   component SCSS         `components/<slug>/*.scss` + `styles/core/mixins/*.scss` — who wears a recipe
+ *   the Tier 4 manifest    `.altitude/component-tokens.json` (generated) — every hook
+ *   the rename map         `.altitude/token-rename-map.json` (generated) — the v2 names, so the
+ *                          pages can keep them OUT of what they teach
+ *
+ * A folder this module does not know about (a new semantic family, a new
+ * recipe file, a new axis) renders with no edit here. The few ORDER arrays
+ * below decide order only, never membership — same rule as tokens.mjs.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { repoRoot } from './repo-root.mjs';
+import { tokenValuesFor } from './tokens.mjs';
+
+const REPO_ROOT = repoRoot();
+const LIB = path.join(REPO_ROOT, 'libs', 'al-web-components');
+const DTCG = path.join(LIB, 'styles', 'tokens-dtcg');
+const PRIMITIVE_DIR = path.join(DTCG, 'tier-01-primitive');
+const SEMANTIC_DIR = path.join(DTCG, 'tier-02-semantic');
+const RECIPE_DIR = path.join(DTCG, 'tier-03-recipe');
+const RECIPE_SCSS = path.join(LIB, 'styles', 'core', 'mixins', '_recipes.scss');
+const MIXIN_DIR = path.join(LIB, 'styles', 'core', 'mixins');
+const COMPONENTS_DIR = path.join(LIB, 'components');
+const COMPONENT_TOKENS = path.join(REPO_ROOT, '.altitude', 'component-tokens.json');
+const RENAME_MAP = path.join(REPO_ROOT, '.altitude', 'token-rename-map.json');
+
+/** The workspace whose components the Tier 4 manifest covers (the brand layer rolls out separately). */
+const HOOKED_WORKSPACE = '@southleft/al-web-components';
+
+/* ------------------------------------------------------------------ reading */
+
+const readJson = (file) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
+const isLeaf = (node) => node && typeof node === 'object' && '$value' in node;
+
+/** Every leaf of a DTCG tree, in authored order: `{ path, segs, value, type, ext }`. */
+function leaves(node, segs = [], out = []) {
+  for (const [key, child] of Object.entries(node ?? {})) {
+    if (key.startsWith('$') || !child || typeof child !== 'object') continue;
+    const at = [...segs, key];
+    if (isLeaf(child)) {
+      out.push({ path: at.join('.'), segs: at, value: child.$value, type: child.$type, ext: child.$extensions ?? {} });
+    } else {
+      leaves(child, at, out);
+    }
+  }
+  return out;
+}
+
+/** JSON files directly in `dir` (not recursive), sorted. */
+const jsonFiles = (dir) => {
+  try {
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+      .map((entry) => entry.name)
+      .sort();
+  } catch {
+    return [];
+  }
+};
+
+const subdirs = (dir) => {
+  try {
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+  } catch {
+    return [];
+  }
+};
+
+/** `semantic.color.background.@` → `--al-semantic-color-background` (`@` is the unnamed default). */
+export const cssVarOf = (dotted) => `--al-${dotted.split('.').filter((s) => s !== '@').join('-')}`;
+
+const ALIAS = /^\{([^{}]+)\}$/;
+/** `{semantic.space.@}` → `semantic.space.@`; anything else → null. */
+const aliasOf = (value) => (typeof value === 'string' ? value.match(ALIAS)?.[1] ?? null : null);
+
+/** A value as a reader should see it: an alias by its path, a composite as `composite`. */
+const describeValue = (value) => {
+  const alias = aliasOf(value);
+  if (alias) return alias;
+  if (value && typeof value === 'object') return 'composite';
+  return String(value);
+};
+
+/* ---------------------------------------------------------- the rename map */
+
+const RENAMES = readJson(RENAME_MAP)?.entries ?? {};
+
+/** True for a v2 name (`--al-theme-*`, `--al-color-*` …) — emitted until the v3 release, never taught. */
+export function isLegacyName(name) {
+  const key = name.startsWith('--') ? name : `--${name}`;
+  return key in RENAMES;
+}
+
+/** The rename-map record for a v2 name, or null. */
+export function renameOf(name) {
+  return RENAMES[name.startsWith('--') ? name : `--${name}`] ?? null;
+}
+
+/** Every v2 name with its status and successor, for the "do not use" appendix. */
+export function legacyNames() {
+  return Object.entries(RENAMES)
+    .map(([name, entry]) => ({ name, ...entry }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+/* ------------------------------------------------------------ value lookup */
+
+/**
+ * Per-project lookup of resolved values by CSS name (`--al-…`), light and dark.
+ * Names the bundle does not emit come back undefined.
+ */
+function valuesFor(project) {
+  const rows = tokenValuesFor(project).rows;
+  const byName = new Map(rows.map((row) => [`--${row.name}`, row]));
+  return {
+    row: (cssVar) => byName.get(cssVar),
+    /** Resolve an alias path (`primitive.border.radius.6`) to this bundle's value. */
+    alias: (dotted) => byName.get(cssVarOf(dotted))?.light.value,
+  };
+}
+
+const sameOrPair = (light, dark) => (light === dark ? light : `${light} / ${dark}`);
+
+/* ------------------------------------------------------------------ tier 1 */
+
+/** Order only — a family not named here sorts after, alphabetically. */
+const PRIMITIVE_ORDER = ['color', 'space', 'size', 'border', 'effect', 'typography', 'opacity', 'z-index', 'animation'];
+const rankIn = (order) => (key) => {
+  const i = order.indexOf(key);
+  return i === -1 ? order.length : i;
+};
+
+/**
+ * Tier 1, as RAMPS: every primitive leaf grouped by its parent path
+ * (`primitive.color.brand.primary` → steps 25…950). Values are this design
+ * system's (a brand restates whole ramps in its own bundle).
+ *
+ * @returns {{ family: string, ramps: { ramp: string, prefix: string, kind: string,
+ *   steps: { step: string, cssVar: string, value: string|null, emitted: boolean }[] }[] }[]}
+ */
+export function primitiveTiers(project) {
+  const values = valuesFor(project);
+  const ramps = new Map();
+  for (const file of jsonFiles(PRIMITIVE_DIR)) {
+    for (const leaf of leaves(readJson(path.join(PRIMITIVE_DIR, file)))) {
+      if (leaf.segs[0] !== 'primitive') continue;
+      const ramp = leaf.segs.slice(0, -1).join('.');
+      if (!ramps.has(ramp)) {
+        ramps.set(ramp, {
+          ramp,
+          family: leaf.segs[1],
+          prefix: `${cssVarOf(ramp)}-*`,
+          kind: leaf.type ?? 'unknown',
+          steps: [],
+        });
+      }
+      const cssVar = cssVarOf(leaf.path);
+      const row = values.row(cssVar);
+      ramps.get(ramp).steps.push({
+        step: leaf.segs.at(-1),
+        cssVar,
+        value: row ? row.light.value : null,
+        emitted: Boolean(row),
+      });
+    }
+  }
+  const families = new Map();
+  for (const ramp of ramps.values()) {
+    if (!families.has(ramp.family)) families.set(ramp.family, []);
+    families.get(ramp.family).push(ramp);
+  }
+  const rank = rankIn(PRIMITIVE_ORDER);
+  return [...families.entries()]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([family, list]) => ({ family, ramps: list, count: list.reduce((n, r) => n + r.steps.length, 0) }));
+}
+
+/* ------------------------------------------------------------------ tier 2 */
+
+const SEMANTIC_ORDER = ['color', 'space', 'size', 'border', 'effect', 'typography', 'opacity', 'z-index', 'animation'];
+
+/**
+ * Which axis modes set a semantic path. `{ path → { axis → { mode → alias } } }`,
+ * from `tier-02-semantic/axis/<axis>/<mode>.json`.
+ */
+function axisOwnership() {
+  const owned = new Map();
+  for (const axis of subdirs(path.join(SEMANTIC_DIR, 'axis'))) {
+    for (const file of jsonFiles(path.join(SEMANTIC_DIR, 'axis', axis))) {
+      const mode = file.replace(/\.json$/, '');
+      for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, 'axis', axis, file)))) {
+        if (!owned.has(leaf.path)) owned.set(leaf.path, {});
+        const byAxis = owned.get(leaf.path);
+        (byAxis[axis] ??= {})[mode] = leaf.value;
+      }
+    }
+  }
+  return owned;
+}
+
+/**
+ * Tier 2, grouped by FAMILY (`semantic.<family>`) and then by GROUP (the next
+ * segment: `color.background`, `size.icon`, `typography.body` …; a token
+ * directly under its family, like `semantic.space.sm`, is in the `scale`
+ * group). Colour tokens come from `color-scheme/<scheme>.json`, so each
+ * carries the primitive it aliases in light and in dark. Tokens an axis owns
+ * (the shape radii, the motion roles) carry the value per axis mode; the ones
+ * with no `:root` value say so.
+ *
+ * @returns {{ family: string, count: number, groups: { group: string, tokens: object[] }[] }[]}
+ */
+export function semanticTiers(project) {
+  const values = valuesFor(project);
+  const axes = axisOwnership();
+  /** path → token record, in first-seen order. */
+  const tokens = new Map();
+  const add = (leaf, source) => {
+    if (leaf.segs[0] !== 'semantic') return;
+    if (!tokens.has(leaf.path)) {
+      tokens.set(leaf.path, {
+        path: leaf.path,
+        segs: leaf.segs,
+        cssVar: cssVarOf(leaf.path),
+        isDefault: leaf.segs.at(-1) === '@',
+        type: leaf.type,
+        usage: leaf.ext?.['org.primer.llm']?.usage ?? null,
+        aliases: {},
+      });
+    }
+    tokens.get(leaf.path).aliases[source] = describeValue(leaf.value);
+  };
+  for (const file of jsonFiles(SEMANTIC_DIR)) {
+    for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, file)))) add(leaf, 'base');
+  }
+  for (const file of jsonFiles(path.join(SEMANTIC_DIR, 'color-scheme'))) {
+    const scheme = file.replace(/\.json$/, '');
+    for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, 'color-scheme', file)))) add(leaf, scheme);
+  }
+  // Axis-only tokens (no base or scheme file declares them) still belong in
+  // the public API: components read them, and the axis supplies the value.
+  for (const [dotted, byAxis] of axes) {
+    if (tokens.has(dotted)) continue;
+    const firstMode = Object.values(Object.values(byAxis)[0])[0];
+    add({ path: dotted, segs: dotted.split('.'), value: firstMode, type: null, ext: {} }, 'axis');
+  }
+
+  for (const token of tokens.values()) {
+    const row = values.row(token.cssVar);
+    token.emitted = Boolean(row);
+    token.light = row?.light.value ?? null;
+    token.dark = row?.dark.value ?? null;
+    token.value = row ? sameOrPair(row.light.value, row.dark.value) : null;
+    token.byScheme = Boolean(row) && row.light.value !== row.dark.value;
+    const owned = axes.get(token.path);
+    token.axes = owned
+      ? Object.entries(owned).map(([axis, modes]) => ({
+          axis,
+          modes: Object.entries(modes).map(([mode, raw]) => {
+            const alias = aliasOf(raw);
+            return { mode, alias: alias ?? String(raw), value: alias ? values.alias(alias) ?? alias : String(raw) };
+          }),
+        }))
+      : [];
+    token.axisOnly = !row && token.axes.length > 0;
+  }
+
+  const families = new Map();
+  for (const token of tokens.values()) {
+    const family = token.segs[1];
+    const group = token.segs.length > 3 ? token.segs[2] : 'scale';
+    if (!families.has(family)) families.set(family, new Map());
+    const groups = families.get(family);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(token);
+  }
+  const rank = rankIn(SEMANTIC_ORDER);
+  return [...families.entries()]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([family, groups]) => ({
+      family,
+      count: [...groups.values()].reduce((n, list) => n + list.length, 0),
+      groups: [...groups.entries()].map(([group, list]) => ({ group, tokens: list })),
+    }));
+}
+
+/**
+ * The colour grammar as it EXISTS: `semantic.color.<property>[.<role>].<variant>`,
+ * with the variants each property/role actually ships. Derived from the scheme
+ * files, so a name that pairs a role with a variant from another row is
+ * visibly absent.
+ *
+ * @returns {{ property: string, roles: { role: string, variants: string[] }[] }[]}
+ */
+export function colorGrammar(project) {
+  const color = semanticTiers(project).find((f) => f.family === 'color');
+  if (!color) return [];
+  return color.groups.map(({ group, tokens }) => {
+    const roles = new Map();
+    for (const token of tokens) {
+      const rest = token.segs.slice(3);
+      const role = rest.length > 1 ? rest.slice(0, -1).join('.') : '(neutral)';
+      if (!roles.has(role)) roles.set(role, []);
+      roles.get(role).push(rest.at(-1));
+    }
+    return { property: group, roles: [...roles.entries()].map(([role, variants]) => ({ role, variants })) };
+  });
+}
+
+/**
+ * The type scale by role, `semantic.typography.<role>.<size>.{font-family,font-size,line-height}`,
+ * resolved for this design system — the specimen rows Foundations renders.
+ */
+export function typeRoles(project) {
+  const typography = semanticTiers(project).find((f) => f.family === 'typography');
+  if (!typography) return [];
+  const rows = new Map();
+  for (const { tokens } of typography.groups) {
+    for (const token of tokens) {
+      if (token.segs.length !== 5) continue; // semantic.typography.<role>.<size>.<property>
+      const [, , role, size, property] = token.segs;
+      const key = `${role}.${size}`;
+      if (!rows.has(key)) rows.set(key, { role, size, path: `semantic.typography.${key}`, values: {} });
+      rows.get(key).values[property] = token.light;
+    }
+  }
+  return [...rows.values()].filter((row) => row.values['font-size']);
+}
+
+/* ------------------------------------------------------------------ tier 3 */
+
+const EXT = 'org.altitude.recipe';
+
+/** `@mixin name(` declarations in a SCSS text → name → body (up to the next `@mixin`). */
+function mixinBodies(text) {
+  const out = new Map();
+  const parts = text.split(/(?=@mixin\s)/);
+  for (const part of parts) {
+    const m = /^@mixin\s+([\w-]+)/.exec(part);
+    if (m) out.set(m[1], part);
+  }
+  return out;
+}
+
+const INCLUDE = /@include\s+(?:[\w-]+\.)?([\w-]+)/g;
+
+/** `@include` targets in a text. */
+const includesIn = (text) => new Set([...text.matchAll(INCLUDE)].map((m) => m[1]));
+
+/**
+ * Who wears each mixin: the components whose own SCSS includes it, directly or
+ * through a shared wrapper mixin in `styles/core/mixins/` (`al-focus` wraps
+ * `al-recipe-focus-ring`; `al-theme-typography-*` wrap the type recipes).
+ * Read from source, so a new wearer appears with no edit here. A component
+ * that wears a recipe through ANOTHER component (select through its inner
+ * input) is not counted — that is composition, not a stylesheet include.
+ */
+const WEARERS = (() => {
+  /** wrapper mixin → the mixins it includes */
+  const wraps = new Map();
+  for (const file of fs.existsSync(MIXIN_DIR) ? fs.readdirSync(MIXIN_DIR) : []) {
+    if (!file.endsWith('.scss') || file === '_recipes.scss') continue;
+    for (const [name, body] of mixinBodies(fs.readFileSync(path.join(MIXIN_DIR, file), 'utf8'))) {
+      wraps.set(name, includesIn(body));
+    }
+  }
+  /** component slug → every mixin it includes, closed over the wrappers */
+  const bySlug = new Map();
+  for (const slug of subdirs(COMPONENTS_DIR)) {
+    const dir = path.join(COMPONENTS_DIR, slug);
+    const text = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.scss'))
+      .map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))
+      .join('\n');
+    const seen = new Set();
+    const queue = [...includesIn(text)];
+    while (queue.length) {
+      const name = queue.pop();
+      if (seen.has(name)) continue;
+      seen.add(name);
+      for (const inner of wraps.get(name) ?? []) queue.push(inner);
+    }
+    bySlug.set(slug, seen);
+  }
+  return bySlug;
+})();
+
+/** Component slugs that wear `mixin`. */
+const wearersOf = (mixin) =>
+  [...WEARERS.entries()].filter(([, mixins]) => mixins.has(mixin)).map(([slug]) => slug).sort();
+
+const GENERATED_MIXINS = (() => {
+  try {
+    return new Set(mixinBodies(fs.readFileSync(RECIPE_SCSS, 'utf8')).keys());
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * Tier 3: every recipe in `tier-03-recipe/*.json`, its mixins, and each slot
+ * with the semantic token it falls back to.
+ *
+ * Mixin names follow the generator's rule (`scripts/tokens/lib/recipes.mjs`):
+ * the slot's owning path with `recipe` and `state` dropped. Each is checked
+ * against the generated `_recipes.scss`, and one that is not there is reported
+ * (`generated: false`) rather than shown as if it were.
+ *
+ * @returns {{ name: string, file: string, usage: string|null, slotCount: number,
+ *   wearers: string[], mixins: { mixin: string, generated: boolean|null, wearers: string[],
+ *   slots: { path: string, cssVar: string, property: string, negate: boolean,
+ *     targets: { path: string, cssVar: string, light: string|null, dark: string|null }[] }[] }[] }[]}
+ */
+export function recipeTiers(project) {
+  const values = valuesFor(project);
+  const recipes = [];
+  for (const file of jsonFiles(RECIPE_DIR)) {
+    const json = readJson(path.join(RECIPE_DIR, file));
+    for (const [name, tree] of Object.entries(json?.recipe ?? {})) {
+      const byMixin = new Map();
+      let usage = null;
+      for (const leaf of leaves(tree, ['recipe', name])) {
+        usage ??= leaf.ext?.['org.primer.llm']?.usage ?? null;
+        const ext = leaf.ext?.[EXT] ?? {};
+        const owner = leaf.segs.slice(0, -1).filter((s, i) => !(i === 0 && s === 'recipe') && s !== 'state');
+        const mixin = `al-recipe-${owner.join('-')}`;
+        const targets = [leaf.value, ext.fallback]
+          .map(aliasOf)
+          .filter(Boolean)
+          .map((dotted) => {
+            const cssVar = cssVarOf(dotted);
+            const row = values.row(cssVar);
+            return { path: dotted, cssVar, light: row?.light.value ?? null, dark: row?.dark.value ?? null };
+          });
+        if (!byMixin.has(mixin)) byMixin.set(mixin, []);
+        byMixin.get(mixin).push({
+          path: leaf.path,
+          cssVar: cssVarOf(leaf.path),
+          property: ext.property ?? leaf.segs.at(-1),
+          negate: ext.negate === true,
+          targets,
+        });
+      }
+      const mixins = [...byMixin.entries()].map(([mixin, slots]) => ({
+        mixin,
+        generated: GENERATED_MIXINS ? GENERATED_MIXINS.has(mixin) : null,
+        wearers: wearersOf(mixin),
+        slots,
+      }));
+      recipes.push({
+        name,
+        file: `tier-03-recipe/${file}`,
+        usage,
+        slotCount: mixins.reduce((n, m) => n + m.slots.length, 0),
+        wearers: [...new Set(mixins.flatMap((m) => m.wearers))].sort(),
+        mixins,
+      });
+    }
+  }
+  return recipes;
+}
+
+/* ------------------------------------------------------------------ tier 4 */
+
+const MANIFEST = readJson(COMPONENT_TOKENS);
+
+/**
+ * Tier 4 hooks of ONE component, from the generated manifest. Empty for a
+ * component the manifest does not cover (the brand layer, for now).
+ *
+ * @returns {{ name: string, property: string, part: string|null, variants: string[],
+ *   states: string[], fallbackKind: string, fallbacks: string[], legacyHooks: string[] }[]}
+ */
+export function componentTokensFor(component) {
+  if (!MANIFEST || component.libraryWorkspace !== HOOKED_WORKSPACE) return [];
+  const entry = MANIFEST.components?.[component.slug];
+  return (entry?.hooks ?? []).map((hook) => ({
+    name: hook.name,
+    property: hook.property,
+    part: hook.part ?? null,
+    variants: hook.variants ?? [],
+    states: hook.states ?? [],
+    fallbackKind: hook.fallbackKind,
+    fallbacks: hook.fallbacks ?? [],
+    legacyHooks: hook.legacyHooks ?? [],
+  }));
+}
+
+/** v2 hand-written hook → the generated hook(s) it now sits inside, for one component. */
+export function legacyHookSuccessors(component) {
+  const out = new Map();
+  for (const hook of componentTokensFor(component)) {
+    for (const legacy of hook.legacyHooks) {
+      if (!out.has(legacy)) out.set(legacy, []);
+      out.get(legacy).push(hook.name);
+    }
+  }
+  return out;
+}
+
+/** Tier 4 totals for the components a registry documents. */
+export function componentTokenSummary(registry) {
+  const rows = registry.components
+    .map((component) => ({ component, count: componentTokensFor(component).length }))
+    .filter((row) => row.count > 0);
+  return {
+    available: Boolean(MANIFEST),
+    total: rows.reduce((n, row) => n + row.count, 0),
+    components: rows,
+    uncovered: registry.components.filter((c) => componentTokensFor(c).length === 0),
+  };
+}
+
+/* ------------------------------------------------------------- formatting */
+
+/** `shape: default 6px · pill 999px · sharp 0px` — one line per owning axis. */
+export function axisText(token) {
+  return token.axes
+    .map(({ axis, modes }) => `${axis}: ${modes.map((m) => `${m.mode} ${m.value}`).join(' · ')}`)
+    .join('; ');
+}
+
+/** What a semantic token aliases, per scheme when the schemes differ. */
+export function aliasText(token) {
+  const { base, light, dark } = token.aliases;
+  if (token.axisOnly) return 'per axis mode';
+  if (light && dark) return light === dark ? light : `light ${light} · dark ${dark}`;
+  return base ?? light ?? dark ?? '—';
+}
+
+/** Group heading: `scale` for tokens directly under the family. */
+export const groupPath = (family, group) => (group === 'scale' ? `semantic.${family}.*` : `semantic.${family}.${group}.*`);
+
+/**
+ * Which visual specimen a semantic token gets on the page, by what it is FOR
+ * (family/group), never by name. `null` → a value is all there is to show.
+ */
+export function specimenKind(family, group) {
+  if (family === 'color' && group !== 'interaction') return 'color';
+  if (family === 'color') return 'film';
+  if (family === 'space') return 'space';
+  if (family === 'border' && group === 'radius') return 'radius';
+  if (family === 'border' && group === 'width') return 'width';
+  if (family === 'effect') return 'shadow';
+  if (family === 'opacity') return 'opacity';
+  return null;
+}
+
+/* ---------------------------------------------------------------- summary */
+
+/** One row per tier, with counts for THIS design system. */
+export function tierSummary(context) {
+  const primitives = primitiveTiers(context.project);
+  const semantics = semanticTiers(context.project);
+  const recipes = recipeTiers(context.project);
+  const hooks = componentTokenSummary(context.registry);
+  return [
+    {
+      tier: 1,
+      label: 'Primitive',
+      root: 'primitive.*',
+      prefix: '--al-primitive-*',
+      count: primitives.reduce((n, f) => n + f.count, 0),
+      rule: 'Emitted, never read. Raw values in complete ramps; semantic tokens alias them.',
+    },
+    {
+      tier: 2,
+      label: 'Semantic',
+      root: 'semantic.*',
+      prefix: '--al-semantic-*',
+      count: semantics.reduce((n, f) => n + f.count, 0),
+      rule: 'The public variable API. Roles, not values; `@` is the unnamed default and is dropped from the CSS name.',
+    },
+    {
+      tier: 3,
+      label: 'Recipe',
+      root: 'recipe.*',
+      prefix: '--al-recipe-*',
+      count: recipes.reduce((n, r) => n + r.slotCount, 0),
+      rule: 'Assign, never read, never declared. Role sets several components wear, through generated SCSS mixins.',
+    },
+    {
+      tier: 4,
+      label: 'Component',
+      root: 'generated',
+      prefix: '--al-component-*',
+      count: hooks.total,
+      rule: 'Generated, never authored. One component’s escape hatch; unset, it renders the authored value.',
+    },
+  ];
+}

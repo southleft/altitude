@@ -38,9 +38,11 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-03: owner decisions applied: #105 item recipe (fill on hover), range thumb on content.@, table headers on the new `overline` type role, fields follow shape; Tier 4 names confirmed against Mortar/Figma/Workiva (property before state), `radius` renamed `border-radius`.
 - 2026-12-03: TOK-21 (#108) committed: generated hooks on all 75 components (1,280), listed in the CEM; authoring guidance (AGENTS.md, plop, skill) says never write a hook. v2 hooks kept in source until v4; brand layer not yet rolled out.
 - 2026-12-04: #88–#94 and #97 verified against acceptance and closed (contrast-axis parity, negative shadow rungs, v3 palette check; #116 filed). TOK-22 (#109): `pnpm test:component-tokens` proves Tier 4 on 650 stories (zero change unset, 928 hooks proven, 242 state hooks static, 110 named as unrendered); unknown-hook lint.
+- 2026-12-04: TOK-23 (#110) docs and agents on v3: docs site per-tier Foundations, new Recipes page, Component tokens on every component page, llms-tokens.txt by tier; tokens digest, llms.txt, skills, MCP (`get_tokens` tiers 1–4, resolver names recipe wearers) and `tokens.d.ts` per-tier types; MIGRATION.md §12 generated v2→v3 table (`check:migration-table`). Figma half (per-tier collections, live rename) moved to #113.
 
 ## Next (handoff)
 - Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
-- #110 docs / MCP / Figma downstream, #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
+- #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
+- Local docs build: the root `node_modules` holds ~1,390 stale npm-era dirs (Aug 2025; old `cookie`, `zod`, `github-slugger`) that break astro prerender. CI is clean; locally, clearing them or a fresh clone fixes it.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
 

@@ -76,6 +76,8 @@ export function configurePaths(repoRoot = DEFAULT_REPO_ROOT) {
     // v2 -> v3 token names (.altitude/TOKEN-ARCHITECTURE.md). Optional: read
     // only to answer for a v2 name during the migration.
     tokenRenameMap: join(REPO_ROOT, '.altitude', 'token-rename-map.json'),
+    // Tier 4: every generated --al-component-* hook (.altitude/COMPONENT-TOKENS.md).
+    componentTokens: join(REPO_ROOT, '.altitude', 'component-tokens.json'),
     migrationJson: join(REPO_ROOT, '.altitude', 'migration.json'),
     componentsDir: join(WC_ROOT, 'components'),
     iconCatalog: join(WC_ROOT, 'components', 'icon', 'catalog.ts'),
