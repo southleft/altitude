@@ -22,6 +22,7 @@ const config = {
     'altitude/primitive-ref': true,
     'altitude/recipe-ref': [true, { allowFiles: ['_recipes\\.scss$'] }],
     'altitude/legacy-token': true,
+    'altitude/unknown-component-hook': true,
     'altitude/legacy-typography': [true, { severity: 'warning' }],
   },
 };
@@ -52,6 +53,10 @@ ok(has(await lint('.a { color: var(--al-theme-color-background-inverse-default);
 console.log('\nlegacy-typography');
 w = await lint('.a { font: var(--al-theme-typography-body-md); }');
 ok(has(w, 'altitude/legacy-typography', 'warning') && !has(w, 'altitude/legacy-token'), 'a typography shorthand is a warning, not a legacy-token error');
+
+console.log('\nunknown-component-hook');
+ok(!has(await lint('.x al-button { --al-component-button-primary-background: red; }'), 'altitude/unknown-component-hook'), 'setting a generated hook passes');
+ok(has(await lint('.x al-button { --al-component-button-primry-background: red; }'), 'altitude/unknown-component-hook'), 'a misspelt hook fails');
 
 console.log('\nescape hatch');
 ok(!(await lint('/* stylelint-disable-next-line altitude/primitive-ref -- fixed art palette */\n.a { color: var(--al-primitive-color-brand-primary-500); }')).length, 'a disable with a reason passes');

@@ -124,6 +124,7 @@ export default {
     'altitude/primitive-ref': true,
     'altitude/recipe-ref': [true, { allowFiles: ['styles/core/mixins/_recipes\\.scss$'] }],
     'altitude/legacy-token': true,
+    'altitude/unknown-component-hook': true,
     // The typography recipe (#106) gave every reader a successor.
     'altitude/legacy-typography': true,
     'scale-unlimited/declaration-strict-value': [

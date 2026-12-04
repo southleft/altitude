@@ -11,6 +11,10 @@
  *   altitude/legacy-token       a v2 name (.altitude/token-rename-map.json), read
  *                               OR written. Components read v3 names, so writing
  *                               a v2 name no longer reaches them either.
+ *   altitude/unknown-component-hook  a --al-component-* name, read or set, that
+ *                               the build does not generate
+ *                               (.altitude/component-tokens.json): a typo or a
+ *                               hook that was renamed does nothing at all.
  *   altitude/legacy-typography  the `restructured` v2 names (typography
  *                               shorthands). Split out so it can stay a warning
  *                               until the typography recipe (#106) gives every
@@ -32,6 +36,15 @@ const {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NAME = /--al-[a-z0-9-]+/g;
 const READ = /var\(\s*(--al-[a-z0-9-]+)/g;
+
+let hooks;
+function generatedHooks() {
+  if (hooks) return hooks;
+  const file = path.join(ROOT, '.altitude/component-tokens.json');
+  hooks = new Set();
+  if (fs.existsSync(file)) for (const c of Object.values(JSON.parse(fs.readFileSync(file, 'utf8')).components)) for (const h of c.hooks) hooks.add(h.name);
+  return hooks;
+}
 
 let legacy;
 function legacyNames() {
@@ -91,6 +104,12 @@ export default [
       const e = legacyNames().get(n);
       return e && e.status !== 'restructured' ? `v2 name (${e.status}); ${hint(e)}` : null;
     },
+    { reads: false },
+  ),
+  rule(
+    'altitude/unknown-component-hook',
+    msg('altitude/unknown-component-hook'),
+    (n) => (n.startsWith('--al-component-') && !generatedHooks().has(n) ? 'no component generates this hook (.altitude/component-tokens.json); check the name' : null),
     { reads: false },
   ),
   rule(

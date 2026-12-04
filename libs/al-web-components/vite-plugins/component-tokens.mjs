@@ -11,7 +11,12 @@ import { componentTokensPostcss } from '../../../scripts/tokens/lib/component-to
 
 const CONFIG = fileURLToPath(new URL('../styles/component-tokens.json', import.meta.url));
 
-/** `css.postcss.plugins` for a Vite config. */
+/**
+ * `css.postcss.plugins` for a Vite config. `AL_COMPONENT_TOKENS=off` builds
+ * without hooks: the Tier 4 proof (pnpm test:component-tokens) compares that
+ * build with the real one to show an unset hook changes nothing.
+ */
 export function componentTokenPlugins() {
+  if (process.env.AL_COMPONENT_TOKENS === 'off') return [];
   return [componentTokensPostcss({ config: JSON.parse(readFileSync(CONFIG, 'utf8')) })];
 }

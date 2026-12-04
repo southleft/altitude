@@ -95,3 +95,5 @@ hand-written hooks stay in source, inside the generated chain, until v4.
 | `pnpm check:component-tokens` | the manifest equals what the build generates; no hook in source; no ambiguous part |
 | `scripts/__tests__/component-tokens.test.mjs` | the naming rules, one seeded defect per finding |
 | `components/button/component-tokens.test.ts` | unset renders the authored token; set on :root / ancestor / element reaches through shadow DOM; no sibling leak; v2 hooks still work |
+| `pnpm test:component-tokens` (`scripts/tokens/prove-component-tokens.mjs`) | the Tier 4 proof on the story fixture: (1) every story's computed styles equal a build without hooks; (2) every resting hook, set alone, moves its own property and nothing else; (3) no dead names; (4) every v2 hook still inside its chain; (5) the element beats :root; (6) no shipped bundle declares a hook. State hooks and hooks no story renders are counted by name, never skipped silently |
+| `scripts/__tests__/component-token-proof.test.mjs` | one seeded defect per proof assertion |

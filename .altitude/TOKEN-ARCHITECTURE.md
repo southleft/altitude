@@ -249,13 +249,14 @@ their value under `motion="expressive"`.
 
 ## Enforcement in source (TOK-12)
 
-`pnpm lint:styles` runs four tier rules (`scripts/stylelint/altitude-tiers.mjs`):
+`pnpm lint:styles` runs five tier rules (`scripts/stylelint/altitude-tiers.mjs`):
 
 | Rule | Fails on |
 |---|---|
 | `altitude/primitive-ref` | a `var()` read of `--al-primitive-*` |
 | `altitude/recipe-ref` | a `var()` read of `--al-recipe-*` outside the generated recipe mixins |
 | `altitude/legacy-token` | a v2 name, read or written (components read v3 names, so writing a v2 name reaches nothing) |
+| `altitude/unknown-component-hook` | a `--al-component-*` name, read or set, that no component generates |
 | `altitude/legacy-typography` | a v2 typography shorthand; a warning until the typography recipe (#106) |
 
 A disable must carry its reason (`-- <why>`). The one standing disable is the

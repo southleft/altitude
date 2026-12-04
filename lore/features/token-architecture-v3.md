@@ -37,9 +37,10 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 
 - 2026-12-03: owner decisions applied: #105 item recipe (fill on hover), range thumb on content.@, table headers on the new `overline` type role, fields follow shape; Tier 4 names confirmed against Mortar/Figma/Workiva (property before state), `radius` renamed `border-radius`.
 - 2026-12-03: TOK-21 (#108) committed: generated hooks on all 75 components (1,280), listed in the CEM; authoring guidance (AGENTS.md, plop, skill) says never write a hook. v2 hooks kept in source until v4; brand layer not yet rolled out.
+- 2026-12-04: #88–#94 and #97 verified against acceptance and closed (contrast-axis parity, negative shadow rungs, v3 palette check; #116 filed). TOK-22 (#109): `pnpm test:component-tokens` proves Tier 4 on 650 stories (zero change unset, 928 hooks proven, 242 state hooks static, 110 named as unrendered); unknown-hook lint.
 
 ## Next (handoff)
-- #109 proof suite (`test:component-tokens`: unset = no change, set = takes effect for every hook, no dead names, legacy hooks, scope, no bundle declares a hook). Then Tier 4 for `libs/sl-web-components`.
+- Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
 - #110 docs / MCP / Figma downstream, #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
 

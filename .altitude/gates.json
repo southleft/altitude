@@ -847,6 +847,25 @@
       "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
+      "id": "test:component-tokens",
+      "npmScript": "test:component-tokens",
+      "command": "pnpm run test:component-tokens",
+      "purpose": "Tier 4 proof on the story fixture: unset hooks change no computed value, every resting hook moves only its own property, no dead names, v2 hooks intact, element beats :root, no bundle declares a hook.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install",
+        "libs",
+        "fixtures",
+        "browser"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
       "id": "check:token-legacy",
       "npmScript": "check:token-legacy",
       "command": "pnpm run check:token-legacy",
