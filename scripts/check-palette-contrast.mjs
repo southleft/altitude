@@ -49,7 +49,7 @@
  */
 'use strict';
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -99,7 +99,9 @@ function loadTheme(mode) {
     const m = /^var\(\s*(--al-[a-z0-9-]+)\s*\)$/.exec(String(v).trim());
     return m && vars[m[1]] !== undefined ? deref(vars[m[1]], depth + 1) : String(v).trim();
   };
-  return (token) => deref(vars['--al-theme-color-' + token]);
+  const get = (token) => deref(vars['--al-semantic-color-' + token]);
+  get.names = Object.keys(vars);
+  return get;
 }
 
 /* ------------------------------------------------------------------- pairs */
@@ -111,54 +113,56 @@ const VISIBLE = 1.2; // a hairline must merely not vanish; WCAG exempts decorati
 /** [foreground, background, minimum, what renders it] */
 const PAIRS = [
   // --- body copy -----------------------------------------------------------
-  ['content-neutral-default', 'background-neutral-default', TEXT, 'body text on a card/surface; stepper value (input-stepper__input)'],
-  ['content-neutral-default', 'background-neutral-weak', TEXT, 'body text on the page'],
-  ['content-neutral-default', 'background-neutral-strong', TEXT, 'body text on a recessed fill'],
-  ['content-neutral-weak', 'background-neutral-default', TEXT, 'muted text on a surface; inset label (input.scss .al-has-inset-label)'],
-  ['content-neutral-weak', 'background-neutral-weak', TEXT, 'muted text on the page'],
-  ['content-neutral-faint', 'background-neutral-default', TEXT, 'mono metadata (table__cell--header); field placeholder (input/textarea ::placeholder)'],
-  ['content-primary-default', 'background-neutral-default', TEXT, 'link text (link.scss)'],
+  ['content', 'background', TEXT, 'body text on a card/surface; stepper value (input-stepper__input)'],
+  ['content', 'background-weak', TEXT, 'body text on the page'],
+  ['content', 'background-strong', TEXT, 'body text on a recessed fill'],
+  ['content-weak', 'background', TEXT, 'muted text on a surface; inset label (input.scss .al-has-inset-label)'],
+  ['content-weak', 'background-weak', TEXT, 'muted text on the page'],
+  ['content-weaker', 'background', TEXT, 'mono metadata (table__cell--header); field placeholder (input/textarea ::placeholder)'],
+  ['content-primary', 'background', TEXT, 'link text (link.scss)'],
   // WCAG 1.4.3 explicitly exempts "inactive user interface components", so the
   // disabled label is held only to "still visible", not to a text ratio — the
   // same reading `verify-contrast-axis.mjs` applies to the contrast axis.
-  ['content-disabled-default', 'background-neutral-default', VISIBLE, 'disabled label (WCAG-exempt)'],
+  ['content-disabled', 'background', VISIBLE, 'disabled label (WCAG-exempt)'],
 
   // --- on-colour inks: content.<hue>-weak ON background.<hue>-default -------
   // See the header note: `-weak` is the ink, not a muted tint.
-  ['content-primary-weak', 'background-primary-default', TEXT, 'primary button label (button.scss:27)'],
-  ['content-primary-weak', 'background-primary-strong', TEXT, 'primary button label, hover (button.scss:36)'],
-  ['content-secondary-weak', 'background-secondary-default', TEXT, 'secondary button label (button.scss:60)'],
-  ['content-danger-weak', 'background-danger-default', TEXT, 'danger button label (button.scss:109)'],
-  ['content-danger-weak', 'background-danger-strong', TEXT, 'danger button label, hover (button.scss:115)'],
-  ['content-info-weak', 'background-info-default', TEXT, 'info badge/chip (badge.scss:61)'],
-  ['content-success-weak', 'background-success-default', TEXT, 'success badge/chip (badge.scss:69)'],
-  ['content-warning-weak', 'background-warning-default', TEXT, 'warning badge/chip (badge.scss:77)'],
-  ['content-danger-weak', 'background-danger-default', TEXT, 'danger badge/chip (badge.scss:85)'],
-  ['content-inverse-default', 'background-inverse-default', TEXT, 'tooltip / inverse surface'],
+  ['content-on-primary', 'background-primary', TEXT, 'primary button label (button.scss:27)'],
+  ['content-on-primary', 'background-primary-strong', TEXT, 'primary button label, hover (button.scss:36)'],
+  ['content-on-secondary', 'background-secondary', TEXT, 'secondary button label (button.scss:60)'],
+  ['content-on-danger', 'background-danger', TEXT, 'danger button label (button.scss:109)'],
+  ['content-on-danger', 'background-danger-strong', TEXT, 'danger button label, hover (button.scss:115)'],
+  ['content-on-info', 'background-info', TEXT, 'info badge/chip (badge.scss:61)'],
+  ['content-on-success', 'background-success', TEXT, 'success badge/chip (badge.scss:69)'],
+  ['content-on-warning', 'background-warning', TEXT, 'warning badge/chip (badge.scss:77)'],
+  ['content-on-danger', 'background-danger', TEXT, 'danger badge/chip (badge.scss:85)'],
+  ['content', 'background-strong', TEXT, 'tooltip (tooltip.scss: content on background.strong)'],
+  ['content', 'background', LARGE, 'range thumb, a solid content-coloured mark (range.scss)'],
 
   // --- status text on its own soft tint (alert.scss tone surfaces) ----------
-  ['content-success-default', 'background-success-weak', TEXT, 'success alert text'],
-  ['content-warning-default', 'background-warning-weak', TEXT, 'warning alert text'],
-  ['content-danger-default', 'background-danger-weak', TEXT, 'danger alert text'],
-  ['content-info-default', 'background-info-weak', TEXT, 'info alert text'],
-  ['content-primary-default', 'background-primary-weak', TEXT, 'tonal button label'],
-  ['content-danger-default', 'background-neutral-default', TEXT, 'error note on a surface (field-note)'],
+  ['content-success', 'background-success-weak', TEXT, 'success alert text'],
+  ['content-warning', 'background-warning-weak', TEXT, 'warning alert text'],
+  ['content-danger', 'background-danger-weak', TEXT, 'danger alert text'],
+  ['content-info', 'background-info-weak', TEXT, 'info alert text'],
+  ['content-primary', 'background-primary-weak', TEXT, 'tonal button label'],
+  ['content-danger', 'background', TEXT, 'error note on a surface (field-note)'],
 
   // --- meaningful non-text -------------------------------------------------
-  ['border-primary-default', 'background-neutral-default', LARGE, 'focus ring (al-focus mixin)'],
-  ['border-danger-default', 'background-neutral-default', LARGE, 'error field border'],
+  ['border-focus-ring', 'background', LARGE, 'focus ring (focus-ring recipe)'],
+  ['border-primary', 'background', LARGE, 'focused field edge (form-control recipe)'],
+  ['border-danger', 'background', LARGE, 'error field border'],
   // Form-control boundaries (input/textarea/range via al-input, checkbox, radio,
   // input-stepper, file-upload drop zone). WCAG 1.4.11: the field fill sits ~1.1:1
   // on the page, so the border is the visual information that identifies the
   // control — it needs 3:1, not the hairline floor. (2026-11-25: these were held
   // to VISIBLE and shipped at 1.31–1.67:1 in both modes.)
-  ['border-neutral-strong', 'background-neutral-default', LARGE, 'control border (al-input, checkbox, radio, input-stepper, file-upload)'],
-  ['border-neutral-strong', 'background-neutral-weak', LARGE, 'control border on the page'],
-  ['border-neutral-bold', 'background-neutral-default', LARGE, 'control border, hover'],
+  ['border-strong', 'background', LARGE, 'control border (al-input, checkbox, radio, input-stepper, file-upload)'],
+  ['border-strong', 'background-weak', LARGE, 'control border on the page'],
+  ['border-stronger', 'background', LARGE, 'control border, hover'],
 
   // --- structure -----------------------------------------------------------
-  ['border-neutral-default', 'background-neutral-default', VISIBLE, 'decorative edge (divider, table, accordion, drawer…)'],
-  ['border-neutral-weak', 'background-neutral-default', VISIBLE, 'hairline divider'],
+  ['border', 'background', VISIBLE, 'decorative edge (divider, table, accordion, drawer…)'],
+  ['border-weak', 'background', VISIBLE, 'hairline divider'],
 
   // --- data-visualization marks (theme.color.dataviz.*) --------------------
   // A chart mark is meaningful non-text graphics (WCAG 1.4.11), drawn on a
@@ -169,12 +173,57 @@ const PAIRS = [
   // cannot express — and three light-mode slots sit below 3:1 by design,
   // relieved by direct labels or the table view. That set is gated, for every
   // brand and mode, by scripts/check-dataviz-palette.mjs.
-  ['dataviz-categorical-1', 'background-neutral-default', LARGE, 'chart series 1 (the brand primary) on a card'],
-  ['dataviz-positive', 'background-neutral-default', LARGE, 'gain mark (up candle, bar above the baseline) on a card'],
-  ['dataviz-negative', 'background-neutral-default', LARGE, 'loss mark (down candle, bar below the baseline) on a card'],
-  ['dataviz-muted', 'background-neutral-default', LARGE, '"Other" bucket / comparison series on a card'],
-  ['dataviz-muted', 'background-neutral-weak', LARGE, '"Other" bucket / comparison series on the page'],
+  ['data-viz-categorical-1', 'background', LARGE, 'chart series 1 (the brand primary) on a card'],
+  ['data-viz-positive', 'background', LARGE, 'gain mark (up candle, bar above the baseline) on a card'],
+  ['data-viz-negative', 'background', LARGE, 'loss mark (down candle, bar below the baseline) on a card'],
+  ['data-viz-muted', 'background', LARGE, '"Other" bucket / comparison series on a card'],
+  ['data-viz-muted', 'background-weak', LARGE, '"Other" bucket / comparison series on the page'],
 ];
+
+/**
+ * A failing role pairing nothing renders yet, each with its issue. Reported,
+ * not failed — and it fails again the moment any source reads the fill.
+ */
+const KNOWN_GAPS = {
+  'content-on-warning|background-warning-strong': 'southleft/altitude#116 (light: 3.26:1; no component reads background.warning.strong)',
+};
+
+/**
+ * Every role that has a fill and an ink for it (`background.<role>` and
+ * `content.on.<role>`) is checked, @ and strong (hover) fills both, so a new
+ * role or a brand's retuned ramp is covered without a new row here. The rows
+ * above stay for what they say about where each pairing renders.
+ */
+function rolePairs(get) {
+  const listed = new Set(PAIRS.map(([fg, bg]) => `${fg}|${bg}`));
+  const out = [];
+  for (const name of get.names) {
+    const m = /^--al-semantic-color-background-([a-z]+)(-strong)?$/.exec(name);
+    if (!m || !get.names.includes(`--al-semantic-color-content-on-${m[1]}`)) continue;
+    const pair = [`content-on-${m[1]}`, `background-${m[1]}${m[2] ?? ''}`];
+    if (listed.has(pair.join('|'))) continue;
+    listed.add(pair.join('|'));
+    out.push([...pair, TEXT, `content.on.${m[1]} on background.${m[1]}${m[2] ? '.strong' : ''} (every role pairing)`]);
+  }
+  return out;
+}
+
+/** The semantic colour fills any library or app source reads (so a known gap cannot hide a rendered one). */
+const READ_FILLS = (() => {
+  const out = new Set();
+  const walk = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (!/^(node_modules|dist|dist-v5|storybook-static|\.angular|open-pencil|enhance)$/.test(e.name)) walk(join(dir, e.name));
+      } else if (/\.(scss|css|ts|astro)$/.test(e.name)) {
+        for (const m of readFileSync(join(dir, e.name), 'utf8').matchAll(/--al-semantic-color-(background-[a-z0-9-]+)/g)) out.add(m[1]);
+      }
+    }
+  };
+  for (const d of ['libs', 'apps']) walk(join(REPO, d));
+  return out;
+})();
 
 /* -------------------------------------------------------------------- run */
 
@@ -187,7 +236,7 @@ const modes = ONLY ? [ONLY] : ['light', 'dark'];
 for (const mode of modes) {
   const get = loadTheme(mode);
   const rows = [];
-  for (const [fgT, bgT, min, what] of PAIRS) {
+  for (let [fgT, bgT, min, what] of [...PAIRS, ...rolePairs(get)]) {
     const fg = get(fgT);
     const bg = get(bgT);
     if (!fg || !bg || !fg.startsWith('#') || !bg.startsWith('#')) {
@@ -195,7 +244,9 @@ for (const mode of modes) {
       continue;
     }
     const r = contrast(hex2rgb(fg), hex2rgb(bg));
-    const ok = r + 1e-9 >= min;
+    const gap = KNOWN_GAPS[`${fgT}|${bgT}`];
+    const ok = r + 1e-9 >= min || (gap !== undefined && !READ_FILLS.has(bgT));
+    if (r + 1e-9 < min && ok) what = `${what} — KNOWN GAP, ${gap}`;
     checked++;
     if (!ok) failures++;
     rows.push({
@@ -215,7 +266,7 @@ for (const mode of modes) {
       continue;
     }
     console.log(
-      `  ${row.ok ? 'PASS' : 'FAIL'} ${row.r.toFixed(2).padStart(6)}:1 (min ${row.min})  ${row.what}\n` +
+      `  ${row.ok ? (row.r + 1e-9 < row.min ? 'GAP ' : 'PASS') : 'FAIL'} ${row.r.toFixed(2).padStart(6)}:1 (min ${row.min})  ${row.what}\n` +
         `              ${row.detail}`
     );
   }

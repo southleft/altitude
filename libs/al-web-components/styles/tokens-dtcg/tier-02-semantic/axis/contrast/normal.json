@@ -33,6 +33,47 @@
           }
         }
       }
+    },
+    "color": {
+      "border": {
+        "@": {
+          "$value": "{primitive.color.neutral.light.200}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "0b25e746-916a-43f4-a41e-bad610c12f28"
+            }
+          }
+        }
+      }
     }
   }
 }

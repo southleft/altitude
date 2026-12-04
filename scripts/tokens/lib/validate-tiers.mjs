@@ -205,9 +205,11 @@ export function validate({ files, grammar }) {
     }
     const file = [...ramp.rungs.values()][0].file;
     const named = new Set(spec.named ?? []);
-    const numericKeys = [...ramp.rungs.keys()].filter((k) => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
+    // A value-keyed ramp may run below zero (a negative shadow spread).
+    const NUM = spec.valueKeyed ? /^-?\d+$/ : /^\d+$/;
+    const numericKeys = [...ramp.rungs.keys()].filter((k) => NUM.test(k)).map(Number).sort((a, b) => a - b);
     for (const k of ramp.rungs.keys()) {
-      if (!/^\d+$/.test(k) && !named.has(k)) fail('ramp-completeness', file, `${ramp.at}.${k}`, 'non-numeric key in a ramp');
+      if (!NUM.test(k) && !named.has(k)) fail('ramp-completeness', file, `${ramp.at}.${k}`, 'non-numeric key in a ramp');
     }
     const missing = (spec.required ?? []).filter((r) => !numericKeys.includes(r));
     if (missing.length) fail('ramp-completeness', file, ramp.at, `missing rung(s): ${missing.join(', ')}`);
