@@ -25,6 +25,8 @@ Token values and tiers: [[component/token-architecture-tooling]]. Apps that cons
 - The CEM lists every generated hook as a `cssProperties` entry (`cem-plugins/al-component-tokens.mjs`, reading `.altitude/component-tokens.json`); the plop template no longer suggests hand-written `@cssproperty` hooks.
 
 ## Gotchas
+
+- A container that should shrink below its content's min-content width needs `minmax(0, 1fr)`, not `1fr`: `al-accordion-panel`'s body grid uses it so a wide `al-table` inside wraps instead of overflowing. `al-table` sizes to `min-content` (not `max-content`) and wraps only the columns marked `isWrapping`; `overflow-wrap: anywhere` crushed narrow columns, so wrapping cells use `break-word`.
 - stylelint fails any read of a primitive, a recipe slot or a v2 token name (`scripts/stylelint/altitude-tiers.mjs`).
 - Never write `--al-component-*` in source; the build generates it.
 - A transition on `all` means a test must disable transitions before reading a computed colour after changing a token.
