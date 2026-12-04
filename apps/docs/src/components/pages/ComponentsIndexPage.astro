@@ -71,7 +71,7 @@ const { registry, site, href } = context;
 
     {
       registry.tiers.map((tier, i) => (
-        <section data-tier-section={tier.id}>
+        <section id={tier.id} data-tier-section={tier.id}>
           <div class="section-rule">
             <span>
               {String(i + 1).padStart(2, '0')} — {tier.label}

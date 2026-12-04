@@ -57,6 +57,18 @@
   }
 
   /**
+   * Link in running text (no `variant`, no trailing icon): inline, so it
+   * wraps with the sentence, and in the sentence's own type. It used to be an
+   * inline-flex body-md box, which set 16px text inside a 14px paragraph and
+   * could not break across lines.
+   */
+  .al-c-link--text {
+    display: inline;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  /**
    * Link extra small
    */
   .al-c-link--xs {

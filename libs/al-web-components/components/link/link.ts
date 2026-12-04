@@ -120,6 +120,9 @@ export class ALLink extends ALElement {
       'al-c-link--xs': this.variant === 'xs',
       'al-c-link--sm': this.variant === 'sm',
       'al-c-link--lg': this.variant === 'lg',
+      // No size and no trailing icon: a link in running text, which takes the
+      // sentence's type and wraps with it (link.scss).
+      'al-c-link--text': !this.variant && !this.slotNotEmpty('after'),
       'al-is-disabled': this.isDisabled
     });
 
@@ -133,8 +136,10 @@ export class ALLink extends ALElement {
        * used to be missing on this branch entirely; the class alone styled it
        * while the link stayed fully live.
        */
-      return html`
-        <a
+      // No whitespace around or inside the element: the host is
+      // `display: contents`, so any text node here would render as a space in
+      // the sentence the link sits in.
+      return html`<a
           class="${componentClassNames}"
           href=${ifDefined(this.isDisabled ? undefined : this.href)}
           role=${this.isDisabled ? 'link' : nothing}
@@ -145,15 +150,10 @@ export class ALLink extends ALElement {
           title=${ifDefined(this.linkTitle)}
           rel=${ifDefined(this.target === '_blank' && !this.isDisabled ? 'noopener' : undefined)}
           @click=${this.handleClick}
-        >
-          <slot></slot>
-          ${after}
-        </a>
-      `;
+        ><slot></slot>${after}</a>`;
     }
 
-    return html`
-      <button
+    return html`<button
         class="${componentClassNames}"
         type="button"
         aria-label=${ifDefined(this.label)}
@@ -161,11 +161,7 @@ export class ALLink extends ALElement {
         title=${ifDefined(this.linkTitle)}
         aria-disabled=${this.isDisabled ? 'true' : nothing}
         @click=${this.handleClick}
-      >
-        <slot></slot>
-        ${after}
-      </button>
-    `;
+      ><slot></slot>${after}</button>`;
   }
 }
 

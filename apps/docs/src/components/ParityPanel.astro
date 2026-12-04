@@ -85,18 +85,18 @@ const outsideScope = untracked.kind === 'outside-scope';
               {/* `data-parity-status` is the ENGINE's id (the gate checks it);
                   the label is the display state, which refuses to claim drift
                   against a set that is absent or a sync that never happened. */}
-              <span
-                class={`status status--parity-${status.tone}`}
+              <al-badge
+                variant={({ ok: 'success', warn: 'warning', gap: 'danger', mute: 'neutral' } as Record<string, string>)[status.tone] ?? 'neutral'}
                 data-parity-status={row.status}
                 data-parity-display={status.id}
               >
                 {status.label}
-              </span>
+              </al-badge>
               <span class="parity__project">{row.projectName}</span>
               {row.figmaSetName && (
-                <span class="chip-tag chip-tag--weak">
+                <al-badge variant="neutral">
                   FIGMA SET · {row.figmaSetName}{row.figmaSetAbsent ? ' (NOT FOUND)' : ''}
-                </span>
+                </al-badge>
               )}
               {/*
                 The headline the status alone hides. The seven status buckets are
@@ -106,26 +106,26 @@ const outsideScope = untracked.kind === 'outside-scope';
                 beside the badge is what stops "green" from being read as "1:1".
               */}
               {comparison.state === 'compared' && comparison.count > 0 && (
-                <span
-                  class="chip-tag chip-tag--warn"
+                <al-badge
+                  variant="warning"
                   data-parity-disagreement-count={comparison.count}
                   title="Property-level differences between the code contract and the live Figma set. Separate from the status badge, which compares digests."
                 >
                   {comparison.count} PROPERTY DIFF{comparison.count === 1 ? '' : 'S'}
-                </span>
+                </al-badge>
               )}
               {/* "1:1" only when properties were actually compared. A
                   comparison over zero facts (an `anatomySource: unavailable`
                   projection entry, or an absent set) proves nothing. */}
               {comparison.state === 'compared' && comparison.count === 0 && !row.figmaSetAbsent && (
-                <span class="chip-tag chip-tag--weak" data-parity-disagreement-count="0">
+                <al-badge variant="neutral" data-parity-disagreement-count="0">
                   1:1 ON EVERY PROPERTY
-                </span>
+                </al-badge>
               )}
               {(comparison.state === 'not-compared' || (comparison.state === 'compared' && comparison.count === 0 && row.figmaSetAbsent)) && (
-                <span class="chip-tag chip-tag--weak" data-parity-disagreement-count="none">
+                <al-badge variant="neutral" data-parity-disagreement-count="none">
                   NO PROPERTIES COMPARED
-                </span>
+                </al-badge>
               )}
               {/*
                 Where those property facts came from. The canvas dumps are
@@ -137,9 +137,9 @@ const outsideScope = untracked.kind === 'outside-scope';
                 live one, so it is labelled rather than left to look the same.
               */}
               {row.disagreementSource === 'projection' && (
-                <span class="chip-tag chip-tag--weak" data-parity-disagreement-source="projection">
+                <al-badge variant="neutral" data-parity-disagreement-source="projection">
                   FROM TRACKED PROJECTION
-                </span>
+                </al-badge>
               )}
             </div>
 

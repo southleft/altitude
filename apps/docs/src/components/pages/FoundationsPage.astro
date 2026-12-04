@@ -104,7 +104,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
         tiers.map((tier: any) => (
           <div class="spec-table__row" data-tier={tier.tier}>
             <span class="spec-table__name">
-              <a href={`#tier-${tier.tier}`}>{tier.tier} · {tier.label}</a>
+              <al-link href={`#tier-${tier.tier}`}>{tier.tier} · {tier.label}</al-link>
             </span>
             <span class="spec-table__default">{tier.prefix}</span>
             <span class="spec-table__default">{tier.count}</span>
@@ -387,7 +387,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     <!-- ============================================================ TIER 3 -->
     <div class="section-rule tier-rule" id="tier-3">
       <span>TIER 3 — RECIPES — {recipes.length} RECIPES, {tiers[2].count} SLOTS</span>
-      <a class="micro micro--blue" href={href('/recipes')}>EVERY SLOT →</a>
+      <al-link variant="xs" href={href('/recipes')}>Every slot →</al-link>
     </div>
     <p class="t-body-md foundations-lede tier-rule-note">
       A recipe names the semantic roles several components wear together. Components wear it through
@@ -408,7 +408,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
         recipes.map((recipe: any) => (
           <div class="spec-table__row" data-recipe={recipe.name}>
             <span class="spec-table__name">
-              <a href={`${href('/recipes')}#recipe-${recipe.name}`}>recipe.{recipe.name}</a>
+              <al-link href={`${href('/recipes')}#recipe-${recipe.name}`}>recipe.{recipe.name}</al-link>
             </span>
             <span class="spec-table__default">{recipe.mixins.length}</span>
             <span class="spec-table__default">{recipe.slotCount}</span>
@@ -436,14 +436,14 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     </p>
     {
       hooks.available ? (
-        <div class="hook-index" data-hook-components={hooks.components.length}>
+        <al-list class="hook-index" data-hook-components={hooks.components.length}>
           {hooks.components.map((row: any) => (
-            <a class="hook-index__item" href={`${href(`/components/${row.component.slug}`)}#section-component-tokens`}>
-              <span class="mono">{row.component.slug}</span>
-              <span class="micro">{row.count}</span>
-            </a>
+            <al-list-item href={`${href(`/components/${row.component.slug}`)}#section-component-tokens`}>
+              {row.component.slug}
+              <span slot="after" class="micro">{row.count}</span>
+            </al-list-item>
           ))}
-        </div>
+        </al-list>
       ) : (
         <p class="empty-note">THE TIER 4 MANIFEST (.altitude/component-tokens.json) IS NOT IN THIS CHECKOUT.</p>
       )

@@ -35,7 +35,7 @@ const { rows } = Astro.props;
           <span class="spec-table__name">
             {row.name}
             {/* A deprecated name still works — it says so, and says what to use. */}
-            {row.deprecated && <span class="status status--deprecated">deprecated</span>}
+            {row.deprecated && <al-badge variant="danger">deprecated</al-badge>}
           </span>
           <span class="spec-table__type">
             {row.type}

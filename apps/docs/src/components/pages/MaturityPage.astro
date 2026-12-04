@@ -60,7 +60,7 @@ const tierLabel = new Map<string, string>(
  * per name here would put a vocabulary in the stylesheet that the library owns.
  */
 const phaseTone = (status: string | null) =>
-  status === 'deprecated' ? 'status--deprecated' : status ? 'status--beta' : '';
+  status === 'deprecated' ? 'danger' : status ? 'info' : 'neutral';
 
 /** `true → ●`, `false → ○`, `null → —`. The glyph is repeated in the label. */
 const FLAG = { true: '●', false: '○', null: '—' } as const;
@@ -100,10 +100,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       <al-layout direction="row" wrap class="mat-phases">
         {
           summary.lifecycle.map((phase: any) => (
-            <a class="mat-phase" href={href(`/components?status=${phase.id}`)}>
+            <a class="card-link mat-phase" href={href(`/components?status=${phase.id}`)}>
+<al-card>
               <span class="mat-phase__count">{phase.count}</span>
               <span class="micro">{phase.label}</span>
-            </a>
+            </al-card>
+</a>
           ))
         }
       </al-layout>
@@ -184,13 +186,13 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       {
         rows.map((row: any) => (
           <div class="mat-table__row">
-            <a class="mat-table__name" href={href(`/components/${row.slug}`)}>
-              {row.name}
+            <span class="mat-table__name">
+              <al-link href={href(`/components/${row.slug}`)}>{row.name}</al-link>
               <span class="mat-table__tag">{row.tag}</span>
-            </a>
+            </span>
             <span class="mat-table__cell">{tierLabel.get(row.tier) ?? row.tier}</span>
             <span class="mat-table__cell">
-              <span class={`status ${phaseTone(row.status)}`}>{row.status ?? 'undeclared'}</span>
+              <al-badge variant={phaseTone(row.status)}>{row.status ?? 'undeclared'}</al-badge>
             </span>
             <span class="mat-table__cell">{row.state ?? '—'}{row.expiry ? ` → ${row.expiry}` : ''}</span>
             {MIGRATION_CAPABILITIES.map((capability: any) => (
@@ -272,15 +274,13 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     --al-layout-gap: 2px;
   }
 
+  /* The tile is an <al-card> inside the link; the count sits over its label. */
   .mat-phase {
-    display: flex;
-    flex-direction: column;
-    gap: var(--al-semantic-space-xs);
-    padding: var(--al-semantic-space) var(--al-semantic-space-md);
-    border: 1px solid var(--al-semantic-color-border-weak);
     min-width: 128px;
-    color: inherit;
-    text-decoration: none;
+  }
+
+  .mat-phase__count {
+    display: block;
   }
 
   .mat-phase:hover {

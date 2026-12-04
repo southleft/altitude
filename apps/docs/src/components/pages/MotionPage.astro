@@ -486,7 +486,7 @@ const TIERS = [
             <div class="curve-card" data-easing-card data-easing={curve.value} data-ms={CURVE_MS}>
               <div class="curve-card__head">
                 <span class="t-heading-sm curve-card__name">{curve.name}</span>
-                {curve.overshoots && <span class="chip-tag chip-tag--weak">OVERSHOOT</span>}
+                {curve.overshoots && <al-badge variant="neutral">OVERSHOOT</al-badge>}
               </div>
               {curve.points ? (
                 <svg
@@ -563,7 +563,7 @@ const TIERS = [
                   <div class="choreo-card__head">
                     <code class="choreo-card__name">{token.name}</code>
                     {token.stage === 'none' ? (
-                      <span class="chip-tag chip-tag--weak">DOC ONLY</span>
+                      <al-badge variant="neutral">DOC ONLY</al-badge>
                     ) : (
                       <al-button
                         variant="tertiary"

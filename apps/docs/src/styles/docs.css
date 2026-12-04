@@ -617,17 +617,21 @@ html[data-booting] .shell {
 
 /* ----------------------------------------------------------------- cards */
 
-.hard-card {
-  border: 1px solid var(--al-semantic-color-border-strong);
-  padding: var(--al-semantic-space-lg);
-  background: var(--al-semantic-color-background-weak);
-  color: inherit;
+/* A card that is a link: the <a> wraps an <al-card>, which draws the
+   surface. The page owns only the link and its hover lift. */
+.card-link {
   display: block;
-  transition: all 0.15s ease;
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--al-semantic-animation-duration-short, 0.15s) var(--al-semantic-animation-easing);
 }
 
-.hard-card:hover {
-  box-shadow: 6px 6px 0 var(--al-semantic-color-content-primary);
+.card-link > al-card {
+  block-size: 100%;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
   transform: translate(-2px, -2px);
   color: inherit;
 }

@@ -151,7 +151,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         </al-heading>
         <p class="t-body-md sect-lede">
           {site.fullName} is built on the same component library as{' '}
-          <a href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</a>, and documents the{' '}
+          <al-link href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</al-link>, and documents the{' '}
           {registry.count} components it actually ships. The list is declared in the design-system
           registry and re-derived from this brand's own site source by a CI gate, so a component
           earns a page here by being used — not by being available.
@@ -168,7 +168,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <al-layout variant="grid" noCollapse class="tier-cards">
       {
         registry.tiers.map((tier, i) => (
-          <a class="hard-card" href={`${href('/components')}#${tier.id}`}>
+          <a class="card-link" href={`${href('/components')}#${tier.id}`}>
+<al-card>
             <div class="tier-cards__head">
               <span class="micro">{String(i + 1).padStart(2, '0')}</span>
               <span class="micro micro--blue">{tier.count} COMPONENTS</span>
@@ -179,7 +180,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
               {TIER_COPY[tier.id]} — {examplesOf(tier)}
               {tier.count > 4 ? ' and more' : ''}.
             </p>
-          </a>
+          </al-card>
+</a>
         ))
       }
     </al-layout>
@@ -342,13 +344,13 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         keeps its link back to the reference system. */}
     {
       project.isDefault ? (
-        <a href={href('/llms.txt')} class="site-foot__link">
+        <al-link href={href('/llms.txt')} class="site-foot__link">
           LLMS.TXT →
-        </a>
+        </al-link>
       ) : (
-        <a href={DEFAULT_CONTEXT.href('/')} class="site-foot__link">
+        <al-link href={DEFAULT_CONTEXT.href('/')} class="site-foot__link">
           {DEFAULT_CONTEXT.site.name.toUpperCase()} →
-        </a>
+        </al-link>
       )
     }
   </div>

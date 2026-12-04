@@ -40,6 +40,9 @@ const STATE_LABEL = {
   'not-recorded': 'NOT RECORDED',
 };
 
+/** The badge variant for each tone. */
+const BADGE = { ok: 'success', warn: 'warning', gap: 'danger', mute: 'neutral' } as const;
+
 const STATE_TONE = {
   pass: 'ok',
   violations: 'warn',
@@ -95,9 +98,9 @@ const STATE_TONE = {
                 </span>
               )}
             </span>
-            <span class={`status status--parity-${STATE_TONE[row.state]}`} data-a11y-state={row.state}>
+            <al-badge variant={BADGE[STATE_TONE[row.state] as keyof typeof BADGE]} data-a11y-state={row.state}>
               {STATE_LABEL[row.state]}
-            </span>
+            </al-badge>
           </div>
         ))}
       </div>

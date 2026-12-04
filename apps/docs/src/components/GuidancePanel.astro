@@ -153,9 +153,9 @@ const SINGLE = g
                 <li>
                   <span set:html={inline(row.text)} />
                   {row.instead && (
-                    <a class="guidance__instead" href={siblingHref(row.instead)}>
+                    <al-link class="guidance__instead" href={siblingHref(row.instead)}>
                       USE {row.instead.toUpperCase()} →
-                    </a>
+                    </al-link>
                   )}
                 </li>
               ))}

@@ -63,7 +63,8 @@ const roots = patternRootsFor(context);
         <div class="pat-list" data-patterns-list>
         <al-layout variant="grid" columns={3}>
           {patterns.map((pattern) => (
-            <a class="hard-card pat-card" href={href(`/patterns/${pattern.slug}`)} data-pattern={pattern.slug}>
+            <a class="card-link pat-card" href={href(`/patterns/${pattern.slug}`)} data-pattern={pattern.slug}>
+<al-card>
               <div class="pat-card__head">
                 <span class="micro">{pattern.group ? pattern.group.toUpperCase() : 'PATTERN'}</span>
                 <span class="micro micro--blue">
@@ -84,7 +85,8 @@ const roots = patternRootsFor(context);
                   {pattern.unrendered.length} UNRENDERED
                 </p>
               )}
-            </a>
+            </al-card>
+</a>
           ))}
         </al-layout>
         </div>

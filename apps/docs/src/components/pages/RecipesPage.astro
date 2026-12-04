@@ -39,7 +39,7 @@ const sameOrPair = (light: string | null, dark: string | null) =>
     <div class="micro">{indexEyebrow('recipes')}</div>
     <al-heading tagName="h1" variant="display-md" isBold>Recipes</al-heading>
     <p class="t-body-md recipes-lede">
-      Tier 3 of the token layer (<a href={`${href('/foundations')}#tier-3`}>Foundations</a> has all four).
+      Tier 3 of the token layer (<al-link href={`${href('/foundations')}#tier-3`}>Foundations</al-link> has all four).
       A recipe names the semantic roles several components wear together — one focus ring, one field
       treatment, one overlay surface. {recipes.length} recipes, {mixinCount} generated mixins,
       {slotCount} slots.
@@ -77,20 +77,22 @@ const sameOrPair = (light: string | null, dark: string | null) =>
         <span class="spec-table__name">Who changes them</span>
         <span class="spec-table__type">
           Pages and apps. Brands and themes do not: they change primitives, and the recipes follow.
-          To override one component only, set its <a href={`${href('/foundations')}#tier-4`}>component token</a>.
+          To override one component only, set its <al-link href={`${href('/foundations')}#tier-4`}>component token</al-link>.
         </span>
       </div>
     </div>
 
     <nav class="recipes-toc" aria-label="Recipes">
-      {
-        recipes.map((recipe: any) => (
-          <a class="recipes-toc__item" href={`#recipe-${recipe.name}`}>
-            <span class="mono">recipe.{recipe.name}</span>
-            <span class="micro">{recipe.slotCount} SLOTS</span>
-          </a>
-        ))
-      }
+      <al-list>
+        {
+          recipes.map((recipe: any) => (
+            <al-list-item href={`#recipe-${recipe.name}`}>
+              recipe.{recipe.name}
+              <span slot="after" class="micro">{recipe.slotCount} SLOTS</span>
+            </al-list-item>
+          ))
+        }
+      </al-list>
     </nav>
 
     {
@@ -110,7 +112,7 @@ const sameOrPair = (light: string | null, dark: string | null) =>
               : wearersIn(recipe.wearers).map((slug: string, i: number) => (
                   <>
                     {i > 0 && ', '}
-                    <a href={href(`/components/${slug}`)}>{slug}</a>
+                    <al-link href={href(`/components/${slug}`)}>{slug}</al-link>
                   </>
                 ))}
             .

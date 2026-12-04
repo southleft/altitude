@@ -30,10 +30,11 @@ const { href, project } = context;
 >
   <div class="page">
     <!-- EXEMPT: single-line header bar, as on the component pages. -->
-    <div class="detail-crumbs">
-      <span class="micro">PATTERNS / {pattern.group ? `${pattern.group.toUpperCase()} / ` : ''}{pattern.slug}</span>
-      <a class="micro micro--blue" href={href('/patterns')}>← ALL PATTERNS</a>
-    </div>
+    <al-breadcrumbs class="detail-crumbs" label="Breadcrumb">
+      <al-breadcrumbs-item href={href('/patterns')}>Patterns</al-breadcrumbs-item>
+      {pattern.group && <al-breadcrumbs-item>{pattern.group}</al-breadcrumbs-item>}
+      <al-breadcrumbs-item isCurrent>{pattern.name}</al-breadcrumbs-item>
+    </al-breadcrumbs>
     <al-heading tagName="h1" variant="display-md" isBold class="pat-title">{pattern.name}</al-heading>
     {pattern.description && <p class="t-body-md pat-lede" set:html={inlineHtml(pattern.description)} />}
 
@@ -51,7 +52,7 @@ const { href, project } = context;
         <>
           {i > 0 && ' · '}
           {component.slug ? (
-            <a href={href(`/components/${component.slug}`)}><code class="mono">&lt;{component.tag}&gt;</code></a>
+            <al-link href={href(`/components/${component.slug}`)}><code class="mono">&lt;{component.tag}&gt;</code></al-link>
           ) : (
             <code class="mono">&lt;{component.tag}&gt;</code>
           )}

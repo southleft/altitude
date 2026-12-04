@@ -120,33 +120,35 @@ const installPaths = [
     <!-- EXEMPT: single-line header bars (breadcrumb row, title row) — kept
          as CSS, matching the topbar/footer exemption (spec
          2026-08-28-southleft-docs-parity-with-example-site, R4/R5). -->
-    <div class="detail-crumbs">
-      <span class="micro">
-        COMPONENTS / {component.tier.toUpperCase()} / {component.tag}
-      </span>
-      <a class="micro micro--blue" href={href('/components')}>← ALL COMPONENTS</a>
-    </div>
+    <al-breadcrumbs class="detail-crumbs" label="Breadcrumb">
+      <al-breadcrumbs-item href={href('/components')}>Components</al-breadcrumbs-item>
+      <al-breadcrumbs-item href={`${href('/components')}#${component.tier}`}>
+        {component.tier.charAt(0).toUpperCase() + component.tier.slice(1)}
+      </al-breadcrumbs-item>
+      <al-breadcrumbs-item isCurrent>{component.tag}</al-breadcrumbs-item>
+    </al-breadcrumbs>
 
     <div class="detail-title">
       <al-heading tagName="h1" variant="display-md" isBold>{component.name}</al-heading>
-      <span class="chip-tag">&lt;{component.tag}&gt;</span>
-      {component.react && <span class="chip-tag chip-tag--weak">&lt;{component.react}&gt; REACT</span>}
+      <al-badge variant="neutral">&lt;{component.tag}&gt;</al-badge>
+      {component.react && <al-badge variant="neutral">&lt;{component.react}&gt; REACT</al-badge>}
       {
         component.status && (
-          <span class={`status status--${component.status}`}>{component.status}</span>
+          <al-badge variant={({ stable: 'success', beta: 'info', deprecated: 'danger' } as Record<string, string>)[component.status] ?? 'neutral'}>{component.status}</al-badge>
         )
       }
       {
         figmaLink && (
-          <a
-            class="chip-tag chip-tag--figma"
+          <al-button
+            variant="tertiary"
+            size="sm"
+            data-figma-link
             href={figmaLink.href}
             target="_blank"
-            rel="noopener noreferrer"
             title={`Open the “${figmaLink.setName}” component set in ${figmaLink.projectName}’s Figma file`}
           >
-            OPEN IN FIGMA ↗
-          </a>
+            Open in Figma ↗
+          </al-button>
         )
       }
     </div>
@@ -201,7 +203,7 @@ const installPaths = [
         Load <code class="mono">{pkg}/css/main.css</code> and then{' '}
         <code class="mono">{pkg}/project/{project.id}.css</code> once per page, then register by ONE of
         these paths — never two in one document. The full model is on{' '}
-        <a href={href('/get-started')}>Get started</a>.
+        <al-link href={href('/get-started')}>Get started</al-link>.
         {replacesBase && (
           <>
             {' '}This component REPLACES the base <code class="mono">&lt;{component.tag}&gt;</code> under the
@@ -343,7 +345,7 @@ const installPaths = [
             stylesheet — so an unset hook renders the fallback exactly. Set one on{' '}
             <code class="mono">:root</code>, an ancestor or the element to override this component
             only; to restyle every component that shares a role, change the semantic token or assign
-            a <a href={href('/recipes')}>recipe</a> slot instead. A name not listed here does nothing.
+            a <al-link href={href('/recipes')}>recipe</al-link> slot instead. A name not listed here does nothing.
           </p>
           {/* EXEMPT: TABULAR rows (R4). */}
           <div class="spec-table hook-table" data-component-tokens={componentTokens.length}>
@@ -434,7 +436,7 @@ const installPaths = [
             {component.methods.map((method) => (
               <div class="spec-table__row">
                 <span class="spec-table__name">
-                  {method.name}(){method.deprecated && <span class="status status--deprecated">deprecated</span>}
+                  {method.name}(){method.deprecated && <al-badge variant="danger">deprecated</al-badge>}
                 </span>
                 <span class="spec-table__type">
                   {method.deprecated && <strong>Deprecated — {method.deprecated} </strong>}

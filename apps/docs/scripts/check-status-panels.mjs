@@ -226,9 +226,9 @@ for (const { project, registry: scoped } of CONTEXTS) {
         if (html.includes('data-parity-observed="true"')) {
           failures.push(`${project.id}/${component.tag}: reports the Figma side OBSERVED for a set the file does not contain.`);
         }
-        // The chip ELEMENT, not the class name: in some builds the stylesheet
-        // defining `.chip-tag--figma` is inlined into the page.
-        if (/class="[^"]*\bchip-tag--figma\b[^"]*"/.test(html)) {
+        // The link's own marker attribute (an <al-button data-figma-link>),
+        // never a class name a stylesheet could also carry.
+        if (/<al-button\b[^>]*\bdata-figma-link\b/.test(html)) {
           failures.push(`${project.id}/${component.tag}: deep-links into Figma for a set the file does not contain.`);
         }
       }
