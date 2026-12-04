@@ -74,30 +74,40 @@
 
   /**
    * Accordion panel body
-   * - Visibility set to hidden so user can't tab inside panel content while closed
+   * 1. Hidden while closed, so nothing inside it takes focus.
+   * 2. The open/close animation runs on the grid row (0fr <-> 1fr), so an open
+   *    panel is exactly as tall as its content. It used to animate max-height
+   *    to 100vh, which cut off nothing but let a panel taller than the screen
+   *    spill over the panels below it.
    */
   .al-c-accordion-panel__body {
     margin: 0;
-    overflow: auto;
+    display: grid;
+    grid-template-rows: 0fr; /* 2 */
     visibility: hidden; /* 1 */
-    max-height: 0;
-    transition: max-height var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), visibility var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
+    transition: grid-template-rows var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), visibility var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
-    /**
-     * Accordion panel body within active accordion panel
-     * - Visibility set to visible so user can tab within panel content when panel is open
-     */
     .al-is-active & {
-      max-height: 100vh;
+      grid-template-rows: 1fr;
       visibility: visible;
-      overflow: visible;
     }
   }
 
   /**
-   * Accordion panel body inner
+   * Accordion panel body inner: the row's only child, clipped while the row
+   * animates.
    */
   .al-c-accordion-panel__body-inner {
+    min-block-size: 0;
+    overflow: hidden;
+
+    .al-is-active & {
+      overflow: visible;
+    }
+  }
+
+  /* The padding sits one level in, so a closed (0fr) row collapses to zero. */
+  .al-c-accordion-panel__body-content {
     padding: var(--al-semantic-space);
   }
 }

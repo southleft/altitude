@@ -298,66 +298,27 @@ al-heading {
 }
 
 /*
- * Collapsible section (DocsSection.astro). The summary IS a `.section-rule`,
- * so a closed page is a stack of the same hairline rules the site already
- * draws — plus one mono glyph, `+` closed / `−` open, the vocabulary the
- * guidance lists already use. `list-style: none` on the summary AND the
- * `::-webkit-details-marker` rule are both needed: Safari ignores the first.
+ * Collapsible sections (DocsSection.astro) are <al-accordion-panel>s inside an
+ * <al-accordion>; the component draws the header button, its chevron and the
+ * rules. The page only lays out the slotted header text (label left, meta
+ * right) and spaces the sections from the content around them.
  */
-.docs-section {
-  margin: 0;
+.docs-sections {
+  display: block;
+  margin-block: var(--al-semantic-space-lg);
 }
 
-.docs-section__summary {
-  cursor: pointer;
-  list-style: none;
-  margin-bottom: var(--al-semantic-space);
-  padding: var(--al-semantic-space) var(--al-semantic-space) 0;
-  user-select: none;
-}
-
-.docs-section__summary::-webkit-details-marker {
-  display: none;
-}
-
-.docs-section__summary:hover .docs-section__label,
-.docs-section__summary:focus-visible .docs-section__label {
-  color: var(--al-semantic-color-content-primary);
-}
-
-.docs-section__summary:focus-visible {
-  outline: 2px solid var(--al-semantic-color-content-primary);
-  outline-offset: 4px;
-}
-
-.docs-section__label {
-  display: inline-flex;
+.docs-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: baseline;
   gap: var(--al-semantic-space-sm);
+  inline-size: 100%;
 }
 
-.docs-section__glyph::before {
-  content: '+';
-  display: inline-block;
-  width: 10px;
-  color: var(--al-semantic-color-content-primary);
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
-}
-
-.docs-section[open] > .docs-section__summary .docs-section__glyph::before {
-  content: '−';
-}
-
-/* Bodies indent to the summary's text edge, so a section's content sits under
-   its label rather than jutting past it. */
 .docs-section__body {
-  padding: var(--al-semantic-space-xs) var(--al-semantic-space) 0;
-}
-
-/* A closed section is only its rule; the rule's own bottom margin (16px) is the
-   rhythm between closed siblings. */
-.docs-section:not([open]) > .docs-section__summary {
-  margin-bottom: var(--al-semantic-space-md);
+  padding-block-start: var(--al-semantic-space-xs);
 }
 
 /* ----------------------------------------------------------------- shell */

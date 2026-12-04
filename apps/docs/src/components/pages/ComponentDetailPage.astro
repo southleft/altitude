@@ -171,7 +171,7 @@ const installPaths = [
     <!-- Playground first: the reader arrives wanting to see the component, so it
          sits directly under the title/lede, above the authored guidance. The
          playground and the guidance are the two sections always in view;
-         everything below them is a closed <DocsSection> (one open at a time)
+         everything below them is a closed accordion panel (one open at a time)
          so the reference half reads as a table of contents until the reader
          picks a part. -->
     <Playground component={component} project={project} example={example} />
@@ -185,6 +185,9 @@ const installPaths = [
          the axe report. They qualify the component the reader just played with:
          whether the design file agrees with it, and what a machine found wrong
          with it. -->
+    <!-- The reference half: one <al-accordion expandOneOnly>, so one section
+         is open at a time. Its direct children are DocsSection panels. -->
+    <al-accordion expandOneOnly class="docs-sections">
     <ParityPanel tag={component.tag} project={project} component={component} />
     <ChecksPanel component={component} />
 
@@ -443,6 +446,7 @@ const installPaths = [
         </DocsSection>
       )
     }
+    </al-accordion>
 
     <p class="detail-source micro">
       SOURCE — {component.modulePath} · {component.storyTitle ?? 'NO STORY'}

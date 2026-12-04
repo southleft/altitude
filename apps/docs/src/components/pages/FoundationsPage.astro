@@ -187,13 +187,13 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
         ))
     }
 
+    <al-accordion class="docs-sections">
     {
       otherPrimitives.map((family: any) => (
         <DocsSection
           id={`primitive-${family.family}`}
           label={`PRIMITIVE.${family.family.toUpperCase()} — ${family.ramps.length} ${family.ramps.length === 1 ? 'RAMP' : 'RAMPS'}`}
           meta={`${family.count} STEPS`}
-          group={`primitive-${family.family}`}
         >
           <div class="spec-table spec-table--pair">
             <div class="spec-table__head">
@@ -222,6 +222,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
         </DocsSection>
       ))
     }
+    </al-accordion>
 
     <!-- ============================================================ TIER 2 -->
     <div class="section-rule tier-rule" id="tier-2">
@@ -241,13 +242,13 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
       <code class="mono">&lt;al-theme&gt;</code> owns lists the value per mode.
     </p>
 
+    <al-accordion class="docs-sections">
     {
       semantics.map((family: any, index: number) => (
         <DocsSection
           id={`semantic-${family.family}`}
           label={`SEMANTIC.${family.family.toUpperCase()} — ${family.count}`}
           meta={family.groups.length > 1 ? family.groups.map((g: any) => g.group).join(' · ') : ''}
-          group={`semantic-${family.family}`}
           open={index === 0}
         >
           {family.family === 'typography' && types.length > 0 && (
@@ -353,13 +354,14 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
         </DocsSection>
       ))
     }
+    </al-accordion>
 
+    <al-accordion class="docs-sections">
     {
       breakpoints.length > 0 && (
         <DocsSection
           id="breakpoints"
           label={`BREAKPOINTS — ${breakpoints.length} — VALUES ONLY`}
-          group="breakpoints"
         >
           <p class="t-body-sm foundations-note" data-value-only>
             Not CSS custom properties: a custom property cannot be read in a media query, so no
@@ -380,6 +382,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
         </DocsSection>
       )
     }
+    </al-accordion>
 
     <!-- ============================================================ TIER 3 -->
     <div class="section-rule tier-rule" id="tier-3">
