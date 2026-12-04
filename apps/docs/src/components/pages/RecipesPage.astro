@@ -168,44 +168,44 @@ const sameOrPair = (light: string | null, dark: string | null) =>
 
 <style>
   .recipes-lede {
-    margin: 0 0 44px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     max-width: 640px;
   }
 
   .recipes-rules {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   /* EXEMPT: a wrapping index of in-page links — decorative, kept as CSS. */
   .recipes-toc {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 0 24px;
-    margin-bottom: 52px;
+    gap: 0 var(--al-semantic-space-lg);
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .recipes-toc__item {
     display: flex;
     justify-content: space-between;
-    padding: 8px 0;
+    padding: var(--al-semantic-space-xs) 0;
     border-top: 1px solid var(--al-semantic-color-border-weak);
     color: var(--al-semantic-color-content);
     text-decoration: none;
   }
 
   .recipe {
-    margin-bottom: 52px;
+    margin-bottom: var(--al-semantic-space-4xl);
     scroll-margin-top: 80px;
   }
 
   .recipe-usage {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
     max-width: 680px;
     color: var(--al-semantic-color-content-weak);
   }
 
   .recipe-mixin {
-    margin: 24px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
   }
 
   /* EXEMPT: single-line header bar (mixin + count). */
@@ -213,11 +213,11 @@ const sameOrPair = (light: string | null, dark: string | null) =>
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .slot-table {
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* EXEMPT: TABULAR rows (R4) — slot / property / fallback / value. */
@@ -235,7 +235,7 @@ const sameOrPair = (light: string | null, dark: string | null) =>
     .slot-table .spec-table__head,
     .slot-table .spec-table__row {
       grid-template-columns: 1fr;
-      gap: 4px;
+      gap: var(--al-semantic-space-2xs);
     }
   }
 </style>

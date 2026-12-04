@@ -784,12 +784,12 @@ const TIERS = [
 
 <style>
   .motion-lede {
-    margin: 0 0 24px;
+    margin: 0 0 var(--al-semantic-space-lg);
     max-width: 660px;
   }
 
   .motion-note {
-    margin: 12px 0 44px;
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-3xl);
     max-width: 720px;
     color: var(--al-semantic-color-content-weak);
   }
@@ -803,26 +803,26 @@ const TIERS = [
   /* Arrangement lives on <al-layout> (R4); 16px is the component's default
    * gap, so no hook is needed. The wrapper owns the margin. */
   .tier-grid-wrap {
-    margin: 32px 0 56px;
+    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-4xl);
   }
 
   .tier-card {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 20px;
+    padding: var(--al-semantic-space-md);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .tier-card__title {
-    font-size: 15px;
+    font-size: var(--al-semantic-typography-font-size);
   }
 
   .tier-card__where,
   .track-row__token,
   .curve-card__value,
   .curve-card__token {
-    font: 400 11px/1.5 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
     word-break: break-all;
   }
@@ -841,21 +841,21 @@ const TIERS = [
   .axis-bar {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--al-semantic-space);
     flex-wrap: wrap;
     border: 1px solid var(--al-semantic-color-border-strong);
-    padding: 14px 16px;
-    margin-bottom: 28px;
+    padding: var(--al-semantic-space) var(--al-semantic-space);
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   .axis-bar__opts {
     display: flex;
-    gap: 6px;
+    gap: var(--al-semantic-space-xs);
     flex-wrap: wrap;
   }
 
   .axis-bar__attr {
-    font: 400 12px/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
     margin-left: auto;
   }
@@ -863,12 +863,12 @@ const TIERS = [
   .probe {
     background: var(--al-semantic-color-background);
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 16px;
-    margin-bottom: 56px;
+    padding: var(--al-semantic-space);
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .probe__head {
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* Arrangement lives on <al-layout> (R4); hooks-only. */
@@ -880,12 +880,12 @@ const TIERS = [
   .probe__cell {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--al-semantic-space-2xs);
     min-width: 0;
   }
 
   .probe__value {
-    font-size: 12px;
+    font-size: var(--al-semantic-typography-font-size-xs);
     color: var(--al-semantic-color-content);
     word-break: break-all;
   }
@@ -894,42 +894,42 @@ const TIERS = [
 
   .axis-table {
     border-top: 1px solid var(--al-semantic-color-border-strong);
-    margin-bottom: 8px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .axis-table__head,
   .axis-table__row {
     display: grid;
     grid-template-columns: minmax(0, 2.2fr) repeat(5, minmax(0, 1fr));
-    gap: 10px;
-    padding: 10px 0;
+    gap: var(--al-semantic-space-sm);
+    padding: var(--al-semantic-space-sm) 0;
     border-bottom: 1px solid var(--al-semantic-color-border-weak);
     align-items: baseline;
   }
 
   .axis-table__head {
-    font: 500 10px/1.4 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.1em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1.4 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);
   }
 
   .axis-table__name {
-    font: 500 11px/1.5 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   .axis-table__tag {
-    font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.08em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     color: var(--al-semantic-color-content-primary);
     font-style: normal;
-    margin-left: 6px;
+    margin-left: var(--al-semantic-space-xs);
   }
 
   .axis-table__cell {
-    font: 400 11px/1.5 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content);
     word-break: break-all;
   }
@@ -946,7 +946,7 @@ const TIERS = [
 
   /* The wrapper owns the margin a display:contents layout host cannot. */
   .scale-list-wrap {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .scale-list {
@@ -957,7 +957,7 @@ const TIERS = [
   .track-row {
     display: grid;
     grid-template-columns: 60px 60px minmax(0, 1fr) 220px;
-    gap: 14px;
+    gap: var(--al-semantic-space);
     align-items: center;
   }
 
@@ -983,7 +983,7 @@ const TIERS = [
 
   /* The wrapper owns the margin; 16px is the component's default gap. */
   .curve-grid-wrap {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .curve-grid {
@@ -992,21 +992,21 @@ const TIERS = [
 
   .curve-card {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 14px;
+    padding: var(--al-semantic-space);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--al-semantic-space-sm);
   }
 
   .curve-card__head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .curve-card__name {
-    font-size: 13px;
+    font-size: var(--al-semantic-typography-font-size-sm);
   }
 
   .curve-card__plot {
@@ -1038,7 +1038,7 @@ const TIERS = [
   /* --------------------------------------------------------- css demo */
 
   .demo {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   /* Arrangement lives on <al-layout> (R4); gap/align ride the `gap="lg"` /
@@ -1049,10 +1049,10 @@ const TIERS = [
 
   .demo__stage {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 20px;
+    padding: var(--al-semantic-space-md);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .demo__replay {
@@ -1061,7 +1061,7 @@ const TIERS = [
 
   .css-demo {
     background: var(--al-semantic-color-background);
-    padding: 16px;
+    padding: var(--al-semantic-space);
     display: flex;
     align-items: center;
   }
@@ -1090,18 +1090,18 @@ const TIERS = [
   }
 
   .demo__code .code + .code {
-    margin-top: 12px;
+    margin-top: var(--al-semantic-space-sm);
   }
 
   /* --------------------------------------------------------- choreography */
 
   .family {
-    margin-bottom: 40px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .family__head {
     color: var(--al-semantic-color-content-primary);
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* Arrangement lives on <al-layout> (R4); 16px is the component's default
@@ -1112,31 +1112,31 @@ const TIERS = [
 
   .choreo-card {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 14px;
+    padding: var(--al-semantic-space);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
   }
 
   .choreo-card__head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .choreo-card__name {
-    font: 500 12px/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .choreo-stage {
     background: var(--al-semantic-color-background);
     border: 1px solid var(--al-semantic-color-border-weak);
     min-height: 120px;
-    padding: 12px;
+    padding: var(--al-semantic-space-sm);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
     align-content: start;
   }
 
@@ -1149,7 +1149,7 @@ const TIERS = [
   .choreo-stage--rows {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .choreo-row {
@@ -1160,7 +1160,7 @@ const TIERS = [
 
   .choreo-stage--text {
     display: block;
-    font: 500 20px/1.25 var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-md)/1.25 var(--al-semantic-typography-font-family-primary);
     color: var(--al-semantic-color-content);
   }
 
@@ -1211,7 +1211,7 @@ const TIERS = [
 
   .choreo-stage--none {
     display: block;
-    padding: 14px;
+    padding: var(--al-semantic-space);
   }
 
   .choreo-stage--none p {
@@ -1222,7 +1222,7 @@ const TIERS = [
   .choreo-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: var(--al-semantic-space-2xs) var(--al-semantic-space);
     margin: 0;
   }
 
@@ -1232,7 +1232,7 @@ const TIERS = [
 
   .choreo-card__meta dd {
     margin: 0;
-    font-size: 11px;
+    font-size: var(--al-semantic-typography-font-size-xs);
     word-break: break-all;
   }
 
@@ -1240,7 +1240,7 @@ const TIERS = [
 
   /* The wrapper owns the margin; 12px is off al-layout's gap scale. */
   .preset-grid-wrap {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .preset-grid {
@@ -1251,12 +1251,12 @@ const TIERS = [
   .preset-tile {
     border: 1px solid var(--al-semantic-color-border-weak);
     background: none;
-    padding: 12px;
+    padding: var(--al-semantic-space-sm);
     cursor: pointer;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .preset-tile:hover {
@@ -1280,14 +1280,14 @@ const TIERS = [
   }
 
   .preset-tile__name {
-    font-size: 12px;
+    font-size: var(--al-semantic-typography-font-size-xs);
     color: var(--al-semantic-color-content);
   }
 
   .preset-tile__props {
     color: var(--al-semantic-color-content-weak);
     text-transform: none;
-    letter-spacing: 0;
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
   }
 
   /* ---------------------------------------------------------------- usage */
@@ -1295,20 +1295,20 @@ const TIERS = [
   /* Arrangement lives on <al-layout> (R4); gap rides `gap="xl"` (32px is on
    * the scale). The wrapper owns the margin. */
   .usage-wrap {
-    margin-bottom: 48px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .usage__head {
     color: var(--al-semantic-color-content-primary);
-    margin-bottom: 10px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   .usage__head--spaced {
-    margin-top: 8px;
+    margin-top: var(--al-semantic-space-xs);
   }
 
   .usage p {
-    margin: 0 0 12px;
+    margin: 0 0 var(--al-semantic-space-sm);
   }
 
   @media (max-width: 1000px) {
@@ -1332,7 +1332,7 @@ const TIERS = [
     .axis-table__head,
     .axis-table__row {
       grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr));
-      font-size: 10px;
+      font-size: var(--al-semantic-typography-font-size-2xs);
     }
   }
 </style>

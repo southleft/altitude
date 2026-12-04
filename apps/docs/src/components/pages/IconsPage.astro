@@ -251,31 +251,31 @@ import 'altitude-web-components/components/icon/lazy';`;
 
 <style>
   .icons-lede {
-    margin: 0 0 28px;
+    margin: 0 0 var(--al-semantic-space-xl);
     max-width: 620px;
   }
 
   .icons-warn {
-    margin: 0 0 20px;
+    margin: 0 0 var(--al-semantic-space-md);
     color: var(--al-semantic-color-content-weak);
   }
 
   .icons-foot {
-    margin: 8px 0 64px;
+    margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space-4xl);
     color: var(--al-semantic-color-content-weak);
     max-width: 620px;
   }
 
   .icons-controls {
-    margin-bottom: 20px;
+    margin-bottom: var(--al-semantic-space-md);
   }
 
   .icons-search {
     width: 100%;
     max-width: 420px;
-    padding: 10px 12px;
-    font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.1em;
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space-sm);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     color: var(--al-semantic-color-content);
     background: var(--al-semantic-color-background-weak);
     border: 1px solid var(--al-semantic-color-border-strong);
@@ -289,7 +289,7 @@ import 'altitude-web-components/components/icon/lazy';`;
 
   /* The wrapper owns the margin; 6px is off al-layout's gap scale. */
   .icons-cats-wrap {
-    margin: 14px 0 12px;
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-sm);
   }
 
   .icons-cats {
@@ -309,7 +309,7 @@ import 'altitude-web-components/components/icon/lazy';`;
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .icon-grid-wrap {
-    margin-bottom: 8px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .icon-grid {
@@ -328,8 +328,8 @@ import 'altitude-web-components/components/icon/lazy';`;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 16px 6px;
+    gap: var(--al-semantic-space-xs);
+    padding: var(--al-semantic-space) var(--al-semantic-space-xs);
     cursor: pointer;
     color: inherit;
     background: none;
@@ -356,20 +356,20 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icon-tile__name {
-    font: 400 9px/12px var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/var(--al-semantic-typography-line-height-2xs) var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
     word-break: break-word;
     text-align: center;
   }
 
   .icons-empty {
-    margin: 24px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
     color: var(--al-semantic-color-content-weak);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .icons-code-wrap {
-    margin-bottom: 28px;
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   .icons-code {
@@ -377,7 +377,7 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icons-code-wide {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   @media (max-width: 1000px) {

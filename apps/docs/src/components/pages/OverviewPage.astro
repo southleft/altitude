@@ -374,7 +374,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .status-card__rows {
-    margin: 22px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
     display: grid;
     gap: 0;
   }
@@ -383,34 +383,34 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
-    padding: 9px 0;
+    gap: var(--al-semantic-space-sm);
+    padding: var(--al-semantic-space-xs) 0;
     border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .status-card__rows dt {
-    font: 500 9px/1.4 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.12em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1.4 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__rows dd {
     margin: 0;
-    font: 500 15px/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size)/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .status-card__foot {
-    margin: 18px 0 0;
-    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space-md) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
     color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__foot code {
-    font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .hero {
-    padding: 72px 64px;
+    padding: var(--al-semantic-space-4xl) var(--al-semantic-space-4xl);
     border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
@@ -420,14 +420,14 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .hero__lede {
-    margin: 24px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
     max-width: 520px;
   }
 
   /* The wrapper owns the margin a display:contents layout host cannot;
    * the row's own 12px gap is the al-layout inside it. */
   .hero__actions {
-    margin-top: 32px;
+    margin-top: var(--al-semantic-space-2xl);
   }
 
   .hero__actions-row {
@@ -440,13 +440,13 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     border: 1px dashed var(--al-semantic-color-border);
     background: var(--al-semantic-color-background-weak);
     box-shadow: 10px 10px 0 var(--al-semantic-color-content-primary);
-    padding: 56px 40px;
+    padding: var(--al-semantic-space-4xl) var(--al-semantic-space-3xl);
   }
 
   .hero__plate-label {
     position: absolute;
-    font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.14em;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -463,8 +463,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   .hero__measure {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 32px;
+    gap: var(--al-semantic-space-xs);
+    margin-top: var(--al-semantic-space-2xl);
   }
 
   .hero__measure > span:first-child,
@@ -489,16 +489,16 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .sect-kicker {
-    margin-bottom: 14px;
+    margin-bottom: var(--al-semantic-space);
   }
 
   .sect-title {
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
     max-width: 640px;
   }
 
   .sect-title--roomy {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .sect-lede {
@@ -507,7 +507,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .sect-lede--roomy {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .tier-cards {
@@ -516,7 +516,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .tier-cards__copy {
-    margin: 6px 0 0;
+    margin: var(--al-semantic-space-xs) 0 0;
   }
 
   .tier-cards__head {
@@ -529,7 +529,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .tier-cards__glyph::before {
@@ -564,15 +564,15 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .split__code {
-    margin: 20px 0;
+    margin: var(--al-semantic-space-md) 0;
   }
 
   .site-foot__link {
-    letter-spacing: 0.12em;
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
   }
 
   .split__cell {
-    padding: 36px 40px;
+    padding: var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);
     color: inherit;
     display: block;
     transition: background 0.15s;
@@ -589,8 +589,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .split__swatches {
     display: flex;
-    gap: 4px;
-    margin: 20px 0;
+    gap: var(--al-semantic-space-2xs);
+    margin: var(--al-semantic-space-md) 0;
     align-items: center;
   }
 
@@ -620,8 +620,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .split__aa {
-    font: 700 26px/1 var(--al-semantic-typography-font-family-primary);
-    margin-left: 12px;
+    font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
+    margin-left: var(--al-semantic-space-sm);
     width: auto !important;
     height: auto !important;
   }
@@ -634,7 +634,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     }
 
     .hero {
-      padding: 40px 20px;
+      padding: var(--al-semantic-space-3xl) var(--al-semantic-space-md);
     }
 
     .split__cell--second {

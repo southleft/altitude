@@ -253,19 +253,19 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 
 <style>
   .mat-lede {
-    margin: 0 0 24px;
+    margin: 0 0 var(--al-semantic-space-lg);
     max-width: 640px;
   }
 
   .mat-foot {
-    margin: 12px 0 8px;
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
     color: var(--al-semantic-color-content-weak);
     max-width: 640px;
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .mat-phases-wrap {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .mat-phases {
@@ -275,8 +275,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   .mat-phase {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 16px 20px;
+    gap: var(--al-semantic-space-xs);
+    padding: var(--al-semantic-space) var(--al-semantic-space-md);
     border: 1px solid var(--al-semantic-color-border-weak);
     min-width: 128px;
     color: inherit;
@@ -288,8 +288,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   }
 
   .mat-phase__count {
-    font: 600 28px/1 var(--al-semantic-typography-font-family-primary);
-    letter-spacing: -0.02em;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
   }
 
   /*
@@ -301,7 +301,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
    */
   .mat-table {
     border-top: 1px solid var(--al-semantic-color-border-strong);
-    margin-bottom: 40px;
+    margin-bottom: var(--al-semantic-space-3xl);
     overflow-x: auto;
   }
 
@@ -311,26 +311,26 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     grid-template-columns:
       minmax(180px, 2fr) 92px 110px 132px
       repeat(var(--mat-flags), 68px) minmax(130px, 1fr);
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
     align-items: center;
-    padding: 10px 0;
+    padding: var(--al-semantic-space-sm) 0;
     border-bottom: 1px solid var(--al-semantic-color-border-weak);
     min-width: 900px;
   }
 
   .mat-table__head {
-    font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.12em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);
-    padding: 12px 0;
+    padding: var(--al-semantic-space-sm) 0;
   }
 
   .mat-table__name {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font: 500 13px/1.3 var(--al-semantic-typography-font-family-primary);
+    gap: var(--al-semantic-space-2xs);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-sm)/1.3 var(--al-semantic-typography-font-family-primary);
     color: inherit;
     text-decoration: none;
   }
@@ -340,12 +340,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   }
 
   .mat-table__tag {
-    font: 400 10px/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
   }
 
   .mat-table__cell {
-    font: 400 11px/1.4 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.4 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -355,7 +355,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
    * column header three rows up, screen reader or not.
    */
   .mat-flag {
-    font-size: 13px;
+    font-size: var(--al-semantic-typography-font-size-sm);
     color: var(--al-semantic-color-border-strong);
     text-align: center;
   }

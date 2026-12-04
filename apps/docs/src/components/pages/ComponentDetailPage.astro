@@ -455,14 +455,14 @@ const installPaths = [
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .detail-title {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin: 14px 0 8px;
+    gap: var(--al-semantic-space);
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
     flex-wrap: wrap;
   }
 
@@ -471,16 +471,16 @@ const installPaths = [
   }
 
   .detail-lede {
-    margin: 0 0 36px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     max-width: 640px;
   }
 
   .detail-install {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .detail-install figcaption {
-    margin: 0 0 6px;
+    margin: 0 0 var(--al-semantic-space-xs);
   }
 
   .detail-install pre {
@@ -491,7 +491,7 @@ const installPaths = [
 
   .detail-install-note,
   .detail-js-note {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
     max-width: 680px;
     color: var(--al-semantic-color-content-weak);
   }
@@ -501,7 +501,7 @@ const installPaths = [
   }
 
   .detail-deprecated {
-    margin-top: -24px;
+    margin-top: calc(-1 * var(--al-semantic-space-lg));
   }
 
   .hook-table .spec-table__head,
@@ -518,12 +518,12 @@ const installPaths = [
     .hook-table .spec-table__head,
     .hook-table .spec-table__row {
       grid-template-columns: 1fr;
-      gap: 4px;
+      gap: var(--al-semantic-space-2xs);
     }
   }
 
   .detail-source {
-    padding: 20px 0 64px;
+    padding: var(--al-semantic-space-md) 0 var(--al-semantic-space-4xl);
     border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 </style>

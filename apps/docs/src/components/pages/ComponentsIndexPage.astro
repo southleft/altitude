@@ -124,21 +124,21 @@ const { registry, site, href } = context;
   }
 
   .components-head .micro {
-    padding-bottom: 16px;
+    padding-bottom: var(--al-semantic-space);
   }
 
   .components-lede {
-    margin: 0 0 32px;
+    margin: 0 0 var(--al-semantic-space-2xl);
     max-width: 560px;
   }
 
   .index-search {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
     border: 1px solid var(--al-semantic-color-border-strong);
-    padding: 10px 14px;
-    margin-bottom: 16px;
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+    margin-bottom: var(--al-semantic-space);
     max-width: 560px;
   }
 
@@ -151,7 +151,7 @@ const { registry, site, href } = context;
 
   /* The wrapper owns the margin a display:contents layout host cannot. */
   .index-phases-wrap {
-    margin-bottom: 40px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .index-search input {
@@ -160,7 +160,7 @@ const { registry, site, href } = context;
     border: none;
     background: transparent;
     color: var(--al-semantic-color-content);
-    font: 400 13px/20px var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
     padding: 0;
   }
 

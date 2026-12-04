@@ -252,30 +252,30 @@ const outsideScope = untracked.kind === 'outside-scope';
 
 <style>
   .parity {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .parity__row + .parity__row {
-    margin-top: 26px;
-    padding-top: 26px;
+    margin-top: var(--al-semantic-space-xl);
+    padding-top: var(--al-semantic-space-xl);
     border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .parity__head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
     flex-wrap: wrap;
   }
 
   .parity__project {
-    font: 500 12px/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: 0.08em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
   }
 
   .parity__blurb {
-    margin: 12px 0 0;
-    font: 400 13px/21px var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space-sm) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
     color: var(--al-semantic-color-content-weak);
     max-width: 640px;
   }
@@ -283,39 +283,39 @@ const outsideScope = untracked.kind === 'outside-scope';
   .parity__facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px 20px;
-    margin: 18px 0 0;
-    padding: 14px 0 0;
+    gap: var(--al-semantic-space) var(--al-semantic-space-md);
+    margin: var(--al-semantic-space-md) 0 0;
+    padding: var(--al-semantic-space) 0 0;
     border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .parity__facts dt {
-    margin-bottom: 6px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .parity__facts dd {
     margin: 0;
-    font: 400 11px/16px var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   }
 
   .parity__basis {
-    margin: 16px 0 0;
-    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
     color: var(--al-semantic-color-content-weak);
     max-width: 640px;
   }
 
   .parity__diff {
-    margin: 20px 0 0;
+    margin: var(--al-semantic-space-md) 0 0;
   }
 
   .parity__note,
   .parity__caveat {
-    margin: 16px 0 0;
-    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
     color: var(--al-semantic-color-content-weak);
     border-left: 2px solid var(--al-semantic-color-border-weak);
-    padding-left: 12px;
+    padding-left: var(--al-semantic-space-sm);
     max-width: 640px;
   }
 

@@ -415,25 +415,25 @@ const fullLayout = [
 
 <style>
   .util-lede {
-    margin: 0 0 24px;
+    margin: 0 0 var(--al-semantic-space-lg);
     max-width: 620px;
   }
 
   .util-foot {
-    margin: 8px 0 64px;
+    margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space-4xl);
     color: var(--al-semantic-color-content-weak);
     max-width: 620px;
   }
 
   .util-h2 {
-    margin: 36px 0 10px;
-    font-size: 14px;
-    line-height: 20px;
+    margin: var(--al-semantic-space-3xl) 0 var(--al-semantic-space-sm);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    line-height: var(--al-semantic-typography-line-height-sm);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .util-bps-wrap {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .util-bps {
@@ -443,8 +443,8 @@ const fullLayout = [
   .util-bp {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px 16px;
+    gap: var(--al-semantic-space-2xs);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
     border: 1px solid var(--al-semantic-color-border-weak);
     min-width: 132px;
   }
@@ -456,8 +456,8 @@ const fullLayout = [
    */
   .util-demo {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 18px;
-    margin-bottom: 2px;
+    padding: var(--al-semantic-space-md);
+    margin-bottom: var(--al-semantic-space-3xs);
     background: var(--al-semantic-color-background);
   }
 
@@ -469,15 +469,15 @@ const fullLayout = [
   .util-po {
     background: var(--al-semantic-color-content-primary);
     color: var(--al-semantic-color-background-weak);
-    font: 500 11px/1 var(--al-semantic-typography-font-family-mono);
-    padding: 18px 10px;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-sm);
     text-align: center;
     display: grid;
     place-items: center;
   }
 
   .util-code {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   @media (max-width: 1000px) {

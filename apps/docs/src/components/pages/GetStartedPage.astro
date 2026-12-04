@@ -107,7 +107,7 @@ const start = quickStart(context);
 
 <style>
   .gs-lede {
-    margin: 0 0 36px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     max-width: 680px;
   }
 
@@ -118,20 +118,20 @@ const start = quickStart(context);
   }
 
   .gs-step {
-    margin: 0 0 36px;
+    margin: 0 0 var(--al-semantic-space-3xl);
   }
 
   .gs-body {
     max-width: 720px;
-    margin: 0 0 12px;
+    margin: 0 0 var(--al-semantic-space-sm);
   }
 
   .gs-code {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .gs-code figcaption {
-    margin: 0 0 6px;
+    margin: 0 0 var(--al-semantic-space-xs);
   }
 
   .gs-code pre,
@@ -142,7 +142,7 @@ const start = quickStart(context);
   }
 
   .gs-foot {
-    margin: 16px 0 48px;
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-3xl);
     max-width: 680px;
     color: var(--al-semantic-color-content-weak);
   }
@@ -151,49 +151,49 @@ const start = quickStart(context);
      never reaches it — :global() under one wrapper, as on the Migration page. */
   .gs-guide {
     max-width: 780px;
-    margin-bottom: 64px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .gs-guide :global(h1) {
-    font: 600 28px/36px var(--al-semantic-typography-font-family-primary);
-    letter-spacing: -0.02em;
-    margin: 8px 0 16px;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-xl)/var(--al-semantic-typography-line-height-xl) var(--al-semantic-typography-font-family-primary);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space);
   }
 
   .gs-guide :global(h2) {
-    font: 600 20px/28px var(--al-semantic-typography-font-family-primary);
-    letter-spacing: -0.01em;
-    margin: 44px 0 12px;
-    padding-top: 18px;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-md)/var(--al-semantic-typography-line-height-md) var(--al-semantic-typography-font-family-primary);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    margin: var(--al-semantic-space-3xl) 0 var(--al-semantic-space-sm);
+    padding-top: var(--al-semantic-space-md);
     border-top: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .gs-guide :global(h3) {
-    font: 600 14px/22px var(--al-semantic-typography-font-family-primary);
-    margin: 28px 0 10px;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space-xl) 0 var(--al-semantic-space-sm);
   }
 
   .gs-guide :global(p),
   .gs-guide :global(li),
   .gs-guide :global(blockquote) {
-    font: 400 14px/24px var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
   }
 
   .gs-guide :global(p) {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .gs-guide :global(blockquote) {
-    margin: 0 0 16px;
-    padding-left: 14px;
+    margin: 0 0 var(--al-semantic-space);
+    padding-left: var(--al-semantic-space);
     border-left: 2px solid var(--al-semantic-color-border-strong);
     color: var(--al-semantic-color-content-weak);
   }
 
   .gs-guide :global(ul),
   .gs-guide :global(ol) {
-    margin: 0 0 18px;
-    padding-left: 22px;
+    margin: 0 0 var(--al-semantic-space-md);
+    padding-left: var(--al-semantic-space-lg);
   }
 
   .gs-guide :global(a) {
@@ -201,18 +201,18 @@ const start = quickStart(context);
   }
 
   .gs-guide :global(code) {
-    font: 400 12px/1.5 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
     background: var(--al-semantic-color-background);
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 1px 5px;
+    padding: 1px var(--al-semantic-space-2xs);
   }
 
   .gs-guide :global(pre) {
-    margin: 0 0 20px;
-    font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
+    margin: 0 0 var(--al-semantic-space-md);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
     background: var(--al-semantic-color-background);
     color: var(--al-semantic-color-content);
-    padding: 18px 20px;
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-md);
     overflow-x: auto;
     white-space: pre;
   }
@@ -228,14 +228,14 @@ const start = quickStart(context);
   .gs-guide :global(table) {
     width: 100%;
     border-collapse: collapse;
-    margin: 0 0 20px;
-    font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
+    margin: 0 0 var(--al-semantic-space-md);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
   }
 
   .gs-guide :global(th),
   .gs-guide :global(td) {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 6px 10px;
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
     text-align: left;
     vertical-align: top;
   }

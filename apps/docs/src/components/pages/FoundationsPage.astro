@@ -450,12 +450,12 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
 
 <style>
   .foundations-note {
-    margin: 0 0 12px;
+    margin: 0 0 var(--al-semantic-space-sm);
     color: var(--al-semantic-color-content-weak);
   }
 
   .foundations-lede {
-    margin: 0 0 44px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     max-width: 640px;
   }
 
@@ -464,7 +464,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   }
 
   .tier-rule-note {
-    margin-bottom: 28px;
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   /* EXEMPT: TABULAR rows (R4) — four columns of tier facts. */
@@ -480,7 +480,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   }
 
   .tok-table {
-    margin-bottom: 28px;
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   /* EXEMPT: TABULAR rows (R4) — token / specimen / light / dark. */
@@ -491,12 +491,12 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   }
 
   .group-label {
-    margin: 8px 0 0;
+    margin: var(--al-semantic-space-xs) 0 0;
   }
 
   .tok-specimen {
     display: flex;
-    gap: 4px;
+    gap: var(--al-semantic-space-2xs);
     align-items: center;
     min-height: 24px;
   }
@@ -531,7 +531,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   }
 
   .ramp {
-    margin-bottom: 28px;
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   /* EXEMPT: card-internal head (label + prefix on a repeating ramp row), not
@@ -540,13 +540,13 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 8px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   /* EXEMPT: decorative swatch strip — kept as CSS. */
   .ramp__steps {
     display: flex;
-    gap: 2px;
+    gap: var(--al-semantic-space-3xs);
   }
 
   .ramp__step {
@@ -567,16 +567,16 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
 
   .ramp__name {
     display: block;
-    font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
-    margin-top: 6px;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    margin-top: var(--al-semantic-space-xs);
     color: var(--al-semantic-color-content);
   }
 
   .ramp__value {
     display: block;
-    font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
-    margin-top: 3px;
+    margin-top: var(--al-semantic-space-2xs);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -586,12 +586,12 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   .type-row {
     display: grid;
     grid-template-columns: 220px 220px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--al-semantic-space);
     align-items: baseline;
   }
 
   .type-row {
-    padding: 16px 0;
+    padding: var(--al-semantic-space) 0;
     border-bottom: 1px solid var(--al-semantic-color-border-weak);
     overflow: hidden;
   }
@@ -635,14 +635,14 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   .hook-index {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 0 24px;
-    margin-bottom: 64px;
+    gap: 0 var(--al-semantic-space-lg);
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .hook-index__item {
     display: flex;
     justify-content: space-between;
-    padding: 8px 0;
+    padding: var(--al-semantic-space-xs) 0;
     border-top: 1px solid var(--al-semantic-color-border-weak);
     color: var(--al-semantic-color-content);
     text-decoration: none;
@@ -662,7 +662,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     .type-roles .spec-table__head,
     .type-row {
       grid-template-columns: 1fr;
-      gap: 4px;
+      gap: var(--al-semantic-space-2xs);
     }
   }
 </style>

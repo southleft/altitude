@@ -103,7 +103,7 @@ const roots = patternRootsFor(context);
 
 <style>
   .pat-lede {
-    margin: 0 0 32px;
+    margin: 0 0 var(--al-semantic-space-2xl);
     max-width: 680px;
   }
 
@@ -116,7 +116,7 @@ const roots = patternRootsFor(context);
      screens by default). Its host is `display: contents`, so the wrapper
      owns the box: this only spaces the list from what follows. */
   .pat-list {
-    margin-bottom: 48px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .pat-card {
@@ -130,22 +130,22 @@ const roots = patternRootsFor(context);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: var(--al-semantic-space-sm);
+    margin-bottom: var(--al-semantic-space);
   }
 
   .pat-card__copy {
-    margin: 10px 0 0;
+    margin: var(--al-semantic-space-sm) 0 0;
     color: var(--al-semantic-color-content-weak);
   }
 
   .pat-card__warn {
-    margin: 12px 0 0;
+    margin: var(--al-semantic-space-sm) 0 0;
     color: var(--al-semantic-color-content);
   }
 
   .pat-skipped {
-    margin: 0 0 48px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     color: var(--al-semantic-color-content-weak);
   }
 </style>

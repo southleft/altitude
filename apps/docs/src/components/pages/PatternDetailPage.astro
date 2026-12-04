@@ -114,41 +114,41 @@ const { href, project } = context;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .pat-title {
-    margin: 14px 0 8px;
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
   }
 
   .pat-lede {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
     max-width: 680px;
   }
 
   .pat-uses {
-    margin: 0 0 36px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     max-width: 780px;
   }
 
   .pat-story {
-    margin: 0 0 44px;
+    margin: 0 0 var(--al-semantic-space-3xl);
   }
 
   .pat-story__lede {
     max-width: 680px;
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .pat-stage {
     border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 40px 24px 24px;
+    padding: var(--al-semantic-space-3xl) var(--al-semantic-space-lg) var(--al-semantic-space-lg);
   }
 
   .pat-problems {
-    margin: 12px 0 0;
-    padding-left: 18px;
-    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space-sm) 0 0;
+    padding-left: var(--al-semantic-space-md);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -158,17 +158,17 @@ const { href, project } = context;
   }
 
   .pat-code {
-    margin: 14px 0 0;
+    margin: var(--al-semantic-space) 0 0;
   }
 
   .pat-code pre {
-    margin: 8px 0 0;
+    margin: var(--al-semantic-space-xs) 0 0;
     white-space: pre-wrap;
     overflow-x: auto;
   }
 
   .detail-source {
-    padding: 20px 0 64px;
+    padding: var(--al-semantic-space-md) 0 var(--al-semantic-space-4xl);
     border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 </style>
