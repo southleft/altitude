@@ -43,6 +43,6 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 ## Next (handoff)
 - Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
 - #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
-- Local docs build: the root `node_modules` holds ~1,390 stale npm-era dirs (Aug 2025; old `cookie`, `zod`, `github-slugger`) that break astro prerender. CI is clean; locally, clearing them or a fresh clone fixes it.
+- Local builds: use the `.nvmrc` Node (22.22.3). A clean `node_modules` (2026-12-04) exposed an undeclared `postcss` dependency, now declared; `build:all` passes.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
 
