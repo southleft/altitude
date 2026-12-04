@@ -80,6 +80,115 @@
     {
       "name": "--al-letter-spacing-1",
       "reason": "TOK-19: letter-spacing primitives emit a valid length, as the preset companions always did (1% -> 0.01em, 0 -> normal). CSS letter-spacing rejected the old percentage, so a reader got no tracking."
+    },
+    {
+      "name": "--al-theme-color-background-neutral-weak",
+      "scheme": "light",
+      "reason": "2026-12-04, intended (owner decision): the neutral background ladder runs one way in each scheme, as in Mortar, so the contrast axis can slide along it. Light is now weaker light.0, weak light.50 (page), @ light.100 (card), strong light.200, stronger light.300; it used to be page light.100, card white, strong light.100 (weak and strong identical), so it ran backwards and contrast had nothing to slide along. Dark is unchanged."
+    },
+    {
+      "name": "--al-theme-color-background-neutral-default",
+      "scheme": "light",
+      "reason": "2026-12-04, intended (owner decision): the neutral background ladder runs one way in each scheme, as in Mortar, so the contrast axis can slide along it. Light is now weaker light.0, weak light.50 (page), @ light.100 (card), strong light.200, stronger light.300; it used to be page light.100, card white, strong light.100 (weak and strong identical), so it ran backwards and contrast had nothing to slide along. Dark is unchanged."
+    },
+    {
+      "name": "--al-theme-color-background-neutral-strong",
+      "scheme": "light",
+      "reason": "2026-12-04, intended (owner decision): the neutral background ladder runs one way in each scheme, as in Mortar, so the contrast axis can slide along it. Light is now weaker light.0, weak light.50 (page), @ light.100 (card), strong light.200, stronger light.300; it used to be page light.100, card white, strong light.100 (weak and strong identical), so it ran backwards and contrast had nothing to slide along. Dark is unchanged."
+    },
+    {
+      "name": "--al-theme-color-background-neutral-bold",
+      "scheme": "light",
+      "reason": "2026-12-04, intended (owner decision): the neutral background ladder runs one way in each scheme, as in Mortar, so the contrast axis can slide along it. Light is now weaker light.0, weak light.50 (page), @ light.100 (card), strong light.200, stronger light.300; it used to be page light.100, card white, strong light.100 (weak and strong identical), so it ran backwards and contrast had nothing to slide along. Dark is unchanged."
+    },
+    {
+      "name": "--al-theme-color-body-background",
+      "scheme": "light",
+      "reason": "2026-12-04, intended (owner decision): the neutral background ladder runs one way in each scheme, as in Mortar, so the contrast axis can slide along it. Light is now weaker light.0, weak light.50 (page), @ light.100 (card), strong light.200, stronger light.300; it used to be page light.100, card white, strong light.100 (weak and strong identical), so it ran backwards and contrast had nothing to slide along. Dark is unchanged."
+    },
+    {
+      "name": "--al-theme-size-control",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-size-control-lg",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-size-control-sm",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-super",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-xl",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-xs",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-xxl",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-xxs",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-xxxl",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "--al-theme-space-xxxs",
+      "axis": "density",
+      "mode": "compact",
+      "reason": "2026-12-04, intended (owner decision): density follows Mortar and Figma. compact moves EVERY space rung and the control heights one primitive step down (it used to move only sm, md and lg, which broke the rhythm: compact md equalled xs)."
+    },
+    {
+      "name": "(context)",
+      "axis": "density",
+      "mode": "cozy",
+      "reason": "2026-12-04, intended (owner decision): density modes are Mortar's default / compact / comfortable. cozy is removed; comfortable is now roomier than the default rather than being it."
+    },
+    {
+      "name": "(context)",
+      "axis": "contrast",
+      "mode": "more",
+      "reason": "2026-12-04, intended (owner decision, 'match Mortar exactly'): contrast is Mortar's surface window (weak / default / strong, sliding the background ladder). The accessibility mode 'more' (disabled opacity 1, currentColor borders) is removed with no replacement."
+    },
+    {
+      "name": "(context)",
+      "axis": "contrast",
+      "mode": "normal",
+      "reason": "2026-12-04, intended: contrast's default is the colour scheme itself (Mortar's defaultSource), so there is no 'normal' mode and no rule for it."
     }
   ]
 }

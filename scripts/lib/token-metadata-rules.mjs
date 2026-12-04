@@ -221,13 +221,13 @@ const LADDER = '`weakest · weaker · weak · @ · strong · stronger · stronge
 const semanticColourRules = () => {
   const r = {
     'semantic.color.background':
-      `Tier-2 surface fill on the neutral ladder, ${LADDER}. background.@ is the card surface, background.weak the page canvas. ` +
-      'Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth.',
+      `Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). ` +
+      'background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. ' +
+      'The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar.',
     'semantic.color.content':
       `Tier-2 text and icon colour on the neutral ladder, ${LADDER}. content.@ is body copy, content.weak secondary text.`,
     'semantic.color.border':
-      `Tier-2 border and divider colour on the neutral ladder, ${LADDER}; plus focus-ring, the focus indicator (draw it with the focus-ring recipe). ` +
-      'At contrast="more" border.@ becomes currentColor.',
+      `Tier-2 border and divider colour on the neutral ladder, ${LADDER}; plus focus-ring, the focus indicator (draw it with the focus-ring recipe).`,
     'semantic.color.shadow': 'Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR).',
     'semantic.color.transparent': 'Tier-2 translucent fills: none (no fill), weak (a light wash), backdrop (the scrim behind a modal).',
     'semantic.color.data-viz': 'Polarity and de-emphasis mark colours for charts: positive, negative, muted.',
@@ -334,8 +334,8 @@ export const FAMILY_USAGE_RULES = {
 
   'semantic.size.icon': 'Icon box sizes, xs through xxxl plus the unsuffixed default. Legal CSS surface: width, height (set together on <al-icon>).',
   'semantic.size.max-width': 'Content-measure scale (xs, sm, prose, md, lg, the unsuffixed default, xl, xxl), read by <al-layout variant="constrained"> for its size steps. Legal CSS surface: max-width.',
-  'semantic.opacity': 'disabled: 0.40 at contrast="normal", raised to 1.00 (tier-1 opacity.100) at contrast="more". Both values are the modes of the contrast axis, tier-2/axis/contrast/normal.json and more.json, emitted as <al-theme> host rules. Legal CSS surface: opacity, on any component signalling a disabled state. The chart area wash lives one level down, in semantic.opacity.data-viz.',
-  'semantic.size.height': 'Control heights for interactive form controls (button, input, select, search, stepper): control-sm, control and control-lg. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size.',
+  'semantic.opacity': 'disabled: 0.40, the whole-element opacity of any component signalling a disabled state. Legal CSS surface: opacity. The chart area wash lives one level down, in semantic.opacity.data-viz.',
+  'semantic.size.height': 'Control heights for interactive form controls (button, input, select, search, stepper): sm, the unsuffixed default and lg; <al-theme density="compact"> moves each one primitive step down. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size.',
   'semantic.z-index': 'Stacking order by role. Page layers: base, dropdown and sticky (400), fixed, modal-backdrop, popover and toast (500), modal, tooltip and top (above everything). Several roles share a number because they keep their v2 values; pick by role, not by number. Legal CSS surface: z-index.',
   'semantic.z-index.raised': 'A part lifted over its neighbours inside a component (a focused control, a slider thumb, a pinned header row, a badge over its anchor): @ 100, strong 200, stronger 300, strongest 400. Shadow DOM does not isolate stacking, so these still compete with page layers. Legal CSS surface: z-index.',
   'semantic.typography.font-family': 'Type face by role: primary (UI), secondary (display), mono (metadata: table headers, token names, timestamps). Legal CSS surface: font-family. A whole text style is a typography preset (recipe, #106); read an atom only to set one property.',
@@ -353,7 +353,7 @@ export const FAMILY_USAGE_RULES = {
   'recipe.overlay': 'Tier 3 recipe: modal surfaces (dialog, drawer, command palette) and their backdrop. Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
   'recipe.dropdown-panel': 'Tier 3 recipe: the fill and lift of anchored panels (dropdown panel, popover). Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
   'recipe.typography': 'Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md).',
-  'semantic.space': 'Semantic spacing scale, xxxs through xxxl plus super and the unsuffixed default. sm, md and lg are also the density-owned roles that <al-theme density> retunes. Legal CSS surface: margin, padding, gap.',
+  'semantic.space': 'Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density="compact"> moves each one primitive step down, "comfortable" one step up, as in Mortar. Legal CSS surface: margin, padding, gap.',
 
   // ---- tier-2 typography roles ----
   'theme.typography.body.lg': typographyRole('body', 'lg'),

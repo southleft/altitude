@@ -1,0 +1,119 @@
+{
+  "$description": "<al-theme contrast=\"weak\"> (or data-al-contrast=\"weak\" on any element). Slides the neutral background window one rung toward the quiet end of the colour scheme's ladder, as in Mortar and Figma.",
+  "$extensions": {
+    "org.altitude.axis": {
+      "axis": "contrast",
+      "attribute": "contrast",
+      "mode": "weak",
+      "default": false
+    }
+  },
+  "semantic": {
+    "color": {
+      "background": {
+        "weak": {
+          "$value": "{semantic.color.background.weaker}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "d867a297-2ed6-4bd3-a42a-add545073ff4"
+            }
+          }
+        },
+        "@": {
+          "$value": "{semantic.color.background.weak}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "190bead7-a402-4841-a06d-eab907e674a2"
+            }
+          }
+        },
+        "strong": {
+          "$value": "{semantic.color.background.@}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "8d6cb174-4b55-484c-805a-c99649fbf5ea"
+            }
+          }
+        }
+      }
+    }
+  }
+}

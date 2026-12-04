@@ -7,18 +7,16 @@
       globalThis.alAutoRegistry = true;
     </script>
     <!--
-      Deliberately no page-level background override (unlike scoped.css, which
-      hardcodes #0b0b0b for the multi-brand screenshot). `body`'s background
-      must stay whatever `--al-theme-color-body-background` resolves to
-      (base.scss:27), because scripts/verify-contrast-axis.mjs measures the
-      REAL rendered contrast of a disabled `<al-field-note>` against it —
-      overriding it here would measure the harness's chrome, not the token.
+      main.css FIRST, then the design system's bundle, as every consumer loads
+      them. The contrast window lives in the bundle (it is a document rule on
+      [data-al-contrast]), so a page without a bundle has no contrast axis.
     -->
     <link rel="stylesheet" href="../../../libs/al-web-components/dist/css/main.css" />
+    <link rel="stylesheet" href="../../../libs/al-web-components/dist/css/css/project/altitude.css" />
     <style>
       body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
-      .col { display: inline-block; vertical-align: top; margin: 0 1.5rem 1.5rem 0; }
-      .col h2 { font: 600 0.75rem/1.4 system-ui, sans-serif; margin: 0 0 0.5rem; }
+      [data-probe] { display: inline-block; vertical-align: top; margin: 0 1rem 1rem 0; }
+      [data-rung] { display: block; width: 48px; height: 16px; }
     </style>
   </head>
   <body>

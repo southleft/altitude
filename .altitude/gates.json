@@ -1691,7 +1691,7 @@
       "id": "test:contrast-axis",
       "npmScript": "test:contrast-axis",
       "command": "pnpm run test:contrast-axis",
-      "purpose": "Behavioural verification for <al-theme contrast> - proves contrast='more' raises the disabled opacity on a REAL rendered component and clears WCAG AA in both modes, and that nesting resets rather than inherits.",
+      "purpose": "Behavioural verification for the contrast axis (Mortar's surface window): weak / strong slide the neutral background window one rung in both schemes, on a host with a mode and on a plain data-al-contrast element, and nesting inherits, resets with default, and keeps the window inside a nested data-al-mode region. Reads painted colours, so a rule that loses the cascade fails.",
       "purposeSource": "package.json-comment",
       "needs": [
         "install",

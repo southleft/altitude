@@ -12,8 +12,8 @@
  *
  * Choices persist in localStorage (`al-docs-theme` for the scheme, shared with
  * the sidebar switch; `al-docs-axes` for the rest). An axis left at its
- * default removes the attribute, so the project's own default (Southleft's
- * `contrast="more"`) still applies.
+ * default removes the attribute, so a project's own configured axis value
+ * still applies.
  */
 import { PROJECTS } from '../lib/projects.mjs';
 import { contextFor } from '../lib/context.mjs';
@@ -53,15 +53,16 @@ const systems = PROJECTS.map((candidate) => ({
     </al-select>
     <al-select label="Density" data-setting="density">
       <al-list>
-        <al-list-item value="comfortable">Comfortable</al-list-item>
-        <al-list-item value="cozy">Cozy</al-list-item>
+        <al-list-item value="default">Default</al-list-item>
         <al-list-item value="compact">Compact</al-list-item>
+        <al-list-item value="comfortable">Comfortable</al-list-item>
       </al-list>
     </al-select>
     <al-select label="Contrast" data-setting="contrast">
       <al-list>
-        <al-list-item value="normal">Normal</al-list-item>
-        <al-list-item value="more">More</al-list-item>
+        <al-list-item value="weak">Weak</al-list-item>
+        <al-list-item value="default">Default</al-list-item>
+        <al-list-item value="strong">Strong</al-list-item>
       </al-list>
     </al-select>
     <al-select label="Motion" data-setting="motion">
@@ -115,7 +116,7 @@ const systems = PROJECTS.map((candidate) => ({
     shape: host?.getAttribute('shape') ?? null,
   };
   /** What each select shows when the axis attribute is absent. */
-  const UNSET: Record<Axis, string> = { density: 'comfortable', contrast: 'normal', motion: 'system', shape: 'default' };
+  const UNSET: Record<Axis, string> = { density: 'default', contrast: 'default', motion: 'system', shape: 'default' };
 
   const read = (): Partial<Record<Axis, string>> => {
     try {

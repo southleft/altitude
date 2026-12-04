@@ -88,20 +88,20 @@ one loaded last wins**. Load `main.css` first and the system stylesheet after
 it. Reversed, a Southleft page renders Altitude's type, radii and dark
 colours, even under `data-al-mode="light"` (measured 2026-11-29). A bundler
 that reorders CSS can do the same: the docs site, where Astro appends its own
-bundle last, puts `data-al-project="<id>"` on its `<al-theme>`. Each bundle
-also declares its values on `[data-al-project='<id>']`, and the nearest
-declaration wins whatever the source order. The cost: a document rule on the
-theme host beats the host's own axis rules, so `contrast="more"` on that same
-element changes nothing — set it on a nested `<al-theme>` instead.
+bundle last, must link `main.css` itself, ahead of the bundle (the docs site
+does). Each bundle also declares its values on `[data-al-project='<id>']`, for
+a page that must host two systems; don't put that attribute on an `<al-theme>`
+whose axes you set, because the bundle's rule on that element outranks the
+host's own axis rules.
 
 The stylesheet's `:root` default is dark, and `<al-theme>` renders no box
 (`display: contents`), so it does not repaint the page background. A light page
 sets `data-al-mode="light"` on `<html>` as well as on its outermost
 `<al-theme>`; without it, light content sits on a dark page body.
 
-A nested `<al-theme>` inherits every axis it does not set, `mode` included,
-except `contrast`, which resets to `normal` unless it also sets `more`. An
-outermost host with no mode on it or above it renders `light`.
+A nested `<al-theme>` inherits every axis it does not set, `mode` and
+`contrast` included. An outermost host with no mode on it or above it renders
+`light`.
 
 ### One design system per page
 
@@ -249,7 +249,7 @@ stats generator.
 ## 4. New props on existing components
 
 - `<al-theme>` props: `mode` (light|dark), `density`
-  (compact|cozy|comfortable), `contrast` (normal|more), `motion`
+  (default|compact|comfortable), `contrast` (weak|default|strong), `motion`
   (full|reduced|expressive — falls back to `prefers-reduced-motion`), `shape`
   (default|sharp|pill). There is no `brand` (§1).
 - `<al-theme-switcher>` adds `scopedOnly` to suppress the legacy
@@ -668,6 +668,23 @@ What to change:
    `tier-01-primitive/brand/<brand>/` (whole restated ramps) and
    `tier-02-semantic/brand/<brand>/` (reasoned rebinds). See
    [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) §6.
+
+### Theme axes and surfaces follow Mortar (these DO change rendering)
+
+- **Density** is `default | compact | comfortable`. `compact` moves every
+  spacing rung and the control heights one step down; `comfortable` moves the
+  spacing one step up. `cozy` is gone: use `compact`. A `density="comfortable"`
+  you wrote to mean "the default" now spaces things out; remove it.
+- **Contrast** is `weak | default | strong`: a surface window that slides the
+  neutral backgrounds (page, card, raised) one rung quieter or louder. It also
+  works as `data-al-contrast` on any element. `contrast="more"` is removed with
+  no replacement (disabled content stays at 0.4 opacity); delete it.
+- **The light background ladder runs one way**, lighter toward `weaker`:
+  `background-weaker` #ffffff (new), `-weak` #f8f7f4 (the page), the default
+  #f1f0ea (cards), `-strong` #d5d3cc, `-stronger` #bdbbb2. Light cards are no
+  longer white; a surface that must stay white reads
+  `--al-semantic-color-background-weaker`. Dark is unchanged apart from the new
+  `weaker` rung. [`.altitude/AXES.md`](./.altitude/AXES.md) §2.4-2.5.
 
 ### Every v2 name
 

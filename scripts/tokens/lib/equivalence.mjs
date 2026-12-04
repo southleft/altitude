@@ -62,7 +62,11 @@ export function compare({ baseline, current, renameMap, allow = [] }) {
 
   for (const key of baseline.contexts) {
     if (!current.contexts.includes(key)) {
-      drift.push({ key, name: '(context)', was: 'captured', now: 'missing' });
+      // A context whose axis mode was removed on purpose is declared as
+      // { name: '(context)', axis, mode, reason }, like any intended change.
+      const a = allowed(allow, '(context)', key);
+      if (a) used.add(a);
+      else drift.push({ key, name: '(context)', was: 'captured', now: 'missing' });
       continue;
     }
     const ctx = parseKey(key);

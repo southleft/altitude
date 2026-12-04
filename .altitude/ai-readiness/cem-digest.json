@@ -6939,13 +6939,13 @@
       },
       {
         "name": "density",
-        "type": "'compact' | 'cozy' | 'comfortable'",
-        "description": "Spacing density: `compact` and `cozy` shrink the `--al-semantic-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density."
+        "type": "'default' | 'compact' | 'comfortable' | undefined",
+        "description": "Spacing density, as in Mortar and Figma: `compact` moves every\n`--al-semantic-space-*` rung and the control heights\n(`--al-semantic-size-height-*`) one primitive step down; `comfortable`\nmoves the spacing one step up and keeps the control heights. `default`\n(or unset) is the stylesheet's own spacing. Unset, a nested host inherits\nits ancestor's density."
       },
       {
         "name": "contrast",
-        "type": "'normal' | 'more'",
-        "description": "Contrast: `more` raises `--al-semantic-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host."
+        "type": "'default' | 'weak' | 'strong' | undefined",
+        "description": "Surface contrast, as in Mortar and Figma: slides the neutral background\nwindow (`--al-semantic-color-background-weak`, the unsuffixed default and\n`-strong`) one rung along the colour scheme's ladder. `weak` moves it\ntoward the quiet end, `strong` toward the emphatic end; `default` (or\nunset) is the colour scheme's own ladder. Mirrored onto the host as\n`data-al-contrast`, which the design system's stylesheet selects on, so a\nregion can also set it with no component. Unset, a nested host inherits\nits ancestor's contrast."
       },
       {
         "name": "motion",

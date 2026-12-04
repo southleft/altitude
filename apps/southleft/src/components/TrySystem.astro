@@ -249,7 +249,7 @@ import SectionHeader from './SectionHeader.astro';
 
       // "Apply to the whole site" — real values, not a simulation: mode
       // writes the same `#sl-theme` mode attribute the header toggle uses;
-      // space maps to `<al-theme density>`'s compact/cozy axis (the closest
+      // space maps to `<al-theme density>`'s compact/comfortable axis (the closest
       // real 3-step ramp this token surface exposes); accent/radius write
       // scoped custom-property overrides directly on `#sl-theme` — the
       // same shadow-piercing technique `.altitude/AI-THEME.md` documents
@@ -293,7 +293,7 @@ import SectionHeader from './SectionHeader.astro';
         }
 
         if (spaceKey === 'compact') themeHost.setAttribute('density', 'compact');
-        else if (spaceKey === 'comfy') themeHost.setAttribute('density', 'cozy');
+        else if (spaceKey === 'comfy') themeHost.setAttribute('density', 'comfortable');
         else themeHost.removeAttribute('density');
 
         themeHost.setAttribute('mode', mode);

@@ -22,6 +22,7 @@ graph LR
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
+    decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
   end
@@ -55,6 +56,9 @@ graph LR
   decision_recipe_slots_are_never_declared --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- decision_token_conventions_follow_workiva
+  decision_theme_axes_follow_mortar --> decision_neutral_ramp_per_colour_scheme
+  decision_theme_axes_follow_mortar --- decision_token_conventions_follow_workiva
+  decision_theme_axes_follow_mortar --- component_token_architecture_tooling
   decision_token_conventions_follow_workiva --- feature_token_architecture_v3
   decision_token_names_renamed_with_compat --- feature_token_architecture_v3
   concept_component_token --- feature_token_architecture_v3
@@ -65,6 +69,7 @@ graph LR
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_extend_token_pipeline -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
+  decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12
   classDef superseded fill:#f3f4f6,stroke:#9ca3af,color:#6b7280,stroke-dasharray:4 3

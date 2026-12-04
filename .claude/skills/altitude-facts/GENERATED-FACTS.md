@@ -601,7 +601,7 @@ record in the CEM digest, cited back to its source.
 
 ## Token conventions
 
-From .altitude/ai-readiness/tokens-digest.json: 1168 tokens across 323 families.
+From .altitude/ai-readiness/tokens-digest.json: 1169 tokens across 323 families.
 
 - CSS variable prefix: `--al-`
 - Primitive: --al-primitive-* — raw values in complete ramps; emitted so a theme can write them, never read by component or app CSS (stylelint altitude/primitive-ref)

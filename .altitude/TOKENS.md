@@ -382,8 +382,8 @@ Each rule declares the v3 name and, beside it, the v2 name from the rename map
 
 | Axis | Modes (default first) | Tokens |
 |---|---|---|
-| density | comfortable, compact, cozy | `semantic.space.{sm,md,lg}` |
-| contrast | normal, more | `semantic.opacity.disabled`, `semantic.color.border.@` (`more` only; `omit` in `normal`) |
+| density | default, compact, comfortable | every `semantic.space.*` rung and `semantic.size.height.{sm,@,lg}` |
+| contrast | (colour scheme), weak, strong | `semantic.color.background.{weak,@,strong}`, re-pointed along the ladder; emitted into the project bundles on `[data-al-contrast]`, not as host rules |
 | motion | full, reduced, expressive | `semantic.animation.duration.{@,long,fast,base,slow}`, `.easing.{standard,emphasized}`, `.transition.{hover,expand,overlay,emphasis}` |
 | shape | default, sharp, pill | `semantic.border.radius.{action,control,surface,indicator}` |
 

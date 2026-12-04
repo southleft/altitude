@@ -30,8 +30,8 @@ export default {
   parameters: { status: { type: 'stable' } },
   argTypes: {
     mode: { control: 'radio', options: ['light', 'dark'] },
-    density: { control: 'radio', options: ['compact', 'cozy', 'comfortable'] },
-    contrast: { control: 'radio', options: ['normal', 'more'] },
+    density: { control: 'radio', options: ['default', 'compact', 'comfortable'] },
+    contrast: { control: 'radio', options: ['weak', 'default', 'strong'] },
     motion: { control: 'radio', options: ['full', 'reduced', 'expressive'] },
     shape: { control: 'radio', options: ['default', 'sharp', 'pill'] },
   },
@@ -85,11 +85,14 @@ export const NestedInheritsMode = () => html`
   </al-theme>
 `;
 
-/** `density` — compact and cozy shrink the sm/md/lg space steps. */
+/**
+ * `density` — `compact` moves every space rung and the control heights one
+ * primitive step down; `comfortable` moves the spacing one step up.
+ */
 export const Density = () => html`
   <al-layout variant="grid" .columns=${3} gutter="md">
     <al-theme mode="light" density="compact">${Panel()}</al-theme>
-    <al-theme mode="light" density="cozy">${Panel()}</al-theme>
+    <al-theme mode="light">${Panel()}</al-theme>
     <al-theme mode="light" density="comfortable">${Panel()}</al-theme>
   </al-layout>
 `;
@@ -103,13 +106,14 @@ export const Shape = () => html`
 `;
 
 /**
- * `contrast="more"` — neutral borders drawn in `currentColor` and disabled
- * content at full opacity (so it clears AA text contrast).
+ * `contrast` — slides the neutral background window (weak, default, strong)
+ * one rung along the colour scheme's ladder: `weak` quieter, `strong` louder.
  */
-export const ContrastMore = () => html`
-  <al-layout variant="grid" .columns=${2} gutter="md">
+export const Contrast = () => html`
+  <al-layout variant="grid" .columns=${3} gutter="md">
+    <al-theme mode="light" contrast="weak">${Panel()}</al-theme>
     <al-theme mode="light">${Panel()}</al-theme>
-    <al-theme mode="light" contrast="more">${Panel()}</al-theme>
+    <al-theme mode="light" contrast="strong">${Panel()}</al-theme>
   </al-layout>
 `;
 

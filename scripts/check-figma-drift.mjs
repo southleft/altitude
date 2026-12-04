@@ -189,7 +189,7 @@ function loadCodeEntries(tokensDir) {
   for (const file of jsonFiles(tokensDir)) {
     const rel = relative(tokensDir, file).split(sep).join('/');
     // <al-theme> axis mode files restate semantic paths per mode
-    // (compact/cozy/comfortable all name theme.space.sm). Figma has no axis
+    // (default/compact/comfortable all name semantic.space.*). Figma has no axis
     // collections yet, so reading them as `semantic` would report the
     // non-default modes as drift. Code-only until they are pushed.
     if (rel.startsWith('tier-2/axis/') || rel.startsWith('tier-02-semantic/axis/')) continue;

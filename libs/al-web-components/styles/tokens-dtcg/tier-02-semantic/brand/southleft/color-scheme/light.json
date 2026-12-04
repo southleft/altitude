@@ -95,7 +95,7 @@
               "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 surface fill on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). background.@ is the card surface, background.weak the page canvas. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth."
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -135,7 +135,7 @@
               "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 surface fill on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). background.@ is the card surface, background.weak the page canvas. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth."
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -165,7 +165,7 @@
           }
         },
         "@": {
-          "$value": "{primitive.color.neutral.light.0}",
+          "$value": "{primitive.color.neutral.light.100}",
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
@@ -175,7 +175,7 @@
               "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 surface fill on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). background.@ is the card surface, background.weak the page canvas. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth."
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -467,7 +467,7 @@
               "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -507,7 +507,7 @@
               "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -547,7 +547,7 @@
               "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -587,7 +587,7 @@
               "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -627,7 +627,7 @@
               "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe). At contrast=\"more\" border.@ becomes currentColor."
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
             },
             "com.salesforce.styling": {
               "cssProperties": [

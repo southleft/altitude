@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1168,
+  "total": 1169,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "tiers": {
@@ -101,7 +101,8 @@
         "(none: the @ default)",
         "strong",
         "stronger",
-        "weak"
+        "weak",
+        "weaker"
       ],
       "danger": [
         "(none: the @ default)",
@@ -1026,6 +1027,7 @@
     ],
     "values": {
       "altitude:dark": {
+        "al-semantic-color-background-weaker": "#000000",
         "al-semantic-color-background-weak": "#131311",
         "al-semantic-color-background": "#1d1d1a",
         "al-semantic-color-background-strong": "#3c3c35",
@@ -1162,10 +1164,11 @@
         "al-semantic-color-interaction-pressed-weak": "rgba(0, 0, 0, 0.3)"
       },
       "altitude:light": {
-        "al-semantic-color-background-weak": "#f1f0ea",
-        "al-semantic-color-background": "#ffffff",
-        "al-semantic-color-background-strong": "#f1f0ea",
-        "al-semantic-color-background-stronger": "#d5d3cc",
+        "al-semantic-color-background-weaker": "#ffffff",
+        "al-semantic-color-background-weak": "#f8f7f4",
+        "al-semantic-color-background": "#f1f0ea",
+        "al-semantic-color-background-strong": "#d5d3cc",
+        "al-semantic-color-background-stronger": "#bdbbb2",
         "al-semantic-color-background-primary-weaker": "#e9eefc",
         "al-semantic-color-background-primary-weak": "#e9eefc",
         "al-semantic-color-background-primary": "#2e5ce6",
@@ -1298,6 +1301,7 @@
         "al-semantic-color-interaction-pressed-weak": "rgba(255, 255, 255, 0.3)"
       },
       "southleft:dark": {
+        "al-semantic-color-background-weaker": "#000000",
         "al-semantic-color-background-weak": "#181714",
         "al-semantic-color-background": "#232019",
         "al-semantic-color-background-strong": "#322e26",
@@ -1434,8 +1438,9 @@
         "al-semantic-color-interaction-pressed-weak": "rgba(0, 0, 0, 0.3)"
       },
       "southleft:light": {
-        "al-semantic-color-background-weak": "#f3f1eb",
-        "al-semantic-color-background": "#fdfcfa",
+        "al-semantic-color-background-weaker": "#fdfcfa",
+        "al-semantic-color-background-weak": "#f8f6f2",
+        "al-semantic-color-background": "#f3f1eb",
         "al-semantic-color-background-strong": "#e2e0da",
         "al-semantic-color-background-stronger": "#cfc9bc",
         "al-semantic-color-background-primary-weaker": "#ffded6",
@@ -1729,28 +1734,6 @@
         }
       ],
       "altitude:light": [
-        {
-          "ladder": "al-semantic-color-background",
-          "surface": "background",
-          "role": "neutral",
-          "present": [
-            "weak",
-            "@",
-            "strong",
-            "stronger"
-          ],
-          "collisions": [
-            {
-              "steps": [
-                "weak",
-                "strong"
-              ],
-              "value": "#f1f0ea"
-            }
-          ],
-          "rungs": 4,
-          "distinctValues": 3
-        },
         {
           "ladder": "al-semantic-color-background-danger",
           "surface": "background",
@@ -5609,7 +5592,7 @@
       {
         "name": "--al-semantic-color-background",
         "value": "var(--al-primitive-color-neutral-dark-800)",
-        "description": "Background fill for the neutral role at emphasis step 2 of 4 (weak → @ → strong → stronger); resolves to #ffffff in light and #1d1d1a in dark."
+        "description": "Background fill for the neutral role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #f1f0ea in light and #1d1d1a in dark."
       },
       {
         "name": "--al-semantic-color-background-danger",
@@ -5719,12 +5702,12 @@
       {
         "name": "--al-semantic-color-background-strong",
         "value": "var(--al-primitive-color-neutral-dark-700)",
-        "description": "Background fill for the neutral role at emphasis step 3 of 4 (weak → @ → strong → stronger); resolves to #f1f0ea in light and #3c3c35 in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
+        "description": "Background fill for the neutral role at emphasis step 4 of 5 (weaker → weak → @ → strong → stronger); resolves to #d5d3cc in light and #3c3c35 in dark."
       },
       {
         "name": "--al-semantic-color-background-stronger",
         "value": "var(--al-primitive-color-neutral-dark-600)",
-        "description": "Background fill for the neutral role at emphasis step 4 of 4 (weak → @ → strong → stronger); resolves to #d5d3cc in light and #6f6b61 in dark."
+        "description": "Background fill for the neutral role at emphasis step 5 of 5 (weaker → weak → @ → strong → stronger); resolves to #bdbbb2 in light and #6f6b61 in dark."
       },
       {
         "name": "--al-semantic-color-background-success",
@@ -5779,7 +5762,12 @@
       {
         "name": "--al-semantic-color-background-weak",
         "value": "var(--al-primitive-color-neutral-dark-950)",
-        "description": "Background fill for the neutral role at emphasis step 1 of 4 (weak → @ → strong → stronger); resolves to #f1f0ea in light and #131311 in dark; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
+        "description": "Background fill for the neutral role at emphasis step 2 of 5 (weaker → weak → @ → strong → stronger); resolves to #f8f7f4 in light and #131311 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-weaker",
+        "value": "var(--al-primitive-color-neutral-dark-1000)",
+        "description": "Background fill for the neutral role at emphasis step 1 of 5 (weaker → weak → @ → strong → stronger); resolves to #ffffff in light and #000000 in dark."
       }
     ],
     "semantic-color-border": [
@@ -7125,22 +7113,22 @@
       {
         "name": "--al-theme-color-background-neutral-bold",
         "value": "var(--al-primitive-color-neutral-dark-600)",
-        "description": "Background fill for the neutral role at emphasis step 4 of 4 (weak → default → strong → bold); resolves to #d5d3cc in light and #6f6b61 in dark."
+        "description": "Background fill for the neutral role at emphasis step 4 of 4 (weak → default → strong → bold); resolves to #bdbbb2 in light and #6f6b61 in dark."
       },
       {
         "name": "--al-theme-color-background-neutral-default",
         "value": "var(--al-primitive-color-neutral-dark-800)",
-        "description": "Background fill for the neutral role at emphasis step 2 of 4 (weak → default → strong → bold); resolves to #ffffff in light and #1d1d1a in dark."
+        "description": "Background fill for the neutral role at emphasis step 2 of 4 (weak → default → strong → bold); resolves to #f1f0ea in light and #1d1d1a in dark."
       },
       {
         "name": "--al-theme-color-background-neutral-strong",
         "value": "var(--al-primitive-color-neutral-dark-700)",
-        "description": "Background fill for the neutral role at emphasis step 3 of 4 (weak → default → strong → bold); resolves to #f1f0ea in light and #3c3c35 in dark; in light it is the SAME value as \"weak\", so stepping between them changes nothing."
+        "description": "Background fill for the neutral role at emphasis step 3 of 4 (weak → default → strong → bold); resolves to #d5d3cc in light and #3c3c35 in dark."
       },
       {
         "name": "--al-theme-color-background-neutral-weak",
         "value": "var(--al-primitive-color-neutral-dark-950)",
-        "description": "Background fill for the neutral role at emphasis step 1 of 4 (weak → default → strong → bold); resolves to #f1f0ea in light and #131311 in dark; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
+        "description": "Background fill for the neutral role at emphasis step 1 of 4 (weak → default → strong → bold); resolves to #f8f7f4 in light and #131311 in dark."
       },
       {
         "name": "--al-theme-color-background-primary-bold",
@@ -7262,7 +7250,7 @@
       {
         "name": "--al-theme-color-body-background",
         "value": "var(--al-primitive-color-neutral-dark-950)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to #f1f0ea in light and #131311 in dark."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to #f8f7f4 in light and #131311 in dark."
       }
     ],
     "theme-color-border": [
@@ -7526,7 +7514,7 @@
       {
         "name": "--al-theme-color-content-neutral-weak",
         "value": "var(--al-primitive-color-neutral-dark-400)",
-        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 2 of 3 (faint → weak → default); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"faint\", so stepping between them changes nothing; against al-theme-color-background-neutral-default that measures 5.31:1 in light and 6.68:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 2 of 3 (faint → weak → default); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"faint\", so stepping between them changes nothing; against al-theme-color-background-neutral-default that measures 4.65:1 in light and 6.68:1 in dark, clearing the 4.5:1 WCAG AA floor."
       },
       {
         "name": "--al-theme-color-content-primary-bold",

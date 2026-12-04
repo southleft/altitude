@@ -15,9 +15,10 @@ whenToUse:
     (`density="compact"`) or a dark sidebar (`mode="dark"`). A nested host
     inherits every axis it does not set, including `mode`.
   - >-
-    Offering a low-vision remedy: `contrast="more"` raises disabled content to
-    full opacity, so it clears AA text contrast, and draws neutral borders in
-    `currentColor`.
+    Making one region's surfaces quieter or louder: `contrast="weak"` or
+    `contrast="strong"` slides the neutral background window (page, card,
+    raised surface) one rung along the colour scheme's ladder, as in Mortar
+    and Figma.
   - >-
     Setting the motion level of a subtree: `reduced`, `full` or `expressive`,
     with the operating system's reduced-motion preference used when unset.
@@ -55,10 +56,10 @@ dos:
     `<al-theme density="compact">` around a table. It inherits the rest,
     including `mode`.
   - >-
-    Put `contrast="more"` on a nested host that sets neither `mode` nor
-    `data-al-project` itself. On a host carrying a mode, the stylesheet's
-    block on that same element keeps the neutral borders unchanged; on one
-    carrying `data-al-project`, `contrast="more"` changes nothing at all.
+    Set `contrast` on any host, or `data-al-contrast` on any element: it is a
+    rule in the design system's stylesheet, so it works on a host that also
+    carries a mode, and nested `data-al-mode` regions inside it keep the
+    window.
   - >-
     For server rendering with JavaScript disabled, serialise `data-al-mode`
     beside `mode` (`<al-theme mode="dark" data-al-mode="dark">`). The host
@@ -69,14 +70,12 @@ donts:
     Don't write `brand="…"`. The attribute was removed; the usage validator
     rejects it and nothing reads it.
   - >-
-    Don't expect `contrast` to inherit. Any nested host without
-    `contrast="more"` of its own renders `normal`, even inside a
-    `contrast="more"` region.
+    Don't expect a nested host to reset `density` or `contrast`. Both inherit;
+    set `density="default"` or `contrast="default"` to return a region to the
+    stylesheet's own values.
   - >-
-    Don't expect `density` to shrink every gap. It moves only the
-    `--al-semantic-space-sm`, `-md` and `-lg` steps, and `<al-layout>` reads
-    other steps for `gap="sm"` and `gap="md"`. Under `compact`, a `gap="lg"`
-    (12px) renders smaller than a `gap="md"` (16px).
+    Don't use `contrast` for accessibility. It moves surface colours, not
+    text or disabled opacity; it has no high-contrast mode.
   - >-
     Don't set `motion="full"` unless the user chose it. `full` overrides the
     operating system's reduced-motion preference, which `expressive` and an
@@ -92,8 +91,8 @@ accessibility:
     animation, such as the skeleton pulse and the spinner, do not read those
     tokens.
   - >-
-    `contrast="more"` sets `--al-semantic-opacity-disabled` to 1, so disabled
-    content clears AA text contrast at the cost of no longer looking dimmed.
+    `contrast` changes surface colours only. Check text contrast on the moved
+    surfaces when a region uses `strong`: the ink stays the colour scheme's.
   - >-
     A mode change is visual only and is not announced. Mode is not meaning:
     never rely on light or dark to convey state.
@@ -103,8 +102,8 @@ content:
     Where users choose a mode, label the choices with what they get, "Light"
     and "Dark", not with the token layer behind them.
   - >-
-    Expose `contrast="more"` as a plain-language setting, "Increase
-    contrast", and say that disabled controls will look brighter.
+    Where users choose density, name the outcome, "Compact" or "Comfortable",
+    not the spacing steps behind it.
 
 sources:
   - path: libs/al-web-components/components/theme/theme.ts
@@ -115,7 +114,7 @@ sources:
   - path: libs/al-web-components/components/theme/theme.ts
     contains: A nested host inherits every axis it does not set
     note: >-
-      Nested hosts inherit every axis, `mode` included, except `contrast`.
+      Nested hosts inherit every axis, `mode` and `contrast` included.
   - path: libs/al-web-components/components/theme/theme.ts
     contains: is not repainted by this element
     note: >-
@@ -126,19 +125,15 @@ sources:
     note: >-
       Motion falls back to the OS preference; `full` is the only value that
       overrides it.
-  - path: .altitude/AXES.md
-    contains: A document rule on the same element beats the axis rules
+  - path: libs/al-web-components/styles/tokens-config.v5.mjs
+    contains: A DOCUMENT axis, not a host one
     note: >-
-      The measured case where `contrast="more"` on a host carrying a mode or a
-      project scope loses to the stylesheet's own block.
+      Contrast is emitted into the design system's stylesheet on
+      `[data-al-contrast]`, so a host's own mode cannot outrank it.
   - path: libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/density/compact.json
-    contains: Tightens the three density-owned spacing roles
+    contains: Every spacing rung and the control heights move one primitive step down
     note: >-
-      Density retunes only the sm, md and lg spacing roles.
-  - path: libs/al-web-components/components/layout/layout.scss
-    contains: 'gap: var(--al-semantic-space);'
-    note: >-
-      `gap="md"` reads the unsuffixed space step, which density does not move.
+      Density moves the whole space ladder, and compact the control heights.
   - path: .altitude/SSR.md
     contains: With JavaScript disabled, the page must carry
     note: >-

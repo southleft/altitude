@@ -342,11 +342,11 @@ async function main() {
    * return a plausible name, and be silently wrong — so the tests check that a
    * collapsed rung is SAID OUT LOUD, not merely that a name came back.
    */
-  console.log('\naltitude_resolve_token({ surface: "background", role: "neutral", emphasis: "stronger" })');
+  console.log('\naltitude_resolve_token({ surface: "background", role: "primary", emphasis: "stronger" })');
   {
     const res = await client.callTool({
       name: 'altitude_resolve_token',
-      arguments: { surface: 'background', role: 'neutral', emphasis: 'stronger' },
+      arguments: { surface: 'background', role: 'primary', emphasis: 'stronger' },
     });
     const data = parseToolJson(res);
     ok(typeof data.token === 'string' && data.token.startsWith('al-semantic-color-background'), `one token returned (${data.token})`);
@@ -355,10 +355,12 @@ async function main() {
     ok(typeof data.reason === 'string' && data.reason.length > 0, 'the choice carries a reason');
     ok(Array.isArray(data.nearMisses) && data.nearMisses.length > 0, 'the tokens it beat are named');
     ok(data.nearMisses.every((n) => n.token !== data.token), 'no near miss is the recommendation itself');
-    // The neutral background ladder in LIGHT: weak and strong are the same
-    // colour (#f1f0ea either side of the #ffffff @ rung). The tool must say so.
+    // The primary background ladder in LIGHT: weaker and weak are the same
+    // colour (#e9eefc). The tool must say so. (The neutral ladder was the
+    // example until 2026-12-04, when it was made to run one way for the
+    // contrast axis.)
     ok(
-      data.ladder?.collapsed?.some((c) => c.mode === 'light' && c.steps.includes('weak') && c.steps.includes('strong')),
+      data.ladder?.collapsed?.some((c) => c.mode === 'light' && c.steps.includes('weaker') && c.steps.includes('weak')),
       'the non-monotonic ladder is reported, not silently papered over',
     );
   }

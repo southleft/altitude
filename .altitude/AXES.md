@@ -46,7 +46,7 @@ archetype (`.altitude/BRANDS.md` §7) is expressed by the COMBINATION of a
 type ramp, a radius scale, AND a spacing choice together. Naming only the
 radius would describe a different, thinner idea. See §3 for three worked
 recipes that make new combinations (pill+expressive, sharp+compact,
-reduced-motion+high-contrast) without touching a single brand file.
+reduced-motion+strong-contrast) without touching a single brand file.
 
 ## 2. Six axes, all token-driven — and orthogonal, not combinatorial
 
@@ -59,8 +59,8 @@ carries no axis value at all.
 
 ```
 styles/tokens-dtcg/tier-02-semantic/axis/
-  density/   compact.json   cozy.json        comfortable.json (default)
-  contrast/  normal.json (default)            more.json
+  density/   default.json (default)   compact.json   comfortable.json
+  contrast/  weak.json   strong.json          (default = the colour scheme)
   motion/    full.json (default)   reduced.json   expressive.json
   shape/     default.json (default) sharp.json    pill.json
 ```
@@ -70,7 +70,8 @@ names the same token paths (the paths of the custom properties it sets, e.g.
 `semantic.space.sm` → `--al-semantic-space-sm`), so a canvas tool can import
 each directory as ONE variable collection whose modes are the files. The file
 root carries `$extensions["org.altitude.axis"] = { axis, attribute, mode, default }`.
-Exactly one mode per axis is `default: true`. Each emitted rule declares the
+Exactly one mode per axis is `default: true`, except contrast, whose default
+is the colour scheme itself (Mortar's `defaultSource`), so it has no default file. Each emitted rule declares the
 v3 name and, beside it with the same value, the v2 name from
 `.altitude/token-rename-map.json`.
 
@@ -86,7 +87,7 @@ against the dark `:root` sources and writes:
 
 | Output | What it is |
 |---|---|
-| `styles/dist-v5/scss/host/axis/<axis>.scss` | The `:host([…])` rules for that axis. Unlayered; theme.scss loads all four with `meta.load-css()` inside its own `@layer al.theme` block, so the compiled component CSS is byte-identical to the hand-written rules it replaced. Not mirrored into `styles/dist/`, exactly like the brand/mode host partials. |
+| `styles/dist-v5/scss/host/axis/<axis>.scss` | The `:host([…])` rules for density, motion and shape. Unlayered; theme.scss loads all three with `meta.load-css()` inside its own `@layer al.theme` block, so the compiled component CSS is byte-identical to the hand-written rules it replaced. Not mirrored into `styles/dist/`, exactly like the brand/mode host partials. |
 | `styles/dist-v5/axes.json` → `styles/dist/axes.json` → published `dist/css/axes.json` (`@southleft/al-web-components/axes.json`) | The manifest: per axis, its modes, the default, every token's resolved value in every mode (CSS name, DTCG path, `$type`, whether it is emitted), and the exact rules emitted. Baselined by `.altitude/baselines/tokens/snapshot.json`. |
 
 What a mode file cannot say — which selector a mode is written under, and in
@@ -95,8 +96,8 @@ load-bearing (§2.2). The table today:
 
 | Axis | Rules, in source order | Default mode emits |
 |---|---|---|
-| density | `[density='compact']`, `[density='cozy']` | nothing — `comfortable` is the `:root` ramp |
-| contrast | `[contrast='more']`, `:not([contrast='more'])` (= `normal`) | `normal`, under `:not(…)` |
+| density | `[density='compact']`, `[density='comfortable']` | nothing — `default` is the `:root` ramp |
+| contrast | document rules in every project bundle (§2.5): `:where([data-al-contrast='weak'\|'strong']) [data-al-mode]`, `[data-al-contrast='default']`, `[data-al-contrast='weak']`, `[data-al-contrast='strong']` | nothing — the colour scheme is the default; `default` is an explicit reset |
 | motion | `[motion='reduced']`, `[motion='expressive']`, `@media (prefers-reduced-motion: reduce) :not([motion='full'])` (reduced's durations only), `[motion='full']` | `full`, under `[motion='full']` |
 | shape | `[shape='sharp']`, `[shape='pill']` | nothing — role tokens stay undeclared (§2.3) |
 
@@ -125,11 +126,11 @@ stay unlayered, must be loaded inside theme.scss's layer), and
 **Importer contract.** Collection = `tokens-dtcg/tier-02-semantic/axis/<axis>/`;
 mode = file name; default = the file whose root extension says `default: true`;
 variables = the token paths, named by the usual `--al-<path>` rule (`@` is
-dropped). Every mode names every path; a token marked `css: "omit"` (for
-example `semantic.color.border.@` in `contrast/normal.json`) is emitted as
-nothing, so "the base value applies", and its `$value` is importer data.
-Values resolve against the default brand in dark mode; `currentColor` (contrast `more`) is a CSS keyword with no
-DTCG colour form. Durations are DTCG `duration` strings (`0.2s`), easings DTCG
+dropped). Every mode names every path; a token marked `css: "omit"` is
+emitted as nothing, so "the base value applies", and its `$value` is importer
+data. Contrast modes alias other background rungs (`{semantic.color.background.weaker}`),
+which an importer resolves per colour-scheme mode, as in Mortar's
+`rebindsWithinColorScheme`. Values resolve against the default brand in dark mode. Durations are DTCG `duration` strings (`0.2s`), easings DTCG
 `cubicBezier` arrays, transitions DTCG `transition` composites.
 
 ### 2.0.1 Why no per-brand axis files
@@ -274,71 +275,69 @@ freshly, directly asserted (role token wins). This is also why the axis mode
 files sit outside every `:root` build, and why a `default`-mode role token's
 `$value` is importer data, never emitted.
 
-### 2.4 Density (`<al-theme density="compact|cozy|comfortable">`)
+### 2.4 Density (`<al-theme density="default|compact|comfortable">`)
 
-Owns `semantic.space.{sm,md,lg}` (`--al-semantic-space-sm` …; `.altitude/BRANDS.md`
-§4-5): compact 4/8/12px, cozy 8/12/16px, comfortable 12/20/24px. `comfortable`
-is the `:root` ramp, so it has no rule — naming the default costs nothing. (It
-used to have one that wrote `--al-theme-space-md: 1rem` while the bundle said
-`20px`, so the axis could not be written at its own default without
-reflowing the page.)
+Mortar's and Figma's density. The axis owns the WHOLE spacing ladder
+(`semantic.space.3xs` … `4xl` and the unsuffixed default) and the control
+heights (`semantic.size.height.sm`, `@`, `lg`):
 
-Until v3 the `:root` ramp was emitted in `rem` and the compact/cozy overrides
-in `px`. Both now alias `primitive.space.*`, which emits `rem`, so they agree
-at any root font size.
+| Mode | Spacing | Control heights |
+|---|---|---|
+| `default` | the `:root` ladder (no rule emitted) | 32 / 40 / 48px |
+| `compact` | every rung one primitive step down (16 → 12, 20 → 16, 8 → 6 …) | one step down: 24 / 36 / 40px |
+| `comfortable` | every rung one primitive step up (16 → 20, 20 → 24, 8 → 10 …) | unchanged, as in Mortar |
 
-### 2.5 Contrast (`<al-theme contrast="normal|more">`)
+"One step" is one rung of `primitive.space` / `primitive.size`, so the
+spacing keeps its rhythm: before 2026-12-04 the axis moved only `sm`, `md`
+and `lg`, so under `compact` `md` (8px) fell to the size of `xs` and a
+`gap="lg"` rendered smaller than a `gap="md"`. Modes before then were
+`compact`, `cozy` (tighter than the default) and `comfortable` (the default);
+`cozy` is gone and `comfortable` is now roomier than the default.
 
-`more` is a real, user-facing remedy for the low-vision case, offered as an
-explicit opt-in. WCAG 2.x SC 1.4.3/1.4.11 exempt disabled UI from contrast
-requirements; axe flags them anyway, and the accessibility report measures the
-DEFAULT (`contrast` unset), which `more` does not move.
+A nested host inherits density; `density="default"` resets a region.
 
-`semantic.opacity.disabled` (`--al-semantic-opacity-disabled`) is where those
-findings concentrate (component call sites dim disabled content instead of
-switching colour). On the v2 palette the worst realistic pairing —
-`field-note.scss`'s disabled text, `content.default-weak` over
-`background.default-weak` (v3 `content.weak` over `background.weak`) — needs
-alpha ≥ 0.96 to reach 4.5:1, so `more` uses `{primitive.opacity.100}`:
+### 2.5 Contrast (`<al-theme contrast="weak|default|strong">`, or `data-al-contrast` on any element)
 
-| alpha | 0.40 | 0.80 | 0.90 | 1.00 |
-|---|---|---|---|---|
-| light (`#6E6B60` on `#F7F6F3`) | 1.72:1 | 3.34:1 | 4.04:1 | 4.94:1 |
-| dark (`#A5A399` on `#131311`) | 2.41:1 | 5.11:1 | 6.16:1 | 7.35:1 |
+Mortar's and Figma's surface window. The neutral background ladder runs one
+way in each scheme — lighter toward `weaker` in light, darker toward `weaker`
+in dark — and contrast slides the window `weak`, `@`, `strong` one rung along
+it; `weaker` and `stronger` never move:
 
-Full opacity means disabled content under `more` no longer reads as dimmed —
-the intended trade for an explicit opt-in. Verified behaviourally by
-`scripts/verify-contrast-axis.mjs`.
+| Mode | weak | @ | strong |
+|---|---|---|---|
+| `weak` | weaker | weak | @ |
+| default (unset) | weak | @ | strong |
+| `strong` | @ | strong | stronger |
 
-`normal` is emitted under `:host(:not([contrast='more']))`, NOT
-`[contrast='normal']`: `<al-theme>` never reflects its default to the
-attribute, so a `[contrast='normal']` rule would only match a hand-written
-attribute, and a bare inner `<al-theme>` nested inside `contrast="more"` would
-inherit the raised value with nothing to override it (reproduced live).
+It is a surface control, not an accessibility mode. Until 2026-12-04 the axis
+was `normal | more`, where `more` raised disabled opacity to 1 and drew
+borders in `currentColor`; that mode was removed with no replacement (owner
+decision: match Mortar exactly), and disabled content stays at 0.4.
 
-`semantic.color.border.@` (`--al-semantic-color-border`, v2
-`--al-theme-color-border-neutral-default`) has NO reset, which is why
-`contrast/normal.json` marks it `css: "omit"`. The token varies by mode AND brand and every
-consumer reads it with no `var()` fallback, so neither remedy works: `initial`
-would leave consumers with CSS's own initial value (`transparent` for
-`background-color` — dividers would vanish), and a restated value would bake
-one brand+mode's colour into every other (the §2.3 bug). The real fix is a
-role token with a fallback at every consumer — out of scope.
+**A document axis, emitted into every project bundle.** The rungs it moves
+are declared by the bundle's `[data-al-mode]` blocks, and a document rule on an
+element beats that element's own `:host` rules, so a `:host([contrast])` rule
+would be inert on any theme host carrying a mode (measured 2026-11-29 for the
+old `more` mode). The window rules therefore live in `project/<id>.css`, after
+the mode blocks, on `[data-al-contrast]`; `<al-theme>` mirrors `contrast` to
+that attribute the way it mirrors `mode`, and a page can set it on any element.
 
-**A document rule on the same element beats the axis rules.** The axis rules
-are `:host([…])` rules inside the component's shadow styles, and for normal
-declarations CSS lets the outer (document) context win before specificity is
-even compared. Measured 2026-11-29 against the built bundles: on
-`<al-theme mode="light" contrast="more">`, the project stylesheet's
-`[data-al-mode='light']` block — which matches the same element, because the
-host mirrors `mode` onto itself — keeps the border colour
-(`--al-theme-color-border-neutral-default` then; `--al-semantic-color-border`
-now, declared in the same blocks) at its light value instead of `currentColor`
-(the disabled opacity does reach 1, since no mode block declares it). On a host
-that also carries `data-al-project` — the docs site's shell — `contrast="more"`
-changes nothing at all: the `[data-al-project]` block re-declares the disabled
-opacity (0.4) on that element. Set `contrast` on a nested `<al-theme>` that carries
-neither attribute itself.
+**Scheme-resolved copies.** A mode re-points rungs at each other
+(`weak` → `weaker`, `@` → `weak`), and custom properties substitute `var()`
+where they are declared, so aliasing the live rungs would slide two steps.
+Every scheme block therefore also declares `--al-scheme-color-background`,
+`-weak` and `-strong` (the colour scheme's own rungs), and the rules alias
+those. Rule order and selectors, all (0,1,0) so an element's own value wins:
+
+1. `:where([data-al-contrast='weak'|'strong']) [data-al-mode]` re-asserts the
+   window inside a nested scheme region, in that region's values.
+2. `[data-al-contrast='default']` resets to the scheme's own rungs.
+3. `[data-al-contrast='weak']`, `[data-al-contrast='strong']`.
+
+The emitter fails the build if any bundle's resolved ladder stops running one
+way. `scripts/verify-contrast-axis.mjs` (`pnpm test:contrast-axis`) measures
+the painted colours in both schemes, on a host with a mode, on a plain
+element, and when nested.
 
 ## 3. Recipe presets — RETIRED 2026-08-25
 

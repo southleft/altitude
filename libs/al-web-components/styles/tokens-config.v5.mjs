@@ -799,7 +799,7 @@ function hostPlatform(destination, selector, { onlyNames = null, omitEqualTo = n
 //   rules[].types  limit a rule to tokens of these `$type`s. The OS
 //                  reduced-motion rule reuses `reduced`'s durations and nothing
 //                  else, exactly as the hand-written block did.
-//   (no rule)      a DEFAULT mode with no rule emits nothing: `comfortable`
+//   (no rule)      a DEFAULT mode with no rule emits nothing: `default`
 //                  density and `default` shape are the base bundle / the
 //                  component fallbacks, so asserting them would change nesting
 //                  behaviour. `normal` contrast and `full` motion DO have rules
@@ -820,20 +820,39 @@ const AXIS_HOST_DIR = `${OUT}/scss/host/axis`;
 const AXES = [
   {
     axis: 'density',
-    modes: ['compact', 'cozy', 'comfortable'],
+    modes: ['default', 'compact', 'comfortable'],
     rules: [
       { mode: 'compact', selector: ":host([density='compact'])" },
-      { mode: 'cozy', selector: ":host([density='cozy'])" },
+      { mode: 'comfortable', selector: ":host([density='comfortable'])" },
     ],
   },
   {
+    // Mortar's and Figma's WINDOW axis: `weak` / `strong` slide the neutral
+    // background window (weak, @, strong) one rung along the colour scheme's
+    // ladder. Its default IS the colour scheme (`defaultSource`), so there is
+    // no default mode file.
+    //
+    // A DOCUMENT axis, not a host one. The rungs it moves are declared by the
+    // bundle's `[data-al-mode]` blocks, and a document rule on an element beats
+    // that element's own `:host` rules, so a `:host([contrast])` rule would be
+    // inert on any theme host that carries a mode. The rules below go into
+    // every project bundle instead, AFTER the mode blocks, keyed on
+    // `data-al-contrast` (which <al-theme> mirrors from `contrast`).
+    //
+    // `rebindsWithinColorScheme`: a mode re-points rungs at each other
+    // (weak -> weaker, @ -> weak), and a custom property substitutes var() on
+    // the element it is declared on, so `--bg: var(--bg-weak)` beside a
+    // redeclared `--bg-weak` would slide two rungs. Each owned rung therefore
+    // gets a scheme-resolved copy (`--al-scheme-…`) in every scheme block, and
+    // the rules alias the copies.
     axis: 'contrast',
-    modes: ['normal', 'more'],
+    modes: ['weak', 'strong'],
+    defaultSource: 'color-scheme',
+    document: true,
+    rebindsWithinColorScheme: true,
     rules: [
-      { mode: 'more', selector: ":host([contrast='more'])" },
-      // Not `[contrast='normal']`: <al-theme> never reflects its default, so
-      // that selector would miss every theme that left the attribute unset.
-      { mode: 'normal', selector: ":host(:not([contrast='more']))" },
+      { mode: 'weak', selector: "[data-al-contrast='weak']" },
+      { mode: 'strong', selector: "[data-al-contrast='strong']" },
     ],
   },
   {
@@ -891,6 +910,41 @@ function cssLiteral(value) {
 }
 
 /**
+ * The contrast window slides along the neutral background ladder, which only
+ * means something if the ladder runs ONE way in each colour scheme: lighter
+ * toward `weaker` in light, darker toward `weaker` in dark (Mortar's rule).
+ * Fails the build, naming the rung, when a bundle's resolved ladder does not.
+ */
+const LADDER = ['weaker', 'weak', '@', 'strong', 'stronger'];
+function assertMonotonicLadder(project, scheme, decls) {
+  const resolve = (value, seen = 0) => {
+    const ref = /^var\((--[a-z0-9-]+)\)$/.exec(String(value).trim());
+    if (!ref) return String(value).trim();
+    if (seen > 20 || !decls.has(ref[1])) throw new Error(`[tokens:v5] ${project}/${scheme}: cannot resolve ${value}`);
+    return resolve(decls.get(ref[1]), seen + 1);
+  };
+  const luminance = (css) => {
+    const hex = /^#([0-9a-f]{6})$/i.exec(css);
+    const rgb = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/i.exec(css);
+    const c = hex ? [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)) : rgb ? rgb.slice(1, 4).map(Number) : null;
+    if (!c) throw new Error(`[tokens:v5] ${project}/${scheme}: background ladder value "${css}" is not a colour this check can read`);
+    const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const name = (rung) => (rung === '@' ? '--al-semantic-color-background' : `--al-semantic-color-background-${rung}`);
+  const lum = LADDER.map((rung) => luminance(resolve(decls.get(name(rung)) ?? `var(${name(rung)})`)));
+  const sign = scheme === 'light' ? -1 : 1; // light gets darker toward stronger, dark gets lighter
+  for (let i = 1; i < LADDER.length; i += 1) {
+    if (!(sign * (lum[i] - lum[i - 1]) > 0)) {
+      throw new Error(
+        `[tokens:v5] ${project}/${scheme}: background ladder must run one way for the contrast window, ` +
+          `but ${LADDER[i - 1]} -> ${LADDER[i]} does not get ${scheme === 'light' ? 'darker' : 'lighter'}`
+      );
+    }
+  }
+}
+
+/**
  * Emit the axis partials and the `axes.json` manifest. Returns the partial
  * file names, in the order theme.scss loads them.
  */
@@ -914,6 +968,7 @@ async function buildAxes({ baseSources }) {
   const baseValue = new Map(base.allTokens.map((t) => [t.path.join('.'), t.$value]));
 
   const partials = [];
+  const documentAxes = [];
   for (const spec of AXES) {
     const dir = path.join(AXIS_DIR, spec.axis);
     const onDisk = (await fs.readdir(dir)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
@@ -991,12 +1046,28 @@ async function buildAxes({ baseSources }) {
       });
       modes[mode] = { file: path.relative(SD_ROOT, file).split(path.sep).join('/'), tokens };
     }
-    if (!defaultMode) throw new Error(`[tokens:v5] axis "${spec.axis}" has no default mode`);
+    if (spec.defaultSource) {
+      if (defaultMode) throw new Error(`[tokens:v5] axis "${spec.axis}" takes its default from ${spec.defaultSource}; no mode file may be the default`);
+      defaultMode = 'default';
+    } else if (!defaultMode) throw new Error(`[tokens:v5] axis "${spec.axis}" has no default mode`);
+
+    // A window axis aliases scheme-resolved copies of the rungs it owns, never
+    // the rungs themselves (see the AXES entry).
+    const owned = new Set(spec.modes.flatMap((m) => modes[m].tokens.map((t) => t.name)));
+    const schemeCopy = (name) => name.replace(/^--al-semantic-/, '--al-scheme-');
+    if (spec.rebindsWithinColorScheme) {
+      for (const m of spec.modes) {
+        for (const t of modes[m].tokens) {
+          const ref = /^var\((--[a-z0-9-]+)\)$/.exec(t.declared ?? '');
+          if (ref && owned.has(ref[1])) t.declared = `var(${schemeCopy(ref[1])})`;
+        }
+      }
+    }
 
     // A default mode with a plain value must agree with :root, or the axis
     // would describe a default the page does not render. This replaces the
     // "these values MUST track tier-2" comments theme.scss used to carry.
-    for (const tok of modes[defaultMode].tokens) {
+    for (const tok of spec.defaultSource ? [] : modes[defaultMode].tokens) {
       if (tok.css !== null || !baseValue.has(tok.path)) continue;
       const expected = cssLiteral(baseValue.get(tok.path));
       if (tok.value !== expected) {
@@ -1014,7 +1085,7 @@ async function buildAxes({ baseSources }) {
       }
     }
 
-    const rules = spec.rules.map((rule) => {
+    const hostRules = spec.rules.map((rule) => {
       const decls = modes[rule.mode].tokens.filter(
         (t) => t.declared !== null && (!rule.types || rule.types.includes(t.type))
       );
@@ -1033,6 +1104,25 @@ async function buildAxes({ baseSources }) {
       };
     });
 
+    // A document axis also re-asserts each mode on any `[data-al-mode]` element
+    // inside the region (the mode block re-declares the owned rungs there) and
+    // gives `default` an explicit reset. Re-assertions come FIRST and every
+    // selector is (0,1,0), so an element's own data-al-contrast always wins.
+    const rules = !spec.document
+      ? hostRules
+      : [
+          ...hostRules.map((r) => ({ ...r, selector: `:where(${r.selector}) [data-al-mode]` })),
+          {
+            mode: 'default',
+            selector: `[data-al-${spec.axis}='default']`,
+            media: null,
+            declarations: Object.fromEntries(
+              [...owned].flatMap((n) => [[n, `var(${schemeCopy(n)})`], ...(legacyByName.get(n) ?? []).map((l) => [l, `var(${schemeCopy(n)})`])])
+            ),
+          },
+          ...hostRules,
+        ];
+
     // UNLAYERED on purpose. theme.scss loads these with `meta.load-css()`
     // INSIDE its own `@layer al.theme { … }` block, so the compiled component
     // CSS is byte-identical to the hand-written rules this replaced (one layer
@@ -1048,14 +1138,17 @@ async function buildAxes({ baseSources }) {
         return r.media ? `@media ${r.media} {\n${block}\n}` : block;
       })
       .join('\n');
+    if (spec.document) {
+      documentAxes.push({ axis: spec.axis, owned: [...owned], schemeCopy: Object.fromEntries([...owned].map((n) => [n, schemeCopy(n)])), rules });
+    }
     const destination = `${spec.axis}.scss`;
-    await fs.writeFile(
+    if (!spec.document) await fs.writeFile(
       `${AXIS_HOST_DIR}/${destination}`,
       `${comment}// <al-theme ${spec.axis}> — from tokens-dtcg/tier-02-semantic/axis/${spec.axis}/*.json.\n` +
         `// Loaded by components/theme/theme.scss INSIDE its \`@layer al.theme\` block.\n` +
         `${body}\n`
     );
-    partials.push(destination);
+    if (!spec.document) partials.push(destination);
 
     // Manifest: tokens keyed by CSS name, value per mode — the shape an
     // importer building one variable collection per axis wants.
@@ -1077,6 +1170,7 @@ async function buildAxes({ baseSources }) {
     }
     manifest.axes[spec.axis] = {
       attribute: spec.axis,
+      ...(spec.document ? { emittedIn: 'project bundles, on [data-al-contrast]', defaultSource: spec.defaultSource } : {}),
       default: defaultMode,
       modes: spec.modes,
       source: `tokens-dtcg/tier-02-semantic/axis/${spec.axis}/`,
@@ -1087,7 +1181,7 @@ async function buildAxes({ baseSources }) {
 
   await checkMotionUses();
   await fs.writeFile(`${OUT}/axes.json`, JSON.stringify(manifest, null, 2) + '\n');
-  return partials;
+  return { partials, documentAxes };
 }
 
 /**
@@ -1387,7 +1481,7 @@ async function build() {
   //     skips the partials like the brand/mode ones; `axes.json` IS mirrored,
   //     so it ships in `dist/css/`.
   await fs.mkdir(AXIS_HOST_DIR, { recursive: true });
-  const axisPartials = await buildAxes({ baseSources: themeSources(DEFAULT_MODE) });
+  const { partials: axisPartials, documentAxes } = await buildAxes({ baseSources: themeSources(DEFAULT_MODE) });
 
   // ---- 4. PER-PROJECT BUNDLES ----
   //
@@ -1441,16 +1535,27 @@ async function build() {
         themes.some((other) => perMode[other].get(name) !== value)
       );
 
+    // Window axes alias a scheme-resolved copy of each rung they own, so every
+    // block that declares an owned rung declares its copy beside it.
+    const copies = Object.assign({}, ...documentAxes.map((a) => a.schemeCopy));
+    const withCopies = (pairs) => pairs.flatMap(([n, v]) => (copies[n] ? [[n, v], [copies[n], v]] : [[n, v]]));
+    for (const t of themes) assertMonotonicLadder(project, t, perMode[t]);
+
     const parts = [
       `/* ${project} — generated by styles/tokens-config.v5.mjs. Do not edit directly.
 ` +
-        `   One design system, both modes. Set data-al-mode on any element to scope a mode. */
+        `   One design system, both modes. Set data-al-mode on any element to scope a mode,
+` +
+        `   and data-al-contrast (weak | default | strong) to slide its surface window. */
 `,
-      renderRule([...base], { selector: `:root, [data-al-project='${project}']` }),
+      renderRule(withCopies([...base]), { selector: `:root, [data-al-project='${project}']` }),
     ];
     for (const t of themes) {
       const delta = modeDelta(t);
-      if (delta.length) parts.push(renderRule(delta, { selector: `[data-al-mode='${t}']` }));
+      if (delta.length) parts.push(renderRule(withCopies(delta), { selector: `[data-al-mode='${t}']` }));
+    }
+    for (const axis of documentAxes) {
+      for (const rule of axis.rules) parts.push(renderRule(Object.entries(rule.declarations), { selector: rule.selector }));
     }
     await fs.writeFile(`${PROJECT_DIR}/${project}.css`, parts.join('\n'));
     projectBundles.push(`${project}.css (${base.size} base + ${modeDelta('light').length} per mode)`);

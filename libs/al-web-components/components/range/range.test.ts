@@ -126,12 +126,12 @@ describe('al-range', () => {
   it('sizes the value bubble and the handle labels from the type role at every density', async () => {
     // Triage 2026-11-29: the readouts read font-size: var(--al-semantic-space-sm)
     // and line-height: var(--al-semantic-space). space-sm is DENSITY-owned, so the
-    // number rendered at 4px under density="compact" and 8px under "cozy".
+    // number rendered at 4px under density="compact" and 8px under the old "cozy".
     const role = await fixture<HTMLSpanElement>(html`<span style="font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family)">x</span>`);
     const roleSize = getComputedStyle(role).fontSize;
     const seen = new Map<string, string>();
 
-    for (const density of ['comfortable', 'compact', 'cozy'] as const) {
+    for (const density of ['default', 'compact', 'comfortable'] as const) {
       const theme = await fixture<HTMLElement>(html`
         <al-theme density=${density}>
           <al-range label="Volume" hasTooltip value="40"></al-range>

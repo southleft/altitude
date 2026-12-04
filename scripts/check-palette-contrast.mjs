@@ -7,10 +7,10 @@
  * unreadable on their own fills. Every one of those was invisible to the gates
  * that already existed:
  *
- *   - `verify-contrast-axis.mjs` tests the CONTRAST AXIS (the opacity step the
- *     `contrast="more"` attribute switches to) against hardcoded colours. It
- *     never reads the emitted palette, so re-pointing every semantic token in
- *     the theme cannot fail it.
+ *   - `verify-contrast-axis.mjs` tests the CONTRAST AXIS (the background
+ *     window `contrast="weak|strong"` slides) by comparing painted rungs with
+ *     each other. It never checks text against them, so a rung that loses
+ *     contrast with its ink cannot fail it.
  *   - `check-token-usage.mjs` proves a token is DECLARED and READ. A token can
  *     be perfectly wired and still be illegible.
  *   - VRT proves pixels did not move. After a deliberate restyle they all move,
@@ -215,6 +215,9 @@ const READ_FILLS = (() => {
     if (!existsSync(dir)) return;
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       if (e.isDirectory()) {
+        // `public/project/` holds the docs site's build copies of the token
+        // bundles, which DECLARE every fill rather than read one.
+        if (e.name === 'project' && /[\\/]public$/.test(dir)) continue;
         if (!/^(node_modules|dist|dist-v5|storybook-static|\.angular|open-pencil|enhance)$/.test(e.name)) walk(join(dir, e.name));
       } else if (/\.(scss|css|ts|astro)$/.test(e.name)) {
         for (const m of readFileSync(join(dir, e.name), 'utf8').matchAll(/--al-semantic-color-(background-[a-z0-9-]+)/g)) out.add(m[1]);

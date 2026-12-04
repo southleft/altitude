@@ -268,12 +268,12 @@
      * The value is TEXT, so its size comes from the typography role, never
      * from a spacing token. It read `font-size: var(--al-semantic-space-sm)` and
      * `line-height: var(--al-semantic-space)`; space-sm is DENSITY-owned, so the
-     * number rendered at 4px under density="compact" and 8px under "cozy"
+     * number rendered at 4px under density="compact" and 8px under the old "cozy"
      * (measured). body-xs is the role's 12px face at every density.
      *
      * The line box stays 16px, not the role's 20px: the bubble is anchored by
      * its bottom edge, so a taller line grows it upward into the label, which
-     * the 40px label padding below leaves only 4px (single) / 2px (dual) of
+     * the label padding below (40px at the default density) leaves only 4px (single) / 2px (dual) of
      * room for. There is no tier-2 line-height alias, so the tier-1 step is
      * read directly, as al-textarea does for its 20px line.
      */
@@ -511,9 +511,14 @@
     @include al-label;
     display: inline-block;
 
+    // Room for the value bubble above the track. The bubble sits `space`
+    // above the track and its height grows with three `space-xs` steps (its
+    // padding top and bottom and its bottom margin), so the room grows with
+    // them: 40px at the default density, and the same clearance at every
+    // other density.
     .al-c-range--range &,
     .al-has-tooltip & {
-      padding-block-end: 40px;
+      padding-block-end: calc(var(--al-semantic-space) + 3 * var(--al-semantic-space-xs));
     }
 
     .al-c-range--range.al-has-output & {

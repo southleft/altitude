@@ -30,7 +30,7 @@
       "rawValueExceptions": [
         "currentColor"
       ],
-      "rawValueExceptionsNote": "CSS keywords with no primitive: contrast=\"more\" sets the neutral border to currentColor."
+      "rawValueExceptionsNote": "CSS keywords with no primitive: a colour-scheme token may be currentColor (it follows the text colour)."
     },
     "recipe": {
       "tier": 3,
@@ -687,18 +687,20 @@
       },
       "density": {
         "modes": [
-          "comfortable",
+          "default",
           "compact",
-          "cozy"
+          "comfortable"
         ],
-        "default": "comfortable"
+        "default": "default"
       },
       "contrast": {
         "modes": [
-          "normal",
-          "more"
+          "weak",
+          "default",
+          "strong"
         ],
-        "default": "normal"
+        "default": "default",
+        "defaultSource": "color-scheme"
       },
       "motion": {
         "modes": [

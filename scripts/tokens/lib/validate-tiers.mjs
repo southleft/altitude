@@ -160,6 +160,12 @@ export function validate({ files, grammar }) {
       if (rule.references.includes(target)) continue;
       const sameTierOk = target === home && (rule.sameTierReferences ?? []).some((p) => t.path.startsWith(p));
       if (sameTierOk) continue;
+      // Mortar's background remap: a contrast mode re-points one neutral
+      // background rung at another, and the build resolves it per colour
+      // scheme (tokens-config.v5.mjs, `rebindsWithinColorScheme`).
+      const isBackgroundRemap =
+        /\/axis\/contrast\//.test(t.file) && t.path.startsWith('semantic.color.background.') && ref.startsWith('semantic.color.background.');
+      if (isBackgroundRemap) continue;
       fail('tier-boundary', t.file, t.path, `tier ${rule.tier} references {${ref}} (${target}); allowed: ${rule.references.join(', ') || 'nothing'}`);
     }
   }
