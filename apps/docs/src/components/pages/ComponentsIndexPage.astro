@@ -28,7 +28,7 @@ const { registry, site, href } = context;
     <div class="micro">{indexEyebrow('components')}</div>
     <!-- ARRANGEMENT IS <al-layout> (R4) — title vs. the "n SHOWN" readout. -->
     <al-layout direction="row" wrap justify="between" align="end" class="components-head">
-      <h1 class="t-page-title">Components</h1>
+      <al-heading tagName="h1" variant="display-md" isBold>Components</al-heading>
       <span class="micro" data-shown-readout>
         <span data-shown>{registry.count}</span> / {registry.count} SHOWN
       </span>
@@ -42,31 +42,28 @@ const { registry, site, href } = context;
 
     <!-- EXEMPT: single-line search bar, intrinsic to this one element (not
          section arrangement) — kept as CSS. -->
-    <label class="index-search">
-      <span class="micro">FILTER</span>
-      <input
-        id="index-search"
-        type="search"
-        autocomplete="off"
-        placeholder={`Filter ${registry.count} components by name or tag…`}
-      />
-    </label>
+    <al-input
+      class="index-search"
+      id="index-search"
+      label="Filter"
+      autoComplete="off"
+      placeholder={`Filter ${registry.count} components by name or tag…`}
+    ></al-input>
 
     <!--
       Lifecycle filter chips — one per phase the library actually declares
       (registry.mjs → buildRegistry().lifecycle). ALL is the cleared state.
       ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
-      display:contents host cannot carry. gap="none" preserves the chips'
-      own border-collapse trick (.pg__opt's -1px negative margins).
+      display:contents host cannot carry. The chips are <al-toggle-button>s.
     -->
     <div class="index-phases-wrap">
-      <al-layout direction="row" wrap gap="none">
-        <button class="pg__opt" type="button" data-status-filter="" aria-pressed="true">all</button>
+      <al-layout direction="row" wrap gap="xs">
+        <al-toggle-button variant="background" isSelected data-status-filter="">all</al-toggle-button>
         {
           registry.lifecycle.map((phase) => (
-            <button class="pg__opt" type="button" data-status-filter={phase.id} aria-pressed="false">
+            <al-toggle-button variant="background" data-status-filter={phase.id}>
               {phase.id} · {phase.count}
-            </button>
+            </al-toggle-button>
           ))
         }
       </al-layout>
@@ -132,21 +129,10 @@ const { registry, site, href } = context;
     max-width: 560px;
   }
 
+  /* The field is <al-input>; the page only spaces it. */
   .index-search {
-    display: flex;
-    align-items: center;
-    gap: var(--al-semantic-space-sm);
-    border: 1px solid var(--al-semantic-color-border-strong);
-    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+    display: block;
     margin-bottom: var(--al-semantic-space);
-    max-width: 560px;
-  }
-
-  /* The label carries the focus affordance. Its input is borderless and
-   * edge-to-edge, so the global `input:focus` outline (docs.css) would draw a
-   * second box inside this one — suppressed on the input below. */
-  .index-search:focus-within {
-    border-color: var(--al-semantic-color-content-primary);
   }
 
   /* The wrapper owns the margin a display:contents layout host cannot. */
@@ -154,26 +140,15 @@ const { registry, site, href } = context;
     margin-bottom: var(--al-semantic-space-3xl);
   }
 
-  .index-search input {
-    flex: 1;
-    min-width: 0;
-    border: none;
-    background: transparent;
-    color: var(--al-semantic-color-content);
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
-    padding: 0;
-  }
-
-  .index-search input:focus,
-  .index-search input:focus-visible {
-    outline: none;
-  }
 </style>
 
 <script>
   // Client-side filter over the generated tiles. Mirrors the canvas's
   // behaviour: sections and their counts collapse to what is still shown.
-  const input = document.getElementById('index-search') as HTMLInputElement | null;
+  // The field and the chips are <al-input> and <al-toggle-button>: wait for
+  // both so `value` and `isSelected` land on the upgraded elements.
+  await Promise.all([customElements.whenDefined('al-input'), customElements.whenDefined('al-toggle-button')]);
+  const input = document.getElementById('index-search') as (HTMLElement & { value: string }) | null;
   if (input) {
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-tier-section]'));
@@ -183,7 +158,7 @@ const { registry, site, href } = context;
     let status = '';
 
     const apply = () => {
-      const q = input.value.trim().toLowerCase();
+      const q = (input.value ?? '').trim().toLowerCase();
       for (const card of cards) {
         const name = card.dataset.name ?? '';
         const tag = card.dataset.tag ?? '';
@@ -205,18 +180,17 @@ const { registry, site, href } = context;
       if (empty) empty.hidden = total !== 0;
     };
 
-    input.addEventListener('input', apply);
+    input.addEventListener('onInputChange', apply);
 
-    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-status-filter]'));
+    // One chip selected at a time (al-toggle-button's segmented pattern).
+    const chips = Array.from(document.querySelectorAll<HTMLElement & { isSelected: boolean }>('[data-status-filter]'));
     const selectStatus = (value: string) => {
       status = value;
-      for (const chip of chips) {
-        chip.setAttribute('aria-pressed', String((chip.dataset.statusFilter ?? '') === value));
-      }
+      for (const chip of chips) chip.isSelected = (chip.dataset.statusFilter ?? '') === value;
       apply();
     };
     for (const chip of chips) {
-      chip.addEventListener('click', () => selectStatus(chip.dataset.statusFilter ?? ''));
+      chip.addEventListener('onToggleButtonSelect', () => selectStatus(chip.dataset.statusFilter ?? ''));
     }
 
     // `?q=` arrives from the sidebar's Enter-to-escalate handler; `?status=`

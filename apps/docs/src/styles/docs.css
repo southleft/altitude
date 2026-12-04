@@ -183,6 +183,20 @@ input:focus {
  * Body classes stay literal: both brands' body face is IBM Plex Sans.
  */
 
+/* al-heading's host has no display of its own; as a block it takes the
+   margins and max-widths the page templates set on titles. */
+al-heading {
+  display: block;
+}
+
+/* The home hero is the one title larger than the type ladder (48px): it sets
+   al-heading's generated display-lg size token to a fluid clamp. */
+.hero-title {
+  --al-component-heading-display-lg-font-size-bold: clamp(44px, 6.2vw, 74px);
+  --al-component-heading-display-lg-line-height-bold: 0.98;
+  text-wrap: balance;
+}
+
 .t-display-lg {
   /* display-lg = preset-48 (heading.scss's own mapping). */
   font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-lg-font-size, 16px)/var(--al-semantic-typography-display-lg-line-height, normal) var(--al-semantic-typography-display-lg-font-family, var(--al-semantic-typography-font-family-primary));

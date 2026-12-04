@@ -220,7 +220,7 @@ const TIERS = [
 >
   <div class="page">
     <div class="micro">{indexEyebrow('motion')}</div>
-    <h1 class="t-page-title">Motion</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Motion</al-heading>
     <p class="t-body-md motion-lede">
       Three tiers, each with a different job: raw values, theme roles, and choreography. Every
       number below is read at build time from the token layer, the theme stylesheet and the
@@ -267,22 +267,21 @@ const TIERS = [
       demos. If <code>reduced</code> appears to stop the page working, that is the axis working.
     </p>
 
-    <!-- EXEMPT: single-line control bar (a topbar-style toolbar), and its
-         nested chip group reuses the same border-collapse trick as
-         .pg__opt elsewhere — kept as CSS. -->
+    <!-- EXEMPT: single-line control bar (a topbar-style toolbar), kept as
+         CSS. The choices are <al-toggle-button>s. -->
     <div class="axis-bar">
       <div class="axis-bar__opts" role="group" aria-label="Motion axis">
         {
           AXIS_CHOICES.map((choice) => (
-            <button
-              class="pg__opt"
-              type="button"
+            <al-toggle-button
+              variant="background"
+              isSmall
               data-axis={choice.id}
-              aria-pressed={choice.id === 'default' ? 'true' : 'false'}
+              isSelected={choice.id === 'default'}
               title={choice.note}
             >
               {choice.label}
-            </button>
+            </al-toggle-button>
           ))
         }
       </div>
@@ -433,7 +432,7 @@ const TIERS = [
             <div class="css-demo" data-css-demo>
               <div class="css-demo__box"></div>
             </div>
-            <button class="pg__opt demo__replay" type="button" data-css-toggle>Toggle</button>
+            <al-button variant="tertiary" size="sm" class="demo__replay" data-css-toggle>Toggle</al-button>
           </div>
           <div class="demo__code">
             <pre data-al-mode="dark" class="code">{SCSS_SAMPLE}</pre>
@@ -444,7 +443,7 @@ const TIERS = [
 
       <div class="section-rule">
         <span>TIER 1 — DURATION ({durations.length} STEPS)</span>
-        <button class="pg__opt" type="button" data-play="duration">RACE THEM</button>
+        <al-button variant="tertiary" size="sm" data-play="duration">Race them</al-button>
       </div>
       <p class="t-body-md motion-lede">
         The rungs. A component should not reach for these directly — it reads a tier-2 role token,
@@ -471,7 +470,7 @@ const TIERS = [
 
       <div class="section-rule">
         <span>TIER 1 — EASING ({curves.length} CURVES)</span>
-        <button class="pg__opt" type="button" data-play="easing">RACE THEM</button>
+        <al-button variant="tertiary" size="sm" data-play="easing">Race them</al-button>
       </div>
       <p class="t-body-md motion-lede">
         Every curve below runs over the same {CURVE_MS}ms, so what differs is the shape. The plots
@@ -517,7 +516,7 @@ const TIERS = [
 
       <div class="section-rule">
         <span>TIER 1 — TRAVEL ({distances.length} STEPS)</span>
-        <button class="pg__opt" type="button" data-play="distance">PLAY</button>
+        <al-button variant="tertiary" size="sm" data-play="distance">Play</al-button>
       </div>
       <p class="t-body-md motion-lede">
         How far a thing moves. Referenced by the keyframe presets rather than baked into them, so a
@@ -566,14 +565,14 @@ const TIERS = [
                     {token.stage === 'none' ? (
                       <span class="chip-tag chip-tag--weak">DOC ONLY</span>
                     ) : (
-                      <button
-                        class="pg__opt"
-                        type="button"
+                      <al-button
+                        variant="tertiary"
+                        size="sm"
                         data-replay={token.name}
                         data-stage-kind={token.stage}
                       >
                         Replay
-                      </button>
+                      </al-button>
                     )}
                   </div>
 
@@ -1381,7 +1380,7 @@ const TIERS = [
 
   /* ------------------------------------------------------------ axis bar */
 
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-axis]'));
+  const buttons = Array.from(document.querySelectorAll<HTMLElement & { isSelected: boolean }>('[data-axis]'));
   const attrOut = document.querySelector<HTMLElement>('[data-axis-attr]');
   const reducedNote = document.querySelector<HTMLElement>('[data-reduced-note]');
   const probes = Array.from(document.querySelectorAll<HTMLElement>('[data-probe]'));
@@ -1406,15 +1405,14 @@ const TIERS = [
   };
 
   for (const button of buttons) {
-    button.addEventListener('click', () => {
+    // <al-toggle-button>s, one selected at a time.
+    button.addEventListener('onToggleButtonSelect', () => {
       const value = button.dataset.axis;
       // `default` REMOVES the attribute. An unset axis means "no opinion",
       // which is the only state that lets prefers-reduced-motion decide.
       if (!value || value === 'default') scope?.removeAttribute('motion');
       else scope?.setAttribute('motion', value);
-      for (const other of buttons) {
-        other.setAttribute('aria-pressed', String(other === button));
-      }
+      for (const other of buttons) other.isSelected = other === button;
       paint();
     });
   }
@@ -1494,14 +1492,14 @@ const TIERS = [
 
   /* ------------------------------------------------------- choreography */
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-replay]')) {
+  for (const button of document.querySelectorAll<HTMLElement & { isDisabled: boolean }>('[data-replay]')) {
     button.addEventListener('click', async () => {
       const name = button.dataset.replay;
       const card = button.closest('.choreo-card');
       const stage = card?.querySelector<HTMLElement>('[data-stage]');
       if (!name || !stage) return;
 
-      button.disabled = true;
+      button.isDisabled = true;
       reset(stage);
       try {
         await run(name, stage);
@@ -1513,7 +1511,7 @@ const TIERS = [
           reset(stage);
         }
       } finally {
-        button.disabled = false;
+        button.isDisabled = false;
       }
     });
   }

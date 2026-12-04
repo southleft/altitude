@@ -114,7 +114,7 @@ import 'altitude-web-components/components/icon/lazy';`;
 >
   <div class="page">
     <div class="micro">{indexEyebrow('icons')}</div>
-    <h1 class="t-page-title">Icons</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Icons</al-heading>
     <p class="t-body-md icons-lede">
       {ICON_COUNT} glyphs from <a href="https://phosphoricons.com" rel="noreferrer">Phosphor</a> at
       regular weight, MIT licensed — the payload of <code class="mono">&lt;al-icon&gt;</code>, not
@@ -141,26 +141,26 @@ import 'altitude-web-components/components/icon/lazy';`;
     }
 
     <div class="icons-controls">
-      <input
+      <al-input
         class="icons-search"
         id="icon-search"
-        type="search"
-        autocomplete="off"
-        aria-label={`Search ${ICON_COUNT} icons by name or tag`}
-        placeholder={`SEARCH ${ICON_COUNT} ICONS BY NAME OR TAG`}
-      />
+        label={`Search ${ICON_COUNT} icons by name or tag`}
+        hideLabel
+        autoComplete="off"
+        placeholder={`Search ${ICON_COUNT} icons by name or tag`}
+      ></al-input>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
            display:contents host cannot carry. -->
       <div class="icons-cats-wrap">
-        <al-layout direction="row" wrap class="icons-cats" role="group" aria-label="Filter by category">
-          <button class="chip-tag" type="button" data-cat-filter="" aria-pressed="true">
+        <al-layout direction="row" wrap gap="xs" class="icons-cats" role="group" aria-label="Filter by category">
+          <al-toggle-button variant="background" isSmall isSelected data-cat-filter="">
             all · {ICON_COUNT}
-          </button>
+          </al-toggle-button>
           {
             categories.map(({ category, count }) => (
-              <button class="chip-tag chip-tag--weak" type="button" data-cat-filter={category} aria-pressed="false">
+              <al-toggle-button variant="background" isSmall data-cat-filter={category}>
                 {category} · {count}
-              </button>
+              </al-toggle-button>
             ))
           }
         </al-layout>
@@ -270,41 +270,15 @@ import 'altitude-web-components/components/icon/lazy';`;
     margin-bottom: var(--al-semantic-space-md);
   }
 
+  /* The field is <al-input>; the page only sizes it. */
   .icons-search {
-    width: 100%;
+    display: block;
     max-width: 420px;
-    padding: var(--al-semantic-space-sm) var(--al-semantic-space-sm);
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
-    color: var(--al-semantic-color-content);
-    background: var(--al-semantic-color-background-weak);
-    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
-  .icons-search:focus,
-  .icons-search:focus-visible {
-    outline: none;
-    border-color: var(--al-semantic-color-content-primary);
-  }
-
-  /* The wrapper owns the margin; 6px is off al-layout's gap scale. */
+  /* The wrapper owns the margin. */
   .icons-cats-wrap {
     margin: var(--al-semantic-space) 0 var(--al-semantic-space-sm);
-  }
-
-  .icons-cats {
-    --al-layout-gap: 6px;
-  }
-
-  .icons-cats .chip-tag {
-    cursor: pointer;
-    background: none;
-    color: inherit;
-  }
-
-  .icons-cats .chip-tag[aria-pressed='true'] {
-    border-color: var(--al-semantic-color-content-primary);
-    color: var(--al-semantic-color-content-primary);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
@@ -392,14 +366,16 @@ import 'altitude-web-components/components/icon/lazy';`;
   // the sidebar's component filter, and for the same reason: there is no second
   // copy of the data to keep in step, and with JS off the whole catalog is
   // still on the page.
-  const search = document.getElementById('icon-search') as HTMLInputElement | null;
+  // The field and the chips are <al-input> and <al-toggle-button>.
+  await Promise.all([customElements.whenDefined('al-input'), customElements.whenDefined('al-toggle-button')]);
+  const search = document.getElementById('icon-search') as (HTMLElement & { value: string }) | null;
   const grid = document.querySelector<HTMLElement>('.icon-grid');
 
   if (search && grid) {
     const tiles = Array.from(grid.querySelectorAll<HTMLButtonElement>('.icon-tile'));
     const readout = document.querySelector<HTMLElement>('[data-icon-count]');
     const empty = document.querySelector<HTMLElement>('[data-icon-empty]');
-    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'));
+    const chips = Array.from(document.querySelectorAll<HTMLElement & { isSelected: boolean }>('[data-cat-filter]'));
 
     /*
      * The haystacks are lowercased ONCE, into a plain array held beside the
@@ -416,7 +392,7 @@ import 'altitude-web-components/components/icon/lazy';`;
     let category = '';
 
     const apply = () => {
-      const q = search.value.trim().toLowerCase();
+      const q = (search.value ?? '').trim().toLowerCase();
       let shown = 0;
       for (const row of rows) {
         const hit =
@@ -428,15 +404,13 @@ import 'altitude-web-components/components/icon/lazy';`;
       if (empty) empty.hidden = shown !== 0;
     };
 
-    search.addEventListener('input', apply);
+    search.addEventListener('onInputChange', apply);
 
+    // One category at a time (al-toggle-button's segmented pattern).
     for (const chip of chips) {
-      chip.addEventListener('click', () => {
+      chip.addEventListener('onToggleButtonSelect', () => {
         category = chip.dataset.catFilter ?? '';
-        for (const other of chips) {
-          other.setAttribute('aria-pressed', String(other === chip));
-          other.classList.toggle('chip-tag--weak', other !== chip);
-        }
+        for (const other of chips) other.isSelected = other === chip;
         apply();
       });
     }

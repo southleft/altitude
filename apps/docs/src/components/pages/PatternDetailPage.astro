@@ -34,7 +34,7 @@ const { href, project } = context;
       <span class="micro">PATTERNS / {pattern.group ? `${pattern.group.toUpperCase()} / ` : ''}{pattern.slug}</span>
       <a class="micro micro--blue" href={href('/patterns')}>← ALL PATTERNS</a>
     </div>
-    <h1 class="t-page-title pat-title">{pattern.name}</h1>
+    <al-heading tagName="h1" variant="display-md" isBold class="pat-title">{pattern.name}</al-heading>
     {pattern.description && <p class="t-body-md pat-lede" set:html={inlineHtml(pattern.description)} />}
 
     {

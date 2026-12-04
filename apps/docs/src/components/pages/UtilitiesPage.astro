@@ -123,7 +123,7 @@ const fullLayout = [
 >
   <div class="page">
     <div class="micro">{indexEyebrow('utilities')}</div>
-    <h1 class="t-page-title">Utilities</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Utilities</al-heading>
     <p class="t-body-md util-lede">
       {total} classes, shipped in <code class="mono">css/main.css</code>, for arranging and styling
       light-DOM markup: a {grid.columns}-track grid, the gap scale, the type ramp, tabular figures
@@ -200,7 +200,7 @@ const fullLayout = [
       }
     </div>
 
-    <h2 class="t-heading-sm util-h2">Implicit columns</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Implicit columns</al-heading>
     <p class="t-body-md util-lede">
       Uniform columns declare themselves on the container. Unlike float or flexbox grid libraries
       there is no wrapper element around each column.
@@ -219,7 +219,7 @@ const fullLayout = [
     </div>
     <pre data-al-mode="dark" class="code code--inline util-code">{RESPONSIVE_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Explicit columns</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Explicit columns</al-heading>
     <p class="t-body-md util-lede">
       Columns that are not uniform declare their own span, on the element that spans it.
     </p>
@@ -231,7 +231,7 @@ const fullLayout = [
     </div>
     <pre data-al-mode="dark" class="code code--inline util-code">{EXPLICIT_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Explicit rows</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Explicit rows</al-heading>
     <p class="t-body-md util-lede">
       The same idea vertically — a cell that occupies two rows, with no row wrapper anywhere.
     </p>
@@ -244,7 +244,7 @@ const fullLayout = [
     </div>
     <pre data-al-mode="dark" class="code code--inline util-code">{ROW_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Offset columns</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Offset columns</al-heading>
     <p class="t-body-md util-lede">
       <code class="mono">offset:N</code> starts an item in track N, leaving the tracks before it
       empty.
@@ -257,7 +257,7 @@ const fullLayout = [
     </div>
     <pre data-al-mode="dark" class="code code--inline util-code">{OFFSET_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Every span, one grid</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Every span, one grid</al-heading>
     <p class="t-body-md util-lede">
       Multiple rows come from filling {grid.columns} tracks, not from a row wrapper per row. All
       {grid.columns} spans, in one container:

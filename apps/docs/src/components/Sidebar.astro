@@ -199,7 +199,7 @@ const systems = PROJECTS.map((candidate) => ({
     <div class="sidebar__foot-row">
       <span class="micro">THEME / <span data-theme-label>LIGHT</span></span>
       <al-layout direction="row" align="center" gap="sm">
-        <button class="switch" type="button" data-theme-toggle aria-label="Toggle color theme"></button>
+        <al-toggle label="Dark theme" data-theme-toggle></al-toggle>
         {/* Opens the display settings drawer (SettingsPanel.astro). */}
         <al-button variant="bare" size="sm" hideText label="Display settings" data-settings-open>
           <al-icon name="gear" slot="before"></al-icon>

@@ -81,12 +81,14 @@
     }
 
     /**
-     * Selected state
-     * - If parent has selected state, then change the background & color of the content
+     * Selected state: the primary fill and its ink, as Mortar's toggle group
+     * marks the chosen option. It used to be a background-weak fill, which
+     * read as a recessed well only while the light ladder ran backwards
+     * (weak darker than @); on the one-way ladder it read as disabled.
      */
     .al-is-selected & {
-      color: var(--al-semantic-color-content-weak);
-      background: var(--al-semantic-color-background-weak);
+      color: var(--al-semantic-color-content-on-primary);
+      background: var(--al-semantic-color-background-primary);
     }
 
     /**

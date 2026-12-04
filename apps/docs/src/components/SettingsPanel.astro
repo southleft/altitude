@@ -150,6 +150,8 @@ const systems = PROJECTS.map((candidate) => ({
       .forEach((el) => el.setAttribute('mode', mode));
     const label = document.querySelector<HTMLElement>('[data-theme-label]');
     if (label) label.textContent = mode.toUpperCase();
+    const toggle = document.querySelector<HTMLElement & { isChecked: boolean }>('[data-theme-toggle]');
+    if (toggle) toggle.isChecked = mode === 'dark';
     try {
       localStorage.setItem(MODE_KEY, mode);
     } catch {

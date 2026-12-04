@@ -92,18 +92,18 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <al-layout variant="grid" noCollapse class="hero__grid">
       <div>
         <div class="micro--lg">/// DOCUMENTATION SITE</div>
-        <h1 class="t-display-lg">
+        <al-heading tagName="h1" variant="display-lg" isBold class="hero-title">
           Design at {site.name.toLowerCase()}<span class="accent">.</span>
-        </h1>
+        </al-heading>
         <p class="t-body-lg hero__lede">
           {registry.count} production components, three tiers of design tokens, light and dark themes.
           Built on Lit web components with React wrappers, organized by atomic design.
         </p>
         <div class="hero__actions">
           <al-layout direction="row" wrap class="hero__actions-row">
-            <a class="btn" href={href('/components')}>Browse components</a>
-            <a class="btn btn--outline" href={href('/foundations')}>Foundations</a>
-            <a class="btn btn--outline" href={href('/motion')}>Motion</a>
+            <al-button variant="primary" href={href('/components')}>Browse components</al-button>
+            <al-button variant="tertiary" href={href('/foundations')}>Foundations</al-button>
+            <al-button variant="tertiary" href={href('/motion')}>Motion</al-button>
           </al-layout>
         </div>
       </div>
@@ -146,9 +146,9 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     registry.scope.scoped && (
       <div class="stack-56">
         <div class="micro--lg sect-kicker">/// SCOPE</div>
-        <h2 class="t-display-md sect-title">
+        <al-heading tagName="h2" variant="lg" isBold class="sect-title">
           {registry.count} of {COMPONENT_COUNT}.
-        </h2>
+        </al-heading>
         <p class="t-body-md sect-lede">
           {site.fullName} is built on the same component library as{' '}
           <a href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</a>, and documents the{' '}
@@ -162,9 +162,9 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   <div class="stack-56">
     <div class="micro--lg sect-kicker">/// ATOMIC BY DESIGN</div>
-    <h2 class="t-display-md sect-title sect-title--roomy">
+    <al-heading tagName="h2" variant="lg" isBold class="sect-title sect-title--roomy">
       Atoms make molecules. Molecules make organisms.
-    </h2>
+    </al-heading>
     <al-layout variant="grid" noCollapse class="tier-cards">
       {
         registry.tiers.map((tier, i) => (
@@ -195,7 +195,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   -->
   <div class="stack-56">
     <div class="micro--lg sect-kicker">/// SYSTEM STATUS</div>
-    <h2 class="t-display-md sect-title">Measured, not asserted.</h2>
+    <al-heading tagName="h2" variant="lg" isBold class="sect-title">Measured, not asserted.</al-heading>
     <p class="t-body-md sect-lede sect-lede--roomy">
       Every number below is generated at build time from the artifact that produced it — the Figma
       parity manifests and an axe-core run over the component library's stories. Where something has
