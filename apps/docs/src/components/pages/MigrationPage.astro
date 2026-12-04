@@ -125,14 +125,14 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   .mig-provenance {
     margin: 0 0 28px;
     max-width: 640px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-toc {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 18px 22px 22px;
     margin-bottom: 44px;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
   }
 
   .mig-toc__head {
@@ -150,7 +150,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-toc__list li {
-    font: 400 12px/22px var(--sans);
+    font: 400 12px/22px var(--al-semantic-typography-font-family-primary);
     break-inside: avoid;
   }
 
@@ -160,12 +160,12 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-toc__list a:hover {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .mig-foot {
     margin: 32px 0 64px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
     max-width: 640px;
   }
 
@@ -181,27 +181,27 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(h1) {
-    font: 600 34px/40px var(--sans);
+    font: 600 34px/40px var(--al-semantic-typography-font-family-primary);
     letter-spacing: -0.02em;
     margin: 0 0 20px;
   }
 
   .mig-body :global(h2) {
-    font: 600 20px/28px var(--sans);
+    font: 600 20px/28px var(--al-semantic-typography-font-family-primary);
     letter-spacing: -0.01em;
     margin: 52px 0 12px;
     padding-top: 20px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .mig-body :global(h3) {
-    font: 600 14px/22px var(--sans);
+    font: 600 14px/22px var(--al-semantic-typography-font-family-primary);
     margin: 32px 0 10px;
   }
 
   .mig-body :global(p),
   .mig-body :global(li) {
-    font: 400 14px/24px var(--sans);
+    font: 400 14px/24px var(--al-semantic-typography-font-family-primary);
   }
 
   .mig-body :global(p) {
@@ -219,13 +219,13 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(a) {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .mig-body :global(code) {
-    font: 400 12px/1.5 var(--mono);
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    font: 400 12px/1.5 var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 1px 5px;
   }
 
@@ -237,9 +237,9 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
    */
   .mig-body :global(pre) {
     margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
-    background: var(--code-bg);
-    color: var(--code-fg);
+    font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    color: var(--al-semantic-color-content);
     padding: 18px 20px;
     overflow-x: auto;
     white-space: pre;
@@ -257,34 +257,34 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
     width: 100%;
     border-collapse: collapse;
     margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
+    font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
   }
 
   .mig-body :global(th),
   .mig-body :global(td) {
-    border-bottom: 1px solid var(--line-weak);
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
     padding: 8px 10px 8px 0;
     text-align: left;
     vertical-align: top;
   }
 
   .mig-body :global(th) {
-    font: 500 9px/1 var(--mono);
+    font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-body :global(blockquote) {
     margin: 0 0 18px;
     padding-left: 16px;
-    border-left: 2px solid var(--line);
-    color: var(--fg-weak);
+    border-left: 2px solid var(--al-semantic-color-border-strong);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-body :global(hr) {
     border: 0;
-    border-top: 1px solid var(--line-weak);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
     margin: 32px 0;
   }
 

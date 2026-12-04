@@ -19,10 +19,12 @@ Apps load `css/main.css` then a project bundle and read semantic tokens. Plain-C
 
 The docs site presents tokens by tier (issue #110): `apps/docs/src/lib/token-tiers.mjs` reads the DTCG tree (paths with `@`, scheme and axis ownership), the project bundle (values), `_recipes.scss` (mixins), component SCSS (recipe wearers), `.altitude/component-tokens.json` (Tier 4 hooks) and the rename map (to keep v2 names out of what it teaches). Foundations shows all four tiers, `/recipes` every slot, each component page a "Component tokens" table, and `llms-tokens.txt` lists v2 names only in a "do not write" appendix.
 
+The docs chrome has no palette of its own (2026-12-04): `Shell.astro` links `main.css` and then `project/<id>.css` in `<head>` (linked, not imported, because Astro appends bundled CSS last), sets `data-al-mode` on `<html>` beside `data-theme`, and every rule reads `--al-semantic-*` directly. Code blocks are `<pre data-al-mode="dark">`: the dark scheme applied to the region, not an inverse token.
+
 ## Boundaries
 Component styles: [[component/component-library-styles]]. Tokens: [[component/token-architecture-tooling]].
 
 ## Gotchas
 - The Southleft site reads colour primitives on purpose (fixed art palette) under one reasoned stylelint disable; moving it to scheme-scoped semantics is #115.
-- `pnpm --filter al-app-docs build` fails in this checkout at prerender (`cookie`, `github-slugger` resolve to stale copies hoisted in the root `node_modules`); temporarily linking astro's own deps into `apps/docs/node_modules` makes it pass (2026-12-04).
+- Build with the `.nvmrc` Node (22.22.3). The root `node_modules` was reinstalled clean on 2026-12-04; stale npm-era packages there had broken the docs prerender.
 - `apps/enhance` (retired) and `apps/open-pencil` (separate Bun workspace) are skipped by the token codemod.

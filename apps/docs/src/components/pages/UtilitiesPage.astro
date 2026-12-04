@@ -217,7 +217,7 @@ const fullLayout = [
         {[1, 2, 3, 4].map((n) => <div class="util-po">{n}</div>)}
       </div>
     </div>
-    <pre class="code code--inline util-code">{RESPONSIVE_SAMPLE}</pre>
+    <pre data-al-mode="dark" class="code code--inline util-code">{RESPONSIVE_SAMPLE}</pre>
 
     <h2 class="t-heading-sm util-h2">Explicit columns</h2>
     <p class="t-body-md util-lede">
@@ -229,7 +229,7 @@ const fullLayout = [
         <div class="util-po al-u-grid__item col:6 col:4@md">2</div>
       </div>
     </div>
-    <pre class="code code--inline util-code">{EXPLICIT_SAMPLE}</pre>
+    <pre data-al-mode="dark" class="code code--inline util-code">{EXPLICIT_SAMPLE}</pre>
 
     <h2 class="t-heading-sm util-h2">Explicit rows</h2>
     <p class="t-body-md util-lede">
@@ -242,7 +242,7 @@ const fullLayout = [
         <div class="util-po al-u-grid__item col:8@md">3</div>
       </div>
     </div>
-    <pre class="code code--inline util-code">{ROW_SAMPLE}</pre>
+    <pre data-al-mode="dark" class="code code--inline util-code">{ROW_SAMPLE}</pre>
 
     <h2 class="t-heading-sm util-h2">Offset columns</h2>
     <p class="t-body-md util-lede">
@@ -255,7 +255,7 @@ const fullLayout = [
         <div class="util-po al-u-grid__item col:3@md">2</div>
       </div>
     </div>
-    <pre class="code code--inline util-code">{OFFSET_SAMPLE}</pre>
+    <pre data-al-mode="dark" class="code code--inline util-code">{OFFSET_SAMPLE}</pre>
 
     <h2 class="t-heading-sm util-h2">Every span, one grid</h2>
     <p class="t-body-md util-lede">
@@ -322,7 +322,7 @@ const fullLayout = [
         </div>
       </al-layout>
     </div>
-    <pre class="code code--inline util-code">{GAP_SAMPLE}</pre>
+    <pre data-al-mode="dark" class="code code--inline util-code">{GAP_SAMPLE}</pre>
 
     <div class="section-rule">
       <span>TYPOGRAPHY — {typography.length} CLASSES</span>
@@ -421,7 +421,7 @@ const fullLayout = [
 
   .util-foot {
     margin: 8px 0 64px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
     max-width: 620px;
   }
 
@@ -445,7 +445,7 @@ const fullLayout = [
     flex-direction: column;
     gap: 4px;
     padding: 12px 16px;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     min-width: 132px;
   }
 
@@ -455,10 +455,10 @@ const fullLayout = [
    * 12-track grid reads as an example rather than as page layout.
    */
   .util-demo {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 18px;
     margin-bottom: 2px;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
   }
 
   /* Arrangement lives on <al-layout> (R4); 18px is off al-layout's gap scale. */
@@ -467,9 +467,9 @@ const fullLayout = [
   }
 
   .util-po {
-    background: var(--blue);
-    color: var(--bg);
-    font: 500 11px/1 var(--mono);
+    background: var(--al-semantic-color-content-primary);
+    color: var(--al-semantic-color-background-weak);
+    font: 500 11px/1 var(--al-semantic-typography-font-family-mono);
     padding: 18px 10px;
     text-align: center;
     display: grid;

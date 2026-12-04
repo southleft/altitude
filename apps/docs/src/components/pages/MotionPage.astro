@@ -299,9 +299,9 @@ const TIERS = [
     value (`mode` defaults to `light` and is mirrored as `data-al-mode`,
     theme.ts `updated()`; the same reset rule is asserted for `contrast` in
     scripts/verify-contrast-axis.mjs). Without this attribute the scope was a
-    LIGHT island inside the dark shell: `--fg` resolved to light ink (#1d1d1a)
+    LIGHT island inside the dark shell: the content colour resolved to light ink (#1d1d1a)
     over the page's dark ground, and every element that sets `color:
-    var(--fg)` directly — the axis table's property column, the Replay /
+    var(--al-semantic-color-content)` directly — the axis table's property column, the Replay /
     Toggle buttons, the preset tile names — rendered 1.1:1, black on black.
     Server-rendered as the project default so first paint matches the shell
     host; `data-follow-mode` hands it to the theme switch in Shell.astro,
@@ -436,8 +436,8 @@ const TIERS = [
             <button class="pg__opt demo__replay" type="button" data-css-toggle>Toggle</button>
           </div>
           <div class="demo__code">
-            <pre class="code">{SCSS_SAMPLE}</pre>
-            <pre class="code">{CSS_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{SCSS_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{CSS_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
@@ -733,7 +733,7 @@ const TIERS = [
         is <em>not</em> read as "motion is fine", because an unthemed element resolves to the
         un-zeroed <code>:root</code> default whatever the reader asked their OS for.
       </p>
-      <pre class="code">{REDUCED_SAMPLE}</pre>
+      <pre data-al-mode="dark" class="code">{REDUCED_SAMPLE}</pre>
 
       <div class="section-rule">
         <span>USING IT</span>
@@ -756,7 +756,7 @@ const TIERS = [
               animation rather than a CSS class, so there is no window in which settled content
               flashes before the animation starts — and nothing to un-hide if JS never runs.
             </p>
-            <pre class="code">{CONTROLLER_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{CONTROLLER_SAMPLE}</pre>
           </div>
           <div>
             <div class="micro usage__head">FROM ANY JAVASCRIPT</div>
@@ -765,7 +765,7 @@ const TIERS = [
               <code>animatePreset()</code> is its single-element complement, using the same timing
               grammar so the axis governs both identically.
             </p>
-            <pre class="code">{RUN_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{RUN_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
@@ -777,7 +777,7 @@ const TIERS = [
         be separate elements: clipping the mover itself would move the clip region along with it and
         reveal nothing.
       </p>
-      <pre class="code">{TEXT_REVEAL_SAMPLE}</pre>
+      <pre data-al-mode="dark" class="code">{TEXT_REVEAL_SAMPLE}</pre>
     </div>
   </al-theme>
 </Shell>
@@ -791,7 +791,7 @@ const TIERS = [
   .motion-note {
     margin: 12px 0 44px;
     max-width: 720px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .page--continued {
@@ -807,7 +807,7 @@ const TIERS = [
   }
 
   .tier-card {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -822,8 +822,8 @@ const TIERS = [
   .track-row__token,
   .curve-card__value,
   .curve-card__token {
-    font: 400 11px/1.5 var(--mono);
-    color: var(--fg-weak);
+    font: 400 11px/1.5 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
     word-break: break-all;
   }
 
@@ -833,7 +833,7 @@ const TIERS = [
   }
 
   .tier-card__count {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   /* ----------------------------------------------------------- axis bar */
@@ -843,7 +843,7 @@ const TIERS = [
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
-    border: 1px solid var(--line);
+    border: 1px solid var(--al-semantic-color-border-strong);
     padding: 14px 16px;
     margin-bottom: 28px;
   }
@@ -855,14 +855,14 @@ const TIERS = [
   }
 
   .axis-bar__attr {
-    font: 400 12px/1 var(--mono);
-    color: var(--fg-weak);
+    font: 400 12px/1 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
     margin-left: auto;
   }
 
   .probe {
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 16px;
     margin-bottom: 56px;
   }
@@ -886,14 +886,14 @@ const TIERS = [
 
   .probe__value {
     font-size: 12px;
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   /* --------------------------------------------------------- axis table */
 
   .axis-table {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--al-semantic-color-border-strong);
     margin-bottom: 8px;
   }
 
@@ -903,43 +903,43 @@ const TIERS = [
     grid-template-columns: minmax(0, 2.2fr) repeat(5, minmax(0, 1fr));
     gap: 10px;
     padding: 10px 0;
-    border-bottom: 1px solid var(--line-weak);
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
     align-items: baseline;
   }
 
   .axis-table__head {
-    font: 500 10px/1.4 var(--mono);
+    font: 500 10px/1.4 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .axis-table__name {
-    font: 500 11px/1.5 var(--mono);
-    color: var(--fg);
+    font: 500 11px/1.5 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   .axis-table__tag {
-    font: 500 9px/1 var(--mono);
+    font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.08em;
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
     font-style: normal;
     margin-left: 6px;
   }
 
   .axis-table__cell {
-    font: 400 11px/1.5 var(--mono);
-    color: var(--fg);
+    font: 400 11px/1.5 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   .axis-table__cell.is-absent {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .axis-table__cell.is-zero {
-    color: var(--status-gap);
+    color: var(--al-semantic-color-content-danger);
   }
 
   /* -------------------------------------------------------------- tracks */
@@ -965,8 +965,8 @@ const TIERS = [
     display: block;
     position: relative;
     height: 18px;
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     overflow: hidden;
   }
 
@@ -975,7 +975,7 @@ const TIERS = [
     inset-block: 0;
     left: 0;
     width: 18px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
@@ -991,7 +991,7 @@ const TIERS = [
   }
 
   .curve-card {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -1018,19 +1018,19 @@ const TIERS = [
   .curve-card__plot--none {
     display: grid;
     place-items: center;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
   }
 
   .curve-card__frame {
     fill: none;
-    stroke: var(--line-weak);
+    stroke: var(--al-semantic-color-border-weak);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
 
   .curve-card__line {
     fill: none;
-    stroke: var(--blue);
+    stroke: var(--al-semantic-color-content-primary);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
@@ -1048,7 +1048,7 @@ const TIERS = [
   }
 
   .demo__stage {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -1060,7 +1060,7 @@ const TIERS = [
   }
 
   .css-demo {
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
     padding: 16px;
     display: flex;
     align-items: center;
@@ -1074,7 +1074,7 @@ const TIERS = [
   .css-demo__box {
     width: 56px;
     height: 56px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     transition:
       transform
         var(--al-semantic-animation-duration, 0.2s)
@@ -1100,7 +1100,7 @@ const TIERS = [
   }
 
   .family__head {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
     margin-bottom: 12px;
   }
 
@@ -1111,7 +1111,7 @@ const TIERS = [
   }
 
   .choreo-card {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -1126,12 +1126,12 @@ const TIERS = [
   }
 
   .choreo-card__name {
-    font: 500 12px/1 var(--mono);
+    font: 500 12px/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .choreo-stage {
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     min-height: 120px;
     padding: 12px;
     display: grid;
@@ -1143,7 +1143,7 @@ const TIERS = [
   .choreo-tile {
     display: block;
     height: 34px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .choreo-stage--rows {
@@ -1155,13 +1155,13 @@ const TIERS = [
   .choreo-row {
     display: block;
     height: 16px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .choreo-stage--text {
     display: block;
-    font: 500 20px/1.25 var(--sans);
-    color: var(--fg);
+    font: 500 20px/1.25 var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content);
   }
 
   /* The invisible wall — `al-motion-text-reveal()` in Sass, inlined here. */
@@ -1185,8 +1185,8 @@ const TIERS = [
 
   .choreo-panel {
     display: block;
-    background: var(--blue-soft);
-    border: 1px solid var(--blue);
+    background: var(--al-semantic-color-background-primary-weaker);
+    border: 1px solid var(--al-semantic-color-content-primary);
   }
 
   .choreo-stage--modal {
@@ -1205,8 +1205,8 @@ const TIERS = [
     position: absolute;
     inset: 22px 30px;
     display: block;
-    background: var(--bg);
-    border: 1px solid var(--line);
+    background: var(--al-semantic-color-background-weak);
+    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .choreo-stage--none {
@@ -1216,7 +1216,7 @@ const TIERS = [
 
   .choreo-stage--none p {
     margin: 0;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .choreo-card__meta {
@@ -1227,7 +1227,7 @@ const TIERS = [
   }
 
   .choreo-card__meta dt {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .choreo-card__meta dd {
@@ -1249,7 +1249,7 @@ const TIERS = [
   }
 
   .preset-tile {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     background: none;
     padding: 12px;
     cursor: pointer;
@@ -1260,13 +1260,13 @@ const TIERS = [
   }
 
   .preset-tile:hover {
-    border-color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
   }
 
   .preset-tile__wall {
     display: block;
     height: 64px;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
     overflow: hidden;
     display: grid;
     place-items: center;
@@ -1276,16 +1276,16 @@ const TIERS = [
     display: block;
     width: 46px;
     height: 46px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .preset-tile__name {
     font-size: 12px;
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .preset-tile__props {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
     text-transform: none;
     letter-spacing: 0;
   }
@@ -1299,7 +1299,7 @@ const TIERS = [
   }
 
   .usage__head {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
     margin-bottom: 10px;
   }
 

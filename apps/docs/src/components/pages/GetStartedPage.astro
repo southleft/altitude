@@ -70,7 +70,7 @@ const start = quickStart(context);
             {step.code.map((block) => (
               <figure class="gs-code">
                 <figcaption class="micro">{block.label.toUpperCase()}</figcaption>
-                <pre class="code" data-lang={block.lang}>{block.text}</pre>
+                <pre data-al-mode="dark" class="code" data-lang={block.lang}>{block.text}</pre>
               </figure>
             ))}
           </li>
@@ -82,7 +82,7 @@ const start = quickStart(context);
       <span>THE WHOLE PAGE</span>
       <span>{start.page.label.toUpperCase()}</span>
     </div>
-    <pre class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
+    <pre data-al-mode="dark" class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
     <p class="t-body-sm gs-foot">
       Then pick components from the <a href={href('/components')}>index</a> — each page lists every
       attribute, slot and event the manifest declares — and whole compositions from{' '}
@@ -144,7 +144,7 @@ const start = quickStart(context);
   .gs-foot {
     margin: 16px 0 48px;
     max-width: 680px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /* The guide is HTML from the markdown pipeline, so Astro's scoping attribute
@@ -155,28 +155,28 @@ const start = quickStart(context);
   }
 
   .gs-guide :global(h1) {
-    font: 600 28px/36px var(--sans);
+    font: 600 28px/36px var(--al-semantic-typography-font-family-primary);
     letter-spacing: -0.02em;
     margin: 8px 0 16px;
   }
 
   .gs-guide :global(h2) {
-    font: 600 20px/28px var(--sans);
+    font: 600 20px/28px var(--al-semantic-typography-font-family-primary);
     letter-spacing: -0.01em;
     margin: 44px 0 12px;
     padding-top: 18px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .gs-guide :global(h3) {
-    font: 600 14px/22px var(--sans);
+    font: 600 14px/22px var(--al-semantic-typography-font-family-primary);
     margin: 28px 0 10px;
   }
 
   .gs-guide :global(p),
   .gs-guide :global(li),
   .gs-guide :global(blockquote) {
-    font: 400 14px/24px var(--sans);
+    font: 400 14px/24px var(--al-semantic-typography-font-family-primary);
   }
 
   .gs-guide :global(p) {
@@ -186,8 +186,8 @@ const start = quickStart(context);
   .gs-guide :global(blockquote) {
     margin: 0 0 16px;
     padding-left: 14px;
-    border-left: 2px solid var(--line);
-    color: var(--fg-weak);
+    border-left: 2px solid var(--al-semantic-color-border-strong);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .gs-guide :global(ul),
@@ -197,21 +197,21 @@ const start = quickStart(context);
   }
 
   .gs-guide :global(a) {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .gs-guide :global(code) {
-    font: 400 12px/1.5 var(--mono);
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    font: 400 12px/1.5 var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 1px 5px;
   }
 
   .gs-guide :global(pre) {
     margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
-    background: var(--code-bg);
-    color: var(--code-fg);
+    font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    color: var(--al-semantic-color-content);
     padding: 18px 20px;
     overflow-x: auto;
     white-space: pre;
@@ -229,12 +229,12 @@ const start = quickStart(context);
     width: 100%;
     border-collapse: collapse;
     margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
+    font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
   }
 
   .gs-guide :global(th),
   .gs-guide :global(td) {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 6px 10px;
     text-align: left;
     vertical-align: top;

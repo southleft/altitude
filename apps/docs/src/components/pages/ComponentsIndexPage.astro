@@ -136,7 +136,7 @@ const { registry, site, href } = context;
     display: flex;
     align-items: center;
     gap: 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--al-semantic-color-border-strong);
     padding: 10px 14px;
     margin-bottom: 16px;
     max-width: 560px;
@@ -146,7 +146,7 @@ const { registry, site, href } = context;
    * edge-to-edge, so the global `input:focus` outline (docs.css) would draw a
    * second box inside this one — suppressed on the input below. */
   .index-search:focus-within {
-    border-color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
   }
 
   /* The wrapper owns the margin a display:contents layout host cannot. */
@@ -159,8 +159,8 @@ const { registry, site, href } = context;
     min-width: 0;
     border: none;
     background: transparent;
-    color: var(--fg);
-    font: 400 13px/20px var(--mono);
+    color: var(--al-semantic-color-content);
+    font: 400 13px/20px var(--al-semantic-typography-font-family-mono);
     padding: 0;
   }
 

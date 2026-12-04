@@ -170,7 +170,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
               <span class="t-heading-sm" style="font-size:14px;line-height:20px">
                 {rampLabel(ramp)}
               </span>
-              <span class="mono" style="color:var(--fg-weak)">
+              <span class="mono" style="color:var(--al-semantic-color-content-weak)">
                 {ramp.prefix}
               </span>
             </div>
@@ -451,7 +451,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
 <style>
   .foundations-note {
     margin: 0 0 12px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .foundations-lede {
@@ -505,7 +505,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     display: block;
     inline-size: 32px;
     block-size: 24px;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
   }
 
   /* A film is translucent: show it over a known light and dark ground. */
@@ -513,7 +513,7 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     display: block;
     inline-size: 32px;
     block-size: 24px;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .film--light {
@@ -562,20 +562,20 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
   .ramp__chip {
     display: block;
     height: 60px;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .ramp__name {
     display: block;
-    font: 500 10px/1 var(--mono);
+    font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
     margin-top: 6px;
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .ramp__value {
     display: block;
-    font: 400 9px/1 var(--mono);
-    color: var(--fg-weak);
+    font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
     margin-top: 3px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -592,13 +592,13 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
 
   .type-row {
     padding: 16px 0;
-    border-bottom: 1px solid var(--line-weak);
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
     overflow: hidden;
   }
 
   .scale-bar {
     height: 14px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
@@ -606,14 +606,14 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     display: block;
     width: 32px;
     height: 32px;
-    border: 1.5px solid var(--fg);
+    border: 1.5px solid var(--al-semantic-color-content);
   }
 
   .shadow-swatch {
     display: block;
     width: 56px;
     height: 32px;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
   }
 
   /* Top border only — the specimen IS the line being measured. */
@@ -643,13 +643,13 @@ const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp
     display: flex;
     justify-content: space-between;
     padding: 8px 0;
-    border-top: 1px solid var(--line-weak);
-    color: var(--fg);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
+    color: var(--al-semantic-color-content);
     text-decoration: none;
   }
 
   .hook-index__item:hover .mono {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   @media (max-width: 1000px) {

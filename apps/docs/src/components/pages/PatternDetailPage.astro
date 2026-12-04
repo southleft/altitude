@@ -95,7 +95,7 @@ const { href, project } = context;
               )}
               <details class="pat-code">
                 <summary class="micro">MARKUP</summary>
-                <pre class="code">{story.html}</pre>
+                <pre data-al-mode="dark" class="code">{story.html}</pre>
               </details>
             </>
           ) : (
@@ -141,19 +141,19 @@ const { href, project } = context;
   }
 
   .pat-stage {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     padding: 40px 24px 24px;
   }
 
   .pat-problems {
     margin: 12px 0 0;
     padding-left: 18px;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .pat-problems__error {
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
     font-weight: 600;
   }
 
@@ -169,6 +169,6 @@ const { href, project } = context;
 
   .detail-source {
     padding: 20px 0 64px;
-    border-top: 1px solid var(--line-weak);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 </style>

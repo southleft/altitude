@@ -243,7 +243,7 @@ const SINGLE = g
   }
 
   .guidance-head__meta {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance-section > .empty-note {
@@ -252,8 +252,8 @@ const SINGLE = g
 
   .guidance__purpose {
     margin: 0 0 30px;
-    font: 400 16px/26px var(--sans);
-    color: var(--fg);
+    font: 400 16px/26px var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content);
     max-width: 660px;
   }
 
@@ -289,11 +289,11 @@ const SINGLE = g
   }
 
   .guidance__label--yes {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .guidance__label--no {
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .guidance__list {
@@ -307,46 +307,46 @@ const SINGLE = g
     position: relative;
     padding: 0 0 0 22px;
     margin: 0 0 10px;
-    font: 400 14px/23px var(--sans);
-    color: var(--fg-weak);
+    font: 400 14px/23px var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__list li::before {
     position: absolute;
     left: 0;
     top: 0;
-    font: 500 13px/23px var(--mono);
+    font: 500 13px/23px var(--al-semantic-typography-font-family-mono);
   }
 
   .guidance__list--yes li::before {
     content: '+';
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .guidance__list--no li::before {
     content: '×';
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .guidance__list--neutral li::before {
     content: '·';
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__list code,
   .guidance__purpose code,
   .guidance__gate code {
-    font: 400 12px/1 var(--mono);
-    background: var(--bg2);
+    font: 400 12px/1 var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
     padding: 2px 4px;
   }
 
   .guidance__instead {
     display: inline-block;
     margin-left: 6px;
-    font: 500 10px/1 var(--mono);
+    font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.08em;
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -358,7 +358,7 @@ const SINGLE = g
   .guidance__block--sources {
     margin-top: 32px;
     padding-top: 20px;
-    border-top: 1px solid var(--line-weak);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .guidance__sources {
@@ -373,24 +373,24 @@ const SINGLE = g
     grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
     gap: 6px 18px;
     padding: 8px 0;
-    border-bottom: 1px solid var(--line-weak);
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .guidance__sources code {
-    font: 400 11px/17px var(--mono);
+    font: 400 11px/17px var(--al-semantic-typography-font-family-mono);
     overflow-wrap: anywhere;
   }
 
   .guidance__sources span {
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__gate {
     margin: 16px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
-    border-left: 2px solid var(--line-weak);
+    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
+    border-left: 2px solid var(--al-semantic-color-border-weak);
     padding-left: 12px;
     max-width: 660px;
   }

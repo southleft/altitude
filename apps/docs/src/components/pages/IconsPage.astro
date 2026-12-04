@@ -204,14 +204,14 @@ import 'altitude-web-components/components/icon/lazy';`;
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
     <div class="icons-code-wrap">
       <al-layout variant="grid" columns={2} noCollapse class="icons-code">
-        <pre class="code code--inline">{REGISTER_SAMPLE}</pre>
-        <pre class="code code--inline">{MARKUP_SAMPLE}</pre>
+        <pre data-al-mode="dark" class="code code--inline">{REGISTER_SAMPLE}</pre>
+        <pre data-al-mode="dark" class="code code--inline">{MARKUP_SAMPLE}</pre>
       </al-layout>
     </div>
     <p class="t-body-md icons-lede">
       If icon names come from data you do not control, opt into the loader once — and only then.
     </p>
-    <pre class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
+    <pre data-al-mode="dark" class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
 
     <div class="section-rule">
       <span>DEPRECATED ELEMENTS — {LEGACY_COUNT}</span>
@@ -257,12 +257,12 @@ import 'altitude-web-components/components/icon/lazy';`;
 
   .icons-warn {
     margin: 0 0 20px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .icons-foot {
     margin: 8px 0 64px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
     max-width: 620px;
   }
 
@@ -274,17 +274,17 @@ import 'altitude-web-components/components/icon/lazy';`;
     width: 100%;
     max-width: 420px;
     padding: 10px 12px;
-    font: 400 11px/1 var(--mono);
+    font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.1em;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--line);
+    color: var(--al-semantic-color-content);
+    background: var(--al-semantic-color-background-weak);
+    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .icons-search:focus,
   .icons-search:focus-visible {
     outline: none;
-    border-color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
   }
 
   /* The wrapper owns the margin; 6px is off al-layout's gap scale. */
@@ -303,8 +303,8 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icons-cats .chip-tag[aria-pressed='true'] {
-    border-color: var(--blue);
-    color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
+    color: var(--al-semantic-color-content-primary);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
@@ -333,7 +333,7 @@ import 'altitude-web-components/components/icon/lazy';`;
     cursor: pointer;
     color: inherit;
     background: none;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     content-visibility: auto;
     contain-intrinsic-size: auto 94px;
   }
@@ -341,12 +341,12 @@ import 'altitude-web-components/components/icon/lazy';`;
   .icon-tile:hover,
   .icon-tile:focus-visible {
     outline: none;
-    border-color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
   }
 
   .icon-tile[data-copied] {
-    border-color: var(--blue);
-    background: var(--bg2);
+    border-color: var(--al-semantic-color-content-primary);
+    background: var(--al-semantic-color-background);
   }
 
   .icon-tile__art {
@@ -356,15 +356,15 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icon-tile__name {
-    font: 400 9px/12px var(--mono);
-    color: var(--fg-weak);
+    font: 400 9px/12px var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
     word-break: break-word;
     text-align: center;
   }
 
   .icons-empty {
     margin: 24px 0 0;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */

@@ -210,7 +210,7 @@ const installPaths = [
       {installPaths.map((path) => (
         <figure class="detail-install">
           <figcaption class="micro">{path.label}</figcaption>
-          <pre class="code code--inline">{path.code}</pre>
+          <pre data-al-mode="dark" class="code code--inline">{path.code}</pre>
         </figure>
       ))}
     </DocsSection>
@@ -493,11 +493,11 @@ const installPaths = [
   .detail-js-note {
     margin: 0 0 16px;
     max-width: 680px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .detail-unreleased {
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .detail-deprecated {
@@ -524,6 +524,6 @@ const installPaths = [
 
   .detail-source {
     padding: 20px 0 64px;
-    border-top: 1px solid var(--line-weak);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 </style>

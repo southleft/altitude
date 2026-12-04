@@ -328,7 +328,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
       </a>
       <a class="split__cell split__cell--second" href={href('/get-started')}>
         <div class="micro">02 — GET STARTED</div>
-        <pre class="code code--inline split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</pre>
+        <pre data-al-mode="dark" class="code code--inline split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</pre>
         <div class="t-heading-sm">Stylesheets, registration, theme host <span class="accent">→</span></div>
       </a>
     </al-layout>
@@ -385,33 +385,33 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     align-items: baseline;
     gap: 12px;
     padding: 9px 0;
-    border-top: 1px solid var(--line-weak);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .status-card__rows dt {
-    font: 500 9px/1.4 var(--mono);
+    font: 500 9px/1.4 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.12em;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__rows dd {
     margin: 0;
-    font: 500 15px/1 var(--mono);
+    font: 500 15px/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .status-card__foot {
     margin: 18px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    font: 400 12px/19px var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__foot code {
-    font: 400 11px/1 var(--mono);
+    font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .hero {
     padding: 72px 64px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .hero__grid {
@@ -437,17 +437,17 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   .hero__plate {
     position: relative;
     width: 100%;
-    border: 1px dashed var(--al-border);
-    background: var(--bg);
-    box-shadow: 10px 10px 0 var(--blue);
+    border: 1px dashed var(--al-semantic-color-border);
+    background: var(--al-semantic-color-background-weak);
+    box-shadow: 10px 10px 0 var(--al-semantic-color-content-primary);
     padding: 56px 40px;
   }
 
   .hero__plate-label {
     position: absolute;
-    font: 400 9px/1 var(--mono);
+    font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
     letter-spacing: 0.14em;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .hero__plate-label--tl {
@@ -470,7 +470,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   .hero__measure > span:first-child,
   .hero__measure > span:last-child {
     flex: 1;
-    border-top: 1px solid var(--fg);
+    border-top: 1px solid var(--al-semantic-color-content);
   }
 
   .hero__plate :global(.hero__mark) {
@@ -481,11 +481,11 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .accent {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .accent-hover {
-    color: var(--blue-hover);
+    color: var(--al-semantic-color-content-primary-strong);
   }
 
   .sect-kicker {
@@ -536,7 +536,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     content: '';
     width: 16px;
     height: 16px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
@@ -545,18 +545,18 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     content: '';
     width: 16px;
     height: 16px;
-    border: 1.5px solid var(--fg);
+    border: 1.5px solid var(--al-semantic-color-content);
     display: block;
   }
 
   .tier-cards__glyph[data-tier='organisms']::before {
     box-shadow:
-      24px 0 0 var(--fg),
-      -24px 0 0 var(--blue);
+      24px 0 0 var(--al-semantic-color-content),
+      -24px 0 0 var(--al-semantic-color-content-primary);
   }
 
   .split {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .split__grid {
@@ -579,12 +579,12 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .split__cell:hover {
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
     color: inherit;
   }
 
   .split__cell--second {
-    border-left: 1px solid var(--line-weak);
+    border-left: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .split__swatches {
@@ -600,27 +600,27 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .swatch--accent {
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .swatch--accent-hover {
-    background: var(--blue-hover);
+    background: var(--al-semantic-color-content-primary-strong);
   }
 
   .swatch--accent-soft {
-    background: var(--blue-soft);
+    background: var(--al-semantic-color-background-primary-weaker);
   }
 
   .swatch--ink {
-    background: var(--fg);
+    background: var(--al-semantic-color-content);
   }
 
   .swatch--line {
-    border: 1px solid var(--line);
+    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .split__aa {
-    font: 700 26px/1 var(--sans);
+    font: 700 26px/1 var(--al-semantic-typography-font-family-primary);
     margin-left: 12px;
     width: auto !important;
     height: auto !important;
@@ -639,7 +639,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
     .split__cell--second {
       border-left: none;
-      border-top: 1px solid var(--line-weak);
+      border-top: 1px solid var(--al-semantic-color-border-weak);
     }
   }
 </style>

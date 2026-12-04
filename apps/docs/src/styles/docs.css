@@ -62,153 +62,16 @@
 /* ---------------------------------------------------------------- tokens */
 
 /*
- * THE BOOT PALETTE, and it is no longer just "the canvas's colours".
- *
- * Everything below is overridden on `al-theme` (see the brand host further
- * down) the moment that element UPGRADES — but `--al-theme-color-*` only
- * resolve per-brand once it has, and the registry bundle is deferred to the
- * end of <body>. So for the first paint of every page, THESE values are what
- * the reader sees.
- *
- * That makes them the flash: any literal here that differs from what the
- * brand resolves to is a colour the page visibly changes out of. They are
- * therefore pinned to the DEFAULT PROJECT'S resolved values rather than to
- * the canvas's originals — measured, not guessed — so the flagship site
- * boots on exactly what it ends on and has no flash at all. A non-default
- * brand still shifts (Southleft: #e2e0da → #f3f1eb light, #101010 → #181714
- * dark), which is what the boot blur in `Shell.astro` is for.
- *
- * Changing a brand's background tokens therefore means re-checking these.
+ * The docs chrome reads Altitude's semantic tokens directly
+ * (`--al-semantic-*`), the same names every consumer uses: there is no docs
+ * palette. Shell.astro links `main.css` before the design system's bundle, so
+ * `:root` carries that system's tokens, and `data-al-mode` on <html> picks
+ * the light or dark values. The two properties below are layout measurements,
+ * not design tokens.
  */
 :root {
-  --bg: #f7f6f3;
-  --bg2: #ffffff;
-
-  /*
-   * THE FALLBACK THE BRAND HOST USES when a semantic surface token is not
-   * there. It has to be stated PER THEME, because the `al-theme` rule below
-   * sits inside <html> and therefore overrides the `[data-theme='dark']`
-   * value above for the whole shell subtree. A literal there is a literal in
-   * BOTH themes: on 2026-09-03 a dev server serving a pre-rename main.css had
-   * no `background-neutral-weak`, the `#ffffff` fallback fired, and the entire
-   * shell hard-locked to white while the toggle, the label, `data-theme` and
-   * every component correctly said dark. The body behind it was dark; nothing
-   * you could see was.
-   */
-  --bg-boot: #f7f6f3;
-  --bg2-boot: #ffffff;
-  --fg: #191813;
-  --fg-weak: #6e6b60;
-  --line: #d2cfc6;
-  --line-weak: #e7e5de;
-  --blue: #2e5ce6;
-  --blue-hover: #2549c4;
-  --blue-ink: #0e1834;
-  --blue-soft: #e9eefc;
-
-  /*
-   * Status tones. Named here rather than inline at the rule sites because
-   * fourteen scattered hex literals is exactly what `lint:styles` exists to
-   * stop — a colour nobody can find and nobody can restate per brand.
-   *
-   * These are deliberately NOT yet `var(--al-theme-color-content-success-*)`.
-   * The design system's semantic status tokens exist and main.css is loaded,
-   * but they switch on `<al-theme mode>` while this site switches on
-   * `[data-theme]`, so binding to them today would freeze the status colours
-   * in light mode. Reconcile the two switches, then replace these three pairs
-   * with the semantic tokens; the values below are the canvas's.
-   */
-  --status-ok: #157b46;
-  --status-warn: #906500;
-  --status-gap: #cc2b36;
-
-  /*
-   * Two tones that stay fixed across both themes, so they live here rather
-   * than being restated per rule. The code block is deliberately dark in
-   * light mode too (it is the canvas's treatment), and --on-blue is the
-   * foreground that sits on the accent, used by ::selection.
-   */
-  --code-bg: #191813;
-  --code-fg: #f1f0ea;
-  --on-blue: #ffffff;
-  --al-bg-default: #ffffff;
-  --al-bg-strong: #f7f6f3;
-  --al-bg-stronger: #eceae4;
-  --al-content: #191813;
-  --al-content-weak: #6e6b60;
-  --al-border: #d2cfc6;
-  --al-border-weak: #e7e5de;
-  --al-shadow: 0 8px 24px 0 rgb(25 22 14 / 16%);
-
-  --sans: 'Public Sans', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
-
   --sidebar-w: 264px;
   --pad-x: 64px;
-  --ease: cubic-bezier(0.15, 0.99, 0.18, 0.99);
-
-  /*
-   * BOOT FALLBACKS for every chrome variable the brand host re-binds below.
-   * Stated per theme because the `al-theme` rule sits INSIDE <html>, so a
-   * literal fallback there wins over `[data-theme='dark']` for the whole
-   * shell. When a semantic token is missing, the shell must degrade to THIS
-   * theme's colour, not to light.
-   */
-  --blue-boot: #2e5ce6;
-  --blue-hover-boot: #2549c4;
-  --fg-boot: #191813;
-  --fg-weak-boot: #6e6b60;
-  --line-boot: #d2cfc6;
-  --line-weak-boot: #e7e5de;
-  --al-bg-default-boot: #ffffff;
-  --al-bg-strong-boot: #f7f6f3;
-  --al-bg-stronger-boot: #eceae4;
-  --al-content-boot: #191813;
-  --al-content-weak-boot: #6e6b60;
-  --al-border-boot: #d2cfc6;
-  --al-border-weak-boot: #e7e5de;
-  --status-gap-boot: #cc2b36;
-}
-
-/* The dark half of the boot palette — same rule: the default brand's resolved
-   values, so its dark pages boot on their final colours. */
-[data-theme='dark'] {
-  --bg: #131311;
-  --bg2: #1d1d1a;
-  --bg-boot: #131311;
-  --bg2-boot: #1d1d1a;
-  --fg: #f1f0ea;
-  --fg-weak: #a5a399;
-  --line: #3c3c35;
-  --line-weak: #2c2c28;
-  --blue: #7290ff;
-  --blue-hover: #8ea6ff;
-  --blue-soft: #252e4d;
-  --al-bg-default: #1d1d1a;
-  --al-bg-strong: #2c2c28;
-  --al-bg-stronger: #3c3c35;
-  --al-content: #f1f0ea;
-  --al-content-weak: #a5a399;
-  --al-border: #3c3c35;
-  --al-border-weak: #2c2c28;
-  --al-shadow: 0 8px 8px rgb(0 0 0 / 60%), 0 4px 4px rgb(0 0 0 / 60%), 0 2px 2px rgb(0 0 0 / 60%);
-  --status-ok: #4cd98a;
-  --status-warn: #f5b942;
-  --status-gap: #ff6d76;
-  --blue-boot: #7290ff;
-  --blue-hover-boot: #8ea6ff;
-  --fg-boot: #f1f0ea;
-  --fg-weak-boot: #a5a399;
-  --line-boot: #3c3c35;
-  --line-weak-boot: #2c2c28;
-  --al-bg-default-boot: #1d1d1a;
-  --al-bg-strong-boot: #2c2c28;
-  --al-bg-stronger-boot: #3c3c35;
-  --al-content-boot: #f1f0ea;
-  --al-content-weak-boot: #a5a399;
-  --al-border-boot: #3c3c35;
-  --al-border-weak-boot: #2c2c28;
-  --status-gap-boot: #ff6d76;
 }
 
 /* ------------------------------------------------------------------ base */
@@ -239,9 +102,9 @@ body {
 }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--sans);
+  background: var(--al-semantic-color-background-weak);
+  color: var(--al-semantic-color-content);
+  font-family: var(--al-semantic-typography-font-family-primary);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -256,207 +119,41 @@ body {
  */
 html body {
   display: block;
-  background: var(--bg);
-  color: var(--fg);
-  font: 400 16px/24px var(--sans);
+  background: var(--al-semantic-color-background-weak);
+  color: var(--al-semantic-color-content);
+  font: 400 16px/24px var(--al-semantic-typography-font-family-primary);
 }
 
 /*
- * THE BRAND HOST. Shell.astro wraps the whole shell in `<al-theme brand=…>`,
- * which sets that design system's tokens on `:host` and inherits them into the
- * light DOM inside it. Two rules matter here:
- *
- * 1. `display: contents` in the LIGHT dom. The element's own shadow stylesheet
- *    says the same, but only once it upgrades; without this, an un-upgraded
- *    `<al-theme>` is an inline box wrapping a grid, and the shell reflows on
- *    hydration.
- *
- * 2. The accent, re-declared ON THE HOST rather than on `:root`. Custom
- *    properties substitute where they are DECLARED, so `--blue:
- *    var(--al-semantic-color-content-primary)` written at `:root` would
- *    resolve against the base bundle and inherit that frozen value into every
- *    brand. Declared on `al-theme` — an element the brand's own `:host` block
- *    applies to — it resolves against the BRANDED value, so the docs chrome's
- *    accent is the design system's accent, for every project, from one rule.
- *    The fallbacks are the base bundle's values, which is what the reference
- *    brand resolves to anyway: this changes nothing for it.
+ * `display: contents` in the light DOM too: the element's shadow style says
+ * the same, but only once it upgrades, and an un-upgraded `<al-theme>` is an
+ * inline box around the shell grid that reflows on hydration.
  */
 al-theme {
   display: contents;
-  --blue: var(--al-semantic-color-content-primary, var(--blue-boot));
-  --blue-hover: var(--al-semantic-color-content-primary-strong, var(--blue-hover-boot));
-
-  /*
-   * PAGE SURFACES, bound to the brand by the same mechanism and for the same
-   * reason as the accent above — declared HERE and not at `:root`, or they
-   * would resolve against the base bundle and every design system would get
-   * the reference brand's neutrals.
-   *
-   * This is what made the southleft docs render on the same #101010 as
-   * altitude while southleft.com rendered warm brown: the chrome background
-   * was a literal in this file, so the one thing a reader uses to tell two
-   * design systems apart was the one thing that could not vary.
-   *
-   * WHY `background-default-weak` IS THE PAGE COLOUR, rather than a judgement
-   * call: the token layer says so itself —
-   * `--al-semantic-color-background-weak: var(--al-semantic-color-background-weak)`
-   * (styles/dist/css/theme/tokens-{light,dark}.css:436, both modes).
-   *
-   * WHY THE LEAF AND NOT THAT ALIAS. `body-background` is declared only in the
-   * unscoped `:root` bundle and is NOT restated in `<al-theme>`'s
-   * `:host([mode])` partials (verified: no match in dist-v5/scss/host/). This
-   * site TOGGLES mode at runtime, so the alias would resolve once and then sit
-   * still while the toggle moved everything around it. The `-weak` leaf is
-   * restated per mode, which is why apps/southleft/src/styles/layout.css:98
-   * reaches past the same alias for the same reason.
-   *
-   * WHAT MOVES, measured against each shell's own background:
-   *   altitude light  #ffffff → #e2e0da   body text 19.03→14.41, weak 6.19→4.69
-   *   altitude dark   #101010 → #101010   unchanged, to the byte
-   *   southleft light #ffffff → #f3f1eb   body text 19.03→16.85, weak 6.19→5.48
-   *   southleft dark  #101010 → #181714   body text 17.89→16.86, weak 8.77→8.27
-   *
-   * Every ratio still clears AA for normal text; 4.69 (weak body copy on the
-   * altitude light shell) is the tight one and the number to re-check before
-   * anything else in this file gets darker. `--fg` / `--line` stay literal on
-   * purpose — this is the backgrounds-only half of the brand, so the type
-   * ramp and hairlines keep the canvas's neutrals.
-   */
-  --bg: var(--al-semantic-color-background-weak, var(--bg-boot));
-  --bg2: var(--al-semantic-color-background, var(--bg2-boot));
-
-  /*
-   * TYPE AND RULES, on the same footing as the surfaces above.
-   *
-   * `--line` IS A CONTENT TOKEN, and specifically the -weak one. Two wrong
-   * answers were tried first and both are instructive:
-   *
-   *   `content-default` — matches the canvas exactly, because `--line` and
-   *   `--fg` were the same literal in both modes. It survives on Altitude,
-   *   whose design language IS ink rules, and it is wrong the moment a brand
-   *   is warm: on the Southleft dark site it resolves #faf9f8, so a
-   *   near-white hairline runs down a #181714 page. Matching the canvas is
-   *   not the goal; the canvas WAS one brand.
-   *
-   *   `border-default-strong` — the name a structural rule should obviously
-   *   take, and it fails hardest: Altitude publishes #bdb39e for it in BOTH
-   *   modes, which is 1.57:1 on the light Altitude shell. The rules would all
-   *   but vanish on the flagship site. `border-default` is worse still,
-   *   failing in three of the four brand×mode combinations.
-   *
-   * Measured against each shell's own background:
-   *                          alt light  alt dark  sl light  sl dark
-   *   content-default          14.41     17.89     15.87    17.05
-   *   border-default-strong     1.57      9.16      8.44     6.36
-   *   content-default-weak      8.62      9.16      6.32     6.36   ← this
-   *
-   * It is the only candidate strong enough to read as structure in all four,
-   * and it lands #a49981 on Southleft dark — the warm brown that brand's
-   * rules are supposed to be. The cost is that `--line` and `--fg-weak` now
-   * resolve to the same value; at 1px that reads as a rule and at 16px as
-   * secondary copy, so the collision is not worth a second token.
-   *
-   * `--al-border*` below are the mid-greys, and they take the border tokens.
-   *
-   * `--fg-weak` is the one judgement call: no token matches #616161/#b0b0b0,
-   * so it takes `content-default-weak` and gets DARKER in light mode
-   * (#616161 → #3a3a3a, 4.69:1 → 8.62:1). Better contrast, slightly less
-   * separation from `--fg` — if secondary copy now reads too close to
-   * primary, that is the trade and this is the line to revisit.
-   */
-  --fg: var(--al-semantic-color-content, var(--fg-boot));
-  --fg-weak: var(--al-semantic-color-content-weak, var(--fg-weak-boot));
-  --line: var(--al-semantic-color-content-weak, var(--line-boot));
-  --line-weak: var(--al-semantic-color-border-weak, var(--line-weak-boot));
-
-  /*
-   * The `--al-*` mirrors were LITERAL COPIES of these very tokens — every one
-   * of the seven matched its token exactly, in both modes (verified against
-   * the resolved values before this edit). So this is a pure refactor for the
-   * reference brand and a real fix for every other one: the theme switch and
-   * the outline buttons were painting Altitude's greys on Southleft's site.
-   */
-  --al-bg-default: var(--al-semantic-color-background, var(--al-bg-default-boot));
-  --al-bg-strong: var(--al-semantic-color-background-strong, var(--al-bg-strong-boot));
-  --al-bg-stronger: var(--al-semantic-color-background-stronger, var(--al-bg-stronger-boot));
-  --al-content: var(--al-semantic-color-content, var(--al-content-boot));
-  --al-content-weak: var(--al-semantic-color-content-weak, var(--al-content-weak-boot));
-  --al-border: var(--al-semantic-color-border, var(--al-border-boot));
-  --al-border-weak: var(--al-semantic-color-border-weak, var(--al-border-weak-boot));
-
-  /*
-   * `--status-gap` migrates and its two siblings CANNOT, which is a fact about
-   * the token set rather than a preference. The DS's status tokens do not vary
-   * by mode — `content-success-default` is #36b370 on a white page and on a
-   * black one. That is fine for the gap tone, whose literal was mode-invariant
-   * too (#f05735 in both, and identical to the token). It is fatal for the
-   * other two, whose literals DO change per mode. Measured against the light
-   * shell, migrating them would have moved:
-   *   --status-ok    #2f8f4e 3.08:1  →  #36b370 2.03:1
-   *   --status-warn  #b4761a 2.87:1  →  #ffab00 1.44:1
-   * The `-weak` variants invert the problem: 13.9:1 in light, 1.04:1 in dark.
-   * So they stay literal until the DS ships per-mode status tones.
-   *
-   * SEPARATELY, and pre-existing: 3.08 and 2.87 are already under the 4.5:1
-   * these need as TEXT (`.status--*` sets `color`). Not introduced here and
-   * not fixed here — worth its own issue.
-   */
-  --status-gap: var(--al-semantic-color-content-danger, var(--status-gap-boot));
-
-  /*
-   * THE ACCENT'S COMPANIONS, brand-bound the same way (spec
-   * 2026-08-28-southleft-docs-parity-with-example-site, R2).
-   *
-   * `--blue-ink` is the text that sits ON the accent surface (.btn). Its
-   * literal #000b29 IS `--al-color-brand-blue-900`, which is exactly what
-   * `content-primary-weak` resolves to for the reference brand — and
-   * `content-primary-weak` on `background-primary-default` is the pairing
-   * al-button's own primary variant ships (button.scss:26-27). So this is a
-   * pure refactor for altitude and a real fix for southleft, whose accent
-   * button was painting the brand's red under ALTITUDE'S navy text.
-   *
-   * `--blue-soft` was blue-100 (light) / blue-800 (dark) — ramp members with
-   * no semantic rung, and no brand-generic "soft accent" token exists. It is
-   * DERIVED from the accent instead: a 20% tint over white lands within a
-   * couple of RGB points of blue-100 for the reference brand (#d9e3ff vs
-   * #dbe5ff) and a warm soft red for southleft. The dark mix over
-   * `--blue-ink` is a looser match (#… vs blue-800's #0c3197) — acceptable
-   * for its two usages, both decorative fills (OverviewPage swatch strip,
-   * MotionPage demo panel). That rung now EXISTS as
-   * `background-primary-faint` (primary-800 dark / primary-100 light, ported
-   * from Figma 2026-09-01) — bind to it and delete both mixes. Left as a mix
-   * for now only because the tuned values are load-bearing for two
-   * decorative fills and swapping them changes rendered output.
-   */
-  --blue-ink: var(--al-semantic-color-content-on-primary, #000b29);
-  --blue-soft: color-mix(in srgb, var(--blue) 20%, #ffffff);
-}
-
-[data-theme='dark'] al-theme {
-  --blue-soft: color-mix(in srgb, var(--blue) 45%, var(--blue-ink));
 }
 
 a {
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--fg);
+  color: var(--al-semantic-color-content);
 }
 
 ::selection {
-  background: var(--blue);
-  color: var(--on-blue);
+  background: var(--al-semantic-color-content-primary);
+  color: var(--al-semantic-color-content-on-primary);
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--al-semantic-color-content-primary);
   outline-offset: 2px;
 }
 
 input:focus {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--al-semantic-color-content-primary);
   outline-offset: -2px;
 }
 
@@ -470,7 +167,7 @@ input:focus {
  * tokens — family, weight and tracking — and then re-assert the canvas's
  * responsive sizes and line-heights on top. Same reasoning the brand host
  * block above applies to colour ("matching the canvas is not the goal; the
- * canvas WAS one brand"): with the ramp frozen to `700 … var(--sans)`, the
+ * canvas WAS one brand"): with the ramp frozen to `700 … var(--al-semantic-typography-font-family-primary)`, the
  * southleft docs H1 rendered IBM Plex Sans 700 while southleft.com rendered
  * Agrandir 600 — the largest visible docs↔site divergence. For the reference
  * brand this moves headings from the canvas's 700/-0.03em to its own tokens'
@@ -488,7 +185,7 @@ input:focus {
 
 .t-display-lg {
   /* display-lg = preset-48 (heading.scss's own mapping). */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-lg-font-size, 16px)/var(--al-semantic-typography-display-lg-line-height, normal) var(--al-semantic-typography-display-lg-font-family, var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-lg-font-size, 16px)/var(--al-semantic-typography-display-lg-line-height, normal) var(--al-semantic-typography-display-lg-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: clamp(44px, 6.2vw, 74px);
   line-height: 0.98;
   letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
@@ -498,7 +195,7 @@ input:focus {
 
 .t-page-title {
   /* display-md = preset-44. */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-md-font-size, 16px)/var(--al-semantic-typography-display-md-line-height, normal) var(--al-semantic-typography-display-md-font-family, var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-md-font-size, 16px)/var(--al-semantic-typography-display-md-line-height, normal) var(--al-semantic-typography-display-md-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: 46px;
   line-height: 1.05;
   letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
@@ -507,7 +204,7 @@ input:focus {
 
 .t-display-md {
   /* heading-lg = preset-36. */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-lg-font-size, 16px)/var(--al-semantic-typography-heading-lg-line-height, normal) var(--al-semantic-typography-heading-lg-font-family, var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-lg-font-size, 16px)/var(--al-semantic-typography-heading-lg-line-height, normal) var(--al-semantic-typography-heading-lg-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: 34px;
   line-height: 1.15;
   letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
@@ -517,7 +214,7 @@ input:focus {
 
 .t-heading-sm {
   /* heading-sm = preset-20. */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-sm-font-size, 16px)/var(--al-semantic-typography-heading-sm-line-height, normal) var(--al-semantic-typography-heading-sm-font-family, var(--sans));
+  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-sm-font-size, 16px)/var(--al-semantic-typography-heading-sm-line-height, normal) var(--al-semantic-typography-heading-sm-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: 18px;
   line-height: 24px;
   letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
@@ -525,41 +222,41 @@ input:focus {
 }
 
 .t-body-lg {
-  font: 400 17px/28px var(--sans);
-  color: var(--fg-weak);
+  font: 400 17px/28px var(--al-semantic-typography-font-family-primary);
+  color: var(--al-semantic-color-content-weak);
   text-wrap: pretty;
 }
 
 .t-body-md {
-  font: 400 16px/26px var(--sans);
-  color: var(--fg-weak);
+  font: 400 16px/26px var(--al-semantic-typography-font-family-primary);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .t-body-sm {
-  font: 400 13px/20px var(--sans);
-  color: var(--fg-weak);
+  font: 400 13px/20px var(--al-semantic-typography-font-family-primary);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* The mono uppercase micro-label — the canvas's most-repeated element. */
 .micro {
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
 }
 
 .micro--blue {
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .micro--lg {
-  font: 500 11px/1 var(--mono);
+  font: 500 11px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.2em;
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .mono {
-  font: 400 11px/18px var(--mono);
+  font: 400 11px/18px var(--al-semantic-typography-font-family-mono);
 }
 
 /* Section rule: hairline + mono label, the canvas's section divider. */
@@ -568,16 +265,16 @@ input:focus {
   justify-content: space-between;
   align-items: baseline;
   gap: 20px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--al-semantic-color-border-strong);
   padding-top: 14px;
   margin-bottom: 16px;
-  font: 500 11px/1 var(--mono);
+  font: 500 11px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .section-rule > :last-child {
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* Import paths, tag names and token keys are case-significant — exempt them
@@ -611,11 +308,11 @@ input:focus {
 
 .docs-section__summary:hover .docs-section__label,
 .docs-section__summary:focus-visible .docs-section__label {
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .docs-section__summary:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--al-semantic-color-content-primary);
   outline-offset: 4px;
 }
 
@@ -629,8 +326,8 @@ input:focus {
   content: '+';
   display: inline-block;
   width: 10px;
-  color: var(--blue);
-  font: 500 12px/1 var(--mono);
+  color: var(--al-semantic-color-content-primary);
+  font: 500 12px/1 var(--al-semantic-typography-font-family-mono);
 }
 
 .docs-section[open] > .docs-section__summary .docs-section__glyph::before {
@@ -655,30 +352,24 @@ input:focus {
   display: flex;
   height: 100vh;
   overflow: hidden;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--al-semantic-color-background-weak);
+  color: var(--al-semantic-color-content);
 
   /*
    * THE BOOT BLUR. `<html data-booting>` ships set and is cleared once
    * `<al-theme>` upgrades (Shell.astro), so this is the page's first-paint
    * state and sharp is the resting one.
    *
-   * WHAT IT ACTUALLY BUYS, stated honestly: blur hides DETAIL, not hue. A
-   * flat background moving #101010 → #181714 is still that colour underneath
-   * a 14px blur. What the blur removes is the part that reads as broken — the
-   * text, rules and component previews resolving at different moments — and
-   * what makes the residual colour shift acceptable is that the boot palette
-   * above is pinned to the default brand, so the shift only happens on
-   * non-default brands and is small when it does. Blur alone, over the old
-   * #ffffff boot value, would NOT have hidden white → beige.
+   * The colours are final at first paint (the token stylesheets are linked in
+   * <head>); what the blur hides is the live previews and layout grids
+   * upgrading at different moments.
    *
-   * On `.shell` rather than `body`: `--bg` is declared on `<al-theme>`, which
-   * is `display: contents` and cannot take a filter, and `.shell` is the first
-   * real box inside it. Verified no `position: fixed` or `sticky` anywhere in
+   * On `.shell` rather than `body`: `<al-theme>` is `display: contents` and
+   * cannot take a filter, and `.shell` is the first real box inside it. Verified no `position: fixed` or `sticky` anywhere in
    * this file — a filter would otherwise become their containing block and
    * move them for the duration of the boot.
    */
-  transition: filter 0.32s var(--ease);
+  transition: filter 0.32s var(--al-semantic-animation-easing);
 }
 
 html[data-booting] .shell {
@@ -714,13 +405,13 @@ html[data-booting] .shell {
   min-width: var(--sidebar-w);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--al-semantic-color-border-strong);
 }
 
 .sidebar__brand {
   display: block;
   padding: 22px 20px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
   color: inherit;
 }
 
@@ -734,9 +425,9 @@ html[data-booting] .shell {
 }
 
 .sidebar__eyebrow {
-  font: 500 9px/1 var(--mono);
+  font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.22em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
   margin-top: 10px;
 }
 
@@ -748,7 +439,7 @@ html[data-booting] .shell {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--al-semantic-color-border-strong);
   padding: 9px 10px;
 }
 
@@ -757,7 +448,7 @@ html[data-booting] .shell {
  * a second box inside this one — suppress it there and recolour the wrapper
  * instead (see `.sidebar__search-field input:focus` below). */
 .sidebar__search-field:focus-within {
-  border-color: var(--blue);
+  border-color: var(--al-semantic-color-content-primary);
 }
 
 .sidebar__search-field svg {
@@ -771,8 +462,8 @@ html[data-booting] .shell {
   min-width: 0;
   border: none;
   background: transparent;
-  color: var(--fg);
-  font: 400 11px/1 var(--mono);
+  color: var(--al-semantic-color-content);
+  font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.04em;
   padding: 0;
 }
@@ -788,20 +479,9 @@ html[data-booting] .shell {
  * than a theme: a default Chromium scrollbar is a light grey trough, so on a
  * #101010 sidebar it read as a bright stripe down the edge of the nav.
  *
- * IT USES THE DESIGN SYSTEM'S OWN TOKENS, not this file's `--line` / `--fg`
- * chrome variables, and that is the point of the rule. Those chrome variables
- * switch on `[data-theme]` and are hard-coded per theme in this stylesheet;
- * `--al-theme-color-*` switch on `<al-theme mode>` and are whatever the
- * PROJECT'S BRAND says they are. So the altitude site and the southleft site
- * get different scrollbars from this one rule, and a third design system added
- * to the registry gets a correct one with no edit here — the same argument as
- * the `--blue` remap on `al-theme` above.
- *
- * It resolves branded because `.sidebar__nav` is a DESCENDANT of `<al-theme>`
- * (Shell.astro wraps the whole shell): the host's tokens inherit down, so the
- * var() substitutes against the branded value. The `--blue` remap has to be
- * declared ON the host for that reason; this does not, because it is already
- * inside it.
+ * It reads the design system's semantic tokens, like every rule in this
+ * file, so the altitude and southleft sites get their own scrollbars from one
+ * rule, and a third design system gets a correct one with no edit here.
  *
  * WHICH TOKENS, AND WHY NOT THE OBVIOUS ONE. A scrollbar thumb is a user
  * interface component, so WCAG 1.4.11 asks 3:1 against what it sits on. That
@@ -894,12 +574,12 @@ html[data-booting] .shell {
 .sidebar__group {
   display: flex;
   justify-content: space-between;
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
   margin: 20px 0 6px;
   padding-top: 14px;
-  border-top: 1px solid var(--line-weak);
+  border-top: 1px solid var(--al-semantic-color-border-weak);
 }
 
 .sidebar__group--first {
@@ -913,46 +593,46 @@ html[data-booting] .shell {
   gap: 7px;
   align-items: center;
   padding: 6px 8px;
-  font: 500 14px/20px var(--sans);
-  color: var(--fg);
+  font: 500 14px/20px var(--al-semantic-typography-font-family-primary);
+  color: var(--al-semantic-color-content);
 }
 
 .sidebar__index-link:hover {
-  background: var(--bg2);
-  color: var(--fg);
+  background: var(--al-semantic-color-background);
+  color: var(--al-semantic-color-content);
 }
 
 .sidebar__mark {
-  font: 500 10px/1 var(--mono);
-  color: var(--blue);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .sidebar__link {
   display: block;
   padding: 4px 8px;
-  font: 400 13px/19px var(--sans);
-  color: var(--fg-weak);
+  font: 400 13px/19px var(--al-semantic-typography-font-family-primary);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sidebar__link:hover {
-  color: var(--fg);
-  background: var(--bg2);
+  color: var(--al-semantic-color-content);
+  background: var(--al-semantic-color-background);
 }
 
 .sidebar__link--phase {
   display: flex;
   justify-content: space-between;
-  font: 400 11px/19px var(--mono);
+  font: 400 11px/19px var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.06em;
 }
 
 .sidebar__link[aria-current='page'] {
-  color: var(--fg);
-  background: var(--bg2);
+  color: var(--al-semantic-color-content);
+  background: var(--al-semantic-color-background);
 }
 
 .sidebar__foot {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--al-semantic-color-border-strong);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -966,9 +646,9 @@ html[data-booting] .shell {
 }
 
 .sidebar__version {
-  font: 400 9px/14px var(--mono);
+  font: 400 9px/14px var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.08em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* FOR AGENTS — the llms.txt / Markdown-twin links at the sidebar foot. */
@@ -978,11 +658,11 @@ html[data-booting] .shell {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  font: 400 11px/16px var(--mono);
+  font: 400 11px/16px var(--al-semantic-typography-font-family-mono);
 }
 
 .sidebar__agents a {
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -995,9 +675,9 @@ html[data-booting] .shell {
   border-radius: 22px;
   border: none;
   padding: 0;
-  background: var(--al-bg-strong);
+  background: var(--al-semantic-color-background-strong);
   cursor: pointer;
-  transition: background 0.2s var(--ease);
+  transition: background 0.2s var(--al-semantic-animation-easing);
 }
 
 .switch::after {
@@ -1006,15 +686,15 @@ html[data-booting] .shell {
   width: 18px;
   height: 18px;
   border-radius: 18px;
-  background: var(--al-content);
+  background: var(--al-semantic-color-content);
   top: 2px;
   left: 2px;
-  transition: left 0.2s var(--ease);
+  transition: left 0.2s var(--al-semantic-animation-easing);
   box-shadow: 0 2px 2px 0 rgb(0 0 0 / 15%);
 }
 
 [data-theme='dark'] .switch {
-  background: var(--blue);
+  background: var(--al-semantic-color-content-primary);
 }
 
 [data-theme='dark'] .switch::after {
@@ -1040,8 +720,8 @@ html[data-booting] .shell {
 .blueprint {
   position: relative;
   background-image:
-    linear-gradient(color-mix(in srgb, var(--line-weak) 60%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--line-weak) 60%, transparent) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--al-semantic-color-border-weak) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--al-semantic-color-border-weak) 60%, transparent) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
@@ -1051,8 +731,8 @@ html[data-booting] .shell {
 
 .blueprint__tick {
   position: absolute;
-  font: 400 14px/1 var(--mono);
-  color: var(--blue);
+  font: 400 14px/1 var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .blueprint__tick--tl {
@@ -1078,7 +758,7 @@ html[data-booting] .shell {
 /* --------------------------------------------------------------- buttons */
 
 .btn {
-  font: 600 16px/24px var(--sans);
+  font: 600 16px/24px var(--al-semantic-typography-font-family-primary);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1088,48 +768,48 @@ html[data-booting] .shell {
    * brand ships one (southleft: pill, like the site's buttons), the 4px step
    * where it doesn't (altitude — byte-identical to the literal this replaces). */
   border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius, 4px));
-  background: var(--blue);
-  color: var(--blue-ink);
+  background: var(--al-semantic-color-content-primary);
+  color: var(--al-semantic-color-content-on-primary);
   cursor: pointer;
-  transition: all 0.2s var(--ease);
+  transition: all 0.2s var(--al-semantic-animation-easing);
 }
 
 .btn:hover {
-  background: var(--blue-hover);
-  color: var(--blue-ink);
+  background: var(--al-semantic-color-content-primary-strong);
+  color: var(--al-semantic-color-content-on-primary);
 }
 
 .btn--outline {
-  border: 1px solid var(--al-border);
+  border: 1px solid var(--al-semantic-color-border);
   background: transparent;
-  color: var(--al-content);
+  color: var(--al-semantic-color-content);
 }
 
 .btn--outline:hover {
-  border-color: var(--al-border-weak);
+  border-color: var(--al-semantic-color-border-weak);
   background: transparent;
-  color: var(--al-content-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* ----------------------------------------------------------------- cards */
 
 .hard-card {
-  border: 1px solid var(--line);
+  border: 1px solid var(--al-semantic-color-border-strong);
   padding: 24px;
-  background: var(--bg);
+  background: var(--al-semantic-color-background-weak);
   color: inherit;
   display: block;
   transition: all 0.15s ease;
 }
 
 .hard-card:hover {
-  box-shadow: 6px 6px 0 var(--blue);
+  box-shadow: 6px 6px 0 var(--al-semantic-color-content-primary);
   transform: translate(-2px, -2px);
   color: inherit;
 }
 
 .tile {
-  border: 1px solid var(--line-weak);
+  border: 1px solid var(--al-semantic-color-border-weak);
   padding: 14px 12px;
   transition: border-color 0.15s;
   color: inherit;
@@ -1137,24 +817,24 @@ html[data-booting] .shell {
 }
 
 .tile:hover {
-  border-color: var(--fg);
+  border-color: var(--al-semantic-color-content);
   color: inherit;
 }
 
 .tile__kicker {
-  font: 400 9px/1 var(--mono);
-  color: var(--blue);
+  font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-primary);
   margin-bottom: 8px;
   text-transform: uppercase;
 }
 
 .tile__name {
-  font: 500 14px/20px var(--sans);
+  font: 500 14px/20px var(--al-semantic-typography-font-family-primary);
 }
 
 .tile__meta {
-  font: 400 9px/14px var(--mono);
-  color: var(--fg-weak);
+  font: 400 9px/14px var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-weak);
   margin-top: 5px;
 }
 
@@ -1178,17 +858,17 @@ html[data-booting] .shell {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 40px;
-  border-bottom: 1px solid var(--line);
-  font: 500 10px/1 var(--mono);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* The four-up arrangement is an <al-layout variant="grid" columns="4"> inside
  * this wrapper now (OverviewPage.astro, R4); the wrapper keeps the box-model a
  * display:contents layout host cannot carry. */
 .statbar {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
 }
 
 .statbar__cell {
@@ -1200,11 +880,11 @@ html[data-booting] .shell {
 }
 
 .statbar__cell + .statbar__cell {
-  border-left: 1px solid var(--line-weak);
+  border-left: 1px solid var(--al-semantic-color-border-weak);
 }
 
 .statbar__value {
-  font: 600 40px/1 var(--sans);
+  font: 600 40px/1 var(--al-semantic-typography-font-family-primary);
   letter-spacing: -0.02em;
 }
 
@@ -1212,9 +892,9 @@ html[data-booting] .shell {
 
 .code {
   margin: 0;
-  font: 400 13px/22px var(--mono);
-  background: var(--code-bg);
-  color: var(--code-fg);
+  font: 400 13px/22px var(--al-semantic-typography-font-family-mono);
+  background: var(--al-semantic-color-background);
+  color: var(--al-semantic-color-content);
   padding: 20px 22px;
   overflow: auto;
   white-space: pre;
@@ -1227,23 +907,23 @@ html[data-booting] .shell {
 }
 
 .chip-tag {
-  font: 400 11px/1 var(--mono);
-  border: 1px solid var(--line);
+  font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
+  border: 1px solid var(--al-semantic-color-border-strong);
   padding: 6px 9px;
   white-space: nowrap;
 }
 
 .chip-tag--weak {
-  border-color: var(--line-weak);
-  color: var(--fg-weak);
+  border-color: var(--al-semantic-color-border-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* The "Open in Figma" chip sits in the same title row as the tag chips, so it
    inherits their shape and only differs by being a link. Underline on hover
    rather than always, so a row of chips still reads as one row. */
 .chip-tag--figma {
-  color: var(--blue);
-  border-color: var(--line);
+  color: var(--al-semantic-color-content-primary);
+  border-color: var(--al-semantic-color-border-strong);
   text-decoration: none;
 }
 
@@ -1255,7 +935,7 @@ html[data-booting] .shell {
 /* -------------------------------------------------------------- playground */
 
 .pg {
-  border: 1px solid var(--line);
+  border: 1px solid var(--al-semantic-color-border-strong);
   display: grid;
   /*
    * `minmax(0, 1fr)` and not `1fr`. A grid track's default minimum is
@@ -1295,7 +975,7 @@ html[data-booting] .shell {
 
 .pg--stacked .pg__controls {
   border-left: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--al-semantic-color-border-strong);
   max-height: none;
   flex-direction: row;
   flex-wrap: wrap;
@@ -1330,11 +1010,11 @@ html[data-booting] .shell {
   align-items: center;
   justify-content: center;
   padding: 10px 14px;
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--al-semantic-color-border-strong);
   border-radius: var(--al-semantic-border-radius-xs, 2px);
-  font: 400 11px/1 var(--mono);
+  font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.08em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
 }
 
@@ -1354,9 +1034,9 @@ html[data-booting] .shell {
   position: absolute;
   top: 10px;
   left: 12px;
-  font: 400 9px/1 var(--mono);
+  font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /*
@@ -1399,17 +1079,17 @@ html[data-booting] .shell {
 .pg__loading-spinner {
   width: 22px;
   height: 22px;
-  border: 2px solid var(--line-weak);
-  border-top-color: var(--blue);
+  border: 2px solid var(--al-semantic-color-border-weak);
+  border-top-color: var(--al-semantic-color-content-primary);
   border-radius: 50%;
   animation: pg-spin 0.7s linear infinite;
 }
 
 .pg__loading-label {
-  font: 400 9px/1 var(--mono);
+  font: 400 9px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 @keyframes pg-spin {
@@ -1426,8 +1106,8 @@ html[data-booting] .shell {
 @media (prefers-reduced-motion: reduce) {
   .pg__loading-spinner {
     animation: pg-pulse 1.6s ease-in-out infinite;
-    border-top-color: var(--line-weak);
-    background: var(--blue);
+    border-top-color: var(--al-semantic-color-border-weak);
+    background: var(--al-semantic-color-content-primary);
   }
 
   @keyframes pg-pulse {
@@ -1442,7 +1122,7 @@ html[data-booting] .shell {
 }
 
 .pg__controls {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--al-semantic-color-border-strong);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -1452,9 +1132,9 @@ html[data-booting] .shell {
 }
 
 .pg__control-label {
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
   margin-bottom: 10px;
   text-transform: uppercase;
 }
@@ -1465,28 +1145,28 @@ html[data-booting] .shell {
 }
 
 .pg__opt {
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.06em;
   padding: 8px 9px;
   cursor: pointer;
-  border: 1px solid var(--line);
+  border: 1px solid var(--al-semantic-color-border-strong);
   margin: -1px 0 0 -1px;
   background: transparent;
-  color: var(--fg);
+  color: var(--al-semantic-color-content);
   text-transform: uppercase;
 }
 
 .pg__opt[aria-pressed='true'] {
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--al-semantic-color-content);
+  color: var(--al-semantic-color-background-weak);
 }
 
 .pg__text {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--al-semantic-color-border-strong);
   background: transparent;
-  color: var(--fg);
-  font: 400 12px/1 var(--mono);
+  color: var(--al-semantic-color-content);
+  font: 400 12px/1 var(--al-semantic-typography-font-family-mono);
   padding: 9px 10px;
 }
 
@@ -1501,11 +1181,11 @@ html[data-booting] .shell {
   align-items: center;
   gap: 9px;
   cursor: pointer;
-  font: 400 11px/1 var(--mono);
+  font: 400 11px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.08em;
   background: none;
   border: none;
-  color: var(--fg);
+  color: var(--al-semantic-color-content);
   padding: 0;
   text-align: left;
   text-transform: uppercase;
@@ -1514,14 +1194,14 @@ html[data-booting] .shell {
 .pg__box {
   width: 13px;
   height: 13px;
-  border: 1.5px solid var(--fg);
+  border: 1.5px solid var(--al-semantic-color-content);
   background: transparent;
   display: inline-block;
   flex: none;
 }
 
 .pg__flag[aria-pressed='true'] .pg__box {
-  background: var(--blue);
+  background: var(--al-semantic-color-content-primary);
 }
 
 /* Icon-slot toggles (T24) — one `.pg__flag` per before/after slot, each with
@@ -1545,12 +1225,12 @@ html[data-booting] .shell {
 
 .pg__icon-search al-combobox {
   display: block;
-  font: 400 11px/1.4 var(--mono);
+  font: 400 11px/1.4 var(--al-semantic-typography-font-family-mono);
 }
 
 .pg__code {
   grid-column: 1 / -1;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--al-semantic-color-border-strong);
 }
 
 /* The snippet's disclosure row — same mono voice and `+`/`−` glyph as the
@@ -1560,9 +1240,9 @@ html[data-booting] .shell {
   align-items: center;
   gap: 10px;
   padding: 11px 18px;
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg);
+  color: var(--al-semantic-color-content);
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -1573,11 +1253,11 @@ html[data-booting] .shell {
 }
 
 .pg__code-summary:hover {
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .pg__code-summary:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--al-semantic-color-content-primary);
   outline-offset: -2px;
 }
 
@@ -1585,8 +1265,8 @@ html[data-booting] .shell {
   content: '+';
   display: inline-block;
   width: 10px;
-  color: var(--blue);
-  font: 500 12px/1 var(--mono);
+  color: var(--al-semantic-color-content-primary);
+  font: 500 12px/1 var(--al-semantic-typography-font-family-mono);
 }
 
 .pg__code[open] > .pg__code-summary .pg__code-glyph::before {
@@ -1594,38 +1274,38 @@ html[data-booting] .shell {
 }
 
 .pg__code[open] > .pg__code-summary {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
 }
 
 .pg__tabs {
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
 }
 
 .pg__tab {
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
   border: none;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--al-semantic-color-border-strong);
   background: transparent;
-  color: var(--fg);
+  color: var(--al-semantic-color-content);
   padding: 11px 18px;
   cursor: pointer;
 }
 
 .pg__tab[aria-selected='true'] {
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--al-semantic-color-content);
+  color: var(--al-semantic-color-background-weak);
 }
 
 .pg__copy {
-  font: 500 10px/1 var(--mono);
+  font: 500 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.12em;
   border: none;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--al-semantic-color-border-strong);
   background: transparent;
-  color: var(--blue);
+  color: var(--al-semantic-color-content-primary);
   padding: 0 18px;
   cursor: pointer;
   margin-left: auto;
@@ -1656,67 +1336,67 @@ html[data-booting] .shell {
 
 .spec-table__head {
   padding: 12px 0 8px;
-  font: 500 9px/1 var(--mono);
+  font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.14em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
 }
 
 .spec-table__row {
   padding: 11px 0;
-  border-top: 1px solid var(--line-weak);
+  border-top: 1px solid var(--al-semantic-color-border-weak);
 }
 
 .spec-table__name {
-  font: 500 12px/18px var(--mono);
-  color: var(--blue);
+  font: 500 12px/18px var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-primary);
   word-break: break-word;
 }
 
 .spec-table__type {
-  font: 400 11px/18px var(--mono);
-  color: var(--fg-weak);
+  font: 400 11px/18px var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-weak);
   word-break: break-word;
 }
 
 .spec-table__default {
-  font: 400 11px/18px var(--mono);
+  font: 400 11px/18px var(--al-semantic-typography-font-family-mono);
   word-break: break-word;
 }
 
 .spec-table__desc {
   display: block;
-  font: 400 12px/18px var(--sans);
-  color: var(--fg-weak);
+  font: 400 12px/18px var(--al-semantic-typography-font-family-primary);
+  color: var(--al-semantic-color-content-weak);
   margin-top: 6px;
 }
 
 .empty-note {
-  font: 400 12px/20px var(--mono);
-  color: var(--fg-weak);
+  font: 400 12px/20px var(--al-semantic-typography-font-family-mono);
+  color: var(--al-semantic-color-content-weak);
   padding: 14px 0 32px;
-  border-top: 1px solid var(--line-weak);
+  border-top: 1px solid var(--al-semantic-color-border-weak);
 }
 
 /* ----------------------------------------------------------------- badges */
 
 .status {
-  font: 500 9px/1 var(--mono);
+  font: 500 9px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  border: 1px solid var(--al-border);
-  color: var(--fg-weak);
+  border: 1px solid var(--al-semantic-color-border);
+  color: var(--al-semantic-color-content-weak);
   padding: 5px 7px;
 }
 
 .status--beta {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--al-semantic-color-content-primary);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .status--deprecated {
-  border-color: var(--status-gap);
-  color: var(--status-gap);
+  border-color: var(--al-semantic-color-content-danger);
+  color: var(--al-semantic-color-content-danger);
 }
 
 /*
@@ -1727,23 +1407,23 @@ html[data-booting] .shell {
  * src/lib/parity.mjs and ChecksPanel.astro, never in the colour itself.
  */
 .status--parity-ok {
-  border-color: var(--status-ok);
-  color: var(--status-ok);
+  border-color: var(--al-semantic-color-content-success);
+  color: var(--al-semantic-color-content-success);
 }
 
 .status--parity-warn {
-  border-color: var(--status-warn);
-  color: var(--status-warn);
+  border-color: var(--al-semantic-color-content-warning);
+  color: var(--al-semantic-color-content-warning);
 }
 
 .status--parity-gap {
-  border-color: var(--status-gap);
-  color: var(--status-gap);
+  border-color: var(--al-semantic-color-content-danger);
+  color: var(--al-semantic-color-content-danger);
 }
 
 .status--parity-mute {
-  border-color: var(--line-weak);
-  color: var(--fg-weak);
+  border-color: var(--al-semantic-color-border-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* ------------------------------------------------------------------ misc */
@@ -1753,14 +1433,14 @@ html[data-booting] .shell {
   justify-content: space-between;
   gap: 16px;
   padding: 18px 40px;
-  font: 400 10px/1 var(--mono);
+  font: 400 10px/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: 0.12em;
-  color: var(--fg-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .stack-56 {
   padding: 56px var(--pad-x);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
 }
 
 @media (max-width: 900px) {
@@ -1770,14 +1450,8 @@ html[data-booting] .shell {
     overflow: visible;
 
     /*
-     * The branded page colour lives on `.shell`, because `--bg` is declared on
-     * `<al-theme>` and `<body>` is that element's ANCESTOR — a custom property
-     * cannot travel upwards, so body keeps the neutral literal. At desktop
-     * that is invisible: `.shell` is `height: 100vh` and covers everything.
-     * Here it is not, and a page shorter than the viewport would show a strip
-     * of neutral #ffffff/#101010 under the brand's colour. Filling the
-     * viewport is the cheap half of the fix; moving the theme host to <body>
-     * is the other one, and is a bigger change than this rule.
+     * Fill the viewport so a page shorter than the screen ends on the
+     * shell's own surface rather than a strip of `<body>` below it.
      */
     min-height: 100vh;
   }
@@ -1786,7 +1460,7 @@ html[data-booting] .shell {
     width: 100%;
     min-width: 0;
     border-right: none;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .page {
@@ -1799,7 +1473,7 @@ html[data-booting] .shell {
 
   .pg__controls {
     border-left: none;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--al-semantic-color-border-strong);
     max-height: none;
   }
 
