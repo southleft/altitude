@@ -273,19 +273,19 @@ for (const { project, registry: scoped } of CONTEXTS) {
 
     // BOTH halves of the theming contract must be on the page, and they fail
     // differently. The stylesheet is what makes the page this design system;
-    // the `data-al-project` host is what makes it win — main.css is bundled
-    // last by Astro, so on `:root` it would beat the link, and only a nearer
-    // ancestor declaring the same properties resolves ahead of it. Miss either
-    // and every preview renders the base bundle while the page still looks
-    // fine, which is the failure this check exists to make loud.
-    if (!html.includes(`/project/${project.id}.css`)) {
+    // linking it AFTER main.css is what makes it win, since both declare
+    // tokens on `:root` at equal specificity. Miss either and every preview
+    // renders the base bundle while the page still looks fine, which is the
+    // failure this check exists to make loud.
+    const bundleAt = html.indexOf(`/project/${project.id}.css`);
+    const mainAt = html.search(/<link[^>]+\/main\.[^"]*\.css"/);
+    if (bundleAt < 0) {
       failures.push(
         `${project.id}/${component.tag}: no link to project/${project.id}.css — its previews would render under the base bundle, not this design system.`,
       );
-    }
-    if (!html.includes(`<al-theme data-al-project="${project.id}"`)) {
+    } else if (mainAt < 0 || mainAt > bundleAt) {
       failures.push(
-        `${project.id}/${component.tag}: no <al-theme data-al-project="${project.id}"> host — the linked bundle would lose to main.css on :root.`,
+        `${project.id}/${component.tag}: main.css is not linked before project/${project.id}.css — main.css's :root tokens would win.`,
       );
     }
   }

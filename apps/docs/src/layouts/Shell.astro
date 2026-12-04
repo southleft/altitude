@@ -17,6 +17,7 @@ import '../styles/docs.css';
 import Sidebar from '../components/Sidebar.astro';
 import BrandTheme from '../components/BrandTheme.astro';
 import ThemeRuntime from '../components/ThemeRuntime.astro';
+import SettingsPanel from '../components/SettingsPanel.astro';
 import LiveRuntime from '../components/LiveRuntime.astro';
 import BrandRuntime from '../components/BrandRuntime.astro';
 import { SITE, base } from '../lib/site.mjs';
@@ -189,9 +190,13 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
       southleft.com sets contrast="more" on its own host, so its docs previews
       render disabled states at the same opacity the site does (R8). `null`
       omits the attribute.
+
+      No `data-al-project` here: the bundle is on `:root` already (linked
+      after main.css), and on this element its rule would outrank the host's
+      own axis rules, so `density`, `contrast` and the rest would do nothing
+      (.altitude/AXES.md §2.5). The display settings drawer sets them here.
     */}
     <al-theme
-      data-al-project={project.id}
       mode={project.defaultMode}
       contrast={project.contrast}
       data-brand-host
@@ -219,6 +224,7 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
           <slot />
         </main>
       </div>
+      <SettingsPanel context={context} />
     </al-theme>
 
     <script>
