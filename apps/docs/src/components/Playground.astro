@@ -364,30 +364,16 @@ const config = {
       config.enums.map((control) => (
         <div>
           <div class="pg__control-label">{control.name}</div>
-          <div class="pg__opts" role="group" aria-label={control.name}>
-            <button
-              class="pg__opt"
-              type="button"
-              data-enum={control.name}
-              data-field={control.field}
-              data-value=""
-              aria-pressed="true"
-            >
+          <al-layout direction="row" wrap gap="xs" class="pg__opts" role="group" aria-label={control.name}>
+            <al-toggle-button variant="background" isSmall isSelected data-enum={control.name} data-field={control.field} data-value="">
               default
-            </button>
+            </al-toggle-button>
             {control.options.map((option) => (
-              <button
-                class="pg__opt"
-                type="button"
-                data-enum={control.name}
-                data-field={control.field}
-                data-value={option}
-                aria-pressed="false"
-              >
+              <al-toggle-button variant="background" isSmall data-enum={control.name} data-field={control.field} data-value={option}>
                 {option}
-              </button>
+              </al-toggle-button>
             ))}
-          </div>
+          </al-layout>
         </div>
       ))
     }
@@ -395,8 +381,7 @@ const config = {
     {
       showTextControl && (
         <div>
-          <div class="pg__control-label">CONTENT</div>
-          <input class="pg__text" type="text" value={initialText} data-pg-text />
+          <al-input class="pg__text" label="Content" value={initialText} data-pg-text></al-input>
         </div>
       )
     }
@@ -405,20 +390,11 @@ const config = {
       config.flags.length > 0 && (
         <div>
           <div class="pg__control-label">FLAGS</div>
-          <div class="pg__flags">
+          <al-layout direction="column" gap="xs" class="pg__flags">
             {config.flags.map((flag) => (
-              <button
-                class="pg__flag"
-                type="button"
-                data-flag={flag.name}
-                data-field={flag.field}
-                aria-pressed="false"
-              >
-                <span class="pg__box" />
-                <span>{flag.name}</span>
-              </button>
+              <al-checkbox data-flag={flag.name} data-field={flag.field}>{flag.name}</al-checkbox>
             ))}
-          </div>
+          </al-layout>
         </div>
       )
     }
@@ -437,15 +413,7 @@ const config = {
           <div class="pg__icon-slots">
             {config.iconSlots.map((slot) => (
               <div class="pg__icon-slot" data-icon-slot={slot.name}>
-                <button
-                  class="pg__flag"
-                  type="button"
-                  data-icon-toggle={slot.name}
-                  aria-pressed="false"
-                >
-                  <span class="pg__box" />
-                  <span>Icon {slot.name}</span>
-                </button>
+                <al-checkbox data-icon-toggle={slot.name}>Icon {slot.name}</al-checkbox>
                 <div class="pg__icon-search" data-icon-search={slot.name} hidden>
                   <al-combobox
                     data-icon-combobox={slot.name}
@@ -466,32 +434,25 @@ const config = {
   {/*
     The snippet is COLLAPSED by default: the stage and controls are what the
     reader came for, the code is the thing they take away once the controls
-    are set. A `<details>` of its own, deliberately NOT in the page's
-    exclusive `component-sections` group — it lives inside the always-open
-    playground, and opening the API table below must not fold the snippet the
-    reader is comparing it against. The tabs and COPY sit in the body, not the
-    summary, so a click on them never toggles the disclosure.
+    are set. Its own one-panel <al-accordion>, deliberately NOT part of the
+    page's reference accordion — it lives inside the always-open playground,
+    and opening the API table below must not fold the snippet the reader is
+    comparing it against. The framework switch and Copy sit in the panel body,
+    so a click on them never toggles it.
   */}
-  <details class="pg__code" data-pg-code-disclosure>
-    <summary class="pg__code-summary">
-      <span class="pg__code-glyph" aria-hidden="true"></span>
-      CODE — {component.react ? 'HTML / REACT' : 'HTML'}
-    </summary>
-    <div class="pg__tabs" role="tablist" aria-label="Framework">
-      <button class="pg__tab" type="button" role="tab" data-tab="html" aria-selected="true">
-        HTML
-      </button>
-      {
-        component.react && (
-          <button class="pg__tab" type="button" role="tab" data-tab="react" aria-selected="false">
-            REACT
-          </button>
-        )
-      }
-      <button class="pg__copy" type="button" data-pg-copy>COPY</button>
-    </div>
-    <pre data-al-mode="dark" class="code" data-pg-code></pre>
-  </details>
+  <al-accordion class="pg__code" data-pg-code-disclosure>
+    <al-accordion-panel>
+      <span slot="header" class="pg__code-summary">CODE — {component.react ? 'HTML / REACT' : 'HTML'}</span>
+      <al-layout direction="row" align="center" justify="between" class="pg__tabs">
+        <al-layout direction="row" gap="xs" role="group" aria-label="Framework">
+          <al-toggle-button variant="background" isSmall isSelected data-tab="html">HTML</al-toggle-button>
+          {component.react && <al-toggle-button variant="background" isSmall data-tab="react">REACT</al-toggle-button>}
+        </al-layout>
+        <al-button variant="tertiary" size="sm" data-pg-copy>Copy</al-button>
+      </al-layout>
+      <pre data-al-mode="dark" class="code" data-pg-code></pre>
+    </al-accordion-panel>
+  </al-accordion>
 </div>
 
 <script type="application/json" data-pg-config set:html={JSON.stringify(config)} />
@@ -601,7 +562,8 @@ const config = {
     const state = {
       enums: Object.fromEntries(config.enums.map((e) => [e.name, ''])) as Record<string, string>,
       flags: Object.fromEntries(config.flags.map((f) => [f.name, false])) as Record<string, boolean>,
-      text: (document.querySelector<HTMLInputElement>('[data-pg-text]')?.value ?? '').trim(),
+      // Read before the <al-input> upgrades, so from its attribute.
+      text: (document.querySelector('[data-pg-text]')?.getAttribute('value') ?? '').trim(),
       icons: Object.fromEntries(
         config.iconSlots.map((s) => [s.name, iconSlotState(s.name, s.default)])
       ) as Record<string, { on: boolean; name: string }>,
@@ -883,30 +845,35 @@ ${children}${indent}</${name}>
           : snippet(config.tag, config.tag);
     };
 
-    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-enum]')) {
-      button.addEventListener('click', () => {
+    // The controls are library components; wait for them before wiring.
+    await Promise.all(
+      ['al-toggle-button', 'al-checkbox', 'al-input', 'al-button'].map((tag) => customElements.whenDefined(tag))
+    );
+    type Selectable = HTMLElement & { isSelected: boolean };
+    type Checkable = HTMLElement & { isChecked: boolean };
+
+    // Enum options: one <al-toggle-button> selected per prop.
+    for (const button of document.querySelectorAll<Selectable>('[data-enum]')) {
+      button.addEventListener('onToggleButtonSelect', () => {
         const name = button.dataset.enum!;
         state.enums[name] = button.dataset.value ?? '';
-        for (const sibling of document.querySelectorAll<HTMLButtonElement>(
-          `[data-enum="${name}"]`
-        )) {
-          sibling.setAttribute('aria-pressed', String(sibling === button));
+        for (const sibling of document.querySelectorAll<Selectable>(`[data-enum="${name}"]`)) {
+          sibling.isSelected = sibling === button;
         }
         render();
       });
     }
 
-    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-flag]')) {
-      button.addEventListener('click', () => {
-        const name = button.dataset.flag!;
-        state.flags[name] = !state.flags[name];
-        button.setAttribute('aria-pressed', String(state.flags[name]));
+    // Boolean props: one <al-checkbox> each.
+    for (const box of document.querySelectorAll<Checkable>('[data-flag]')) {
+      box.addEventListener('onCheckboxChange', (e) => {
+        state.flags[box.dataset.flag!] = (e as CustomEvent<{ checked: boolean }>).detail.checked;
         render();
       });
     }
 
-    document.querySelector<HTMLInputElement>('[data-pg-text]')?.addEventListener('input', (e) => {
-      state.text = (e.target as HTMLInputElement).value;
+    document.querySelector('[data-pg-text]')?.addEventListener('onInputChange', (e) => {
+      state.text = (e as CustomEvent<{ value: string }>).detail.value;
       render();
     });
 
@@ -930,19 +897,18 @@ ${children}${indent}</${name}>
       return matches.slice(0, MAX_ICON_RESULTS).map((icon) => ({ value: icon.name, label: icon.name }));
     };
 
-    for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-icon-toggle]')) {
+    for (const toggle of document.querySelectorAll<Checkable>('[data-icon-toggle]')) {
       const side = toggle.dataset.iconToggle!;
       const icon = state.icons[side];
       // Reflect the seeded state (see `iconSlotState` above) rather than the
       // server-rendered "off" default, for the same reason that default is
       // seeded from the live element in the first place.
-      toggle.setAttribute('aria-pressed', String(icon.on));
+      toggle.isChecked = icon.on;
       const searchWrap = document.querySelector<HTMLElement>(`[data-icon-search="${side}"]`);
       if (searchWrap) searchWrap.hidden = !icon.on;
 
-      toggle.addEventListener('click', () => {
-        icon.on = !icon.on;
-        toggle.setAttribute('aria-pressed', String(icon.on));
+      toggle.addEventListener('onCheckboxChange', (e) => {
+        icon.on = (e as CustomEvent<{ checked: boolean }>).detail.checked;
         if (searchWrap) searchWrap.hidden = !icon.on;
         render();
       });
@@ -966,34 +932,33 @@ ${children}${indent}</${name}>
       combo.addEventListener('onComboboxChange', ((e: CustomEvent<{ value: string }>) => {
         icon.name = e.detail.value;
         icon.on = true;
-        const toggle = document.querySelector<HTMLButtonElement>(`[data-icon-toggle="${side}"]`);
-        toggle?.setAttribute('aria-pressed', 'true');
+        const toggle = document.querySelector<Checkable>(`[data-icon-toggle="${side}"]`);
+        if (toggle) toggle.isChecked = true;
         const searchWrap = document.querySelector<HTMLElement>(`[data-icon-search="${side}"]`);
         if (searchWrap) searchWrap.hidden = false;
         render();
       }) as EventListener);
     }
 
-    for (const tab of document.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
-      tab.addEventListener('click', () => {
+    // HTML / React: a pair of <al-toggle-button>s, one selected.
+    for (const tab of document.querySelectorAll<Selectable>('[data-tab]')) {
+      tab.addEventListener('onToggleButtonSelect', () => {
         state.tab = tab.dataset.tab as 'html' | 'react';
-        for (const sibling of document.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
-          sibling.setAttribute('aria-selected', String(sibling === tab));
-        }
+        for (const sibling of document.querySelectorAll<Selectable>('[data-tab]')) sibling.isSelected = sibling === tab;
         render();
       });
     }
 
-    const copy = document.querySelector<HTMLButtonElement>('[data-pg-copy]');
+    const copy = document.querySelector<HTMLElement>('[data-pg-copy]');
     copy?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(codeEl.textContent ?? '');
-        copy.textContent = 'COPIED ✓';
+        copy.textContent = 'Copied ✓';
       } catch {
-        copy.textContent = 'COPY FAILED';
+        copy.textContent = 'Copy failed';
       }
       setTimeout(() => {
-        copy.textContent = 'COPY';
+        copy.textContent = 'Copy';
       }, 1200);
     });
 
