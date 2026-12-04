@@ -3,7 +3,7 @@ title: Component library styles
 status: draft
 summary: al-* component SCSS and the shared mixins they wear (recipes, typography, focus); written against semantic tokens and recipe mixins, wrapped in Tier 4 hooks by the build.
 aliases: []
-code: [libs/sl-web-components/components, libs/al-web-components/motion, libs/al-web-components/controllers, libs/al-web-components/story-fixture, libs/al-web-components/schemas, libs/al-web-components/custom-elements.json, libs/al-web-components/fixtures, libs/sl-web-components, libs/al-web-components/vite.config.mjs, libs/al-web-components/cem-plugins, libs/al-web-components/plop]
+code: [libs/al-web-components/components, libs/sl-web-components/components, libs/al-web-components/motion, libs/al-web-components/controllers, libs/al-web-components/story-fixture, libs/al-web-components/schemas, libs/al-web-components/custom-elements.json, libs/al-web-components/fixtures, libs/sl-web-components, libs/al-web-components/vite.config.mjs, libs/al-web-components/cem-plugins, libs/al-web-components/plop]
 depends_on: []
 related: []
 verified: 2026-12-03T13:20
