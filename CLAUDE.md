@@ -85,8 +85,7 @@ no longer emits one.
   **DTCG** tree (`$value`/`$type`), the only token source you edit, and public API (the
   `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and its
   converter `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
-  FROM these tokens (`scripts/build-figma-payload.mjs` — manually invoked, no `pnpm run` alias or
-  CI step), never the reverse.
+  FROM these tokens (`pnpm run parity:tokens-plan`, renaming variables in place), never the reverse.
 - **Every token carries two types:** `$type` (the DTCG type, deliberately coarse — `sizing`,
   `spacing`, `borderRadius`, `borderWidth`, `fontSizes` and `lineHeights` all collapse to
   `dimension`) and `$extensions["org.altitude.token"].cssType` (the CSS surface it is authored for,
@@ -114,12 +113,13 @@ no longer emits one.
   type, radii and dark colours — measured 2026-11-29). The page also sets `data-al-mode` on
   `<html>`, since `<al-theme>` does not repaint the page background.
 - `<al-theme mode density contrast motion shape>` (`components/theme/theme.ts`, `display: contents`)
-  is the scoped axis host and carries no palette. It mirrors `mode` onto itself as `data-al-mode`;
-  the other four axes are DTCG mode files (`tokens-dtcg/tier-2/axis/<axis>/<mode>.json`) emitted
-  as the `:host([…])` partials `theme.scss` loads. A nested host inherits every axis it does not
-  set, `mode` included, except `contrast`, which resets to `normal`. A document rule matching the
-  same element beats the axis rules: on a host that also carries `data-al-project`,
-  `contrast="more"` is a no-op, so put an axis on a nested host instead (`.altitude/AXES.md` §2.5).
+  is the scoped axis host and carries no palette. It mirrors `mode` onto itself as `data-al-mode`
+  and `contrast` as `data-al-contrast`. Density, motion and shape are DTCG mode files
+  (`tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`) emitted as the `:host([…])` partials
+  `theme.scss` loads; density (default | compact | comfortable) moves the whole space ladder and
+  the control heights, as in Mortar. Contrast (weak | default | strong) is Mortar's surface
+  window, a rule in each project bundle that slides background weak·@·strong one rung. A nested
+  host inherits every axis it does not set (`.altitude/AXES.md` §2.4-2.5).
 - **One design system per page.** The `[data-al-mode]` blocks are not scoped by project: with two
   bundles loaded, the later one supplies the mode values for every subtree (measured 2026-11-29).
   An element carrying `data-al-project` without a mode restarts that system in its default (dark) mode.

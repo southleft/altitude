@@ -40,11 +40,11 @@ const listBullet = html`
     ul[slot='list'] li {
       display: flex;
       align-items: baseline;
-      gap: var(--al-theme-space-xs);
+      gap: var(--al-semantic-space-xs);
     }
     ul[slot='list'] li::before {
       content: '\\203A';
-      color: var(--al-theme-color-content-primary-default);
+      color: var(--al-semantic-color-content-primary);
     }
   </style>
 `;

@@ -75,7 +75,7 @@
    * whose gap is a measured value rather than a step.
    *
    * Without it the only way to change a layout's gap from outside was to
-   * redefine `--al-theme-space` on the element, which inherits through the
+   * redefine `--al-semantic-space` on the element, which inherits through the
    * shadow boundary and therefore also silently retunes the spacing of
    * everything slotted inside. Bento has its own `--al-layout-bento-gap`
    * (formerly `--al-bento-grid-gap`), which falls back to this one.
@@ -107,7 +107,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--al-layout-gap, var(--al-theme-space));
+    gap: var(--al-layout-gap, var(--al-semantic-space));
     padding: var(--al-layout-padding, 0);
   }
 
@@ -134,23 +134,23 @@
   }
 
   .al-c-layout--gap-xs {
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   .al-c-layout--gap-sm {
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   .al-c-layout--gap-md {
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   .al-c-layout--gap-lg {
-    gap: var(--al-theme-space-lg);
+    gap: var(--al-semantic-space-lg);
   }
 
   .al-c-layout--gap-xl {
-    gap: var(--al-theme-space-xxl);
+    gap: var(--al-semantic-space-2xl);
   }
 
   /* ------------------------------------*\
@@ -269,7 +269,7 @@
       [full-start]
         minmax(var(--al-layout-gutter), 1fr)
       [content-start]
-        min(100% - (var(--al-layout-gutter) * 2), var(--al-layout-measure, var(--al-theme-layout-max-width))) /* 2 */
+        min(100% - (var(--al-layout-gutter) * 2), var(--al-layout-measure, var(--al-semantic-size-max-width))) /* 2 */
       [content-end]
         minmax(var(--al-layout-gutter), 1fr)
       [full-end];
@@ -345,15 +345,15 @@
   }
 
   .al-c-layout--gutter-sm {
-    --al-layout-gutter: var(--al-theme-space);
+    --al-layout-gutter: var(--al-semantic-space);
   }
 
   .al-c-layout--gutter-md {
-    --al-layout-gutter: var(--al-theme-space-lg);
+    --al-layout-gutter: var(--al-semantic-space-lg);
   }
 
   .al-c-layout--gutter-lg {
-    --al-layout-gutter: var(--al-theme-space-xxl);
+    --al-layout-gutter: var(--al-semantic-space-2xl);
   }
 
   /**
@@ -363,7 +363,7 @@
    * tier-1 pixel primitives (`--al-layout-max-width-600`). Four of these five
    * steps used to reach straight past tier-2 to tier-1 while `size-xl` alone
    * read a semantic, which had two costs: the block was inconsistent with
-   * itself, and it made `--al-theme-layout-max-width-lg` / `-xxl` dead tokens
+   * itself, and it made `--al-semantic-size-max-width-lg` / `-xxl` dead tokens
    * -- emitted into `:root` on every page with zero `var()` readers, so a brand
    * that restated the measure scale changed nothing here. The tier-2 tokens
    * alias exactly the primitives that were inlined (600/800/1000/1440), so this
@@ -371,23 +371,23 @@
    * every other.
    */
   .al-c-layout--size-sm {
-    --al-layout-measure: var(--al-theme-layout-max-width-sm);
+    --al-layout-measure: var(--al-semantic-size-max-width-sm);
   }
 
   .al-c-layout--size-md {
-    --al-layout-measure: var(--al-theme-layout-max-width-md);
+    --al-layout-measure: var(--al-semantic-size-max-width-md);
   }
 
   .al-c-layout--size-lg {
-    --al-layout-measure: var(--al-theme-layout-max-width-lg);
+    --al-layout-measure: var(--al-semantic-size-max-width-lg);
   }
 
   .al-c-layout--size-xl {
-    --al-layout-measure: var(--al-theme-layout-max-width);
+    --al-layout-measure: var(--al-semantic-size-max-width);
   }
 
   .al-c-layout--size-xxl {
-    --al-layout-measure: var(--al-theme-layout-max-width-xxl);
+    --al-layout-measure: var(--al-semantic-size-max-width-2xl);
   }
 
   /**
@@ -461,8 +461,8 @@
     grid-template-columns: repeat(12, 1fr);
     /* `--al-bento-grid-*` are the pre-rename names (from the removed
        `al-bento-grid`), still read as fallbacks so existing pages keep working. */
-    grid-auto-rows: minmax(var(--al-layout-bento-row-height, var(--al-bento-grid-row-height, calc(var(--al-theme-space) * 16))), auto);
-    gap: var(--al-layout-bento-gap, var(--al-bento-grid-gap, var(--al-layout-gap, var(--al-theme-space))));
+    grid-auto-rows: minmax(var(--al-layout-bento-row-height, var(--al-bento-grid-row-height, calc(var(--al-semantic-space) * 16))), auto);
+    gap: var(--al-layout-bento-gap, var(--al-bento-grid-gap, var(--al-layout-gap, var(--al-semantic-space))));
     inline-size: 100%;
     box-sizing: border-box;
   }
@@ -481,23 +481,23 @@
     }
 
     &.al-c-layout--gap-xs {
-      gap: var(--al-theme-space-xxs);
+      gap: var(--al-semantic-space-2xs);
     }
 
     &.al-c-layout--gap-sm {
-      gap: var(--al-theme-space-xs);
+      gap: var(--al-semantic-space-xs);
     }
 
     &.al-c-layout--gap-md {
-      gap: var(--al-theme-space);
+      gap: var(--al-semantic-space);
     }
 
     &.al-c-layout--gap-lg {
-      gap: var(--al-theme-space-lg);
+      gap: var(--al-semantic-space-lg);
     }
 
     &.al-c-layout--gap-xl {
-      gap: var(--al-theme-space-xxl);
+      gap: var(--al-semantic-space-2xl);
     }
   }
 

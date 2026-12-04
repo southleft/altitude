@@ -37,8 +37,56 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Height of the item. Defaults to `var(--al-theme-size-control-sm)`.",
+        "description": "Height of the item. Defaults to `var(--al-semantic-size-height-sm)`.",
         "name": "--al-menu-item-height"
+      },
+      {
+        "name": "--al-component-menu-item-height",
+        "description": "Generated hook: height of the component. Unset, it renders var(--al-menu-item-height)."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-border-radius",
+        "description": "Generated hook: border-radius of the component (no-href). Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-font-family",
+        "description": "Generated hook: font-family of the component (no-href). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-font-size",
+        "description": "Generated hook: font-size of the component (no-href). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-font-weight",
+        "description": "Generated hook: font-weight of the component (no-href). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-gap",
+        "description": "Generated hook: gap of the component (no-href). Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-height",
+        "description": "Generated hook: height of the component (no-href). Unset, it renders var(--al-menu-item-height)."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (no-href). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-line-height",
+        "description": "Generated hook: line-height of the component (no-href). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-padding-block",
+        "description": "Generated hook: padding-block of the component (no-href). Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-padding-inline-end",
+        "description": "Generated hook: padding-inline-end of the component (no-href). Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-menu-item-no-href-padding-inline-start",
+        "description": "Generated hook: padding-inline-start of the component (no-href). Unset, it renders var(--al-link-padding-inline-start, var(--al-semantic-space-sm))."
       }
     ]
   },

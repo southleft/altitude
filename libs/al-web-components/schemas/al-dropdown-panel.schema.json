@@ -32,15 +32,15 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "The panel's shadow. Defaults to `--al-theme-box-shadow-lg`.",
+        "description": "The panel's shadow. Defaults to `--al-semantic-effect-box-shadow-lg`.",
         "name": "--al-panel-box-shadow"
       },
       {
-        "description": "Border colour of the header row. Defaults to `--al-theme-color-border-neutral-default`.",
+        "description": "Border colour of the header row. Defaults to `--al-semantic-color-border`.",
         "name": "--al-dropdown-panel-border-color"
       },
       {
-        "description": "Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-theme-border-radius-role-surface`.",
+        "description": "Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-semantic-border-radius-surface`.",
         "name": "--al-dropdown-panel-border-block-start-left-radius"
       },
       {
@@ -54,6 +54,34 @@
       {
         "description": "Radius of the block-end/inline-start corner (bottom-left in a left-to-right page). Defaults to the surface radius.",
         "name": "--al-dropdown-panel-border-block-end-left-radius"
+      },
+      {
+        "name": "--al-component-dropdown-panel-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-dropdown-panel-body-border-radius",
+        "description": "Generated hook: border-radius of the body part. Unset, it renders 0 0 var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius)) var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-dropdown-panel-body-padding",
+        "description": "Generated hook: padding of the body part. Unset, it renders var(--al-semantic-space-2xs) 0."
+      },
+      {
+        "name": "--al-component-dropdown-panel-footer-padding",
+        "description": "Generated hook: padding of the footer part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-dropdown-panel-header-border-radius",
+        "description": "Generated hook: border-radius of the header part. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius)) var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius)) 0 0."
+      },
+      {
+        "name": "--al-component-dropdown-panel-header-padding",
+        "description": "Generated hook: padding of the header part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-dropdown-panel-shadow",
+        "description": "Generated hook: box-shadow of the component. Unset, it renders var(--al-panel-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))."
       }
     ]
   },

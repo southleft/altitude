@@ -40,19 +40,19 @@ import SectionHeader from './SectionHeader.astro';
           <fieldset class="sl-pg-fieldset">
             <legend class="sl-pg-legend">--sl-accent</legend>
             <div class="sl-pg-options">
-              <label class="sl-pg-swatch" style="--sw: var(--al-color-danger-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-utility-danger-500)">
                 <input type="radio" name="pg-accent" value="red" checked />
                 <span class="al-u-is-vishidden">Brand red</span>
               </label>
-              <label class="sl-pg-swatch" style="--sw: var(--al-color-primary-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-brand-primary-500)">
                 <input type="radio" name="pg-accent" value="blue" />
                 <span class="al-u-is-vishidden">Brand blue</span>
               </label>
-              <label class="sl-pg-swatch" style="--sw: var(--al-color-success-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-utility-success-500)">
                 <input type="radio" name="pg-accent" value="green" />
                 <span class="al-u-is-vishidden">Success green</span>
               </label>
-              <label class="sl-pg-swatch" style="--sw: var(--al-color-neutral-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-neutral-light-500)">
                 <input type="radio" name="pg-accent" value="sand" />
                 <span class="al-u-is-vishidden">Brand sand</span>
               </label>
@@ -205,10 +205,10 @@ import SectionHeader from './SectionHeader.astro';
     const wdthOut = document.getElementById('pg-wdth-out');
 
     const ACCENT_VARS: Record<string, string> = {
-      red: '--al-color-danger-500',
-      blue: '--al-color-primary-500',
-      green: '--al-color-success-500',
-      sand: '--al-color-neutral-500',
+      red: '--al-primitive-color-utility-danger-500',
+      blue: '--al-primitive-color-brand-primary-500',
+      green: '--al-primitive-color-utility-success-500',
+      sand: '--al-primitive-color-neutral-light-500',
     };
 
     if (editor && stage && readout) {
@@ -249,19 +249,19 @@ import SectionHeader from './SectionHeader.astro';
 
       // "Apply to the whole site" — real values, not a simulation: mode
       // writes the same `#sl-theme` mode attribute the header toggle uses;
-      // space maps to `<al-theme density>`'s compact/cozy axis (the closest
+      // space maps to `<al-theme density>`'s compact/comfortable axis (the closest
       // real 3-step ramp this token surface exposes); accent/radius write
       // scoped custom-property overrides directly on `#sl-theme` — the
       // same shadow-piercing technique `.altitude/AI-THEME.md` documents
       // and this file's own light-mode a11y fix already uses.
       const APPLIED_KEYS = [
-        '--al-theme-color-content-primary-default',
-        '--al-theme-color-content-primary-strong',
-        '--al-theme-color-background-primary-default',
-        '--al-theme-border-radius',
-        '--al-theme-border-radius-sm',
-        '--al-theme-border-radius-md',
-        '--al-theme-border-radius-lg',
+        '--al-semantic-color-content-primary',
+        '--al-semantic-color-content-primary-strong',
+        '--al-semantic-color-background-primary',
+        '--al-semantic-border-radius',
+        '--al-semantic-border-radius-sm',
+        '--al-semantic-border-radius-md',
+        '--al-semantic-border-radius-lg',
       ];
 
       document.getElementById('pg-apply')?.addEventListener('click', () => {
@@ -274,26 +274,26 @@ import SectionHeader from './SectionHeader.astro';
         const mode = String(data.get('pg-mode') ?? DEFAULTS['pg-mode']);
 
         const accentVarName = ACCENT_VARS[accentKey] ?? ACCENT_VARS.red;
-        themeHost.style.setProperty('--al-theme-color-content-primary-default', `var(${accentVarName})`);
-        themeHost.style.setProperty('--al-theme-color-content-primary-strong', `var(${accentVarName})`);
-        themeHost.style.setProperty('--al-theme-color-background-primary-default', `var(${accentVarName})`);
+        themeHost.style.setProperty('--al-semantic-color-content-primary', `var(${accentVarName})`);
+        themeHost.style.setProperty('--al-semantic-color-content-primary-strong', `var(${accentVarName})`);
+        themeHost.style.setProperty('--al-semantic-color-background-primary', `var(${accentVarName})`);
 
         const radiusScale: Record<string, [string, string, string]> =
           radius === '0px' ? ['0px', '0px', '0px'] : radius === '16px' ? ['8px', '12px', '20px'] : null as unknown as [string, string, string];
         if (radiusScale) {
-          themeHost.style.setProperty('--al-theme-border-radius', radiusScale[0]);
-          themeHost.style.setProperty('--al-theme-border-radius-sm', radiusScale[0]);
-          themeHost.style.setProperty('--al-theme-border-radius-md', radiusScale[1]);
-          themeHost.style.setProperty('--al-theme-border-radius-lg', radiusScale[2]);
+          themeHost.style.setProperty('--al-semantic-border-radius', radiusScale[0]);
+          themeHost.style.setProperty('--al-semantic-border-radius-sm', radiusScale[0]);
+          themeHost.style.setProperty('--al-semantic-border-radius-md', radiusScale[1]);
+          themeHost.style.setProperty('--al-semantic-border-radius-lg', radiusScale[2]);
         } else {
-          themeHost.style.removeProperty('--al-theme-border-radius');
-          themeHost.style.removeProperty('--al-theme-border-radius-sm');
-          themeHost.style.removeProperty('--al-theme-border-radius-md');
-          themeHost.style.removeProperty('--al-theme-border-radius-lg');
+          themeHost.style.removeProperty('--al-semantic-border-radius');
+          themeHost.style.removeProperty('--al-semantic-border-radius-sm');
+          themeHost.style.removeProperty('--al-semantic-border-radius-md');
+          themeHost.style.removeProperty('--al-semantic-border-radius-lg');
         }
 
         if (spaceKey === 'compact') themeHost.setAttribute('density', 'compact');
-        else if (spaceKey === 'comfy') themeHost.setAttribute('density', 'cozy');
+        else if (spaceKey === 'comfy') themeHost.setAttribute('density', 'comfortable');
         else themeHost.removeAttribute('density');
 
         themeHost.setAttribute('mode', mode);

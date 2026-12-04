@@ -1,31 +1,39 @@
 ---
 /**
  * Foundations — the canvas's `data-screen-label="Foundations"` screen,
- * rendered for ONE design system.
+ * rendered for ONE design system, organised BY TIER (v3 token architecture,
+ * `.altitude/TOKEN-ARCHITECTURE.md`; issue #110).
  *
  * The canvas typed every swatch hex, every spacing value and every type row
  * inline. All of them turned out to be token values, so this page reads them
- * from `@southleft/al-web-components/tokens.json` instead (see lib/tokens.mjs). The
- * ramps, their families and their step names are discovered, not listed —
- * retuning a ramp in the DTCG sources changes this page with no edit here.
+ * instead. Since the v3 restructure it reads TWO things: the DTCG source tree
+ * (which tokens exist, their dotted path with the `@` default, which scheme or
+ * axis owns them) and this design system's built stylesheet (what each
+ * resolves to, light and dark). Both through `lib/token-tiers.mjs`; nothing
+ * here names a token, a ramp or a family.
+ *
+ * Only v3 names are shown. The v2 names the bundles still emit beside them
+ * until the v3 release are in `llms-tokens.txt`'s legacy appendix, marked
+ * "do not use" — never on this page.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsSection from '../DocsSection.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
+import { brandOverrides, breakpointScale } from '../../lib/tokens.mjs';
 import {
-  TOKEN_COUNT,
-  colorRamps,
-  spacingScale,
-  radiusScale,
-  shadowScale,
-  borderWidthScale,
-  breakpointScale,
-  layoutScale,
-  opacityScale,
-  zIndexScale,
-  typeScale,
-  brandOverrides,
-  tokenValuesFor,
-} from '../../lib/tokens.mjs';
+  tierSummary,
+  primitiveTiers,
+  semanticTiers,
+  typeRoles,
+  recipeTiers,
+  componentTokenSummary,
+  axisText,
+  aliasText,
+  groupPath,
+  specimenKind,
+  renameOf,
+} from '../../lib/token-tiers.mjs';
 import { DEFAULT_PROJECT } from '../../lib/projects.mjs';
 
 interface Props {
@@ -33,65 +41,75 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { project, site } = context;
+const { project, site, href, registry } = context;
+
+const tiers = tierSummary(context);
+const overrides = brandOverrides(project, DEFAULT_PROJECT);
+const primitives = primitiveTiers(project);
+const semantics = semanticTiers(project);
+const types = typeRoles(project);
+const recipes = recipeTiers(project);
+const hooks = componentTokenSummary(registry);
+const inScope = new Set(registry.components.map((c: any) => c.slug));
 
 /**
- * What THIS design system changes about the token layer: the tokens whose
- * value under its stylesheet (`project/<id>.css`) differs from the reference
- * system's, in light, dark or both — only the differing rows (tokens.mjs). The
- * reference system says so rather than showing an empty table.
+ * Breakpoints are VALUES ONLY: a custom property cannot be read in a media
+ * query, so no stylesheet emits one. The step and value come from the built
+ * token layer, the v3 path from the rename map — never a `var()` name.
  */
-const overrides = brandOverrides(project, DEFAULT_PROJECT);
-/** Names in tokens.json that no stylesheet emits as a custom property. */
-const valueOnly = new Set(tokenValuesFor(project).valueOnly);
+const breakpoints = breakpointScale().map((row: any) => ({
+  ...row,
+  path: renameOf(row.key)?.path ?? null,
+}));
 
-const ramps = colorRamps();
-const spacing = spacingScale();
-const radii = radiusScale();
-const shadows = shadowScale();
+/** The widest semantic space step sets the bar scale, so the chart is self-sizing. */
+const px = (v: string | null) => {
+  if (!v) return 0;
+  const n = parseFloat(v);
+  return v.endsWith('rem') ? n * 16 : n || 0;
+};
+const spaceFamily = semantics.find((f: any) => f.family === 'space');
+const maxSpace = Math.max(...(spaceFamily?.groups.flatMap((g: any) => g.tokens.map((t: any) => px(t.light))) ?? [1]), 1);
 
-/*
- * Restored 2026-08-25. These five had their only visual home in
- * `.storybook/components/tokens/`, which went with Storybook. The DATA was
- * never lost — all of them were already in llms-tokens.txt — so this is
- * rendering, not recovery.
- *
- * Rendered two ways on purpose. `borders` and `opacities` get a specimen,
- * because a width and an alpha are things you judge by eye. `breakpoints`,
- * `layouts` and `zIndexes` get a plain table: a 1440px bar and a `z-index: 400`
- * have no useful visual, and a fake one would imply a relationship that is not
- * there.
- */
-const borders = borderWidthScale();
-const breakpoints = breakpointScale();
-const layouts = layoutScale();
-const opacities = opacityScale();
-const zIndexes = zIndexScale();
-
-const scaleTables = [
-  { label: 'BREAKPOINTS', rows: breakpoints },
-  { label: 'LAYOUT WIDTHS', rows: layouts },
-  { label: 'Z-INDEX', rows: zIndexes },
-];
-const type = typeScale();
-
-/** The widest spacing step sets the bar scale, so the chart is self-sizing. */
-const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
+const tierTwoCount = tiers[1].count;
+const colorPrimitives = primitives.find((f: any) => f.family === 'color');
+const otherPrimitives = primitives.filter((f: any) => f.family !== 'color');
+const rampLabel = (ramp: any) => ramp.ramp.split('.').slice(2).join('.') || ramp.family;
 ---
 
 <Shell
   context={context}
   title="Foundations"
-  description={`The ${site.fullName} token layer — ${TOKEN_COUNT} tokens across color, type, space, radius and elevation.`}
+  description={`The ${site.fullName} token layer in four tiers — ${tiers.map((t: any) => `${t.count} ${t.label.toLowerCase()}`).join(', ')} tokens.`}
   active="foundations"
 >
   <div class="page">
     <div class="micro">{indexEyebrow('foundations')}</div>
-    <h1 class="t-page-title">Foundations</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Foundations</al-heading>
     <p class="t-body-md foundations-lede">
-      Tier-1 primitives, resolved through tier-2 theme aliases. Every value below is read at build
-      time from the published token layer — all {TOKEN_COUNT} of them.
+      The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
+      recipe slot to restyle every component that wears it; set a component token to override one
+      component. Every row below is read at build time from the DTCG sources and this design
+      system's stylesheet, <code class="mono">project/{project.id}.css</code>.
     </p>
+
+    <DocsTable
+      caption="The four token tiers"
+      data-tiers={tiers.length}
+      columns={[
+        { key: 'tier', label: 'Tier', cellType: 'link', hrefKey: 'href' },
+        { key: 'prefix', label: 'CSS name' },
+        { key: 'count', label: 'Tokens', isNumeric: true },
+        { key: 'rule', label: 'Rule', isWrapping: true },
+      ]}
+      rows={tiers.map((tier: any) => ({
+        tier: `${tier.tier} · ${tier.label}`,
+        href: `#tier-${tier.tier}`,
+        prefix: tier.prefix,
+        count: String(tier.count),
+        rule: tier.rule,
+      }))}
+    />
 
     <div class="section-rule">
       <span>BRAND — {project.brand.toUpperCase()}</span>
@@ -102,239 +120,391 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
     <p class="t-body-md foundations-lede">
       {
         overrides.reason ??
-          `Everything below is the base token bundle. This system's own stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other token to the same one. Only the differing rows are listed. The light and dark value of every token is in llms-tokens.txt.`
+          `A brand restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`
       }
     </p>
     {
       overrides.properties.length > 0 && (
-        <div class="spec-table spec-table--props">
-          <div class="spec-table__head">
-            <span>PROPERTY</span>
-            <span>THIS SYSTEM (LIGHT / DARK)</span>
-            <span>REFERENCE (LIGHT / DARK)</span>
-          </div>
-          {overrides.properties.map((property) => (
-            <div class="spec-table__row" data-differs-in={property.modes.join(' ')}>
-              <span class="spec-table__name">
-                {property.name}
-                <span class="spec-table__desc">differs in {property.modes.join(' + ')}</span>
-              </span>
-              <span class="spec-table__type">{property.value}</span>
-              <span class="spec-table__default">{property.base ?? '—'}</span>
-            </div>
-          ))}
-        </div>
+        <DocsTable
+          caption="Tokens this design system resolves differently"
+          columns={[
+            { key: 'name', label: 'Property', isWrapping: true },
+            { key: 'modes', label: 'Differs in' },
+            { key: 'value', label: 'This system (light / dark)', isWrapping: true },
+            { key: 'base', label: 'Reference (light / dark)', isWrapping: true },
+          ]}
+          rows={overrides.properties.map((property: any) => ({
+            name: property.name,
+            modes: property.modes.join(' + '),
+            value: property.value,
+            base: property.base ?? '—',
+          }))}
+        />
       )
     }
 
-    <div class="section-rule">
-      <span>COLOR — {ramps.length} RAMPS</span>
-      <span data-copy-note>CLICK A SWATCH TO COPY ITS HEX</span>
+    <!-- ============================================================ TIER 1 -->
+    <div class="section-rule tier-rule" id="tier-1">
+      <span>TIER 1 — PRIMITIVES — {tiers[0].count}</span>
+      <span data-copy-note>EMITTED, NEVER READ</span>
     </div>
-    {
-      ramps.map((ramp) => (
-        <div class="ramp">
-          <div class="ramp__head">
-            <span class="t-heading-sm" style="font-size:14px;line-height:20px">
-              {ramp.label}
-            </span>
-            <span class="mono" style="color:var(--fg-weak)">
-              {ramp.prefix}
-            </span>
-          </div>
-          <div class="ramp__steps">
-            {ramp.steps.map((step) => (
-              <button class="ramp__step" type="button" data-hex={step.value}>
-                <span class="ramp__chip" style={`background:${step.value}`} />
-                <span class="ramp__name">{step.name}</span>
-                <span class="ramp__value">{step.value}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))
-    }
+    <p class="t-body-md foundations-lede tier-rule-note" data-never-read>
+      Raw values in complete ramps, emitted as <code class="mono">--al-primitive-*</code> so the
+      runtime theme engine can re-theme a page by writing them. <strong>Never read one.</strong>
+      No component or app stylesheet may write <code class="mono">var(--al-primitive-…)</code>
+      (<code class="mono">altitude/primitive-ref</code> fails it): read the semantic token that
+      aliases it. A dimension ramp is keyed by its value (<code class="mono">primitive.space.16</code>
+      is 16px); a colour ramp by its step. Click a swatch to copy its hex.
+    </p>
 
-    <div class="section-rule">
-      <span>TYPOGRAPHY — {type.length} PRESETS</span>
-      <span>IBM PLEX SANS</span>
-    </div>
-    <div class="spec-table">
-      {
-        type.map((preset) => (
-          <div class="type-row">
-            <span class="spec-table__name">{preset.name}</span>
-            <span class="spec-table__type">{preset.value.replace(', sans-serif', '')}</span>
-            <span style={`font:${preset.value}`}>Design at {site.name.toLowerCase()}</span>
+    {
+      colorPrimitives &&
+        colorPrimitives.ramps.map((ramp: any) => (
+          <div class="ramp" data-ramp={ramp.ramp}>
+            <div class="ramp__head">
+              <span class="t-heading-sm" style="font-size:14px;line-height:20px">
+                {rampLabel(ramp)}
+              </span>
+              <span class="mono" style="color:var(--al-semantic-color-content-weak)">
+                {ramp.prefix}
+              </span>
+            </div>
+            <div class="ramp__steps">
+              {ramp.steps.map((step: any) => (
+                <button class="ramp__step" type="button" data-hex={step.value ?? ''} title={step.cssVar}>
+                  <span class="ramp__chip" style={step.value ? `background:${step.value}` : ''} />
+                  <span class="ramp__name">{step.step}</span>
+                  <span class="ramp__value">{step.value ?? 'not emitted'}</span>
+                </button>
+              ))}
+            </div>
           </div>
         ))
-      }
-    </div>
+    }
 
-    <div class="section-rule">
-      <span>SPACING — {spacing.length} STEPS</span>
-      <span>8PX BASE</span>
-    </div>
-    <!--
-      ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
-      display:contents host cannot carry. .scale-row itself stays CSS grid —
-      TABULAR data (label/value/bar), not section arrangement.
-    -->
-    <div class="scale-list-wrap">
-      <al-layout class="scale-list">
-        {
-          spacing.map((step) => (
-            <div class="scale-row">
-              <span class="spec-table__type">{step.name}</span>
-              <span class="spec-table__default">{step.value}</span>
-              <span class="scale-bar" style={`width:${Math.max((step.px / maxSpace) * 100, 1)}%`} />
+    <al-accordion class="docs-sections">
+    {
+      otherPrimitives.map((family: any) => (
+        <DocsSection
+          id={`primitive-${family.family}`}
+          label={`PRIMITIVE.${family.family.toUpperCase()} — ${family.ramps.length} ${family.ramps.length === 1 ? 'RAMP' : 'RAMPS'}`}
+          meta={`${family.count} STEPS`}
+        >
+          <div class="spec-table spec-table--pair">
+            <div class="spec-table__head">
+              <span>RAMP</span>
+              <span>STEP · VALUE</span>
             </div>
-          ))
-        }
-      </al-layout>
-    </div>
-
-    <!--
-      ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. Equal
-      2-column split → `columns={2}`, overridden to 1 below 1000px via the
-      --al-layout-columns hook the `columns` prop itself sets.
-    -->
-    <div class="foundations-split-wrap">
-      <al-layout variant="grid" columns={2} noCollapse class="foundations-split">
-        <div>
-          <div class="section-rule"><span>RADIUS</span><span>{radii.length}</span></div>
-          <!-- ARRANGEMENT IS <al-layout> (R4); a row of swatches that wraps. -->
-          <al-layout direction="row" wrap class="radius-grid">
-            {
-              radii.map((radius) => (
-                <div class="radius-cell">
-                  <div class="radius-swatch" style={`border-radius:${radius.value}`} />
-                  <div class="micro">
-                    {radius.name} · {radius.value}
-                  </div>
-                </div>
-              ))
-            }
-          </al-layout>
-        </div>
-        <div>
-          <div class="section-rule"><span>ELEVATION</span><span>{shadows.length}</span></div>
-          <!-- ARRANGEMENT IS <al-layout> (R4); background/padding stay on the wrapper. -->
-          <div class="shadow-grid-wrap">
-            <al-layout variant="grid" columns={3} noCollapse class="shadow-grid">
-              {
-                shadows.map((shadow) => (
-                  <div>
-                    <div class="shadow-swatch" style={`box-shadow:${shadow.value}`} />
-                    <div class="micro">{shadow.name}</div>
-                  </div>
-                ))
-              }
-            </al-layout>
-          </div>
-        </div>
-        <div>
-          <div class="section-rule"><span>BORDER WIDTH</span><span>{borders.length}</span></div>
-          <!-- ARRANGEMENT IS <al-layout> (R4); 24px matches the gap="lg" step. -->
-          <al-layout direction="row" wrap gap="lg" class="border-grid">
-            {
-              borders.map((border) => (
-                <div class="border-cell">
-                  <div class="border-specimen" style={`border-top-width:${border.value}`} />
-                  <div class="micro">
-                    {border.name} · {border.value}
-                  </div>
-                </div>
-              ))
-            }
-          </al-layout>
-        </div>
-        <div>
-          <div class="section-rule"><span>OPACITY</span><span>{opacities.length}</span></div>
-          <al-layout direction="row" wrap gap="lg" class="border-grid">
-            {
-              opacities.map((step) => (
-                <div class="border-cell">
-                  <div class="opacity-specimen" style={`opacity:${step.value}`} />
-                  <div class="micro">
-                    {step.name} · {step.value}
-                  </div>
-                </div>
-              ))
-            }
-          </al-layout>
-        </div>
-        {
-          scaleTables.map((group) => (
-            <div>
-              <div class="section-rule">
-                <span>{group.label}</span>
-                <span>
-                  {group.rows.length}
-                  {group.rows.length > 0 && group.rows.every((row) => valueOnly.has(row.key)) ? ' · VALUES ONLY' : ''}
+            {family.ramps.map((ramp: any) => (
+              <div class="spec-table__row">
+                <span class="spec-table__name">
+                  {ramp.ramp}
+                  <span class="spec-table__desc mono">{ramp.prefix}</span>
+                </span>
+                <span class="spec-table__type">
+                  {ramp.steps.map((step: any, i: number) => (
+                    <>
+                      {i > 0 && ' · '}
+                      <span title={step.cssVar}>
+                        <strong>{step.step}</strong> {step.value ?? 'not emitted'}
+                      </span>
+                    </>
+                  ))}
                 </span>
               </div>
-              {/* A name the stylesheets do not emit as a custom property (the
-                  breakpoints: a custom property cannot be read in a media
-                  query) is said to be one, so nobody writes var(--…) with it. */}
-              {group.rows.length > 0 && group.rows.every((row) => valueOnly.has(row.key)) && (
-                <p class="t-body-sm foundations-note" data-value-only>
-                  Not CSS custom properties — tokens.json and the SCSS variables of the same
-                  name only. Use the value directly (in a media query, for instance);{' '}
-                  <code class="mono">var(--{group.rows[0].key})</code> resolves to nothing.
-                </p>
-              )}
-              {/* spec-table is TABULAR data (spec 2026-08-28..., R4 exemption) — stays CSS grid. */}
-              <div class="spec-table spec-table--pair">
-                <div class="spec-table__head">
-                  <span>STEP</span>
-                  <span>VALUE</span>
-                </div>
-                {group.rows.map((row) => (
-                  <div class="spec-table__row">
-                    <span class="spec-table__name">{row.name}</span>
-                    <span class="spec-table__type">{row.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))
-        }
-      </al-layout>
+            ))}
+          </div>
+        </DocsSection>
+      ))
+    }
+    </al-accordion>
+
+    <!-- ============================================================ TIER 2 -->
+    <div class="section-rule tier-rule" id="tier-2">
+      <span>TIER 2 — SEMANTIC — {tierTwoCount}</span>
+      <span>THE PUBLIC VARIABLE API</span>
     </div>
+    <p class="t-body-md foundations-lede tier-rule-note">
+      Roles, not values: what a value is <em>for</em>. Read these in component and app CSS. Each
+      ladder's default is the unnamed <code class="mono">@</code> member, dropped from the CSS name —
+      <code class="mono">semantic.space.@</code> is <code class="mono">--al-semantic-space</code>,
+      <code class="mono">semantic.color.background.primary.@</code> is
+      <code class="mono">--al-semantic-color-background-primary</code>. Colour is
+      <code class="mono">semantic.color.&lt;property&gt;[.&lt;role&gt;].&lt;variant&gt;</code> with the
+      variants <code class="mono">weakest · weaker · weak · @ · strong · stronger · strongest</code>;
+      hover and pressed are the <code class="mono">interaction</code> films laid over any fill. Each
+      colour token aliases its own scheme's primitive, so both columns are shown. A token an axis of
+      <code class="mono">&lt;al-theme&gt;</code> owns lists the value per mode.
+    </p>
+
+    <al-accordion class="docs-sections">
+    {
+      semantics.map((family: any, index: number) => (
+        <DocsSection
+          id={`semantic-${family.family}`}
+          label={`SEMANTIC.${family.family.toUpperCase()} — ${family.count}`}
+          meta={family.groups.length > 1 ? family.groups.map((g: any) => g.group).join(' · ') : ''}
+          open={index === 0}
+        >
+          {family.family === 'typography' && types.length > 0 && (
+            <div class="spec-table type-roles" data-type-roles={types.length}>
+              <div class="spec-table__head">
+                <span>ROLE · SIZE</span>
+                <span>FAMILY / SIZE / LINE</span>
+                <span>SPECIMEN</span>
+              </div>
+              {types.map((row: any) => (
+                <div class="type-row">
+                  <span class="spec-table__name">{row.path}</span>
+                  <span class="spec-table__type">
+                    {row.values['font-family']?.split(',')[0]} · {row.values['font-size']} / {row.values['line-height']}
+                  </span>
+                  <span
+                    style={`font-family:${row.values['font-family']};font-size:${row.values['font-size']};line-height:${row.values['line-height']}`}
+                  >
+                    Design at {site.name.toLowerCase()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {family.groups.map((group: any) => {
+            const kind = specimenKind(family.family, group.group);
+            return (
+              <>
+                <div class="micro group-label">
+                  {groupPath(family.family, group.group)} — {group.tokens.length}
+                </div>
+                <div class="spec-table tok-table">
+                  <div class="spec-table__head">
+                    <span>TOKEN</span>
+                    <span>{kind ? 'SPECIMEN' : ''}</span>
+                    <span>LIGHT</span>
+                    <span>DARK</span>
+                  </div>
+                  {group.tokens.map((token: any) => (
+                    <div
+                      class="spec-table__row"
+                      data-token={token.cssVar}
+                      data-default={token.isDefault ? '' : undefined}
+                      data-axis-only={token.axisOnly ? '' : undefined}
+                    >
+                      <span class="spec-table__name">
+                        {token.path}
+                        <span class="spec-table__desc mono">{token.cssVar}</span>
+                        <span class="spec-table__desc">→ {aliasText(token)}</span>
+                        {token.axes.length > 0 && (
+                          <span class="spec-table__desc" data-axis>
+                            {token.axisOnly ? 'No :root value — set by ' : 'Retuned by '}
+                            {axisText(token)}
+                          </span>
+                        )}
+                      </span>
+                      <span class="tok-specimen">
+                        {kind === 'color' && token.light && (
+                          <>
+                            <span class="chip chip--light" style={`background:${token.light}`} />
+                            <span class="chip chip--dark" style={`background:${token.dark}`} />
+                          </>
+                        )}
+                        {kind === 'film' && token.light && (
+                          <>
+                            <span class="film film--light">
+                              <span style={`background:${token.light}`} />
+                            </span>
+                            <span class="film film--dark">
+                              <span style={`background:${token.dark}`} />
+                            </span>
+                          </>
+                        )}
+                        {kind === 'space' && token.light && (
+                          <span class="scale-bar" style={`width:${Math.max((px(token.light) / maxSpace) * 100, 2)}%`} />
+                        )}
+                        {kind === 'radius' && (token.light || token.axes.length > 0) && (
+                          <span
+                            class="radius-swatch"
+                            style={`border-radius:${token.light ?? token.axes[0].modes[0].value}`}
+                          />
+                        )}
+                        {kind === 'width' && token.light && (
+                          <span class="border-specimen" style={`border-top-width:${token.light}`} />
+                        )}
+                        {kind === 'shadow' && token.light && (
+                          <span class="shadow-swatch" style={`box-shadow:${token.light}`} />
+                        )}
+                        {kind === 'opacity' && token.light && (
+                          <span class="opacity-specimen" style={`opacity:${token.light}`} />
+                        )}
+                      </span>
+                      <span class="spec-table__default">{token.light ?? (token.axisOnly ? 'axis' : '—')}</span>
+                      <span class="spec-table__default">
+                        {token.byScheme ? token.dark : token.light ? '= light' : token.axisOnly ? 'axis' : '—'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            );
+          })}
+        </DocsSection>
+      ))
+    }
+    </al-accordion>
+
+    <al-accordion class="docs-sections">
+    {
+      breakpoints.length > 0 && (
+        <DocsSection
+          id="breakpoints"
+          label={`BREAKPOINTS — ${breakpoints.length} — VALUES ONLY`}
+        >
+          <p class="t-body-sm foundations-note" data-value-only>
+            Not CSS custom properties: a custom property cannot be read in a media query, so no
+            stylesheet emits one. Use the value in the query itself.
+          </p>
+          <DocsTable
+            caption="Breakpoints"
+            columns={[{ key: 'step', label: 'Step' }, { key: 'value', label: 'Value' }]}
+            rows={breakpoints.map((row: any) => ({ step: row.path ?? row.name, value: row.value }))}
+          />
+        </DocsSection>
+      )
+    }
+    </al-accordion>
+
+    <!-- ============================================================ TIER 3 -->
+    <div class="section-rule tier-rule" id="tier-3">
+      <span>TIER 3 — RECIPES — {recipes.length} RECIPES, {tiers[2].count} SLOTS</span>
+      <al-link variant="xs" href={href('/recipes')}>Every slot →</al-link>
+    </div>
+    <p class="t-body-md foundations-lede tier-rule-note">
+      A recipe names the semantic roles several components wear together. Components wear it through
+      a generated SCSS mixin; a page <strong>assigns</strong> a slot
+      (<code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>) and every
+      wearer in that subtree follows. Never read a slot and never declare one on
+      <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
+      falls back to the semantic token, resolved where it is worn.
+    </p>
+    <DocsTable
+      caption="Recipes"
+      columns={[
+        { key: 'name', label: 'Recipe', cellType: 'link', hrefKey: 'href' },
+        { key: 'mixins', label: 'Mixins', isNumeric: true },
+        { key: 'slots', label: 'Slots', isNumeric: true },
+        { key: 'wornBy', label: 'Worn by' },
+      ]}
+      rows={recipes.map((recipe: any) => ({
+        name: `recipe.${recipe.name}`,
+        href: `${href('/recipes')}#recipe-${recipe.name}`,
+        mixins: String(recipe.mixins.length),
+        slots: String(recipe.slotCount),
+        wornBy: `${recipe.wearers.filter((slug: string) => inScope.has(slug)).length} components`,
+      }))}
+    />
+
+    <!-- ============================================================ TIER 4 -->
+    <div class="section-rule tier-rule" id="tier-4">
+      <span>TIER 4 — COMPONENT TOKENS — {hooks.total}</span>
+      <span>{hooks.components.length} COMPONENTS</span>
+    </div>
+    <p class="t-body-md foundations-lede tier-rule-note">
+      Generated, never authored. The build wraps each component declaration that reads a token in a
+      hook named from its BEM selector:
+      <code class="mono">--al-component-&lt;component&gt;[-&lt;variant&gt;][-&lt;part&gt;]-&lt;property&gt;[-&lt;state&gt;]</code>.
+      No stylesheet sets one, so unset it renders the authored value exactly. Set one on
+      <code class="mono">:root</code>, an ancestor or the element to override that one component;
+      prefer a semantic change (a brand) or a recipe slot (every wearer) when either fits. Each
+      component's page lists every hook it has; a name not listed there does nothing.
+    </p>
+    {
+      hooks.available ? (
+        <al-list class="hook-index" data-hook-components={hooks.components.length}>
+          {hooks.components.map((row: any) => (
+            <al-list-item href={`${href(`/components/${row.component.slug}`)}#section-component-tokens`}>
+              {row.component.slug}
+              <span slot="after" class="micro">{row.count}</span>
+            </al-list-item>
+          ))}
+        </al-list>
+      ) : (
+        <p class="empty-note">THE TIER 4 MANIFEST (.altitude/component-tokens.json) IS NOT IN THIS CHECKOUT.</p>
+      )
+    }
   </div>
 </Shell>
 
 <style>
   .foundations-note {
-    margin: 0 0 12px;
-    color: var(--fg-weak);
-  }
-
-  .border-cell {
-    min-width: 96px;
-  }
-
-  /* Top border only — the specimen IS the line being measured. */
-  .border-specimen {
-    border-top-style: solid;
-    border-top-color: var(--al-theme-color-border-neutral-default);
-    margin-bottom: 8px;
-  }
-
-  .opacity-specimen {
-    block-size: 32px;
-    margin-bottom: 8px;
-    background: var(--al-theme-color-content-neutral-default);
+    margin: 0 0 var(--al-semantic-space-sm);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .foundations-lede {
-    margin: 0 0 44px;
-    max-width: 560px;
+    margin: 0 0 var(--al-semantic-space-3xl);
+    max-width: 640px;
+  }
+
+  .tier-rule {
+    scroll-margin-top: 80px;
+  }
+
+  .tier-rule-note {
+    margin-bottom: var(--al-semantic-space-xl);
+  }
+
+  .tok-table {
+    margin-bottom: var(--al-semantic-space-xl);
+  }
+
+  /* EXEMPT: TABULAR rows (R4) — token / specimen / light / dark. */
+  .tok-table .spec-table__head,
+  .tok-table .spec-table__row {
+    grid-template-columns: minmax(0, 1.7fr) 96px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .group-label {
+    margin: var(--al-semantic-space-xs) 0 0;
+  }
+
+  .tok-specimen {
+    display: flex;
+    gap: var(--al-semantic-space-2xs);
+    align-items: center;
+    min-height: 24px;
+  }
+
+  .chip {
+    display: block;
+    inline-size: 32px;
+    block-size: 24px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+  }
+
+  /* A film is translucent: show it over a known light and dark ground. */
+  .film {
+    display: block;
+    inline-size: 32px;
+    block-size: 24px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+  }
+
+  .film--light {
+    background: #ffffff;
+  }
+
+  .film--dark {
+    background: #1d1d1a;
+  }
+
+  .film > span {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
   }
 
   .ramp {
-    margin-bottom: 28px;
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   /* EXEMPT: card-internal head (label + prefix on a repeating ramp row), not
@@ -343,13 +513,13 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 8px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   /* EXEMPT: decorative swatch strip — kept as CSS. */
   .ramp__steps {
     display: flex;
-    gap: 2px;
+    gap: var(--al-semantic-space-3xs);
   }
 
   .ramp__step {
@@ -365,112 +535,103 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
   .ramp__chip {
     display: block;
     height: 60px;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .ramp__name {
     display: block;
-    font: 500 10px/1 var(--mono);
-    margin-top: 6px;
-    color: var(--fg);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    margin-top: var(--al-semantic-space-xs);
+    color: var(--al-semantic-color-content);
   }
 
   .ramp__value {
     display: block;
-    font: 400 9px/1 var(--mono);
-    color: var(--fg-weak);
-    margin-top: 3px;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
+    margin-top: var(--al-semantic-space-2xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* EXEMPT: TABULAR row (label/type/sample), not section arrangement. */
+  .type-roles .spec-table__head,
   .type-row {
     display: grid;
-    grid-template-columns: 150px 220px minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: 220px 220px minmax(0, 1fr);
+    gap: var(--al-semantic-space);
     align-items: baseline;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--line-weak);
+  }
+
+  .type-row {
+    padding: var(--al-semantic-space) 0;
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
     overflow: hidden;
-  }
-
-  /* The wrapper owns the margin a display:contents layout host cannot. */
-  .scale-list-wrap {
-    margin-bottom: 52px;
-  }
-
-  .scale-list {
-    --al-layout-gap: 9px;
-  }
-
-  /* EXEMPT: TABULAR row (label/value/bar), not section arrangement. */
-  .scale-row {
-    display: grid;
-    grid-template-columns: 110px 60px minmax(0, 1fr);
-    gap: 12px;
-    align-items: center;
   }
 
   .scale-bar {
     height: 14px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
-  /* The wrapper owns the margin; 48px is off al-layout's gap scale. */
-  .foundations-split-wrap {
-    margin-bottom: 64px;
-  }
-
-  .foundations-split {
-    --al-layout-gap: 48px;
-  }
-
-  /* 18px is off al-layout's gap scale (none/xs/sm/md/lg/xl). */
-  .radius-grid {
-    --al-layout-gap: 18px;
-  }
-
-  .radius-cell {
-    text-align: center;
-  }
-
   .radius-swatch {
-    width: 52px;
-    height: 52px;
-    border: 1.5px solid var(--fg);
-  }
-
-  .radius-cell .micro {
-    margin-top: 8px;
-  }
-
-  /* The wrapper owns the background/padding a display:contents layout host
-   * cannot; 20px is off al-layout's gap scale. */
-  .shadow-grid-wrap {
-    background: var(--bg2);
-    padding: 24px;
-  }
-
-  .shadow-grid {
-    --al-layout-gap: 20px;
+    display: block;
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--al-semantic-color-content);
   }
 
   .shadow-swatch {
-    height: 56px;
-    background: var(--bg);
+    display: block;
+    width: 56px;
+    height: 32px;
+    background: var(--al-semantic-color-background);
   }
 
-  .shadow-grid .micro {
-    margin-top: 8px;
+  /* Top border only — the specimen IS the line being measured. */
+  .border-specimen {
+    display: block;
+    inline-size: 56px;
+    border-top-style: solid;
+    border-top-color: var(--al-semantic-color-border);
+  }
+
+  .opacity-specimen {
+    display: block;
+    inline-size: 56px;
+    block-size: 24px;
+    background: var(--al-semantic-color-content);
+  }
+
+  /* EXEMPT: a wrapping index of links with counts — decorative, kept as CSS. */
+  .hook-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0 var(--al-semantic-space-lg);
+    margin-bottom: var(--al-semantic-space-4xl);
+  }
+
+  .hook-index__item {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--al-semantic-space-xs) 0;
+    border-top: 1px solid var(--al-semantic-color-border-weak);
+    color: var(--al-semantic-color-content);
+    text-decoration: none;
+  }
+
+  .hook-index__item:hover .mono {
+    color: var(--al-semantic-color-content-primary);
   }
 
   @media (max-width: 1000px) {
-    .foundations-split {
-      --al-layout-columns: 1;
-    }
-
+    .tok-table .spec-table__head,
+    .tok-table .spec-table__row,
+    .type-roles .spec-table__head,
     .type-row {
       grid-template-columns: 1fr;
+      gap: var(--al-semantic-space-2xs);
     }
   }
 </style>
@@ -485,6 +646,7 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
   for (const swatch of document.querySelectorAll<HTMLButtonElement>('[data-hex]')) {
     swatch.addEventListener('click', async () => {
       const hex = swatch.dataset.hex ?? '';
+      if (!hex) return;
       try {
         await navigator.clipboard.writeText(hex);
         if (note) note.textContent = `COPIED ${hex.toUpperCase()}`;

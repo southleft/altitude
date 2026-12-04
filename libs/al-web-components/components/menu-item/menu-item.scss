@@ -10,8 +10,8 @@
 @layer al.component {
   :host {
     display: contents;
-    --al-menu-item-height: var(--al-theme-size-control-sm);
-    --al-focus-outline-offset: calc(#{var(--al-theme-border-width-md)} * -1);
+    --al-menu-item-height: var(--al-semantic-size-height-sm);
+    --al-recipe-focus-ring-offset: calc(-1 * var(--al-semantic-border-width-md));
   }
 
   /**
@@ -26,7 +26,7 @@
     max-height: var(--al-menu-item-height);
     padding: 0;
     margin: 0;
-    transition: opacity var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), visibility var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), max-height var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: opacity var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), visibility var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), max-height var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     white-space: nowrap;
 
     /**
@@ -60,25 +60,25 @@
 
   .al-c-menu-item--no-href {
     @include al-theme-typography-body-sm;
-    font-size: var(--al-font-size-12);
-    font-weight: var(--al-font-weight-medium);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    font-weight: var(--al-semantic-typography-font-weight-medium);
     line-height: 1;
     display: flex;
     align-items: center;
     flex: 1;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     height: var(--al-menu-item-height);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
-    padding-block: var(--al-theme-space-xs);
-    padding-inline-end: var(--al-theme-space-sm);
-    padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-theme-space-sm)});
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
+    padding-block: var(--al-semantic-space-xs);
+    padding-inline-end: var(--al-semantic-space-sm);
+    padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-semantic-space-sm)});
   }
 
   /**
     * Menu item prefix - content in the "before" slot
     */
   .al-c-menu-item__prefix {
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
   }
 }

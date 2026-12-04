@@ -11,7 +11,7 @@ vertical rhythm, so rich text renders on-system without any classes.
 
 It styles its DIRECT children only (`::slotted()` cannot reach deeper): a
 heading wrapped in a `<div>` keeps the page's default styling. Children stack
-in one column with a `--al-theme-space` gap, and each child is only as wide
+in one column with a `--al-semantic-space` gap, and each child is only as wide
 as its content (up to the block's width). Body text is body-md; use
 `--al-text-block-font` for lead copy.
 
@@ -35,7 +35,7 @@ column.
 #### `maxWidth`
 
 Caps the line length of the text. `sm` limits the block to
-`--al-theme-layout-max-width-sm` (600px); leave it unset for the full
+`--al-semantic-size-max-width-sm` (600px); leave it unset for the full
 width of the container.
 
 **Figma-expression opt-out (T27):** `maxWidth` is curated `bindings.figma.omit: true` — a deliberate decision to keep this prop out of the generated Figma set entirely (no axis, no component property, no instance), independent of whether the real set happens to expose one today. See `.altitude/contracts/README.md` § Figma-expression opt-out.

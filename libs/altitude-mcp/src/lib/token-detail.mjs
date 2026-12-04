@@ -26,6 +26,7 @@
 // custom-property NAME is stable across brand and mode, so the authored type of
 // `al-theme-space-md` is the same fact whichever build produced its value.
 
+import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -62,7 +63,7 @@ function jsonFilesUnder(dir) {
  */
 function walk(node, segments, out) {
   if (node && typeof node === 'object' && '$value' in node) {
-    const name = `al-${segments.join('-')}`;
+    const name = nameFromSegments(segments);
     const extensions = node.$extensions ?? {};
     const entry = out.get(name) ?? {};
     // `authoredType()`'s rule, applied here rather than imported: this package
@@ -103,6 +104,10 @@ export function loadTokenMetadata() {
       // here the honest outcome is metadata missing for that file's tokens,
       // which surfaces as `cssType: null` rather than as a dead tool.
     }
+  }
+  // A v2 name answers with its v3 successor's metadata (the same token).
+  for (const [oldName, newName] of v2Successors()) {
+    if (!index.has(oldName) && index.has(newName)) index.set(oldName, index.get(newName));
   }
   cache = index;
   cacheRoot = root;

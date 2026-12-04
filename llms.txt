@@ -1,6 +1,6 @@
 # Altitude Design System
 
-> 76 Lit 3 web components with React 19 wrappers, 656 design
+> 76 Lit 3 web components with React 19 wrappers, 1169 design
 > tokens across three tiers, and 2 design systems driven off one library. Published as
 > `altitude-web-components` and `altitude-react`.
 
@@ -16,7 +16,7 @@ The full machine documentation lives on the docs site, one subject per file, and
 is regenerated from the library on every build.
 
 - [https://altitude.pages.dev/docs/llms.txt](https://altitude.pages.dev/docs/llms.txt): the map — rules, counts, component index.
-- [https://altitude.pages.dev/docs/llms-tokens.txt](https://altitude.pages.dev/docs/llms-tokens.txt): all 656 tokens with resolved values. **The set is closed.**
+- [https://altitude.pages.dev/docs/llms-tokens.txt](https://altitude.pages.dev/docs/llms-tokens.txt): all 1169 tokens with resolved values. **The set is closed.**
 - [https://altitude.pages.dev/docs/llms-components.txt](https://altitude.pages.dev/docs/llms-components.txt): every element's complete API — attributes, slots, events, CSS parts, methods.
 - [https://altitude.pages.dev/docs/llms-a11y.txt](https://altitude.pages.dev/docs/llms-a11y.txt): what was machine-measured, and what was never recorded.
 - [https://altitude.pages.dev/docs/llms-full.txt](https://altitude.pages.dev/docs/llms-full.txt): all of the above concatenated.
@@ -33,8 +33,8 @@ You MUST follow these. Each names a failure mode observed in generated code.
    density or contrast setting.
 2. You must ONLY use CSS custom property names from that file. An unknown
    `--al-*` name is not an error; CSS falls back silently, so an invented token
-   ships a page that renders and is wrong. There are 656 real ones in
-   238 families.
+   ships a page that renders and is wrong. There are 1169 real ones in
+   323 families.
 3. You must not invent an element, attribute, slot or event. The manifest is the
    whole set. An element or attribute the manifest marks deprecated still works;
    use the replacement it names.
@@ -76,10 +76,14 @@ You MUST follow these. Each names a failure mode observed in generated code.
 From `.altitude/ai-readiness/tokens-digest.json`; each has been observed being
 invented because it looks like it should exist.
 
-- `--al-theme-focus-ring-*`
-- `--al-theme-transition-duration-* (use --al-animation-duration-*)`
-- `--al-theme-color-content-neutral-bold`
-- `--al-theme-color-content-default-weaker`
+- `--al-semantic-color-*-default (the default rung has no suffix: --al-semantic-color-content)`
+- `--al-semantic-color-*-inverse* (no inverse role: apply the opposite colour scheme)`
+- `--al-semantic-color-*-tertiary* (no tertiary colour role)`
+- `--al-semantic-color-*-error* (the role is danger)`
+- `--al-semantic-color-*-faint (the ladder is weakest … strongest)`
+- `--al-semantic-color-*-bold (the ladder is weakest … strongest)`
+- `--al-recipe-* read with var() (recipes are assigned, never read: wear the mixin)`
+- `124 removed v2 names (alpha primitives, inverse, tertiary, …): each is in the tokens digest's notExistDoNotInvent with what to use instead`
 
 ## Install
 
@@ -214,13 +218,17 @@ Measured on rendered pages and asserted against source when this file is built.
 - **`hidden` hides any component.** Every `al-*` host honours the `hidden`
   attribute (`hidden="until-found"` is left to the browser).
 
-## Tokens (656)
+## Tokens (1169)
 
 - Prefix: `--al-`.
-- Semantic layer: --al-theme-* (single layer of indirection over the --al-color-* / --al-font-size-* primitives).
-- Primitive layer: --al-animation-*, --al-border-*, --al-box-*, --al-breakpoint-*, --al-color-*, --al-font-*, --al-letter-*, --al-line-*, --al-opacity-*, --al-text-*, --al-typography-*, --al-z-*.
-- Font sizes: numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl).
-- Font weights: --al-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black).
+- Primitive: --al-primitive-* — raw values in complete ramps; emitted so a theme can write them, never read by component or app CSS (stylelint altitude/primitive-ref).
+- Semantic: --al-semantic-* — what a value is FOR; the names to use. The `@` default has no suffix (--al-semantic-space, --al-semantic-color-content).
+- Recipe: --al-recipe-* — roles several components wear together (.altitude/RECIPES.md); never declared, assign one to restyle every wearer, never read it.
+- Component: --al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component.
+- Legacy: v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.
+- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>).
+- Font weights: --al-semantic-typography-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black).
+- Colour emphasis: weakest → weaker → weak → @ (the default, no suffix) → strong → stronger → strongest. --al-semantic-color-content-on-<role> is the ink painted on --al-semantic-color-background-<role> (button and badge labels). palette.inkContrast carries the measured ratio for every such pair. (In v2 that ink was the misleadingly named content.<role>-weak.)
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at https://altitude.pages.dev/docs/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value
@@ -229,9 +237,9 @@ Measured on rendered pages and asserted against source when this file is built.
 ## Accessibility
 
 axe-core 4.12.1 against the static story fixture build (`libs/al-web-components/story-fixture`), story by story:
-648 stories, 76 components measured, 2 structural violations,
+648 stories, 76 components measured, 0 structural violations,
 15 contrast violations (`color-contrast` is reported but not gated), as of
-2026-12-01. Screen-reader and keyboard rows need a human and read
+2026-12-03. Screen-reader and keyboard rows need a human and read
 NOT RECORDED until one runs them — a missing result is never a pass.
 
 - [The report](/.altitude/a11y/report.json): per-story axe results
@@ -244,7 +252,7 @@ exist and to be tracked before this file is written.
 
 - [Custom Elements Manifest](/libs/al-web-components/custom-elements.json): every element, generated by @custom-elements-manifest/analyzer; coverage gated by `scripts/check-cem-coverage.js`
 - [CEM digest](/.altitude/ai-readiness/cem-digest.json): the same graph flattened per tag — attributes, slots, events, enum values, plus a `doNotFlag` array of sanctioned patterns a reviewer must not report as violations. `al-stat-card` and `al-tag` in it are AI-readiness eval stubs (`status: "eval-fixture"`), NOT components — do not use or build them
-- [Tokens digest](/.altitude/ai-readiness/tokens-digest.json): all 656 names grouped into 238 families, with the role/suffix matrix and the do-not-invent list
+- [Tokens digest](/.altitude/ai-readiness/tokens-digest.json): all 1169 names grouped into 323 families, with the role/suffix matrix and the do-not-invent list
 - [Token source](/libs/al-web-components/styles/tokens-dtcg): the hand-authored DTCG tree everything else is built from; each token carries a standard `$type` plus an `org.altitude.token.cssType` extension naming the CSS surface it is authored for
 - [Design-system registry](/.altitude/ds-projects.json): the 2 systems this one library drives (altitude, southleft), each with its own stylesheet, Figma file and documented scope
 - [Usage validator](/libs/al-web-components/cli/validate.mjs): the `altitude-validate` bin; its codes and fixes are `cli/repair-map.json` and `cli/REPAIR.md`

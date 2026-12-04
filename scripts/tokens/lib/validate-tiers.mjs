@@ -1,0 +1,443 @@
+/**
+ * validate-tiers.mjs — the rules of the four-tier token architecture, as
+ * checks over an in-memory token tree (TOK-02, southleft/altitude#89).
+ *
+ * Pure: takes `{ files, grammar }` and returns findings. No fs, no clock, so
+ * the self-tests feed it fixtures and the CLI feeds it the real tree.
+ *
+ *   files    { '<path relative to tokens-dtcg>': <parsed JSON> }
+ *   grammar  .altitude/token-grammar.json
+ *
+ * Every finding is { check, file, path, message }. A check that could not run
+ * (nothing to look at yet) reports itself in `notRun` with the reason: a check
+ * that did not run must never look like a check that passed.
+ *
+ * The rules and why they exist: .altitude/TOKEN-ARCHITECTURE.md.
+ */
+import { isTokenLeaf } from '../../lib/dtcg-token.mjs';
+import { recipeSlots } from './recipes.mjs';
+
+export const CHECKS = [
+  'tier-root',
+  'tier-boundary',
+  'ramp-completeness',
+  'naming-grammar',
+  'mode-parity',
+  'type-consistency',
+  'name-collision',
+  'composed-color',
+  'brand-completeness',
+  'brand-rebind',
+  'recipe-integrity',
+];
+
+const REF = /\{([^{}]+)\}/g;
+
+/** Which tier a file belongs to, from its folder. v2 and v3 folder names both resolve. */
+export function tierOfFile(file) {
+  const top = file.split('/')[0];
+  if (/^tier-0?1(-primitive)?$/.test(top)) return 'primitive';
+  if (/^tier-0?2(-semantic)?$/.test(top)) return 'semantic';
+  if (/^tier-0?3(-recipe)?$/.test(top)) return 'recipe';
+  return null;
+}
+
+/** A mode file restates paths on purpose; it is never a collision or a base definition. */
+export function modeOfFile(file) {
+  let m;
+  if ((m = file.match(/\/axis\/([a-z-]+)\/([a-z-]+)\.json$/))) return { group: `axis:${m[1]}`, mode: m[2] };
+  if ((m = file.match(/\/brand\/([a-z-]+)\/(?:mode|color-scheme)\/([a-z-]+)(?:\/|\.)/))) return { group: `brand:${m[1]}:scheme`, mode: m[2], brand: m[1] };
+  if ((m = file.match(/\/(?:theme|color-scheme)\/([a-z-]+)(?:\/|\.)/))) return { group: `${file.split('/')[0]}:scheme`, mode: m[1] };
+  return null;
+}
+
+export function brandOfFile(file) {
+  return file.match(/\/brand\/([a-z-]+)\//)?.[1] ?? null;
+}
+
+function walk(node, path, out) {
+  for (const key of Object.keys(node)) {
+    if (key.startsWith('$')) continue;
+    const child = node[key];
+    if (child === null || typeof child !== 'object') continue;
+    if (isTokenLeaf(child)) out.push({ path: [...path, key].join('.'), node: child });
+    else walk(child, [...path, key], out);
+  }
+  return out;
+}
+
+function refsOf(value) {
+  return [...JSON.stringify(value).matchAll(REF)].map((m) => m[1]);
+}
+
+function isRaw(value) {
+  return refsOf(value).length === 0;
+}
+
+function numeric(value) {
+  if (typeof value === 'number') return value;
+  if (value && typeof value === 'object' && typeof value.value === 'number') return value.value;
+  if (typeof value !== 'string') return null;
+  const m = value.match(/^(-?\d*\.?\d+)(px|rem|ms|s|%)?$/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return m[2] === 's' ? n * 1000 : n;
+}
+
+/** v2 spells ramps without the tier root and family folders. Removed with the v2 roots (TOK-24). */
+function legacyRampPaths(ramp) {
+  const p = ramp
+    .replace(/^color\.(brand|utility)\./, 'color.')
+    .replace(/^color\.neutral\.(light|dark)$/, 'color.neutral-$1')
+    .replace(/^color\.data-viz/, 'color.dataviz')
+    .replace(/^typography\./, '')
+    .replace(/^effect\.shadow/, 'box-shadow');
+  return [`primitive.${ramp}`, p];
+}
+
+export function validate({ files, grammar }) {
+  const findings = [];
+  const notRun = {};
+  const fail = (check, file, path, message) => findings.push({ check, file, path, message });
+
+  // ---- index -------------------------------------------------------------
+  const tokens = []; // { file, tier, mode, brand, path, node }
+  for (const [file, json] of Object.entries(files)) {
+    const tier = tierOfFile(file);
+    const mode = modeOfFile(file);
+    const brand = brandOfFile(file);
+    for (const t of walk(json, [], [])) tokens.push({ file, tier, mode, brand, ...t });
+  }
+  const roots = Object.fromEntries(Object.entries(grammar.tiers).map(([k, v]) => [v.root, k]));
+  /** The tier a PATH belongs to: by root key in v3, by where it is defined in v2. */
+  const definedIn = new Map();
+  for (const t of tokens) if (!definedIn.has(t.path)) definedIn.set(t.path, t);
+  const tierOfPath = (path) => {
+    const def = definedIn.get(path);
+    if (!def) return undefined;
+    const byRoot = roots[path.split('.')[0]];
+    if (byRoot) return byRoot;
+    // A brand's primitive overrides sit in a tier-2 folder in v2; the path's home is where the base defines it.
+    const base = tokens.find((t) => t.path === path && !t.brand && !t.mode) ?? def;
+    return base.tier;
+  };
+
+  // ---- tier-root ---------------------------------------------------------
+  for (const [file, json] of Object.entries(files)) {
+    const tier = tierOfFile(file);
+    if (!tier) {
+      fail('tier-root', file, '', 'file is outside every tier folder');
+      continue;
+    }
+    const want = grammar.tiers[tier].root;
+    for (const key of Object.keys(json)) {
+      if (key.startsWith('$')) continue;
+      const ok = key === want || (tier !== 'primitive' && brandOfFile(file) && key === grammar.tiers.primitive.root);
+      if (!ok) fail('tier-root', file, key, `root key "${key}" in a ${tier} file; expected "${want}"`);
+    }
+  }
+
+  // ---- tier-boundary -----------------------------------------------------
+  for (const t of tokens) {
+    const home = roots[t.path.split('.')[0]] ?? t.tier;
+    if (!home) continue;
+    const rule = grammar.tiers[home];
+    const refs = refsOf(t.node.$value);
+    const composed = t.node.$extensions?.['com.figma.expression']?.function === 'COMPOSE_COLOR';
+    if (rule.rawValues === false && isRaw(t.node.$value) && !(rule.rawValueExceptions ?? []).includes(t.node.$value)) {
+      fail('tier-boundary', t.file, t.path, `raw value ${JSON.stringify(t.node.$value)} in tier ${rule.tier}; alias a tier-${rule.tier - 1} token`);
+    }
+    if (rule.rawValues === true && refs.length && !composed) {
+      fail('tier-boundary', t.file, t.path, `primitive aliases ${refs.map((r) => `{${r}}`).join(', ')}; primitives hold raw values`);
+    }
+    for (const ref of refs) {
+      const target = tierOfPath(ref);
+      if (target === undefined) {
+        fail('tier-boundary', t.file, t.path, `dangling reference {${ref}}`);
+        continue;
+      }
+      if (rule.rawValues === true) continue;
+      if (rule.references.includes(target)) continue;
+      const sameTierOk = target === home && (rule.sameTierReferences ?? []).some((p) => t.path.startsWith(p));
+      if (sameTierOk) continue;
+      // Mortar's background remap: a contrast mode re-points one neutral
+      // background rung at another, and the build resolves it per colour
+      // scheme (tokens-config.v5.mjs, `rebindsWithinColorScheme`).
+      const isBackgroundRemap =
+        /\/axis\/contrast\//.test(t.file) && t.path.startsWith('semantic.color.background.') && ref.startsWith('semantic.color.background.');
+      if (isBackgroundRemap) continue;
+      fail('tier-boundary', t.file, t.path, `tier ${rule.tier} references {${ref}} (${target}); allowed: ${rule.references.join(', ') || 'nothing'}`);
+    }
+  }
+
+  // ---- ramp-completeness -------------------------------------------------
+  const baseTokens = tokens.filter((t) => !t.brand && !t.mode);
+  const childrenOf = (set, prefix) => {
+    const out = new Map();
+    for (const t of set) {
+      if (!t.path.startsWith(prefix + '.')) continue;
+      const rest = t.path.slice(prefix.length + 1);
+      if (!rest.includes('.')) out.set(rest, t);
+    }
+    return out;
+  };
+  const rampNames = [];
+  for (const [name, spec] of Object.entries(grammar.primitive.ramps)) {
+    if (!name.endsWith('.*')) {
+      rampNames.push([name, spec]);
+      continue;
+    }
+    // A wildcard ramp applies to every child group that exists.
+    const stem = name.slice(0, -2);
+    const groups = new Set();
+    for (const cand of legacyRampPaths(stem)) {
+      for (const t of baseTokens) if (t.path.startsWith(cand + '.')) groups.add(`${stem}.${t.path.slice(cand.length + 1).split('.')[0]}`);
+    }
+    if (!groups.size) fail('ramp-completeness', '', `primitive.${stem}`, 'no ramp found under this family');
+    for (const g of groups) rampNames.push([g, spec]);
+  }
+  const rampOf = (set, name) => {
+    for (const cand of legacyRampPaths(name)) {
+      const rungs = childrenOf(set, cand);
+      if (rungs.size) return { at: cand, rungs };
+    }
+    return null;
+  };
+  for (const [name, spec] of rampNames) {
+    const ramp = rampOf(baseTokens, name);
+    if (!ramp) {
+      fail('ramp-completeness', '', `primitive.${name}`, 'ramp does not exist');
+      continue;
+    }
+    const file = [...ramp.rungs.values()][0].file;
+    const named = new Set(spec.named ?? []);
+    // A value-keyed ramp may run below zero (a negative shadow spread).
+    const NUM = spec.valueKeyed ? /^-?\d+$/ : /^\d+$/;
+    const numericKeys = [...ramp.rungs.keys()].filter((k) => NUM.test(k)).map(Number).sort((a, b) => a - b);
+    for (const k of ramp.rungs.keys()) {
+      if (!NUM.test(k) && !named.has(k)) fail('ramp-completeness', file, `${ramp.at}.${k}`, 'non-numeric key in a ramp');
+    }
+    const missing = (spec.required ?? []).filter((r) => !numericKeys.includes(r));
+    if (missing.length) fail('ramp-completeness', file, ramp.at, `missing rung(s): ${missing.join(', ')}`);
+    const offGrid = spec.required && !spec.valueKeyed ? numericKeys.filter((k) => !spec.required.includes(k)) : [];
+    if (offGrid.length) fail('ramp-completeness', file, ramp.at, `off-grid rung(s): ${offGrid.join(', ')}`);
+    if (spec.valueKeyed) {
+      let prev = -Infinity;
+      for (const k of numericKeys) {
+        const raw = numeric(ramp.rungs.get(String(k)).node.$value);
+        if (raw === null) continue;
+        const v = spec.valueScale ? Math.round((raw / spec.valueScale) * 1e6) / 1e6 : raw;
+        if (v !== k) fail('ramp-completeness', file, `${ramp.at}.${k}`, `key ${k} does not equal its value ${v}`);
+        if (v <= prev) fail('ramp-completeness', file, `${ramp.at}.${k}`, 'ramp is not ascending');
+        prev = v;
+      }
+    }
+  }
+
+  // ---- brand-completeness ------------------------------------------------
+  const brands = new Set(tokens.map((t) => t.brand).filter(Boolean));
+  for (const brand of brands) {
+    const own = tokens.filter((t) => t.brand === brand && !t.mode);
+    for (const [name, spec] of rampNames) {
+      if (!spec.brandOwned) continue;
+      const base = rampOf(baseTokens, name);
+      const mine = rampOf(own, name);
+      if (!base || !mine) continue;
+      const lacking = [...base.rungs.keys()].filter((k) => !mine.rungs.has(k));
+      if (lacking.length) {
+        fail('brand-completeness', [...mine.rungs.values()][0].file, mine.at, `brand "${brand}" restates this ramp without rung(s): ${lacking.join(', ')}; restate it whole or not at all`);
+      }
+    }
+    // A brand's primitives are restated units only: a one-off brand primitive
+    // is a value with no ramp, which is what tier 2 rebinds are for.
+    const ownedUnits = rampNames.filter(([, s]) => s.brandOwned).map(([n]) => `primitive.${n}.`);
+    for (const t of tokens.filter((x) => x.brand === brand && x.tier === 'primitive')) {
+      if (!ownedUnits.some((u) => t.path.startsWith(u))) fail('brand-completeness', t.file, t.path, `brand "${brand}" sets a primitive outside the brand-owned units (token-grammar.json primitive.ramps[*].brandOwned)`);
+    }
+  }
+
+  // ---- brand-rebind ------------------------------------------------------
+  // A tier-2 brand override is a REBIND: it names a path the base already
+  // defines (a semantic file, a scheme file or an axis mode), says why, and
+  // changes something. Per scheme, the brand's mode files must carry the same
+  // paths (mode-parity), so a rebind needed in one scheme restates the base
+  // alias in the other; a path equal to the base in every scheme is inert.
+  const recipeRoot = grammar.tiers.recipe.root;
+  const baseValues = new Map(); // path -> Map(scheme|'' -> json)
+  for (const t of tokens) {
+    if (t.brand || t.tier !== 'semantic') continue;
+    const scheme = t.mode?.group.endsWith(':scheme') ? t.mode.mode : '';
+    if (!baseValues.has(t.path)) baseValues.set(t.path, new Map());
+    baseValues.get(t.path).set(scheme, JSON.stringify(t.node.$value));
+  }
+  const rebinds = new Map(); // brand|path -> [{ t, scheme }]
+  for (const t of tokens) {
+    if (!t.brand || t.tier !== 'semantic' || roots[t.path.split('.')[0]] !== 'semantic') continue;
+    if (t.path.startsWith(`${recipeRoot}.`) || t.path.startsWith('component.')) {
+      fail('brand-rebind', t.file, t.path, 'a brand never sets a recipe slot or a component token');
+      continue;
+    }
+    const base = baseValues.get(t.path);
+    if (!base) {
+      fail('brand-rebind', t.file, t.path, 'rebinds a path the base does not define');
+      continue;
+    }
+    if (!t.node.$extensions?.['org.altitude.brand']?.reason) fail('brand-rebind', t.file, t.path, 'a brand rebind carries $extensions["org.altitude.brand"].reason');
+    const key = `${t.brand}|${t.path}`;
+    if (!rebinds.has(key)) rebinds.set(key, []);
+    rebinds.get(key).push({ t, scheme: t.mode?.mode ?? '' });
+  }
+  for (const list of rebinds.values()) {
+    const base = baseValues.get(list[0].t.path);
+    const same = list.every(({ t, scheme }) => {
+      const b = base.get(scheme) ?? base.get('') ?? [...base.values()][0];
+      return b === JSON.stringify(t.node.$value);
+    });
+    if (same) fail('brand-rebind', list[0].t.file, list[0].t.path, 'inert: equals the base value in every scheme it is set; delete it');
+  }
+
+  // ---- naming-grammar ----------------------------------------------------
+  const forbiddenRung = new Set(grammar.ladders.forbidden);
+  const color = grammar.semantic.color;
+  const semanticTokens = tokens.filter((t) => (roots[t.path.split('.')[0]] ?? t.tier) === 'semantic' && tierOfPath(t.path) !== 'primitive');
+  for (const t of semanticTokens) {
+    const seg = t.path.split('.');
+    const bad = seg.filter((s) => forbiddenRung.has(s));
+    if (bad.length) fail('naming-grammar', t.file, t.path, `ladder member "${bad.join('", "')}" is not allowed; use the ${grammar.ladders.defaultRung}-centred t-shirt ladder`);
+    const ci = seg.indexOf('color');
+    if (ci === -1 || seg[ci - 1] === undefined) continue;
+    const [property, ...rest] = seg.slice(ci + 1);
+    if (!color.properties.includes(property)) {
+      fail('naming-grammar', t.file, t.path, `colour property "${property}" is not one of ${color.properties.join(', ')}`);
+      continue;
+    }
+    if (property === 'data-viz') continue;
+    for (const s of rest) {
+      const why = color.forbiddenRoles[s];
+      if (why) fail('naming-grammar', t.file, t.path, `role "${s}" is not allowed: ${why}`);
+    }
+    // v2 spelling: <role>-<emphasis> in one segment.
+    if (rest.length === 1 && /-/.test(rest[0]) && rest[0] !== 'focus-ring' && !(color.variants[property] ?? []).includes(rest[0])) {
+      const role = rest[0].split('-')[0];
+      const why = color.forbiddenRoles[role];
+      fail('naming-grammar', t.file, t.path, why ? `role "${role}" is not allowed: ${why}` : `"${rest[0]}" joins role and emphasis; write <role>.<variant>`);
+      continue;
+    }
+    const variant = rest[rest.length - 1];
+    const allowed = property === 'content' && rest[0] === 'on' ? ['@', 'disabled'] : color.variants[property];
+    if (allowed && !allowed.includes(variant)) fail('naming-grammar', t.file, t.path, `variant "${variant}" is not one of ${allowed.join(', ')}`);
+    const roleSegs = rest.slice(rest[0] === 'on' ? 1 : 0, -1);
+    const roles = color.rolesByProperty?.[property] ?? color.roles;
+    for (const r of roleSegs) {
+      if (!roles.includes(r) && !color.forbiddenRoles[r]) fail('naming-grammar', t.file, t.path, `role "${r}" is not one of ${roles.join(', ')}`);
+    }
+  }
+
+  // ---- mode-parity -------------------------------------------------------
+  const groups = new Map();
+  for (const t of tokens) {
+    if (!t.mode) continue;
+    if (!groups.has(t.mode.group)) groups.set(t.mode.group, new Map());
+    const g = groups.get(t.mode.group);
+    if (!g.has(t.mode.mode)) g.set(t.mode.mode, { file: t.file, paths: new Set() });
+    g.get(t.mode.mode).paths.add(t.path);
+  }
+  for (const [group, modes] of groups) {
+    const all = new Set([...modes.values()].flatMap((m) => [...m.paths]));
+    for (const [mode, { file, paths }] of modes) {
+      const lacking = [...all].filter((p) => !paths.has(p));
+      if (lacking.length) fail('mode-parity', file, group, `mode "${mode}" lacks ${lacking.length} path(s) its siblings carry: ${lacking.slice(0, 4).join(', ')}${lacking.length > 4 ? ', …' : ''}`);
+    }
+  }
+
+  // ---- type-consistency --------------------------------------------------
+  for (const t of tokens) {
+    if (!t.node.$extensions?.['org.altitude.token']?.cssType) fail('type-consistency', t.file, t.path, 'no cssType');
+    const v = t.node.$value;
+    if (typeof v !== 'string') continue;
+    const m = v.match(/^\{([^{}]+)\}$/);
+    if (!m) continue;
+    const target = definedIn.get(m[1]);
+    if (target && target.node.$type !== t.node.$type) {
+      fail('type-consistency', t.file, t.path, `$type "${t.node.$type}" aliases {${m[1]}} of $type "${target.node.$type}"`);
+    }
+  }
+
+  // ---- name-collision ----------------------------------------------------
+  const cssName = (path) => path.split('.').filter((s) => s !== '@').join('-');
+  const seen = new Map();
+  for (const t of baseTokens) {
+    const name = cssName(t.path);
+    const prior = seen.get(name);
+    if (prior && prior.path !== t.path) fail('name-collision', t.file, t.path, `emits the same name as ${prior.path} (${prior.file}): --${grammar.prefix}-${name}`);
+    else if (prior) fail('name-collision', t.file, t.path, `defined twice outside a mode file (also in ${prior.file})`);
+    else seen.set(name, t);
+  }
+
+  // ---- composed-color ----------------------------------------------------
+  for (const t of tokens) {
+    const e = t.node.$extensions?.['com.figma.expression'];
+    if (!e) continue;
+    if (e.function !== 'COMPOSE_COLOR') {
+      fail('composed-color', t.file, t.path, `unknown expression function "${e.function}"`);
+      continue;
+    }
+    if (t.node.$type !== 'color') fail('composed-color', t.file, t.path, 'COMPOSE_COLOR on a token that is not a colour');
+    const refs = refsOf(t.node.$value);
+    if (refs.length !== 1 || !/^\{[^{}]+\}$/.test(String(t.node.$value))) fail('composed-color', t.file, t.path, 'base must be exactly one colour alias');
+    if (typeof e.alpha !== 'number' || e.alpha < 0 || e.alpha > 100) fail('composed-color', t.file, t.path, `alpha must be 0-100, found ${JSON.stringify(e.alpha)}`);
+    if (e.alphaReference !== undefined) {
+      const ref = String(e.alphaReference).match(/^\{([^{}]+)\}$/)?.[1];
+      if (!ref || !definedIn.has(ref)) fail('composed-color', t.file, t.path, `alphaReference ${JSON.stringify(e.alphaReference)} does not resolve`);
+    }
+  }
+  for (const t of tokens) {
+    for (const [pattern, why] of Object.entries(grammar.primitive.forbidden)) {
+      const re = new RegExp('^(primitive\\.)?' + pattern.replace(/\./g, '\\.').replace(/\*/g, '[^.]+') + '(\\.|$)');
+      if (re.test(t.path) && tierOfPath(t.path) === 'primitive' && !t.brand) fail('ramp-completeness', t.file, t.path, `forbidden primitive: ${why}`);
+    }
+  }
+
+  // ---- recipe-integrity --------------------------------------------------
+  const recipeTokens = tokens.filter((t) => t.path.startsWith(`${grammar.tiers.recipe.root}.`));
+  if (!recipeTokens.length) {
+    notRun['recipe-integrity'] = 'no recipe tokens exist yet (TOK-13)';
+  } else {
+    for (const t of recipeTokens) {
+      const v = t.node.$value;
+      if (typeof v !== 'string' || !/^\{[^{}]+\}$/.test(v)) fail('recipe-integrity', t.file, t.path, 'a recipe slot is a single alias to one semantic token');
+    }
+    // A typography preset is its scale (recipe.typography.<role>.<size>.*) plus
+    // one object per weight; together they state every required property.
+    const req = grammar.recipe.recipes.typography?.requiredProperties ?? {};
+    const scale = new Map();
+    const weights = new Map();
+    for (const t of recipeTokens) {
+      const m = t.path.match(/^recipe\.typography\.([^.]+\.[^.]+)\.(?:([^.]+)\.)?([^.]+)$/);
+      if (!m) continue;
+      const [, preset, weight, prop] = m;
+      const into = weight ? weights : scale;
+      const key = weight ? `${preset}.${weight}` : preset;
+      if (!into.has(key)) into.set(key, { file: t.file, props: new Set() });
+      into.get(key).props.add(prop);
+    }
+    for (const [preset, { file, props }] of scale) {
+      const lacking = (req.scale ?? []).filter((p) => !props.has(p));
+      if (lacking.length) fail('recipe-integrity', file, `recipe.typography.${preset}`, `lacks ${lacking.join(', ')}`);
+    }
+    for (const [key, { file, props }] of weights) {
+      const lacking = (req.weight ?? []).filter((p) => !props.has(p));
+      if (lacking.length) fail('recipe-integrity', file, `recipe.typography.${key}`, `lacks ${lacking.join(', ')}`);
+    }
+    // What the mixin generator needs: a semantic fallback, a CSS property name.
+    const recipeFiles = Object.fromEntries(Object.entries(files).filter(([f]) => tierOfFile(f) === 'recipe'));
+    for (const f of recipeSlots(recipeFiles).findings) fail('recipe-integrity', f.file, f.path, f.message);
+    for (const s of recipeSlots(recipeFiles).slots) {
+      for (const t of s.targets) if (!definedIn.has(t)) fail('recipe-integrity', s.file, s.path, `fallback {${t}} does not resolve`);
+    }
+  }
+
+  const counts = Object.fromEntries(CHECKS.map((c) => [c, 0]));
+  for (const f of findings) counts[f.check] += 1;
+  return { findings, counts, notRun, tokens: tokens.length, files: Object.keys(files).length };
+}

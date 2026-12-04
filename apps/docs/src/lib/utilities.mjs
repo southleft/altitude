@@ -10,7 +10,7 @@
  * That choice is not just tidiness. The Storybook pages this replaces listed
  * their rows by hand, and the lists had already drifted: `visibility.scss` had
  * never been documented at all, and `.al-u-gap-xxxl` read
- * `var(--al-theme-space-xxl)` even though `--al-theme-space-xxxl` exists in the
+ * `var(--al-semantic-space-2xl)` even though `--al-semantic-space-3xl` exists in the
  * token layer — so a class silently delivered one step less spacing than its
  * name promised. A hand-written table hides both. A parsed one shows the first
  * for free and flagged the second (`mismatch` below), because the token each
@@ -79,7 +79,7 @@ export function gapClasses() {
     const className = `al-u-gap${suffix}`;
     const token = /^var\(--([a-z0-9-]+)\)$/.exec(declared)?.[1] ?? null;
     // The token the CLASS NAME implies. `al-u-gap-lg` implies
-    // `--al-theme-space-lg`; a class whose declaration points elsewhere is a
+    // `--al-semantic-space-lg`; a class whose declaration points elsewhere is a
     // drift worth seeing.
     const implied = `al-theme-space${suffix}`;
     return {
@@ -110,9 +110,10 @@ export function gapModifiers() {
  * what a brand or a density setting is allowed to repoint. Prefer tier 2.
  *
  * The token behind each class is resolved so the table shows a size, not just a
- * name — `al-u-theme-typography-body-md` resolving through
- * `--al-theme-typography-body-md` → `--al-typography-preset-body-md` → the font
- * shorthand is exactly the chain a reader is trying to see.
+ * name — `al-u-theme-typography-body-md` resolves through the v2 shorthand name
+ * `--al-theme-typography-body-md`, still emitted through v3 with the same value
+ * the typography recipe renders (scripts/__tests__/typography-recipe.test.mjs).
+ * Showing the recipe slots instead is #110.
  */
 export function typographyClasses() {
   const source = uncomment(read('typography.scss'));

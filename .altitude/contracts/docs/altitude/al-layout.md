@@ -144,14 +144,14 @@ Every child, `al-button` included, stretches to 100% width.
 #### `size`
 
 The width of the centred content column under `variant="constrained"`.
-Unset is the theme's container width (`--al-theme-layout-max-width`,
+Unset is the theme's container width (`--al-semantic-size-max-width`,
 1260px in the Altitude project). The column never exceeds the space
 between the gutters. Pixel values are the Altitude project's.
-- **sm** `--al-theme-layout-max-width-sm` (600px)
-- **md** `--al-theme-layout-max-width-md` (800px)
-- **lg** `--al-theme-layout-max-width-lg` (1000px)
-- **xl** `--al-theme-layout-max-width` (1260px, the same as unset)
-- **xxl** `--al-theme-layout-max-width-xxl` (1440px)
+- **sm** `--al-semantic-size-max-width-sm` (600px)
+- **md** `--al-semantic-size-max-width-md` (800px)
+- **lg** `--al-semantic-size-max-width-lg` (1000px)
+- **xl** `--al-semantic-size-max-width` (1260px, the same as unset)
+- **xxl** `--al-semantic-size-max-width-2xl` (1440px)
 - **full** no cap: the column fills the space between the gutters
 
 #### `variant`

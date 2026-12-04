@@ -25,6 +25,7 @@
  * omitting the panel.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   MANIFEST_PATH,
@@ -60,11 +61,8 @@ const tierLabel = new Map<string, string>(
  * per name here would put a vocabulary in the stylesheet that the library owns.
  */
 const phaseTone = (status: string | null) =>
-  status === 'deprecated' ? 'status--deprecated' : status ? 'status--beta' : '';
+  status === 'deprecated' ? 'danger' : status ? 'info' : 'neutral';
 
-/** `true → ●`, `false → ○`, `null → —`. The glyph is repeated in the label. */
-const FLAG = { true: '●', false: '○', null: '—' } as const;
-const flagOf = (value: boolean | null) => FLAG[String(value) as keyof typeof FLAG];
 const flagWord = (value: boolean | null) => (value === null ? 'no answer' : value ? 'yes' : 'no');
 ---
 
@@ -76,7 +74,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 >
   <div class="page">
     <div class="micro">{indexEyebrow('maturity')}</div>
-    <h1 class="t-page-title">Maturity</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Maturity</al-heading>
     <p class="t-body-md mat-lede">
       One view of where all {summary.total} components stand. Nothing on this page is maintained
       here: the phases come from the registry, the migration columns from
@@ -100,10 +98,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       <al-layout direction="row" wrap class="mat-phases">
         {
           summary.lifecycle.map((phase: any) => (
-            <a class="mat-phase" href={href(`/components?status=${phase.id}`)}>
+            <a class="card-link mat-phase" href={href(`/components?status=${phase.id}`)}>
+<al-card>
               <span class="mat-phase__count">{phase.count}</span>
               <span class="micro">{phase.label}</span>
-            </a>
+            </al-card>
+</a>
           ))
         }
       </al-layout>
@@ -115,29 +115,26 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     </div>
     {
       MIGRATION_MANIFEST.available ? (
-        <div class="spec-table spec-table--props">
-          <div class="spec-table__head">
-            <span>STATE</span>
-            <span>MEANS</span>
-            <span>COUNT</span>
-          </div>
-          {MIGRATION_STATES.map((state: any) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{state.id}</span>
-              <span class="spec-table__type">{state.note ?? '—'}</span>
-              <span class="spec-table__default">{summary.states.find((s: any) => s.id === state.id)?.count ?? 0}</span>
-            </div>
-          ))}
-          {summary.capabilities.map((capability: any) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{capability.id}</span>
-              <span class="spec-table__type">{capability.note ?? '—'}</span>
-              <span class="spec-table__default">
-                {capability.count} / {capability.of}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DocsTable
+          caption="V2 migration states"
+          columns={[
+            { key: 'id', label: 'State' },
+            { key: 'means', label: 'Means', isWrapping: true },
+            { key: 'count', label: 'Count', isNumeric: true },
+          ]}
+          rows={[
+            ...MIGRATION_STATES.map((state: any) => ({
+              id: state.id,
+              means: state.note ?? '—',
+              count: String(summary.states.find((s: any) => s.id === state.id)?.count ?? 0),
+            })),
+            ...summary.capabilities.map((capability: any) => ({
+              id: capability.id,
+              means: capability.note ?? '—',
+              count: `${capability.count} / ${capability.of}`,
+            })),
+          ]}
+        />
       ) : (
         <p class="empty-note">{MIGRATION_MANIFEST.reason}</p>
       )
@@ -168,52 +165,35 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 
     <div class="section-rule">
       <span>THE MATRIX — {summary.total} COMPONENTS</span>
-      <span>● YES · ○ NO · — NO ANSWER</span>
+      <span>YES · NO · — NO ANSWER</span>
     </div>
-    <div class="mat-table" style={`--mat-flags: ${MIGRATION_CAPABILITIES.length}`}>
-      <div class="mat-table__head">
-        <span>COMPONENT</span>
-        <span>TIER</span>
-        <span>LIFECYCLE</span>
-        <span>MIGRATION</span>
-        {MIGRATION_CAPABILITIES.map((capability: any) => (
-          <span title={capability.note ?? undefined}>{capability.id}</span>
-        ))}
-        <span>A11Y</span>
-      </div>
-      {
-        rows.map((row: any) => (
-          <div class="mat-table__row">
-            <a class="mat-table__name" href={href(`/components/${row.slug}`)}>
-              {row.name}
-              <span class="mat-table__tag">{row.tag}</span>
-            </a>
-            <span class="mat-table__cell">{tierLabel.get(row.tier) ?? row.tier}</span>
-            <span class="mat-table__cell">
-              <span class={`status ${phaseTone(row.status)}`}>{row.status ?? 'undeclared'}</span>
-            </span>
-            <span class="mat-table__cell">{row.state ?? '—'}{row.expiry ? ` → ${row.expiry}` : ''}</span>
-            {MIGRATION_CAPABILITIES.map((capability: any) => (
-              <span
-                class={`mat-table__cell mat-flag${row.capabilities[capability.id] === true ? ' is-yes' : ''}`}
-              >
-                <span aria-hidden="true">{flagOf(row.capabilities[capability.id])}</span>
-                <span class="al-u-is-vishidden">
-                  {capability.id}: {flagWord(row.capabilities[capability.id])}
-                </span>
-              </span>
-            ))}
-            <span class="mat-table__cell">
-              {row.a11y.measured
-                ? row.a11y.open
-                  ? `${row.a11y.open} open`
-                  : `clean${row.a11y.unrecorded ? ` · ${row.a11y.unrecorded} unrecorded` : ''}`
-                : 'not measured'}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption={`Maturity of all ${summary.total} components`}
+      columns={[
+        { key: 'name', label: 'Component', cellType: 'link', hrefKey: 'href' },
+        { key: 'tag', label: 'Tag' },
+        { key: 'tier', label: 'Tier' },
+        { key: 'lifecycle', label: 'Lifecycle', cellType: 'badge', statusKey: 'tone' },
+        { key: 'migration', label: 'Migration' },
+        ...MIGRATION_CAPABILITIES.map((capability: any) => ({ key: `cap-${capability.id}`, label: capability.id })),
+        { key: 'a11y', label: 'A11y' },
+      ]}
+      rows={rows.map((row: any) => ({
+        name: row.name,
+        href: href(`/components/${row.slug}`),
+        tag: row.tag,
+        tier: tierLabel.get(row.tier) ?? row.tier,
+        lifecycle: row.status ?? 'undeclared',
+        tone: phaseTone(row.status),
+        migration: `${row.state ?? '—'}${row.expiry ? ` → ${row.expiry}` : ''}`,
+        ...Object.fromEntries(MIGRATION_CAPABILITIES.map((capability: any) => [`cap-${capability.id}`, flagWord(row.capabilities[capability.id])])),
+        a11y: row.a11y.measured
+          ? row.a11y.open
+            ? `${row.a11y.open} open`
+            : `clean${row.a11y.unrecorded ? ` · ${row.a11y.unrecorded} unrecorded` : ''}`
+          : 'not measured',
+      }))}
+    />
 
     {
       unanswered.length > 0 && (
@@ -222,18 +202,11 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
             <span>ROWS WITH NO MIGRATION ANSWER — {unanswered.length}</span>
             <span>WHY, RATHER THAN A BLANK</span>
           </div>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>COMPONENT</span>
-              <span>WHY</span>
-            </div>
-            {unanswered.map((row: any) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{row.tag}</span>
-                <span class="spec-table__type">{row.untrackedReason}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Rows with no migration answer"
+            columns={[{ key: 'tag', label: 'Component' }, { key: 'why', label: 'Why', isWrapping: true }]}
+            rows={unanswered.map((row: any) => ({ tag: row.tag, why: row.untrackedReason }))}
+          />
         </>
       )
     }
@@ -253,43 +226,41 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 
 <style>
   .mat-lede {
-    margin: 0 0 24px;
+    margin: 0 0 var(--al-semantic-space-lg);
     max-width: 640px;
   }
 
   .mat-foot {
-    margin: 12px 0 8px;
-    color: var(--fg-weak);
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
+    color: var(--al-semantic-color-content-weak);
     max-width: 640px;
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .mat-phases-wrap {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .mat-phases {
     --al-layout-gap: 2px;
   }
 
+  /* The tile is an <al-card> inside the link; the count sits over its label. */
   .mat-phase {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px 20px;
-    border: 1px solid var(--line-weak);
     min-width: 128px;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .mat-phase:hover {
-    border-color: var(--blue);
   }
 
   .mat-phase__count {
-    font: 600 28px/1 var(--sans);
-    letter-spacing: -0.02em;
+    display: block;
+  }
+
+  .mat-phase:hover {
+    border-color: var(--al-semantic-color-content-primary);
+  }
+
+  .mat-phase__count {
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
   }
 
   /*
@@ -300,8 +271,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
    * the manifest schema widens the grid without a stylesheet edit.
    */
   .mat-table {
-    border-top: 1px solid var(--line);
-    margin-bottom: 40px;
+    border-top: 1px solid var(--al-semantic-color-border-strong);
+    margin-bottom: var(--al-semantic-space-3xl);
     overflow-x: auto;
   }
 
@@ -311,42 +282,42 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     grid-template-columns:
       minmax(180px, 2fr) 92px 110px 132px
       repeat(var(--mat-flags), 68px) minmax(130px, 1fr);
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
     align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line-weak);
+    padding: var(--al-semantic-space-sm) 0;
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
     min-width: 900px;
   }
 
   .mat-table__head {
-    font: 500 9px/1 var(--mono);
-    letter-spacing: 0.12em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     text-transform: uppercase;
-    color: var(--fg-weak);
-    padding: 12px 0;
+    color: var(--al-semantic-color-content-weak);
+    padding: var(--al-semantic-space-sm) 0;
   }
 
   .mat-table__name {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font: 500 13px/1.3 var(--sans);
+    gap: var(--al-semantic-space-2xs);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-sm)/1.3 var(--al-semantic-typography-font-family-primary);
     color: inherit;
     text-decoration: none;
   }
 
   .mat-table__name:hover {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .mat-table__tag {
-    font: 400 10px/1 var(--mono);
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mat-table__cell {
-    font: 400 11px/1.4 var(--mono);
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.4 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /*
@@ -355,12 +326,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
    * column header three rows up, screen reader or not.
    */
   .mat-flag {
-    font-size: 13px;
-    color: var(--line);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    color: var(--al-semantic-color-border-strong);
     text-align: center;
   }
 
   .mat-flag.is-yes {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 </style>

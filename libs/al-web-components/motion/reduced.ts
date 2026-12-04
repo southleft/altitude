@@ -30,7 +30,7 @@ import { resolveValue, toMs, type TokenCache } from './resolve.js';
  * chain mirrors what a wired component stylesheet writes — see
  * `accordion-panel.scss:39`.
  */
-const ROLE_BASE = 'var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration))';
+const ROLE_BASE = 'var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration))';
 
 /** Plain `al-theme`, or a version-suffixed alias from `registerAltitude({ mode: 'versioned' })`. */
 const AL_THEME_TAG = /^al-theme(-\d+){0,3}$/;

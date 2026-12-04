@@ -45,12 +45,32 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-time-picker element.",
+        "description": "Gap between the field and a popup that opens below it. Defaults to `--al-semantic-space-3xs`. Set it on the al-date-time-picker element.",
         "name": "--al-date-time-picker-popup-offset-bottom"
       },
       {
-        "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-time-picker element.",
+        "description": "Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-semantic-space-xs`. Set it on the al-date-time-picker element.",
         "name": "--al-date-time-picker-popup-offset-top"
+      },
+      {
+        "name": "--al-component-date-time-picker-footer-padding",
+        "description": "Generated hook: padding of the footer part. Unset, it renders var(--al-semantic-space) var(--al-semantic-space-lg)."
+      },
+      {
+        "name": "--al-component-date-time-picker-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-date-time-picker-popup-background",
+        "description": "Generated hook: background-color of the popup part. Unset, it renders var(--al-semantic-color-transparent-backdrop)."
+      },
+      {
+        "name": "--al-component-date-time-picker-popup-body-border-radius",
+        "description": "Generated hook: border-radius of the popup-body part. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))."
+      },
+      {
+        "name": "--al-component-date-time-picker-popup-body-shadow",
+        "description": "Generated hook: box-shadow of the popup-body part. Unset, it renders var(--al-semantic-effect-box-shadow-lg)."
       }
     ]
   },

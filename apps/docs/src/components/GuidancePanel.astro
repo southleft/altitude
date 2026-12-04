@@ -117,7 +117,7 @@ const SINGLE = g
   <!-- A real heading, not a section rule: guidance is a movement of the
        page in its own right, and the rules below mark the folded reference. -->
   <div class="guidance-head">
-    <h2 class="t-display-md guidance-head__title">Guidance</h2>
+    <al-heading tagName="h2" variant="lg" isBold class="guidance-head__title">Guidance</al-heading>
     <span class="micro guidance-head__meta">
       {g ? 'AUTHORED · CITED TO SOURCE' : `NOT YET AUTHORED · ${authored} COMPONENTS COVERED`}
     </span>
@@ -153,9 +153,9 @@ const SINGLE = g
                 <li>
                   <span set:html={inline(row.text)} />
                   {row.instead && (
-                    <a class="guidance__instead" href={siblingHref(row.instead)}>
+                    <al-link class="guidance__instead" href={siblingHref(row.instead)}>
                       USE {row.instead.toUpperCase()} →
-                    </a>
+                    </al-link>
                   )}
                 </li>
               ))}
@@ -216,7 +216,7 @@ const SINGLE = g
 
 <style>
   .guidance-section {
-    margin: 88px 0 64px;
+    margin: var(--al-semantic-space-4xl) 0 var(--al-semantic-space-4xl);
   }
 
   /* Same 16px inset as the collapsed sections below — heading and body alike —
@@ -225,17 +225,17 @@ const SINGLE = g
   .guidance,
   .guidance-section > .empty-note {
     margin-bottom: 0;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: var(--al-semantic-space);
+    padding-right: var(--al-semantic-space);
   }
 
   .guidance-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 20px;
+    gap: var(--al-semantic-space-md);
     flex-wrap: wrap;
-    margin-bottom: 32px;
+    margin-bottom: var(--al-semantic-space-2xl);
   }
 
   .guidance-head__title {
@@ -243,7 +243,7 @@ const SINGLE = g
   }
 
   .guidance-head__meta {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance-section > .empty-note {
@@ -251,16 +251,16 @@ const SINGLE = g
   }
 
   .guidance__purpose {
-    margin: 0 0 30px;
-    font: 400 16px/26px var(--sans);
-    color: var(--fg);
+    margin: 0 0 var(--al-semantic-space-2xl);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size)/var(--al-semantic-typography-line-height-md) var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content);
     max-width: 660px;
   }
 
   .guidance__block + .guidance__block,
   .guidance__pair + .guidance__pair,
   .guidance__pair + .guidance__block {
-    margin-top: 26px;
+    margin-top: var(--al-semantic-space-xl);
   }
 
   /* Two columns of judgement: the pair shares the purpose paragraph's measure
@@ -285,15 +285,15 @@ const SINGLE = g
   }
 
   .guidance__label {
-    margin: 0 0 10px;
+    margin: 0 0 var(--al-semantic-space-sm);
   }
 
   .guidance__label--yes {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .guidance__label--no {
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .guidance__list {
@@ -305,48 +305,48 @@ const SINGLE = g
 
   .guidance__list li {
     position: relative;
-    padding: 0 0 0 22px;
-    margin: 0 0 10px;
-    font: 400 14px/23px var(--sans);
-    color: var(--fg-weak);
+    padding: 0 0 0 var(--al-semantic-space-lg);
+    margin: 0 0 var(--al-semantic-space-sm);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__list li::before {
     position: absolute;
     left: 0;
     top: 0;
-    font: 500 13px/23px var(--mono);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-mono);
   }
 
   .guidance__list--yes li::before {
     content: '+';
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .guidance__list--no li::before {
     content: '×';
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .guidance__list--neutral li::before {
     content: '·';
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__list code,
   .guidance__purpose code,
   .guidance__gate code {
-    font: 400 12px/1 var(--mono);
-    background: var(--bg2);
-    padding: 2px 4px;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    padding: var(--al-semantic-space-3xs) var(--al-semantic-space-2xs);
   }
 
   .guidance__instead {
     display: inline-block;
-    margin-left: 6px;
-    font: 500 10px/1 var(--mono);
-    letter-spacing: 0.08em;
-    color: var(--blue);
+    margin-left: var(--al-semantic-space-xs);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+    color: var(--al-semantic-color-content-primary);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -356,9 +356,9 @@ const SINGLE = g
   }
 
   .guidance__block--sources {
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line-weak);
+    margin-top: var(--al-semantic-space-2xl);
+    padding-top: var(--al-semantic-space-md);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .guidance__sources {
@@ -371,27 +371,27 @@ const SINGLE = g
   .guidance__sources li {
     display: grid;
     grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-    gap: 6px 18px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line-weak);
+    gap: var(--al-semantic-space-xs) var(--al-semantic-space-md);
+    padding: var(--al-semantic-space-xs) 0;
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .guidance__sources code {
-    font: 400 11px/17px var(--mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
     overflow-wrap: anywhere;
   }
 
   .guidance__sources span {
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__gate {
-    margin: 16px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
-    border-left: 2px solid var(--line-weak);
-    padding-left: 12px;
+    margin: var(--al-semantic-space) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
+    border-left: 2px solid var(--al-semantic-color-border-weak);
+    padding-left: var(--al-semantic-space-sm);
     max-width: 660px;
   }
 

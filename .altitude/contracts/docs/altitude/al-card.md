@@ -139,11 +139,11 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
-| border-radius | `--al-theme-border-radius-lg` | `theme/border/radius/lg` |
-| border-width | `--al-theme-border-width` | `theme/border/width/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
+| border-color | `--al-semantic-color-border-weak` | `theme/color/border/weak` |
+| border-radius | `--al-semantic-border-radius-lg` | `theme/border/radius/lg` |
+| border-width | `--al-semantic-border-width` | `theme/border/width/@` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 ### Per-`layout`
 
@@ -151,7 +151,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| gap | `--al-theme-space` | `theme/space/@` |
+| gap | `--al-semantic-space` | `theme/space/@` |
 
 ## Code
 

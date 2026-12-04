@@ -43,8 +43,22 @@
 // (which has the emitted per-mode CSS on disk) and the MCP's token detail
 // (which reads the digest this produces).
 
-/** The emphasis ladder, weakest to strongest, as the token tree names it. */
+/** The v2 emphasis ladder, weakest to strongest (legacy --al-theme-* names). */
 export const EMPHASIS_ORDER = Object.freeze(['faint', 'weak', 'default', 'strong', 'bold']);
+
+/**
+ * The v3 ladder (.altitude/TOKEN-ARCHITECTURE.md): `@` is the default and has
+ * no name segment, so `--al-semantic-color-border` IS the `@` rung.
+ */
+export const V3_EMPHASIS = Object.freeze(['weakest', 'weaker', 'weak', '@', 'strong', 'stronger', 'strongest']);
+
+/** The ladder a parsed name steps on. */
+export const ladderOf = (parsed) => (parsed?.layer === 'semantic' ? V3_EMPHASIS : EMPHASIS_ORDER);
+
+/** The token name of one rung of a ladder. */
+export function rungName(key, step) {
+  return key.startsWith('al-semantic-') ? (step === '@' ? key : `${key}-${step}`) : `${key}-${step}`;
+}
 
 /** Human-readable noun for each colour surface, keyed by the name segment. */
 const SURFACE_NOUN = Object.freeze({
@@ -70,7 +84,10 @@ export function parseTokenName(name) {
   if (!bare.startsWith('al-')) return null;
   const segs = bare.slice(3).split('-');
 
-  // `theme` prefix marks the semantic layer; everything else is a primitive.
+  // v3: the first segment names the tier.
+  if (['semantic', 'primitive', 'recipe', 'component'].includes(segs[0])) return parseV3(bare, segs);
+
+  // v2: `theme` prefix marks the semantic layer; everything else is a primitive.
   const isTheme = segs[0] === 'theme';
   const body = isTheme ? segs.slice(1) : segs;
   const family = body[0] ?? null;
@@ -105,10 +122,30 @@ export function parseTokenName(name) {
   return out;
 }
 
+/** v3 names: `al-semantic-color-<surface>[-on][-<role>][-<step>]`. */
+function parseV3(bare, segs) {
+  const layer = segs[0];
+  const body = segs.slice(1);
+  const out = { name: bare, layer, family: body[0] ?? null, surface: null, role: null, emphasis: null, rest: body.slice(1).join('-') || null };
+  if (layer !== 'semantic' || out.family !== 'color') return out;
+  const surface = body[1] ?? null;
+  if (!(surface in SURFACE_NOUN)) return out;
+  let tail = body.slice(2);
+  const last = tail[tail.length - 1];
+  const emphasis = V3_EMPHASIS.includes(last) ? last : '@';
+  if (emphasis !== '@') tail = tail.slice(0, -1);
+  out.surface = surface;
+  // The neutral ladder has no role segment; `on-<role>` is the ink for that role's fill.
+  out.role = tail.join('-') || 'neutral';
+  out.emphasis = emphasis;
+  return out;
+}
+
 /** The ladder key a token belongs to: everything left of its emphasis step. */
 export function ladderKey(name) {
   const p = parseTokenName(name);
   if (!p?.surface || !p?.role || !p?.emphasis) return null;
+  if (p.layer === 'semantic') return `al-semantic-color-${p.surface}${p.role === 'neutral' ? '' : `-${p.role}`}`;
   return `al-theme-color-${p.surface}-${p.role}`;
 }
 
@@ -160,6 +197,11 @@ export function contrastRatio(a, b) {
 export function inkPair(name, { rungs } = {}) {
   const p = parseTokenName(name);
   if (p?.surface !== 'content' || !p.role) return null;
+  // v3 says what it means: content.on.<role> is the ink for background.<role>.
+  if (p.layer === 'semantic') {
+    if (!p.role.startsWith('on-') || p.emphasis !== '@') return null;
+    return { fill: `al-semantic-color-background-${p.role.slice(3)}`, minRatio: WCAG.TEXT, misleadingName: false };
+  }
   if (p.emphasis === 'weak') {
     return {
       fill: `al-theme-color-background-${p.role}-default`,
@@ -212,7 +254,7 @@ export function findCollapsedLadders(values) {
 
   const collapsed = [];
   for (const [key, steps] of ladders) {
-    const present = EMPHASIS_ORDER.filter((e) => steps.has(e));
+    const present = (key.startsWith('al-semantic-') ? V3_EMPHASIS : EMPHASIS_ORDER).filter((e) => steps.has(e));
     const byValue = new Map();
     for (const e of present) {
       const v = steps.get(e);
@@ -223,7 +265,7 @@ export function findCollapsedLadders(values) {
       .filter(([, group]) => group.length > 1)
       .map(([value, group]) => ({ steps: group, value }));
     if (collisions.length === 0) continue;
-    const p = parseTokenName(`${key}-default`);
+    const p = parseTokenName(key.startsWith('al-semantic-') ? rungName(key, '@') : `${key}-default`);
     collapsed.push({
       ladder: key,
       surface: p?.surface ?? null,
@@ -302,11 +344,11 @@ export function analyzeToken({
   const key = ladderKey(name);
   const present = [];
   const rungValues = {};
-  for (const step of EMPHASIS_ORDER) {
+  for (const step of ladderOf(parsed)) {
     const perMode = {};
     let any = false;
     for (const m of modes) {
-      const v = lookup(`${key}-${step}`, m);
+      const v = lookup(rungName(key, step), m);
       if (v != null) {
         perMode[m] = v;
         any = true;
@@ -376,7 +418,13 @@ export function describeToken(input, precomputedFacts) {
     clauses.push(open);
   } else {
     const what = f.cssType ? `${f.cssType} token` : f.dtcgType ? `${f.dtcgType} token` : 'Token';
-    const where = f.layer === 'theme' ? 'semantic theme layer' : 'primitive layer';
+    const where =
+      f.layer === 'theme' ? 'legacy v2 semantic layer (use the --al-semantic-* successor)'
+        : f.layer === 'semantic' ? 'semantic layer'
+          : f.layer === 'recipe' ? 'recipe layer (assign, never read)'
+            : f.layer === 'component' ? 'component layer (generated hook)'
+              : f.name?.startsWith('al-primitive-') ? 'primitive layer (emitted so themes can write it; never read it)'
+                : 'legacy v2 primitive layer';
     clauses.push(
       `${what[0].toUpperCase()}${what.slice(1)} in the ${where}${f.tier ? ` (tier ${f.tier})` : ''}` +
         (f.cssProperties?.length

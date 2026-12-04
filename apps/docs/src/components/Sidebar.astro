@@ -22,7 +22,6 @@ import { PROJECTS } from '../lib/projects.mjs';
 import { contextFor } from '../lib/context.mjs';
 import { INDEX } from '../lib/nav.mjs';
 import Logo from './Logo.astro';
-import SearchIcon from './SearchIcon.astro';
 
 interface Props {
   context: any;
@@ -58,20 +57,18 @@ const systems = PROJECTS.map((candidate) => ({
   </a>
 
   <div class="sidebar__search">
-    <div class="sidebar__search-field">
-      <SearchIcon />
-      <!-- The placeholder quotes the generated component count; it is never
-           typed. `data-total` lets the client script restore it after a
-           filter is cleared. -->
-      <input
-        id="sidebar-search"
-        type="search"
-        autocomplete="off"
-        aria-label={`Search ${registry.count} components and the rest of the docs`}
-        data-total={registry.count}
-        placeholder={`SEARCH ${registry.count} COMPONENTS + DOCS`}
-      />
-    </div>
+    <!-- <al-search>: typing filters the component list below and queries the
+         Pagefind index; its results panel lists matches elsewhere in the docs.
+         The placeholder quotes the generated component count. -->
+    <al-search
+      id="sidebar-search"
+      label={`Search ${registry.count} components and the rest of the docs`}
+      hideLabel
+      isDynamic
+      placeholder="Search the docs"
+    >
+      <al-list data-search-results-list></al-list>
+    </al-search>
     {/*
       Site-wide results, distinct from the component filter above. The input
       does two things at once on purpose: the component list filters instantly
@@ -80,26 +77,19 @@ const systems = PROJECTS.map((candidate) => ({
       guidance prose — comes from Pagefind. Labelled so the two are not confused
       for one ranked list.
     */}
-    <div class="sidebar__results" data-search-results hidden>
-      <p class="micro sidebar__results-label">ELSEWHERE IN THE DOCS</p>
-      <ul class="sidebar__results-list" data-search-results-list></ul>
-    </div>
   </div>
 
   <nav class="sidebar__nav" aria-label="Documentation">
     <div class="sidebar__group sidebar__group--first"><span>INDEX</span><span>00</span></div>
-    {
-      index.map((item) => (
-        <a
-          class="sidebar__index-link"
-          href={href(item.path)}
-          aria-current={active === item.id ? 'page' : undefined}
-        >
-          <span class="sidebar__mark">{active === item.id ? '■' : '·'}</span>
-          {item.label}
-        </a>
-      ))
-    }
+    <al-list class="sidebar__list">
+      {
+        index.map((item) => (
+          <al-list-item href={href(item.path)} isCurrent={active === item.id || undefined}>
+            {item.label}
+          </al-list-item>
+        ))
+      }
+    </al-list>
 
     {
       registry.tiers.map((tier) => (
@@ -108,18 +98,19 @@ const systems = PROJECTS.map((candidate) => ({
             <span>{tier.label}</span>
             <span data-tier-count={tier.id}>{tier.count}</span>
           </div>
-          {tier.components.map((component) => (
-            <a
-              class="sidebar__link"
-              data-component-link
-              data-name={component.name.toLowerCase()}
-              data-tag={component.tag}
-              href={href(`/components/${component.slug}`)}
-              aria-current={activeSlug === component.slug ? 'page' : undefined}
-            >
-              {component.name}
-            </a>
-          ))}
+          <al-list class="sidebar__list">
+            {tier.components.map((component) => (
+              <al-list-item
+                data-component-link
+                data-name={component.name.toLowerCase()}
+                data-tag={component.tag}
+                href={href(`/components/${component.slug}`)}
+                isCurrent={activeSlug === component.slug || undefined}
+              >
+                {component.name}
+              </al-list-item>
+            ))}
+          </al-list>
         </div>
       ))
     }
@@ -130,32 +121,31 @@ const systems = PROJECTS.map((candidate) => ({
          `status` parameter), so a component promoted out of beta moves here
          by itself. Each row filters the index. -->
     <div class="sidebar__group"><span>LIFECYCLE</span><span>{registry.lifecycle.length}</span></div>
-    {
-      registry.lifecycle.map((phase) => (
-        <a class="sidebar__link sidebar__link--phase" href={href(`/components?status=${phase.id}`)}>
-          <span>{phase.label}</span>
-          <span>{phase.count}</span>
-        </a>
-      ))
-    }
+    <al-list class="sidebar__list">
+      {
+        registry.lifecycle.map((phase) => (
+          <al-list-item href={href(`/components?status=${phase.id}`)}>
+            {phase.label}
+            <span slot="after" class="sidebar__count">{phase.count}</span>
+          </al-list-item>
+        ))
+      }
+    </al-list>
 
     <!-- One row per design system in .altitude/ds-projects.json. The count
          beside each is that system's own scope, so the difference between the
          library and what a brand ships is visible before you click. -->
     <div class="sidebar__group"><span>DESIGN SYSTEMS</span><span>{systems.length}</span></div>
-    {
-      systems.map((system) => (
-        <a
-          class="sidebar__link sidebar__link--phase"
-          href={system.href}
-          data-system={system.id}
-          aria-current={system.current ? 'true' : undefined}
-        >
-          <span>{system.shortName}</span>
-          <span>{system.count}</span>
-        </a>
-      ))
-    }
+    <al-list class="sidebar__list">
+      {
+        systems.map((system) => (
+          <al-list-item href={system.href} data-system={system.id} isCurrent={system.current || undefined}>
+            {system.shortName}
+            <span slot="after" class="sidebar__count">{system.count}</span>
+          </al-list-item>
+        ))
+      }
+    </al-list>
   </nav>
 
   <!--
@@ -198,7 +188,13 @@ const systems = PROJECTS.map((candidate) => ({
   <div class="sidebar__foot">
     <div class="sidebar__foot-row">
       <span class="micro">THEME / <span data-theme-label>LIGHT</span></span>
-      <button class="switch" type="button" data-theme-toggle aria-label="Toggle color theme"></button>
+      <al-layout direction="row" align="center" gap="sm">
+        <al-toggle label="Dark theme" data-theme-toggle></al-toggle>
+        {/* Opens the display settings drawer (SettingsPanel.astro). */}
+        <al-button variant="bare" size="sm" hideText label="Display settings" data-settings-open>
+          <al-icon name="gear" slot="before"></al-icon>
+        </al-button>
+      </al-layout>
     </div>
     {/*
       FOR AGENTS. The machine surfaces were reachable only by knowing their
@@ -209,9 +205,9 @@ const systems = PROJECTS.map((candidate) => ({
     */}
     <p class="sidebar__agents" data-agents-links>
       <span class="micro">FOR AGENTS</span>
-      <a href={href('/llms.txt')}>llms.txt</a>
-      <a href={href('/llms-full.txt')}>llms-full.txt</a>
-      {markdownHref && <a href={markdownHref}>this page as Markdown</a>}
+      <al-link variant="xs" href={href('/llms.txt')}>llms.txt</al-link>
+      <al-link variant="xs" href={href('/llms-full.txt')}>llms-full.txt</al-link>
+      {markdownHref && <al-link variant="xs" href={markdownHref}>this page as Markdown</al-link>}
     </p>
     <div class="sidebar__version">{site.footprint}</div>
   </div>
@@ -222,16 +218,16 @@ const systems = PROJECTS.map((candidate) => ({
   // rewrites each group's count to the number still shown, which is exactly
   // what the design canvas does (`atomsCount` = `navAtoms.length` after the
   // query filter, altitude-ds-site.dc.html's `renderVals()`).
-  const input = document.getElementById('sidebar-search') as HTMLInputElement | null;
+  // The field is <al-search>; wait for it so `value` is the upgraded one.
+  await customElements.whenDefined('al-search');
+  const input = document.getElementById('sidebar-search') as (HTMLElement & { value: string }) | null;
   if (input) {
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('[data-component-link]')
-    );
+    const links = Array.from(document.querySelectorAll<HTMLElement>('[data-component-link]'));
     const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-tier-block]'));
     const empty = document.querySelector<HTMLElement>('[data-no-results]');
 
     const apply = () => {
-      const q = input.value.trim().toLowerCase();
+      const q = (input.value ?? '').trim().toLowerCase();
       for (const link of links) {
         const name = link.dataset.name ?? '';
         const tag = link.dataset.tag ?? '';
@@ -251,7 +247,7 @@ const systems = PROJECTS.map((candidate) => ({
       if (empty) empty.hidden = shown !== 0;
     };
 
-    input.addEventListener('input', apply);
+    input.addEventListener('onSearchChange', apply);
 
     /*
      * SITE-WIDE SEARCH, layered on top of the local filter above.
@@ -267,7 +263,6 @@ const systems = PROJECTS.map((candidate) => ({
      * from /docs/southleft/ would surface Altitude pages. `data-docs-project`
      * on <html> is the same value the Shell tags each page with.
      */
-    const resultsBox = document.querySelector<HTMLElement>('[data-search-results]');
     const resultsList = document.querySelector<HTMLElement>('[data-search-results-list]');
     const projectId = document.documentElement.dataset.docsProject ?? '';
     const docsBase = (document.documentElement.dataset.docsBase ?? '').replace(/\/$/, '');
@@ -318,52 +313,46 @@ const systems = PROJECTS.map((candidate) => ({
     }
 
     async function runSearch() {
-      const q = input.value.trim();
+      const q = (input.value ?? '').trim();
       const mine = ++seq;
       if (q.length < 2) {
-        if (resultsBox) resultsBox.hidden = true;
+        if (resultsList) resultsList.replaceChildren();
         return;
       }
       const pf = await getPagefind();
-      if (!pf || !resultsBox || !resultsList) return;
+      if (!pf || !resultsList) return;
 
       const search = await pf.search(q, { filters: { project: projectId } });
       // A slower earlier query must not overwrite a newer one's results.
       if (mine !== seq) return;
 
       const top = await Promise.all(search.results.slice(0, 6).map((r: any) => r.data()));
-      resultsList.innerHTML = '';
-      for (const hit of top) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = hit.url;
-        a.className = 'sidebar__result';
-        const title = document.createElement('span');
-        title.className = 'sidebar__result-title';
-        title.textContent = hit.meta?.title ?? hit.url;
-        const excerpt = document.createElement('span');
-        excerpt.className = 'micro sidebar__result-excerpt';
-        // Pagefind returns the excerpt with <mark> around the match; it is
-        // generated from the indexed text, not from user input.
-        excerpt.innerHTML = hit.excerpt;
-        a.append(title, excerpt);
-        li.append(a);
-        resultsList.append(li);
-      }
-      resultsBox.hidden = top.length === 0;
+      // Each hit is an <al-list-item> in <al-search>'s results panel; choosing
+      // one fires onSearchSelect with its value, the page URL.
+      resultsList.replaceChildren(
+        ...top.map((hit: any) => {
+          const item = document.createElement('al-list-item');
+          item.setAttribute('variant', 'static');
+          item.setAttribute('value', hit.url);
+          item.textContent = hit.meta?.title ?? hit.url;
+          return item;
+        })
+      );
     }
 
     let debounce: ReturnType<typeof setTimeout>;
-    input.addEventListener('input', () => {
+    input.addEventListener('onSearchChange', () => {
       clearTimeout(debounce);
       debounce = setTimeout(runSearch, 140);
     });
-    // A query typed on any page should be able to escalate to the full index —
-    // this design system's index, which is what `data-docs-site` carries (the
-    // base plus this project's route prefix).
-    input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      const q = input.value.trim();
+    input.addEventListener('onSearchSelect', (event) => {
+      const url = (event as CustomEvent<{ value: string }>).detail.value;
+      if (url) window.location.href = url;
+    });
+    // Enter with no result chosen escalates to this design system's component
+    // index (the base plus this project's route prefix).
+    input.addEventListener('onSearchSubmit', () => {
+      const q = (input.value ?? '').trim();
       const root =
         document.querySelector<HTMLAnchorElement>('.sidebar__brand')?.getAttribute('href') ?? '';
       const prefix = root.replace(/\/$/, '');

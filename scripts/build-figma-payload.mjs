@@ -178,6 +178,18 @@ function partition(rawByMode, report) {
 }
 
 function main() {
+  // RETIRED for the v3 token tree (2026-12-03, epic #112): this script reads
+  // the v2 tier-1 / tier-2 / tier-3 files, which the four-tier restructure
+  // moved (.altitude/TOKEN-ARCHITECTURE.md). The code -> Figma variable sync
+  // is `pnpm run parity:tokens-plan` (scripts/figma-parity/build-variable-sync-plan.mjs),
+  // which reads the v3 tree and renames live variables in place.
+  if (!existsSync(join(TOKENS, 'tier-3'))) {
+    console.error(
+      '[figma-payload] retired: the v2 token layout this reads is gone (v3 token architecture, #112).\n' +
+        '  Use: pnpm run parity:tokens-plan   (plan + apply snippets in .altitude/token-sync/out/)'
+    );
+    process.exit(2);
+  }
   const outArg = process.argv.indexOf('--out');
   const outPath = resolve(
     ROOT,

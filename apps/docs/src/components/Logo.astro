@@ -17,7 +17,7 @@
  * `altitude.svg` / `altitude.mark.svg` are the marks from the approved design
  * canvas (.mm/specs/2026-08-22-altitude-docs-site/visuals/altitude-ds-site.dc.html,
  * the sidebar brand block and the Home hero's AL-LOGO / MARK plate), moved out
- * of this file byte-for-byte. The chevron fills --blue; the wordmark is
+ * of this file byte-for-byte. The chevron fills `--al-semantic-color-content-primary`; the wordmark is
  * currentColor so it inverts with the theme.
  */
 interface Props {
@@ -54,8 +54,8 @@ const initial = (project.shortName[0] ?? '?').toUpperCase();
 <style>
   .logo-word {
     display: block;
-    font: 700 20px/1 var(--sans);
-    letter-spacing: -0.02em;
+    font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-font-size-md)/1 var(--al-semantic-typography-font-family-primary);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
     text-transform: lowercase;
   }
 
@@ -66,8 +66,8 @@ const initial = (project.shortName[0] ?? '?').toUpperCase();
     width: 60%;
     max-width: 220px;
     margin: 0 auto;
-    background: var(--blue);
-    color: var(--bg);
-    font: 700 clamp(48px, 12vw, 120px) / 1 var(--sans);
+    background: var(--al-semantic-color-content-primary);
+    color: var(--al-semantic-color-background-weak);
+    font: 700 clamp(48px, 12vw, 120px) / 1 var(--al-semantic-typography-font-family-primary);
   }
 </style>

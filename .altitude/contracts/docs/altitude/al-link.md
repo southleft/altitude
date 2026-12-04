@@ -110,7 +110,7 @@ The text size. Unset renders body-md (16px).
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The link text. Keep it descriptive on its own ("View all orders", not "Click here"). | — | — |
-| `after` | Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour. | `paper-plane` | — |
+| `after` | Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour. | `paper-plane` | — |
 
 **Figma placeholder convention (T19):** a `before`/`after` slot with a `figmaPlaceholder` value names the real Figma set's own icon-instance placeholder this slot resolves to when generating or reconciling a set — matched by **name**, never a node id (icon libraries re-mint ids on republish). See `.altitude/contracts/README.md` § Slot placeholder instances (T19) and the Icon Recoloring reference in `altitude-figma-sync`'s `SKILL.md`.
 
@@ -183,22 +183,22 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon-lg` | `theme/icon/lg` |
-| --al-icon-width | `--al-theme-icon-lg` | `theme/icon/lg` |
+| --al-icon-height | `--al-semantic-size-icon-lg` | `theme/size/icon/lg` |
+| --al-icon-width | `--al-semantic-size-icon-lg` | `theme/size/icon/lg` |
 
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon` | `theme/icon/@` |
-| --al-icon-width | `--al-theme-icon` | `theme/icon/@` |
+| --al-icon-height | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| --al-icon-width | `--al-semantic-size-icon` | `theme/size/icon/@` |
 
 #### `xs`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon` | `theme/icon/@` |
-| --al-icon-width | `--al-theme-icon` | `theme/icon/@` |
+| --al-icon-height | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| --al-icon-width | `--al-semantic-size-icon` | `theme/size/icon/@` |
 
 ## Code
 

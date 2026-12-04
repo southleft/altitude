@@ -67,14 +67,14 @@ console.log('\n3. Structured fixture — value-drift, possible-renames, missing-
 
   if (report) {
     // value-drift: primitive opacity.40 (code 0.4 vs figma 0.5)
-    const opacityDrift = report.valueDrift.find((d) => d.path === 'opacity.40' && d.context === 'primitive:-:default');
+    const opacityDrift = report.valueDrift.find((d) => d.path === 'primitive.opacity.40' && d.context === 'primitive:-:default');
     assert('value-drift: opacity.40 flagged (code 0.4 vs figma 0.5)', !!opacityDrift);
     if (opacityDrift) assert('value-drift: reports both raw values side by side', opacityDrift.code === '0.4' && opacityDrift.figma === '0.5');
 
     // brand/mode awareness: dark-only mismatch on a path shared with light
-    const darkDrift = report.valueDrift.find((d) => d.path === 'theme.color.background.neutral-weak' && d.context === 'theme:-:dark');
+    const darkDrift = report.valueDrift.find((d) => d.path === 'semantic.color.background.weak' && d.context === 'theme:-:dark');
     assert('value-drift: dark-mode default-weak flagged', !!darkDrift);
-    const lightDrift = report.valueDrift.find((d) => d.path === 'theme.color.background.neutral-weak' && d.context === 'theme:-:light');
+    const lightDrift = report.valueDrift.find((d) => d.path === 'semantic.color.background.weak' && d.context === 'theme:-:light');
     assert('value-drift: light-mode default-weak NOT flagged (mode isolation, same path)', !lightDrift);
 
     /**
@@ -90,23 +90,23 @@ console.log('\n3. Structured fixture — value-drift, possible-renames, missing-
      * Both mechanisms are still real and still tested, now on Color Scheme
      * tokens where a context genuinely exists.
      */
-    const csDrift = report.valueDrift.find((d) => d.path === 'theme.color.background.neutral-strong' && d.context.startsWith('theme:'));
+    const csDrift = report.valueDrift.find((d) => d.path === 'semantic.color.background.strong' && d.context.startsWith('theme:'));
     assert('value-drift: light-mode default-strong flagged (alias target differs)', !!csDrift);
 
     // alias normalization: figma's collection-prefixed alias form must not
     // read as drift when the target is the same token
-    const normalized = report.valueDrift.find((d) => d.path === 'theme.color.background.neutral-default' && d.context.startsWith('theme:'));
+    const normalized = report.valueDrift.find((d) => d.path === 'semantic.color.background.@' && d.context.startsWith('theme:'));
     assert('value-drift: prefixed alias NOT flagged (Figma alias prefix normalized away)', !normalized);
 
     // rename identity
-    const rename = report.possibleRenames.find((r) => r.from === 'font-family.editorial');
+    const rename = report.possibleRenames.find((r) => r.from === 'primitive.typography.font-family.editorial');
     assert('possible-renames: font-family.editorial detected as a rename', !!rename);
     if (rename) assert('possible-renames: renamed to typography.font-family.legacy-editorial', rename.to === 'typography.font-family.legacy-editorial');
-    assert('possible-renames: renamed pair excluded from missing-in-figma', !report.missingInFigma.some((e) => e.path === 'font-family.editorial'));
+    assert('possible-renames: renamed pair excluded from missing-in-figma', !report.missingInFigma.some((e) => e.path === 'primitive.typography.font-family.editorial'));
     assert('possible-renames: renamed pair excluded from missing-in-code', !report.missingInCode.some((e) => e.path === 'typography.font-family.legacy-editorial'));
 
     // plain add/remove (not renames — values don't match anything on the other side)
-    assert('missing-in-figma: opacity.100 (real code token, not mirrored in the fixture)', report.missingInFigma.some((e) => e.path === 'opacity.100' && e.context === 'primitive:-:default'));
+    assert('missing-in-figma: opacity.100 (real code token, not mirrored in the fixture)', report.missingInFigma.some((e) => e.path === 'primitive.opacity.100' && e.context === 'primitive:-:default'));
     assert('missing-in-code: opacity.87 (figma-only, no code counterpart)', report.missingInCode.some((e) => e.path === 'opacity.87' && e.context === 'primitive:-:default'));
 
     // brand scoping symmetry: the default project is "altitude", so

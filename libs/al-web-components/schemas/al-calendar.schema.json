@@ -43,6 +43,158 @@
       {
         "description": "Elevation of the calendar. Defaults to `none` (flat, delimited by its surface).",
         "name": "--al-calendar-box-shadow"
+      },
+      {
+        "name": "--al-component-calendar-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-calendar-background-color, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-calendar-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-calendar-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)))."
+      },
+      {
+        "name": "--al-component-calendar-footer-padding",
+        "description": "Generated hook: padding of the footer part. Unset, it renders 0 var(--al-semantic-space) var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-color",
+        "description": "Generated hook: color of the header-cell part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-font-family",
+        "description": "Generated hook: font-family of the header-cell part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-font-size",
+        "description": "Generated hook: font-size of the header-cell part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-font-weight",
+        "description": "Generated hook: font-weight of the header-cell part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-letter-spacing",
+        "description": "Generated hook: letter-spacing of the header-cell part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-line-height",
+        "description": "Generated hook: line-height of the header-cell part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-calendar-header-cell-padding-block-end",
+        "description": "Generated hook: padding-block-end of the header-cell part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-calendar-header-padding",
+        "description": "Generated hook: padding of the header part. Unset, it renders var(--al-semantic-space-xs) var(--al-semantic-space-md) var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-calendar-item-background-active",
+        "description": "Generated hook: background-color of the item part when active. Unset, it renders var(--al-semantic-color-background-primary)."
+      },
+      {
+        "name": "--al-component-calendar-item-background-focus",
+        "description": "Generated hook: background-color of the item part when focus. Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-calendar-item-color-active",
+        "description": "Generated hook: color of the item part when active. Unset, it renders var(--al-semantic-color-content-on-primary)."
+      },
+      {
+        "name": "--al-component-calendar-item-color-available",
+        "description": "Generated hook: color of the item part when available. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-calendar-item-color-disabled",
+        "description": "Generated hook: color of the item part when disabled. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-calendar-item-font-family-available",
+        "description": "Generated hook: font-family of the item part when available. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-calendar-item-font-size-available",
+        "description": "Generated hook: font-size of the item part when available. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-calendar-item-font-weight-available",
+        "description": "Generated hook: font-weight of the item part when available. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-calendar-item-height-today",
+        "description": "Generated hook: height of the item part when today. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-calendar-item-letter-spacing-available",
+        "description": "Generated hook: letter-spacing of the item part when available. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-calendar-item-line-height-available",
+        "description": "Generated hook: line-height of the item part when available. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-calendar-item-opacity-disabled",
+        "description": "Generated hook: opacity of the item part when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-calendar-item-outline-color-focus",
+        "description": "Generated hook: outline-color of the item part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-calendar-item-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the item part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-calendar-item-outline-width-focus",
+        "description": "Generated hook: outline-width of the item part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-calendar-item-width-today",
+        "description": "Generated hook: width of the item part when today. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-color",
+        "description": "Generated hook: color of the month-selector-button part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-font-family",
+        "description": "Generated hook: font-family of the month-selector-button part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-font-size",
+        "description": "Generated hook: font-size of the month-selector-button part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-font-weight",
+        "description": "Generated hook: font-weight of the month-selector-button part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-gap",
+        "description": "Generated hook: gap of the month-selector-button part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-letter-spacing",
+        "description": "Generated hook: letter-spacing of the month-selector-button part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-line-height",
+        "description": "Generated hook: line-height of the month-selector-button part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-calendar-month-selector-button-padding",
+        "description": "Generated hook: padding of the month-selector-button part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-calendar-nav-btn-opacity",
+        "description": "Generated hook: opacity of the nav-btn part. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-calendar-shadow",
+        "description": "Generated hook: box-shadow of the component. Unset, it renders var(--al-calendar-box-shadow, none)."
+      },
+      {
+        "name": "--al-component-calendar-table-container-padding",
+        "description": "Generated hook: padding of the table-container part. Unset, it renders 0 var(--al-semantic-space) var(--al-semantic-space-xs)."
       }
     ]
   },

@@ -29,6 +29,7 @@
  *     `reduced` actually do": it stops everything.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   CHOREOGRAPHY_COUNT,
@@ -92,11 +93,11 @@ const AXIS_CHOICES = [
 
 /** The tokens the live readout probes, in the shape a component writes them. */
 const PROBES = [
-  { label: 'role-fast', expr: 'var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration))' },
-  { label: 'role-base', expr: 'var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration))' },
-  { label: 'role-slow', expr: 'var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long))' },
-  { label: 'timing-standard', expr: 'var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing))' },
-  { label: 'timing-emphasized', expr: 'var(--al-theme-animation-timing-role-emphasized, var(--al-theme-animation-timing))' },
+  { label: 'role-fast', expr: 'var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration))' },
+  { label: 'role-base', expr: 'var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration))' },
+  { label: 'role-slow', expr: 'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long))' },
+  { label: 'timing-standard', expr: 'var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing))' },
+  { label: 'timing-emphasized', expr: 'var(--al-semantic-animation-easing-emphasized, var(--al-semantic-animation-easing))' },
 ];
 
 /*
@@ -134,10 +135,10 @@ const SCSS_SAMPLE = `// Inside the library (components/*/*.scss) — the mixins 
 const CSS_SAMPLE = `/* What that expands to — no mixin required. */
 .thing {
   transition: transform
-    var(--al-theme-animation-duration-role-base,
-        var(--al-theme-animation-duration))
-    var(--al-theme-animation-timing-role-standard,
-        var(--al-theme-animation-timing));
+    var(--al-semantic-animation-duration-base,
+        var(--al-semantic-animation-duration))
+    var(--al-semantic-animation-easing-standard,
+        var(--al-semantic-animation-easing));
 }`;
 
 const CONTROLLER_SAMPLE = `import { MotionController } from 'altitude-web-components/controllers/motion';
@@ -188,7 +189,7 @@ const TIERS = [
   {
     id: '1',
     title: 'Raw values',
-    where: '--al-animation-{duration,timing,distance}-*',
+    where: '--al-semantic-animation-{duration,easing,distance}-*',
     body: 'The rungs everything else is built from. Pure CSS, no opinion about when to use which. Retuned in the DTCG token sources.',
     count: durations.length + curves.length + distances.length,
     unit: 'tokens',
@@ -196,7 +197,7 @@ const TIERS = [
   {
     id: '2',
     title: 'Theme roles',
-    where: '--al-theme-animation-*-role-*',
+    where: '--al-semantic-animation-{duration,easing}-{fast,base,slow,standard,emphasized}',
     body: 'Three duration slots (fast, base, slow) and two curves (standard, emphasized), repointed by the <al-theme motion> axis. This is the layer a component reads.',
     count: axis.properties.filter((p) => p.role).length,
     unit: 'role tokens',
@@ -220,7 +221,7 @@ const TIERS = [
 >
   <div class="page">
     <div class="micro">{indexEyebrow('motion')}</div>
-    <h1 class="t-page-title">Motion</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Motion</al-heading>
     <p class="t-body-md motion-lede">
       Three tiers, each with a different job: raw values, theme roles, and choreography. Every
       number below is read at build time from the token layer, the theme stylesheet and the
@@ -267,22 +268,21 @@ const TIERS = [
       demos. If <code>reduced</code> appears to stop the page working, that is the axis working.
     </p>
 
-    <!-- EXEMPT: single-line control bar (a topbar-style toolbar), and its
-         nested chip group reuses the same border-collapse trick as
-         .pg__opt elsewhere — kept as CSS. -->
+    <!-- EXEMPT: single-line control bar (a topbar-style toolbar), kept as
+         CSS. The choices are <al-toggle-button>s. -->
     <div class="axis-bar">
       <div class="axis-bar__opts" role="group" aria-label="Motion axis">
         {
           AXIS_CHOICES.map((choice) => (
-            <button
-              class="pg__opt"
-              type="button"
+            <al-toggle-button
+              variant="background"
+              isSmall
               data-axis={choice.id}
-              aria-pressed={choice.id === 'default' ? 'true' : 'false'}
+              isSelected={choice.id === 'default'}
               title={choice.note}
             >
               {choice.label}
-            </button>
+            </al-toggle-button>
           ))
         }
       </div>
@@ -299,9 +299,9 @@ const TIERS = [
     value (`mode` defaults to `light` and is mirrored as `data-al-mode`,
     theme.ts `updated()`; the same reset rule is asserted for `contrast` in
     scripts/verify-contrast-axis.mjs). Without this attribute the scope was a
-    LIGHT island inside the dark shell: `--fg` resolved to light ink (#1d1d1a)
+    LIGHT island inside the dark shell: the content colour resolved to light ink (#1d1d1a)
     over the page's dark ground, and every element that sets `color:
-    var(--fg)` directly — the axis table's property column, the Replay /
+    var(--al-semantic-color-content)` directly — the axis table's property column, the Replay /
     Toggle buttons, the preset tile names — rendered 1.1:1, black on black.
     Server-rendered as the project default so first paint matches the shell
     host; `data-follow-mode` hands it to the theme switch in Shell.astro,
@@ -384,20 +384,15 @@ const TIERS = [
             </p>
             {
               brandMotion.properties.length > 0 && (
-                <div class="spec-table spec-table--props">
-                  <div class="spec-table__head">
-                    <span>PROPERTY</span>
-                    <span>THIS SYSTEM (LIGHT / DARK)</span>
-                    <span>REFERENCE</span>
-                  </div>
-                  {brandMotion.properties.map((property) => (
-                    <div class="spec-table__row">
-                      <span class="spec-table__name">{property.name}</span>
-                      <span class="spec-table__type">{property.value}</span>
-                      <span class="spec-table__default">{property.base ?? '—'}</span>
-                    </div>
-                  ))}
-                </div>
+                <DocsTable
+                  caption="Motion tokens this design system resolves differently"
+                  columns={[
+                    { key: 'name', label: 'Property', isWrapping: true },
+                    { key: 'value', label: 'This system (light / dark)', isWrapping: true },
+                    { key: 'base', label: 'Reference', isWrapping: true },
+                  ]}
+                  rows={brandMotion.properties.map((property) => ({ name: property.name, value: property.value, base: property.base ?? '—' }))}
+                />
               )
             }
             <p class="t-body-sm motion-note">
@@ -420,7 +415,7 @@ const TIERS = [
         is how the library itself authors them and is not part of the published package; the CSS
         beside it is what a consumer writes, and needs no mixin. Either way it
         expands at the call site, which is what keeps it axis-aware: a{' '}
-        <code>--al-theme-animation-use-*</code> token declared on <code>:root</code> would resolve
+        <code>--al-semantic-animation-use-*</code> token declared on <code>:root</code> would resolve
         its <code>var()</code> chain once, at <code>:root</code>, and go blind to every{' '}
         <code>&lt;al-theme motion&gt;</code> below it.
       </p>
@@ -433,18 +428,18 @@ const TIERS = [
             <div class="css-demo" data-css-demo>
               <div class="css-demo__box"></div>
             </div>
-            <button class="pg__opt demo__replay" type="button" data-css-toggle>Toggle</button>
+            <al-button variant="tertiary" size="sm" class="demo__replay" data-css-toggle>Toggle</al-button>
           </div>
           <div class="demo__code">
-            <pre class="code">{SCSS_SAMPLE}</pre>
-            <pre class="code">{CSS_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{SCSS_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{CSS_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
 
       <div class="section-rule">
         <span>TIER 1 — DURATION ({durations.length} STEPS)</span>
-        <button class="pg__opt" type="button" data-play="duration">RACE THEM</button>
+        <al-button variant="tertiary" size="sm" data-play="duration">Race them</al-button>
       </div>
       <p class="t-body-md motion-lede">
         The rungs. A component should not reach for these directly — it reads a tier-2 role token,
@@ -471,7 +466,7 @@ const TIERS = [
 
       <div class="section-rule">
         <span>TIER 1 — EASING ({curves.length} CURVES)</span>
-        <button class="pg__opt" type="button" data-play="easing">RACE THEM</button>
+        <al-button variant="tertiary" size="sm" data-play="easing">Race them</al-button>
       </div>
       <p class="t-body-md motion-lede">
         Every curve below runs over the same {CURVE_MS}ms, so what differs is the shape. The plots
@@ -487,7 +482,7 @@ const TIERS = [
             <div class="curve-card" data-easing-card data-easing={curve.value} data-ms={CURVE_MS}>
               <div class="curve-card__head">
                 <span class="t-heading-sm curve-card__name">{curve.name}</span>
-                {curve.overshoots && <span class="chip-tag chip-tag--weak">OVERSHOOT</span>}
+                {curve.overshoots && <al-badge variant="neutral">OVERSHOOT</al-badge>}
               </div>
               {curve.points ? (
                 <svg
@@ -517,12 +512,12 @@ const TIERS = [
 
       <div class="section-rule">
         <span>TIER 1 — TRAVEL ({distances.length} STEPS)</span>
-        <button class="pg__opt" type="button" data-play="distance">PLAY</button>
+        <al-button variant="tertiary" size="sm" data-play="distance">Play</al-button>
       </div>
       <p class="t-body-md motion-lede">
         How far a thing moves. Referenced by the keyframe presets rather than baked into them, so a
         wrapper can retune intensity locally with{' '}
-        <code>style="--al-animation-distance-md: 48px"</code> and no new preset.
+        <code>style="--al-semantic-animation-distance-md: 48px"</code> and no new preset.
       </p>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
       <div class="scale-list-wrap">
@@ -564,16 +559,16 @@ const TIERS = [
                   <div class="choreo-card__head">
                     <code class="choreo-card__name">{token.name}</code>
                     {token.stage === 'none' ? (
-                      <span class="chip-tag chip-tag--weak">DOC ONLY</span>
+                      <al-badge variant="neutral">DOC ONLY</al-badge>
                     ) : (
-                      <button
-                        class="pg__opt"
-                        type="button"
+                      <al-button
+                        variant="tertiary"
+                        size="sm"
                         data-replay={token.name}
                         data-stage-kind={token.stage}
                       >
                         Replay
-                      </button>
+                      </al-button>
                     )}
                   </div>
 
@@ -733,7 +728,7 @@ const TIERS = [
         is <em>not</em> read as "motion is fine", because an unthemed element resolves to the
         un-zeroed <code>:root</code> default whatever the reader asked their OS for.
       </p>
-      <pre class="code">{REDUCED_SAMPLE}</pre>
+      <pre data-al-mode="dark" class="code">{REDUCED_SAMPLE}</pre>
 
       <div class="section-rule">
         <span>USING IT</span>
@@ -756,7 +751,7 @@ const TIERS = [
               animation rather than a CSS class, so there is no window in which settled content
               flashes before the animation starts — and nothing to un-hide if JS never runs.
             </p>
-            <pre class="code">{CONTROLLER_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{CONTROLLER_SAMPLE}</pre>
           </div>
           <div>
             <div class="micro usage__head">FROM ANY JAVASCRIPT</div>
@@ -765,7 +760,7 @@ const TIERS = [
               <code>animatePreset()</code> is its single-element complement, using the same timing
               grammar so the axis governs both identically.
             </p>
-            <pre class="code">{RUN_SAMPLE}</pre>
+            <pre data-al-mode="dark" class="code">{RUN_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
@@ -777,21 +772,21 @@ const TIERS = [
         be separate elements: clipping the mover itself would move the clip region along with it and
         reveal nothing.
       </p>
-      <pre class="code">{TEXT_REVEAL_SAMPLE}</pre>
+      <pre data-al-mode="dark" class="code">{TEXT_REVEAL_SAMPLE}</pre>
     </div>
   </al-theme>
 </Shell>
 
 <style>
   .motion-lede {
-    margin: 0 0 24px;
+    margin: 0 0 var(--al-semantic-space-lg);
     max-width: 660px;
   }
 
   .motion-note {
-    margin: 12px 0 44px;
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-3xl);
     max-width: 720px;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .page--continued {
@@ -803,27 +798,27 @@ const TIERS = [
   /* Arrangement lives on <al-layout> (R4); 16px is the component's default
    * gap, so no hook is needed. The wrapper owns the margin. */
   .tier-grid-wrap {
-    margin: 32px 0 56px;
+    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-4xl);
   }
 
   .tier-card {
-    border: 1px solid var(--line-weak);
-    padding: 20px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space-md);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .tier-card__title {
-    font-size: 15px;
+    font-size: var(--al-semantic-typography-font-size);
   }
 
   .tier-card__where,
   .track-row__token,
   .curve-card__value,
   .curve-card__token {
-    font: 400 11px/1.5 var(--mono);
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
     word-break: break-all;
   }
 
@@ -833,7 +828,7 @@ const TIERS = [
   }
 
   .tier-card__count {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   /* ----------------------------------------------------------- axis bar */
@@ -841,34 +836,34 @@ const TIERS = [
   .axis-bar {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--al-semantic-space);
     flex-wrap: wrap;
-    border: 1px solid var(--line);
-    padding: 14px 16px;
-    margin-bottom: 28px;
+    border: 1px solid var(--al-semantic-color-border-strong);
+    padding: var(--al-semantic-space) var(--al-semantic-space);
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   .axis-bar__opts {
     display: flex;
-    gap: 6px;
+    gap: var(--al-semantic-space-xs);
     flex-wrap: wrap;
   }
 
   .axis-bar__attr {
-    font: 400 12px/1 var(--mono);
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content-weak);
     margin-left: auto;
   }
 
   .probe {
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
-    padding: 16px;
-    margin-bottom: 56px;
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space);
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .probe__head {
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* Arrangement lives on <al-layout> (R4); hooks-only. */
@@ -880,73 +875,73 @@ const TIERS = [
   .probe__cell {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--al-semantic-space-2xs);
     min-width: 0;
   }
 
   .probe__value {
-    font-size: 12px;
-    color: var(--fg);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   /* --------------------------------------------------------- axis table */
 
   .axis-table {
-    border-top: 1px solid var(--line);
-    margin-bottom: 8px;
+    border-top: 1px solid var(--al-semantic-color-border-strong);
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .axis-table__head,
   .axis-table__row {
     display: grid;
     grid-template-columns: minmax(0, 2.2fr) repeat(5, minmax(0, 1fr));
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line-weak);
+    gap: var(--al-semantic-space-sm);
+    padding: var(--al-semantic-space-sm) 0;
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
     align-items: baseline;
   }
 
   .axis-table__head {
-    font: 500 10px/1.4 var(--mono);
-    letter-spacing: 0.1em;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1.4 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
     text-transform: uppercase;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .axis-table__name {
-    font: 500 11px/1.5 var(--mono);
-    color: var(--fg);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   .axis-table__tag {
-    font: 500 9px/1 var(--mono);
-    letter-spacing: 0.08em;
-    color: var(--blue);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+    color: var(--al-semantic-color-content-primary);
     font-style: normal;
-    margin-left: 6px;
+    margin-left: var(--al-semantic-space-xs);
   }
 
   .axis-table__cell {
-    font: 400 11px/1.5 var(--mono);
-    color: var(--fg);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
+    color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   .axis-table__cell.is-absent {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .axis-table__cell.is-zero {
-    color: var(--status-gap);
+    color: var(--al-semantic-color-content-danger);
   }
 
   /* -------------------------------------------------------------- tracks */
 
   /* The wrapper owns the margin a display:contents layout host cannot. */
   .scale-list-wrap {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .scale-list {
@@ -957,7 +952,7 @@ const TIERS = [
   .track-row {
     display: grid;
     grid-template-columns: 60px 60px minmax(0, 1fr) 220px;
-    gap: 14px;
+    gap: var(--al-semantic-space);
     align-items: center;
   }
 
@@ -965,8 +960,8 @@ const TIERS = [
     display: block;
     position: relative;
     height: 18px;
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     overflow: hidden;
   }
 
@@ -975,7 +970,7 @@ const TIERS = [
     inset-block: 0;
     left: 0;
     width: 18px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
@@ -983,7 +978,7 @@ const TIERS = [
 
   /* The wrapper owns the margin; 16px is the component's default gap. */
   .curve-grid-wrap {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .curve-grid {
@@ -991,22 +986,22 @@ const TIERS = [
   }
 
   .curve-card {
-    border: 1px solid var(--line-weak);
-    padding: 14px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--al-semantic-space-sm);
   }
 
   .curve-card__head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .curve-card__name {
-    font-size: 13px;
+    font-size: var(--al-semantic-typography-font-size-sm);
   }
 
   .curve-card__plot {
@@ -1018,19 +1013,19 @@ const TIERS = [
   .curve-card__plot--none {
     display: grid;
     place-items: center;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
   }
 
   .curve-card__frame {
     fill: none;
-    stroke: var(--line-weak);
+    stroke: var(--al-semantic-color-border-weak);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
 
   .curve-card__line {
     fill: none;
-    stroke: var(--blue);
+    stroke: var(--al-semantic-color-content-primary);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
@@ -1038,7 +1033,7 @@ const TIERS = [
   /* --------------------------------------------------------- css demo */
 
   .demo {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   /* Arrangement lives on <al-layout> (R4); gap/align ride the `gap="lg"` /
@@ -1048,11 +1043,11 @@ const TIERS = [
   }
 
   .demo__stage {
-    border: 1px solid var(--line-weak);
-    padding: 20px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space-md);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .demo__replay {
@@ -1060,8 +1055,8 @@ const TIERS = [
   }
 
   .css-demo {
-    background: var(--bg2);
-    padding: 16px;
+    background: var(--al-semantic-color-background);
+    padding: var(--al-semantic-space);
     display: flex;
     align-items: center;
   }
@@ -1074,14 +1069,14 @@ const TIERS = [
   .css-demo__box {
     width: 56px;
     height: 56px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     transition:
       transform
-        var(--al-theme-animation-duration, 0.2s)
-        var(--al-theme-animation-timing, ease),
+        var(--al-semantic-animation-duration, 0.2s)
+        var(--al-semantic-animation-easing, ease),
       border-radius
-        var(--al-theme-animation-duration, 0.2s)
-        var(--al-theme-animation-timing, ease);
+        var(--al-semantic-animation-duration, 0.2s)
+        var(--al-semantic-animation-easing, ease);
   }
 
   .css-demo.is-on .css-demo__box {
@@ -1090,18 +1085,18 @@ const TIERS = [
   }
 
   .demo__code .code + .code {
-    margin-top: 12px;
+    margin-top: var(--al-semantic-space-sm);
   }
 
   /* --------------------------------------------------------- choreography */
 
   .family {
-    margin-bottom: 40px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .family__head {
-    color: var(--blue);
-    margin-bottom: 12px;
+    color: var(--al-semantic-color-content-primary);
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* Arrangement lives on <al-layout> (R4); 16px is the component's default
@@ -1111,57 +1106,57 @@ const TIERS = [
   }
 
   .choreo-card {
-    border: 1px solid var(--line-weak);
-    padding: 14px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
   }
 
   .choreo-card__head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .choreo-card__name {
-    font: 500 12px/1 var(--mono);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .choreo-stage {
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
     min-height: 120px;
-    padding: 12px;
+    padding: var(--al-semantic-space-sm);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
     align-content: start;
   }
 
   .choreo-tile {
     display: block;
     height: 34px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .choreo-stage--rows {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .choreo-row {
     display: block;
     height: 16px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .choreo-stage--text {
     display: block;
-    font: 500 20px/1.25 var(--sans);
-    color: var(--fg);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-md)/1.25 var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content);
   }
 
   /* The invisible wall — `al-motion-text-reveal()` in Sass, inlined here. */
@@ -1185,8 +1180,8 @@ const TIERS = [
 
   .choreo-panel {
     display: block;
-    background: var(--blue-soft);
-    border: 1px solid var(--blue);
+    background: var(--al-semantic-color-background-primary-weaker);
+    border: 1px solid var(--al-semantic-color-content-primary);
   }
 
   .choreo-stage--modal {
@@ -1205,34 +1200,34 @@ const TIERS = [
     position: absolute;
     inset: 22px 30px;
     display: block;
-    background: var(--bg);
-    border: 1px solid var(--line);
+    background: var(--al-semantic-color-background-weak);
+    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .choreo-stage--none {
     display: block;
-    padding: 14px;
+    padding: var(--al-semantic-space);
   }
 
   .choreo-stage--none p {
     margin: 0;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .choreo-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: var(--al-semantic-space-2xs) var(--al-semantic-space);
     margin: 0;
   }
 
   .choreo-card__meta dt {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .choreo-card__meta dd {
     margin: 0;
-    font-size: 11px;
+    font-size: var(--al-semantic-typography-font-size-xs);
     word-break: break-all;
   }
 
@@ -1240,7 +1235,7 @@ const TIERS = [
 
   /* The wrapper owns the margin; 12px is off al-layout's gap scale. */
   .preset-grid-wrap {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   .preset-grid {
@@ -1249,24 +1244,24 @@ const TIERS = [
   }
 
   .preset-tile {
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     background: none;
-    padding: 12px;
+    padding: var(--al-semantic-space-sm);
     cursor: pointer;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .preset-tile:hover {
-    border-color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
   }
 
   .preset-tile__wall {
     display: block;
     height: 64px;
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
     overflow: hidden;
     display: grid;
     place-items: center;
@@ -1276,18 +1271,18 @@ const TIERS = [
     display: block;
     width: 46px;
     height: 46px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .preset-tile__name {
-    font-size: 12px;
-    color: var(--fg);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
   }
 
   .preset-tile__props {
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
     text-transform: none;
-    letter-spacing: 0;
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
   }
 
   /* ---------------------------------------------------------------- usage */
@@ -1295,20 +1290,20 @@ const TIERS = [
   /* Arrangement lives on <al-layout> (R4); gap rides `gap="xl"` (32px is on
    * the scale). The wrapper owns the margin. */
   .usage-wrap {
-    margin-bottom: 48px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .usage__head {
-    color: var(--blue);
-    margin-bottom: 10px;
+    color: var(--al-semantic-color-content-primary);
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   .usage__head--spaced {
-    margin-top: 8px;
+    margin-top: var(--al-semantic-space-xs);
   }
 
   .usage p {
-    margin: 0 0 12px;
+    margin: 0 0 var(--al-semantic-space-sm);
   }
 
   @media (max-width: 1000px) {
@@ -1332,7 +1327,7 @@ const TIERS = [
     .axis-table__head,
     .axis-table__row {
       grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr));
-      font-size: 10px;
+      font-size: var(--al-semantic-typography-font-size-2xs);
     }
   }
 </style>
@@ -1381,7 +1376,7 @@ const TIERS = [
 
   /* ------------------------------------------------------------ axis bar */
 
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-axis]'));
+  const buttons = Array.from(document.querySelectorAll<HTMLElement & { isSelected: boolean }>('[data-axis]'));
   const attrOut = document.querySelector<HTMLElement>('[data-axis-attr]');
   const reducedNote = document.querySelector<HTMLElement>('[data-reduced-note]');
   const probes = Array.from(document.querySelectorAll<HTMLElement>('[data-probe]'));
@@ -1406,15 +1401,14 @@ const TIERS = [
   };
 
   for (const button of buttons) {
-    button.addEventListener('click', () => {
+    // <al-toggle-button>s, one selected at a time.
+    button.addEventListener('onToggleButtonSelect', () => {
       const value = button.dataset.axis;
       // `default` REMOVES the attribute. An unset axis means "no opinion",
       // which is the only state that lets prefers-reduced-motion decide.
       if (!value || value === 'default') scope?.removeAttribute('motion');
       else scope?.setAttribute('motion', value);
-      for (const other of buttons) {
-        other.setAttribute('aria-pressed', String(other === button));
-      }
+      for (const other of buttons) other.isSelected = other === button;
       paint();
     });
   }
@@ -1476,7 +1470,7 @@ const TIERS = [
       const ms =
         parseFloat(
           resolveValue(
-            'var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long))',
+            'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long))',
             dot,
             createCache()
           )
@@ -1494,14 +1488,14 @@ const TIERS = [
 
   /* ------------------------------------------------------- choreography */
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-replay]')) {
+  for (const button of document.querySelectorAll<HTMLElement & { isDisabled: boolean }>('[data-replay]')) {
     button.addEventListener('click', async () => {
       const name = button.dataset.replay;
       const card = button.closest('.choreo-card');
       const stage = card?.querySelector<HTMLElement>('[data-stage]');
       if (!name || !stage) return;
 
-      button.disabled = true;
+      button.isDisabled = true;
       reset(stage);
       try {
         await run(name, stage);
@@ -1513,7 +1507,7 @@ const TIERS = [
           reset(stage);
         }
       } finally {
-        button.disabled = false;
+        button.isDisabled = false;
       }
     });
   }

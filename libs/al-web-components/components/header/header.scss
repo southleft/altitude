@@ -45,9 +45,9 @@
     align-content: center; /* 1 */
     box-sizing: border-box;
     inline-size: 100%;
-    min-block-size: var(--al-header-min-height, var(--al-theme-layout-height-header)); /* 2 */
-    padding: var(--al-header-padding, var(--al-theme-space));
-    background-color: var(--al-header-background, var(--al-theme-color-background-neutral-default));
+    min-block-size: var(--al-header-min-height, var(--al-semantic-size-height-header)); /* 2 */
+    padding: var(--al-header-padding, var(--al-semantic-space));
+    background-color: var(--al-header-background, var(--al-semantic-color-background));
     /**
      * 4. A hairline under the bar and a blur behind it are HEADER CHROME —
      *    the same category as the surface, the padding and the `elevated`
@@ -68,11 +68,11 @@
     position: sticky;
     inset-block-start: 0;
     inset-inline-start: 0;
-    z-index: var(--al-z-index-400);
+    z-index: var(--al-semantic-z-index-sticky);
   }
 
   .al-c-header.al-is-elevated {
-    box-shadow: var(--al-theme-box-shadow-md);
+    box-shadow: var(--al-semantic-effect-box-shadow-md);
   }
 
   /**

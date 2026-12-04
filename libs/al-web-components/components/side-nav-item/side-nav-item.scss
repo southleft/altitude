@@ -23,7 +23,7 @@
    */
   .al-c-side-nav-item {
     list-style: none;
-    margin-block: var(--al-theme-space-xxxs); /* 1 */
+    margin-block: var(--al-semantic-space-3xs); /* 1 */
     margin-inline: 0;
     padding: 0;
   }
@@ -41,21 +41,21 @@
     position: relative; /* 2 */
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
     box-sizing: border-box;
     inline-size: 100%;
-    min-block-size: var(--al-theme-size-control); /* 1 */
-    padding-block: var(--al-theme-space-xxs);
-    padding-inline: var(--al-theme-space-sm);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
-    color: var(--al-theme-color-content-neutral-default);
-    background-color: var(--al-theme-color-background-transparent-default);
+    min-block-size: var(--al-semantic-size-height); /* 1 */
+    padding-block: var(--al-semantic-space-2xs);
+    padding-inline: var(--al-semantic-space-sm);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
+    color: var(--al-semantic-color-content);
+    background-color: var(--al-semantic-color-transparent-none);
     text-align: start;
     text-decoration: none;
     cursor: pointer;
 
     &:hover {
-      background-color: var(--al-theme-color-background-neutral-strong);
+      background-color: var(--al-semantic-color-background-strong);
     }
 
     &:focus-visible {
@@ -72,11 +72,11 @@
    */
   .al-is-current .al-c-side-nav-item__control {
     @include al-theme-typography-body-sm-semibold; /* 2 */
-    color: var(--al-theme-color-content-primary-weak); /* 1 */
-    background-color: var(--al-theme-color-background-primary-default); /* 1 */
+    color: var(--al-semantic-color-content-on-primary); /* 1 */
+    background-color: var(--al-semantic-color-background-primary); /* 1 */
 
     &:hover {
-      background-color: var(--al-theme-color-background-primary-strong);
+      background-color: var(--al-semantic-color-background-primary-strong);
     }
   }
 
@@ -89,8 +89,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    --al-icon-width: #{var(--al-theme-icon-md)};
-    --al-icon-height: #{var(--al-theme-icon-md)};
+    --al-icon-width: #{var(--al-semantic-size-icon-md)};
+    --al-icon-height: #{var(--al-semantic-size-icon-md)};
   }
 
   /**
@@ -150,17 +150,17 @@
   .al-c-side-nav-item__tooltip {
     position: fixed; /* 1, 2 */
     inset: auto; /* 1 */
-    z-index: var(--al-z-index-top); /* 2 */
+    z-index: var(--al-semantic-z-index-tooltip); /* 2 */
     display: none; /* 2 */
     box-sizing: border-box;
     inline-size: max-content;
     margin: 0; /* 1 */
     padding-block: 0;
-    padding-inline: calc(var(--al-theme-space-sm) + var(--al-theme-space-xs)) 0; /* 3 */
+    padding-inline: calc(var(--al-semantic-space-sm) + var(--al-semantic-space-xs)) 0; /* 3 */
     border: 0; /* 1 */
     overflow: visible;
     color: inherit;
-    background-color: var(--al-theme-color-background-transparent-default); /* 1 */
+    background-color: var(--al-semantic-color-transparent-none); /* 1 */
     translate: 0 -50%;
 
     &.al-is-visible {
@@ -174,11 +174,11 @@
   .al-c-side-nav-item__tooltip-chip {
     @include al-theme-typography-body-xs;
     display: block;
-    padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
-    color: var(--al-theme-color-content-neutral-default);
-    background-color: var(--al-theme-color-background-neutral-strong);
-    box-shadow: var(--al-theme-box-shadow-lg);
+    padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
+    color: var(--al-semantic-color-content);
+    background-color: var(--al-semantic-color-background-strong);
+    box-shadow: var(--al-semantic-effect-box-shadow-lg);
     white-space: nowrap;
   }
 
@@ -191,11 +191,11 @@
    */
   @media (forced-colors: active) {
     .al-is-current .al-c-side-nav-item__control {
-      border-inline-start: var(--al-theme-border-width-lg) solid;
+      border-inline-start: var(--al-semantic-border-width-lg) solid;
     }
 
     .al-c-side-nav-item__tooltip-chip {
-      border: var(--al-theme-border-width) solid;
+      border: var(--al-semantic-border-width) solid;
     }
   }
 }

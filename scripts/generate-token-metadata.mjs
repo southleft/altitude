@@ -152,6 +152,16 @@ function cssPropertiesFor(type, pathStr) {
   return TYPE_CSS_PROPERTIES[type] ?? [];
 }
 
+/** The longest ruled prefix of `family`, as its key (the dead-rule report needs the key, not the text). */
+function prefixRuleKey(family) {
+  const segs = family.split('.');
+  for (let i = segs.length - 1; i > 1; i -= 1) {
+    const key = segs.slice(0, i).join('.');
+    if (FAMILY_USAGE_RULES[key]) return key;
+  }
+  return undefined;
+}
+
 // ---------------------------------------------------------------- main walk
 
 function annotate(node, segs, ctx) {
@@ -189,14 +199,33 @@ function annotate(node, segs, ctx) {
     const axis = existing['org.altitude.axis'];
     if (axis) ext['org.altitude.axis'] = axis;
 
-    const usage = FAMILY_USAGE_RULES[family];
+    // AUTHORED tier-1 / tier-2 intent from the v3 token architecture
+    // (.altitude/TOKEN-ARCHITECTURE.md), carried verbatim for the same reason:
+    //   org.altitude.ramp     { generated: true } marks a ramp rung whose value
+    //                         scripts/tokens/gen-color-ramps.mjs derives
+    //   com.figma.expression  { function: "COMPOSE_COLOR", alpha } makes a
+    //                         translucent colour (the Workiva convention); the
+    //                         emitted value changes if it is dropped
+    //   org.altitude.brand    { reason } on a brand's tier-2 rebind; required
+    //                         by check:token-tiers (brand-rebind)
+    //   org.altitude.recipe   { property, fallback, negate } on a Tier 3 slot;
+    //                         the generated mixins change if it is dropped
+    for (const key of ['org.altitude.ramp', 'com.figma.expression', 'org.altitude.brand', 'org.altitude.recipe']) {
+      if (existing[key]) ext[key] = existing[key];
+    }
+
+    // Exact family first. A recipe (which nests parts and states) and the type
+    // scale (semantic.typography.<role>.<size>) are covered by one rule on
+    // their root, the longest ruled prefix.
+    const ruleKey = FAMILY_USAGE_RULES[family] ? family : /^(recipe|semantic\.typography)\./.test(family) ? prefixRuleKey(family) : undefined;
+    const usage = ruleKey && FAMILY_USAGE_RULES[ruleKey];
     // A family with no rule gets NO usage string and used to be dropped without
     // a word. That silence is what let the 2026-08 token rename leave 19
     // families / 184 tokens undocumented for a week. Collected here, failed on
     // in main().
     if (usage) {
       ext['org.primer.llm'] = { usage };
-      ctx.matchedFamilies.add(family);
+      ctx.matchedFamilies.add(ruleKey);
     } else {
       ctx.unmatchedFamilies.set(family, (ctx.unmatchedFamilies.get(family) ?? 0) + 1);
     }

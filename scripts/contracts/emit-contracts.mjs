@@ -56,6 +56,7 @@ import { CSS_TO_TOKEN } from '../figma-atoms/token-map.mjs';
 import { PLAN } from '../figma-atoms/plan.mjs';
 import { ARRANGEMENT_PRIMITIVES } from './figma/conventions.mjs';
 import { argOf } from '../lib/argv.mjs';
+import { recipeSlots, cssVar } from '../tokens/lib/recipes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..');
@@ -315,6 +316,12 @@ function conditionalTokenBinding(value) {
 function directDeclBindings(rule) {
   const out = {};
   rule.each((node) => {
+    // A recipe mixin (`@include al-recipe-…`) is declarations by another name:
+    // read its slots' semantic targets, as the browser resolves them unassigned.
+    if (node.type === 'atrule' && node.name === 'include') {
+      for (const [prop, binding] of Object.entries(recipeIncludeBindings(node.params))) out[prop] = binding;
+      return;
+    }
     if (node.type !== 'decl') return;
     if (node.prop === 'border') {
       const split = splitBorderShorthand(node.value);
@@ -330,6 +337,24 @@ function directDeclBindings(rule) {
     if (binding) out[node.prop] = binding;
   });
   return Object.keys(out).length ? sortedMap(out) : null;
+}
+
+/** `al-recipe-<mixin>[(…)]` -> { cssProp: tokenBinding } from the recipe source (.altitude/RECIPES.md). */
+let RECIPE_SLOTS;
+function recipeIncludeBindings(params) {
+  const mixin = String(params).trim().split('(')[0].trim();
+  if (!mixin.startsWith('al-recipe-')) return {};
+  if (!RECIPE_SLOTS) {
+    const dir = join(REPO_ROOT, 'libs/al-web-components/styles/tokens-dtcg/tier-03-recipe');
+    const files = existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))])) : {};
+    RECIPE_SLOTS = recipeSlots(files).slots;
+  }
+  const out = {};
+  for (const slot of RECIPE_SLOTS.filter((x) => x.mixin === mixin && !x.negate)) {
+    const suffix = slot.targets.map((t) => cssVar(t).slice('--al-'.length)).find((x) => CSS_TO_TOKEN[x]);
+    if (suffix) out[slot.property] = { code: `--al-${suffix}`, figma: CSS_TO_TOKEN[suffix].figma };
+  }
+  return out;
 }
 
 function sortedMap(obj) {

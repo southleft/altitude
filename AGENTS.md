@@ -86,7 +86,7 @@ confirmed positively (`figma.root.name` / `figma.fileKey` against
 | Process map — which commands, gates and docs apply to each kind of change | [`.altitude/WORKFLOWS.md`](./.altitude/WORKFLOWS.md) |
 | Token engine docs | [`.altitude/TOKENS.md`](./.altitude/TOKENS.md) |
 | Design-system projects (which Figma file each DS is checked against) | [`.altitude/ds-projects.json`](./.altitude/ds-projects.json) + [`.altitude/DS-PROJECTS.md`](./.altitude/DS-PROJECTS.md) — **parity is multi-project** (`--project <id>` or `DS_PROJECT`). Parity tooling reads file keys, manifest paths and names from the registry, never a literal (`pnpm run check:ds-projects`). |
-| Brand contract + token reachability map | [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) — **read before editing any `tier-2/brand/` file.** Several obvious overrides are inert (`--al-theme-typography-*`, `theme.space.{sm,md,lg}`, `theme.border.radius.sm`: §1.2, §4, §6). A *new* brand is the checklist in § 9 (no scaffold; `altitude_generate_theme` is not one). A brand reaches a page as `project/<brand>.css`; `<al-theme>` has no `brand` attribute. |
+| Brand contract + token reachability map | [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) — **read before editing any `tier-02-semantic/brand/` file.** Several obvious overrides are inert (the `semantic.typography` atoms — type moves through the role scale, §2; `semantic.space.{sm,md,lg}`, owned by the density axis; the rest of §1.2 and §6). A *new* brand is the checklist in § 9 (no scaffold; `altitude_generate_theme` is not one). A brand reaches a page as `project/<brand>.css`; `<al-theme>` has no `brand` attribute. |
 | Build pipeline docs | [`.altitude/BUILD.md`](./.altitude/BUILD.md) |
 | Pinned target versions | [`.altitude/targets.json`](./.altitude/targets.json) |
 | Migration manifest | [`.altitude/migration.json`](./.altitude/migration.json) |
@@ -122,7 +122,7 @@ to commit.
 `pnpm lint:styles` (Stylelint, `stylelint.config.mjs`, over every `.scss` in `libs/` and `apps/`)
 fails on two mistakes that render without an error: **a literal colour** in a colour property
 (`color: #4375ff` looks right but does not move with a brand, a mode or a contrast setting), and
-**a hallucinated token name** (`var(--al-theme-focus-ring-color)` falls back silently; the rule
+**a hallucinated token name** (`var(--al-semantic-focus-ring-color)` falls back silently; the rule
 reads the real names from `.altitude/ai-readiness/tokens-digest.json`). `pnpm lint:styles:report`
 adds the sites' hand-written `.css`, whose pre-existing violations are reported, never disabled;
 `pnpm gate:styles-new` holds the line there by checking only the lines a branch changed.
@@ -195,17 +195,12 @@ For a web component (`libs/al-web-components/components/<name>/`):
    `@csspart`, `@cssproperty` tags, which the CEM picks up (the legacy
    `* - **slot**:` prose form is gone, and `check:jsdoc` fails on it).
 
-   **`@cssproperty` documents the component's OWN override surface** — the
-   `--al-<component>-<role>` variables a consumer sets to customize one instance —
-   never the `--al-theme-*` tokens it merely consumes (that pollutes the manifest and
-   the digest built from it). `<al-chip>` declares `--al-chip-background`; the
-   `--al-theme-color-background-transparent-default` it falls back to is not its own.
-
-   **A new owned hook is INTENTIONALLY absent from the tokens digest.** The digest
-   forbids fabricated `--al-theme-*` names, not new hooks: a consumed theme token must
-   exist in it (it is the contract), while an owned hook (`--al-stat-value-color`) is
-   declared by the component, documented via `@cssproperty` and wired in SCSS with a
-   `var(--al-theme-*, …)` fallback. Its absence from the digest is correct — emit it.
+   **Never write a component hook.** The build generates `--al-component-*` around
+   every token-valued declaration and lists it in the CEM
+   (`.altitude/COMPONENT-TOKENS.md`). Write SCSS against semantic tokens and recipe
+   mixins only. `@cssproperty` is for a v2 hook that still exists
+   (`--al-chip-background`) or a mechanism variable a consumer sets; never for a
+   token the component merely reads.
 5. Styles imported from the sibling `.scss` and exposed via
    `static get styles() { return unsafeCSS(styles.toString()); }`.
    The Vite build re-routes `*.scss` → `*.scss?inline` automatically.
@@ -330,8 +325,8 @@ Not lint-enforced yet, but used across every shipped component — mirror them:
 | **blocker** | **Boolean property names** | Prefix with `is*` (state) or `has*` (capability) | `isDisabled`, `isPressed`, `isExpanded`, `hasBadge` |
 | **blocker** | **Event names** | Camel-case `on<Component><Action>` | `onChipClose`, `onMenuItemSelect`, `onAccordionPanelOpen` / `onAccordionPanelClose` |
 | **blocker** | **Event dispatch** | Use `this.dispatch({ eventName, e, detailObj })` — the ALElement helper, not raw `dispatchEvent` | see "ALElement public API" below |
-| **enhancement** | **Component-tier CSS variables** | **OPTIONAL.** Read `--al-theme-*` tokens directly, unless the component needs a *named, documented override surface*: then add `--al-<component>-<role>` with a `var(--al-theme-*, …)` fallback and declare it with `@cssproperty` (rule 4). `al-chip` exposes `--al-chip-background` / `--al-chip-color` / `--al-chip-border` …; `al-stat` only `--al-stat-value-color`. Absence is NOT a violation. | `var(--al-chip-background, var(--al-theme-color-background-transparent-default))` for an owned hook; bare `var(--al-theme-color-content-neutral-weak)` where none is needed |
-| **blocker** | **Typography** | Set type via the `al-theme-typography-*` mixins (`libs/al-web-components/styles/core/mixins/typography.scss`) — never hand-assembled from raw `--al-font-size-*` / `--al-font-weight-*` / `--al-line-height-*` primitives. | `@include al-theme-typography-heading-md-bold;` |
+| **blocker** | **No hand-written hooks** | Read `--al-semantic-*` tokens and wear recipe mixins; the build generates the `--al-component-*` override surface (rule 4). Do not add a new `--al-<component>-<role>` hook. | `background-color: var(--al-semantic-color-background-primary)`; the build makes it `var(--al-component-<name>-background, …)` |
+| **blocker** | **Typography** | Set type via the `al-theme-typography-*` mixins (the typography recipe, `libs/al-web-components/styles/core/mixins/typography.scss`) — never hand-assembled from `--al-semantic-typography-*` atoms or `--al-primitive-*` values. | `@include al-theme-typography-heading-md-bold;` |
 | **blocker** | **BEM class prefix** | `al-c-<component>` for the root element, `al-c-<component>__<part>` for parts, `al-c-<component>--<modifier>` for variants | `.al-c-button`, `.al-c-button__icon`, `.al-c-button--secondary` |
 | **blocker** | **SCSS cascade layer** | Wrap every rule in `@layer al.component { … }` so consumers can override via the `al.override` layer | (see `components/divider/divider.scss`) |
 | **blocker** | **SCSS module imports** | `@use '../../styles/component' as *;` (modern Sass module system — no `@import`) | top of every leaf component .scss |
@@ -396,8 +391,8 @@ nice-to-have, and its absence is NOT a violation — do not flag it in reviews.
 | **blocker** | **Boolean props (when owning state)** | `isDismissible: boolean` (capability) + `isDismissed: boolean` (state) — the `is*` prefix applies. |
 | **blocker** | **Close event** | `this.dispatch({ eventName: 'onChipClose' })` (use ALElement's dispatch — bubbles + composed). Mirror the tag name in the event: an `al-<name>` atom dispatches `on<Name>Close`. |
 | **blocker** | **Focus ring** | `&:focus-visible { @include al-focus; }` on the inner clickable element. Never re-author an outline rule. |
-| **blocker** | **Padding / radius / color tokens** | Read tokens, through an owned hook where the atom has one. `al-chip` today: `padding: var(--al-chip-padding, 0 var(--al-theme-space-sm));`, `border-radius: var(--al-chip-border-radius, var(--al-theme-border-radius-pill));` (NOT `--al-theme-border-radius-round` — that's `50%` = circle, not pill), `color: var(--al-chip-color, var(--al-theme-color-content-neutral-default));`. Token names must verify against the digest. |
-| **blocker** | **Internal gap** | `gap: var(--al-theme-space-xs);` |
+| **blocker** | **Padding / radius / color tokens** | Read semantic tokens; the build wraps each declaration in its generated `--al-component-*` hook. `al-chip` today: `padding: var(--al-chip-padding, 0 var(--al-semantic-space-sm));`, `border-radius: var(--al-chip-border-radius, var(--al-semantic-border-radius-pill));` (NOT `--al-semantic-border-radius-round` — that's `50%` = circle, not pill), `color: var(--al-chip-color, var(--al-semantic-color-content));`. The `--al-chip-*` hooks are v2 and kept inside the generated chain; a new atom does not add one. Token names must verify against the digest. |
+| **blocker** | **Internal gap** | `gap: var(--al-semantic-space-xs);` |
 | **blocker** | **Hide-when-dismissed** | `.al-is-dismissed { display: none; }` inside `@layer al.component { … }`. (Only required when owning `isDismissed`; controlled-close hosts skip this.) |
 | **enhancement** | **Close keyboard** | A keydown handler on the host: if `this.isDismissible` and `e.code` is `Escape`, `Delete` or `Backspace`, call `close()` (what `al-chip` does). Nice-to-have for keyboard parity; not a review-blocker if absent on a small atom. |
 | **enhancement** | **Close icon composition** | Compose `<al-icon name="x">` registered via `register({ elements: [[ALIcon.el, ALIcon]], suffix })` + `unsafeStatic` (see "Two registration helpers" above), with an accessible name on the surrounding button. The component may instead accept the icon via a slot — both are sanctioned. (Was `<al-icon-close>`; that element still renders, but `name=` is the canonical form for new code — see "Icon system".) |
@@ -632,7 +627,7 @@ at `/docs/utilities` (and `.md`).
 
 | Family | Class | Notes |
 |---|---|---|
-| **Spacing** | `al-u-gap`, `al-u-gap-{xxxs\|xxs\|xs\|sm\|md\|lg\|xl\|xxl\|xxxl\|super\|none}` | Vertical stack (flex column) with the named `--al-theme-space-*` gap. Single hyphen: `al-u-gap-sm`, not `al-u-gap--sm`. |
+| **Spacing** | `al-u-gap`, `al-u-gap-{xxxs\|xxs\|xs\|sm\|md\|lg\|xl\|xxl\|xxxl\|super\|none}` | Vertical stack (flex column) with the named `--al-semantic-space-*` gap (`xxxs` reads `space-3xs`, `xxs` reads `space-2xs`). Single hyphen: `al-u-gap-sm`, not `al-u-gap--sm`. |
 | Spacing | `al-u-gap--row` | Modifier — combine with an `al-u-gap-*` size to switch to a horizontal row (centred on the cross axis) |
 | Spacing | `al-u-flex-direction-row` | Standalone row flex without changing gap |
 | **Grid** | `al-u-grid` | Grid container; 12 equal `minmax(0, 1fr)` tracks once it holds an `.al-u-grid__item` (the column count is the Sass `$grid-cols`, not a custom property) |
@@ -673,9 +668,11 @@ drift; a hand-typed copy of it here did, twice.
 
 | Question | Digest field |
 |---|---|
-| Which emphasis rungs does `--al-theme-color-content-<role>-*` have? | `conventions.contentColorSuffixesByRole` |
+| Which emphasis rungs does `--al-semantic-color-content-<role>-*` have? | `conventions.contentColorSuffixesByRole` |
 | … `background-<role>-*` / `border-<role>-*`? | `conventions.backgroundColorSuffixesByRole` / `borderColorSuffixesByRole` |
 | Font-size stops, font-weight names | `conventions.fontSizeStops` / `fontWeightNames` |
+| The four tiers and who may read each | `conventions.tiers` |
+| A v2 name's successor | `conventions.legacyNames` |
 | Names observed being invented | `conventions.notExistDoNotInvent` |
 | Rungs that resolve to the same colour in a brand + mode | `palette.collapsedLadders` |
 
@@ -683,28 +680,23 @@ drift; a hand-typed copy of it here did, twice.
 node -e "console.log(require('./.altitude/ai-readiness/tokens-digest.json').conventions.contentColorSuffixesByRole)"
 ```
 
-What the colour fields said when last checked (2026-11-29) — the digest wins if
-they disagree. The roles are `neutral`, `primary`, `secondary`, `tertiary`,
-`info`, `success`, `warning`, `danger`, `inverse`, `disabled`, plus `transparent`
-for backgrounds. The rungs run `faint` → `weak` → `default` → `strong` → `bold`,
-and not every role ships every rung: `content-neutral` has only `faint`, `weak`
-and `default`; `inverse` has `default` and `strong` (`border-inverse` only
-`default`); `disabled` only `default`. There is no rung-less name — write
-`--al-theme-color-content-neutral-default`, never
-`--al-theme-color-content-neutral`. The role once called `default` is `neutral`
-(MIGRATION.md §11). **`content-<role>-weak` is the ink painted ON
-`background-<role>-default`** (a filled button's or badge's label), not a muted
-tint of the hue (`conventions.inkNamingWarning`). The other families — font size
-and weight, border width and radius, spacing, animation, the focus ring — are
+Last checked 2026-12-04; the digest wins. Tokens are v3 (four tiers:
+[`.altitude/TOKEN-ARCHITECTURE.md`](./.altitude/TOKEN-ARCHITECTURE.md)). Roles:
+`neutral` (unnamed: `--al-semantic-color-content`), `primary`, `secondary`,
+`info`, `success`, `warning`, `danger`, `disabled`. Ladder: `weakest … weak · @
+· strong … strongest`; `@` has no suffix, so never write `…-default`. The ink
+on `background-<role>` is `content-on-<role>` (`conventions.inkNaming`). Hover
+and pressed are overlay films (`--al-semantic-color-interaction-*`). No
+`inverse` (apply the other scheme), `tertiary` or `error` (`danger`). v2
+`--al-theme-*` names resolve until the v3 release but fail `lint:styles`;
+successors are in `MIGRATION.md` §12. The other families — font size and
+weight, border width and radius, spacing, animation, the focus ring — are
 tabulated in [`.altitude/TOKENS.md` § "Token families at a glance"](./.altitude/TOKENS.md#token-families-at-a-glance).
 
-**Do not invent** — the digest's `notExistDoNotInvent` list:
-`--al-theme-focus-ring-*` (the real colour is `--al-theme-color-focus-ring`;
-draw the ring with the `al-focus` mixin),
-`--al-theme-transition-duration-*` (use `--al-animation-duration-*`),
-`--al-theme-color-content-neutral-bold` and
-`--al-theme-color-content-default-weaker`. T-shirt font sizes
-(`--al-font-size-sm` …) do not exist: the scale is numeric.
+**Do not invent** (`notExistDoNotInvent`): `*-faint` / `*-bold` (v2 ladder),
+or `var(--al-recipe-*)` (wear the mixin). The focus ring colour is
+`--al-semantic-color-border-focus-ring`; draw it with `al-focus`. Font sizes
+run `2xs` … `4xl`, `@` = 16px.
 
 When in doubt: `grep -c "<your-token-name>" libs/al-web-components/styles/dist/tokens.json`
 (after `build:tokens`), or read the docs site's `/docs/llms-tokens.txt`, before you ship it.
@@ -765,4 +757,4 @@ defensively.
 - Don't hand-write `--al-*` token values into a stylesheet (`:root { --al-… }` or
   anywhere else). Token values come only from the generated bundles —
   `css/main.css` and `project/<id>.css`, built from `tokens-dtcg/` — and a
-  component's own override surface is its documented `--al-<component>-*` hooks.
+  component's override surface is its generated `--al-component-*` hooks.

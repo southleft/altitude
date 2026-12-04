@@ -151,19 +151,19 @@ and arrow-key navigation in `<al-tabs>` skips over it.
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
+| background-color | `--al-semantic-color-transparent-none` | `theme/color/transparent/none` |
 
 #### `disabled`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| opacity | `--al-theme-opacity-disabled` | `theme/opacity/disabled` |
+| opacity | `--al-semantic-opacity-disabled` | `theme/opacity/disabled` |
 
 #### `hover`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
+| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
 
 ## Code
 

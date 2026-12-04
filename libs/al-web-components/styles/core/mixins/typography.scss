@@ -1,497 +1,369 @@
 /* ------------------------------------*\
-  #TYPOGRAPHY TIER-1 MIXINS
+  #TYPOGRAPHY MIXINS
 \*------------------------------------ */
 
 /**
- * Each preset is a CSS `font` shorthand plus its tracking.
+ * The type presets, worn through the typography recipe (tokens-dtcg/
+ * tier-03-recipe/typography.json; .altitude/RECIPES.md). Each preset is its
+ * scale (family, size, line-height: al-recipe-typography-<preset>) plus one
+ * weight (weight and tracking: al-recipe-typography-<preset>-<weight>), set as
+ * longhands, so one slot can be reassigned and tracking needs no companion.
  *
- * `font` can only carry style/variant/weight/stretch/size/line-height/family.
- * The composite typography token also authors `letterSpacing` (and
- * `textDecoration`), which the shorthand cannot express — so the token
- * pipeline emits a companion `--al-typography-preset-<n>[-bold]-letter-spacing`
- * custom property alongside each preset, and these mixins are what read it.
- * Before that, every `letterSpacing` the designers authored was dropped by
- * `formatTypographyValue` and had no effect on any rendered page.
+ * Headings and display type step down one preset below the md breakpoint. The
+ * step-down swaps only the scale, so a weight variant keeps its weight and
+ * tracking there without !important (the v2 shorthand reset both).
  *
- * There is no CSS fallback on these reads, deliberately: the pipeline emits a
- * companion for EVERY preset, including the ones whose authored tracking is
- * zero (as the keyword `normal`), so a brand can restate any of them. Declaring
- * letter-spacing on every preset rather than only the tracked ones matters
- * because the `font` shorthand does not reset `letter-spacing` — without it a
- * preset used inside a tracked ancestor would inherit that ancestor's tracking.
- *
- * The `!important` on the bold tracking mirrors the `font-weight` above it and
- * exists for the same reason: Sass hoists the responsive @media block after the
- * flat declarations, so without it a bold preset would pick up the SMALLER
- * regular preset's tracking below the md breakpoint.
+ * `al-theme-typography-*` is the name components use; `al-typography-preset-*`
+ * is the v2 tier-1 name, kept as an alias through v3.
  */
 
-@use '../variables' as *;
+@use "../variables" as *;
+@use "./recipes" as *;
 
-@mixin al-typography-preset-body-xs($responsive: true) {
-  font: var(--al-typography-preset-body-xs);
-  letter-spacing: var(--al-typography-preset-body-xs-letter-spacing);
+// What the v2 `font` shorthand reset besides the five recipe properties, so a
+// preset still clears an inherited italic or small-caps as it did.
+@mixin -al-font-reset {
+  font-style: normal;
+  font-variant: normal;
+  font-stretch: normal;
 }
-
-@mixin al-typography-preset-body-xs-bold {
-  @include al-typography-preset-body-xs();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-body-xs-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-body-sm($responsive: true) {
-  font: var(--al-typography-preset-body-sm);
-  letter-spacing: var(--al-typography-preset-body-sm-letter-spacing);
-}
-
-@mixin al-typography-preset-body-sm-bold {
-  @include al-typography-preset-body-sm();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-body-sm-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-body-md($responsive: true) {
-  font: var(--al-typography-preset-body-md);
-  letter-spacing: var(--al-typography-preset-body-md-letter-spacing);
-}
-
-@mixin al-typography-preset-body-md-bold {
-  @include al-typography-preset-body-md();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-body-md-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-body-lg($responsive: true) {
-  font: var(--al-typography-preset-body-lg);
-  letter-spacing: var(--al-typography-preset-body-lg-letter-spacing);
-}
-
-@mixin al-typography-preset-body-lg-bold {
-  @include al-typography-preset-body-lg();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-body-lg-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-heading-sm($responsive: true) {
-  font: var(--al-typography-preset-heading-sm);
-  letter-spacing: var(--al-typography-preset-heading-sm-letter-spacing);
-
-  @if $responsive == true {
-    @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-typography-preset-body-lg);
-      letter-spacing: var(--al-typography-preset-body-lg-letter-spacing);
-    }
-  }
-}
-
-@mixin al-typography-preset-heading-sm-bold {
-  @include al-typography-preset-heading-sm();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-heading-sm-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-heading-md($responsive: true) {
-  font: var(--al-typography-preset-heading-md);
-  letter-spacing: var(--al-typography-preset-heading-md-letter-spacing);
-
-  @if $responsive == true {
-    @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-typography-preset-heading-sm);
-      letter-spacing: var(--al-typography-preset-heading-sm-letter-spacing);
-    }
-  }
-}
-
-@mixin al-typography-preset-heading-md-bold {
-  @include al-typography-preset-heading-md();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-heading-md-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-heading-lg($responsive: true) {
-  font: var(--al-typography-preset-heading-lg);
-  letter-spacing: var(--al-typography-preset-heading-lg-letter-spacing);
-
-  @if $responsive == true {
-    @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-typography-preset-heading-md);
-      letter-spacing: var(--al-typography-preset-heading-md-letter-spacing);
-    }
-  }
-}
-
-@mixin al-typography-preset-heading-lg-bold {
-  @include al-typography-preset-heading-lg();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-heading-lg-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-display-sm($responsive: true) {
-  font: var(--al-typography-preset-display-sm);
-  letter-spacing: var(--al-typography-preset-display-sm-letter-spacing);
-
-  @if $responsive == true {
-    @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-typography-preset-heading-lg);
-      letter-spacing: var(--al-typography-preset-heading-lg-letter-spacing);
-    }
-  }
-}
-
-@mixin al-typography-preset-display-sm-bold {
-  @include al-typography-preset-display-sm();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-display-sm-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-display-md($responsive: true) {
-  font: var(--al-typography-preset-display-md);
-  letter-spacing: var(--al-typography-preset-display-md-letter-spacing);
-
-  @if $responsive == true {
-    @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-typography-preset-display-sm);
-      letter-spacing: var(--al-typography-preset-display-sm-letter-spacing);
-    }
-  }
-}
-
-@mixin al-typography-preset-display-md-bold {
-  @include al-typography-preset-display-md();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-display-md-bold-letter-spacing) !important;
-}
-
-@mixin al-typography-preset-display-lg($responsive: true) {
-  font: var(--al-typography-preset-display-lg);
-  letter-spacing: var(--al-typography-preset-display-lg-letter-spacing);
-
-  @if $responsive == true {
-    @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-typography-preset-display-md);
-      letter-spacing: var(--al-typography-preset-display-md-letter-spacing);
-    }
-  }
-}
-
-@mixin al-typography-preset-display-lg-bold {
-  @include al-typography-preset-display-lg();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-typography-preset-display-lg-bold-letter-spacing) !important;
-}
-
-/* ------------------------------------*\
-  #TYPOGRAPHY TIER-2 MIXINS
-\*------------------------------------ */
-
-/**
- * The SEMANTIC type scale, and the layer 109 component call sites actually use.
- *
- * These read the tier-2 custom properties directly. They used to delegate to
- * the tier-1 preset mixins (`@include al-typography-preset-heading-lg`), which made the
- * semantic layer a BUILD-TIME indirection: every component compiled down to
- * `font: var(--al-typography-preset-heading-lg)`, so the tier-2 custom properties had
- * one `var()` reader in the whole repo (`styles/core/base.scss`) and a brand
- * restating `--al-theme-typography-heading-lg` on its `<al-theme>` host changed
- * nothing. Reading the tier-2 name keeps the same resolved value -- each tier-2
- * token is a whole-string alias of the tier-1 preset that used to be inlined --
- * but resolves it at RUNTIME, where the brand/mode cascade can reach it.
- *
- * The responsive step-down is expressed in tier-2 names too. It is the same
- * ladder the tier-1 mixins encoded (20->18, 24->20, 36->24, 40->36, 44->40,
- * 48->44); every one of those targets happens to have a tier-2 name, so this
- * is a rename of the existing behaviour, not a new design decision.
- */
-
-/**
- * Body
- */
 
 @mixin al-theme-typography-body-xs($responsive: true) {
-  font: var(--al-theme-typography-body-xs);
-  letter-spacing: var(--al-theme-typography-body-xs-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-body-xs;
+  @include al-recipe-typography-body-xs-regular;
 }
 
 @mixin al-theme-typography-body-xs-medium {
   @include al-theme-typography-body-xs();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-body-xs-medium-letter-spacing) !important;
+  @include al-recipe-typography-body-xs-medium;
 }
 
 @mixin al-theme-typography-body-xs-semibold {
   @include al-theme-typography-body-xs();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-body-xs-semibold-letter-spacing) !important;
+  @include al-recipe-typography-body-xs-semibold;
 }
 
 @mixin al-theme-typography-body-xs-bold {
   @include al-theme-typography-body-xs();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-body-xs-bold-letter-spacing) !important;
+  @include al-recipe-typography-body-xs-bold;
 }
 
 @mixin al-theme-typography-body-sm($responsive: true) {
-  font: var(--al-theme-typography-body-sm);
-  letter-spacing: var(--al-theme-typography-body-sm-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-body-sm;
+  @include al-recipe-typography-body-sm-regular;
 }
 
 @mixin al-theme-typography-body-sm-medium {
   @include al-theme-typography-body-sm();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-body-sm-medium-letter-spacing) !important;
+  @include al-recipe-typography-body-sm-medium;
 }
 
 @mixin al-theme-typography-body-sm-semibold {
   @include al-theme-typography-body-sm();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-body-sm-semibold-letter-spacing) !important;
+  @include al-recipe-typography-body-sm-semibold;
 }
 
 @mixin al-theme-typography-body-sm-bold {
   @include al-theme-typography-body-sm();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-body-sm-bold-letter-spacing) !important;
+  @include al-recipe-typography-body-sm-bold;
 }
 
 @mixin al-theme-typography-body-md($responsive: true) {
-  font: var(--al-theme-typography-body-md);
-  letter-spacing: var(--al-theme-typography-body-md-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-body-md;
+  @include al-recipe-typography-body-md-regular;
 }
 
 @mixin al-theme-typography-body-md-medium {
   @include al-theme-typography-body-md();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-body-md-medium-letter-spacing) !important;
+  @include al-recipe-typography-body-md-medium;
 }
 
 @mixin al-theme-typography-body-md-semibold {
   @include al-theme-typography-body-md();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-body-md-semibold-letter-spacing) !important;
+  @include al-recipe-typography-body-md-semibold;
 }
 
 @mixin al-theme-typography-body-md-bold {
   @include al-theme-typography-body-md();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-body-md-bold-letter-spacing) !important;
+  @include al-recipe-typography-body-md-bold;
 }
 
 @mixin al-theme-typography-body-lg($responsive: true) {
-  font: var(--al-theme-typography-body-lg);
-  letter-spacing: var(--al-theme-typography-body-lg-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-body-lg;
+  @include al-recipe-typography-body-lg-regular;
 }
 
 @mixin al-theme-typography-body-lg-medium {
   @include al-theme-typography-body-lg();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-body-lg-medium-letter-spacing) !important;
+  @include al-recipe-typography-body-lg-medium;
 }
 
 @mixin al-theme-typography-body-lg-semibold {
   @include al-theme-typography-body-lg();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-body-lg-semibold-letter-spacing) !important;
+  @include al-recipe-typography-body-lg-semibold;
 }
 
 @mixin al-theme-typography-body-lg-bold {
   @include al-theme-typography-body-lg();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-body-lg-bold-letter-spacing) !important;
+  @include al-recipe-typography-body-lg-bold;
 }
 
-/**
- * Heading
- */
-
 @mixin al-theme-typography-heading-sm($responsive: true) {
-  font: var(--al-theme-typography-heading-sm);
-  letter-spacing: var(--al-theme-typography-heading-sm-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-heading-sm;
+  @include al-recipe-typography-heading-sm-regular;
 
   @if $responsive == true {
     @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-theme-typography-body-lg);
-      letter-spacing: var(--al-theme-typography-body-lg-letter-spacing);
+      @include al-recipe-typography-body-lg;
     }
   }
 }
 
 @mixin al-theme-typography-heading-sm-medium {
   @include al-theme-typography-heading-sm();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-heading-sm-medium-letter-spacing) !important;
+  @include al-recipe-typography-heading-sm-medium;
 }
 
 @mixin al-theme-typography-heading-sm-semibold {
   @include al-theme-typography-heading-sm();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-heading-sm-semibold-letter-spacing) !important;
+  @include al-recipe-typography-heading-sm-semibold;
 }
 
 @mixin al-theme-typography-heading-sm-bold {
   @include al-theme-typography-heading-sm();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-heading-sm-bold-letter-spacing) !important;
+  @include al-recipe-typography-heading-sm-bold;
 }
 
 @mixin al-theme-typography-heading-md($responsive: true) {
-  font: var(--al-theme-typography-heading-md);
-  letter-spacing: var(--al-theme-typography-heading-md-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-heading-md;
+  @include al-recipe-typography-heading-md-regular;
 
   @if $responsive == true {
     @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-theme-typography-heading-sm);
-      letter-spacing: var(--al-theme-typography-heading-sm-letter-spacing);
+      @include al-recipe-typography-heading-sm;
     }
   }
 }
 
 @mixin al-theme-typography-heading-md-medium {
   @include al-theme-typography-heading-md();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-heading-md-medium-letter-spacing) !important;
+  @include al-recipe-typography-heading-md-medium;
 }
 
 @mixin al-theme-typography-heading-md-semibold {
   @include al-theme-typography-heading-md();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-heading-md-semibold-letter-spacing) !important;
+  @include al-recipe-typography-heading-md-semibold;
 }
 
 @mixin al-theme-typography-heading-md-bold {
   @include al-theme-typography-heading-md();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-heading-md-bold-letter-spacing) !important;
+  @include al-recipe-typography-heading-md-bold;
 }
 
 @mixin al-theme-typography-heading-lg($responsive: true) {
-  font: var(--al-theme-typography-heading-lg);
-  letter-spacing: var(--al-theme-typography-heading-lg-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-heading-lg;
+  @include al-recipe-typography-heading-lg-regular;
 
   @if $responsive == true {
     @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-theme-typography-heading-md);
-      letter-spacing: var(--al-theme-typography-heading-md-letter-spacing);
+      @include al-recipe-typography-heading-md;
     }
   }
 }
 
 @mixin al-theme-typography-heading-lg-medium {
   @include al-theme-typography-heading-lg();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-heading-lg-medium-letter-spacing) !important;
+  @include al-recipe-typography-heading-lg-medium;
 }
 
 @mixin al-theme-typography-heading-lg-semibold {
   @include al-theme-typography-heading-lg();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-heading-lg-semibold-letter-spacing) !important;
+  @include al-recipe-typography-heading-lg-semibold;
 }
 
 @mixin al-theme-typography-heading-lg-bold {
   @include al-theme-typography-heading-lg();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-heading-lg-bold-letter-spacing) !important;
+  @include al-recipe-typography-heading-lg-bold;
 }
 
-/**
- * Display
- */
-
 @mixin al-theme-typography-display-sm($responsive: true) {
-  font: var(--al-theme-typography-display-sm);
-  letter-spacing: var(--al-theme-typography-display-sm-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-display-sm;
+  @include al-recipe-typography-display-sm-regular;
 
   @if $responsive == true {
     @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-theme-typography-heading-lg);
-      letter-spacing: var(--al-theme-typography-heading-lg-letter-spacing);
+      @include al-recipe-typography-heading-lg;
     }
   }
 }
 
 @mixin al-theme-typography-display-sm-medium {
   @include al-theme-typography-display-sm();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-display-sm-medium-letter-spacing) !important;
+  @include al-recipe-typography-display-sm-medium;
 }
 
 @mixin al-theme-typography-display-sm-semibold {
   @include al-theme-typography-display-sm();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-display-sm-semibold-letter-spacing) !important;
+  @include al-recipe-typography-display-sm-semibold;
 }
 
 @mixin al-theme-typography-display-sm-bold {
   @include al-theme-typography-display-sm();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-display-sm-bold-letter-spacing) !important;
+  @include al-recipe-typography-display-sm-bold;
 }
 
 @mixin al-theme-typography-display-md($responsive: true) {
-  font: var(--al-theme-typography-display-md);
-  letter-spacing: var(--al-theme-typography-display-md-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-display-md;
+  @include al-recipe-typography-display-md-regular;
 
   @if $responsive == true {
     @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-theme-typography-display-sm);
-      letter-spacing: var(--al-theme-typography-display-sm-letter-spacing);
+      @include al-recipe-typography-display-sm;
     }
   }
 }
 
 @mixin al-theme-typography-display-md-medium {
   @include al-theme-typography-display-md();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-display-md-medium-letter-spacing) !important;
+  @include al-recipe-typography-display-md-medium;
 }
 
 @mixin al-theme-typography-display-md-semibold {
   @include al-theme-typography-display-md();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-display-md-semibold-letter-spacing) !important;
+  @include al-recipe-typography-display-md-semibold;
 }
 
 @mixin al-theme-typography-display-md-bold {
   @include al-theme-typography-display-md();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-display-md-bold-letter-spacing) !important;
+  @include al-recipe-typography-display-md-bold;
 }
 
 @mixin al-theme-typography-display-lg($responsive: true) {
-  font: var(--al-theme-typography-display-lg);
-  letter-spacing: var(--al-theme-typography-display-lg-letter-spacing);
+  @include -al-font-reset;
+  @include al-recipe-typography-display-lg;
+  @include al-recipe-typography-display-lg-regular;
 
   @if $responsive == true {
     @media all and (max-width: $al-breakpoint-md) {
-      font: var(--al-theme-typography-display-md);
-      letter-spacing: var(--al-theme-typography-display-md-letter-spacing);
+      @include al-recipe-typography-display-md;
     }
   }
 }
 
 @mixin al-theme-typography-display-lg-medium {
   @include al-theme-typography-display-lg();
-  font-weight: var(--al-font-weight-medium) !important;
-  letter-spacing: var(--al-theme-typography-display-lg-medium-letter-spacing) !important;
+  @include al-recipe-typography-display-lg-medium;
 }
 
 @mixin al-theme-typography-display-lg-semibold {
   @include al-theme-typography-display-lg();
-  font-weight: var(--al-font-weight-semibold) !important;
-  letter-spacing: var(--al-theme-typography-display-lg-semibold-letter-spacing) !important;
+  @include al-recipe-typography-display-lg-semibold;
 }
 
 @mixin al-theme-typography-display-lg-bold {
   @include al-theme-typography-display-lg();
-  font-weight: var(--al-font-weight-bold) !important;
-  letter-spacing: var(--al-theme-typography-display-lg-bold-letter-spacing) !important;
+  @include al-recipe-typography-display-lg-bold;
 }
 
-// ------------------------------------
-//   #NUMERIC FIGURES
-// ------------------------------------
-// (Silent `//` and `///` comments on purpose: this file is forwarded into every
-// component stylesheet, and the built bundles keep loud comments.)
+/// The overline (metadata) layer: mono, small, uppercase, tracked wider —
+/// table column headers, token names, timestamps. One weight (semibold).
+@mixin al-theme-typography-overline-sm {
+  @include -al-font-reset;
+  @include al-recipe-typography-overline-sm;
+  @include al-recipe-typography-overline-sm-semibold;
+  text-transform: uppercase;
+}
+
+// v2 tier-1 names (al-typography-preset-*): aliases through v3.
+
+@mixin al-typography-preset-body-xs($responsive: true) {
+  @include al-theme-typography-body-xs($responsive);
+}
+
+@mixin al-typography-preset-body-xs-bold {
+  @include al-theme-typography-body-xs-bold;
+}
+
+@mixin al-typography-preset-body-sm($responsive: true) {
+  @include al-theme-typography-body-sm($responsive);
+}
+
+@mixin al-typography-preset-body-sm-bold {
+  @include al-theme-typography-body-sm-bold;
+}
+
+@mixin al-typography-preset-body-md($responsive: true) {
+  @include al-theme-typography-body-md($responsive);
+}
+
+@mixin al-typography-preset-body-md-bold {
+  @include al-theme-typography-body-md-bold;
+}
+
+@mixin al-typography-preset-body-lg($responsive: true) {
+  @include al-theme-typography-body-lg($responsive);
+}
+
+@mixin al-typography-preset-body-lg-bold {
+  @include al-theme-typography-body-lg-bold;
+}
+
+@mixin al-typography-preset-heading-sm($responsive: true) {
+  @include al-theme-typography-heading-sm($responsive);
+}
+
+@mixin al-typography-preset-heading-sm-bold {
+  @include al-theme-typography-heading-sm-bold;
+}
+
+@mixin al-typography-preset-heading-md($responsive: true) {
+  @include al-theme-typography-heading-md($responsive);
+}
+
+@mixin al-typography-preset-heading-md-bold {
+  @include al-theme-typography-heading-md-bold;
+}
+
+@mixin al-typography-preset-heading-lg($responsive: true) {
+  @include al-theme-typography-heading-lg($responsive);
+}
+
+@mixin al-typography-preset-heading-lg-bold {
+  @include al-theme-typography-heading-lg-bold;
+}
+
+@mixin al-typography-preset-display-sm($responsive: true) {
+  @include al-theme-typography-display-sm($responsive);
+}
+
+@mixin al-typography-preset-display-sm-bold {
+  @include al-theme-typography-display-sm-bold;
+}
+
+@mixin al-typography-preset-display-md($responsive: true) {
+  @include al-theme-typography-display-md($responsive);
+}
+
+@mixin al-typography-preset-display-md-bold {
+  @include al-theme-typography-display-md-bold;
+}
+
+@mixin al-typography-preset-display-lg($responsive: true) {
+  @include al-theme-typography-display-lg($responsive);
+}
+
+@mixin al-typography-preset-display-lg-bold {
+  @include al-theme-typography-display-lg-bold;
+}
 
 /// Tabular figures: every digit takes the same advance, so numbers compared
 /// down a column (prices, quantities, P/L, timestamps, chart ticks) line up on
@@ -499,8 +371,9 @@
 /// Public Sans ships the `tnum` feature: measured "111111" at 78px against
 /// "000000" at 116px proportional, both 134px tabular.
 ///
-/// Include it AFTER any typography mixin in the same rule. Those use the `font`
-/// shorthand, and `font` resets `font-variant-numeric` to `normal`.
+/// Include it AFTER any typography mixin in the same rule. Those reset
+/// `font-variant` (as the v2 `font` shorthand did), which sets
+/// `font-variant-numeric` back to `normal`.
 ///
 /// Keep proportional figures on a lone hero number (a KPI value): tabular
 /// spacing pays only where digits are compared.

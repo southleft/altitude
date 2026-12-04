@@ -48,10 +48,12 @@ function flatten(node, prefix, out) {
 /** Which tier and code mode a token file contributes, from its path under tokens-dtcg/. */
 export function fileContext(rel) {
   const parts = rel.split('/');
-  const tier = Number(parts[0].replace('tier-', '')) || null;
+  // v2 `tier-1/`, v3 `tier-01-primitive/` (.altitude/TOKEN-ARCHITECTURE.md).
+  const tier = Number(/^tier-0?(\d+)/.exec(parts[0])?.[1]) || null;
   if (parts[1] === 'axis') return { kind: 'axis', tier, axis: parts[2], mode: parts[3]?.replace(/\.json$/, '') };
-  if (parts[1] === 'brand') return { kind: 'brand', tier, brand: parts[2], mode: parts[3] === 'mode' ? parts[4] : 'default' };
+  if (parts[1] === 'brand') return { kind: 'brand', tier, brand: parts[2], mode: parts[3] === 'mode' || parts[3] === 'color-scheme' ? parts[4]?.replace(/\.json$/, '') : 'default' };
   if (parts[1] === 'theme') return { kind: 'base', tier, mode: parts[2] };
+  if (parts[1] === 'color-scheme') return { kind: 'base', tier, mode: parts[2].replace(/\.json$/, '') };
   return { kind: 'base', tier, mode: 'default' };
 }
 
@@ -149,10 +151,11 @@ export function primaryLeaf(entry) {
  */
 export const NOT_CREATED_IN_FIGMA = Object.freeze([
   Object.freeze({ prefix: 'z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
+  Object.freeze({ prefix: 'primitive.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
+  Object.freeze({ prefix: 'semantic.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
+  Object.freeze({ prefix: 'recipe', why: 'Tier 3 belongs in a "Tier 3 | Recipes" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)' }),
   Object.freeze({ prefix: 'breakpoint', why: 'code-only (FIGMA-SYNC.md rule 3): a viewport width, not a design value; Sass-only in code' }),
-  Object.freeze({ prefix: 'color.neutral-light', why: 'LEGACY v1 ramp: no tier-2 token references it; its usage text says use color.neutral.*' }),
-  Object.freeze({ prefix: 'color.neutral-dark', why: 'LEGACY v1 ramp: no tier-2 token references it; its usage text says use color.neutral.*' }),
-  Object.freeze({ prefix: 'font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
+  Object.freeze({ prefix: 'primitive.typography.font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
 ]);
 
 /** Why a token is never created in Figma, or null. */

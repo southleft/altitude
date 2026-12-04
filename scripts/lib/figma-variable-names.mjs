@@ -49,15 +49,33 @@
  * scripts/figma-atoms/token-map.mjs ALIASES — the plan checks that it does.
  */
 export const FIGMA_NAME_PREFIXES = Object.freeze([
-  Object.freeze(['font-size.', 'typography/font-size/']),
-  Object.freeze(['line-height.', 'typography/line-height/']),
-  Object.freeze(['font-family.', 'typography/font-family/']),
-  Object.freeze(['font-weight.', 'typography/font-weight/']),
-  Object.freeze(['letter-spacing.', 'typography/letter-spacing/']),
-  Object.freeze(['text-decoration.', 'typography/text-decoration/']),
   Object.freeze(['color.brand.paper.', 'color/neutral/paper/']),
   Object.freeze(['color.brand.ink.', 'color/neutral/ink/']),
   Object.freeze(['theme.border.radius.role-', 'theme/border/radius/role/']),
+  // v3 primitives (.altitude/TOKEN-ARCHITECTURE.md): the `primitive.` root is
+  // the collection's job ("Tier 1 | …"), not part of the variable name. Listed
+  // per family, never as a bare `primitive.` -> `` rule, so the inverse below
+  // cannot claim every unprefixed Figma name. After the v2 rows on purpose.
+  // v3 semantics keep the live file's `theme/` folder, which is what tells a
+  // semantic variable from a primitive in the same collection (`theme/border/
+  // radius/round` vs `border/radius/round`). Only names whose STRUCTURE changed
+  // rename (`theme/color/background/primary-default` -> `.../primary/@`); the
+  // shadow effect styles keep `theme/box-shadow/*` outright.
+  Object.freeze(['semantic.effect.', 'theme/']),
+  Object.freeze(['semantic.', 'theme/']),
+  Object.freeze(['primitive.color.brand.', 'color/brand/']),
+  Object.freeze(['primitive.color.utility.', 'color/utility/']),
+  Object.freeze(['primitive.color.neutral.', 'color/neutral/']),
+  Object.freeze(['primitive.color.transparent', 'color/transparent']),
+  Object.freeze(['primitive.color.data-viz.', 'color/data-viz/']),
+  Object.freeze(['primitive.space.', 'space/']),
+  Object.freeze(['primitive.size.', 'size/']),
+  Object.freeze(['primitive.border.', 'border/']),
+  Object.freeze(['primitive.opacity.', 'opacity/']),
+  Object.freeze(['primitive.z-index.', 'z-index/']),
+  Object.freeze(['primitive.typography.', 'typography/']),
+  Object.freeze(['primitive.animation.', 'animation/']),
+  Object.freeze(['primitive.effect.', 'effect/']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */
@@ -69,11 +87,13 @@ export function figmaNameForPath(codePath) {
 }
 
 /** Inverse of figmaNameForPath: `typography/font-size/14` -> `font-size.14`. */
-export function pathForFigmaName(name) {
-  for (const [code, figma] of FIGMA_NAME_PREFIXES) {
-    if (name.startsWith(figma)) return code + name.slice(figma.length).replace(/\//g, '.');
-  }
-  return name.replace(/\//g, '.');
+export function pathForFigmaName(name, known = null) {
+  // Every row whose Figma prefix matches is a candidate, in table order. With
+  // `known` (the real code paths), the first candidate that exists wins: v3
+  // reuses folder names across tiers, so `space/xs` and `space/8` share one.
+  const candidates = FIGMA_NAME_PREFIXES.filter(([, figma]) => name.startsWith(figma)).map(([code, figma]) => code + name.slice(figma.length).replace(/\//g, '.'));
+  candidates.push(name.replace(/\//g, '.'));
+  return (known && candidates.find((p) => known.has(p))) ?? candidates[0];
 }
 
 /**
@@ -95,6 +115,10 @@ export function textStyleNameForPath(codePath) {
  */
 export function effectStyleNamesForPath(codePath) {
   const name = figmaNameForPath(codePath);
+  // v3 semantic.effect.box-shadow.<rung> -> effect/box-shadow/<rung>, renamed
+  // in place from the v2 style names.
+  const v3 = /^semantic\.effect\.box-shadow\.(.+)$/.exec(codePath);
+  if (v3) return { name, legacy: [`box-shadow/${v3[1]}`] };
   const legacy = name.replace(/^theme\//, '');
   return { name, legacy: legacy === name ? [] : [legacy] };
 }

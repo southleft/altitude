@@ -10,7 +10,7 @@
 @layer al.component {
   .al-c-heading {
     @include al-theme-typography-heading-sm;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     margin: 0;
 
     /**
@@ -26,14 +26,14 @@
     ::slotted(a) {
       text-decoration: none;
       color: inherit;
-      transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+      transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     }
 
     /**
      * Hover forlinks slotted in the heading
      */
     ::slotted(a:hover) {
-      color: var(--al-theme-color-content-neutral-weak);
+      color: var(--al-semantic-color-content-weak);
     }
   }
 

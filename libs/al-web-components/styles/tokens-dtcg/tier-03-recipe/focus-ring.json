@@ -1,0 +1,195 @@
+{
+  "recipe": {
+    "focus-ring": {
+      "color": {
+        "$value": "{semantic.color.border.focus-ring}",
+        "$type": "color",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "color"
+          },
+          "org.altitude.recipe": {
+            "property": "outline-color"
+          },
+          "org.primer.llm": {
+            "usage": "Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md)."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "color",
+              "background-color",
+              "background",
+              "border-color",
+              "border",
+              "outline-color",
+              "outline",
+              "box-shadow",
+              "fill",
+              "stroke",
+              "text-decoration-color",
+              "caret-color",
+              "accent-color",
+              "text-stroke",
+              "scrollbar-color"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-12-03"
+          },
+          "com.adobe.id": {
+            "uuid": "655c815b-0862-43dd-a0de-0fc7ce1544ca"
+          }
+        }
+      },
+      "width": {
+        "$value": "{semantic.border.width.md}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "borderWidth"
+          },
+          "org.altitude.recipe": {
+            "property": "outline-width"
+          },
+          "org.primer.llm": {
+            "usage": "Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md)."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "border-width",
+              "outline-width",
+              "border",
+              "border-top",
+              "border-right",
+              "border-bottom",
+              "border-left",
+              "border-block",
+              "border-block-start",
+              "border-block-end",
+              "border-inline",
+              "border-inline-start",
+              "border-inline-end",
+              "outline"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-12-03"
+          },
+          "com.adobe.id": {
+            "uuid": "17b6d11c-5550-4a37-8270-671dcc136c16"
+          }
+        }
+      },
+      "style": {
+        "$value": "{semantic.border.style.solid}",
+        "$type": "strokeStyle",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "borderStyle"
+          },
+          "org.altitude.recipe": {
+            "property": "outline-style"
+          },
+          "org.primer.llm": {
+            "usage": "Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md)."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "border-style",
+              "outline-style",
+              "border",
+              "outline"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-12-03"
+          },
+          "com.adobe.id": {
+            "uuid": "eca0ebf3-20e2-4cb6-8217-f92469107352"
+          }
+        }
+      },
+      "offset": {
+        "$value": "{semantic.border.width.md}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "borderWidth"
+          },
+          "org.altitude.recipe": {
+            "property": "outline-offset"
+          },
+          "org.primer.llm": {
+            "usage": "Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md)."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "border-width",
+              "outline-width",
+              "border",
+              "border-top",
+              "border-right",
+              "border-bottom",
+              "border-left",
+              "border-block",
+              "border-block-start",
+              "border-block-end",
+              "border-inline",
+              "border-inline-start",
+              "border-inline-end",
+              "outline"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-12-03"
+          },
+          "com.adobe.id": {
+            "uuid": "9c3a0c62-4dbe-46e8-a35c-a2efd3354507"
+          }
+        }
+      },
+      "inset": {
+        "offset": {
+          "$value": "{semantic.border.width.md}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderWidth"
+            },
+            "org.altitude.recipe": {
+              "property": "outline-offset",
+              "negate": true
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-width",
+                "outline-width",
+                "border",
+                "border-top",
+                "border-right",
+                "border-bottom",
+                "border-left",
+                "border-block",
+                "border-block-start",
+                "border-block-end",
+                "border-inline",
+                "border-inline-start",
+                "border-inline-end",
+                "outline"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-03"
+            },
+            "com.adobe.id": {
+              "uuid": "6189ec1d-d915-4f33-9855-fb976e0b312a"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@
   .al-c-search {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
     min-width: max-content;
     --al-input-slot-after-pointer-events: all;
@@ -40,10 +40,10 @@
   .al-c-search__dropdown-panel {
     display: none; /* 1 */
     position: absolute; /* 3 */
-    inset-block-start: calc(100% + #{var(--al-theme-space-xxxs)});
+    inset-block-start: calc(100% + #{var(--al-semantic-space-3xs)});
     inset-inline-start: 0;
     width: 100%;
-    z-index: var(--al-z-index-400);
+    z-index: var(--al-semantic-z-index-dropdown);
     @include al-top-layer-popup; /* 2 */
 
     /**
@@ -58,23 +58,23 @@
      */
     .al-c-search--top & {
       inset-block-start: unset;
-      inset-block-end:  calc(100% + #{var(--al-theme-space-xs)});
+      inset-block-end:  calc(100% + #{var(--al-semantic-space-xs)});
     }
 
     /* 4 */
     &[popover] {
-      inset-block: calc(var(--al-anchor-bs-e) + var(--al-theme-space-xxxs)) auto;
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-semantic-space-3xs)) auto;
       inset-inline: var(--al-anchor-is-s) auto;
       width: var(--al-anchor-w);
     }
 
     .al-c-search--top &[popover] {
-      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-theme-space-xs));
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-semantic-space-xs));
     }
   }
 
   .al-c-search__clear-button {
     position: relative;
-    inset-inline-end: calc(#{var(--al-theme-space-xs)} * -1);;
+    inset-inline-end: calc(#{var(--al-semantic-space-xs)} * -1);;
   }
 }

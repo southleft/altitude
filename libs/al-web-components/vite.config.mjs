@@ -18,6 +18,7 @@ import { resolve, dirname, join, relative } from 'node:path';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { rewriteScssImports } from './vite-plugins/rewrite-scss-imports.mjs';
+import { componentTokenPlugins } from './vite-plugins/component-tokens.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -131,6 +132,8 @@ export default defineConfig({
     },
   },
   css: {
+    // Tier 4: generated --al-component-* hooks (vite-plugins/component-tokens.mjs).
+    postcss: { plugins: componentTokenPlugins() },
     preprocessorOptions: {
       scss: {
         // Use Sass's modern compiler API (Vite 5 still defaults to the

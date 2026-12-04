@@ -14,7 +14,7 @@
   .al-c-combobox {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
     min-width: max-content;
   }
@@ -32,7 +32,7 @@
    * - Rotates open when the listbox is active, matching al-select
    */
   .al-c-combobox__icon-arrow {
-    transition: transform var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: transform var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transform: rotate(0);
     transform-origin: center;
 
@@ -57,26 +57,26 @@
    */
   .al-c-combobox__panel {
     position: absolute; /* 2 */
-    inset-block-start: calc(100% + var(--al-theme-space-xxxs));
+    inset-block-start: calc(100% + var(--al-semantic-space-3xs));
     inset-inline-start: 0;
     width: 100%;
-    z-index: var(--al-z-index-400);
+    z-index: var(--al-semantic-z-index-dropdown);
     @include al-top-layer-popup; /* 1 */
 
     .al-c-combobox--align-top & {
       inset-block-start: auto;
-      inset-block-end: calc(100% + var(--al-theme-space-xs));
+      inset-block-end: calc(100% + var(--al-semantic-space-xs));
     }
 
     /* 3 */
     &[popover] {
-      inset-block: calc(var(--al-anchor-bs-e) + var(--al-theme-space-xxxs)) auto;
+      inset-block: calc(var(--al-anchor-bs-e) + var(--al-semantic-space-3xs)) auto;
       inset-inline: var(--al-anchor-is-s) auto;
       width: var(--al-anchor-w);
     }
 
     .al-c-combobox--align-top &[popover] {
-      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-theme-space-xs));
+      inset-block: auto calc(var(--al-anchor-be-s) + var(--al-semantic-space-xs));
     }
   }
 
@@ -85,8 +85,8 @@
    */
   .al-c-combobox__empty {
     @include al-theme-typography-body-sm;
-    padding: var(--al-theme-space-sm) var(--al-theme-space-md);
-    color: var(--al-theme-color-content-neutral-weak);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -95,11 +95,11 @@
   slot[name="field-note"]::slotted(*),
   slot[name="error"]::slotted(*) {
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

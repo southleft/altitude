@@ -30,11 +30,12 @@ const { href, project } = context;
 >
   <div class="page">
     <!-- EXEMPT: single-line header bar, as on the component pages. -->
-    <div class="detail-crumbs">
-      <span class="micro">PATTERNS / {pattern.group ? `${pattern.group.toUpperCase()} / ` : ''}{pattern.slug}</span>
-      <a class="micro micro--blue" href={href('/patterns')}>← ALL PATTERNS</a>
-    </div>
-    <h1 class="t-page-title pat-title">{pattern.name}</h1>
+    <al-breadcrumbs class="detail-crumbs" label="Breadcrumb">
+      <al-breadcrumbs-item href={href('/patterns')}>Patterns</al-breadcrumbs-item>
+      {pattern.group && <al-breadcrumbs-item>{pattern.group}</al-breadcrumbs-item>}
+      <al-breadcrumbs-item isCurrent>{pattern.name}</al-breadcrumbs-item>
+    </al-breadcrumbs>
+    <al-heading tagName="h1" variant="display-md" isBold class="pat-title">{pattern.name}</al-heading>
     {pattern.description && <p class="t-body-md pat-lede" set:html={inlineHtml(pattern.description)} />}
 
     {
@@ -51,7 +52,7 @@ const { href, project } = context;
         <>
           {i > 0 && ' · '}
           {component.slug ? (
-            <a href={href(`/components/${component.slug}`)}><code class="mono">&lt;{component.tag}&gt;</code></a>
+            <al-link href={href(`/components/${component.slug}`)}><code class="mono">&lt;{component.tag}&gt;</code></al-link>
           ) : (
             <code class="mono">&lt;{component.tag}&gt;</code>
           )}
@@ -95,7 +96,7 @@ const { href, project } = context;
               )}
               <details class="pat-code">
                 <summary class="micro">MARKUP</summary>
-                <pre class="code">{story.html}</pre>
+                <pre data-al-mode="dark" class="code">{story.html}</pre>
               </details>
             </>
           ) : (
@@ -114,61 +115,61 @@ const { href, project } = context;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .pat-title {
-    margin: 14px 0 8px;
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
   }
 
   .pat-lede {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
     max-width: 680px;
   }
 
   .pat-uses {
-    margin: 0 0 36px;
+    margin: 0 0 var(--al-semantic-space-3xl);
     max-width: 780px;
   }
 
   .pat-story {
-    margin: 0 0 44px;
+    margin: 0 0 var(--al-semantic-space-3xl);
   }
 
   .pat-story__lede {
     max-width: 680px;
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .pat-stage {
-    border: 1px solid var(--line-weak);
-    padding: 40px 24px 24px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space-3xl) var(--al-semantic-space-lg) var(--al-semantic-space-lg);
   }
 
   .pat-problems {
-    margin: 12px 0 0;
-    padding-left: 18px;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    margin: var(--al-semantic-space-sm) 0 0;
+    padding-left: var(--al-semantic-space-md);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .pat-problems__error {
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
     font-weight: 600;
   }
 
   .pat-code {
-    margin: 14px 0 0;
+    margin: var(--al-semantic-space) 0 0;
   }
 
   .pat-code pre {
-    margin: 8px 0 0;
+    margin: var(--al-semantic-space-xs) 0 0;
     white-space: pre-wrap;
     overflow-x: auto;
   }
 
   .detail-source {
-    padding: 20px 0 64px;
-    border-top: 1px solid var(--line-weak);
+    padding: var(--al-semantic-space-md) 0 var(--al-semantic-space-4xl);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 </style>

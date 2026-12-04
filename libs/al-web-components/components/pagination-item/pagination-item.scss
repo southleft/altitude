@@ -17,26 +17,26 @@
    * Pagination item link
    */
   .al-c-pagination__link {
-    padding: var(--al-theme-space-xs) var(--al-theme-space);
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space);
     display: flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
     cursor: pointer;
     width: max-content;
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-    border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius));
-    background-color: var(--al-theme-color-background-transparent-default);
-    color: var(--al-theme-color-content-neutral-default);
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
+    border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius));
+    background-color: var(--al-semantic-color-transparent-none);
+    color: var(--al-semantic-color-content);
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
 
     /**
      * Hover state
      */
     &:hover:not(:active, .al-is-disabled &) {
-      background-color: var(--al-theme-color-background-transparent-default);
-      color: var(--al-theme-color-content-neutral-weak);
+      background-color: var(--al-semantic-color-transparent-none);
+      color: var(--al-semantic-color-content-weak);
     }
 
     /**
@@ -57,22 +57,22 @@
     */
     .al-is-disabled & {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
 
     /**
      * Selected state
      */
     .al-is-selected & {
-      background-color: var(--al-theme-color-background-primary-default);
-      color: var(--al-theme-color-content-primary-weak);
+      background-color: var(--al-semantic-color-background-primary);
+      color: var(--al-semantic-color-content-on-primary);
 
       /**
        * Selected and hover state
        */
       &:hover:not(:active, .al-is-disabled &) {
-        background-color: var(--al-theme-color-background-primary-strong);
-        color: var(--al-theme-color-content-primary-weak);
+        background-color: var(--al-semantic-color-background-primary-strong);
+        color: var(--al-semantic-color-content-on-primary);
       }
     }
   }

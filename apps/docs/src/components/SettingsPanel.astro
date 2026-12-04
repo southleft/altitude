@@ -1,0 +1,214 @@
+---
+/**
+ * Display settings: a drawer that sets the design system, the colour scheme
+ * and the four `<al-theme>` axes (density, contrast, motion, shape) for the
+ * whole docs site, chrome and live previews alike.
+ *
+ * Built from the library's own components (al-drawer, al-select, al-button),
+ * and it changes nothing but the attributes a consumer would set: `mode` and
+ * the axes on the shell's `<al-theme data-brand-host>`, `data-al-mode` on
+ * <html>. The design system is the stylesheet a page loads, so choosing one
+ * navigates to that system's site rather than swapping an attribute.
+ *
+ * Choices persist in localStorage (`al-docs-theme` for the scheme, shared with
+ * the sidebar switch; `al-docs-axes` for the rest). An axis left at its
+ * default removes the attribute, so a project's own configured axis value
+ * still applies.
+ */
+import { PROJECTS } from '../lib/projects.mjs';
+import { contextFor } from '../lib/context.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const systems = PROJECTS.map((candidate) => ({
+  id: candidate.id,
+  name: candidate.shortName,
+  href: contextFor(candidate).href('/'),
+}));
+---
+
+<al-drawer
+  class="settings"
+  position="right"
+  hasBackdrop
+  data-settings
+  data-current-system={context.project.id}
+  data-systems={JSON.stringify(systems)}
+>
+  <al-heading slot="header" tagName="h2" variant="sm">Display settings</al-heading>
+  <al-layout direction="column" gap="md">
+    <al-select label="Design system" data-setting="system" value={context.project.id}>
+      <al-list>
+        {systems.map((system) => <al-list-item value={system.id}>{system.name}</al-list-item>)}
+      </al-list>
+    </al-select>
+    <al-select label="Colour scheme" data-setting="mode">
+      <al-list>
+        <al-list-item value="light">Light</al-list-item>
+        <al-list-item value="dark">Dark</al-list-item>
+      </al-list>
+    </al-select>
+    <al-select label="Density" data-setting="density">
+      <al-list>
+        <al-list-item value="default">Default</al-list-item>
+        <al-list-item value="compact">Compact</al-list-item>
+        <al-list-item value="comfortable">Comfortable</al-list-item>
+      </al-list>
+    </al-select>
+    <al-select label="Contrast" data-setting="contrast">
+      <al-list>
+        <al-list-item value="weak">Weak</al-list-item>
+        <al-list-item value="default">Default</al-list-item>
+        <al-list-item value="strong">Strong</al-list-item>
+      </al-list>
+    </al-select>
+    <al-select label="Motion" data-setting="motion">
+      <al-list>
+        <al-list-item value="system">Follow system setting</al-list-item>
+        <al-list-item value="full">Full</al-list-item>
+        <al-list-item value="reduced">Reduced</al-list-item>
+        <al-list-item value="expressive">Expressive</al-list-item>
+      </al-list>
+    </al-select>
+    <al-select label="Shape" data-setting="shape">
+      <al-list>
+        <al-list-item value="default">Default</al-list-item>
+        <al-list-item value="sharp">Sharp</al-list-item>
+        <al-list-item value="pill">Pill</al-list-item>
+      </al-list>
+    </al-select>
+  </al-layout>
+  <al-layout slot="footer" direction="row" justify="end">
+    <al-button variant="tertiary" data-settings-reset>Reset to defaults</al-button>
+  </al-layout>
+</al-drawer>
+
+<script>
+  import '@southleft/al-web-components/components/drawer';
+  import '@southleft/al-web-components/components/select';
+  import '@southleft/al-web-components/components/list';
+  import '@southleft/al-web-components/components/list-item';
+  import '@southleft/al-web-components/components/button';
+  import '@southleft/al-web-components/components/heading';
+  import '@southleft/al-web-components/components/icon';
+  import { gear } from '@southleft/al-web-components/components/icon/glyphs';
+  import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
+
+  registerIcons({ gear });
+
+  type Axis = 'density' | 'contrast' | 'motion' | 'shape';
+  const AXES: Axis[] = ['density', 'contrast', 'motion', 'shape'];
+  const AXES_KEY = 'al-docs-axes';
+  const MODE_KEY = 'al-docs-theme';
+
+  const root = document.documentElement;
+  const drawer = document.querySelector<HTMLElement & { open(): void }>('[data-settings]');
+  const host = document.querySelector<HTMLElement>('[data-brand-host]');
+
+  /** The project's own axis values, as the server rendered them, before any visitor choice. */
+  const projectDefaults: Record<Axis, string | null> = {
+    density: host?.getAttribute('density') ?? null,
+    contrast: host?.getAttribute('contrast') ?? null,
+    motion: host?.getAttribute('motion') ?? null,
+    shape: host?.getAttribute('shape') ?? null,
+  };
+  /** What each select shows when the axis attribute is absent. */
+  const UNSET: Record<Axis, string> = { density: 'default', contrast: 'default', motion: 'system', shape: 'default' };
+
+  const read = (): Partial<Record<Axis, string>> => {
+    try {
+      return JSON.parse(localStorage.getItem(AXES_KEY) ?? '{}');
+    } catch {
+      return {};
+    }
+  };
+  const write = (axes: Partial<Record<Axis, string>>) => {
+    try {
+      localStorage.setItem(AXES_KEY, JSON.stringify(axes));
+    } catch {
+      /* private mode: the choice lasts for this page only. */
+    }
+  };
+
+  /** Set or remove one axis on the shell host; the unset value removes the attribute. */
+  const applyAxis = (axis: Axis, value: string | null | undefined) => {
+    if (!host) return;
+    const v = value ?? projectDefaults[axis];
+    if (!v || v === UNSET[axis]) host.removeAttribute(axis);
+    else host.setAttribute(axis, v);
+  };
+
+  const applyMode = (mode: 'light' | 'dark') => {
+    root.dataset.alMode = mode;
+    if (mode === 'dark') root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    document
+      .querySelectorAll<HTMLElement>('[data-brand-host], [data-follow-mode]')
+      .forEach((el) => el.setAttribute('mode', mode));
+    const label = document.querySelector<HTMLElement>('[data-theme-label]');
+    if (label) label.textContent = mode.toUpperCase();
+    const toggle = document.querySelector<HTMLElement & { isChecked: boolean }>('[data-theme-toggle]');
+    if (toggle) toggle.isChecked = mode === 'dark';
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const stored = read();
+  AXES.forEach((axis) => {
+    if (stored[axis]) applyAxis(axis, stored[axis]);
+  });
+
+  const select = (name: string) =>
+    document.querySelector<HTMLElement & { value: string }>(`[data-settings] [data-setting="${name}"]`);
+
+  /** Show the live state in every control, so the sidebar switch and the drawer never disagree. */
+  const sync = () => {
+    const mode = select('mode');
+    if (mode) mode.value = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    AXES.forEach((axis) => {
+      const el = select(axis);
+      if (el) el.value = host?.getAttribute(axis) ?? UNSET[axis];
+    });
+  };
+  sync();
+
+  document.querySelector('[data-settings-open]')?.addEventListener('click', () => {
+    sync();
+    drawer?.open();
+  });
+
+  drawer?.addEventListener('onSelectChange', (event) => {
+    const target = event.target as HTMLElement;
+    const setting = target.dataset.setting;
+    const value = (event as CustomEvent<{ value: string }>).detail.value;
+    if (setting === 'system') {
+      const systems: { id: string; href: string }[] = JSON.parse(drawer.dataset.systems ?? '[]');
+      const next = systems.find((s) => s.id === value);
+      if (next && value !== drawer.dataset.currentSystem) window.location.href = next.href;
+    } else if (setting === 'mode') {
+      applyMode(value === 'dark' ? 'dark' : 'light');
+    } else if (setting && (AXES as string[]).includes(setting)) {
+      const axes = read();
+      axes[setting as Axis] = value;
+      write(axes);
+      applyAxis(setting as Axis, value);
+    }
+  });
+
+  document.querySelector('[data-settings-reset]')?.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(AXES_KEY);
+    } catch {
+      /* ignore */
+    }
+    AXES.forEach((axis) => applyAxis(axis, projectDefaults[axis]));
+    applyMode((root.dataset.docsDefaultMode as 'light' | 'dark') || 'light');
+    sync();
+  });
+</script>

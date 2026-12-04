@@ -342,23 +342,25 @@ async function main() {
    * return a plausible name, and be silently wrong — so the tests check that a
    * collapsed rung is SAID OUT LOUD, not merely that a name came back.
    */
-  console.log('\naltitude_resolve_token({ surface: "background", role: "neutral", emphasis: "stronger" })');
+  console.log('\naltitude_resolve_token({ surface: "background", role: "primary", emphasis: "stronger" })');
   {
     const res = await client.callTool({
       name: 'altitude_resolve_token',
-      arguments: { surface: 'background', role: 'neutral', emphasis: 'stronger' },
+      arguments: { surface: 'background', role: 'primary', emphasis: 'stronger' },
     });
     const data = parseToolJson(res);
-    ok(typeof data.token === 'string' && data.token.startsWith('al-theme-color-background-neutral-'), `one token returned (${data.token})`);
+    ok(typeof data.token === 'string' && data.token.startsWith('al-semantic-color-background'), `one token returned (${data.token})`);
     ok(data.cssVar === `var(--${data.token})`, 'the ready-to-paste custom property is included');
     ok(!!data.values?.light && !!data.values?.dark, 'resolved value in BOTH modes, not just the default build');
     ok(typeof data.reason === 'string' && data.reason.length > 0, 'the choice carries a reason');
     ok(Array.isArray(data.nearMisses) && data.nearMisses.length > 0, 'the tokens it beat are named');
     ok(data.nearMisses.every((n) => n.token !== data.token), 'no near miss is the recommendation itself');
-    // background.neutral in LIGHT is weak=#f1f0ea, default=#ffffff,
-    // strong=#f1f0ea — weak and strong are the same colour. The tool must say so.
+    // The primary background ladder in LIGHT: weaker and weak are the same
+    // colour (#e9eefc). The tool must say so. (The neutral ladder was the
+    // example until 2026-12-04, when it was made to run one way for the
+    // contrast axis.)
     ok(
-      data.ladder?.collapsed?.some((c) => c.mode === 'light' && c.steps.includes('weak') && c.steps.includes('strong')),
+      data.ladder?.collapsed?.some((c) => c.mode === 'light' && c.steps.includes('weaker') && c.steps.includes('weak')),
       'the non-monotonic ladder is reported, not silently papered over',
     );
   }
@@ -372,7 +374,7 @@ async function main() {
     const data = parseToolJson(res);
     // "fill" -> background and "error" -> danger are INTENT aliases; hover is
     // one rung up, which is what button.scss actually paints.
-    ok(data.token === 'al-theme-color-background-danger-strong', `alias + state resolved to ${data.token}`);
+    ok(data.token === 'al-semantic-color-background-danger-strong', `alias + state resolved to ${data.token}`);
     ok(data.propertyCheck?.inAllowList === true, 'the CSS property was checked against the token allow-list');
   }
 

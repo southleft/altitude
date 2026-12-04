@@ -81,7 +81,7 @@ const logos = [
   <!-- Trusted by (v5 section 02) -->
   <div class="sl-container sl-section--tight">
     <al-text-block maxWidth="sm">Fourteen years of word-of-mouth referrals, from tech giants to community organizations.</al-text-block>
-    <al-logo-wall class="sl-logo-wall" style="margin-top: var(--al-theme-space-lg);">
+    <al-logo-wall class="sl-logo-wall" style="margin-top: var(--al-semantic-space-lg);">
       {logos.map((logo) => <img src={withBase(`/logos/${logo.file}`)} alt={logo.name} loading="lazy" />)}
     </al-logo-wall>
   </div>
@@ -92,7 +92,7 @@ const logos = [
       In 2026, Southleft opened its next chapter — a formalized partnership with Baseline, and new
       leadership at the top. The team is the same. The clients are the same. The standards are the same.
     </al-text-block>
-    <div style="margin-top: var(--al-theme-space-xl);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: var(--al-semantic-space-xl);"><al-layout variant="grid" noCollapse>
       <div class="al-u-grid__item col:12 col:6@md">
         <al-card style="height:100%; box-sizing:border-box;">
           <div slot="header"><al-heading tagName="h3" variant="sm" isBold={true}>One path from strategy to shipped system</al-heading></div>
@@ -120,7 +120,7 @@ const logos = [
   <div class="sl-container sl-section">
     <al-heading tagName="h2" variant="lg" isBold={true}>Five things we won’t compromise on</al-heading>
     <al-text-block>The same values since 2012 — tightened for the work we do now.</al-text-block>
-    <div style="margin-top: var(--al-theme-space-xl);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: var(--al-semantic-space-xl);"><al-layout variant="grid" noCollapse>
       {values.map((v) => (
         <div class="al-u-grid__item col:12 col:6@md col:4@lg">
           <al-card style="height:100%; box-sizing:border-box;">
@@ -134,7 +134,7 @@ const logos = [
 
   <div class="sl-container sl-section">
     <al-heading tagName="h2" variant="lg" isBold={true}>Who’s at the wheel</al-heading>
-    <div style="margin-top: var(--al-theme-space-xl);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: var(--al-semantic-space-xl);"><al-layout variant="grid" noCollapse>
       {leaders.map((person) => (
         <div class="al-u-grid__item col:12 col:6@md">
           <al-card style="height:100%; box-sizing:border-box;">
@@ -151,7 +151,7 @@ const logos = [
 
   <div class="sl-container sl-section">
     <al-heading tagName="h2" variant="lg" isBold={true}>What working with us feels like</al-heading>
-    <div style="margin-top: var(--al-theme-space-xl);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: var(--al-semantic-space-xl);"><al-layout variant="grid" noCollapse>
       {howWeWork.map((item) => (
         <div class="al-u-grid__item col:12 col:4@md">
           <al-heading tagName="h3" variant="sm" isBold={true}>{item.name}</al-heading>
@@ -159,7 +159,7 @@ const logos = [
         </div>
       ))}
     </al-layout></div>
-    <al-button href={withBase(CTA.href)} style="margin-top: var(--al-theme-space-xl);">{CTA.label}</al-button>
+    <al-button href={withBase(CTA.href)} style="margin-top: var(--al-semantic-space-xl);">{CTA.label}</al-button>
   </div>
 
       <CTABand

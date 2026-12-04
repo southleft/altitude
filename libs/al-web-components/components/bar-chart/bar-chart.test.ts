@@ -117,13 +117,13 @@ describe('al-bar-chart', () => {
   it('colours series from the categorical slots and a signed series from the positive and negative tokens', async () => {
     const el = await flow();
     const [received, shipped] = bars(el);
-    expect(getComputedStyle(received).fill).toBe(await tokenColor('--al-theme-color-dataviz-categorical-1'));
-    expect(getComputedStyle(shipped).fill).toBe(await tokenColor('--al-theme-color-dataviz-categorical-2'));
+    expect(getComputedStyle(received).fill).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-1'));
+    expect(getComputedStyle(shipped).fill).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-2'));
 
     const signed = await pl();
     const fills = bars(signed).map((b) => getComputedStyle(b).fill);
-    const positive = await tokenColor('--al-theme-color-dataviz-positive');
-    const negative = await tokenColor('--al-theme-color-dataviz-negative');
+    const positive = await tokenColor('--al-semantic-color-data-viz-positive');
+    const negative = await tokenColor('--al-semantic-color-data-viz-negative');
     expect(fills).toEqual([positive, positive, negative]);
   });
 
@@ -131,7 +131,7 @@ describe('al-bar-chart', () => {
     const el = await pl({ hasValueLabels: true, valueFormat: { style: 'currency', currency: 'USD' } });
     expect(labels(el)).toEqual(['+$4,586.40', '+$5,335.20', '-$985.50']);
     const label = root(el).querySelector('.al-c-bar-chart__label') as SVGTextElement;
-    expect(getComputedStyle(label).fill).toBe(await tokenColor('--al-theme-color-content-neutral-default'));
+    expect(getComputedStyle(label).fill).toBe(await tokenColor('--al-semantic-color-content'));
     expect(geometry(el).hasValueAxis).toBe(false);
     expect(root(el).querySelectorAll('.al-c-chart__grid')).toHaveLength(0);
     // The readout and the table write the signed values the same way.

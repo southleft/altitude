@@ -13,20 +13,20 @@
  * agent fetches and the HTML a human reads are the same facts rendered twice —
  * there is no second copy of the content to drift.
  */
+import { brandOverrides, breakpointScale } from './tokens.mjs';
 import {
-  TOKEN_COUNT,
-  borderWidthScale,
-  breakpointScale,
-  brandOverrides,
-  tokenValuesFor,
-  colorRamps,
-  layoutScale,
-  opacityScale,
-  radiusScale,
-  spacingScale,
-  typeScale,
-  zIndexScale,
-} from './tokens.mjs';
+  aliasText,
+  axisText,
+  componentTokensFor,
+  groupPath,
+  legacyHookSuccessors,
+  primitiveTiers,
+  recipeTiers,
+  renameOf,
+  semanticTiers,
+  tierSummary,
+  typeRoles,
+} from './token-tiers.mjs';
 import {
   CHOREOGRAPHY_COUNT,
   MOTION_TOKEN_COUNT,
@@ -218,14 +218,25 @@ export async function componentMarkdown(component, context = DEFAULT_CONTEXT, gu
       ),
     );
   }
-  if (component.cssProperties.length) {
+  lines.push('', ...componentTokensMarkdown(component, context));
+  const authoredProperties = component.cssProperties.filter((p) => !p.name.startsWith('--al-component-'));
+  if (authoredProperties.length) {
+    const successors = legacyHookSuccessors(component);
     lines.push(
       '',
       '## CSS custom properties',
       '',
+      ...(successors.size
+        ? ['Hand-written v2 hooks. Each still works through v3, inside the generated component token named in the last column; prefer setting that token.', '']
+        : []),
       table(
-        ['Property', 'Default', 'Description'],
-        component.cssProperties.map((p) => [`\`${p.name}\``, `\`${p.default}\``, p.description || '—']),
+        ['Property', 'Default', 'Description', ...(successors.size ? ['Inside'] : [])],
+        authoredProperties.map((p) => [
+          `\`${p.name}\``,
+          `\`${p.default}\``,
+          p.description || '—',
+          ...(successors.size ? [(successors.get(p.name) ?? []).map((n) => `\`${n}\``).join(', ') || '—'] : []),
+        ]),
       ),
     );
   }
@@ -446,7 +457,7 @@ export function overviewMarkdown(context = DEFAULT_CONTEXT) {
     `- Custom elements in the manifest: ${registry.stats.cemTags}`,
     `- Documented properties: ${registry.stats.documentedProps} of ${registry.stats.totalProps}`,
     `- Components with a React wrapper: ${registry.stats.withReact}`,
-    `- Design tokens: ${TOKEN_COUNT}`,
+    `- Design tokens: ${tierSummary(context).map((t) => `${t.count} ${t.label.toLowerCase()}`).join(', ')} (tiers 1–4)`,
     `- Design system stylesheet: \`project/${project.id}.css\``,
     `- Install: \`pnpm add ${project.npmPackage}\` — then [Get started](${site.url}/get-started) (stylesheets, registration, theme host)`,
     '',
@@ -487,24 +498,72 @@ export function componentsIndexMarkdown(context = DEFAULT_CONTEXT) {
   ].join('\n');
 }
 
-/** The Foundations page, as Markdown. */
+/**
+ * One component's Tier 4 hooks, as Markdown — the "Component tokens" section
+ * of the component page (`.altitude/component-tokens.json`).
+ */
+function componentTokensMarkdown(component, context = DEFAULT_CONTEXT) {
+  const hooks = componentTokensFor(component);
+  if (!hooks.length) {
+    return [
+      '## Component tokens',
+      '',
+      component.libraryWorkspace === '@southleft/al-web-components'
+        ? 'None: no declaration in this component reads a token, so the build generated no hook.'
+        : 'None yet: the brand layer has no generated component tokens; it rolls out separately.',
+    ];
+  }
+  return [
+    `## Component tokens (${hooks.length})`,
+    '',
+    'Tier 4: generated from this component\'s stylesheet, never authored, and unset by every stylesheet, so an unset ' +
+      'hook renders the fallback exactly. Set one on `:root`, an ancestor or the element to override this component ' +
+      `only; to restyle every component sharing a role, change the semantic token or assign a [recipe](${context.site.url}/recipes) slot. ` +
+      'A name not listed here does nothing.',
+    '',
+    table(
+      ['Hook', 'Part', 'Variants', 'States', 'Property', 'Fallback'],
+      hooks.map((hook) => [
+        `\`${hook.name}\``,
+        hook.part ?? '—',
+        hook.variants.join(', ') || '—',
+        hook.states.join(', ') || 'rest',
+        `\`${hook.property}\``,
+        hook.fallbacks.map((f) => `\`${f}\``).join(' or ') +
+          (hook.legacyHooks.length ? ` (wraps the v2 hook ${hook.legacyHooks.map((h) => `\`${h}\``).join(', ')})` : ''),
+      ]),
+    ),
+  ];
+}
+
+/** The Foundations page, as Markdown — the token layer by tier, v3 names only. */
 export function foundationsMarkdown(context = DEFAULT_CONTEXT) {
-  const ramps = colorRamps();
-  const overrides = brandOverrides(context.project, DEFAULT_PROJECT);
-  const values = tokenValuesFor(context.project);
+  const { project, site } = context;
+  const tiers = tierSummary(context);
+  const overrides = brandOverrides(project, DEFAULT_PROJECT);
+  const primitives = primitiveTiers(project);
+  const semantics = semanticTiers(project);
+  const recipes = recipeTiers(project);
+  const breakpoints = breakpointScale();
   return [
     '# Foundations',
     '',
-    `Read at build time from the published token layer — ${TOKEN_COUNT} tokens. The ramps and scales below are ` +
-      `the base bundle's; the light and dark value of every token under this system's stylesheet is in ` +
-      `[llms-tokens.txt](${context.site.url}/llms-tokens.txt).`,
+    `The ${site.fullName} token layer in four tiers, read at build time from the DTCG sources ` +
+      `(\`tokens-dtcg/\`) and this design system's stylesheet, \`project/${project.id}.css\`. Read primitives never; ` +
+      'read semantic tokens always; assign a recipe slot to restyle every component that wears it; set a component ' +
+      `token to override one component. Every value per mode is also in [llms-tokens.txt](${site.url}/llms-tokens.txt).`,
     '',
-    `## Brand — \`${context.project.brand}\``,
+    table(
+      ['Tier', 'CSS name', 'Tokens', 'Rule'],
+      tiers.map((t) => [`${t.tier} · ${t.label}`, `\`${t.prefix}\``, t.count, t.rule]),
+    ),
+    '',
+    `## Brand — \`${project.brand}\``,
     '',
     overrides.available
       ? overrides.properties.length
-        ? `\`${overrides.file}\` resolves ${overrides.properties.length} of ${overrides.compared} tokens to a different ` +
-          `value from the reference system (${overrides.reference.name}), in light, dark or both. Every other token ` +
+        ? `\`${overrides.file}\` resolves ${overrides.properties.length} of ${overrides.compared} tier 1 and tier 2 tokens to a ` +
+          `different value from the reference system (${overrides.reference.name}), in light, dark or both. Every other token ` +
           'resolves to the same value. Only the differing rows are listed.'
         : overrides.reason
       : overrides.reason,
@@ -523,63 +582,150 @@ export function foundationsMarkdown(context = DEFAULT_CONTEXT) {
           '',
         ]
       : []),
-    ...(values.valueOnly.length
+    `## Tier 1 — primitives (${tiers[0].count}) — never read`,
+    '',
+    'Raw values in complete ramps, emitted as `--al-primitive-*` so the runtime theme engine can re-theme a page by ' +
+      'writing them. **Never read one**: no component or app stylesheet may write `var(--al-primitive-…)` ' +
+      '(`altitude/primitive-ref` fails it). Read the semantic token that aliases it. A dimension ramp is keyed by its ' +
+      'value (`primitive.space.16` is 16px); a colour ramp by its step.',
+    '',
+    ...primitives.flatMap((family) => [
+      `### primitive.${family.family} (${family.count})`,
+      '',
+      table(
+        ['Ramp', 'Steps (step value)'],
+        family.ramps.map((ramp) => [
+          `\`${ramp.prefix}\``,
+          ramp.steps.map((step) => `${step.step} ${step.value ?? '(not emitted)'}`).join(' · '),
+        ]),
+      ),
+      '',
+    ]),
+    `## Tier 2 — semantic (${tiers[1].count})`,
+    '',
+    'Roles, not values: the public variable API. Each ladder\'s default is the unnamed `@` member, dropped from the ' +
+      'CSS name (`semantic.space.@` is `--al-semantic-space`). Colour is ' +
+      '`semantic.color.<property>[.<role>].<variant>`, variants `weakest · weaker · weak · @ · strong · stronger · ' +
+      'strongest`; hover and pressed are the `interaction` films laid over any fill. "Aliases" is the primitive each ' +
+      'token points at (per scheme for colour). A token an axis of `<al-theme>` owns lists its value per mode.',
+    '',
+    ...semantics.flatMap((family) => [
+      `### semantic.${family.family} (${family.count})`,
+      '',
+      ...family.groups.flatMap((group) => [
+        `#### \`${groupPath(family.family, group.group)}\` (${group.tokens.length})`,
+        '',
+        table(
+          ['Token', 'CSS name', 'Light', 'Dark', 'Aliases'],
+          group.tokens.map((token) => [
+            `\`${token.path}\``,
+            `\`${token.cssVar}\``,
+            token.light ?? (token.axisOnly ? `no \`:root\` value — ${axisText(token)}` : '—'),
+            token.byScheme ? token.dark : token.light ? '= light' : '—',
+            aliasText(token) + (token.axes.length && !token.axisOnly ? `; retuned by ${axisText(token)}` : ''),
+          ]),
+        ),
+        '',
+      ]),
+    ]),
+    ...(typeRoles(project).length
       ? [
-          `Not custom properties: ${values.valueOnly.map((name) => `\`${name}\``).join(', ')} are values only (tokens.json and ` +
-            'the SCSS variables) — a custom property cannot be read in a media query, so `var(--…)` with these names resolves to nothing.',
+          '### The type scale by role',
+          '',
+          table(
+            ['Role · size', 'Family', 'Size', 'Line height'],
+            typeRoles(project).map((row) => [
+              `\`${row.path}\``,
+              row.values['font-family'] ?? '—',
+              row.values['font-size'] ?? '—',
+              row.values['line-height'] ?? '—',
+            ]),
+          ),
           '',
         ]
       : []),
-    `## Color (${ramps.length} ramps)`,
+    ...(breakpoints.length
+      ? [
+          '### Breakpoints (values only)',
+          '',
+          'Not CSS custom properties: a custom property cannot be read in a media query, so no stylesheet emits one. ' +
+            'Use the value in the query itself.',
+          '',
+          table(
+            ['Step', 'Value'],
+            breakpoints.map((row) => [`\`${renameOf(row.key)?.path ?? row.name}\``, row.value]),
+          ),
+          '',
+        ]
+      : []),
+    `## Tier 3 — recipes (${recipes.length} recipes, ${tiers[2].count} slots)`,
     '',
-    ...ramps.flatMap((ramp) => [
-      `### ${ramp.label} — \`${ramp.prefix}\``,
-      '',
-      table(
-        ['Step', 'Value', 'Token'],
-        ramp.steps.map((s) => [s.name, s.value, `\`--${s.key}\``])
-      ),
-      '',
-    ]),
-    '## Typography',
-    '',
-    table(
-      ['Preset', 'Value'],
-      typeScale().map((t) => [`\`--${t.key}\``, t.value])
-    ),
-    '',
-    '## Spacing',
-    '',
-    table(
-      ['Step', 'Value', 'Token'],
-      spacingScale().map((s) => [s.name, s.value, `\`--${s.key}\``])
-    ),
-    '',
-    '## Radius',
+    'A recipe names the semantic roles several components wear together. Components wear it through a generated SCSS ' +
+      'mixin; a page assigns a slot (`.my-form { --al-recipe-form-control-border-radius: 0; }`) and every wearer in that ' +
+      `subtree follows. Never read a slot, never declare one. Every slot: [Recipes](${site.url}/recipes).`,
     '',
     table(
-      ['Step', 'Value', 'Token'],
-      radiusScale().map((r) => [r.name, r.value, `\`--${r.key}\``])
+      ['Recipe', 'Mixins', 'Slots'],
+      recipes.map((r) => [`[\`recipe.${r.name}\`](${site.url}/recipes#recipe-${r.name})`, r.mixins.length, r.slotCount]),
     ),
     '',
-    // The five below had their only visual home in `.storybook/components/
-    // tokens/`, deleted 2026-08-25. The data was always here — every one of
-    // them was already in llms-tokens.txt — so only the rendering was missing.
-    ...[
-      ['Border width', borderWidthScale()],
-      ['Breakpoints', breakpointScale()],
-      ['Layout widths', layoutScale()],
-      ['Opacity', opacityScale()],
-      ['Z-index', zIndexScale()],
-    ].flatMap(([heading, rows]) => [
-      `## ${heading}`,
-      '',
-      table(
-        ['Step', 'Value', 'Token'],
-        rows.map((r) => [r.name, r.value, `\`--${r.key}\``])
-      ),
-      '',
-    ]),
+    `## Tier 4 — component tokens (${tiers[3].count})`,
+    '',
+    'Generated, never authored: `--al-component-<component>[-<variant>][-<part>]-<property>[-<state>]`, named from the ' +
+      'BEM selector of each declaration that reads a token. No stylesheet sets one, so unset it renders the authored ' +
+      'value exactly. Set one on `:root`, an ancestor or the element to override that one component. Each component ' +
+      'page lists every hook it has ("Component tokens"); a name not listed there does nothing.',
+    '',
+  ].join('\n');
+}
+
+/** The Recipes page (token tier 3), as Markdown. */
+export function recipesMarkdown(context = DEFAULT_CONTEXT) {
+  const { project, site, registry } = context;
+  const recipes = recipeTiers(project);
+  const inScope = new Set(registry.components.map((c) => c.slug));
+  const value = (t) => (t.light === null ? null : t.light === t.dark ? t.light : `${t.light} / ${t.dark}`);
+  return [
+    '# Recipes',
+    '',
+    `Tier 3 of the ${site.fullName} token layer ([Foundations](${site.url}/foundations) has all four). A recipe names ` +
+      'the semantic roles several components wear together. Values are this design system\'s, from ' +
+      `\`project/${project.id}.css\`.`,
+    '',
+    '- **Wear:** component SCSS includes the generated mixin (`@include al-recipe-focus-ring;`). Each declaration reads ' +
+      '`var(--al-recipe-<slot>, var(--al-semantic-…))`, so the default resolves at the wearer and follows a nested scheme or axis.',
+    '- **Assign:** a page or app sets a slot on `:root` or a subtree and every wearer there follows ' +
+      '(`.my-form { --al-recipe-form-control-border-radius: 0; }`). Assign a colour slot inside the scheme it is for.',
+    '- **Never read, never declare:** no stylesheet writes `var(--al-recipe-…)` by hand (`altitude/recipe-ref` fails it); ' +
+      'a declared `var()` slot would resolve on `:root` and keep the outer scheme\'s colour inside a nested one.',
+    '- **Who changes them:** pages and apps. Brands and themes change primitives, and the recipes follow. To override ' +
+      'one component only, set its component token.',
+    '',
+    ...recipes.flatMap((recipe) => {
+      const wearers = recipe.wearers.filter((slug) => inScope.has(slug));
+      return [
+        `## recipe.${recipe.name}`,
+        '',
+        ...(recipe.usage ? [recipe.usage, ''] : []),
+        `Source: \`tokens-dtcg/${recipe.file}\`. ${recipe.mixins.length} mixins, ${recipe.slotCount} slots. Worn in this ` +
+          `system by ${wearers.length ? wearers.map((slug) => `[${slug}](${site.url}/components/${slug})`).join(', ') : 'no component stylesheet directly'}.`,
+        '',
+        ...recipe.mixins.flatMap((mixin) => [
+          `### \`@include ${mixin.mixin};\`${mixin.generated === false ? ' (NOT generated — run `pnpm tokens:recipes`)' : ''}`,
+          '',
+          table(
+            ['Slot (assign)', 'Sets', 'Falls back to', 'Value (light / dark)'],
+            mixin.slots.map((slot) => [
+              `\`${slot.cssVar}\``,
+              `\`${slot.property}\`${slot.negate ? ' (negated)' : ''}`,
+              slot.targets.map((t) => `\`${t.path}\` (\`${t.cssVar}\`)`).join(', then '),
+              slot.targets.map(value).find(Boolean) ?? 'set by an axis',
+            ]),
+          ),
+          '',
+        ]),
+      ];
+    }),
   ].join('\n');
 }
 
@@ -608,8 +754,8 @@ export function motionMarkdown(context = DEFAULT_CONTEXT) {
     '',
     '## The three tiers',
     '',
-    '- **Tier 1** — raw values: `--al-animation-{duration,timing,distance}-*`. Pure CSS.',
-    '- **Tier 2** — theme roles: `--al-theme-animation-{duration,timing}-role-*`, repointed by the',
+    '- **Tier 1** — `:root` values: `--al-semantic-animation-{duration,easing,distance}-*`. Pure CSS.',
+    '- **Tier 2** — theme roles: `--al-semantic-animation-{duration,easing}-{fast,base,slow,standard,emphasized}`, repointed by the',
     '  `<al-theme motion>` axis. This is the layer a component reads. Pure CSS.',
     '- **Tier 3** — choreography: multi-element, multi-phase sequences run from JS',
     '  (`altitude-web-components/motion`). Use it only when more than one element has to move',
@@ -681,7 +827,7 @@ export function motionMarkdown(context = DEFAULT_CONTEXT) {
     '.al-c-panel { @include motion.al-motion-transition(height, slow, emphasized); }',
     '```',
     '',
-    'It is a mixin and not a `--al-theme-animation-use-*` token on purpose: a custom property’s',
+    'It is a mixin and not a `--al-semantic-animation-use-*` token on purpose: a custom property’s',
     '`var()` chain resolves ONCE, at the element that declares it. A use-case token declared on',
     '`:root` would bake in `:root`’s durations and go blind to every `<al-theme motion>` below it.',
     'A mixin expands at the call site, where the governing theme’s values are in scope.',

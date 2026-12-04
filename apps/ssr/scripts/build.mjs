@@ -40,7 +40,7 @@ const PILOTS = [
     ssr: true,
     attrs: `mode="dark" data-al-mode="dark"`,
     innerHTML:
-      '<p style="color: var(--al-theme-color-background-primary-default); font: var(--al-typography-preset-body-md)">' +
+      '<p style="color: var(--al-semantic-color-background-primary); font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family)">' +
       'Branded with JavaScript disabled.</p>',
   },
 ];

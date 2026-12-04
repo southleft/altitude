@@ -41,7 +41,13 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-accordion-panel-body-content-padding",
+      "--al-component-accordion-panel-button-background-hover",
+      "--al-component-accordion-panel-button-gap",
+      "--al-component-accordion-panel-button-opacity-disabled",
+      "--al-component-accordion-panel-button-padding"
+    ],
     "doNotFlag": []
   },
   "al-accordion": {
@@ -66,7 +72,9 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-accordion-border-radius"
+    ],
     "doNotFlag": []
   },
   "al-alert": {
@@ -140,7 +148,25 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-alert-actions-gap",
+      "--al-component-alert-background",
+      "--al-component-alert-body-gap",
+      "--al-component-alert-border-radius",
+      "--al-component-alert-color",
+      "--al-component-alert-danger-background",
+      "--al-component-alert-danger-border-color",
+      "--al-component-alert-padding",
+      "--al-component-alert-success-background",
+      "--al-component-alert-success-border-color",
+      "--al-component-alert-title-font-family",
+      "--al-component-alert-title-font-size",
+      "--al-component-alert-title-font-weight",
+      "--al-component-alert-title-letter-spacing",
+      "--al-component-alert-title-line-height",
+      "--al-component-alert-warning-background",
+      "--al-component-alert-warning-border-color"
+    ],
     "doNotFlag": []
   },
   "al-avatar": {
@@ -149,7 +175,7 @@
       {
         "name": "variant",
         "type": "'sm'",
-        "description": "Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.\n\n- omitted: 40px circle (`--al-theme-icon-xxxl`) with body-md semibold initials\n- **sm** 32px circle (`--al-theme-icon-xl`) with body-xs semibold initials and a smaller icon"
+        "description": "Size of the avatar: `sm` renders a 32px circle; omit it for the default 40px.\n\n- omitted: 40px circle (`--al-semantic-size-icon-3xl`) with body-md semibold initials\n- **sm** 32px circle (`--al-semantic-size-icon-xl`) with body-xs semibold initials and a smaller icon"
       },
       {
         "name": "hasBadge",
@@ -174,7 +200,24 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-avatar-border-radius",
+      "--al-component-avatar-color",
+      "--al-component-avatar-font-family",
+      "--al-component-avatar-font-size",
+      "--al-component-avatar-font-weight",
+      "--al-component-avatar-height",
+      "--al-component-avatar-letter-spacing",
+      "--al-component-avatar-line-height",
+      "--al-component-avatar-sm-font-family",
+      "--al-component-avatar-sm-font-size",
+      "--al-component-avatar-sm-font-weight",
+      "--al-component-avatar-sm-height",
+      "--al-component-avatar-sm-letter-spacing",
+      "--al-component-avatar-sm-line-height",
+      "--al-component-avatar-sm-width",
+      "--al-component-avatar-width"
+    ],
     "doNotFlag": []
   },
   "al-badge": {
@@ -207,7 +250,24 @@
     "cssProperties": [
       "--al-badge-transform",
       "--al-badge-border-width",
-      "--al-badge-outline-color"
+      "--al-badge-outline-color",
+      "--al-component-badge-border-radius",
+      "--al-component-badge-border-radius-dot",
+      "--al-component-badge-danger-color",
+      "--al-component-badge-font-family",
+      "--al-component-badge-font-size",
+      "--al-component-badge-font-weight",
+      "--al-component-badge-gap",
+      "--al-component-badge-info-color",
+      "--al-component-badge-letter-spacing",
+      "--al-component-badge-line-height",
+      "--al-component-badge-max-width-dot",
+      "--al-component-badge-min-height-dot",
+      "--al-component-badge-min-width-dot",
+      "--al-component-badge-neutral-color",
+      "--al-component-badge-padding",
+      "--al-component-badge-success-color",
+      "--al-component-badge-warning-color"
     ],
     "doNotFlag": []
   },
@@ -253,7 +313,15 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-banner-icon-fill"
+      "--al-banner-icon-fill",
+      "--al-component-banner-background",
+      "--al-component-banner-content-color",
+      "--al-component-banner-content-font-family",
+      "--al-component-banner-content-font-size",
+      "--al-component-banner-content-font-weight",
+      "--al-component-banner-content-letter-spacing",
+      "--al-component-banner-content-line-height",
+      "--al-component-banner-padding"
     ],
     "doNotFlag": []
   },
@@ -308,7 +376,7 @@
       {
         "name": "size",
         "type": "'sm' | 'md' | 'lg'",
-        "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view"
+        "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view"
       },
       {
         "name": "valueMin",
@@ -375,7 +443,14 @@
       "readout"
     ],
     "cssProperties": [
-      "--al-chart-surface"
+      "--al-chart-surface",
+      "--al-component-bar-chart-band-fill",
+      "--al-component-bar-chart-label-fill",
+      "--al-component-bar-chart-label-font-family",
+      "--al-component-bar-chart-label-font-size",
+      "--al-component-bar-chart-label-font-weight",
+      "--al-component-bar-chart-label-letter-spacing",
+      "--al-component-bar-chart-label-line-height"
     ],
     "doNotFlag": []
   },
@@ -411,7 +486,30 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-breadcrumbs-item-color",
+      "--al-component-breadcrumbs-item-font-family",
+      "--al-component-breadcrumbs-item-font-size",
+      "--al-component-breadcrumbs-item-font-weight",
+      "--al-component-breadcrumbs-item-gap",
+      "--al-component-breadcrumbs-item-label-background",
+      "--al-component-breadcrumbs-item-label-border-radius",
+      "--al-component-breadcrumbs-item-label-color",
+      "--al-component-breadcrumbs-item-label-color-current",
+      "--al-component-breadcrumbs-item-label-color-hover",
+      "--al-component-breadcrumbs-item-label-font-family",
+      "--al-component-breadcrumbs-item-label-font-size",
+      "--al-component-breadcrumbs-item-label-font-weight",
+      "--al-component-breadcrumbs-item-label-gap",
+      "--al-component-breadcrumbs-item-label-letter-spacing",
+      "--al-component-breadcrumbs-item-label-line-height",
+      "--al-component-breadcrumbs-item-label-outline-color-focus",
+      "--al-component-breadcrumbs-item-label-outline-offset-focus",
+      "--al-component-breadcrumbs-item-label-outline-width-focus",
+      "--al-component-breadcrumbs-item-label-padding",
+      "--al-component-breadcrumbs-item-letter-spacing",
+      "--al-component-breadcrumbs-item-line-height"
+    ],
     "doNotFlag": []
   },
   "al-breadcrumbs": {
@@ -451,7 +549,9 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-breadcrumbs-list-gap"
+    ],
     "doNotFlag": []
   },
   "al-button": {
@@ -559,7 +659,54 @@
     "cssProperties": [
       "--al-button-width",
       "--al-button-height",
-      "--al-button-padding"
+      "--al-button-padding",
+      "--al-component-button-background-hover-pressed",
+      "--al-component-button-background-pressed",
+      "--al-component-button-bare-background",
+      "--al-component-button-bare-background-hover",
+      "--al-component-button-bare-color",
+      "--al-component-button-bare-color-hover",
+      "--al-component-button-border-radius",
+      "--al-component-button-color-hover-pressed",
+      "--al-component-button-color-pressed",
+      "--al-component-button-font-family",
+      "--al-component-button-font-size",
+      "--al-component-button-font-weight",
+      "--al-component-button-gap",
+      "--al-component-button-icon-only-padding",
+      "--al-component-button-letter-spacing",
+      "--al-component-button-lg-font-size",
+      "--al-component-button-lg-min-height",
+      "--al-component-button-lg-padding",
+      "--al-component-button-line-height",
+      "--al-component-button-md-font-size",
+      "--al-component-button-md-min-height",
+      "--al-component-button-md-padding",
+      "--al-component-button-neutral-background",
+      "--al-component-button-neutral-background-hover",
+      "--al-component-button-neutral-color",
+      "--al-component-button-opacity-disabled",
+      "--al-component-button-outline-color-focus",
+      "--al-component-button-outline-offset-focus",
+      "--al-component-button-outline-width-focus",
+      "--al-component-button-pill-border-radius",
+      "--al-component-button-primary-background",
+      "--al-component-button-primary-background-hover",
+      "--al-component-button-primary-color",
+      "--al-component-button-secondary-background",
+      "--al-component-button-secondary-background-hover",
+      "--al-component-button-secondary-color",
+      "--al-component-button-shadow-pressed",
+      "--al-component-button-sm-font-size",
+      "--al-component-button-sm-min-height",
+      "--al-component-button-sm-padding",
+      "--al-component-button-tertiary-background",
+      "--al-component-button-tertiary-background-hover",
+      "--al-component-button-tertiary-border-color-hover",
+      "--al-component-button-tertiary-border-color-pressed",
+      "--al-component-button-tertiary-color",
+      "--al-component-button-tertiary-color-hover",
+      "--al-component-button-width"
     ],
     "doNotFlag": [
       {
@@ -670,7 +817,45 @@
     "cssProperties": [
       "--al-calendar-background-color",
       "--al-calendar-border-radius",
-      "--al-calendar-box-shadow"
+      "--al-calendar-box-shadow",
+      "--al-component-calendar-background",
+      "--al-component-calendar-border-radius",
+      "--al-component-calendar-footer-padding",
+      "--al-component-calendar-header-cell-color",
+      "--al-component-calendar-header-cell-font-family",
+      "--al-component-calendar-header-cell-font-size",
+      "--al-component-calendar-header-cell-font-weight",
+      "--al-component-calendar-header-cell-letter-spacing",
+      "--al-component-calendar-header-cell-line-height",
+      "--al-component-calendar-header-cell-padding-block-end",
+      "--al-component-calendar-header-padding",
+      "--al-component-calendar-item-background-active",
+      "--al-component-calendar-item-background-focus",
+      "--al-component-calendar-item-color-active",
+      "--al-component-calendar-item-color-available",
+      "--al-component-calendar-item-color-disabled",
+      "--al-component-calendar-item-font-family-available",
+      "--al-component-calendar-item-font-size-available",
+      "--al-component-calendar-item-font-weight-available",
+      "--al-component-calendar-item-height-today",
+      "--al-component-calendar-item-letter-spacing-available",
+      "--al-component-calendar-item-line-height-available",
+      "--al-component-calendar-item-opacity-disabled",
+      "--al-component-calendar-item-outline-color-focus",
+      "--al-component-calendar-item-outline-offset-focus",
+      "--al-component-calendar-item-outline-width-focus",
+      "--al-component-calendar-item-width-today",
+      "--al-component-calendar-month-selector-button-color",
+      "--al-component-calendar-month-selector-button-font-family",
+      "--al-component-calendar-month-selector-button-font-size",
+      "--al-component-calendar-month-selector-button-font-weight",
+      "--al-component-calendar-month-selector-button-gap",
+      "--al-component-calendar-month-selector-button-letter-spacing",
+      "--al-component-calendar-month-selector-button-line-height",
+      "--al-component-calendar-month-selector-button-padding",
+      "--al-component-calendar-nav-btn-opacity",
+      "--al-component-calendar-shadow",
+      "--al-component-calendar-table-container-padding"
     ],
     "doNotFlag": []
   },
@@ -745,7 +930,7 @@
       {
         "name": "size",
         "type": "'sm' | 'md' | 'lg'",
-        "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view"
+        "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view"
       },
       {
         "name": "valueMin",
@@ -812,7 +997,9 @@
       "readout"
     ],
     "cssProperties": [
-      "--al-chart-surface"
+      "--al-chart-surface",
+      "--al-component-candlestick-chart-band-fill",
+      "--al-component-candlestick-chart-body-fill"
     ],
     "doNotFlag": []
   },
@@ -868,7 +1055,22 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-card-box-shadow"
+      "--al-card-box-shadow",
+      "--al-component-card-actions-gap",
+      "--al-component-card-actions-padding",
+      "--al-component-card-actions-start-gap",
+      "--al-component-card-background",
+      "--al-component-card-body-gap",
+      "--al-component-card-body-padding",
+      "--al-component-card-border-radius",
+      "--al-component-card-color",
+      "--al-component-card-footer-background",
+      "--al-component-card-footer-padding",
+      "--al-component-card-header-gap",
+      "--al-component-card-header-padding",
+      "--al-component-card-image-padding",
+      "--al-component-card-inline-gap",
+      "--al-component-card-shadow"
     ],
     "doNotFlag": []
   },
@@ -948,7 +1150,15 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-checkbox-group-gap",
+      "--al-component-checkbox-group-legend-color",
+      "--al-component-checkbox-group-legend-font-family",
+      "--al-component-checkbox-group-legend-font-size",
+      "--al-component-checkbox-group-legend-font-weight",
+      "--al-component-checkbox-group-legend-letter-spacing",
+      "--al-component-checkbox-group-legend-line-height"
+    ],
     "doNotFlag": []
   },
   "al-checkbox": {
@@ -1037,7 +1247,35 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-checkbox-box-background",
+      "--al-component-checkbox-box-height",
+      "--al-component-checkbox-box-width",
+      "--al-component-checkbox-container-gap",
+      "--al-component-checkbox-custom-check-background",
+      "--al-component-checkbox-custom-check-before-background",
+      "--al-component-checkbox-custom-check-border-color",
+      "--al-component-checkbox-custom-check-border-color-error",
+      "--al-component-checkbox-custom-check-border-radius",
+      "--al-component-checkbox-custom-check-border-style",
+      "--al-component-checkbox-custom-check-border-width",
+      "--al-component-checkbox-custom-check-opacity",
+      "--al-component-checkbox-gap",
+      "--al-component-checkbox-input-border-radius",
+      "--al-component-checkbox-input-outline-color-focus",
+      "--al-component-checkbox-input-outline-offset-focus",
+      "--al-component-checkbox-input-outline-width-focus",
+      "--al-component-checkbox-label-color",
+      "--al-component-checkbox-label-color-disabled",
+      "--al-component-checkbox-label-font-family",
+      "--al-component-checkbox-label-font-size",
+      "--al-component-checkbox-label-font-weight",
+      "--al-component-checkbox-label-letter-spacing",
+      "--al-component-checkbox-label-line-height",
+      "--al-component-checkbox-label-opacity-disabled",
+      "--al-component-checkbox-ripple-background",
+      "--al-component-checkbox-ripple-border-radius"
+    ],
     "doNotFlag": []
   },
   "al-chip": {
@@ -1087,7 +1325,33 @@
       "--al-chip-gap",
       "--al-chip-height",
       "--al-chip-font-family",
-      "--al-chip-cursor"
+      "--al-chip-cursor",
+      "--al-component-chip-bare-background",
+      "--al-component-chip-bare-color",
+      "--al-component-chip-border-radius",
+      "--al-component-chip-close-height",
+      "--al-component-chip-close-width",
+      "--al-component-chip-color",
+      "--al-component-chip-font-family",
+      "--al-component-chip-font-size",
+      "--al-component-chip-font-weight",
+      "--al-component-chip-gap",
+      "--al-component-chip-letter-spacing",
+      "--al-component-chip-line-height",
+      "--al-component-chip-min-height",
+      "--al-component-chip-neutral-background",
+      "--al-component-chip-neutral-color",
+      "--al-component-chip-outline-color-focus",
+      "--al-component-chip-outline-offset-focus",
+      "--al-component-chip-outline-width-focus",
+      "--al-component-chip-padding",
+      "--al-component-chip-primary-background",
+      "--al-component-chip-primary-color",
+      "--al-component-chip-secondary-background",
+      "--al-component-chip-secondary-color",
+      "--al-component-chip-squared-border-radius",
+      "--al-component-chip-tertiary-background",
+      "--al-component-chip-tertiary-color"
     ],
     "doNotFlag": [
       {
@@ -1241,7 +1505,16 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-combobox-empty-color",
+      "--al-component-combobox-empty-font-family",
+      "--al-component-combobox-empty-font-size",
+      "--al-component-combobox-empty-font-weight",
+      "--al-component-combobox-empty-letter-spacing",
+      "--al-component-combobox-empty-line-height",
+      "--al-component-combobox-empty-padding",
+      "--al-component-combobox-gap"
+    ],
     "doNotFlag": []
   },
   "al-command-palette": {
@@ -1322,7 +1595,60 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-command-palette-width"
+      "--al-command-palette-width",
+      "--al-component-command-palette-after-background-active",
+      "--al-component-command-palette-container-background",
+      "--al-component-command-palette-container-border-radius",
+      "--al-component-command-palette-container-max-width",
+      "--al-component-command-palette-container-shadow",
+      "--al-component-command-palette-empty-color",
+      "--al-component-command-palette-empty-font-family",
+      "--al-component-command-palette-empty-font-size",
+      "--al-component-command-palette-empty-font-weight",
+      "--al-component-command-palette-empty-letter-spacing",
+      "--al-component-command-palette-empty-line-height",
+      "--al-component-command-palette-empty-padding",
+      "--al-component-command-palette-footer-color",
+      "--al-component-command-palette-footer-font-family",
+      "--al-component-command-palette-footer-font-size",
+      "--al-component-command-palette-footer-font-weight",
+      "--al-component-command-palette-footer-gap",
+      "--al-component-command-palette-footer-letter-spacing",
+      "--al-component-command-palette-footer-line-height",
+      "--al-component-command-palette-footer-padding",
+      "--al-component-command-palette-group-color",
+      "--al-component-command-palette-group-font-family",
+      "--al-component-command-palette-group-font-size",
+      "--al-component-command-palette-group-font-weight",
+      "--al-component-command-palette-group-letter-spacing",
+      "--al-component-command-palette-group-line-height",
+      "--al-component-command-palette-group-padding",
+      "--al-component-command-palette-input-color",
+      "--al-component-command-palette-input-font-family",
+      "--al-component-command-palette-input-font-size",
+      "--al-component-command-palette-input-font-weight",
+      "--al-component-command-palette-input-letter-spacing",
+      "--al-component-command-palette-input-line-height",
+      "--al-component-command-palette-input-placeholder-color",
+      "--al-component-command-palette-list-padding",
+      "--al-component-command-palette-option-background",
+      "--al-component-command-palette-option-background-active",
+      "--al-component-command-palette-option-color",
+      "--al-component-command-palette-option-font-family",
+      "--al-component-command-palette-option-font-size",
+      "--al-component-command-palette-option-font-weight",
+      "--al-component-command-palette-option-gap",
+      "--al-component-command-palette-option-icon-color",
+      "--al-component-command-palette-option-letter-spacing",
+      "--al-component-command-palette-option-line-height",
+      "--al-component-command-palette-option-padding",
+      "--al-component-command-palette-search-gap",
+      "--al-component-command-palette-search-icon-color",
+      "--al-component-command-palette-search-padding",
+      "--al-component-command-palette-trigger-gap",
+      "--al-component-command-palette-trigger-outline-color-focus",
+      "--al-component-command-palette-trigger-outline-offset-focus",
+      "--al-component-command-palette-trigger-outline-width-focus"
     ],
     "doNotFlag": []
   },
@@ -1485,7 +1811,11 @@
     "cssParts": [],
     "cssProperties": [
       "--al-date-picker-popup-offset-bottom",
-      "--al-date-picker-popup-offset-top"
+      "--al-date-picker-popup-offset-top",
+      "--al-component-date-picker-gap",
+      "--al-component-date-picker-popup-background",
+      "--al-component-date-picker-popup-body-border-radius",
+      "--al-component-date-picker-popup-body-shadow"
     ],
     "doNotFlag": []
   },
@@ -1693,7 +2023,12 @@
     "cssParts": [],
     "cssProperties": [
       "--al-date-time-picker-popup-offset-bottom",
-      "--al-date-time-picker-popup-offset-top"
+      "--al-date-time-picker-popup-offset-top",
+      "--al-component-date-time-picker-footer-padding",
+      "--al-component-date-time-picker-gap",
+      "--al-component-date-time-picker-popup-background",
+      "--al-component-date-time-picker-popup-body-border-radius",
+      "--al-component-date-time-picker-popup-body-shadow"
     ],
     "doNotFlag": []
   },
@@ -1729,7 +2064,27 @@
     "events": [],
     "slots": [],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-delta-color",
+      "--al-component-delta-font-family",
+      "--al-component-delta-font-size",
+      "--al-component-delta-font-weight",
+      "--al-component-delta-gap",
+      "--al-component-delta-letter-spacing",
+      "--al-component-delta-lg-font-family",
+      "--al-component-delta-lg-font-size",
+      "--al-component-delta-lg-font-weight",
+      "--al-component-delta-lg-letter-spacing",
+      "--al-component-delta-lg-line-height",
+      "--al-component-delta-line-height",
+      "--al-component-delta-negative-color",
+      "--al-component-delta-positive-color",
+      "--al-component-delta-sm-font-family",
+      "--al-component-delta-sm-font-size",
+      "--al-component-delta-sm-font-weight",
+      "--al-component-delta-sm-letter-spacing",
+      "--al-component-delta-sm-line-height"
+    ],
     "doNotFlag": []
   },
   "al-dialog": {
@@ -1806,7 +2161,28 @@
       "--al-dialog-container-width",
       "--al-dialog-width",
       "--al-dialog-trigger-width",
-      "--al-dialog-trigger-z-index"
+      "--al-dialog-trigger-z-index",
+      "--al-component-dialog-after-background-active",
+      "--al-component-dialog-body-gap",
+      "--al-component-dialog-body-padding",
+      "--al-component-dialog-container-background",
+      "--al-component-dialog-container-border-radius",
+      "--al-component-dialog-container-color",
+      "--al-component-dialog-container-gap",
+      "--al-component-dialog-container-max-width",
+      "--al-component-dialog-container-min-width",
+      "--al-component-dialog-container-shadow",
+      "--al-component-dialog-container-width",
+      "--al-component-dialog-footer-background",
+      "--al-component-dialog-footer-gap",
+      "--al-component-dialog-footer-padding",
+      "--al-component-dialog-header-background",
+      "--al-component-dialog-header-gap",
+      "--al-component-dialog-header-padding",
+      "--al-component-dialog-title-gap",
+      "--al-component-dialog-trigger-gap",
+      "--al-component-dialog-trigger-width",
+      "--al-component-dialog-width"
     ],
     "doNotFlag": []
   },
@@ -1827,7 +2203,11 @@
     "events": [],
     "slots": [],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-divider-background",
+      "--al-component-divider-height",
+      "--al-component-divider-vertical-width"
+    ],
     "doNotFlag": []
   },
   "al-drawer": {
@@ -1908,7 +2288,18 @@
     "cssProperties": [
       "--al-drawer-container-width",
       "--al-drawer-trigger-width",
-      "--al-drawer-trigger-z-index"
+      "--al-drawer-trigger-z-index",
+      "--al-component-drawer-backdrop-after-background-active",
+      "--al-component-drawer-body-padding",
+      "--al-component-drawer-container-background",
+      "--al-component-drawer-container-shadow",
+      "--al-component-drawer-container-width",
+      "--al-component-drawer-footer-padding",
+      "--al-component-drawer-header-content-gap",
+      "--al-component-drawer-header-gap",
+      "--al-component-drawer-header-padding",
+      "--al-component-drawer-trigger-gap",
+      "--al-component-drawer-trigger-width"
     ],
     "doNotFlag": []
   },
@@ -1953,7 +2344,14 @@
       "--al-dropdown-panel-border-block-start-left-radius",
       "--al-dropdown-panel-border-block-start-right-radius",
       "--al-dropdown-panel-border-block-end-right-radius",
-      "--al-dropdown-panel-border-block-end-left-radius"
+      "--al-dropdown-panel-border-block-end-left-radius",
+      "--al-component-dropdown-panel-background",
+      "--al-component-dropdown-panel-body-border-radius",
+      "--al-component-dropdown-panel-body-padding",
+      "--al-component-dropdown-panel-footer-padding",
+      "--al-component-dropdown-panel-header-border-radius",
+      "--al-component-dropdown-panel-header-padding",
+      "--al-component-dropdown-panel-shadow"
     ],
     "doNotFlag": []
   },
@@ -1975,7 +2373,7 @@
     "slots": [
       {
         "name": "icon",
-        "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically."
+        "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-semantic-size-icon-2xl` and tinted with the weak content colour automatically."
       },
       {
         "name": "actions",
@@ -1985,7 +2383,23 @@
     "cssParts": [
       "container"
     ],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-empty-state-actions-gap",
+      "--al-component-empty-state-description-color",
+      "--al-component-empty-state-description-font-family",
+      "--al-component-empty-state-description-font-size",
+      "--al-component-empty-state-description-font-weight",
+      "--al-component-empty-state-description-letter-spacing",
+      "--al-component-empty-state-description-line-height",
+      "--al-component-empty-state-gap",
+      "--al-component-empty-state-heading-color",
+      "--al-component-empty-state-heading-font-family",
+      "--al-component-empty-state-heading-font-size",
+      "--al-component-empty-state-heading-font-weight",
+      "--al-component-empty-state-heading-letter-spacing",
+      "--al-component-empty-state-heading-line-height",
+      "--al-component-empty-state-padding"
+    ],
     "doNotFlag": []
   },
   "al-field-note": {
@@ -2012,7 +2426,14 @@
     "cssParts": [],
     "cssProperties": [
       "--al-field-note-color",
-      "--al-field-note-margin-inline-start"
+      "--al-field-note-margin-inline-start",
+      "--al-component-field-note-color",
+      "--al-component-field-note-font-family",
+      "--al-component-field-note-font-size",
+      "--al-component-field-note-font-weight",
+      "--al-component-field-note-gap",
+      "--al-component-field-note-letter-spacing",
+      "--al-component-field-note-line-height"
     ],
     "doNotFlag": []
   },
@@ -2132,7 +2553,46 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-file-upload-body-background",
+      "--al-component-file-upload-body-background-hover",
+      "--al-component-file-upload-body-border-color-hover",
+      "--al-component-file-upload-body-border-radius",
+      "--al-component-file-upload-body-color",
+      "--al-component-file-upload-body-font-family",
+      "--al-component-file-upload-body-font-size",
+      "--al-component-file-upload-body-font-weight",
+      "--al-component-file-upload-body-gap",
+      "--al-component-file-upload-body-letter-spacing",
+      "--al-component-file-upload-body-line-height",
+      "--al-component-file-upload-body-outline-color",
+      "--al-component-file-upload-body-outline-offset",
+      "--al-component-file-upload-body-outline-width",
+      "--al-component-file-upload-body-padding",
+      "--al-component-file-upload-gap",
+      "--al-component-file-upload-item-body-background",
+      "--al-component-file-upload-item-body-color",
+      "--al-component-file-upload-item-body-font-family",
+      "--al-component-file-upload-item-body-font-size",
+      "--al-component-file-upload-item-body-font-weight",
+      "--al-component-file-upload-item-body-gap",
+      "--al-component-file-upload-item-body-letter-spacing",
+      "--al-component-file-upload-item-body-line-height",
+      "--al-component-file-upload-item-body-padding",
+      "--al-component-file-upload-item-border-radius",
+      "--al-component-file-upload-item-first-gap",
+      "--al-component-file-upload-item-second-color",
+      "--al-component-file-upload-label-color",
+      "--al-component-file-upload-label-color-disabled",
+      "--al-component-file-upload-label-font-family",
+      "--al-component-file-upload-label-font-size",
+      "--al-component-file-upload-label-font-weight",
+      "--al-component-file-upload-label-letter-spacing",
+      "--al-component-file-upload-label-line-height",
+      "--al-component-file-upload-label-opacity-disabled",
+      "--al-component-file-upload-list-gap",
+      "--al-component-file-upload-opacity-disabled"
+    ],
     "doNotFlag": []
   },
   "al-focus-trap": {
@@ -2175,7 +2635,10 @@
       "--al-footer-gap",
       "--al-footer-padding-block",
       "--al-footer-background",
-      "--al-footer-border-block-start"
+      "--al-footer-border-block-start",
+      "--al-component-footer-color",
+      "--al-component-footer-gap",
+      "--al-component-footer-padding-block"
     ],
     "doNotFlag": []
   },
@@ -2190,7 +2653,7 @@
       {
         "name": "elevated",
         "type": "boolean",
-        "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-theme-box-shadow-md`. Off by default; usually paired with\n`sticky`."
+        "description": "Casts a shadow under the bar to separate it from the content beneath.\nUses `--al-semantic-effect-box-shadow-md`. Off by default; usually paired with\n`sticky`."
       }
     ],
     "events": [],
@@ -2206,7 +2669,10 @@
       "--al-header-padding",
       "--al-header-background",
       "--al-header-border-block-end",
-      "--al-header-backdrop-filter"
+      "--al-header-backdrop-filter",
+      "--al-component-header-background",
+      "--al-component-header-padding",
+      "--al-component-header-shadow-elevated"
     ],
     "doNotFlag": []
   },
@@ -2237,7 +2703,69 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-heading-color",
+      "--al-component-heading-display-lg-font-family",
+      "--al-component-heading-display-lg-font-family-bold",
+      "--al-component-heading-display-lg-font-size",
+      "--al-component-heading-display-lg-font-size-bold",
+      "--al-component-heading-display-lg-font-weight",
+      "--al-component-heading-display-lg-font-weight-bold",
+      "--al-component-heading-display-lg-letter-spacing",
+      "--al-component-heading-display-lg-letter-spacing-bold",
+      "--al-component-heading-display-lg-line-height",
+      "--al-component-heading-display-lg-line-height-bold",
+      "--al-component-heading-display-md-font-family",
+      "--al-component-heading-display-md-font-family-bold",
+      "--al-component-heading-display-md-font-size",
+      "--al-component-heading-display-md-font-size-bold",
+      "--al-component-heading-display-md-font-weight",
+      "--al-component-heading-display-md-font-weight-bold",
+      "--al-component-heading-display-md-letter-spacing",
+      "--al-component-heading-display-md-letter-spacing-bold",
+      "--al-component-heading-display-md-line-height",
+      "--al-component-heading-display-md-line-height-bold",
+      "--al-component-heading-display-sm-font-family",
+      "--al-component-heading-display-sm-font-family-bold",
+      "--al-component-heading-display-sm-font-size",
+      "--al-component-heading-display-sm-font-size-bold",
+      "--al-component-heading-display-sm-font-weight",
+      "--al-component-heading-display-sm-font-weight-bold",
+      "--al-component-heading-display-sm-letter-spacing",
+      "--al-component-heading-display-sm-letter-spacing-bold",
+      "--al-component-heading-display-sm-line-height",
+      "--al-component-heading-display-sm-line-height-bold",
+      "--al-component-heading-font-family",
+      "--al-component-heading-font-family-bold",
+      "--al-component-heading-font-size",
+      "--al-component-heading-font-size-bold",
+      "--al-component-heading-font-weight",
+      "--al-component-heading-font-weight-bold",
+      "--al-component-heading-letter-spacing",
+      "--al-component-heading-letter-spacing-bold",
+      "--al-component-heading-lg-font-family",
+      "--al-component-heading-lg-font-family-bold",
+      "--al-component-heading-lg-font-size",
+      "--al-component-heading-lg-font-size-bold",
+      "--al-component-heading-lg-font-weight",
+      "--al-component-heading-lg-font-weight-bold",
+      "--al-component-heading-lg-letter-spacing",
+      "--al-component-heading-lg-letter-spacing-bold",
+      "--al-component-heading-lg-line-height",
+      "--al-component-heading-lg-line-height-bold",
+      "--al-component-heading-line-height",
+      "--al-component-heading-line-height-bold",
+      "--al-component-heading-md-font-family",
+      "--al-component-heading-md-font-family-bold",
+      "--al-component-heading-md-font-size",
+      "--al-component-heading-md-font-size-bold",
+      "--al-component-heading-md-font-weight",
+      "--al-component-heading-md-font-weight-bold",
+      "--al-component-heading-md-letter-spacing",
+      "--al-component-heading-md-letter-spacing-bold",
+      "--al-component-heading-md-line-height",
+      "--al-component-heading-md-line-height-bold"
+    ],
     "doNotFlag": []
   },
   "al-icon": {
@@ -2261,7 +2789,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2317,7 +2845,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2339,7 +2867,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2361,7 +2889,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2383,7 +2911,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2405,7 +2933,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2427,7 +2955,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2449,7 +2977,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2471,7 +2999,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2493,7 +3021,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2515,7 +3043,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2537,7 +3065,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2559,7 +3087,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2581,7 +3109,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2603,7 +3131,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2625,7 +3153,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2647,7 +3175,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2669,7 +3197,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2691,7 +3219,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2713,7 +3241,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2735,7 +3263,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2757,7 +3285,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2779,7 +3307,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2801,7 +3329,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2823,7 +3351,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2845,7 +3373,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2867,7 +3395,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2889,7 +3417,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2911,7 +3439,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2933,7 +3461,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2955,7 +3483,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2977,7 +3505,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -2999,7 +3527,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -3021,7 +3549,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -3043,7 +3571,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -3065,7 +3593,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -3087,7 +3615,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -3109,7 +3637,7 @@
       {
         "name": "size",
         "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'",
-        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-theme-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
+        "description": "The icon's square size, from the icon token scale.\nUnset renders `--al-icon-width` x `--al-icon-height` when a parent sets\nthem, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom\nproperties.\n- **xs** 8px\n- **sm** 12px\n- **md** 20px\n- **lg** 24px\n- **xl** 32px\n- **xxl** 36px\n- **xxxl** 40px"
       }
     ],
     "events": [],
@@ -3235,7 +3763,43 @@
     "cssProperties": [
       "--al-input-stepper-block-size",
       "--al-input-stepper-button-size",
-      "--al-input-stepper-value-width"
+      "--al-input-stepper-value-width",
+      "--al-component-input-stepper-body-background",
+      "--al-component-input-stepper-body-block-size",
+      "--al-component-input-stepper-body-border-color",
+      "--al-component-input-stepper-body-border-color-disabled",
+      "--al-component-input-stepper-body-border-color-error",
+      "--al-component-input-stepper-body-border-color-focus",
+      "--al-component-input-stepper-body-border-color-hover",
+      "--al-component-input-stepper-body-border-radius",
+      "--al-component-input-stepper-body-border-style",
+      "--al-component-input-stepper-body-border-width",
+      "--al-component-input-stepper-body-min-height",
+      "--al-component-input-stepper-body-opacity-disabled",
+      "--al-component-input-stepper-body-shadow-focus",
+      "--al-component-input-stepper-button-inline-size",
+      "--al-component-input-stepper-gap",
+      "--al-component-input-stepper-input-color",
+      "--al-component-input-stepper-input-font-family",
+      "--al-component-input-stepper-input-font-size",
+      "--al-component-input-stepper-input-font-weight",
+      "--al-component-input-stepper-input-inline-size",
+      "--al-component-input-stepper-input-letter-spacing",
+      "--al-component-input-stepper-input-line-height",
+      "--al-component-input-stepper-input-padding-inline",
+      "--al-component-input-stepper-label-color",
+      "--al-component-input-stepper-label-color-disabled",
+      "--al-component-input-stepper-label-font-family",
+      "--al-component-input-stepper-label-font-size",
+      "--al-component-input-stepper-label-font-weight",
+      "--al-component-input-stepper-label-letter-spacing",
+      "--al-component-input-stepper-label-line-height",
+      "--al-component-input-stepper-label-opacity-disabled",
+      "--al-component-input-stepper-trailing-body-block-size",
+      "--al-component-input-stepper-trailing-button-inline-size",
+      "--al-component-input-stepper-trailing-input-padding-inline",
+      "--al-component-input-stepper-trailing-right-button-after-background",
+      "--al-component-input-stepper-trailing-right-button-after-block-size"
     ],
     "doNotFlag": []
   },
@@ -3387,7 +3951,51 @@
     "cssProperties": [
       "--al-input-inset-min-height",
       "--al-input-slot-before-pointer-events",
-      "--al-input-slot-after-pointer-events"
+      "--al-input-slot-after-pointer-events",
+      "--al-component-input-asterisk-color",
+      "--al-component-input-before-gap",
+      "--al-component-input-field-background",
+      "--al-component-input-field-border-color",
+      "--al-component-input-field-border-color-disabled",
+      "--al-component-input-field-border-color-error",
+      "--al-component-input-field-border-color-focus",
+      "--al-component-input-field-border-color-hover",
+      "--al-component-input-field-border-radius",
+      "--al-component-input-field-border-style",
+      "--al-component-input-field-border-width",
+      "--al-component-input-field-color",
+      "--al-component-input-field-font-family",
+      "--al-component-input-field-font-size",
+      "--al-component-input-field-font-weight",
+      "--al-component-input-field-letter-spacing",
+      "--al-component-input-field-line-height",
+      "--al-component-input-field-min-height",
+      "--al-component-input-field-notes-gap",
+      "--al-component-input-field-opacity-disabled",
+      "--al-component-input-field-padding-block-end",
+      "--al-component-input-field-padding-block-start",
+      "--al-component-input-field-padding-inline",
+      "--al-component-input-field-padding-inline-end",
+      "--al-component-input-field-padding-inline-start",
+      "--al-component-input-field-placeholder-color",
+      "--al-component-input-field-shadow-error",
+      "--al-component-input-field-shadow-focus",
+      "--al-component-input-footer-gap",
+      "--al-component-input-gap",
+      "--al-component-input-label-color",
+      "--al-component-input-label-color-disabled",
+      "--al-component-input-label-font-family",
+      "--al-component-input-label-font-size",
+      "--al-component-input-label-font-weight",
+      "--al-component-input-label-gap",
+      "--al-component-input-label-letter-spacing",
+      "--al-component-input-label-line-height",
+      "--al-component-input-label-opacity-disabled",
+      "--al-component-input-optional-font-family",
+      "--al-component-input-optional-font-size",
+      "--al-component-input-optional-font-weight",
+      "--al-component-input-optional-letter-spacing",
+      "--al-component-input-optional-line-height"
     ],
     "doNotFlag": []
   },
@@ -3422,7 +4030,7 @@
       {
         "name": "size",
         "type": "'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'full'",
-        "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-theme-layout-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-theme-layout-max-width-sm` (600px)\n- **md** `--al-theme-layout-max-width-md` (800px)\n- **lg** `--al-theme-layout-max-width-lg` (1000px)\n- **xl** `--al-theme-layout-max-width` (1260px, the same as unset)\n- **xxl** `--al-theme-layout-max-width-xxl` (1440px)\n- **full** no cap: the column fills the space between the gutters"
+        "description": "The width of the centred content column under `variant=\"constrained\"`.\nUnset is the theme's container width (`--al-semantic-size-max-width`,\n1260px in the Altitude project). The column never exceeds the space\nbetween the gutters. Pixel values are the Altitude project's.\n- **sm** `--al-semantic-size-max-width-sm` (600px)\n- **md** `--al-semantic-size-max-width-md` (800px)\n- **lg** `--al-semantic-size-max-width-lg` (1000px)\n- **xl** `--al-semantic-size-max-width` (1260px, the same as unset)\n- **xxl** `--al-semantic-size-max-width-2xl` (1440px)\n- **full** no cap: the column fills the space between the gutters"
       },
       {
         "name": "gutter",
@@ -3477,7 +4085,21 @@
       "--al-layout-template",
       "--al-layout-bento-gap",
       "--al-layout-bento-row-height",
-      "--al-layout-min-height"
+      "--al-layout-min-height",
+      "--al-component-layout-bento-gap",
+      "--al-component-layout-bento-gap-lg-gap",
+      "--al-component-layout-bento-gap-md-gap",
+      "--al-component-layout-bento-gap-sm-gap",
+      "--al-component-layout-bento-gap-xl-gap",
+      "--al-component-layout-bento-gap-xs-gap",
+      "--al-component-layout-full-height-min-height",
+      "--al-component-layout-gap",
+      "--al-component-layout-gap-lg-gap",
+      "--al-component-layout-gap-md-gap",
+      "--al-component-layout-gap-sm-gap",
+      "--al-component-layout-gap-xl-gap",
+      "--al-component-layout-gap-xs-gap",
+      "--al-component-layout-padding"
     ],
     "doNotFlag": []
   },
@@ -3527,7 +4149,7 @@
       {
         "name": "size",
         "type": "'sm' | 'md' | 'lg'",
-        "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view"
+        "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view"
       },
       {
         "name": "valueMin",
@@ -3594,7 +4216,13 @@
       "readout"
     ],
     "cssProperties": [
-      "--al-chart-surface"
+      "--al-chart-surface",
+      "--al-component-line-chart-label-fill",
+      "--al-component-line-chart-label-font-family",
+      "--al-component-line-chart-label-font-size",
+      "--al-component-line-chart-label-font-weight",
+      "--al-component-line-chart-label-letter-spacing",
+      "--al-component-line-chart-label-line-height"
     ],
     "doNotFlag": []
   },
@@ -3645,12 +4273,40 @@
       },
       {
         "name": "after",
-        "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour."
+        "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour."
       }
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-link-text-decoration"
+      "--al-link-text-decoration",
+      "--al-component-link-border-radius",
+      "--al-component-link-color",
+      "--al-component-link-color-hover",
+      "--al-component-link-font-family",
+      "--al-component-link-font-size",
+      "--al-component-link-font-weight",
+      "--al-component-link-gap",
+      "--al-component-link-letter-spacing",
+      "--al-component-link-lg-font-family",
+      "--al-component-link-lg-font-size",
+      "--al-component-link-lg-font-weight",
+      "--al-component-link-lg-letter-spacing",
+      "--al-component-link-lg-line-height",
+      "--al-component-link-line-height",
+      "--al-component-link-opacity-disabled",
+      "--al-component-link-outline-color-focus",
+      "--al-component-link-outline-offset-focus",
+      "--al-component-link-outline-width-focus",
+      "--al-component-link-sm-font-family",
+      "--al-component-link-sm-font-size",
+      "--al-component-link-sm-font-weight",
+      "--al-component-link-sm-letter-spacing",
+      "--al-component-link-sm-line-height",
+      "--al-component-link-xs-font-family",
+      "--al-component-link-xs-font-size",
+      "--al-component-link-xs-font-weight",
+      "--al-component-link-xs-letter-spacing",
+      "--al-component-link-xs-line-height"
     ],
     "doNotFlag": []
   },
@@ -3743,7 +4399,29 @@
       "--al-list-item-link-padding-block-start",
       "--al-list-item-link-padding-block-end",
       "--al-list-item-link-padding-inline-start",
-      "--al-list-item-link-padding-inline-end"
+      "--al-list-item-link-padding-inline-end",
+      "--al-component-list-item-background",
+      "--al-component-list-item-body-gap",
+      "--al-component-list-item-icon-gap",
+      "--al-component-list-item-link-background-active",
+      "--al-component-list-item-link-background-current",
+      "--al-component-list-item-link-background-hover",
+      "--al-component-list-item-link-color-current",
+      "--al-component-list-item-link-color-error",
+      "--al-component-list-item-link-font-family",
+      "--al-component-list-item-link-font-size",
+      "--al-component-list-item-link-font-weight",
+      "--al-component-list-item-link-letter-spacing",
+      "--al-component-list-item-link-line-height",
+      "--al-component-list-item-link-opacity-disabled",
+      "--al-component-list-item-link-outline-color-focus",
+      "--al-component-list-item-link-outline-offset-focus",
+      "--al-component-list-item-link-outline-width-focus",
+      "--al-component-list-item-link-padding-block-end",
+      "--al-component-list-item-link-padding-block-start",
+      "--al-component-list-item-link-padding-inline-end",
+      "--al-component-list-item-link-padding-inline-start",
+      "--al-component-list-item-link-width"
     ],
     "doNotFlag": []
   },
@@ -3769,7 +4447,9 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-list-row-gap"
+    ],
     "doNotFlag": []
   },
   "al-logo": {
@@ -3802,7 +4482,15 @@
     "cssProperties": [
       "--al-logo-max-width",
       "--al-logo-max-height",
-      "--al-logo-tagline-margin-inline-start"
+      "--al-logo-tagline-margin-inline-start",
+      "--al-component-logo-color",
+      "--al-component-logo-gap",
+      "--al-component-logo-tagline-color",
+      "--al-component-logo-tagline-font-family",
+      "--al-component-logo-tagline-font-size",
+      "--al-component-logo-tagline-font-weight",
+      "--al-component-logo-tagline-letter-spacing",
+      "--al-component-logo-tagline-line-height"
     ],
     "doNotFlag": []
   },
@@ -3894,7 +4582,19 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-menu-item-height"
+      "--al-menu-item-height",
+      "--al-component-menu-item-height",
+      "--al-component-menu-item-no-href-border-radius",
+      "--al-component-menu-item-no-href-font-family",
+      "--al-component-menu-item-no-href-font-size",
+      "--al-component-menu-item-no-href-font-weight",
+      "--al-component-menu-item-no-href-gap",
+      "--al-component-menu-item-no-href-height",
+      "--al-component-menu-item-no-href-letter-spacing",
+      "--al-component-menu-item-no-href-line-height",
+      "--al-component-menu-item-no-href-padding-block",
+      "--al-component-menu-item-no-href-padding-inline-end",
+      "--al-component-menu-item-no-href-padding-inline-start"
     ],
     "doNotFlag": []
   },
@@ -3949,7 +4649,12 @@
     "cssProperties": [
       "--al-menu-border",
       "--al-menu-width",
-      "--al-menu-height"
+      "--al-menu-height",
+      "--al-component-menu-border-radius",
+      "--al-component-menu-list-height",
+      "--al-component-menu-list-width",
+      "--al-component-menu-padding",
+      "--al-component-menu-simple-background"
     ],
     "doNotFlag": []
   },
@@ -4015,7 +4720,29 @@
     "events": [],
     "slots": [],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-meter-danger-fill-background",
+      "--al-component-meter-fill-background",
+      "--al-component-meter-header-color",
+      "--al-component-meter-header-font-family",
+      "--al-component-meter-header-font-size",
+      "--al-component-meter-header-font-weight",
+      "--al-component-meter-header-gap",
+      "--al-component-meter-header-letter-spacing",
+      "--al-component-meter-header-line-height",
+      "--al-component-meter-sm-header-font-family",
+      "--al-component-meter-sm-header-font-size",
+      "--al-component-meter-sm-header-font-weight",
+      "--al-component-meter-sm-header-letter-spacing",
+      "--al-component-meter-sm-header-line-height",
+      "--al-component-meter-sm-track-block-size",
+      "--al-component-meter-success-fill-background",
+      "--al-component-meter-track-background",
+      "--al-component-meter-track-block-size",
+      "--al-component-meter-track-border-radius",
+      "--al-component-meter-value-color",
+      "--al-component-meter-warning-fill-background"
+    ],
     "doNotFlag": []
   },
   "al-pagination-item": {
@@ -4055,7 +4782,13 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-pagination-item-font-family",
+      "--al-component-pagination-item-font-size",
+      "--al-component-pagination-item-font-weight",
+      "--al-component-pagination-item-letter-spacing",
+      "--al-component-pagination-item-line-height"
+    ],
     "doNotFlag": []
   },
   "al-pagination": {
@@ -4133,7 +4866,13 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-pagination-font-family",
+      "--al-component-pagination-font-size",
+      "--al-component-pagination-font-weight",
+      "--al-component-pagination-letter-spacing",
+      "--al-component-pagination-line-height"
+    ],
     "doNotFlag": []
   },
   "al-popover": {
@@ -4215,7 +4954,25 @@
       "--al-popover-container-padding",
       "--al-popover-body-gap",
       "--al-popover-offset",
-      "--al-popover-shift"
+      "--al-popover-shift",
+      "--al-component-popover-body-gap",
+      "--al-component-popover-container-background",
+      "--al-component-popover-container-border-radius",
+      "--al-component-popover-container-color",
+      "--al-component-popover-container-gap",
+      "--al-component-popover-container-height",
+      "--al-component-popover-container-padding",
+      "--al-component-popover-container-shadow",
+      "--al-component-popover-container-width",
+      "--al-component-popover-footer-gap",
+      "--al-component-popover-header-gap",
+      "--al-component-popover-menu-container-background",
+      "--al-component-popover-menu-container-border-radius",
+      "--al-component-popover-menu-container-shadow",
+      "--al-component-popover-title-gap",
+      "--al-component-popover-trigger-gap",
+      "--al-component-popover-trigger-width",
+      "--al-component-popover-width"
     ],
     "doNotFlag": []
   },
@@ -4273,7 +5030,20 @@
     "slots": [],
     "cssParts": [],
     "cssProperties": [
-      "--al-progress-track-height"
+      "--al-progress-track-height",
+      "--al-component-progress-circle-fill-border-radius",
+      "--al-component-progress-circle-track-border-radius",
+      "--al-component-progress-circle-track-border-width-circle-lg",
+      "--al-component-progress-circle-track-border-width-circle-md",
+      "--al-component-progress-gap",
+      "--al-component-progress-label-color",
+      "--al-component-progress-label-font-family",
+      "--al-component-progress-label-font-size",
+      "--al-component-progress-label-font-weight",
+      "--al-component-progress-label-letter-spacing",
+      "--al-component-progress-label-line-height",
+      "--al-component-progress-track-border-radius",
+      "--al-component-progress-track-height"
     ],
     "doNotFlag": []
   },
@@ -4353,7 +5123,15 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-radio-group-gap",
+      "--al-component-radio-group-legend-color",
+      "--al-component-radio-group-legend-font-family",
+      "--al-component-radio-group-legend-font-size",
+      "--al-component-radio-group-legend-font-weight",
+      "--al-component-radio-group-legend-letter-spacing",
+      "--al-component-radio-group-legend-line-height"
+    ],
     "doNotFlag": []
   },
   "al-radio": {
@@ -4437,7 +5215,35 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-radio-box-background",
+      "--al-component-radio-box-height",
+      "--al-component-radio-box-width",
+      "--al-component-radio-container-gap",
+      "--al-component-radio-custom-radio-background",
+      "--al-component-radio-custom-radio-before-background",
+      "--al-component-radio-custom-radio-border-color",
+      "--al-component-radio-custom-radio-border-color-error",
+      "--al-component-radio-custom-radio-border-radius",
+      "--al-component-radio-custom-radio-border-style",
+      "--al-component-radio-custom-radio-border-width",
+      "--al-component-radio-custom-radio-opacity",
+      "--al-component-radio-gap",
+      "--al-component-radio-input-border-radius",
+      "--al-component-radio-input-outline-color-focus",
+      "--al-component-radio-input-outline-offset-focus",
+      "--al-component-radio-input-outline-width-focus",
+      "--al-component-radio-label-color",
+      "--al-component-radio-label-color-disabled",
+      "--al-component-radio-label-font-family",
+      "--al-component-radio-label-font-size",
+      "--al-component-radio-label-font-weight",
+      "--al-component-radio-label-letter-spacing",
+      "--al-component-radio-label-line-height",
+      "--al-component-radio-label-opacity-disabled",
+      "--al-component-radio-ripple-background",
+      "--al-component-radio-ripple-border-radius"
+    ],
     "doNotFlag": []
   },
   "al-range": {
@@ -4586,7 +5392,116 @@
     "cssParts": [],
     "cssProperties": [
       "--al-range-thumb-size",
-      "--al-range-track-height"
+      "--al-range-track-height",
+      "--al-component-range-gap",
+      "--al-component-range-input-border-radius",
+      "--al-component-range-input-color-background",
+      "--al-component-range-input-color-border-radius",
+      "--al-component-range-input-height",
+      "--al-component-range-input-one-background",
+      "--al-component-range-input-one-border-radius",
+      "--al-component-range-input-one-height",
+      "--al-component-range-input-one-thumb-background",
+      "--al-component-range-input-one-thumb-background-active",
+      "--al-component-range-input-one-thumb-background-focus",
+      "--al-component-range-input-one-thumb-background-hover",
+      "--al-component-range-input-one-thumb-height",
+      "--al-component-range-input-one-thumb-outline-color-active",
+      "--al-component-range-input-one-thumb-outline-color-focus",
+      "--al-component-range-input-one-thumb-outline-offset-active",
+      "--al-component-range-input-one-thumb-outline-offset-focus",
+      "--al-component-range-input-one-thumb-outline-width-active",
+      "--al-component-range-input-one-thumb-outline-width-focus",
+      "--al-component-range-input-one-thumb-width",
+      "--al-component-range-input-progress-background",
+      "--al-component-range-input-progress-border-radius",
+      "--al-component-range-input-progress-height",
+      "--al-component-range-input-thumb-background",
+      "--al-component-range-input-thumb-background-active",
+      "--al-component-range-input-thumb-background-disabled",
+      "--al-component-range-input-thumb-background-hover",
+      "--al-component-range-input-thumb-height",
+      "--al-component-range-input-thumb-outline-color-active",
+      "--al-component-range-input-thumb-outline-color-focus",
+      "--al-component-range-input-thumb-outline-offset-active",
+      "--al-component-range-input-thumb-outline-offset-focus",
+      "--al-component-range-input-thumb-outline-width-active",
+      "--al-component-range-input-thumb-outline-width-focus",
+      "--al-component-range-input-thumb-width",
+      "--al-component-range-input-track-background",
+      "--al-component-range-input-track-background-disabled",
+      "--al-component-range-input-track-border-radius",
+      "--al-component-range-input-track-height",
+      "--al-component-range-label-color",
+      "--al-component-range-label-color-disabled",
+      "--al-component-range-label-font-family",
+      "--al-component-range-label-font-size",
+      "--al-component-range-label-font-weight",
+      "--al-component-range-label-letter-spacing",
+      "--al-component-range-label-line-height",
+      "--al-component-range-label-opacity-disabled",
+      "--al-component-range-opacity-disabled",
+      "--al-component-range-output-background",
+      "--al-component-range-output-border-color",
+      "--al-component-range-output-border-color-disabled",
+      "--al-component-range-output-border-color-error",
+      "--al-component-range-output-border-color-focus",
+      "--al-component-range-output-border-color-hover",
+      "--al-component-range-output-border-radius",
+      "--al-component-range-output-border-style",
+      "--al-component-range-output-border-width",
+      "--al-component-range-output-color",
+      "--al-component-range-output-container-gap",
+      "--al-component-range-output-font-family",
+      "--al-component-range-output-font-size",
+      "--al-component-range-output-font-weight",
+      "--al-component-range-output-letter-spacing",
+      "--al-component-range-output-line-height",
+      "--al-component-range-output-min-height",
+      "--al-component-range-output-opacity-disabled",
+      "--al-component-range-output-padding-inline",
+      "--al-component-range-output-placeholder-color",
+      "--al-component-range-output-range-one-background",
+      "--al-component-range-output-range-one-border-color",
+      "--al-component-range-output-range-one-border-color-disabled",
+      "--al-component-range-output-range-one-border-color-error",
+      "--al-component-range-output-range-one-border-color-focus",
+      "--al-component-range-output-range-one-border-color-hover",
+      "--al-component-range-output-range-one-border-radius",
+      "--al-component-range-output-range-one-border-style",
+      "--al-component-range-output-range-one-border-width",
+      "--al-component-range-output-range-one-color",
+      "--al-component-range-output-range-one-font-family",
+      "--al-component-range-output-range-one-font-size",
+      "--al-component-range-output-range-one-font-weight",
+      "--al-component-range-output-range-one-letter-spacing",
+      "--al-component-range-output-range-one-line-height",
+      "--al-component-range-output-range-one-min-height",
+      "--al-component-range-output-range-one-opacity-disabled",
+      "--al-component-range-output-range-one-padding-inline",
+      "--al-component-range-output-range-one-placeholder-color",
+      "--al-component-range-output-range-one-shadow-error",
+      "--al-component-range-output-range-one-shadow-focus",
+      "--al-component-range-output-range-one-text-font-family",
+      "--al-component-range-output-range-one-text-font-size",
+      "--al-component-range-output-range-one-text-font-weight",
+      "--al-component-range-output-range-one-text-letter-spacing",
+      "--al-component-range-output-range-one-text-line-height",
+      "--al-component-range-output-shadow-error",
+      "--al-component-range-output-shadow-focus",
+      "--al-component-range-range-label-padding-block-end",
+      "--al-component-range-tooltip-background",
+      "--al-component-range-tooltip-border-radius",
+      "--al-component-range-tooltip-padding",
+      "--al-component-range-tooltip-wrapper-background",
+      "--al-component-range-tooltip-wrapper-border-radius",
+      "--al-component-range-tooltip-wrapper-color",
+      "--al-component-range-tooltip-wrapper-font-family",
+      "--al-component-range-tooltip-wrapper-font-size",
+      "--al-component-range-tooltip-wrapper-font-weight",
+      "--al-component-range-tooltip-wrapper-letter-spacing",
+      "--al-component-range-tooltip-wrapper-line-height",
+      "--al-component-range-tooltip-wrapper-shadow"
     ],
     "doNotFlag": []
   },
@@ -4720,7 +5635,9 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-search-gap"
+    ],
     "doNotFlag": []
   },
   "al-segmented-bar": {
@@ -4801,7 +5718,15 @@
       "readout"
     ],
     "cssProperties": [
-      "--al-chart-surface"
+      "--al-chart-surface",
+      "--al-component-segmented-bar-inverse-share-fill",
+      "--al-component-segmented-bar-neutral-share-fill",
+      "--al-component-segmented-bar-outline-stroke",
+      "--al-component-segmented-bar-share-font-family",
+      "--al-component-segmented-bar-share-font-size",
+      "--al-component-segmented-bar-share-font-weight",
+      "--al-component-segmented-bar-share-letter-spacing",
+      "--al-component-segmented-bar-share-line-height"
     ],
     "doNotFlag": []
   },
@@ -4940,7 +5865,9 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-select-gap"
+    ],
     "doNotFlag": []
   },
   "al-side-nav-item": {
@@ -4989,7 +5916,43 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-side-nav-item-control-background",
+      "--al-component-side-nav-item-control-background-current",
+      "--al-component-side-nav-item-control-background-hover",
+      "--al-component-side-nav-item-control-background-hover-current",
+      "--al-component-side-nav-item-control-border-radius",
+      "--al-component-side-nav-item-control-color",
+      "--al-component-side-nav-item-control-color-current",
+      "--al-component-side-nav-item-control-font-family",
+      "--al-component-side-nav-item-control-font-family-current",
+      "--al-component-side-nav-item-control-font-size",
+      "--al-component-side-nav-item-control-font-size-current",
+      "--al-component-side-nav-item-control-font-weight",
+      "--al-component-side-nav-item-control-font-weight-current",
+      "--al-component-side-nav-item-control-gap",
+      "--al-component-side-nav-item-control-letter-spacing",
+      "--al-component-side-nav-item-control-letter-spacing-current",
+      "--al-component-side-nav-item-control-line-height",
+      "--al-component-side-nav-item-control-line-height-current",
+      "--al-component-side-nav-item-control-outline-color-focus",
+      "--al-component-side-nav-item-control-outline-offset-focus",
+      "--al-component-side-nav-item-control-outline-width-focus",
+      "--al-component-side-nav-item-control-padding-block",
+      "--al-component-side-nav-item-control-padding-inline",
+      "--al-component-side-nav-item-tooltip-background",
+      "--al-component-side-nav-item-tooltip-chip-background",
+      "--al-component-side-nav-item-tooltip-chip-border-radius",
+      "--al-component-side-nav-item-tooltip-chip-color",
+      "--al-component-side-nav-item-tooltip-chip-font-family",
+      "--al-component-side-nav-item-tooltip-chip-font-size",
+      "--al-component-side-nav-item-tooltip-chip-font-weight",
+      "--al-component-side-nav-item-tooltip-chip-letter-spacing",
+      "--al-component-side-nav-item-tooltip-chip-line-height",
+      "--al-component-side-nav-item-tooltip-chip-padding",
+      "--al-component-side-nav-item-tooltip-chip-shadow",
+      "--al-component-side-nav-item-tooltip-padding-inline"
+    ],
     "doNotFlag": []
   },
   "al-side-nav": {
@@ -5087,7 +6050,22 @@
       "--al-side-nav-rail-width",
       "--al-side-nav-inset-block-start",
       "--al-side-nav-background",
-      "--al-side-nav-border-inline-end"
+      "--al-side-nav-border-inline-end",
+      "--al-component-side-nav-backdrop-background",
+      "--al-component-side-nav-bar-border-radius",
+      "--al-component-side-nav-bar-outline-color-focus",
+      "--al-component-side-nav-bar-outline-offset-focus",
+      "--al-component-side-nav-bar-outline-width-focus",
+      "--al-component-side-nav-bar-padding",
+      "--al-component-side-nav-body-padding-block",
+      "--al-component-side-nav-body-padding-inline",
+      "--al-component-side-nav-footer-padding-block",
+      "--al-component-side-nav-footer-padding-inline",
+      "--al-component-side-nav-header-gap",
+      "--al-component-side-nav-header-padding-block",
+      "--al-component-side-nav-header-padding-inline",
+      "--al-component-side-nav-panel-background",
+      "--al-component-side-nav-panel-shadow"
     ],
     "doNotFlag": []
   },
@@ -5115,7 +6093,12 @@
     "cssParts": [],
     "cssProperties": [
       "--al-skeleton-width",
-      "--al-skeleton-height"
+      "--al-skeleton-height",
+      "--al-component-skeleton-border-radius",
+      "--al-component-skeleton-circle-border-radius",
+      "--al-component-skeleton-height",
+      "--al-component-skeleton-padding",
+      "--al-component-skeleton-width"
     ],
     "doNotFlag": []
   },
@@ -5171,7 +6154,14 @@
     "events": [],
     "slots": [],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-sparkline-area-fill",
+      "--al-component-sparkline-block-size",
+      "--al-component-sparkline-line-stroke",
+      "--al-component-sparkline-padding",
+      "--al-component-sparkline-point-background",
+      "--al-component-sparkline-point-border-radius"
+    ],
     "doNotFlag": []
   },
   "al-spinner": {
@@ -5185,7 +6175,7 @@
       {
         "name": "small",
         "type": "boolean",
-        "description": "Renders the small spinner (16px, the `--al-theme-icon` size) instead of\nthe default 24px one (`--al-theme-icon-lg`)."
+        "description": "Renders the small spinner (16px, the `--al-semantic-size-icon` size) instead of\nthe default 24px one (`--al-semantic-size-icon-lg`)."
       },
       {
         "name": "label",
@@ -5196,7 +6186,12 @@
     "events": [],
     "slots": [],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-spinner-height",
+      "--al-component-spinner-small-height",
+      "--al-component-spinner-small-width",
+      "--al-component-spinner-width"
+    ],
     "doNotFlag": []
   },
   "al-stat": {
@@ -5261,7 +6256,55 @@
       "chart"
     ],
     "cssProperties": [
-      "--al-stat-value-color"
+      "--al-stat-value-color",
+      "--al-component-stat-background",
+      "--al-component-stat-border-radius",
+      "--al-component-stat-description-color",
+      "--al-component-stat-description-font-family",
+      "--al-component-stat-description-font-size",
+      "--al-component-stat-description-font-weight",
+      "--al-component-stat-description-letter-spacing",
+      "--al-component-stat-description-line-height",
+      "--al-component-stat-gap",
+      "--al-component-stat-invert-polarity-trend-down-trend-color",
+      "--al-component-stat-invert-polarity-trend-up-trend-color",
+      "--al-component-stat-label-color",
+      "--al-component-stat-label-font-family",
+      "--al-component-stat-label-font-size",
+      "--al-component-stat-label-font-weight",
+      "--al-component-stat-label-letter-spacing",
+      "--al-component-stat-label-line-height",
+      "--al-component-stat-lg-label-font-family",
+      "--al-component-stat-lg-label-font-size",
+      "--al-component-stat-lg-label-font-weight",
+      "--al-component-stat-lg-label-letter-spacing",
+      "--al-component-stat-lg-label-line-height",
+      "--al-component-stat-lg-trend-font-family",
+      "--al-component-stat-lg-trend-font-size",
+      "--al-component-stat-lg-trend-font-weight",
+      "--al-component-stat-lg-trend-letter-spacing",
+      "--al-component-stat-lg-trend-line-height",
+      "--al-component-stat-lg-value-font-family",
+      "--al-component-stat-lg-value-font-size",
+      "--al-component-stat-lg-value-font-weight",
+      "--al-component-stat-lg-value-letter-spacing",
+      "--al-component-stat-lg-value-line-height",
+      "--al-component-stat-padding",
+      "--al-component-stat-trend-color",
+      "--al-component-stat-trend-down-trend-color",
+      "--al-component-stat-trend-font-family",
+      "--al-component-stat-trend-font-size",
+      "--al-component-stat-trend-font-weight",
+      "--al-component-stat-trend-gap",
+      "--al-component-stat-trend-letter-spacing",
+      "--al-component-stat-trend-line-height",
+      "--al-component-stat-trend-up-trend-color",
+      "--al-component-stat-value-color",
+      "--al-component-stat-value-font-family",
+      "--al-component-stat-value-font-size",
+      "--al-component-stat-value-font-weight",
+      "--al-component-stat-value-letter-spacing",
+      "--al-component-stat-value-line-height"
     ],
     "doNotFlag": []
   },
@@ -5310,7 +6353,39 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-stepper-item-body-gap",
+      "--al-component-stepper-item-content-color",
+      "--al-component-stepper-item-content-color-active",
+      "--al-component-stepper-item-content-color-complete",
+      "--al-component-stepper-item-content-gap",
+      "--al-component-stepper-item-counter-background",
+      "--al-component-stepper-item-counter-background-active",
+      "--al-component-stepper-item-counter-background-complete",
+      "--al-component-stepper-item-counter-border-color-active",
+      "--al-component-stepper-item-counter-border-color-complete",
+      "--al-component-stepper-item-counter-border-radius",
+      "--al-component-stepper-item-counter-color",
+      "--al-component-stepper-item-counter-color-active",
+      "--al-component-stepper-item-counter-color-complete",
+      "--al-component-stepper-item-description-color",
+      "--al-component-stepper-item-description-color-complete",
+      "--al-component-stepper-item-description-font-family",
+      "--al-component-stepper-item-description-font-size",
+      "--al-component-stepper-item-description-font-weight",
+      "--al-component-stepper-item-description-letter-spacing",
+      "--al-component-stepper-item-description-line-height",
+      "--al-component-stepper-item-font-family",
+      "--al-component-stepper-item-font-size",
+      "--al-component-stepper-item-font-weight",
+      "--al-component-stepper-item-gap",
+      "--al-component-stepper-item-hr-background",
+      "--al-component-stepper-item-icon-gap",
+      "--al-component-stepper-item-letter-spacing",
+      "--al-component-stepper-item-line-height",
+      "--al-component-stepper-item-step-gap",
+      "--al-component-stepper-item-vertical-content-padding-block-start"
+    ],
     "doNotFlag": []
   },
   "al-stepper": {
@@ -5330,7 +6405,9 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-stepper-gap"
+    ],
     "doNotFlag": []
   },
   "al-tab-panel": {
@@ -5350,7 +6427,18 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-tab-panel-font-family",
+      "--al-component-tab-panel-font-size",
+      "--al-component-tab-panel-font-weight",
+      "--al-component-tab-panel-gap",
+      "--al-component-tab-panel-letter-spacing",
+      "--al-component-tab-panel-line-height",
+      "--al-component-tab-panel-outline-color-focus",
+      "--al-component-tab-panel-outline-offset-focus",
+      "--al-component-tab-panel-outline-width-focus",
+      "--al-component-tab-panel-padding-block-start"
+    ],
     "doNotFlag": []
   },
   "al-tab": {
@@ -5382,7 +6470,29 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-tab-width"
+      "--al-tab-width",
+      "--al-component-tab-background",
+      "--al-component-tab-background-active",
+      "--al-component-tab-background-hover",
+      "--al-component-tab-color",
+      "--al-component-tab-color-active",
+      "--al-component-tab-font-family",
+      "--al-component-tab-font-family-active",
+      "--al-component-tab-font-size",
+      "--al-component-tab-font-size-active",
+      "--al-component-tab-font-weight",
+      "--al-component-tab-font-weight-active",
+      "--al-component-tab-gap",
+      "--al-component-tab-letter-spacing",
+      "--al-component-tab-letter-spacing-active",
+      "--al-component-tab-line-height",
+      "--al-component-tab-line-height-active",
+      "--al-component-tab-opacity-disabled",
+      "--al-component-tab-outline-color-focus",
+      "--al-component-tab-outline-offset-focus",
+      "--al-component-tab-outline-width-focus",
+      "--al-component-tab-padding",
+      "--al-component-tab-width"
     ],
     "doNotFlag": []
   },
@@ -5392,7 +6502,7 @@
       {
         "name": "columns",
         "type": "Array<ALTableColumn>",
-        "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holding 'neutral' | 'info' | 'success' | 'warning' | 'danger'. (meter): a status that overrides the thresholds.\n- `trendKey` (delta, sparkline): the row property holding 'up' | 'down' | 'none'. Never inferred from"
+        "description": "The columns, as a JSON attribute or a JS array of `ALTableColumn`. Pair it with `data`.\n\nOnly `key` and `label` are required:\n- `key` (string): the row property the column shows.\n- `label` (string): the header text.\n- `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.\n- `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.\n- `isWrapping` (boolean): the column's cells wrap onto several lines instead of staying on one, for prose such as descriptions. Other columns never wrap; pair it with `width` to set how wide the prose runs.\n- `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.\n- `width` (CSS length, e.g. \"8rem\"): give one to meter and sparkline columns.\n- `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.\n- `hrefKey` (link): the row property holding the URL: http:, https:, mailto:, tel: or relative. Any other scheme (javascript:, data:, ftp:…) renders as text and is reported.\n- `statusKey` (badge): the row property holdin"
       },
       {
         "name": "data",
@@ -5468,7 +6578,41 @@
       "table"
     ],
     "cssProperties": [
-      "--al-table-max-block-size"
+      "--al-table-max-block-size",
+      "--al-component-table-caption-color",
+      "--al-component-table-caption-font-family",
+      "--al-component-table-caption-font-size",
+      "--al-component-table-caption-font-weight",
+      "--al-component-table-caption-letter-spacing",
+      "--al-component-table-caption-line-height",
+      "--al-component-table-caption-padding",
+      "--al-component-table-cell-background",
+      "--al-component-table-cell-background-selected",
+      "--al-component-table-cell-color",
+      "--al-component-table-cell-font-family",
+      "--al-component-table-cell-font-size",
+      "--al-component-table-cell-font-weight",
+      "--al-component-table-cell-letter-spacing",
+      "--al-component-table-cell-line-height",
+      "--al-component-table-cell-padding",
+      "--al-component-table-grid-background",
+      "--al-component-table-header-cell-background",
+      "--al-component-table-header-cell-color",
+      "--al-component-table-header-cell-font-family",
+      "--al-component-table-header-cell-font-size",
+      "--al-component-table-header-cell-font-weight",
+      "--al-component-table-header-cell-letter-spacing",
+      "--al-component-table-header-cell-line-height",
+      "--al-component-table-scroll-border-radius",
+      "--al-component-table-scroll-outline-color-focus",
+      "--al-component-table-scroll-outline-offset-focus",
+      "--al-component-table-scroll-outline-width-focus",
+      "--al-component-table-sort-button-color-hover",
+      "--al-component-table-sort-button-gap",
+      "--al-component-table-sort-button-outline-color-focus",
+      "--al-component-table-sort-button-outline-offset-focus",
+      "--al-component-table-sort-button-outline-width-focus",
+      "--al-component-table-sort-button-padding"
     ],
     "doNotFlag": []
   },
@@ -5504,7 +6648,10 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-tabs-header-after-background-scrollable",
+      "--al-component-tabs-header-after-height-scrollable"
+    ],
     "doNotFlag": []
   },
   "al-testimonial": {
@@ -5538,7 +6685,29 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-testimonial-attribution-gap",
+      "--al-component-testimonial-gap",
+      "--al-component-testimonial-name-color",
+      "--al-component-testimonial-name-font-family",
+      "--al-component-testimonial-name-font-size",
+      "--al-component-testimonial-name-font-weight",
+      "--al-component-testimonial-name-letter-spacing",
+      "--al-component-testimonial-name-line-height",
+      "--al-component-testimonial-padding-inline-start",
+      "--al-component-testimonial-quote-color",
+      "--al-component-testimonial-quote-font-family",
+      "--al-component-testimonial-quote-font-size",
+      "--al-component-testimonial-quote-font-weight",
+      "--al-component-testimonial-quote-letter-spacing",
+      "--al-component-testimonial-quote-line-height",
+      "--al-component-testimonial-role-color",
+      "--al-component-testimonial-role-font-family",
+      "--al-component-testimonial-role-font-size",
+      "--al-component-testimonial-role-font-weight",
+      "--al-component-testimonial-role-letter-spacing",
+      "--al-component-testimonial-role-line-height"
+    ],
     "doNotFlag": []
   },
   "al-text-block": {
@@ -5547,7 +6716,7 @@
       {
         "name": "maxWidth",
         "type": "'sm'",
-        "description": "Caps the line length of the text. `sm` limits the block to\n`--al-theme-layout-max-width-sm` (600px); leave it unset for the full\nwidth of the container."
+        "description": "Caps the line length of the text. `sm` limits the block to\n`--al-semantic-size-max-width-sm` (600px); leave it unset for the full\nwidth of the container."
       }
     ],
     "events": [],
@@ -5559,7 +6728,10 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-text-block-font"
+      "--al-text-block-font",
+      "--al-component-text-block-gap",
+      "--al-component-text-block-letter-spacing",
+      "--al-component-text-block-max-width-sm-max-width"
     ],
     "doNotFlag": []
   },
@@ -5695,7 +6867,50 @@
     "cssParts": [],
     "cssProperties": [
       "--al-textarea-line-height",
-      "--al-textarea-padding-block"
+      "--al-textarea-padding-block",
+      "--al-component-textarea-asterisk-color",
+      "--al-component-textarea-before-gap",
+      "--al-component-textarea-field-notes-gap",
+      "--al-component-textarea-footer-gap",
+      "--al-component-textarea-gap",
+      "--al-component-textarea-input-background",
+      "--al-component-textarea-input-border-color",
+      "--al-component-textarea-input-border-color-disabled",
+      "--al-component-textarea-input-border-color-error",
+      "--al-component-textarea-input-border-color-focus",
+      "--al-component-textarea-input-border-color-hover",
+      "--al-component-textarea-input-border-radius",
+      "--al-component-textarea-input-border-style",
+      "--al-component-textarea-input-border-width",
+      "--al-component-textarea-input-color",
+      "--al-component-textarea-input-font-family",
+      "--al-component-textarea-input-font-size",
+      "--al-component-textarea-input-font-weight",
+      "--al-component-textarea-input-letter-spacing",
+      "--al-component-textarea-input-line-height",
+      "--al-component-textarea-input-min-height",
+      "--al-component-textarea-input-opacity-disabled",
+      "--al-component-textarea-input-padding-block",
+      "--al-component-textarea-input-padding-inline",
+      "--al-component-textarea-input-padding-inline-end",
+      "--al-component-textarea-input-padding-inline-start",
+      "--al-component-textarea-input-placeholder-color",
+      "--al-component-textarea-input-shadow-error",
+      "--al-component-textarea-input-shadow-focus",
+      "--al-component-textarea-label-color",
+      "--al-component-textarea-label-color-disabled",
+      "--al-component-textarea-label-font-family",
+      "--al-component-textarea-label-font-size",
+      "--al-component-textarea-label-font-weight",
+      "--al-component-textarea-label-gap",
+      "--al-component-textarea-label-letter-spacing",
+      "--al-component-textarea-label-line-height",
+      "--al-component-textarea-label-opacity-disabled",
+      "--al-component-textarea-optional-font-family",
+      "--al-component-textarea-optional-font-size",
+      "--al-component-textarea-optional-font-weight",
+      "--al-component-textarea-optional-letter-spacing",
+      "--al-component-textarea-optional-line-height"
     ],
     "doNotFlag": []
   },
@@ -5724,13 +6939,13 @@
       },
       {
         "name": "density",
-        "type": "'compact' | 'cozy' | 'comfortable'",
-        "description": "Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density."
+        "type": "'default' | 'compact' | 'comfortable' | undefined",
+        "description": "Spacing density, as in Mortar and Figma: `compact` moves every\n`--al-semantic-space-*` rung and the control heights\n(`--al-semantic-size-height-*`) one primitive step down; `comfortable`\nmoves the spacing one step up and keeps the control heights. `default`\n(or unset) is the stylesheet's own spacing. Unset, a nested host inherits\nits ancestor's density."
       },
       {
         "name": "contrast",
-        "type": "'normal' | 'more'",
-        "description": "Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host."
+        "type": "'default' | 'weak' | 'strong' | undefined",
+        "description": "Surface contrast, as in Mortar and Figma: slides the neutral background\nwindow (`--al-semantic-color-background-weak`, the unsuffixed default and\n`-strong`) one rung along the colour scheme's ladder. `weak` moves it\ntoward the quiet end, `strong` toward the emphatic end; `default` (or\nunset) is the colour scheme's own ladder. Mirrored onto the host as\n`data-al-contrast`, which the design system's stylesheet selects on, so a\nregion can also set it with no component. Unset, a nested host inherits\nits ancestor's contrast."
       },
       {
         "name": "motion",
@@ -5740,7 +6955,7 @@
       {
         "name": "shape",
         "type": "'default' | 'sharp' | 'pill' | undefined",
-        "description": "Shape axis. Repoints the `theme.border.radius.role.*` tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it."
+        "description": "Shape axis. Repoints the `semantic.border.radius.*` role tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it."
       }
     ],
     "events": [],
@@ -5822,7 +7037,32 @@
     ],
     "slots": [],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-time-selector-list-button-background",
+      "--al-component-time-selector-list-button-background-active",
+      "--al-component-time-selector-list-button-background-hover",
+      "--al-component-time-selector-list-button-color",
+      "--al-component-time-selector-list-button-color-active",
+      "--al-component-time-selector-list-button-font-family",
+      "--al-component-time-selector-list-button-font-size",
+      "--al-component-time-selector-list-button-font-weight",
+      "--al-component-time-selector-list-button-letter-spacing",
+      "--al-component-time-selector-list-button-line-height",
+      "--al-component-time-selector-list-button-opacity-disabled",
+      "--al-component-time-selector-list-button-padding",
+      "--al-component-time-selector-list-heading-color",
+      "--al-component-time-selector-list-heading-font-family",
+      "--al-component-time-selector-list-heading-font-size",
+      "--al-component-time-selector-list-heading-font-weight",
+      "--al-component-time-selector-list-heading-letter-spacing",
+      "--al-component-time-selector-list-heading-line-height",
+      "--al-component-time-selector-list-heading-padding",
+      "--al-component-time-selector-list-heading-shadow",
+      "--al-component-time-selector-list-list-gap",
+      "--al-component-time-selector-list-list-padding",
+      "--al-component-time-selector-list-row-heading-padding",
+      "--al-component-time-selector-list-row-list-padding"
+    ],
     "doNotFlag": []
   },
   "al-toast": {
@@ -5891,7 +7131,29 @@
       }
     ],
     "cssParts": [],
-    "cssProperties": [],
+    "cssProperties": [
+      "--al-component-toast-actions-gap",
+      "--al-component-toast-background",
+      "--al-component-toast-body-gap",
+      "--al-component-toast-border-radius",
+      "--al-component-toast-description-color",
+      "--al-component-toast-description-font-family",
+      "--al-component-toast-description-font-size",
+      "--al-component-toast-description-font-weight",
+      "--al-component-toast-description-letter-spacing",
+      "--al-component-toast-description-line-height",
+      "--al-component-toast-font-family",
+      "--al-component-toast-font-size",
+      "--al-component-toast-font-weight",
+      "--al-component-toast-letter-spacing",
+      "--al-component-toast-line-height",
+      "--al-component-toast-shadow",
+      "--al-component-toast-wrapper-gap",
+      "--al-component-toast-wrapper-padding-block-end",
+      "--al-component-toast-wrapper-padding-block-start",
+      "--al-component-toast-wrapper-padding-inline-end",
+      "--al-component-toast-wrapper-padding-inline-start"
+    ],
     "doNotFlag": []
   },
   "al-toggle-button": {
@@ -5945,7 +7207,27 @@
     "cssProperties": [
       "--al-toggle-button-height",
       "--al-toggle-button-content-width",
-      "--al-toggle-button-justify-content"
+      "--al-toggle-button-justify-content",
+      "--al-component-toggle-button-background-background",
+      "--al-component-toggle-button-border-radius",
+      "--al-component-toggle-button-content-border-radius",
+      "--al-component-toggle-button-content-color",
+      "--al-component-toggle-button-content-color-selected",
+      "--al-component-toggle-button-content-gap",
+      "--al-component-toggle-button-content-height",
+      "--al-component-toggle-button-content-min-width",
+      "--al-component-toggle-button-content-padding",
+      "--al-component-toggle-button-content-width",
+      "--al-component-toggle-button-font-family",
+      "--al-component-toggle-button-font-size",
+      "--al-component-toggle-button-font-weight",
+      "--al-component-toggle-button-letter-spacing",
+      "--al-component-toggle-button-line-height",
+      "--al-component-toggle-button-min-height",
+      "--al-component-toggle-button-outline-color-focus",
+      "--al-component-toggle-button-outline-offset-focus",
+      "--al-component-toggle-button-outline-width-focus",
+      "--al-component-toggle-button-padding"
     ],
     "doNotFlag": []
   },
@@ -5989,7 +7271,18 @@
     "cssParts": [],
     "cssProperties": [
       "--al-toggle-width",
-      "--al-toggle-height"
+      "--al-toggle-height",
+      "--al-component-toggle-checkbox-border-radius",
+      "--al-component-toggle-checkbox-height",
+      "--al-component-toggle-checkbox-outline-color-focus",
+      "--al-component-toggle-checkbox-outline-offset-focus",
+      "--al-component-toggle-checkbox-outline-width-focus",
+      "--al-component-toggle-checkbox-width",
+      "--al-component-toggle-label-background",
+      "--al-component-toggle-label-background-checked",
+      "--al-component-toggle-label-border-radius",
+      "--al-component-toggle-label-height",
+      "--al-component-toggle-label-width"
     ],
     "doNotFlag": []
   },
@@ -6055,7 +7348,26 @@
     ],
     "cssParts": [],
     "cssProperties": [
-      "--al-tooltip-container-width"
+      "--al-tooltip-container-width",
+      "--al-component-tooltip-container-background",
+      "--al-component-tooltip-container-border-radius",
+      "--al-component-tooltip-container-color",
+      "--al-component-tooltip-container-column-gap",
+      "--al-component-tooltip-container-font-family",
+      "--al-component-tooltip-container-font-size",
+      "--al-component-tooltip-container-font-weight",
+      "--al-component-tooltip-container-letter-spacing",
+      "--al-component-tooltip-container-line-height",
+      "--al-component-tooltip-container-max-width",
+      "--al-component-tooltip-container-padding",
+      "--al-component-tooltip-container-padding-inline-start",
+      "--al-component-tooltip-container-row-gap",
+      "--al-component-tooltip-container-shadow",
+      "--al-component-tooltip-prefix-background",
+      "--al-component-tooltip-prefix-border-radius",
+      "--al-component-tooltip-prefix-color",
+      "--al-component-tooltip-prefix-gap",
+      "--al-component-tooltip-prefix-padding"
     ],
     "doNotFlag": []
   },

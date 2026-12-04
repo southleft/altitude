@@ -125,7 +125,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 ## Code
 

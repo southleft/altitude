@@ -42,7 +42,7 @@ import styles from './dialog.scss';
  * @fires {CustomEvent<{ active: boolean; item: HTMLElement }>} onDialogClose - Fired when the dialog closes, by any means (close button, Escape, outside click, `close()` or clearing `isActive`). `active` is `false`; `item` is the dialog element.
  * @fires {CustomEvent<{ active: boolean; item: HTMLElement; originalEvent: MouseEvent }>} onDialogCloseButton - Fired, after `onDialogClose`, only when the close (×) button was used. Listen to `onDialogClose` to catch every close path.
  *
- * @cssproperty --al-dialog-container-width - Width of the dialog panel. Defaults to the content width, at least `--al-theme-layout-max-width-sm` and at most `--al-theme-layout-max-width-md`. The `width` property sets it for you.
+ * @cssproperty --al-dialog-container-width - Width of the dialog panel. Defaults to the content width, at least `--al-semantic-size-max-width-sm` and at most `--al-semantic-size-max-width-md`. The `width` property sets it for you.
  * @cssproperty --al-dialog-width - Width of the component's own box in the page flow, which holds the trigger. Defaults to `max-content`.
  * @cssproperty --al-dialog-trigger-width - Width of the trigger wrapper. Defaults to `max-content`.
  * @cssproperty --al-dialog-trigger-z-index - Stacking order of the trigger wrapper. Defaults to `0`.

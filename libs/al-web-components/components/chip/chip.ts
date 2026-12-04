@@ -31,13 +31,13 @@ registerIcons({ x });
  *
  * @fires {CustomEvent<Record<string, never>>} onChipClose - Fired once when the chip is dismissed: its × is clicked, Escape/Delete/Backspace is pressed while it has focus, or `close()` is called. The detail carries nothing; read the chip from `event.target`.
  *
- * @cssproperty --al-chip-background - Fill of the chip when no `variant` is set (a variant sets its own fill). Defaults to `--al-theme-color-background-transparent-default`.
- * @cssproperty --al-chip-color - Label colour when no `variant` is set. Defaults to `--al-theme-color-content-neutral-default`.
- * @cssproperty --al-chip-border - Border shorthand when no `variant` is set. Defaults to `var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default)` (a hairline).
- * @cssproperty --al-chip-border-radius - Corner radius. Defaults to `--al-theme-border-radius-pill`. `type="squared"` ignores it and uses `--al-theme-border-radius`.
- * @cssproperty --al-chip-padding - Padding shorthand. Defaults to `0 var(--al-theme-space-sm)`.
- * @cssproperty --al-chip-gap - Gap between the label, a leading icon and the ×. Defaults to `--al-theme-space-xs`.
- * @cssproperty --al-chip-height - Minimum height. Defaults to `--al-theme-size-control-sm`.
+ * @cssproperty --al-chip-background - Fill of the chip when no `variant` is set (a variant sets its own fill). Defaults to `--al-semantic-color-transparent-none`.
+ * @cssproperty --al-chip-color - Label colour when no `variant` is set. Defaults to `--al-semantic-color-content`.
+ * @cssproperty --al-chip-border - Border shorthand when no `variant` is set. Defaults to `var(--al-semantic-border-width) solid var(--al-semantic-color-border)` (a hairline).
+ * @cssproperty --al-chip-border-radius - Corner radius. Defaults to `--al-semantic-border-radius-pill`. `type="squared"` ignores it and uses `--al-semantic-border-radius`.
+ * @cssproperty --al-chip-padding - Padding shorthand. Defaults to `0 var(--al-semantic-space-sm)`.
+ * @cssproperty --al-chip-gap - Gap between the label, a leading icon and the ×. Defaults to `--al-semantic-space-xs`.
+ * @cssproperty --al-chip-height - Minimum height. Defaults to `--al-semantic-size-height-sm`.
  * @cssproperty --al-chip-font-family - Label font family. Defaults to `inherit`.
  * @cssproperty --al-chip-cursor - Pointer over the chip. Defaults to `pointer`; set `default` for a chip that does nothing on click.
  */

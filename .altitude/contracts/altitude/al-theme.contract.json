@@ -12,7 +12,7 @@
   "props": [
     {
       "name": "contrast",
-      "description": "Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
+      "description": "Contrast: `more` raises `--al-semantic-opacity-disabled` from 0.4 to 1.0, so\ndisabled content clears WCAG AA text contrast, and draws neutral borders in\n`currentColor`. Any host without `contrast=\"more\"` renders `normal`,\nincluding one nested inside a `contrast=\"more\"` host.",
       "type": "enum",
       "rawType": "'normal' | 'more'",
       "values": [
@@ -29,7 +29,7 @@
     },
     {
       "name": "density",
-      "description": "Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
+      "description": "Spacing density: `compact` and `cozy` shrink the `--al-semantic-space-sm/-md/-lg`\nsteps that components pad and gap with; `comfortable` is the stylesheet's\nown spacing. Unset, a nested host inherits its ancestor's density.",
       "type": "enum",
       "rawType": "'compact' | 'cozy' | 'comfortable'",
       "values": [
@@ -71,7 +71,7 @@
     },
     {
       "name": "shape",
-      "description": "Shape axis. Repoints the `theme.border.radius.role.*` tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it.",
+      "description": "Shape axis. Repoints the `semantic.border.radius.*` role tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it.",
       "type": "string",
       "rawType": "'default' | 'sharp' | 'pill' | undefined",
       "bindings": {

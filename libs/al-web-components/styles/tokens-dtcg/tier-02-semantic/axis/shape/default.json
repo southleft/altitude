@@ -1,0 +1,121 @@
+{
+  "$description": "The default shape. No host rule is emitted: the role tokens stay undeclared so each component's brand-aware fallback wins (.altitude/AXES.md §2.3). Each $value records the most common fallback; the actual one is chosen per call site.",
+  "$extensions": {
+    "org.altitude.axis": {
+      "axis": "shape",
+      "attribute": "shape",
+      "mode": "default",
+      "default": true
+    }
+  },
+  "semantic": {
+    "border": {
+      "radius": {
+        "action": {
+          "$value": "{primitive.border.radius.6}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "b9f7a194-d294-4bd7-8cb6-c21b8df09b5e"
+            }
+          }
+        },
+        "control": {
+          "$value": "{primitive.border.radius.6}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "cd690e6f-94fe-4dd7-a57e-135ed469d9bb"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.border.radius.6}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "8ffe676c-fa04-44a4-90a7-b92460462e7c"
+            }
+          }
+        },
+        "indicator": {
+          "$value": "{primitive.border.radius.round}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "00f22f23-9e81-4004-8a67-d0962745a691"
+            }
+          }
+        }
+      }
+    }
+  }
+}

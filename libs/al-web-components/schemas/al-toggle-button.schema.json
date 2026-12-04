@@ -33,7 +33,7 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Minimum height (and minimum width) of the button. Defaults to `--al-theme-size-control-sm` (32px).",
+        "description": "Minimum height (and minimum width) of the button. Defaults to `--al-semantic-size-height-sm` (32px).",
         "name": "--al-toggle-button-height"
       },
       {
@@ -43,6 +43,86 @@
       {
         "description": "Alignment of the content inside the button. Defaults to `center`.",
         "name": "--al-toggle-button-justify-content"
+      },
+      {
+        "name": "--al-component-toggle-button-background-background",
+        "description": "Generated hook: background-color of the component (background). Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-toggle-button-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-border-radius",
+        "description": "Generated hook: border-radius of the content part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-color",
+        "description": "Generated hook: color of the content part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-color-selected",
+        "description": "Generated hook: color of the content part when selected. Unset, it renders var(--al-semantic-color-content-on-primary)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-gap",
+        "description": "Generated hook: gap of the content part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-height",
+        "description": "Generated hook: height of the content part. Unset, it renders var(--al-toggle-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-min-width",
+        "description": "Generated hook: min-width of the content part. Unset, it renders var(--al-toggle-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-padding",
+        "description": "Generated hook: padding of the content part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-width",
+        "description": "Generated hook: width of the content part. Unset, it renders var(--al-toggle-button-content-width, auto)."
+      },
+      {
+        "name": "--al-component-toggle-button-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-toggle-button-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-toggle-button-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-toggle-button-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-toggle-button-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-toggle-button-min-height",
+        "description": "Generated hook: min-height of the component. Unset, it renders var(--al-toggle-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-outline-color-focus",
+        "description": "Generated hook: outline-color of the component when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-toggle-button-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the component when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-toggle-button-outline-width-focus",
+        "description": "Generated hook: outline-width of the component when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-toggle-button-padding",
+        "description": "Generated hook: padding of the component. Unset, it renders 0 var(--al-semantic-space-sm)."
       }
     ]
   },

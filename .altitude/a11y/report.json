@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T01:00:47.409Z",
+  "generated": "2026-12-03T17:08:57.916Z",
   "source": {
     "storybookDir": "libs/al-web-components/story-fixture/dist",
     "storybookVersion": 5,
@@ -23,36 +23,12 @@
     "stories": 650,
     "storiesErrored": 0,
     "componentsMeasured": 76,
-    "componentsClean": 75,
-    "structuralViolations": 2,
+    "componentsClean": 76,
+    "structuralViolations": 0,
     "contrastViolations": 15,
     "unattributedStories": 2
   },
   "components": {
-    "accordion-panel": {
-      "slug": "accordion-panel",
-      "tag": "al-accordion-panel",
-      "storyCount": 4,
-      "errored": [],
-      "defaultState": {
-        "storyId": "accordion-panel--Default",
-        "name": "Default",
-        "structural": [],
-        "contrast": [],
-        "error": null
-      },
-      "advancedStates": {
-        "storyCount": 3,
-        "structural": [],
-        "contrast": []
-      },
-      "interaction": {
-        "playFnStories": []
-      },
-      "violations": [],
-      "contrastViolations": [],
-      "clean": true
-    },
     "accordion": {
       "slug": "accordion",
       "tag": "al-accordion",
@@ -67,6 +43,30 @@
       },
       "advancedStates": {
         "storyCount": 2,
+        "structural": [],
+        "contrast": []
+      },
+      "interaction": {
+        "playFnStories": []
+      },
+      "violations": [],
+      "contrastViolations": [],
+      "clean": true
+    },
+    "accordion-panel": {
+      "slug": "accordion-panel",
+      "tag": "al-accordion-panel",
+      "storyCount": 4,
+      "errored": [],
+      "defaultState": {
+        "storyId": "accordion-panel--Default",
+        "name": "Default",
+        "structural": [],
+        "contrast": [],
+        "error": null
+      },
+      "advancedStates": {
+        "storyCount": 3,
         "structural": [],
         "contrast": []
       },
@@ -2249,85 +2249,15 @@
       },
       "advancedStates": {
         "storyCount": 18,
-        "structural": [
-          {
-            "id": "nested-interactive",
-            "impact": "serious",
-            "help": "Interactive controls must not be nested",
-            "tags": [
-              "wcag2a",
-              "wcag412"
-            ],
-            "nodes": 8,
-            "stories": [
-              "toggle-button--BackgroundWithDropdown",
-              "toggle-button--BackgroundWithDropdownIcon",
-              "toggle-button--BackgroundWithDropdownPrefixIcon",
-              "toggle-button--BackgroundWithTooltipAndDropdown",
-              "toggle-button--DefaultWithDropdown",
-              "toggle-button--DefaultWithDropdownIcon",
-              "toggle-button--DefaultWithDropdownPrefixIcon",
-              "toggle-button--DefaultWithTooltipAndDropdown"
-            ]
-          },
-          {
-            "id": "target-size",
-            "impact": "serious",
-            "help": "All touch targets must be 24px large, or leave sufficient space",
-            "tags": [
-              "wcag22aa",
-              "wcag258"
-            ],
-            "nodes": 2,
-            "stories": [
-              "toggle-button--BackgroundWithTooltipAndDropdown",
-              "toggle-button--DefaultWithTooltipAndDropdown"
-            ]
-          }
-        ],
+        "structural": [],
         "contrast": []
       },
       "interaction": {
         "playFnStories": []
       },
-      "violations": [
-        {
-          "id": "nested-interactive",
-          "impact": "serious",
-          "help": "Interactive controls must not be nested",
-          "tags": [
-            "wcag2a",
-            "wcag412"
-          ],
-          "nodes": 8,
-          "stories": [
-            "toggle-button--BackgroundWithDropdown",
-            "toggle-button--BackgroundWithDropdownIcon",
-            "toggle-button--BackgroundWithDropdownPrefixIcon",
-            "toggle-button--BackgroundWithTooltipAndDropdown",
-            "toggle-button--DefaultWithDropdown",
-            "toggle-button--DefaultWithDropdownIcon",
-            "toggle-button--DefaultWithDropdownPrefixIcon",
-            "toggle-button--DefaultWithTooltipAndDropdown"
-          ]
-        },
-        {
-          "id": "target-size",
-          "impact": "serious",
-          "help": "All touch targets must be 24px large, or leave sufficient space",
-          "tags": [
-            "wcag22aa",
-            "wcag258"
-          ],
-          "nodes": 2,
-          "stories": [
-            "toggle-button--BackgroundWithTooltipAndDropdown",
-            "toggle-button--DefaultWithTooltipAndDropdown"
-          ]
-        }
-      ],
+      "violations": [],
       "contrastViolations": [],
-      "clean": false
+      "clean": true
     },
     "tooltip": {
       "slug": "tooltip",

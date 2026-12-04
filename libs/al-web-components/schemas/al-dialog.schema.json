@@ -49,7 +49,7 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Width of the dialog panel. Defaults to the content width, at least `--al-theme-layout-max-width-sm` and at most `--al-theme-layout-max-width-md`. The `width` property sets it for you.",
+        "description": "Width of the dialog panel. Defaults to the content width, at least `--al-semantic-size-max-width-sm` and at most `--al-semantic-size-max-width-md`. The `width` property sets it for you.",
         "name": "--al-dialog-container-width"
       },
       {
@@ -63,6 +63,90 @@
       {
         "description": "Stacking order of the trigger wrapper. Defaults to `0`.",
         "name": "--al-dialog-trigger-z-index"
+      },
+      {
+        "name": "--al-component-dialog-after-background-active",
+        "description": "Generated hook: background-color of the after part when active. Unset, it renders var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))."
+      },
+      {
+        "name": "--al-component-dialog-body-gap",
+        "description": "Generated hook: gap of the body part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-body-padding",
+        "description": "Generated hook: padding of the body part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-container-background",
+        "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-dialog-container-border-radius",
+        "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)))."
+      },
+      {
+        "name": "--al-component-dialog-container-color",
+        "description": "Generated hook: color of the container part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-dialog-container-gap",
+        "description": "Generated hook: gap of the container part. Unset, it renders var(--al-semantic-space-lg)."
+      },
+      {
+        "name": "--al-component-dialog-container-max-width",
+        "description": "Generated hook: max-width of the container part. Unset, it renders var(--al-semantic-size-max-width-md)."
+      },
+      {
+        "name": "--al-component-dialog-container-min-width",
+        "description": "Generated hook: min-width of the container part. Unset, it renders var(--al-dialog-container-width, var(--al-semantic-size-max-width-sm))."
+      },
+      {
+        "name": "--al-component-dialog-container-shadow",
+        "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))."
+      },
+      {
+        "name": "--al-component-dialog-container-width",
+        "description": "Generated hook: width of the container part. Unset, it renders var(--al-dialog-container-width, max-content)."
+      },
+      {
+        "name": "--al-component-dialog-footer-background",
+        "description": "Generated hook: background-color of the footer part. Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-dialog-footer-gap",
+        "description": "Generated hook: gap of the footer part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-footer-padding",
+        "description": "Generated hook: padding of the footer part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-header-background",
+        "description": "Generated hook: background-color of the header part. Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-dialog-header-gap",
+        "description": "Generated hook: gap of the header part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-header-padding",
+        "description": "Generated hook: padding of the header part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-title-gap",
+        "description": "Generated hook: gap of the title part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-dialog-trigger-gap",
+        "description": "Generated hook: gap of the trigger part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-dialog-trigger-width",
+        "description": "Generated hook: width of the trigger part. Unset, it renders var(--al-dialog-trigger-width, max-content)."
+      },
+      {
+        "name": "--al-component-dialog-width",
+        "description": "Generated hook: width of the component. Unset, it renders var(--al-dialog-width, max-content)."
       }
     ]
   },

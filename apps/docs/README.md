@@ -118,7 +118,7 @@ declaration wins regardless of source order. The comment above the `<link>` in
 
 The docs chrome follows the system too, from one rule: `docs.css` re-declares
 `--blue` on the `al-theme` element as
-`var(--al-theme-color-content-primary-default)`. Declared on the host and not on
+`var(--al-semantic-color-content-primary)`. Declared on the host and not on
 `:root`, so it substitutes against the system's own value.
 
 ### 3. A logo — optional

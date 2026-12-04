@@ -3,6 +3,7 @@
 \* ------------------------------------ */
 
 @use './mixins/general' as *;
+@use './mixins/typography' as *;
 
 /**
  * RTL support for values logical properties can't automatically adjust for
@@ -62,13 +63,13 @@ html {
 body {
   display: flex;
   flex-direction: column;
-  color: var(--al-theme-color-content-neutral-default);
-  background: var(--al-theme-color-body-background);
-  font: var(--al-theme-typography-body-md);
+  color: var(--al-semantic-color-content);
+  background: var(--al-semantic-color-background-weak);
+  @include al-theme-typography-body-md(false);
 }
 
 strong {
-  font-weight: var(--al-font-weight-bold);
+  font-weight: var(--al-semantic-typography-font-weight-bold);
 }
 
 :focus-visible {

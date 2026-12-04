@@ -62,6 +62,14 @@ const SUITE = [
   'figma-export-adapter.test.mjs',
   'canvas-effect-bindings.test.mjs',
   'loose-variant-cleanup.test.mjs',
+  'validate-token-tiers.test.mjs',
+  'stylelint-altitude-tiers.test.mjs',
+  'recipe-mixins.test.mjs',
+  'component-tokens.test.mjs',
+  'component-token-proof.test.mjs',
+  'token-describe.test.mjs',
+  'token-equivalence.test.mjs',
+  'token-legacy.test.mjs',
 ];
 
 /** Self-tests that live here but run somewhere else, and why. */
@@ -71,6 +79,9 @@ const RUN_ELSEWHERE = {
     'fails against the known-open al-header/al-footer public-surface gaps; check:brand-conformance is warning-only',
   'open-pencil-github-oauth.test.mjs': 'runs in .github/workflows/open-pencil.yml',
   'open-pencil-site-access.test.mjs': 'runs in .github/workflows/open-pencil.yml',
+  'token-pipeline-tiers.test.mjs': 'needs style-dictionary (a dependency); runs as test:token-pipeline',
+  'recipe-browser.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
+  'typography-recipe.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
 };
 
 const results = [];

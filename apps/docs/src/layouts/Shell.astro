@@ -4,33 +4,20 @@
  * single scrolling `<main>`. Every page of every design system's site renders
  * inside it — one shell, one design language, N design systems.
  *
- * TWO THEMING AXES, deliberately separate:
- *
- *   `data-theme` on <html> — the docs CHROME's light/dark, driven by the
- *   sidebar's pill switch, the same mechanism the canvas uses. It styles the
- *   documentation, not the thing being documented.
- *
- *   `<al-theme data-al-project mode>` around the whole shell — the COMPONENTS'
- *   design system. There is no `brand` attribute any more: a system's LOOK is
- *   the token bundle the page loads, one file per system, linked per route in
- *   <head> below. The attribute makes this element the nearest ancestor
- *   declaring that bundle's tokens, so they inherit into the light DOM inside
- *   it and every live preview on a project's site renders in that project's
- *   system — no forked template, and the same proximity mechanism `brand`
- *   relied on.
- *
- * The one place the two meet is the accent: `docs.css` re-declares `--blue`
- * ON the `al-theme` element as `var(--al-theme-color-content-primary-default)`.
- * Declared there and not on `:root`, so it resolves against the PROJECT's value
- * rather than the base one — custom properties substitute where they are
- * declared, so a `:root` declaration would have frozen the base blue before the
- * project's bundle could reach it.
+ * THEMING, the way any consumer does it: `main.css` then the design
+ * system's bundle (`project/<id>.css`, one per route) are linked in <head>,
+ * so `:root` carries that system's tokens, and `data-al-mode` on <html>
+ * picks light or dark. The chrome and every live preview read the same
+ * `--al-semantic-*` tokens; there is no docs palette. `data-theme` on <html>
+ * mirrors the mode for the chrome's few mode-specific rules, and
+ * `<al-theme mode>` around the shell carries the axes the previews read.
  */
-import '@southleft/al-web-components/css/main.css';
+import mainCss from '@southleft/al-web-components/css/main.css?url';
 import '../styles/docs.css';
 import Sidebar from '../components/Sidebar.astro';
 import BrandTheme from '../components/BrandTheme.astro';
 import ThemeRuntime from '../components/ThemeRuntime.astro';
+import SettingsPanel from '../components/SettingsPanel.astro';
 import LiveRuntime from '../components/LiveRuntime.astro';
 import BrandRuntime from '../components/BrandRuntime.astro';
 import { SITE, base } from '../lib/site.mjs';
@@ -69,12 +56,9 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
   `data-booting` ships SET and is cleared by the inline script below once
   `<al-theme>` has upgraded. It drives the boot blur (docs.css, `.shell`).
 
-  The chrome's colours are `--al-theme-color-*` now, and those only resolve
-  per-brand once that element upgrades — so between first paint and upgrade
-  the page is drawn in the DEFAULT brand's palette. The boot palette in
-  docs.css is pinned to exactly those values, so the default project shifts by
-  nothing; every other brand shifts a little, and the blur covers the moment
-  the text, rules and previews all re-resolve at once.
+  The chrome's colours are `--al-semantic-*` tokens from the stylesheets
+  linked in <head>, so they are final at first paint; the blur covers the
+  live previews upgrading.
 */}
 <html
   lang="en"
@@ -106,19 +90,22 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
       PROJECT'S default mode stands (`docs.theme.defaultMode` in
       .altitude/ds-projects.json, rendered as data-docs-default-mode): a
       design system whose own site boots dark gets docs that boot dark
-      (spec 2026-08-28-southleft-docs-parity-with-example-site, R8). Light
-      remains the absence of the attribute, as the :root boot palette expects.
+      (spec 2026-08-28-southleft-docs-parity-with-example-site, R8).
+      `data-al-mode` picks the design system's light or dark tokens for the
+      whole page; `data-theme` is kept for the chrome's few mode-specific rules.
     -->
     <script is:inline>
       (function () {
-        var mode = document.documentElement.dataset.docsDefaultMode || 'light';
+        var root = document.documentElement;
+        var mode = root.dataset.docsDefaultMode || 'light';
         try {
           var stored = localStorage.getItem('al-docs-theme');
           if (stored === 'dark' || stored === 'light') mode = stored;
         } catch (e) {
           /* localStorage unavailable — the default above stands. */
         }
-        if (mode === 'dark') document.documentElement.dataset.theme = 'dark';
+        root.dataset.alMode = mode;
+        if (mode === 'dark') root.dataset.theme = 'dark';
       })();
     </script>
 
@@ -136,22 +123,13 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
          between /docs/ and /docs/southleft/ — copied into `public/project/` by
          `scripts/copy-brand-assets.mjs`.
 
-         WHY THE LINK ORDER DOES NOT MATTER, and why `data-al-project` sits on
-         `<al-theme>` rather than on `<html>`. Astro appends its own bundled
-         stylesheet links at the very END of <head>, after everything written
-         here, so `css/main.css` (imported in the frontmatter) always loads
-         last. Both files declare their tokens unlayered at equal specificity,
-         so on `<html>` main.css would simply win and a southleft route would
-         render Altitude.
-
-         The bundle is emitted as `:root, [data-al-project='<id>']`. Putting
-         that attribute on the theme host makes it the NEAREST ancestor
-         declaring those custom properties, and inheritance resolves to the
-         nearest declaration regardless of source order. Everything visible —
-         the chrome and every live preview — is inside this element, so the
-         whole page resolves the project's tokens. This is the same proximity
-         mechanism `brand` used before it was removed. */
+         `main.css` FIRST, then the bundle, as every consumer loads them: both
+         declare tokens on `:root` at equal specificity, so the later file
+         wins. `main.css` is linked here rather than imported, because Astro
+         appends its bundled stylesheets at the END of <head> and an imported
+         main.css would load last and paint every system as Altitude. */
     }
+    <link rel="stylesheet" href={mainCss} />
     <link rel="stylesheet" href={`${base}/project/${project.id}.css`} />
 
     {
@@ -170,15 +148,17 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
           root.removeAttribute('data-booting');
         };
 
-        /* The real signal: the theme host is what sets every --al-theme-color-*
-           the chrome reads, and the layout primitive is what arranges the page
-           sections — so "both upgraded" IS "the colours are final and the
-           grids are in place". ThemeRuntime.astro guarantees both resolve on
+        /* The real signal: the theme host carries the axes the previews read,
+           and the layout primitive arranges the page sections — so "both
+           upgraded" IS "the previews and grids are in place". ThemeRuntime.astro guarantees both resolve on
            every page, not just the ones that mount live components. */
         if (window.customElements) {
           Promise.all([
             window.customElements.whenDefined('al-theme'),
             window.customElements.whenDefined('al-layout'),
+            // Collapsible sections render expanded until they upgrade;
+            // ThemeRuntime registers the panel on every page.
+            window.customElements.whenDefined('al-accordion-panel'),
           ]).then(function () {
             requestAnimationFrame(clear);
           });
@@ -209,13 +189,15 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
     {/*
       `mode` is server-rendered as the PROJECT's default so the host upgrades
       straight into it; the theme-switch script below re-asserts the visitor's
-      stored preference on top. `contrast` comes from the same registry block —
-      southleft.com sets contrast="more" on its own host, so its docs previews
-      render disabled states at the same opacity the site does (R8). `null`
-      omits the attribute.
+      stored preference on top. `contrast` (weak | strong) comes from the same
+      registry block when a project sets one. `null` omits the attribute.
+
+      No `data-al-project` here: the bundle is on `:root` already (linked
+      after main.css), and on this element its rule would outrank the host's
+      own axis rules, so `density`, `contrast` and the rest would do nothing
+      (.altitude/AXES.md §2.5). The display settings drawer sets them here.
     */}
     <al-theme
-      data-al-project={project.id}
       mode={project.defaultMode}
       contrast={project.contrast}
       data-brand-host
@@ -243,20 +225,22 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
           <slot />
         </main>
       </div>
+      <SettingsPanel context={context} />
     </al-theme>
 
     <script>
-      // Theme switch. Reflects into `data-theme` on <html> for the docs chrome
-      // and into `mode` on <al-theme> for the components, so one control moves
-      // both axes together instead of leaving branded previews in light mode on
-      // a dark page.
+      // Theme switch. Reflects into `data-al-mode` (the tokens) and
+      // `data-theme` (the chrome's mode-specific rules) on <html>, and into
+      // `mode` on <al-theme> for the components, so one control moves them all
+      // together instead of leaving branded previews in light mode on a dark
+      // page.
       //
       // Every host that opts in with `data-follow-mode` moves too, not only the
       // brand host. A page that nests a second `<al-theme>` for one axis (the
       // Motion page's `motion` scope) gets `mode` RESET to `light` on that
       // host — a bare `<al-theme>` is a full recipe, it does not inherit — so
       // left alone it becomes a light island on a dark page and everything
-      // inside it that reads `--fg` paints black on black. Opt-in rather than
+      // inside it that reads `--al-semantic-color-content` paints black on black. Opt-in rather than
       // every `al-theme`: the al-theme playground's own stage demos `mode` and
       // must not be overwritten by the chrome switch.
       const label = document.querySelector<HTMLElement>('[data-theme-label]');
@@ -265,10 +249,14 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
         const mode = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
         if (label) label.textContent = mode.toUpperCase();
         hosts.forEach((host) => host.setAttribute('mode', mode));
+        if (toggle) toggle.isChecked = mode === 'dark';
       };
-      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      // The switch is an <al-toggle>: checked means dark.
+      const toggle = document.querySelector<HTMLElement & { isChecked: boolean }>('[data-theme-toggle]');
+      toggle?.addEventListener('onToggleChange', (event) => {
+        const next = (event as CustomEvent<{ checked: boolean }>).detail.checked ? 'dark' : 'light';
         document.documentElement.dataset.theme = next;
+        document.documentElement.dataset.alMode = next;
         try {
           localStorage.setItem('al-docs-theme', next);
         } catch (e) {
@@ -279,29 +267,6 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
       paint();
     </script>
 
-    <script>
-      // Exclusive accordion fallback. Component pages fold every section below
-      // the playground into `<details name="component-sections">`
-      // (DocsSection.astro); the shared `name` is what makes opening one close
-      // the rest. Browsers that predate the attribute (Baseline 2024) ignore it
-      // and would let every section stay open, so this reproduces the rule for
-      // them. Feature-detected: where `name` is implemented, the browser already
-      // did the closing before `toggle` fires and this is a no-op.
-      if (!('name' in HTMLDetailsElement.prototype)) {
-        document.addEventListener(
-          'toggle',
-          (event) => {
-            const opened = event.target as HTMLDetailsElement;
-            const group = opened?.getAttribute?.('name');
-            if (!opened.open || !group) return;
-            for (const other of document.querySelectorAll<HTMLDetailsElement>(`details[name="${group}"]`)) {
-              if (other !== opened) other.open = false;
-            }
-          },
-          true,
-        );
-      }
-    </script>
 
     <BrandTheme />
 

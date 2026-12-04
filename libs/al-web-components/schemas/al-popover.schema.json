@@ -69,20 +69,92 @@
         "name": "--al-popover-container-height"
       },
       {
-        "description": "Padding of the floating panel. Defaults to `var(--al-theme-space)`; `variant=\"menu\"` uses 0.",
+        "description": "Padding of the floating panel. Defaults to `var(--al-semantic-space)`; `variant=\"menu\"` uses 0.",
         "name": "--al-popover-container-padding"
       },
       {
-        "description": "Gap between children of the body slot. Defaults to `var(--al-theme-space)`.",
+        "description": "Gap between children of the body slot. Defaults to `var(--al-semantic-space)`.",
         "name": "--al-popover-body-gap"
       },
       {
-        "description": "Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-theme-space-xs)`, or 0 with `variant=\"menu\"`.",
+        "description": "Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-semantic-space-xs)`, or 0 with `variant=\"menu\"`.",
         "name": "--al-popover-offset"
       },
       {
         "description": "Offset of the panel along the trigger edge it aligns to (for example, how far a `bottom-left` panel extends past the trigger's end). Defaults to 0.",
         "name": "--al-popover-shift"
+      },
+      {
+        "name": "--al-component-popover-body-gap",
+        "description": "Generated hook: gap of the body part. Unset, it renders var(--al-popover-body-gap, var(--al-semantic-space))."
+      },
+      {
+        "name": "--al-component-popover-container-background",
+        "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-popover-container-border-radius",
+        "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))."
+      },
+      {
+        "name": "--al-component-popover-container-color",
+        "description": "Generated hook: color of the container part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-popover-container-gap",
+        "description": "Generated hook: gap of the container part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-popover-container-height",
+        "description": "Generated hook: height of the container part. Unset, it renders var(--al-popover-container-height, auto)."
+      },
+      {
+        "name": "--al-component-popover-container-padding",
+        "description": "Generated hook: padding of the container part. Unset, it renders var(--al-popover-container-padding, var(--al-semantic-space) var(--al-semantic-space)var(--al-semantic-space) var(--al-semantic-space))."
+      },
+      {
+        "name": "--al-component-popover-container-shadow",
+        "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))."
+      },
+      {
+        "name": "--al-component-popover-container-width",
+        "description": "Generated hook: width of the container part. Unset, it renders var(--al-popover-container-width, max-content)."
+      },
+      {
+        "name": "--al-component-popover-footer-gap",
+        "description": "Generated hook: gap of the footer part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-popover-header-gap",
+        "description": "Generated hook: gap of the header part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-popover-menu-container-background",
+        "description": "Generated hook: background-color of the container part (menu). Unset, it renders var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-popover-menu-container-border-radius",
+        "description": "Generated hook: border-radius of the container part (menu). Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-md))."
+      },
+      {
+        "name": "--al-component-popover-menu-container-shadow",
+        "description": "Generated hook: box-shadow of the container part (menu). Unset, it renders var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))."
+      },
+      {
+        "name": "--al-component-popover-title-gap",
+        "description": "Generated hook: gap of the title part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-popover-trigger-gap",
+        "description": "Generated hook: gap of the trigger part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-popover-trigger-width",
+        "description": "Generated hook: width of the trigger part. Unset, it renders var(--al-popover-trigger-width, max-content)."
+      },
+      {
+        "name": "--al-component-popover-width",
+        "description": "Generated hook: width of the component. Unset, it renders var(--al-popover-width, max-content)."
       }
     ]
   },

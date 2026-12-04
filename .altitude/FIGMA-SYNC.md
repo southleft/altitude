@@ -99,7 +99,22 @@ is never a single attribute flip — both brands build in both modes (the 2×2
 syncing or generating in Figma, apply the full recipe; when documenting a
 brand, state its recipe explicitly.
 
-## The sync loop
+## Renames during the v3 token restructure
+
+While tokens move to the four-tier architecture (`.altitude/TOKEN-ARCHITECTURE.md`,
+epic #112), a moved token keeps its live Figma variable. The variable sync plan
+gives it `renameFrom`: the name the file holds today, read from the FROZEN
+`.altitude/token-sync/v2-variable-names.json` (v2 CSS name -> live Figma name,
+captured once before the first move) joined with `.altitude/token-rename-map.json`.
+The apply snippet renames that variable IN PLACE, in its planned collection,
+before it would create anything: same variable id, so every binding, alias and
+style that points at it survives. Never across collections, never onto an
+existing name, never from a name the plan still wants; each is a named miss.
+
+Translucent colours are `COMPOSE_COLOR` tokens (the Workiva convention) and are
+written to Figma as an alias plus an opacity, `{ color, opacity }`: the shape
+figma-console-mcp exports as `composedColor` and the drift adapter reads back.
+
 
 1. **Read** — `figma_export_tokens` (format `dtcg`, ONE file: no
    `splitByMode` / `splitByCollection`) / `figma_get_variables` against the

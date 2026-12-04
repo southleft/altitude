@@ -33,7 +33,7 @@ import styles from './link.scss';
  * @summary Inline text link (an `a` with href, a link-styled button without); optional trailing icon slot.
  *
  * @slot - The link text. Keep it descriptive on its own ("View all orders", not "Click here").
- * @slot after - Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.
+ * @slot after - Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.
  *
  * @cssproperty --al-link-text-decoration - The link's `text-decoration`. Defaults to `underline`; set it to `none` only where the context already signals a link (a nav bar, a menu).
  */
@@ -120,6 +120,9 @@ export class ALLink extends ALElement {
       'al-c-link--xs': this.variant === 'xs',
       'al-c-link--sm': this.variant === 'sm',
       'al-c-link--lg': this.variant === 'lg',
+      // No size and no trailing icon: a link in running text, which takes the
+      // sentence's type and wraps with it (link.scss).
+      'al-c-link--text': !this.variant && !this.slotNotEmpty('after'),
       'al-is-disabled': this.isDisabled
     });
 
@@ -133,8 +136,10 @@ export class ALLink extends ALElement {
        * used to be missing on this branch entirely; the class alone styled it
        * while the link stayed fully live.
        */
-      return html`
-        <a
+      // No whitespace around or inside the element: the host is
+      // `display: contents`, so any text node here would render as a space in
+      // the sentence the link sits in.
+      return html`<a
           class="${componentClassNames}"
           href=${ifDefined(this.isDisabled ? undefined : this.href)}
           role=${this.isDisabled ? 'link' : nothing}
@@ -145,15 +150,10 @@ export class ALLink extends ALElement {
           title=${ifDefined(this.linkTitle)}
           rel=${ifDefined(this.target === '_blank' && !this.isDisabled ? 'noopener' : undefined)}
           @click=${this.handleClick}
-        >
-          <slot></slot>
-          ${after}
-        </a>
-      `;
+        ><slot></slot>${after}</a>`;
     }
 
-    return html`
-      <button
+    return html`<button
         class="${componentClassNames}"
         type="button"
         aria-label=${ifDefined(this.label)}
@@ -161,11 +161,7 @@ export class ALLink extends ALElement {
         title=${ifDefined(this.linkTitle)}
         aria-disabled=${this.isDisabled ? 'true' : nothing}
         @click=${this.handleClick}
-      >
-        <slot></slot>
-        ${after}
-      </button>
-    `;
+      ><slot></slot>${after}</button>`;
   }
 }
 

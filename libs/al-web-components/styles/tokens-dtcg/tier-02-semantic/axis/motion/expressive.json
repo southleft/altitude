@@ -1,0 +1,309 @@
+{
+  "$description": "<al-theme motion=\"expressive\">. Lengthens the role durations and swaps in the spring curve; the legacy pair stays at its default. OS prefers-reduced-motion still wins over it.",
+  "$extensions": {
+    "org.altitude.axis": {
+      "axis": "motion",
+      "attribute": "motion",
+      "mode": "expressive",
+      "default": false
+    }
+  },
+  "semantic": {
+    "animation": {
+      "duration": {
+        "@": {
+          "$value": "{primitive.animation.duration.200}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "75634b95-12ec-4ec0-9c16-788a1a40707b"
+            }
+          }
+        },
+        "long": {
+          "$value": "{primitive.animation.duration.400}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "b3eef71e-898d-4291-940f-497595068581"
+            }
+          }
+        },
+        "fast": {
+          "$value": "{primitive.animation.duration.300}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "f559f592-c826-4e89-af5c-2469d69f4c4a"
+            }
+          }
+        },
+        "base": {
+          "$value": "{primitive.animation.duration.600}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "d87a1f2b-fba2-4fa3-923b-d948c8a5416f"
+            }
+          }
+        },
+        "slow": {
+          "$value": "{primitive.animation.duration.800}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "5cfe2c03-f1f2-41d9-ad3d-70b585b2cf2b"
+            }
+          }
+        }
+      },
+      "easing": {
+        "standard": {
+          "$value": "{primitive.animation.easing.spring}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-timing-function",
+                "transition-timing-function"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "4471cbae-3382-4bc1-bae2-7535899e3a79"
+            }
+          }
+        },
+        "emphasized": {
+          "$value": "{primitive.animation.easing.spring}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-timing-function",
+                "transition-timing-function"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "8037af32-3fe9-4db6-ac3b-0bd81ed27263"
+            }
+          }
+        }
+      },
+      "transition": {
+        "hover": {
+          "$value": {
+            "duration": "{semantic.animation.duration.fast}",
+            "delay": "0s",
+            "timingFunction": "{semantic.animation.easing.standard}"
+          },
+          "$type": "transition",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "transition"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "c62f4316-dd41-44ba-ab88-f53a29247f63"
+            }
+          }
+        },
+        "expand": {
+          "$value": {
+            "duration": "{semantic.animation.duration.base}",
+            "delay": "0s",
+            "timingFunction": "{semantic.animation.easing.standard}"
+          },
+          "$type": "transition",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "transition"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "26f6efe1-f15b-4318-87d7-f9a84b248514"
+            }
+          }
+        },
+        "overlay": {
+          "$value": {
+            "duration": "{semantic.animation.duration.slow}",
+            "delay": "0s",
+            "timingFunction": "{semantic.animation.easing.standard}"
+          },
+          "$type": "transition",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "transition"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "cd1f783a-e08a-479d-a36f-9ad2e5c79984"
+            }
+          }
+        },
+        "emphasis": {
+          "$value": {
+            "duration": "{semantic.animation.duration.base}",
+            "delay": "0s",
+            "timingFunction": "{semantic.animation.easing.emphasized}"
+          },
+          "$type": "transition",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "omit"
+            },
+            "org.primer.llm": {
+              "usage": "Motion USE CASES as DTCG transition composites (hover, expand, overlay, emphasis): which duration role pairs with which easing role. Design-tool and importer data only — never emitted as a custom property, because a :root composite would freeze its var() references (.altitude/AXES.md §2.3). Components get the same pairing from the al-motion-transition() Sass mixin. See .altitude/MOTION.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "transition"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-10-06"
+            },
+            "com.adobe.id": {
+              "uuid": "81ec7732-c2dc-404d-bb67-3c5f64acd979"
+            }
+          }
+        }
+      }
+    }
+  }
+}

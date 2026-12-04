@@ -10,30 +10,28 @@ const typeOf = (node: Element) => {
 };
 
 describe('al-text-block', () => {
-  it('reads the tier-2 body-md typography role, not the tier-1 preset behind it', async () => {
-    // A brand or theme retunes body copy by re-pointing the ROLE
-    // (`--al-theme-typography-body-md`); the tier-1 preset's own metadata says
-    // only those role aliases may read it. The block read the preset directly,
-    // so it was the one place body copy ignored a re-pointed role. A sentinel
-    // value on the role (and none on the preset) shows which one it reads.
+  it('reads the body-md typography role', async () => {
+    // A brand retunes body copy by rebinding the ROLE
+    // (semantic.typography.body.md.*). Sentinel values on the role show the
+    // block reads it.
     const host = await fixture<HTMLElement>(html`
-      <div style="--al-theme-typography-body-md: italic 700 20px/30px serif">
+      <div style="--al-semantic-typography-body-md-font-family: serif; --al-semantic-typography-body-md-font-size: 20px; --al-semantic-typography-body-md-line-height: 30px; --al-semantic-typography-font-weight-regular: 700">
         <al-text-block><p>Release notes</p></al-text-block>
       </div>
     `);
     const el = host.querySelector('al-text-block') as ALTextBlock;
     await el.updateComplete;
-    expect(typeOf(block(el))).toEqual(['serif', '20px', '30px', '700', 'italic']);
-    expect(typeOf(el.querySelector('p')!), 'slotted copy inherits it').toEqual(['serif', '20px', '30px', '700', 'italic']);
+    expect(typeOf(block(el))).toEqual(['serif', '20px', '30px', '700', 'normal']);
+    expect(typeOf(el.querySelector('p')!), 'slotted copy inherits it').toEqual(['serif', '20px', '30px', '700', 'normal']);
   });
 
-  it('renders exactly as before when nothing re-points the role', async () => {
-    // Every shipped bundle aliases the role to the preset, so the swap is
-    // render-neutral; this pins that equivalence.
+  it('renders exactly as the v2 body-md preset when nothing rebinds the role', async () => {
+    // The v2 shorthand names are still emitted through v3; this pins that the
+    // role renders the same.
     const probes = await fixture<HTMLElement>(html`
       <div>
-        <span id="preset" style="font: var(--al-typography-preset-body-md)">x</span>
-        <span id="role" style="font: var(--al-theme-typography-body-md)">x</span>
+        <span id="preset" style="font: var(--al-theme-typography-body-md)">x</span>
+        <span id="role" style="font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family)">x</span>
       </div>
     `);
     const preset = typeOf(probes.querySelector('#preset')!);

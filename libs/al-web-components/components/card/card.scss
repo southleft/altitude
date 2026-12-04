@@ -22,7 +22,7 @@
     padding: 0;
     gap: 0;
     overflow: hidden;
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
     /*
      * The stacked (default) layout is a COLUMN, so a card taller than its
      * content — `fill`, or a stretched grid item beside a taller sibling —
@@ -41,9 +41,9 @@
      * ~150px (dashboards gap card-stretch).
      */
     align-content: flex-start;
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-lg));
-    color: var(--al-theme-color-content-neutral-default);
-    background-color: var(--al-theme-color-background-neutral-default);
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
+    color: var(--al-semantic-color-content);
+    background-color: var(--al-semantic-color-background);
     /**
      * v2: flat by default. A card is delimited by its hairline border and its
      * internal dividers, not by elevation — shadows are reserved for surfaces
@@ -61,7 +61,7 @@
    */
   .al-c-card--inline {
     flex-flow: row wrap;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
 
     > * {
       width: auto;
@@ -101,9 +101,9 @@
    * rule and tint, not because of elevation.
    */
   .al-c-card__footer {
-    padding: var(--al-theme-space-sm) var(--al-theme-space);
-    border-block-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
-    background-color: var(--al-theme-color-background-neutral-weak);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+    border-block-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
+    background-color: var(--al-semantic-color-background-weak);
   }
 
   /**
@@ -111,9 +111,9 @@
    */
   .al-c-card__actions {
     display: flex;
-    padding: var(--al-theme-space);
+    padding: var(--al-semantic-space);
     justify-content: space-between;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
 
     .al-c-card--inline & {
       flex-direction: column;
@@ -129,7 +129,7 @@
     display: flex;
     flex-flow: row wrap;
     align-items: center;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -189,7 +189,7 @@
      * Kept inset. apps/angular, apps/astro and apps/svelte all slot an
      * <al-avatar> here; bleeding it to the card edge would wreck all three.
      */
-    padding: var(--al-theme-space);
+    padding: var(--al-semantic-space);
   }
 
   /**
@@ -206,15 +206,15 @@
   .al-c-card__header {
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     /*
      * v2 regions own their padding so the dividers reach the card edge.
      * `space` (16px) is the nearest scale step to the canvas's hand-drawn
      * 18px inset; an 18px token would sit off the 4px spacing scale for one
      * component.
      */
-    padding: var(--al-theme-space);
-    border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+    padding: var(--al-semantic-space);
+    border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
   }
 
   /**
@@ -224,7 +224,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xs);
-    padding: var(--al-theme-space);
+    gap: var(--al-semantic-space-xs);
+    padding: var(--al-semantic-space);
   }
 }

@@ -49,7 +49,7 @@ import styles from './page-hero.scss';
  * @cssproperty --al-page-hero-padding-block - The band's vertical rhythm. Defaults to `clamp(3rem, 6vw, 5rem)`.
  * @cssproperty --al-page-hero-max-width - The measure the band is capped to. Defaults to `85rem`, the site's own container width.
  * @cssproperty --al-page-hero-padding-inline - The side gutters. Defaults to `clamp(1.25rem, 4vw, 3rem)`.
- * @cssproperty --al-page-hero-gap - Gap between the stacked items. Defaults to `--al-theme-space-md`.
+ * @cssproperty --al-page-hero-gap - Gap between the stacked items. Defaults to `--al-semantic-space-md`.
  */
 export class SLPageHero extends ALElement {
   static el = 'al-page-hero';

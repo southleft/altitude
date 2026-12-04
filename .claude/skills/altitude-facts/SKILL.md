@@ -65,7 +65,7 @@ caveats a live query would never present as a caveat.
 ## 1. Decide: static file, or live MCP call?
 
 Read `GENERATED-FACTS.md`'s roster and caveats first — it costs nothing and
-answers "does `al-foo` / `--al-theme-foo` / `foo` attribute exist" and "is
+answers "does `al-foo` / `--al-semantic-foo` / `foo` attribute exist" and "is
 this weird thing I'm seeing actually sanctioned" without a tool round trip.
 
 Reach for the live `altitude` MCP tools when you need any of:

@@ -49,7 +49,7 @@ counts are real, and each has a correct alternative that already ships:
 | Instead of | Write | Why |
 | --- | --- | --- |
 | A wrapper element whose only job is padding around an `<al-layout>` — plus a `display: block` to make padding stick | `--al-layout-padding` on the `<al-layout>` itself | 5 sites hand-rolled this and each wrote its own multi-line comment re-deriving the `:host { display: contents }` trap: `apps/astro/src/styles/dashboard.css:37-49`, `apps/react/src/components/Layout.scss:21-29`, `apps/svelte/src/lib/Layout.css:21-31`, `apps/angular/src/app/app.component.scss:36-39`, `apps/home/src/home.scss:110-119`. The hook already existed; nobody found it. |
-| `<div style="margin-top: var(--al-theme-space-xl)">` around each sibling | A parent `<al-layout gap="xl">` | 77 of these across 18 files in `apps/southleft/src/pages` (~145 margin-only inline styles repo-wide). Each one is a meaningless element the DS exists to delete. |
+| `<div style="margin-top: var(--al-semantic-space-xl)">` around each sibling | A parent `<al-layout gap="xl">` | 77 of these across 18 files in `apps/southleft/src/pages` (~145 margin-only inline styles repo-wide). Each one is a meaningless element the DS exists to delete. |
 | `style="height:100%; box-sizing:border-box"` on a card inside a grid layout | `.al-u-grid__item` (optionally `.col:N`) on that child | 26 sites. `.al-u-grid__item` is `display: grid`, which stretches the child on BOTH axes — the reason it is grid and not flex is written out at `styles/core/utilities/grid.scss` (a flex item only stretches on the CROSS axis, so no flex direction gets both). The inline style is re-solving a solved problem, badly. |
 | `style="width:100%"` / `style="flex:1"` on a slotted child | Check `al-layout`'s props first; if none fit, treat it as evidence and raise it | `stretchItems` used to look like the answer. It was REMOVED in v2 — zero call sites repo-wide, and the only two comments mentioning it explained why it didn't fit. Don't reintroduce it under a new name. |
 | Re-implementing `direction`/`gap`/`align` inside a new component's shadow root | Nest the slotted content in `<al-layout>` | `checkbox-group` and `radio-group` do it correctly: their checkboxes / radios may sit in an `<al-layout>` the consumer nests inside them, and the group still finds them (see the `@slot` doc in `checkbox-group.ts`). They keep only their SEMANTICS (fieldset/legend, roving selection). |
@@ -123,15 +123,16 @@ item ships in the SAME PR:
   (`tags: ['autodocs']`, `parameters.docs`) do nothing now; the only tag
   anything reads is `play-fn`, by the a11y report.
 
-### Trap: `@cssproperty` documents OWN hooks only
+### Trap: never write an override hook
 
-`@cssproperty` is for the component's **own public override surface**
-(`--al-<component>-<role>`, e.g. `--al-chip-background`) — never the global
-`--al-theme-*` tokens the component merely consumes as a fallback
-(AGENTS.md "Component authoring rules", rule 4). A brand-new `--al-<component>-<role>` hook is
-*intentionally* absent from the tokens digest — that's correct, not a bug;
-the digest's "no fabricated `--al-theme-*` names" rule is about the consumed
-surface, not hooks you own and declare yourself.
+The build generates every component's override surface: each token-valued
+declaration becomes `var(--al-component-<name>[-<variant>][-<part>]-<property>[-<state>], <your value>)`
+and lands in the CEM (`.altitude/COMPONENT-TOKENS.md`). Write SCSS against
+`--al-semantic-*` tokens and recipe mixins only; a hand-written
+`--al-component-*` fails the build (`tier4-hook-in-source`), and a new
+`--al-<name>-<role>` hook is v2 style (AGENTS.md rule 4). After changing a
+component's SCSS, run `pnpm tokens:component` (the manifest is gated by
+`check:component-tokens`).
 
 ### Trap: composites register sub-components differently than apps
 

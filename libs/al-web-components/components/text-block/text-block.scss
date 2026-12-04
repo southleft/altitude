@@ -8,7 +8,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
 
     /**
      * Body copy by default, overridable with `--al-text-block-font`.
@@ -21,15 +21,12 @@
      * so lead copy — a hero's opening paragraph, a section intro — has to
      * abandon the component and use a bare `<p>`.
      *
-     * Takes a full `font` shorthand, the same shape the typography tokens
-     * already have (`var(--al-theme-typography-body-lg)`), so a consumer
-     * normally passes a token rather than hand-rolling one.
-     *
-     * The default reads the tier-2 body-md ROLE, as base.scss does for the
-     * page, never the tier-1 preset behind it: a brand or theme re-points the
-     * role, and the preset is reserved for the role aliases.
+     * Takes a full `font` shorthand. The default is built from the body-md
+     * ROLE (semantic.typography.body.md.*, which a brand rebinds), with the
+     * same weight and tracking the body-md preset wears.
      */
-    font: var(--al-text-block-font, var(--al-theme-typography-body-md));
+    font: var(--al-text-block-font, var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family));
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
 
     /**
      * Reset paragraph margins
@@ -48,7 +45,7 @@
     ::slotted(h4),
     ::slotted(h5),
     ::slotted(h6) {
-       padding-block-start: var(--al-theme-space);
+       padding-block-start: var(--al-semantic-space);
     }
 
     /**
@@ -98,7 +95,7 @@
      */
     ::slotted(ul),
     ::slotted(ol) {
-      margin-inline-start: var(--al-theme-space-xxl);
+      margin-inline-start: var(--al-semantic-space-2xl);
     }
 
     /**
@@ -112,7 +109,7 @@
      * Generic link tag hover
      */
     ::slotted(a:hover) {
-      color: var(--al-theme-color-content-primary-strong);
+      color: var(--al-semantic-color-content-primary-strong);
       text-decoration: underline;
     }
 
@@ -120,11 +117,11 @@
      * Blockquote within text passage
      */
     ::slotted(blockquote) {
-      border-inline-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-      color: var(--al-theme-color-content-neutral-default);
-      padding-inline-start: var(--al-theme-space);
+      border-inline-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+      color: var(--al-semantic-color-content);
+      padding-inline-start: var(--al-semantic-space);
       margin-inline-start: 0;
-      margin-block-end: var(--al-theme-space);
+      margin-block-end: var(--al-semantic-space);
     }
 
     /**
@@ -137,6 +134,6 @@
   }
 
   .al-c-text-block--max-width-sm {
-    max-width: var(--al-theme-layout-max-width-sm);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 }

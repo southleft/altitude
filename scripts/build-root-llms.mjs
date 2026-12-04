@@ -199,7 +199,15 @@ const UNRELEASED_NOTE = UNRELEASED.length
 use them from this repository until the next version is published.`
   : '';
 
-const doNotInvent = tokensDigest.conventions?.notExistDoNotInvent ?? [];
+// The grammar rules a model breaks, listed; the removed v2 names (one line each
+// in the digest) summarised, so the file every agent reads first stays short.
+const doNotInventAll = tokensDigest.conventions?.notExistDoNotInvent ?? [];
+const removedV2 = doNotInventAll.filter((e) => !/^--al-(semantic|recipe|primitive|component)-/.test(e));
+const doNotInvent = [
+  ...doNotInventAll.filter((e) => /^--al-(semantic|recipe|primitive|component)-/.test(e)),
+  ...(removedV2.length ? [`${removedV2.length} removed v2 names (alpha primitives, inverse, tertiary, …): each is in the tokens digest's notExistDoNotInvent with what to use instead`] : []),
+];
+const tiers = tokensDigest.conventions?.tiers ?? null;
 
 /** Digest entries that are AI-readiness eval stubs, not components — named so nobody builds on them. */
 const evalFixtures = Object.values(cemDigest)
@@ -577,10 +585,11 @@ Measured on rendered pages and asserted against source when this file is built.
 ## Tokens (${tokensDigest.total})
 
 - Prefix: \`${tokensDigest.conventions.cssVariablePrefix}\`.
-- Semantic layer: ${tokensDigest.conventions.themeTokensPrefix}.
-- Primitive layer: ${tokensDigest.conventions.primitiveTokensPrefix}.
+${tiers ? Object.entries(tiers).map(([tier, rule]) => `- ${tier[0].toUpperCase()}${tier.slice(1)}: ${rule}.`).join('\n') : `- Semantic layer: ${tokensDigest.conventions.themeTokensPrefix}.\n- Primitive layer: ${tokensDigest.conventions.primitiveTokensPrefix}.`}
+- Legacy: ${tokensDigest.conventions.legacy ?? ''}
 - Font sizes: ${tokensDigest.conventions.fontSizeNamingScheme}.
 - Font weights: ${tokensDigest.conventions.fontWeights}.
+- Colour emphasis: ${tokensDigest.conventions.emphasisLadder.split('. ')[0]}. ${tokensDigest.conventions.inkNaming ?? ''}
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at ${DOCS}/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value

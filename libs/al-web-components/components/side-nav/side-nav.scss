@@ -39,12 +39,12 @@
    *    padding on both sides.
    */
   .al-c-side-nav {
-    --_al-side-nav-width: var(--al-side-nav-width, calc(var(--al-theme-space-super) * 4)); /* 1 */
-    --_al-side-nav-rail-width: var(--al-side-nav-rail-width, calc(var(--al-theme-size-control) + var(--al-theme-space-sm) * 2)); /* 2 */
+    --_al-side-nav-width: var(--al-side-nav-width, calc(var(--al-semantic-space-4xl) * 4)); /* 1 */
+    --_al-side-nav-rail-width: var(--al-side-nav-rail-width, calc(var(--al-semantic-size-height) + var(--al-semantic-space-sm) * 2)); /* 2 */
     --_al-side-nav-inset: var(--al-side-nav-inset-block-start, 0px);
-    --_al-side-nav-surface: var(--al-side-nav-background, var(--al-theme-color-background-neutral-default));
-    --_al-side-nav-duration: var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long));
-    --_al-side-nav-easing: var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    --_al-side-nav-surface: var(--al-side-nav-background, var(--al-semantic-color-background));
+    --_al-side-nav-duration: var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long));
+    --_al-side-nav-easing: var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     --_al-side-nav-direction: 1;
     box-sizing: border-box;
   }
@@ -67,8 +67,8 @@
   .al-c-side-nav__bar {
     display: flex;
     align-items: center;
-    padding: var(--al-theme-space-sm);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
+    padding: var(--al-semantic-space-sm);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
 
     &[role='button'] {
       cursor: pointer;
@@ -89,23 +89,23 @@
    *    stays visible to tap.
    * 2. `visibility` switches with no delay on open (focus can move in at
    *    once) and only after the slide on close.
-   * 3. Above the sticky al-header (`--al-z-index-400`); after the backdrop in
-   *    the DOM, so it paints over it at the same index.
+   * 3. Above the sticky al-header (`--al-semantic-z-index-sticky`); after the
+   *    backdrop in the DOM, so it paints over it at the same value (500).
    */
   .al-c-side-nav__panel {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
-    z-index: var(--al-z-index-500); /* 3 */
+    z-index: var(--al-semantic-z-index-fixed); /* 3 */
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     inline-size: var(--_al-side-nav-width);
-    max-inline-size: calc(100vw - var(--al-theme-space-super)); /* 1 */
+    max-inline-size: calc(100vw - var(--al-semantic-space-4xl)); /* 1 */
     block-size: 100vh;
     block-size: 100dvh;
     background-color: var(--_al-side-nav-surface);
-    box-shadow: var(--al-theme-box-shadow-xl);
+    box-shadow: var(--al-semantic-effect-box-shadow-xl);
     transform: translateX(calc(-100% * var(--_al-side-nav-direction)));
     visibility: hidden;
     transition: transform var(--_al-side-nav-duration) var(--_al-side-nav-easing), visibility 0s linear var(--_al-side-nav-duration); /* 2 */
@@ -129,8 +129,8 @@
   .al-c-side-nav__backdrop {
     position: fixed;
     inset: 0;
-    z-index: var(--al-z-index-500);
-    background-color: var(--al-theme-color-background-transparent-strong);
+    z-index: var(--al-semantic-z-index-modal-backdrop);
+    background-color: var(--al-semantic-color-transparent-backdrop);
     opacity: 0;
     visibility: hidden;
     pointer-events: none; /* 1 */
@@ -174,11 +174,11 @@
     flex: none;
     align-items: center;
     justify-content: space-between;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
     box-sizing: border-box;
-    min-block-size: var(--al-theme-layout-height-header); /* 1 */
-    padding-block: var(--al-theme-space-xs);
-    padding-inline: calc(var(--al-theme-space-sm) * 2) var(--al-theme-space-sm); /* 2 */
+    min-block-size: var(--al-semantic-size-height-header); /* 1 */
+    padding-block: var(--al-semantic-space-xs);
+    padding-inline: calc(var(--al-semantic-space-sm) * 2) var(--al-semantic-space-sm); /* 2 */
   }
 
   .al-c-side-nav__brand {
@@ -194,8 +194,8 @@
     flex: 1;
     min-block-size: 0;
     overflow-y: auto;
-    padding-block: var(--al-theme-space-xs);
-    padding-inline: var(--al-theme-space-sm);
+    padding-block: var(--al-semantic-space-xs);
+    padding-inline: var(--al-semantic-space-sm);
   }
 
   /**
@@ -205,9 +205,9 @@
   .al-c-side-nav__footer {
     display: none;
     flex: none;
-    padding-block: var(--al-theme-space-xs);
-    padding-inline: var(--al-theme-space-sm);
-    border-block-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    padding-block: var(--al-semantic-space-xs);
+    padding-inline: var(--al-semantic-space-sm);
+    border-block-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 
     .al-has-footer & {
       display: block;
@@ -252,7 +252,7 @@
       block-size: calc(100vh - var(--_al-side-nav-inset));
       block-size: calc(100dvh - var(--_al-side-nav-inset));
       background-color: var(--_al-side-nav-surface);
-      border-inline-end: var(--al-side-nav-border-inline-end, var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default));
+      border-inline-end: var(--al-side-nav-border-inline-end, var(--al-semantic-border-width) solid var(--al-semantic-color-border));
 
       &.al-is-collapsed {
         inline-size: var(--_al-side-nav-rail-width);
@@ -277,7 +277,7 @@
       inline-size: auto;
       max-inline-size: none;
       block-size: auto;
-      background-color: var(--al-theme-color-background-transparent-default);
+      background-color: var(--al-semantic-color-transparent-none);
       box-shadow: none;
       transform: none;
       visibility: visible;

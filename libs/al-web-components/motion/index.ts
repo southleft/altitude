@@ -7,12 +7,13 @@
  *
  * THE THREE TIERS
  *
- *   Tier 1  raw durations, easings and travel distances
- *           `--al-animation-{duration,timing,distance}-*`
- *           (`styles/tokens-dtcg/tier-1/animations.json`)
+ *   Tier 1  raw durations, easings and travel distances, never read here
+ *           `--al-primitive-animation-*` (`tokens-dtcg/tier-01-primitive/`);
+ *           the runtime reads their `:root` semantics,
+ *           `--al-semantic-animation-{duration,easing,distance}-*`
  *   Tier 2  the theme's role tokens, driven by the `<al-theme motion>` axis
- *           `--al-theme-animation-{duration,timing}-role-*`
- *           (`styles/tokens-dtcg/tier-2/axis/motion/<mode>.json`; see
+ *           `--al-semantic-animation-{duration,easing}-{fast,base,slow,standard,emphasized}`
+ *           (`tokens-dtcg/tier-02-semantic/axis/motion/<mode>.json`; see
  *           `.altitude/MOTION.md` for which role each use case reads)
  *   Tier 3  THIS MODULE — multi-element, multi-phase sequences
  *

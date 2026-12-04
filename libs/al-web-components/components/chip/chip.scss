@@ -26,36 +26,36 @@
      * the body size.
      */
     @include al-theme-typography-body-sm;
-    font-size: var(--al-font-size-12);
-    font-weight: var(--al-font-weight-medium, 500);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    font-weight: var(--al-semantic-typography-font-weight-medium, 500);
     line-height: 1;
     box-sizing: border-box;
-    min-height: var(--al-chip-height, var(--al-theme-size-control-sm));
+    min-height: var(--al-chip-height, var(--al-semantic-size-height-sm));
     display: inline-flex;
     cursor: var(--al-chip-cursor, pointer);
-    gap: var(--al-chip-gap, var(--al-theme-space-xs));
+    gap: var(--al-chip-gap, var(--al-semantic-space-xs));
     justify-content: center;
     align-items: center;
     white-space: nowrap;
     margin: 0;
-    padding: var(--al-chip-padding, 0 var(--al-theme-space-sm));
+    padding: var(--al-chip-padding, 0 var(--al-semantic-space-sm));
     /**
      * v2: a chip is a pill with a hairline outline on the page ground, not a
      * filled grey lozenge. The selected/active state is what carries a fill
      * (ink), so the resting state must not spend one.
      */
-    border: var(--al-chip-border, var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default));
-    border-radius: var(--al-chip-border-radius, var(--al-theme-border-radius-pill));
-    background: var(--al-chip-background, var(--al-theme-color-background-transparent-default));
-    color: var(--al-chip-color, var(--al-theme-color-content-neutral-default));
+    border: var(--al-chip-border, var(--al-semantic-border-width) solid var(--al-semantic-color-border));
+    border-radius: var(--al-chip-border-radius, var(--al-semantic-border-radius-pill));
+    background: var(--al-chip-background, var(--al-semantic-color-transparent-none));
+    color: var(--al-chip-color, var(--al-semantic-color-content));
     font-family: var(--al-chip-font-family, inherit);
 
     /**
      * Focus state
      */
     &:focus-visible {
+      --al-recipe-focus-ring-offset: 2px;
       @include al-focus;
-      outline-offset: 2px;
     }
 
     /**
@@ -78,7 +78,7 @@
    * Chip with squared type
    */
   .al-c-chip--squared {
-    border-radius: var(--al-theme-border-radius);
+    border-radius: var(--al-semantic-border-radius);
   }
 
   /**
@@ -91,32 +91,32 @@
    */
   .al-c-chip--neutral {
     border-color: transparent;
-    background-color: var(--al-theme-color-background-neutral-strong);
-    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-semantic-color-background-strong);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-chip--bare {
     border-color: transparent;
-    background-color: var(--al-theme-color-background-transparent-default);
-    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-semantic-color-transparent-none);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-chip--primary {
     border-color: transparent;
-    background-color: var(--al-theme-color-background-primary-default);
-    color: var(--al-theme-color-content-primary-weak);
+    background-color: var(--al-semantic-color-background-primary);
+    color: var(--al-semantic-color-content-on-primary);
   }
 
   .al-c-chip--secondary {
     border-color: transparent;
-    background-color: var(--al-theme-color-background-secondary-default);
-    color: var(--al-theme-color-content-secondary-weak);
+    background-color: var(--al-semantic-color-background-secondary);
+    color: var(--al-semantic-color-content-on-secondary);
   }
 
   .al-c-chip--tertiary {
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    background-color: var(--al-theme-color-background-transparent-default);
-    color: var(--al-theme-color-content-neutral-default);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    background-color: var(--al-semantic-color-transparent-none);
+    color: var(--al-semantic-color-content);
   }
 
   /**
@@ -126,8 +126,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-inline-end: calc(#{var(--al-theme-space-xs)} * -1);
-    width: var(--al-theme-icon-lg);
-    height: var(--al-theme-icon-lg);
+    margin-inline-end: calc(#{var(--al-semantic-space-xs)} * -1);
+    width: var(--al-semantic-size-icon-lg);
+    height: var(--al-semantic-size-icon-lg);
   }
 }

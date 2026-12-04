@@ -1,0 +1,752 @@
+{
+  "semantic": {
+    "color": {
+      "background": {
+        "primary": {
+          "@": {
+            "$value": "{primitive.color.brand.primary.500}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
+              "org.primer.llm": {
+                "usage": "Tier-2 primary background colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-03"
+              },
+              "com.adobe.id": {
+                "uuid": "6163268c-671b-4bd8-bed9-71c8aa4cab95"
+              }
+            }
+          },
+          "strong": {
+            "$value": "{primitive.color.brand.primary.400}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
+              "org.primer.llm": {
+                "usage": "Tier-2 primary background colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-03"
+              },
+              "com.adobe.id": {
+                "uuid": "c2bf0f5d-1ec0-4d8d-bca5-929bf5d46859"
+              }
+            }
+          }
+        },
+        "@": {
+          "$value": "{primitive.color.neutral.dark.900}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-20"
+            },
+            "com.adobe.id": {
+              "uuid": "491de3b7-6bb0-4a04-8599-0a26c0a60f09"
+            }
+          }
+        },
+        "strong": {
+          "$value": "{primitive.color.neutral.dark.800}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-20"
+            },
+            "com.adobe.id": {
+              "uuid": "d3cf4880-38a5-4590-b592-845c7572152d"
+            }
+          }
+        },
+        "stronger": {
+          "$value": "{primitive.color.neutral.dark.700}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-20"
+            },
+            "com.adobe.id": {
+              "uuid": "839143be-0fe1-47d2-b788-951866b552e0"
+            }
+          }
+        }
+      },
+      "content": {
+        "on": {
+          "primary": {
+            "@": {
+              "$value": "{primitive.color.brand.primary.900}",
+              "$type": "color",
+              "$extensions": {
+                "org.altitude.token": {
+                  "cssType": "color"
+                },
+                "org.altitude.brand": {
+                  "reason": "Ink on the Southleft primary fill is primary 900 in both schemes (Altitude: neutral 0 in light)."
+                },
+                "org.primer.llm": {
+                  "usage": "Tier-2 ink on a filled primary surface (background.primary.@): content.on.primary.@. check:palette-contrast measures the pair."
+                },
+                "com.salesforce.styling": {
+                  "cssProperties": [
+                    "color",
+                    "background-color",
+                    "background",
+                    "border-color",
+                    "border",
+                    "outline-color",
+                    "outline",
+                    "box-shadow",
+                    "fill",
+                    "stroke",
+                    "text-decoration-color",
+                    "caret-color",
+                    "accent-color",
+                    "text-stroke",
+                    "scrollbar-color"
+                  ]
+                },
+                "com.atlassian.token": {
+                  "introduced": "2026-12-03"
+                },
+                "com.adobe.id": {
+                  "uuid": "101d6562-c79f-488a-b5bb-87a36e36325a"
+                }
+              }
+            }
+          }
+        },
+        "primary": {
+          "@": {
+            "$value": "{primitive.color.brand.primary.500}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
+              "org.primer.llm": {
+                "usage": "Tier-2 primary content colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-03"
+              },
+              "com.adobe.id": {
+                "uuid": "758aa781-0cb4-480c-903e-affc8de3e9b6"
+              }
+            }
+          },
+          "strong": {
+            "$value": "{primitive.color.brand.primary.400}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
+              "org.primer.llm": {
+                "usage": "Tier-2 primary content colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-03"
+              },
+              "com.adobe.id": {
+                "uuid": "23a1b3d7-904e-492a-b90e-9cad26201e1f"
+              }
+            }
+          }
+        },
+        "@": {
+          "$value": "{primitive.color.neutral.dark.0}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 text and icon colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). content.@ is body copy, content.weak secondary text."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-20"
+            },
+            "com.adobe.id": {
+              "uuid": "788bf7f2-54fc-42a9-8d85-072078f90a4c"
+            }
+          }
+        },
+        "weak": {
+          "$value": "{primitive.color.neutral.dark.500}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft neutral surfaces, ink and borders sit on different neutral rungs than Altitude (carried from the v2 southleft scheme overrides)."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 text and icon colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). content.@ is body copy, content.weak secondary text."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-08-20"
+            },
+            "com.adobe.id": {
+              "uuid": "5abd0672-206d-4729-8096-31288ac414d6"
+            }
+          }
+        }
+      },
+      "border": {
+        "primary": {
+          "@": {
+            "$value": "{primitive.color.brand.primary.500}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+              },
+              "org.primer.llm": {
+                "usage": "Tier-2 primary border colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-03"
+              },
+              "com.adobe.id": {
+                "uuid": "1ba1180d-1448-4acc-a7ce-c26ac7322a4d"
+              }
+            }
+          }
+        },
+        "focus-ring": {
+          "$value": "{primitive.color.brand.primary.500}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft red keeps the primary role on rung 500 in both schemes; Altitude blue moves between rungs per scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-03"
+            },
+            "com.adobe.id": {
+              "uuid": "acbabf23-279d-4172-9487-c2ac6f50e6c6"
+            }
+          }
+        },
+        "weak": {
+          "$value": "{primitive.color.neutral.dark.700}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2024-03-14"
+            },
+            "com.adobe.id": {
+              "uuid": "bc93e011-e148-411c-8d2a-261b031f33f0"
+            }
+          }
+        },
+        "@": {
+          "$value": "{primitive.color.neutral.dark.700}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2024-03-14"
+            },
+            "com.adobe.id": {
+              "uuid": "c8551453-48e8-4a9e-97d3-a063350ac5cc"
+            }
+          }
+        },
+        "strong": {
+          "$value": "{primitive.color.neutral.dark.500}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2024-03-14"
+            },
+            "com.adobe.id": {
+              "uuid": "1658bf8c-012a-4e09-9a47-4ecc6ca11a9f"
+            }
+          }
+        },
+        "stronger": {
+          "$value": "{primitive.color.neutral.dark.400}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.brand": {
+              "reason": "Restates the base alias so both schemes carry this path; the rebind is in the other scheme."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 border and divider colour on the neutral ladder, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name); plus focus-ring, the focus indicator (draw it with the focus-ring recipe)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-11-25"
+            },
+            "com.adobe.id": {
+              "uuid": "90cb4b84-9a5c-4440-8e0e-c43eaef6bda7"
+            }
+          }
+        }
+      },
+      "shadow": {
+        "@": {
+          "$value": "{primitive.color.neutral.dark.200}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.figma.expression": {
+              "function": "COMPOSE_COLOR",
+              "alpha": 30
+            },
+            "org.altitude.brand": {
+              "reason": "Southleft shadows are a light neutral tint, not near-black."
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-03"
+            },
+            "com.adobe.id": {
+              "uuid": "528a3d3e-21b8-4abc-bfd7-de64f0343a5b"
+            }
+          }
+        }
+      },
+      "data-viz": {
+        "categorical": {
+          "2": {
+            "$value": "{primitive.color.data-viz.blue.400}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.brand": {
+                "reason": "Slot 1 is the brand primary (red for Southleft), so slot 2 moves from orange to blue to stay apart from it."
+              },
+              "org.primer.llm": {
+                "usage": "Series identity colours for charts, slots 1-8, assigned in order and never cycled. Slot 1 is the brand primary."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-11-30"
+              },
+              "com.adobe.id": {
+                "uuid": "fc5b1b7e-24ae-4377-8c64-f0a6b0d08ea4"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

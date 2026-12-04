@@ -24,7 +24,7 @@
      * The private names are registered as `<length-percentage>` in popover.ts, so a unitless `0`
      * from a consumer computes to `0px` instead of making every `calc()` below invalid.
      */
-    --al-c-popover-offset: var(--al-popover-offset, #{var(--al-theme-space-xs)});
+    --al-c-popover-offset: var(--al-popover-offset, #{var(--al-semantic-space-xs)});
     --al-c-popover-shift: var(--al-popover-shift, 0px);
   }
 
@@ -52,8 +52,8 @@
    */
   .al-c-popover__container {
     transition-property: opacity, visibility, display, overlay; /* 1, 2 */
-    transition-duration: var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long));
-    transition-timing-function: var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition-duration: var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long));
+    transition-timing-function: var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transition-behavior: allow-discrete; /* 1 */
     display: none; /* 1 */
     opacity: 0;
@@ -67,16 +67,15 @@
     inset-inline-end: var(--al-c-popover-shift);
     inset-block-start: calc(100% + var(--al-c-popover-offset));
     flex-direction: column;
-    gap: var(--al-theme-space);
-    padding: var(--al-popover-container-padding, #{var(--al-theme-space)} #{var(--al-theme-space)}#{var(--al-theme-space)} #{var(--al-theme-space)});
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-lg));
-    box-shadow: var(--al-theme-box-shadow-lg);
-    z-index: var(--al-z-index-500);
-    background-color: var(--al-theme-color-background-neutral-default);
+    gap: var(--al-semantic-space);
+    padding: var(--al-popover-container-padding, #{var(--al-semantic-space)} #{var(--al-semantic-space)}#{var(--al-semantic-space)} #{var(--al-semantic-space)});
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
+    @include al-recipe-dropdown-panel; /* fill and lift, shared with dropdown-panel */
+    z-index: var(--al-semantic-z-index-popover);
     // The surface's own content colour, so the heading and slotted copy never
     // inherit the trigger region's colour (light-on-light from an inverse
     // region fails WCAG 1.4.3). Same pairing as al-dialog, al-card and al-tooltip.
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     word-break: break-word;
     @include al-top-layer-popup; /* 2 */
 
@@ -118,8 +117,8 @@
      */
     .al-c-popover--menu & {
       padding: 0;
-      border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-md));
-      box-shadow: var(--al-theme-box-shadow-lg); /* v2: a real overlay gets the overlay shadow */
+      border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-md));
+      @include al-recipe-dropdown-panel; /* v2: a real overlay gets the panel lift */
     }
 
     /**
@@ -326,7 +325,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -338,7 +337,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -349,7 +348,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--al-popover-body-gap, #{var(--al-theme-space)});
+    gap: var(--al-popover-body-gap, #{var(--al-semantic-space)});
   }
 
   /**
@@ -360,7 +359,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -371,7 +370,7 @@
     z-index: var(--al-popover-trigger-z-index, 0);
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     cursor: pointer;
     width: var(--al-popover-trigger-width, max-content);
   }
@@ -381,7 +380,7 @@
    * - See an example in the control button
    */
   ::slotted(al-icon-chevron-down) {
-    transition: transform var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: transform var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transform: rotate(0);
 
     /**

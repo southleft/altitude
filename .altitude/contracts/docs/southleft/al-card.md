@@ -256,42 +256,42 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-default` | `theme/color/background/neutral-default` |
-| border-radius | `--al-theme-border-radius-role-surface` | `theme/border/radius/role/surface` |
-| box-shadow | `--al-theme-box-shadow` | `theme/box-shadow/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
-| gap | `--al-theme-space-xs` | `theme/space/xs` |
-| padding | `--al-theme-space` | `theme/space/@` |
+| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
+| border-radius | `--al-semantic-border-radius-surface` | `theme/border/radius/surface` |
+| box-shadow | `--al-semantic-effect-box-shadow` | `theme/box-shadow/@` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
+| gap | `--al-semantic-space-xs` | `theme/space/xs` |
+| padding | `--al-semantic-space` | `theme/space/@` |
 
 #### `service`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
-| border | `--al-theme-border-width` | `theme/border/width/@` |
-| border-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
+| background | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| border | `--al-semantic-border-width` | `theme/border/width/@` |
+| border-radius | `--al-semantic-border-radius` | `theme/border/radius/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-color | `--al-semantic-color-border-weak` | `theme/color/border/weak` |
 
 #### `tool`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-card-padding | `--al-theme-space-xl` | `theme/space/xl` |
-| background | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
-| border | `--al-theme-border-width` | `theme/border/width/@` |
-| border-radius | `--al-theme-border-radius` | `theme/border/radius/@` |
-| gap | `--al-theme-space-sm` | `theme/space/sm` |
+| --al-card-padding | `--al-semantic-space-xl` | `theme/space/xl` |
+| background | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| border | `--al-semantic-border-width` | `theme/border/width/@` |
+| border-radius | `--al-semantic-border-radius` | `theme/border/radius/@` |
+| gap | `--al-semantic-space-sm` | `theme/space/sm` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| border-color | `--al-theme-color-border-neutral-weak` | `theme/color/border/neutral-weak` |
+| border-color | `--al-semantic-color-border-weak` | `theme/color/border/weak` |
 
 ## Code
 

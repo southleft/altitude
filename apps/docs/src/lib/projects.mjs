@@ -47,6 +47,7 @@ const RESERVED_SEGMENTS = new Set([
   'get-started',
   'patterns',
   'foundations',
+  'recipes',
   'motion',
   'icons',
   'utilities',

@@ -126,36 +126,36 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-danger-weak` | `theme/color/background/danger-weak` |
-| color | `--al-theme-color-content-danger-default` | `theme/color/content/danger-default` |
+| background | `--al-semantic-color-background-danger-weak` | `theme/color/background/danger/weak` |
+| color | `--al-semantic-color-content-danger` | `theme/color/content/danger/@` |
 
 #### `info`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-info-weak` | `theme/color/background/info-weak` |
-| color | `--al-theme-color-content-info-default` | `theme/color/content/info-default` |
+| background | `--al-semantic-color-background-info-weak` | `theme/color/background/info/weak` |
+| color | `--al-semantic-color-content-info` | `theme/color/content/info/@` |
 
 #### `neutral`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-neutral-bold` | `theme/color/background/neutral-bold` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background | `--al-semantic-color-background-stronger` | `theme/color/background/stronger` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 #### `success`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-success-weak` | `theme/color/background/success-weak` |
-| color | `--al-theme-color-content-success-default` | `theme/color/content/success-default` |
+| background | `--al-semantic-color-background-success-weak` | `theme/color/background/success/weak` |
+| color | `--al-semantic-color-content-success` | `theme/color/content/success/@` |
 
 #### `warning`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-warning-weak` | `theme/color/background/warning-weak` |
-| color | `--al-theme-color-content-warning-default` | `theme/color/content/warning-default` |
+| background | `--al-semantic-color-background-warning-weak` | `theme/color/background/warning/weak` |
+| color | `--al-semantic-color-content-warning` | `theme/color/content/warning/@` |
 
 ### Per-`position`
 
@@ -163,25 +163,25 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 #### `bottom-right`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 #### `top-left`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 #### `top-right`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| z-index | `--al-z-index-400` | `z-index/400` |
+| z-index | `--al-semantic-z-index-raised-strongest` | `theme/z-index/raised/strongest` |
 
 ## Code
 

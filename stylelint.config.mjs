@@ -27,6 +27,12 @@
  * degrade to "everything is unknown" (or crash) on a fresh checkout, which is
  * exactly the class of failure the rule exists to prevent.
  *
+ * PLUS THE TOKEN TIERS (TOK-12). scripts/stylelint/altitude-tiers.mjs adds
+ * altitude/primitive-ref (never read a primitive), altitude/recipe-ref (never
+ * read a recipe slot), altitude/legacy-token (no v2 name, read or written) and
+ * altitude/legacy-typography (the v2 type shorthands).
+ * A disable must carry a reason (`-- <why>`).
+ *
  * SCOPE. Whatever file list is passed on the command line; `ignoreFiles` below
  * only removes generated output. The npm scripts define the two real scopes.
  *
@@ -110,8 +116,17 @@ export default {
     // component.
     '.altitude/visual-compare/**',
   ],
-  plugins: ['stylelint-declaration-strict-value', 'stylelint-value-no-unknown-custom-properties'],
+  plugins: ['stylelint-declaration-strict-value', 'stylelint-value-no-unknown-custom-properties', './scripts/stylelint/altitude-tiers.mjs'],
+  // A disable must say why: `-- <reason>` after the rule name.
+  reportDescriptionlessDisables: true,
   rules: {
+    // The token tiers (.altitude/TOKEN-ARCHITECTURE.md; scripts/stylelint/altitude-tiers.mjs).
+    'altitude/primitive-ref': true,
+    'altitude/recipe-ref': [true, { allowFiles: ['styles/core/mixins/_recipes\\.scss$'] }],
+    'altitude/legacy-token': true,
+    'altitude/unknown-component-hook': true,
+    // The typography recipe (#106) gave every reader a successor.
+    'altitude/legacy-typography': true,
     'scale-unlimited/declaration-strict-value': [
       COLOR_PROPERTIES,
       {
@@ -149,6 +164,10 @@ export default {
           // `color-mix()` is the same case one level down: its arguments are
           // token references or `currentColor`, and mixing them is the point.
           '/^color-mix\\(/',
+          // The generated recipe mixins (styles/core/mixins/_recipes.scss) wrap
+          // every value in this Sass helper; its arguments are var() chains
+          // the generator writes from token aliases, never a literal.
+          '/^-al-recipe-hook\\(/',
         ],
         disableFix: false,
       },
@@ -169,13 +188,13 @@ export default {
  * They have no `:root` value by design (`.altitude/AXES.md` §2.3), so the
  * digest above never lists them, and the rules are generated into
  * `styles/dist-v5/`, which is gitignored and skipped. Read the TRACKED source
- * instead — `styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json` — so a bare
+ * instead — `styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` — so a bare
  * clone lints the same as a built one. A token every mode marks
  * `css: "omit"` (the motion `transition` composites) is never declared, so it
  * stays unknown: reading it through var() is a real mistake.
  */
 function axisCustomProperties() {
-  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg', 'tier-2', 'axis');
+  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg', 'tier-02-semantic', 'axis');
   const declared = {};
   const walk = (node, segs) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
@@ -194,6 +213,14 @@ function axisCustomProperties() {
       for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
         walk(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')), []);
       }
+    }
+  }
+  // The axis rules also declare each token's v2 name (.altitude/token-rename-map.json),
+  // so a component still reading it during the migration is not "unknown".
+  const mapFile = path.join(REPO_ROOT, '.altitude', 'token-rename-map.json');
+  if (fs.existsSync(mapFile)) {
+    for (const [oldName, e] of Object.entries(JSON.parse(fs.readFileSync(mapFile, 'utf8')).entries)) {
+      if (e.status === 'renamed' && e.new in declared) declared[oldName] ??= declared[e.new];
     }
   }
   return { 'custom-properties': declared };

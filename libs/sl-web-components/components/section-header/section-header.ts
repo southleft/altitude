@@ -36,7 +36,7 @@ import styles from './section-header.scss';
  * @csspart dek - The lead paragraph.
  * @csspart link - The trailing mono link.
  *
- * @cssproperty --al-section-header-margin-block-end - Space between the header and the section body. Defaults to `--al-theme-space-xl`.
+ * @cssproperty --al-section-header-margin-block-end - Space between the header and the section body. Defaults to `--al-semantic-space-xl`.
  */
 export class SLSectionHeader extends ALElement {
   static el = 'al-section-header';

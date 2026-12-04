@@ -17,7 +17,7 @@
 @layer al.component {
   .al-c-candlestick-chart__wick {
     stroke: var(--al-chart-series-color);
-    stroke-width: var(--al-theme-border-width);
+    stroke-width: var(--al-semantic-border-width);
     shape-rendering: crispEdges;
   }
 
@@ -27,9 +27,9 @@
   }
 
   .al-c-candlestick-chart__candle--up .al-c-candlestick-chart__body {
-    fill: var(--al-chart-surface, var(--al-theme-color-background-neutral-default));
+    fill: var(--al-chart-surface, var(--al-semantic-color-background));
     stroke: var(--al-chart-series-color);
-    stroke-width: var(--al-theme-border-width);
+    stroke-width: var(--al-semantic-border-width);
   }
 
   /* Volume is context for the prices above it: one muted bar per period. */
@@ -41,14 +41,14 @@
   .al-c-candlestick-chart__overlay {
     fill: none;
     stroke: var(--al-chart-series-color);
-    stroke-width: var(--al-theme-border-width-md);
+    stroke-width: var(--al-semantic-border-width-md);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   /* The period under the pointer or the keys: one step off the surface, behind its candle. */
   .al-c-candlestick-chart__band {
-    fill: var(--al-theme-color-background-neutral-strong);
+    fill: var(--al-semantic-color-background-strong);
   }
 
   /*
@@ -61,7 +61,7 @@
     .al-c-candlestick-chart__band {
       fill: transparent;
       stroke: currentColor;
-      stroke-width: var(--al-theme-border-width);
+      stroke-width: var(--al-semantic-border-width);
     }
   }
 }

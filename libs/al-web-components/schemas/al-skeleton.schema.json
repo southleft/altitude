@@ -25,6 +25,26 @@
       {
         "description": "Height of the placeholder, any CSS length (default `auto`: one text line). The `height` attribute writes it as an inline style in px.",
         "name": "--al-skeleton-height"
+      },
+      {
+        "name": "--al-component-skeleton-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius)."
+      },
+      {
+        "name": "--al-component-skeleton-circle-border-radius",
+        "description": "Generated hook: border-radius of the component (circle). Unset, it renders var(--al-semantic-border-radius-indicator, var(--al-semantic-border-radius-round))."
+      },
+      {
+        "name": "--al-component-skeleton-height",
+        "description": "Generated hook: height of the component. Unset, it renders var(--al-skeleton-height, auto)."
+      },
+      {
+        "name": "--al-component-skeleton-padding",
+        "description": "Generated hook: padding of the component. Unset, it renders var(--al-semantic-space-xs) var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-skeleton-width",
+        "description": "Generated hook: width of the component. Unset, it renders var(--al-skeleton-width, 100%)."
       }
     ]
   },

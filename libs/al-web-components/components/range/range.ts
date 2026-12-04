@@ -48,7 +48,7 @@ const UPPER_RANGE = 'UPPERRANGE';
  * @fires {CustomEvent<{ value?: number; minValue?: number; maxValue?: number; minSelected?: number; maxSelected?: number }>} onRangeDrag - Fired once the value settles: debounced, 300ms after the last movement of a thumb (or typing in the number field). Single mode sends `{ value }`; dual mode (`behavior="range"`) sends `{ minValue, maxValue }` (the current lower and upper values) plus the initial `minSelected` and `maxSelected`.
  * @fires {CustomEvent<{ value: number }>} onRangeOutputValueChange - Fired on every keystroke in a number field (`hasOutput`), with the typed number as `e.detail.value` (before it is clamped to `min`/`max` or snapped to `step`).
  *
- * @cssproperty --al-range-thumb-size - Diameter of the thumb. Defaults to `var(--al-theme-space)` (16px).
+ * @cssproperty --al-range-thumb-size - Diameter of the thumb. Defaults to `var(--al-semantic-space)` (16px).
  * @cssproperty --al-range-track-height - Height of the track. Defaults to `0.25rem`.
  */
 export class ALRange extends ALElement {
@@ -342,9 +342,9 @@ export class ALRange extends ALElement {
    * @internal
    */
   generateLinearGradient(value1: number, value2: number) {
-    return `linear-gradient(var(--rtlGradientToRight, to right), var(--al-theme-color-background-primary-default) 0%, var(--al-theme-color-background-primary-default)
-    ${value1}%, var(--al-theme-color-background-neutral-strong)
-    ${value2}%, var(--al-theme-color-background-neutral-strong) 100%)`;
+    return `linear-gradient(var(--rtlGradientToRight, to right), var(--al-semantic-color-background-primary) 0%, var(--al-semantic-color-background-primary)
+    ${value1}%, var(--al-semantic-color-background-strong)
+    ${value2}%, var(--al-semantic-color-background-strong) 100%)`;
   }
 
   /**
@@ -421,7 +421,7 @@ export class ALRange extends ALElement {
    * @internal
    */
   upperRangeOnInput(e: Event) {
-    this.upperRangeLabelContainer.style.zIndex = 'var(--al-z-index-300)';
+    this.upperRangeLabelContainer.style.zIndex = 'var(--al-semantic-z-index-raised-stronger)';
     this.upperRangeValue = Number((e.target as HTMLInputElement).value !== '' ? (e.target as HTMLInputElement).value : '0');
     const percentage = this.calculatePercentage(+this.upperRangeValue);
     this.setUpperPercentageRangeLabel(percentage);
@@ -499,7 +499,7 @@ export class ALRange extends ALElement {
    * @internal
    */
   lowerRangeOnInput(evt: Event) {
-    this.lowerRangeLabelContainer.style.zIndex = 'var(--al-z-index-300)';
+    this.lowerRangeLabelContainer.style.zIndex = 'var(--al-semantic-z-index-raised-stronger)';
     this.lowerRangeValue = Number((evt.target as HTMLInputElement).value !== '' ? (evt.target as HTMLInputElement).value : '0');
 
     const lowerVal = this.lowerRangeValue;
@@ -568,7 +568,7 @@ export class ALRange extends ALElement {
    */
   toggleZIndexonLowerRange() {
     if (!(this.upperRangeValue - this.lowerRangeValue <= 3)) {
-      this.lowerRangeLabelContainer.style.zIndex = `var(--al-z-index-300)`;
+      this.lowerRangeLabelContainer.style.zIndex = `var(--al-semantic-z-index-raised-stronger)`;
     }
     if (this.upperRangeValue !== this.lowerRangeValue) {
       if (this.lowerRange.classList.contains('al-c-range__input-lower-active-thumb')) {
@@ -584,7 +584,7 @@ export class ALRange extends ALElement {
    */
   toggleZIndexonUppserRange() {
     if (!(this.upperRangeValue - this.lowerRangeValue <= 2)) {
-      this.upperRangeLabelContainer.style.zIndex = `var(--al-z-index-300)`;
+      this.upperRangeLabelContainer.style.zIndex = `var(--al-semantic-z-index-raised-stronger)`;
     }
     if (this.upperRangeValue !== this.lowerRangeValue) {
       if (this.upperRange.classList.contains('al-c-range__input-upper-active-thumb')) {

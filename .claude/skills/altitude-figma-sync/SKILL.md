@@ -108,12 +108,16 @@ a button's font-size to a spacing token).
 The component CSS already names its tokens:
 
 ```css
-.al-c-button { background-color: var(--al-theme-color-background-primary-default); }
+.al-c-button--primary { background-color: var(--al-semantic-color-background-primary); }
 ```
 
 So read the **authored declaration** off each matching CSS rule and keep the custom
 property name. `scripts/figma-atoms/measure-lib.js` does this; `token-map.mjs` converts
-`--al-theme-space` → `theme/space/@`.
+`--al-semantic-space` (code path `semantic.space.@`) → the Figma variable `theme/space/@`.
+The live variables still carry their v2 paths until the planned in-place renames
+(`pnpm run parity:tokens-plan`) are applied to the file, and a v2 name a component still reads (`--al-theme-space`) resolves to the same
+variable through `.altitude/token-rename-map.json`. Never bind a `--al-primitive-*`
+name: components may not read primitives (`TOKEN-ARCHITECTURE.md` § Tier 1).
 
 The whole pipeline is two commands (2026-08-20 — supersedes the by-hand flow below):
 
@@ -257,9 +261,11 @@ One rule each. Dated incident narrative for every trap below lives in
    `getPropertyValue('padding-top')` returns `''`. Probe the shorthand explicitly and
    expand it yourself.
 10. **Tokens hide behind per-component override hooks**:
-    `padding: var(--al-button-padding, var(--al-theme-space-xs) var(--al-theme-space))`.
-    The first `var()` is a HOOK, not a token. Walk the fallback chain to the first custom
-    property actually defined on the element.
+    `padding: var(--al-component-button-md-padding, var(--al-button-padding, 0 var(--al-semantic-space)))`
+    in the BUILT CSS (the generated Tier 4 hook wraps the v2 hook, which wraps the token;
+    `.altitude/COMPONENT-TOKENS.md`). `--al-component-*` and `--al-<component>-*` are
+    HOOKS, not tokens, and so is a `--al-recipe-*` slot. Walk the fallback chain to the
+    first custom property actually defined on the element.
 11. **Using the computed value to arbitrate between candidate tokens works ONLY in the default state.**
     For hover/focus/active/disabled the computed value is still the
     default, so arbitration would pick the BASE rule over the state's own rule.
@@ -387,8 +393,8 @@ flattens). Everything else lands within 4px of the browser.
     default has both icon slots ON, so `<al-button>Save</al-button>` rendered with two
     icons it never had. Set `Slot Before` / `Slot After` explicitly.
 22. **`calc()` multiples of a token are silently dropped — Figma variables cannot do arithmetic.**
-    `padding: calc(var(--al-theme-space) * 3) var(--al-theme-space)` reports
-    `theme-space` on all four sides, so Figma bound 16px where the browser paints 48px and
+    `padding: calc(var(--al-semantic-space) * 3) var(--al-semantic-space)` (empty-state)
+    reports `semantic-space` on all four sides (`theme-space` when this bit, in v2), so Figma bound 16px where the browser paints 48px and
     empty-state came out 84px short. Emit the computed LITERAL (`{lit: 48}`) when a
     declaration multiplies a token; keep the binding on the sides that do not.
 23. **Treat text in a ≤2x2 box as hidden.** Visually-hidden also comes as a 1px CLIP, not

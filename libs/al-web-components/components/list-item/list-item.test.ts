@@ -91,8 +91,8 @@ describe('al-list-item', () => {
     // The current item is filled with background-primary-default but used to
     // keep `color: inherit`, i.e. dark text on the brand blue. al-button
     // primary pairs the same fill with content-primary-weak; so must this.
-    const expectedBg = await resolveColor('backgroundColor', '--al-theme-color-background-primary-default');
-    const expectedFg = await resolveColor('color', '--al-theme-color-content-primary-weak');
+    const expectedBg = await resolveColor('backgroundColor', '--al-semantic-color-background-primary');
+    const expectedFg = await resolveColor('color', '--al-semantic-color-content-on-primary');
 
     for (const tpl of [
       html`<al-list-item isCurrent>Item</al-list-item>`,
@@ -193,13 +193,13 @@ describe('al-list-item', () => {
   });
 
   it('colours error text with the danger CONTENT role, not a fill role', async () => {
-    // The error row read `--al-theme-color-background-danger-default`, a FILL
+    // The error row read `--al-semantic-color-background-danger`, a FILL
     // colour, for its text. Distinct sentinels on both roles show which one
     // the row actually reads, whatever the palette resolves them to.
     const el = await fixture<ALListItem>(html`
       <al-list-item
         isError
-        style="--al-theme-color-content-danger-default: rgb(1, 2, 3); --al-theme-color-background-danger-default: rgb(4, 5, 6)"
+        style="--al-semantic-color-content-danger: rgb(1, 2, 3); --al-semantic-color-background-danger: rgb(4, 5, 6)"
       >Overdue invoices</al-list-item>
     `);
     await el.updateComplete;
@@ -228,7 +228,7 @@ describe('al-list-item', () => {
             <div
               data-al-project=${project}
               data-al-mode=${mode}
-              style="background-color: var(--al-theme-color-background-neutral-default); --al-theme-animation-duration-role-base: 0s"
+              style="background-color: var(--al-semantic-color-background); --al-semantic-animation-duration-base: 0s"
             >
               <al-list-item isError>Overdue invoices</al-list-item>
               <al-list-item isError isActive>Overdue, expanded</al-list-item>
@@ -267,10 +267,10 @@ describe('al-list-item', () => {
   it('leaves a current row on its own treatment when it is also in error', async () => {
     // Current wins over error (primary fill, on-primary text), focused or not:
     // the error fill must not put on-primary text on the danger tint.
-    const expectedBg = await resolveColor('backgroundColor', '--al-theme-color-background-primary-default');
-    const expectedFg = await resolveColor('color', '--al-theme-color-content-primary-weak');
+    const expectedBg = await resolveColor('backgroundColor', '--al-semantic-color-background-primary');
+    const expectedFg = await resolveColor('color', '--al-semantic-color-content-on-primary');
     const el = await fixture<ALListItem>(html`
-      <al-list-item isCurrent isError style="--al-theme-animation-duration-role-base: 0s">Item</al-list-item>
+      <al-list-item isCurrent isError style="--al-semantic-animation-duration-base: 0s">Item</al-list-item>
     `);
     await el.updateComplete;
     link(el).focus();

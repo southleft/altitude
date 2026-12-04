@@ -6,10 +6,12 @@
 // radii are its own stylesheet (`project/<id>.css`: `:root,
 // [data-al-project='<id>']` for the default mode plus `[data-al-mode='…']`
 // deltas, emitted by `styles/tokens-config.v5.mjs`). This element mirrors
-// `mode` onto its host as `data-al-mode` for those blocks to match, and owns
-// the four non-palette axes, which are DTCG mode files
-// (`styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json`) emitted as the
-// `:host([…])` rules `theme.scss` loads. See `.altitude/AXES.md`.
+// `mode` onto its host as `data-al-mode` for those blocks to match, and
+// `contrast` as `data-al-contrast` (the contrast window re-points colour
+// rungs, so it is a document rule in the same stylesheet). Density, motion
+// and shape are DTCG mode files (`styles/tokens-dtcg/tier-02-semantic/axis/
+// <axis>/<mode>.json`) emitted as the `:host([…])` rules `theme.scss` loads.
+// See `.altitude/AXES.md`.
 //
 // There is no `brand` attribute (removed 2026-09-10, #42).
 
@@ -39,8 +41,7 @@ const composedParent = (node: Node): Element | null => {
  * Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
  * another `<al-theme>` only to change an axis for one region (a compact data
  * table, a dark sidebar). A nested host inherits every axis it does not set,
- * including `mode`, except `contrast`, which resets to `normal` unless the
- * nested host sets `contrast="more"` too. The page's own background
+ * including `mode` and `contrast`. The page's own background
  * is not repainted by this element; set `data-al-mode` on `<html>` as well if
  * the body colour must follow the mode.
  *
@@ -75,19 +76,26 @@ export class ALTheme extends ALElement {
   @property() accessor mode: 'light' | 'dark' | undefined;
 
   /**
-   * Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`
-   * steps that components pad and gap with; `comfortable` is the stylesheet's
-   * own spacing. Unset, a nested host inherits its ancestor's density.
+   * Spacing density, as in Mortar and Figma: `compact` moves every
+   * `--al-semantic-space-*` rung and the control heights
+   * (`--al-semantic-size-height-*`) one primitive step down; `comfortable`
+   * moves the spacing one step up and keeps the control heights. `default`
+   * (or unset) is the stylesheet's own spacing. Unset, a nested host inherits
+   * its ancestor's density.
    */
-  @property() accessor density: 'compact' | 'cozy' | 'comfortable' = 'comfortable';
+  @property() accessor density: 'default' | 'compact' | 'comfortable' | undefined;
 
   /**
-   * Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so
-   * disabled content clears WCAG AA text contrast, and draws neutral borders in
-   * `currentColor`. Any host without `contrast="more"` renders `normal`,
-   * including one nested inside a `contrast="more"` host.
+   * Surface contrast, as in Mortar and Figma: slides the neutral background
+   * window (`--al-semantic-color-background-weak`, the unsuffixed default and
+   * `-strong`) one rung along the colour scheme's ladder. `weak` moves it
+   * toward the quiet end, `strong` toward the emphatic end; `default` (or
+   * unset) is the colour scheme's own ladder. Mirrored onto the host as
+   * `data-al-contrast`, which the design system's stylesheet selects on, so a
+   * region can also set it with no component. Unset, a nested host inherits
+   * its ancestor's contrast.
    */
-  @property() accessor contrast: 'normal' | 'more' = 'normal';
+  @property() accessor contrast: 'default' | 'weak' | 'strong' | undefined;
 
   /**
    * Motion axis. Falls back to `prefers-reduced-motion` when unset.
@@ -100,11 +108,11 @@ export class ALTheme extends ALElement {
   @property() accessor motion: 'full' | 'reduced' | 'expressive' | undefined;
 
   /**
-   * Shape axis. Repoints the `theme.border.radius.role.*` tokens
+   * Shape axis. Repoints the `semantic.border.radius.*` role tokens
    * (action/control/surface/indicator) that components map their
    * border-radius usage to. `default` (unset) reproduces today's per-brand
    * radii exactly — the role tokens resolve through the existing
-   * `--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius
+   * `--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius
    * identity still shows through until `sharp`/`pill` overrides it.
    */
   @property() accessor shape: 'default' | 'sharp' | 'pill' | undefined;
@@ -126,6 +134,11 @@ export class ALTheme extends ALElement {
     super.updated(changed as never);
     if (changed.has('mode') || (this.mode && !this.hasAttribute('data-al-mode'))) {
       this.syncModeMirror();
+    }
+    if (changed.has('contrast')) {
+      // Set: mirror it. Unset: drop it, so the host inherits its ancestor's.
+      if (this.contrast) this.setAttribute('data-al-contrast', this.contrast);
+      else this.removeAttribute('data-al-contrast');
     }
   }
 
