@@ -98,7 +98,7 @@ export function travelDistances() {
  * it beside `tokens.json`). It records the exact `[data-al-<axis>]` rules the
  * project bundles carry for every axis, which is what this page tabulates.
  */
-const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'axes.json');
+const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'dist', 'axes.json');
 
 /**
  * The `<al-theme motion>` axis as a MATRIX: every animation property the axis

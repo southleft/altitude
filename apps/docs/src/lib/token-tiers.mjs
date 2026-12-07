@@ -99,7 +99,8 @@ const subdirs = (dir) => {
 };
 
 /** `semantic.color.background.@` → `--al-semantic-color-background` (`@` is the unnamed default). */
-export const cssVarOf = (dotted) => `--al-${dotted.split('.').filter((s) => s !== '@').join('-')}`;
+// The build's name/kebab also drops a key's leading minus (`spread.-8` -> `…-spread-8`).
+export const cssVarOf = (dotted) => `--al-${dotted.split('.').filter((s) => s !== '@').map((s) => s.replace(/^-+/, '')).join('-')}`;
 
 const ALIAS = /^\{([^{}]+)\}$/;
 /** `{semantic.space.@}` → `semantic.space.@`; anything else → null. */

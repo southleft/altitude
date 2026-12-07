@@ -14,14 +14,11 @@ import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
 
 const REPO_ROOT = repoRoot();
-const TOKENS_PATH = path.join(
-  REPO_ROOT,
-  'libs',
-  'al-web-components',
-  'dist',
-  'css',
-  'tokens.json'
-);
+// The token build's own output (`styles/dist/`, written by `build:tokens`), not
+// the package's `dist/css/` copy, which only a full library build refreshes: a
+// token edit shows up after `build:tokens`, which the dev server runs on save
+// (astro.config.mjs, al-docs-tokens).
+const TOKENS_PATH = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'dist', 'tokens.json');
 
 /** @type {Record<string, string>} */
 export const TOKENS = JSON.parse(fs.readFileSync(TOKENS_PATH, 'utf8'));
@@ -211,7 +208,7 @@ export function typeScale() {
  * reports `available: false` and falls back to the base bundle in both modes,
  * saying so, rather than borrowing another system's file.
  */
-const PROJECT_CSS_DIR = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'css', 'project');
+const PROJECT_CSS_DIR = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'dist', 'css', 'project');
 const MAIN_CSS = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'main.css');
 
 /** `--al-x: v;` declarations of one CSS block body, in order. */

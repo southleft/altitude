@@ -6,7 +6,7 @@ aliases: []
 code: [apps]
 depends_on: []
 related: []
-verified: 2026-12-07T10:52
+verified: 2026-12-07T15:20
 ---
 
 # Example and site apps
@@ -27,6 +27,7 @@ The docs chrome is built from `al-*` components (2026-12-04): headings, buttons,
 Component styles: [[component/component-library-styles]]. Tokens: [[component/token-architecture-tooling]].
 
 ## Gotchas
+- The docs read token data from the token build's own output (`libs/al-web-components/styles/dist/`, refreshed by `build:tokens`), not the package `dist/css/` copy (full library build only). In dev, the `al-docs-tokens` Vite plugin (astro.config.mjs) serves `/docs/project/<id>.css` from `styles/dist-v5/`, and re-runs `build:tokens` + reloads on any token JSON save. `public/project/*.css` is only the production build's copy (2026-12-07: a stale copy there was why the dev site disagreed with the JSON). Editing `astro.config.mjs` needs a dev-server restart.
 - The Southleft site reads colour primitives on purpose (fixed art palette) under one reasoned stylelint disable; moving it to scheme-scoped semantics is #115.
 - Build with the `.nvmrc` Node (22.22.3). The root `node_modules` was reinstalled clean on 2026-12-04; stale npm-era packages there had broken the docs prerender.
 - `apps/enhance` (retired) and `apps/open-pencil` (separate Bun workspace) are skipped by the token codemod.

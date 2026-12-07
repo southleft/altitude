@@ -146,7 +146,7 @@ test('LiveRuntime imports the stage-glyph module that astro.config serves', () =
   const runtime = fs.readFileSync(path.join(APP, 'src', 'components', 'LiveRuntime.astro'), 'utf8');
   const config = fs.readFileSync(path.join(APP, 'astro.config.mjs'), 'utf8');
   assert.ok(runtime.includes(`import '${stageGlyphs.STAGE_GLYPHS_ID}'`), 'LiveRuntime imports the module');
-  assert.match(config, /plugins:\s*\[\s*stageGlyphs\(\)\s*\]/);
+  assert.match(config, /plugins:\s*\[[^\]]*\bstageGlyphs\(\)/);
 });
 
 /* ------------------------------------------ pattern-eval-failure-swallowed */
