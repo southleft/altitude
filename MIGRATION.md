@@ -663,7 +663,7 @@ What to change:
 4. **A removed name**: the table gives the reason and the replacement.
 5. **A brand token set**: it moved from `tier-2/brand/<brand>/` to
    `tier-01-primitive/brand/<brand>/` (whole restated ramps) and
-   `tier-02-semantic/brand/<brand>/` (reasoned rebinds). See
+   `tier-01-primitive/brand/<brand>/` (reasoned rebinds). See
    [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) §6.
 
 ### Theme axes and surfaces follow Mortar (these DO change rendering)

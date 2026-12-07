@@ -2,9 +2,9 @@
 title: A brand restates tier-1 ramps; tier-2 rebinds are the exception
 status: draft
 summary: Brands differ by primitive ramps (blue vs red primary, retuned neutrals); semantic aliases are shared, with sparse per-scheme rebinds as the exception.
-code: [libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/brand/, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/, .altitude/BRANDS.md]
+code: [libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/, .altitude/BRANDS.md]
 related: [feature/token-architecture-v3, decision/primitives-are-private]
-verified: 2026-12-07T10:34
+verified: 2026-12-07T14:51
 ---
 
 **Chose** (Kelsey, 2026-12-03): brands are defined at tier 1, as themes are in Mortar and Figma.
@@ -17,6 +17,8 @@ verified: 2026-12-07T10:34
 
 **Gotcha:** a brand's ramps land only in its own project bundle (one design system per page); swapping brands means swapping the stylesheet. Contrast must be measured per brand, since a red primary does not have blue's lightness.
 
-**Built (TOK-09, 2026-12-03):** Southleft's colour ramps live in `tier-01-primitive/brand/southleft/color.json`; 36 colour entries (30 rebinds plus 6 parity restates), 7 border and 5 shadow rebinds in `tier-02-semantic/brand/southleft/`, each with a reason. One inert rebind (`border.width.@`) was deleted. Its typography presets stay in the v2 `tier-2/brand/southleft/typography-primitives.json` until #106.
+**Built (TOK-09, 2026-12-03):** Southleft's colour ramps live in `tier-01-primitive/brand/southleft/color.json`; 36 colour entries (30 rebinds plus 6 parity restates), 7 border and 5 shadow rebinds in `tier-01-primitive/brand/southleft/`, each with a reason. One inert rebind (`border.width.@`) was deleted. Its typography presets stay in the v2 `tier-2/brand/southleft/typography-primitives.json` until #106.
 
 **Amended (2026-12-07):** every colour ramp now runs to 950, which the grammar requires, so a brand restating a ramp restates its 950 too. Southleft's brand primary 950 is a generated rung.
+
+**Amended (Kelsey, 2026-12-07): one folder per brand, as a Mortar theme.** Everything a brand changes lives in `tier-01-primitive/brand/<brand>/`: its restated ramps and, beside them, its overlays (semantic rebinds, plus `color-scheme/<scheme>.json`). `tier-02-semantic/brand/` is gone; build output unchanged. Primitives stay value-keyed (owner kept that over Mortar's step keys), so radius, border width, shadow geometry and the type scale stay overlays; Southleft's rung re-mappings stay overlays too (only 3 of 54 could have become ramp restatements). A brand token's tier is its root key, not its folder.

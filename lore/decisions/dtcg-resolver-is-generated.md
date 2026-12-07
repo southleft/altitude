@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: []
 code: [libs/al-web-components/styles/resolver.mjs, libs/al-web-components/styles/tokens-config.v5.mjs, scripts/check-dtcg.mjs, scripts/check-resolver.mjs, scripts/schemas/]
-verified: 2026-12-07T12:51
+verified: 2026-12-07T14:51
 ---
 
 # Dtcg resolver is generated

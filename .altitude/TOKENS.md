@@ -89,8 +89,8 @@ pnpm run codemod:token-rename       # dry run: call sites the rename map can mov
 `tokens-config.v5.mjs` loads the v3 folders beside the five remaining v2 files
 (Status, above): `tier-01-primitive/*.json`, `tier-02-semantic/*.json`,
 `tier-02-semantic/color-scheme/<scheme>.json` (one per theme build),
-`tier-03-recipe/*.json`, and per brand `tier-01-primitive/brand/<brand>/` plus
-`tier-02-semantic/brand/<brand>/[color-scheme/<scheme>.json]`. Every format
+`tier-03-recipe/*.json`, and per brand its one folder,
+`tier-01-primitive/brand/<brand>/*.json` plus `color-scheme/<scheme>.json`. Every format
 goes through one emitter, `emitPairs()`, which applies three rules:
 
 - **Primitives are emitted, never read.** A `primitive.*` token is emitted as
@@ -132,7 +132,7 @@ background, shadow default) were resolved per scheme.
   `tier-2/theme/<scheme>/colors.json`): v3 has no inverse tokens (an inverted
   region applies the opposite scheme), and the rename map lists them as removed.
 - **Southleft** colour overrides moved to
-  `tier-02-semantic/brand/southleft/color-scheme/{light,dark}.json`, plus a
+  `tier-01-primitive/brand/southleft/color-scheme/{light,dark}.json`, plus a
   focus-ring rebind (its primary border is rung 500).
 - `check:token-equivalence` now compares pairs: 10,480 comparisons, 0 drift.
 - **Figma:** 240 in-place renames planned, `theme/color/…` → `color/…` in
@@ -478,7 +478,7 @@ can break the palette without touching a dataviz token. Southleft is the case
 in point: its orange-red primary landed next to slot 2's orange (ΔE 3.2 normal
 vision, 1.3 deuteranopia), so the brand rebinds slot 2 to
 `primitive.color.data-viz.blue.{500,400}` (light, dark) in
-`tier-02-semantic/brand/southleft/color-scheme/<scheme>.json`.
+`tier-01-primitive/brand/southleft/color-scheme/<scheme>.json`.
 `pnpm run check:dataviz-palette` measures every emitted brand × mode bundle
 (lightness band, chroma floor, adjacent-pair colour-vision and normal-vision
 separation, slots 1-3 all-pairs, the sequential ramp, polarity and muted
@@ -636,7 +636,7 @@ The snapshot was regenerated for the token-debt pass. Two things moved:
    recorded `var(--al-border-width-2)`. That is the deliberate hairline change
    documented in the `comment` field of the then
    `styles/tokens-dtcg/tier-2/brand/southleft/borders.json` (since v3,
-   `tier-02-semantic/brand/southleft/border.json`) ("southleft.com draws
+   `tier-01-primitive/brand/southleft/border.json`) ("southleft.com draws
    every rule as a hairline ... the brand shipped 2px, which doubled every one
    of them"). It landed in `7961425` together with a snapshot regeneration that
    evidently ran against a stale `styles/dist/`, so `test:tokens` had been

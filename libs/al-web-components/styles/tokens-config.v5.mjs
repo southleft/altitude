@@ -709,11 +709,12 @@ const brandSources = (brandName, themeName) => {
   const files = [
     // v3: a brand restates whole primitive ramps, plus a sparse tier-2 rebind
     // per colour scheme (.altitude/TOKEN-ARCHITECTURE.md § Brands).
+    // One folder per brand, as a Mortar theme: its restated ramps plus its
+    // overlays (semantic rebinds), and one overlay file per colour scheme.
     `${DTCG}/tier-01-primitive/brand/${brandName}/*.json`,
-    `${DTCG}/tier-02-semantic/brand/${brandName}/*.json`,
   ];
   if (themeName) {
-    const schemeFile = `${DTCG}/tier-02-semantic/brand/${brandName}/color-scheme/${themeName}.json`;
+    const schemeFile = `${DTCG}/tier-01-primitive/brand/${brandName}/color-scheme/${themeName}.json`;
     if (existsSync(schemeFile)) files.push(schemeFile);
   }
   return files;

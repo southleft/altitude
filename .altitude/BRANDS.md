@@ -12,9 +12,9 @@
 > | v2 | v3 |
 > |---|---|
 > | `tier-2/brand/<b>/color-primitives.json` | `tier-01-primitive/brand/<b>/color.json` (whole ramps) |
-> | `tier-2/brand/<b>/mode/<m>/colors.json`, `colors.json` | `tier-02-semantic/brand/<b>/color-scheme/<m>.json` |
-> | `tier-2/brand/<b>/borders.json`, `shadows.json` | `tier-02-semantic/brand/<b>/border.json`, `effect.json` |
-> | `tier-2/brand/<b>/typography-primitives.json` | `tier-02-semantic/brand/<b>/typography.json` (type role rebinds, §2) |
+> | `tier-2/brand/<b>/mode/<m>/colors.json`, `colors.json` | `tier-01-primitive/brand/<b>/color-scheme/<m>.json` |
+> | `tier-2/brand/<b>/borders.json`, `shadows.json` | `tier-01-primitive/brand/<b>/border.json`, `effect.json` |
+> | `tier-2/brand/<b>/typography-primitives.json` | `tier-01-primitive/brand/<b>/typography.json` (type role rebinds, §2) |
 > | `theme.*` paths, `--al-theme-*` names | `semantic.*`, `--al-semantic-*` (v2 names still emitted beside them) |
 >
 > No v2 brand file remains (2026-12-07): Southleft's v2 `--al-typography-preset-*`
@@ -124,7 +124,7 @@ styles/core/mixins/_recipes.scss      → font-family / font-size / line-height 
 So a brand changes type by rebinding the **role scale**,
 `semantic.typography.<role>.<size>.{font-family,font-size,line-height}`
 (roles `body`, `heading`, `display`; sizes `xs` to `lg`), in
-`tier-02-semantic/brand/<brand>/typography.json`. Each rebind is an ordinary
+`tier-01-primitive/brand/<brand>/typography.json`. Each rebind is an ordinary
 tier-2 rebind under the §6 rules: it names a path the base defines, aliases a
 primitive and carries `$extensions["org.altitude.brand"].reason`. Rebind the
 role scale, not the atoms: the recipe reads only the weight and letter-spacing
@@ -190,7 +190,7 @@ brand's own ramp.
 | `contrast` | `semantic.color.border.@`, `semantic.opacity.disabled` | `tier-02-semantic/axis/contrast/` |
 | `motion` | `semantic.animation.{duration,easing,transition}.*` | `tier-02-semantic/axis/motion/` |
 | `shape` | `semantic.border.radius.{action,control,surface,indicator}` | `tier-02-semantic/axis/shape/` |
-| `brand` | its tier-1 ramps, plus sparse tier-2 rebinds | `tier-01-primitive/brand/<brand>/`, `tier-02-semantic/brand/<brand>/` |
+| `brand` | its tier-1 ramps, plus its overlays (semantic rebinds) | `tier-01-primitive/brand/<brand>/` (one folder per brand) |
 
 `shape` and the `motion` role tokens are documented in full in
 [`AXES.md`](./AXES.md) — that file, not this section, is the source of truth
@@ -204,12 +204,17 @@ A brand differs from Altitude by its **primitives**; the semantic aliases are
 shared. `check:token-tiers` enforces every rule marked ✓
 (`brand-completeness`, `brand-rebind`; `.altitude/token-grammar.json` § brand).
 
+One folder per brand, as a Mortar theme (2026-12-07): everything the brand
+changes sits in `tier-01-primitive/brand/<brand>/`. A file's root key, not its
+folder, says what it is: `primitive.*` files restate ramps, `semantic.*` files
+are overlays (tier 2 in the table).
+
 | Where | What | Tier |
 |---|---|---|
 | `tier-01-primitive/brand/<brand>/*.json` | whole restated ramps from the brand-owned units: `color.brand.*`, `color.utility.*`, `color.neutral.{light,dark}`, plus any `brandOwned` ramp in the grammar | 1 |
-| `tier-02-semantic/brand/<brand>/color-scheme/{light,dark}.json` | colour rebinds, per scheme | 2 |
-| `tier-02-semantic/brand/<brand>/{border,effect}.json` | radius, border-width and shadow rebinds (value-keyed primitives cannot be restated, so shape differences are rebinds) | 2 |
-| `tier-02-semantic/brand/<brand>/typography.json` | type role rebinds, `semantic.typography.<role>.<size>.*` (§2) | 2 |
+| `tier-01-primitive/brand/<brand>/color-scheme/{light,dark}.json` | colour rebinds, per scheme | 2 |
+| `tier-01-primitive/brand/<brand>/{border,effect}.json` | radius, border-width and shadow rebinds (value-keyed primitives cannot be restated, so shape differences are rebinds) | 2 |
+| `tier-01-primitive/brand/<brand>/typography.json` | type role rebinds, `semantic.typography.<role>.<size>.*` (§2) | 2 |
 
 Rules:
 
@@ -384,7 +389,7 @@ bundles. Details: `.altitude/baselines/README.md`.
 libs/al-web-components/styles/tokens-dtcg/
   tier-01-primitive/brand/<brand>/
     color.json                 # whole restated brand-owned ramps (rule 1)
-  tier-02-semantic/brand/<brand>/
+  tier-01-primitive/brand/<brand>/
     color-scheme/light.json    # colour rebinds — the same paths in both files (rule 6)
     color-scheme/dark.json
     border.json                # optional — radius / border-width rebinds
@@ -417,7 +422,7 @@ against the shared ramp resolved to the base colour under the brand.
 
 DTCG shape (`$value`/`$type`), hand-authored — this tree *is* the source, there
 is no other one to keep in sync. Copy
-`tier-02-semantic/brand/southleft/border.json` for the canonical form:
+`tier-01-primitive/brand/southleft/border.json` for the canonical form:
 
 ```json
 { "semantic": { "border": { "radius": { "@": {
@@ -443,9 +448,9 @@ you by `pnpm run generate:token-metadata`; `pnpm run check:token-metadata` is
 its drift gate. Run both after adding a brand file.
 
 **No registration step for files.** `brandSources()` in
-`tokens-config.v5.mjs` globs `tier-01-primitive/brand/<brand>/*.json` and
-`tier-02-semantic/brand/<brand>/*.json` (non-recursive), and adds
-`tier-02-semantic/brand/<brand>/color-scheme/<scheme>.json` for each scheme
+`tokens-config.v5.mjs` globs `tier-01-primitive/brand/<brand>/*.json`
+(non-recursive), and adds
+`tier-01-primitive/brand/<brand>/color-scheme/<scheme>.json` for each scheme
 build when it exists. The only build file that must name your brand is the
 `brands` array (§9.3).
 
@@ -480,7 +485,7 @@ names `semantic.animation.*`; keep it true.
 #### The shape-role exception — and an open discrepancy
 
 The rule above is **motion-only**. Shape's role tokens are a different case:
-`tier-02-semantic/brand/southleft/border.json` rebinds
+`tier-01-primitive/brand/southleft/border.json` rebinds
 `semantic.border.radius.surface` (4px) and `semantic.border.radius.action`
 (999px), and they emit as real declarations in the `:root,
 [data-al-project='southleft']` block of `project/southleft.css`. So a brand

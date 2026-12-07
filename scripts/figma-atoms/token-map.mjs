@@ -72,7 +72,7 @@ const FILES = [
 // A BRAND may introduce tokens the base tiers never declare (southleft's
 // theme.border.radius.role-surface / role-action are brand-only). Without these the
 // component ops report them 'unresolved' and the variant silently loses the binding.
-for (const brandDir of [join(TOKENS, 'tier-2/brand', BRAND || ''), join(TOKENS, 'tier-01-primitive/brand', BRAND || ''), join(TOKENS, 'tier-02-semantic/brand', BRAND || '')]) {
+for (const brandDir of [join(TOKENS, 'tier-01-primitive/brand', BRAND || ''), join(TOKENS, 'tier-02-semantic/brand', BRAND || '')]) {
 if (BRAND && existsSync(brandDir)) {
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {

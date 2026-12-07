@@ -106,13 +106,15 @@ export function validate({ files, grammar }) {
 
   // ---- index -------------------------------------------------------------
   const tokens = []; // { file, tier, mode, brand, path, node }
+  const roots = Object.fromEntries(Object.entries(grammar.tiers).map(([k, v]) => [v.root, k]));
   for (const [file, json] of Object.entries(files)) {
     const tier = tierOfFile(file);
     const mode = modeOfFile(file);
     const brand = brandOfFile(file);
-    for (const t of walk(json, [], [])) tokens.push({ file, tier, mode, brand, ...t });
+    // A brand is one folder in tier 1 (Mortar's theme): restated ramps and
+    // overlays side by side, so a brand token's tier is its root key.
+    for (const t of walk(json, [], [])) tokens.push({ file, tier: brand ? roots[t.path.split('.')[0]] ?? tier : tier, mode, brand, ...t });
   }
-  const roots = Object.fromEntries(Object.entries(grammar.tiers).map(([k, v]) => [v.root, k]));
   /** The tier a PATH belongs to: by root key in v3, by where it is defined in v2. */
   const definedIn = new Map();
   for (const t of tokens) if (!definedIn.has(t.path)) definedIn.set(t.path, t);
@@ -136,7 +138,8 @@ export function validate({ files, grammar }) {
     const want = grammar.tiers[tier].root;
     for (const key of Object.keys(json)) {
       if (key.startsWith('$')) continue;
-      const ok = key === want || (tier !== 'primitive' && brandOfFile(file) && key === grammar.tiers.primitive.root);
+      // A brand folder holds its restated ramps (primitive) and its overlays (semantic).
+      const ok = key === want || (brandOfFile(file) && (key === grammar.tiers.primitive.root || key === grammar.tiers.semantic.root));
       if (!ok) fail('tier-root', file, key, `root key "${key}" in a ${tier} file; expected "${want}"`);
     }
   }

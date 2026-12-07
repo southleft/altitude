@@ -146,7 +146,7 @@ which an importer resolves per colour-scheme mode, as in Mortar's
 ### 2.0.1 Why no per-brand axis files
 
 A brand's files (`tier-01-primitive/brand/<brand>/` and
-`tier-02-semantic/brand/<brand>/`, the brand contract in `BRANDS.md` §6) have
+`tier-01-primitive/brand/<brand>/`, the brand contract in `BRANDS.md` §6) have
 no `shape` or `motion` file and never should: adding one would make
 the axes multiply (2 brands × 3 shapes × 3 motions = a combinatorial file
 explosion) instead of compose. The axis rules are brand-agnostic by
@@ -182,7 +182,7 @@ resolves — the SAME per-brand token the component read before it adopted the
 role token. That token is already brand-aware, so `shape="default"` costs
 nothing: every brand renders byte-identical to before — except a brand that
 sets a role token itself (southleft rebinds `action` and `surface` in
-`tier-02-semantic/brand/southleft/border.json`; `BRANDS.md` §9.1 records the
+`tier-01-primitive/brand/southleft/border.json`; `BRANDS.md` §9.1 records the
 contradiction). `shape/default.json` still gives each role a `$value`
 (`{primitive.border.radius.6}`, Altitude's `semantic.border.radius.@`, or
 `.round` for `indicator`) marked `css: "omit"`, so an importer has a default
@@ -254,7 +254,7 @@ these nesting cases.)
 
 (Written in v2 names. In v3 the same rule holds for
 `semantic.border.radius.{action,…}` and `semantic.animation.{duration,easing}.<role>`;
-a brand rebind in `tier-02-semantic/brand/<brand>/` is a `:root` declaration
+a brand rebind in `tier-01-primitive/brand/<brand>/` is a `:root` declaration
 on purpose, which is the southleft exception in `BRANDS.md` §9.1.)
 
 The first draft gave role tokens a tier-2 default that SELF-REFERENCED the

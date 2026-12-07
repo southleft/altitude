@@ -108,7 +108,9 @@ export function loadDtcgIndex() {
       for (const { file, segments } of jsonFilesUnder(join(v3Brands, brand))) {
         const schemeIdx = segments.indexOf('color-scheme');
         const mode = schemeIdx >= 0 ? file.split('/').pop().replace(/\.json$/, '') : undefined;
-        records.push(...flattenFile(file, tierNum, mode ? { brand, mode } : { brand }));
+        // A brand folder holds ramps and overlays; a file's tier is its root key.
+        const rootTier = (() => { try { return Object.keys(JSON.parse(readFileSync(file, 'utf8'))).includes('semantic') ? 2 : tierNum; } catch { return tierNum; } })();
+        records.push(...flattenFile(file, rootTier, mode ? { brand, mode } : { brand }));
       }
     }
   }

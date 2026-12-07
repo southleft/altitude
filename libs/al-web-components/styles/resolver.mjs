@@ -129,8 +129,16 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
 
     // ---- sets ----
     const brandDir = (tier) => path.join(dtcgDir, tier, 'brand', project);
-    const primitiveFiles = [...await jsonFiles(path.join(dtcgDir, 'tier-01-primitive')), ...(isBase ? [] : await jsonFiles(brandDir('tier-01-primitive')))];
-    const semanticFiles = [...await jsonFiles(path.join(dtcgDir, 'tier-02-semantic')), ...(isBase ? [] : await jsonFiles(brandDir('tier-02-semantic')))];
+    const brandRampFiles = [];
+    if (!isBase) for (const f of await jsonFiles(brandDir('tier-01-primitive'))) if (!Object.keys(await readJson(f)).includes('semantic')) brandRampFiles.push(f);
+    const primitiveFiles = [...await jsonFiles(path.join(dtcgDir, 'tier-01-primitive')), ...brandRampFiles];
+    // A brand is one folder in tier 1 (Mortar's theme): its ramp files go in the
+    // primitive set; its overlay files (semantic paths) in the semantic set.
+    const brandFiles = isBase ? [] : await jsonFiles(brandDir('tier-01-primitive'));
+    const isOverlay = async (f) => Object.keys(await readJson(f)).some((k) => k === 'semantic');
+    const brandOverlays = [];
+    for (const f of brandFiles) if (await isOverlay(f)) brandOverlays.push(f);
+    const semanticFiles = [...await jsonFiles(path.join(dtcgDir, 'tier-02-semantic')), ...brandOverlays];
     const recipeFiles = await jsonFiles(path.join(dtcgDir, 'tier-03-recipe'));
     const setSources = async (files, label) => {
       const sources = [];
@@ -151,7 +159,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
     for (const scheme of schemes) {
       const schemeFiles = [path.join(dtcgDir, 'tier-02-semantic', 'color-scheme', `${scheme}.json`)];
       if (!isBase) {
-        const brandScheme = path.join(brandDir('tier-02-semantic'), 'color-scheme', `${scheme}.json`);
+        const brandScheme = path.join(brandDir('tier-01-primitive'), 'color-scheme', `${scheme}.json`);
         if ((await jsonFiles(path.dirname(brandScheme))).includes(brandScheme)) schemeFiles.push(brandScheme);
       }
       const schemeSources = [];
