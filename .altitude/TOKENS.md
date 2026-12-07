@@ -26,7 +26,7 @@
 > tree of [`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md):
 > `tier-01-primitive/` (emitted as `--al-primitive-*`, never read),
 > `tier-02-semantic/` (`--al-semantic-*`, the public API, with `color-scheme/`,
-> `axis/` and `brand/<brand>/`), `tier-03-recipe/` (worn through generated
+> `axis/`; a brand is one override file, `tier-01-primitive/brand/<brand>.json`), `tier-03-recipe/` (worn through generated
 > mixins, never declared) and generated `--al-component-*` hooks. Every v2
 > name is still emitted beside its successor ([`token-rename-map.json`](./token-rename-map.json);
 > consumer table in `MIGRATION.md` §12). The v2 source roots are gone
@@ -89,8 +89,8 @@ pnpm run codemod:token-rename       # dry run: call sites the rename map can mov
 `tokens-config.v5.mjs` loads the v3 folders beside the five remaining v2 files
 (Status, above): `tier-01-primitive/*.json`, `tier-02-semantic/*.json`,
 `tier-02-semantic/color-scheme/<scheme>.json` (one per theme build),
-`tier-03-recipe/*.json`, and per brand its one folder,
-`tier-01-primitive/brand/<brand>/*.json` plus `color-scheme/<scheme>.json`. Every format
+`tier-03-recipe/*.json`, and per brand its one override file,
+`tier-01-primitive/brand/<brand>.json`, split by `styles/brand-model.mjs` into its every-scheme part and that scheme's `semantic.color-scheme.<scheme>` part. Every format
 goes through one emitter, `emitPairs()`, which applies three rules:
 
 - **Primitives are emitted, never read.** A `primitive.*` token is emitted as
@@ -132,7 +132,7 @@ background, shadow default) were resolved per scheme.
   `tier-2/theme/<scheme>/colors.json`): v3 has no inverse tokens (an inverted
   region applies the opposite scheme), and the rename map lists them as removed.
 - **Southleft** colour overrides moved to
-  `tier-01-primitive/brand/southleft/color-scheme/{light,dark}.json`, plus a
+  `tier-01-primitive/brand/southleft.json` (`semantic.color-scheme.<scheme>.*`), plus a
   focus-ring rebind (its primary border is rung 500).
 - `check:token-equivalence` now compares pairs: 10,480 comparisons, 0 drift.
 - **Figma:** 240 in-place renames planned, `theme/color/…` → `color/…` in
@@ -197,7 +197,7 @@ Tier 2 no longer holds a raw pixel: `semantic.space.*`, the density axis,
 `.dark` (0, 50, 100–900, 950, 1000). Light-scheme semantics alias the light
 ramp, dark-scheme semantics the dark one; both start with identical values, so
 either can now be retuned alone. Southleft restates `brand.primary` and both
-neutral ramps whole in `tier-01-primitive/brand/southleft/color.json`.
+neutral ramps whole in `tier-01-primitive/brand/southleft.json`.
 
 - **Data-viz.** `primitive.color.data-viz.<hue>` (50–950) for eight hues on one
   lightness ladder: blue's eleven authored rungs define it (200→50 … 650→900,
@@ -478,7 +478,7 @@ can break the palette without touching a dataviz token. Southleft is the case
 in point: its orange-red primary landed next to slot 2's orange (ΔE 3.2 normal
 vision, 1.3 deuteranopia), so the brand rebinds slot 2 to
 `primitive.color.data-viz.blue.{500,400}` (light, dark) in
-`tier-01-primitive/brand/southleft/color-scheme/<scheme>.json`.
+`tier-01-primitive/brand/southleft.json` (`semantic.color-scheme.<scheme>.*`).
 `pnpm run check:dataviz-palette` measures every emitted brand × mode bundle
 (lightness band, chroma floor, adjacent-pair colour-vision and normal-vision
 separation, slots 1-3 all-pairs, the sequential ramp, polarity and muted
@@ -636,7 +636,7 @@ The snapshot was regenerated for the token-debt pass. Two things moved:
    recorded `var(--al-border-width-2)`. That is the deliberate hairline change
    documented in the `comment` field of the then
    `styles/tokens-dtcg/tier-2/brand/southleft/borders.json` (since v3,
-   `tier-01-primitive/brand/southleft/border.json`) ("southleft.com draws
+   `tier-01-primitive/brand/southleft.json`) ("southleft.com draws
    every rule as a hairline ... the brand shipped 2px, which doubled every one
    of them"). It landed in `7961425` together with a snapshot regeneration that
    evidently ran against a stale `styles/dist/`, so `test:tokens` had been

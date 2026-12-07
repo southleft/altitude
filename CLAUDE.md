@@ -96,7 +96,7 @@ no longer emits one.
 - Adding a token by hand: set `$value`, `$type` **and** the `cssType` extension, then run
   `pnpm run generate:token-metadata` to fill in the derived metadata.
 - Built via **Style Dictionary v5** to CSS custom properties, JSON and TypeScript types. Tiers:
-  tier-1 primitives (a brand is one folder, `brand/<brand>/`: ramps plus overlays), tier-2
+  tier-1 primitives (a brand is one file, `brand/<brand>.json`: ramps plus overlays), tier-2
   semantic (plus `color-scheme/` and `axis/` mode files), tier-3 recipes, tier-4 generated hooks.
 - `.altitude/TOKENS.md` (§ Overview, the stage-by-stage table) and `llms.txt` (the consumer-facing
   view) must keep naming `tokens-dtcg/` as the source, as this section does.

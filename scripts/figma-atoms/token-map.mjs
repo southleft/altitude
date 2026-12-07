@@ -17,6 +17,7 @@
  *   3. Figma renamed some Tier 1 groups under `typography/`, so the code path and the
  *      Figma path differ. ALIASES bridges them (same table as audit-figma-vs-code.mjs).
  */
+import { brandParts } from '../../libs/al-web-components/styles/brand-model.mjs';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,17 +73,9 @@ const FILES = [
 // A BRAND may introduce tokens the base tiers never declare (southleft's
 // theme.border.radius.role-surface / role-action are brand-only). Without these the
 // component ops report them 'unresolved' and the variant silently loses the binding.
-for (const brandDir of [join(TOKENS, 'tier-01-primitive/brand', BRAND || ''), join(TOKENS, 'tier-02-semantic/brand', BRAND || '')]) {
-if (BRAND && existsSync(brandDir)) {
-  const walk = (dir) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.isDirectory()) walk(join(dir, e.name));
-      else if (e.name.endsWith('.json')) FILES.push(relative(TOKENS, join(dir, e.name)).split(sep).join('/'));
-    }
-  };
-  walk(brandDir);
-}
-}
+// One override file per brand (styles/brand-model.mjs): its paths are read
+// through brandParts(), so a per-scheme overlay counts as the path it re-binds.
+const BRAND_FILE = BRAND ? join(TOKENS, 'tier-01-primitive/brand', `${BRAND}.json`) : null;
 
 function flatten(node, prefix, out) {
   for (const [k, v] of Object.entries(node)) {
@@ -96,6 +89,10 @@ function flatten(node, prefix, out) {
 
 const codePaths = {};
 for (const f of FILES) flatten(readJson(f), '', codePaths);
+if (BRAND_FILE && existsSync(BRAND_FILE)) {
+  const { flat, overlays } = brandParts(JSON.parse(readFileSync(BRAND_FILE, 'utf8')));
+  for (const { path, token } of [...flat, ...Object.values(overlays).flat()]) codePaths[path.join('.')] = normalizeLeaf(token);
+}
 
 const toFigma = (codePath) => {
   for (const [c, f] of ALIASES) if (codePath.startsWith(c)) return f + codePath.slice(c.length).replace(/\./g, '/');

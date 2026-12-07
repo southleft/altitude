@@ -35,6 +35,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { UNIT_CONVENTIONS, isAlias, aliasTarget } from '../cli/lib/token-value.mjs';
+import { brandParts } from './brand-model.mjs';
 
 const EXT = 'org.altitude.resolver';
 const AXIS_EXT = 'org.altitude.axis';
@@ -128,17 +129,18 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
     const copyFile = async (file) => [sourceRef(file)];
 
     // ---- sets ----
-    const brandDir = (tier) => path.join(dtcgDir, tier, 'brand', project);
-    const brandRampFiles = [];
-    if (!isBase) for (const f of await jsonFiles(brandDir('tier-01-primitive'))) if (!Object.keys(await readJson(f)).includes('semantic')) brandRampFiles.push(f);
-    const primitiveFiles = [...await jsonFiles(path.join(dtcgDir, 'tier-01-primitive')), ...brandRampFiles];
-    // A brand is one folder in tier 1 (Mortar's theme): its ramp files go in the
-    // primitive set; its overlay files (semantic paths) in the semantic set.
-    const brandFiles = isBase ? [] : await jsonFiles(brandDir('tier-01-primitive'));
-    const isOverlay = async (f) => Object.keys(await readJson(f)).some((k) => k === 'semantic');
-    const brandOverlays = [];
-    for (const f of brandFiles) if (await isOverlay(f)) brandOverlays.push(f);
-    const semanticFiles = [...await jsonFiles(path.join(dtcgDir, 'tier-02-semantic')), ...brandOverlays];
+    // A brand is one file (Mortar's theme file), split by brandParts(): its
+    // restated ramps join the primitive set, its every-scheme overlays the
+    // semantic set, its per-scheme overlays the colour contexts. Each part is
+    // published as a generated source, because the file's scheme-scoped paths
+    // (`semantic.color-scheme.<scheme>.*`) are not the paths they re-bind.
+    const brand = isBase ? { flat: [], overlays: {} } : brandParts(await readJson(path.join(dtcgDir, 'tier-01-primitive', 'brand', `${project}.json`)));
+    const asEntries = (list) => list.map(({ path: segs, token }) => ({ path: segs, node: token }));
+    const brandPrimitive = asEntries(brand.flat.filter((e) => e.path[0] === 'primitive'));
+    const brandSemantic = asEntries(brand.flat.filter((e) => e.path[0] !== 'primitive'));
+    const primitiveFiles = await jsonFiles(path.join(dtcgDir, 'tier-01-primitive'));
+    const semanticFiles = await jsonFiles(path.join(dtcgDir, 'tier-02-semantic'));
+    const brandNote = `Generated from styles/tokens-dtcg/tier-01-primitive/brand/${project}.json`;
     const recipeFiles = await jsonFiles(path.join(dtcgDir, 'tier-03-recipe'));
     const setSources = async (files, label) => {
       const sources = [];
@@ -146,11 +148,17 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
       return sources;
     };
     const sets = {
-      primitive: { description: `Tier 1 primitives${isBase ? '' : `, then ${project}'s restated ramps`}.`, sources: await setSources(primitiveFiles, 'Tier 1') },
-      semantic: { description: `Tier 2 semantic tokens outside the colour scheme and the axes${isBase ? '' : `, then ${project}'s rebinds`}.`, sources: await setSources(semanticFiles, 'Tier 2') },
+      primitive: {
+        description: `Tier 1 primitives${isBase ? '' : `, then ${project}'s restated ramps`}.`,
+        sources: [...await setSources(primitiveFiles, 'Tier 1'), ...(brandPrimitive.length ? await publish('generated/brand.primitive.json', brandPrimitive, `${brandNote}: its restated ramps.`) : [])],
+      },
+      semantic: {
+        description: `Tier 2 semantic tokens outside the colour scheme and the axes${isBase ? '' : `, then ${project}'s overlays`}.`,
+        sources: [...await setSources(semanticFiles, 'Tier 2'), ...(brandSemantic.length ? await publish('generated/brand.semantic.json', brandSemantic, `${brandNote}: its overlays in every colour scheme.`) : [])],
+      },
       recipe: { description: 'Tier 3 recipe slots. The CSS never declares a slot (components read var(--al-recipe-…, <semantic default>)), so a slot resolves to its semantic default here.', sources: await setSources(recipeFiles, 'Tier 3') },
     };
-    const baseDeclares = new Set((await fromFiles([...primitiveFiles, ...semanticFiles])).map((e) => e.path.join('.')));
+    const baseDeclares = new Set([...(await fromFiles([...primitiveFiles, ...semanticFiles])).map((e) => e.path.join('.')), ...brand.flat.map((e) => e.path.join('.'))]);
 
     // ---- color: scheme x contrast window ----
     const contrast = axes.find((a) => a.axis === 'contrast');
@@ -158,14 +166,12 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
     const colorAttributes = {};
     for (const scheme of schemes) {
       const schemeFiles = [path.join(dtcgDir, 'tier-02-semantic', 'color-scheme', `${scheme}.json`)];
-      if (!isBase) {
-        const brandScheme = path.join(brandDir('tier-01-primitive'), 'color-scheme', `${scheme}.json`);
-        if ((await jsonFiles(path.dirname(brandScheme))).includes(brandScheme)) schemeFiles.push(brandScheme);
-      }
+      const brandScheme = asEntries(brand.overlays[scheme] ?? []);
       const schemeSources = [];
       for (const f of schemeFiles) schemeSources.push(...await copyFile(f));
-      // The scheme's own value of each rung (brand rebind last), for the window to alias.
-      const own = new Map((await fromFiles(schemeFiles)).map((e) => [e.path.join('.'), e.node.$value]));
+      if (brandScheme.length) schemeSources.push(...await publish(`generated/brand.color-scheme.${scheme}.json`, brandScheme, `${brandNote}: its overlays for colour scheme ${scheme}.`));
+      // The scheme's own value of each rung (brand overlay last), for the window to alias.
+      const own = new Map([...(await fromFiles(schemeFiles)), ...brandScheme].map((e) => [e.path.join('.'), e.node.$value]));
       colorContexts[scheme] = schemeSources;
       colorAttributes[scheme] = { 'data-al-mode': scheme };
       for (const mode of contrast.modes) {

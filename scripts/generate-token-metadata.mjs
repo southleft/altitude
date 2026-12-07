@@ -34,6 +34,7 @@
  */
 'use strict';
 
+import { canonicalPath } from '../libs/al-web-components/styles/brand-model.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -167,8 +168,11 @@ function prefixRuleKey(family) {
 function annotate(node, segs, ctx) {
   if (Array.isArray(node) || node === null || typeof node !== 'object') return;
   if (isTokenLeaf(node)) {
-    const pathStr = segs.join('.');
-    const family = segs.slice(0, -1).join('.');
+    // A brand file's per-scheme overlay (`semantic.color-scheme.<scheme>.…`)
+    // re-binds the canonical path, whose family rule applies (brand-model.mjs).
+    const canon = canonicalPath(segs);
+    const pathStr = canon.join('.');
+    const family = canon.slice(0, -1).join('.');
 
     const existing = node.$extensions ?? {};
     const uuid = existing['com.adobe.id']?.uuid ?? crypto.randomUUID();

@@ -59,10 +59,10 @@ live before matching on them; never trust a doc's spelling.**
 | Axis (conceptual) | Modes | Altitude source |
 |---|---|---|
 | Primitives (tier 1) | Default | `tokens-dtcg/tier-1/*.json` |
-| Semantic (tier 2) | Default | `tokens-dtcg/tier-2/*.json` (borders, spacing, shadows, typography, …) |
-| Theme | Light, Dark | `tokens-dtcg/tier-2/theme/{light,dark}/` |
-| Brand | Altitude, Southleft | `tokens-dtcg/tier-2/brand/<brand>/` (sparse overrides) |
-| Composed (tier 3) | Light, Dark | `tokens-dtcg/tier-3/theme/{light,dark}/` |
+| Semantic (tier 2) | Default | `tokens-dtcg/tier-02-semantic/*.json` (borders, spacing, shadows, typography, …) |
+| Theme | Light, Dark | `tokens-dtcg/tier-02-semantic/color-scheme/{light,dark}.json` |
+| Brand | Altitude, Southleft | `tokens-dtcg/tier-01-primitive/brand/<brand>.json` — one override file per brand (ramps plus overlays), as Mortar's theme files; Altitude is the base and has none |
+| Recipes (tier 3) | Default | `tokens-dtcg/tier-03-recipe/*.json` (the "Tier 3 \| Recipes" collection, created with #113) |
 | Density / Shape / Motion / Contrast | one collection per axis, one mode per value | `tokens-dtcg/tier-2/axis/<axis>/<mode>.json` (token files since 2026-10-06; resolved per mode in `styles/dist-v5/axes.json`, see `.altitude/AXES.md` §2). Not yet pushed to Figma by `build-figma-payload.mjs` |
 
 Axes are **orthogonal** — a variant combination (Southleft + Dark + Compact)
@@ -83,9 +83,9 @@ and values, not judgment:
 3. **Some concepts are code-only** (e.g. cascade layers, `styleModifier`
    utilities, versioned-tag registry). They have no Figma representation and
    are excluded from sync entirely.
-4. **Adding a token set is a directory operation, not a manifest edit.**
-   `tokens-config.v5.mjs` globs the tier directories, so a new file under
-   `tokens-dtcg/tier-2/brand/<brand>/` is picked up on the next `build:tokens`.
+4. **Adding a token set is a file operation, not a manifest edit.**
+   `tokens-config.v5.mjs` globs the tier directories, and reads every
+   `tokens-dtcg/tier-01-primitive/brand/<brand>.json`, so a new file is picked up on the next `build:tokens`.
    The only ordering that exists lives in that config's `include`/`source`
    split — there is no `tokenSetOrder` manifest any more.
 

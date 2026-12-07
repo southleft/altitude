@@ -171,15 +171,15 @@ console.log('\nramp-completeness');
 console.log('\nbrand-completeness');
 {
   const r = run((f) => {
-    f['tier-01-primitive/brand/acme/color.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 1000: color('#100800') } } } };
+    f['tier-01-primitive/brand/acme.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 1000: color('#100800') } } } };
   });
   ok(hit(r, 'brand-completeness', /without rung\(s\): 500/), 'a brand that restates half a ramp fails');
   const r2 = run((f) => {
-    f['tier-01-primitive/brand/acme/color.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 500: color('#807060'), 1000: color('#100800') } } } };
+    f['tier-01-primitive/brand/acme.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 500: color('#807060'), 1000: color('#100800') } } } };
   });
   ok(!hit(r2, 'brand-completeness'), 'a brand that restates the whole ramp passes');
   const r3 = run((f) => {
-    f['tier-01-primitive/brand/acme/space.json'] = { primitive: { space: { 8: dim('8px') } } };
+    f['tier-01-primitive/brand/acme.json'] = { primitive: { space: { 8: dim('8px') } } };
   });
   ok(hit(r3, 'brand-completeness', /outside the brand-owned units/), 'a brand primitive outside the owned units fails');
 }
@@ -188,8 +188,13 @@ console.log('\nbrand-rebind');
 {
   const why = { 'org.altitude.brand': { reason: 'acme surfaces are darker' } };
   const rebind = (light, dark, extra = why) => (f) => {
-    f['tier-02-semantic/brand/acme/color-scheme/light.json'] = { semantic: { color: { background: { '@': color(light, extra) } } } };
-    f['tier-02-semantic/brand/acme/color-scheme/dark.json'] = { semantic: { color: { background: { '@': color(dark, extra) } } } };
+    // One brand file (Mortar's theme file): per-scheme overlays under semantic.color-scheme.<scheme>.
+    f['tier-01-primitive/brand/acme.json'] = {
+      semantic: { 'color-scheme': {
+        light: { color: { background: { '@': color(light, extra) } } },
+        dark: { color: { background: { '@': color(dark, extra) } } },
+      } },
+    };
   };
   let r = run(rebind('{primitive.color.neutral.500}', '{primitive.color.neutral.1000}'));
   ok(!hit(r, 'brand-rebind'), 'a reasoned rebind that changes one scheme passes');
@@ -198,7 +203,7 @@ console.log('\nbrand-rebind');
   r = run(rebind('{primitive.color.neutral.0}', '{primitive.color.neutral.1000}'));
   ok(hit(r, 'brand-rebind', /inert/), 'a rebind equal to the base in every scheme fails');
   r = run((f) => {
-    f['tier-02-semantic/brand/acme/space.json'] = { semantic: { space: { xl: { ...dim('{primitive.space.16}'), $extensions: { ...ext('spacing'), ...why } } } } };
+    f['tier-01-primitive/brand/acme.json'] = { semantic: { space: { xl: { ...dim('{primitive.space.16}'), $extensions: { ...ext('spacing'), ...why } } } } };
   });
   ok(hit(r, 'brand-rebind', /does not define/), 'a rebind of a path the base lacks fails');
 }

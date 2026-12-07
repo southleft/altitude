@@ -11,6 +11,7 @@
 // Both are read-only inputs. This module never writes to either.
 
 import { legacyLeaf } from '../../../al-web-components/cli/lib/token-value.mjs';
+import { brandParts } from '../../../al-web-components/styles/brand-model.mjs';
 import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -101,18 +102,22 @@ export function loadDtcgIndex() {
   for (const f of jsonFilesIn(join(root, 'tier-02-semantic'))) records.push(...flattenFile(f, 2, {}));
   const schemeDir = join(root, 'tier-02-semantic', 'color-scheme');
   for (const f of jsonFilesIn(schemeDir)) records.push(...flattenFile(f, 2, { mode: f.slice(schemeDir.length + 1, -'.json'.length) }));
-  for (const [tierDir, tierNum] of [['tier-01-primitive', 1], ['tier-02-semantic', 2]]) {
-    const v3Brands = join(root, tierDir, 'brand');
-    if (!existsSync(v3Brands)) continue;
-    for (const brand of readdirSync(v3Brands)) {
-      for (const { file, segments } of jsonFilesUnder(join(v3Brands, brand))) {
-        const schemeIdx = segments.indexOf('color-scheme');
-        const mode = schemeIdx >= 0 ? file.split('/').pop().replace(/\.json$/, '') : undefined;
-        // A brand folder holds ramps and overlays; a file's tier is its root key.
-        const rootTier = (() => { try { return Object.keys(JSON.parse(readFileSync(file, 'utf8'))).includes('semantic') ? 2 : tierNum; } catch { return tierNum; } })();
-        records.push(...flattenFile(file, rootTier, mode ? { brand, mode } : { brand }));
-      }
-    }
+  // A brand is one file, tier-01-primitive/brand/<brand>.json (Mortar's theme
+  // file), split by brandParts(): a token's tier is its root key, a per-scheme
+  // overlay (semantic.color-scheme.<scheme>.*) carries that scheme as its mode.
+  const brandDir = join(root, 'tier-01-primitive', 'brand');
+  for (const f of jsonFilesIn(brandDir)) {
+    const brand = f.slice(brandDir.length + 1, -'.json'.length);
+    const { flat, overlays } = brandParts(JSON.parse(readFileSync(f, 'utf8')));
+    const record = ({ path, token }, extra) => ({
+      name: nameFromSegments(path),
+      value: legacyLeaf(token).$value,
+      type: token.$type,
+      tier: path[0] === 'primitive' ? 1 : 2,
+      ...extra,
+    });
+    for (const e of flat) records.push(record(e, { brand }));
+    for (const [mode, list] of Object.entries(overlays)) for (const e of list) records.push(record(e, { brand, mode }));
   }
 
   // Tier 3: recipe slots. Never declared in CSS; each names the semantic token

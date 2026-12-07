@@ -16,6 +16,7 @@
  */
 import { isTokenLeaf } from '../../lib/dtcg-token.mjs';
 import { recipeSlots } from './recipes.mjs';
+import { brandParts, brandOfFile as brandFileOf } from '../../../libs/al-web-components/styles/brand-model.mjs';
 import { readComposedColor, readNumber, readUnitValue } from '../../../libs/al-web-components/cli/lib/token-value.mjs';
 
 export const CHECKS = [
@@ -53,7 +54,8 @@ export function modeOfFile(file) {
 }
 
 export function brandOfFile(file) {
-  return file.match(/\/brand\/([a-z-]+)\//)?.[1] ?? null;
+  // A brand is one file, tier-01-primitive/brand/<brand>.json (styles/brand-model.mjs).
+  return brandFileOf(file);
 }
 
 function walk(node, path, out) {
@@ -111,9 +113,18 @@ export function validate({ files, grammar }) {
     const tier = tierOfFile(file);
     const mode = modeOfFile(file);
     const brand = brandOfFile(file);
-    // A brand is one folder in tier 1 (Mortar's theme): restated ramps and
-    // overlays side by side, so a brand token's tier is its root key.
-    for (const t of walk(json, [], [])) tokens.push({ file, tier: brand ? roots[t.path.split('.')[0]] ?? tier : tier, mode, brand, ...t });
+    if (brand) {
+      // A brand is one file (Mortar's theme): restated ramps and overlays side
+      // by side, per-scheme overlays under semantic.color-scheme.<scheme>. A
+      // token's tier is its root key; an overlay's scheme is its mode.
+      const { flat, overlays } = brandParts(json);
+      for (const { path, token } of flat) tokens.push({ file, tier: roots[path[0]] ?? tier, mode: null, brand, path: path.join('.'), node: token });
+      for (const [scheme, list] of Object.entries(overlays)) {
+        for (const { path, token } of list) tokens.push({ file: `${file}#color-scheme.${scheme}`, tier: roots[path[0]] ?? tier, mode: { group: `brand:${brand}:scheme`, mode: scheme, brand }, brand, path: path.join('.'), node: token });
+      }
+      continue;
+    }
+    for (const t of walk(json, [], [])) tokens.push({ file, tier, mode, brand, ...t });
   }
   /** The tier a PATH belongs to: by root key in v3, by where it is defined in v2. */
   const definedIn = new Map();

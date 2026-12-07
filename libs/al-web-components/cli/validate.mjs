@@ -841,11 +841,10 @@ function shippedProjectIds(cemPaths) {
       // brand restates tier-1 ramps and/or rebinds tier-2 tokens).
       const dtcg = join(root, 'styles/tokens-dtcg');
       if (existsSync(dtcg)) ids.add('altitude');
-      for (const tier of ['tier-01-primitive', 'tier-02-semantic']) {
-        const brands = join(dtcg, tier, 'brand');
-        if (existsSync(brands)) {
-          for (const e of readdirSync(brands, { withFileTypes: true })) if (e.isDirectory()) ids.add(e.name);
-        }
+      // One override file per brand: tier-01-primitive/brand/<brand>.json.
+      const brands = join(dtcg, 'tier-01-primitive', 'brand');
+      if (existsSync(brands)) {
+        for (const e of readdirSync(brands, { withFileTypes: true })) if (e.isFile() && e.name.endsWith('.json')) ids.add(e.name.slice(0, -5));
       }
     } catch { /* unreadable — contributes nothing */ }
   }

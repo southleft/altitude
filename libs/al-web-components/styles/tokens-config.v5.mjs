@@ -18,6 +18,7 @@ import { usesReferences, getReferences } from 'style-dictionary/utils';
 import { legacyLeaf, readFontWeight } from '../cli/lib/token-value.mjs';
 import { buildResolvers } from './resolver.mjs';
 import { compatTypography } from './compat-typography.mjs';
+import { brandParts, toTree } from './brand-model.mjs';
 import os from 'node:os';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -676,48 +677,19 @@ const brandIncludes = (themeName) => [
 
 // Brand deltas only — the full token surface comes from `brandIncludes` above.
 //
-// A `tokens-dtcg/tier-3/brand/${brandName}/*.json` glob used to sit here and
-// matched nothing: `styles/tokens-dtcg/tier-3/` has never had a `brand/`
-// directory.
-// Removed rather than materialized so a tier-3 brand layer is re-added
-// deliberately — if brand identities need one, add the authored files under
-// `styles/tokens-dtcg/tier-3/brand/<brand>/` AND restore the glob here together.
-//
-// PER-MODE BRAND COLOR DELTAS (spec 2026-08-20-southleft-example-app, T9
-// round 2 — see `.altitude/BRANDS.md` §1/§6 update). A brand's `colors.json`
-// is theme-INDEPENDENT by construction — the same file builds against both
-// `light` and `dark` includes (see `brands` array below), so a literal value
-// written there resolves identically in both builds and gets classified
-// `invariant` by the delta-splitter two screens down. That's correct for an
-// accent hue (southleft's red is red in both modes) but wrong for a NEUTRAL
-// canvas that must itself flip warm-dark ↔ warm-light with the mode — no
-// single theme-independent value can do that.
-// `tier-2/brand/<brand>/mode/<theme>/colors.json` (note: nested one level so
-// the existing `tier-2/brand/<brand>/*.json` glob — intentionally
-// non-recursive, matching `brandIncludes`'s own `tier-2/theme/${themeName}/
-// *.json` pattern — never touches it) is loaded ADDITIONALLY, only for that
-// theme's build. Because the two theme builds now genuinely diverge on these
-// properties, the existing delta-splitter (unchanged) correctly classifies
-// them `perMode` and routes them into the `:host([brand='<brand>']
-// [mode='<theme>'])` block (0,3,0) — which already outranks the mode axis's
-// own `:host([mode])` block (0,2,0) restating `background.default` /
-// `content.default` (BRANDS.md §5's "mode owns these" note predates any
-// brand having a reason to override them; the 0,3,0 selector was always
-// there for exactly this case). No other brand file, the delta-splitter, or
-// the `theme.scss` `@use` order needed to change.
+// A brand is ONE file, `tier-01-primitive/brand/<brand>.json`, as a Mortar
+// theme: restated ramps, overlays for every scheme, and per-scheme overlays
+// under `semantic.color-scheme.<scheme>.*` (styles/brand-model.mjs). build()
+// splits each brand file into an every-scheme part and one part per scheme,
+// written to temp files (BRAND_PARTS), so a theme build loads the brand's
+// every-scheme part plus that scheme's overlays as `source` over the base
+// `include`, exactly as the per-scheme brand files used to load.
+let BRAND_PARTS = {};
+
 const brandSources = (brandName, themeName) => {
-  const files = [
-    // v3: a brand restates whole primitive ramps, plus a sparse tier-2 rebind
-    // per colour scheme (.altitude/TOKEN-ARCHITECTURE.md § Brands).
-    // One folder per brand, as a Mortar theme: its restated ramps plus its
-    // overlays (semantic rebinds), and one overlay file per colour scheme.
-    `${DTCG}/tier-01-primitive/brand/${brandName}/*.json`,
-  ];
-  if (themeName) {
-    const schemeFile = `${DTCG}/tier-01-primitive/brand/${brandName}/color-scheme/${themeName}.json`;
-    if (existsSync(schemeFile)) files.push(schemeFile);
-  }
-  return files;
+  const parts = BRAND_PARTS[brandName];
+  if (!parts) return [];
+  return [parts.base, ...(themeName && parts.schemes[themeName] ? [parts.schemes[themeName]] : [])];
 };
 
 const brandConfig = (themeName, brandName) => ({
@@ -1310,6 +1282,23 @@ async function build() {
   const compatDir = await fs.mkdtemp(path.join(os.tmpdir(), 'al-compat-typography-'));
   COMPAT_TYPOGRAPHY = path.join(compatDir, 'typography-presets.json');
   await fs.writeFile(COMPAT_TYPOGRAPHY, JSON.stringify(compatTypography({ dtcgDir: DTCG }), null, 2));
+
+  // Each brand file, split into its every-scheme part and one part per scheme.
+  BRAND_PARTS = {};
+  const brandDir = `${DTCG}/tier-01-primitive/brand`;
+  for (const file of existsSync(brandDir) ? (await fs.readdir(brandDir)).filter((f) => f.endsWith('.json')) : []) {
+    const brand = file.replace(/\.json$/, '');
+    const { flat, overlays } = brandParts(JSON.parse(await fs.readFile(path.join(brandDir, file), 'utf8')));
+    const write = async (name, entries) => {
+      const out = path.join(compatDir, name);
+      await fs.writeFile(out, JSON.stringify(toTree(entries), null, 2));
+      return out;
+    };
+    BRAND_PARTS[brand] = {
+      base: await write(`brand-${brand}.json`, flat),
+      schemes: Object.fromEntries(await Promise.all(Object.entries(overlays).map(async ([scheme, entries]) => [scheme, await write(`brand-${brand}.${scheme}.json`, entries)]))),
+    };
+  }
 
   const themes = ['light', 'dark'];
   // Which mode `:root` carries in a project bundle. Dark, matching what

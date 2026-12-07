@@ -107,7 +107,7 @@ write('tier-02-semantic/fixture-effect.json', {
 write('tier-03-recipe/fixture.json', {
   recipe: { fixture: { slot: { $value: '{semantic.fixture.gap.@}', $type: 'dimension', $extensions: ext('spacing') } } },
 });
-write('tier-01-primitive/brand/southleft/fixture.json', {
+write('tier-01-primitive/brand/southleft.json', { // merged into the one brand file
   primitive: { fixture: { color: { 100: color('#fafafa'), 500: color('#abcdef'), 900: color('#111111') } } },
 });
 
