@@ -196,8 +196,9 @@ ramp, dark-scheme semantics the dark one; both start with identical values, so
 either can now be retuned alone. Southleft restates `brand.primary` and both
 neutral ramps whole in `tier-01-primitive/brand/southleft/color.json`.
 
-- **Data-viz.** `primitive.color.data-viz.<hue>` (50–900) for eight hues on one
-  lightness ladder: blue's ten authored rungs define it (200→50 … 650→900), and
+- **Data-viz.** `primitive.color.data-viz.<hue>` (50–950) for eight hues on one
+  lightness ladder: blue's eleven authored rungs define it (200→50 … 650→900,
+  plus 950, new in v3 so light sequential can step two rungs from 200), and
   each other hue's light/dark pair sits on the two steps matching its measured
   OKLab lightness (orange 300/400, yellow 100/300, …; the table is
   `DATAVIZ_HUE` in `scripts/tokens/build-rename-map.mjs`). The rest are generated.

@@ -173,7 +173,7 @@ const TIER1_SCALE = (label) =>
   `(stylelint altitude/primitive-ref).`;
 
 const v3Ramp = (ramp, purpose) =>
-  `Tier-1 primitive "${ramp}" colour ramp backing the ${purpose} role: 25 (lightest) to 900 (darkest), ` +
+  `Tier-1 primitive "${ramp}" colour ramp backing the ${purpose} role: 25 (lightest) to 950 (darkest), ` +
   `no gaps. Rungs marked org.altitude.ramp.generated are derived from their authored neighbours by ` +
   `scripts/tokens/gen-color-ramps.mjs. Private: emitted as --al-primitive-* but never read by component ` +
   `code; a tier-2 semantic token aliases it, so a brand restating the ramp repaints every role.`;
@@ -193,8 +193,8 @@ const v3Neutral = (scheme) =>
  * primary, so a brand retune can break the set without touching these files.
  */
 const datavizRamp = (hue) =>
-  `Tier-1 primitive data-visualization ramp "${hue}", 50 (lightest) to 900 (darkest), on the one ` +
-  `lightness ladder every data-viz hue shares (blue's ten rungs define it). The categorical and ` +
+  `Tier-1 primitive data-visualization ramp "${hue}", 50 (lightest) to 950 (darkest), on the one ` +
+  `lightness ladder every data-viz hue shares (blue's eleven rungs define it). The categorical and ` +
   `sequential steps charts use are authored and validated (scripts/check-dataviz-palette.mjs); ` +
   `rungs marked org.altitude.ramp.generated fill the ladder. Private: charts read ` +
   `semantic.color.data-viz.*, which picks the step for the current mode and keeps the validated slot order.`;
