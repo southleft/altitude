@@ -1494,6 +1494,22 @@
       "group": "lint"
     },
     {
+      "id": "test:token-lint",
+      "npmScript": "test:token-lint",
+      "command": "pnpm run test:token-lint",
+      "purpose": "The v3 token self-tests that need installed dependencies: the altitude tier stylelint rules and the Tier 4 component-hook transform.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": "T2.3.c ESLint 9 flat + changed-line styles",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "lint",
+      "note": "Deliberately NOT in test:scripts: that suite runs without pnpm install, and these import stylelint and postcss."
+    },
+    {
       "id": "lint:styles",
       "npmScript": "lint:styles",
       "command": "pnpm run lint:styles",

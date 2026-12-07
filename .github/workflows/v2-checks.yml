@@ -545,6 +545,10 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Lint repo
         run: pnpm run lint
+      # The v3 token self-tests that import stylelint/postcss; the gate-self-test
+      # job skips `pnpm install`, so they run here (run-script-tests.mjs RUN_ELSEWHERE).
+      - name: Token lint self-tests
+        run: pnpm run test:token-lint
       # lint:styles (repo-hygiene) is the hard gate, but it can only cover .scss:
       # the sites' hand-written .css carries 21 pre-existing violations, so
       # gating all of it would be permanently red. gate:styles-new is the half

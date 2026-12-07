@@ -144,27 +144,22 @@ if (SLOTS_AVAILABLE) {
 // ── 3. ERR_PHANTOM_TOKEN (llms.txt rule 2) ───────────────────────────────────────────────────
 console.log('\n==> ERR_PHANTOM_TOKEN (rule 2)');
 pair('ERR_PHANTOM_TOKEN',
-  '<al-button style="color: var(--al-theme-color-content-primary-invented)">Go</al-button>',
-  '<al-button style="color: var(--al-theme-color-content-primary-default)">Go</al-button>');
+  '<al-button style="color: var(--al-semantic-color-content-primary-invented)">Go</al-button>',
+  '<al-button style="color: var(--al-semantic-color-content-primary)">Go</al-button>');
 {
   const local = run('<style>al-button { --al-local-accent: red; color: var(--al-local-accent); }</style><al-button>Go</al-button>');
   assert('a custom property DECLARED in the same file is readable', !has(local, 'ERR_PHANTOM_TOKEN'), seen(local));
 
   /*
-   * A token that a BRAND emits and the base build does not. This used to be
-   * `--al-color-southleft-primary-500`, which stopped existing on 2026-09-03
-   * when the Southleft brand moved onto the real color.primary / color.neutral
-   * role ramps instead of a parallel `color.southleft.*` namespace — and the
-   * rule correctly began reporting it as a phantom, which is how this
-   * assertion caught the change rather than sleeping through it.
-   *
-   * `border-radius-role-surface` is brand-only today for a structural reason
-   * that is unlikely to change: role radii have no tier-2 `:root` default
-   * (.altitude/AXES.md, the paragraph under the role-token table), so they are
-   * emitted by a brand or not at all.
+   * A token that an axis mode file declares rather than the base `:root` build.
+   * This used to be a brand-only token (`--al-theme-border-radius-role-surface`),
+   * but on v3 brands restate tier-1 ramps and share every semantic name
+   * (lore decision/brands-restate-tier-1), so no brand-only token exists. The
+   * surface radius moves with the shape axis (tier-02-semantic/axis/shape/), and
+   * must still read as real whether the contract comes from dist or from DTCG.
    */
-  const brand = run('<style>al-button { border-radius: var(--al-theme-border-radius-role-surface); }</style><al-button>Go</al-button>');
-  assert('a brand-only token (emitted by a brand, absent from the base build) is accepted', !has(brand, 'ERR_PHANTOM_TOKEN'), seen(brand));
+  const axis = run('<style>al-button { border-radius: var(--al-semantic-border-radius-surface); }</style><al-button>Go</al-button>');
+  assert('an axis token (declared by a mode file, not the base build) is accepted', !has(axis, 'ERR_PHANTOM_TOKEN'), seen(axis));
 
   const composite = run('<style>al-button { font: var(--al-theme-typography-body-md); letter-spacing: var(--al-theme-typography-body-md-letter-spacing); }</style><al-button>Go</al-button>');
   assert('composite typography shorthand + sub-property are accepted', !has(composite, 'ERR_PHANTOM_TOKEN'), seen(composite));
