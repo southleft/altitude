@@ -4,7 +4,7 @@ status: draft
 summary: Brands differ by primitive ramps (blue vs red primary, retuned neutrals); semantic aliases are shared, with sparse per-scheme rebinds as the exception.
 code: [libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/brand/, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/, .altitude/BRANDS.md]
 related: [feature/token-architecture-v3, decision/primitives-are-private]
-verified: 2026-12-03T11:08
+verified: 2026-12-07T10:34
 ---
 
 **Chose** (Kelsey, 2026-12-03): brands are defined at tier 1, as themes are in Mortar and Figma.
@@ -18,3 +18,5 @@ verified: 2026-12-03T11:08
 **Gotcha:** a brand's ramps land only in its own project bundle (one design system per page); swapping brands means swapping the stylesheet. Contrast must be measured per brand, since a red primary does not have blue's lightness.
 
 **Built (TOK-09, 2026-12-03):** Southleft's colour ramps live in `tier-01-primitive/brand/southleft/color.json`; 36 colour entries (30 rebinds plus 6 parity restates), 7 border and 5 shadow rebinds in `tier-02-semantic/brand/southleft/`, each with a reason. One inert rebind (`border.width.@`) was deleted. Its typography presets stay in the v2 `tier-2/brand/southleft/typography-primitives.json` until #106.
+
+**Amended (2026-12-07):** every colour ramp now runs to 950, which the grammar requires, so a brand restating a ramp restates its 950 too. Southleft's brand primary 950 is a generated rung.
