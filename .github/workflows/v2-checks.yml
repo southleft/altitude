@@ -256,6 +256,11 @@ jobs:
       # new fixture unbuilt and the server unable to start.
       - name: Build libraries + every VRT fixture
         run: pnpm run build && pnpm run build:fixtures
+      # The generated DTCG 2025.10 resolvers resolve (Terrazzo) to what the
+      # bundles compute (Chromium), every modifier permutation. Before the VRT
+      # step so a pixel diff cannot hide it; reuses this job's build and browser.
+      - name: DTCG resolvers agree with the CSS
+        run: pnpm run check:resolver
       - name: Run VRT against baselines
         run: pnpm run test:vrt
       # Scoped `<al-theme brand>` regression guard. Deliberately NOT a pixel
@@ -866,6 +871,8 @@ jobs:
       # build:tokens step above wrote. See scripts/check-dataviz-palette.mjs.
       - name: Chart palette is legible for every brand and mode
         run: pnpm run check:dataviz-palette
+      - name: Token source and resolvers are DTCG 2025.10-valid
+        run: pnpm run check:dtcg
       - name: No phantom tokens (read via var(), never emitted)
         run: pnpm run gate:token-usage
       # generate:token-metadata MUTATES the tracked DTCG source, writing a

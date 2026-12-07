@@ -698,7 +698,9 @@ colour a composed colour (`components` by `$ref` plus `alpha`). The CSS
 custom properties, `tokens.json` and every built file are unchanged. A tool
 that parsed the old strings (`"16px"`, `"#f0f7ff"`) reads the objects
 instead, or uses `@southleft/al-web-components/cli/lib/token-value.mjs`,
-which reads both. [`.altitude/TOKENS.md`](./.altitude/TOKENS.md)
+which reads both. `@southleft/al-web-components/resolver/<project>.resolver.json`
+describes each design system's modes as a DTCG 2025.10 resolver for any tool
+that reads one. [`.altitude/TOKENS.md`](./.altitude/TOKENS.md)
 § "DTCG 2025.10 format".
 
 ### Every v2 name

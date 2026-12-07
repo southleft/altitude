@@ -32,7 +32,7 @@
       "shell-quote@1": "^1.8.5",
       "webpack-dev-server@5": "^5.2.6",
       "proxy-addr@2": "^2.0.8",
-    "cross-spawn@7": "^7.1.1"
+      "cross-spawn@7": "^7.1.1"
     },
     "onlyBuiltDependencies": [
       "esbuild",
@@ -261,6 +261,10 @@
     "test:token-pipeline": "node scripts/__tests__/token-pipeline-tiers.test.mjs",
     "//test:token-lint": "The v3 token self-tests that need installed dependencies (stylelint, postcss), so they cannot run in the no-install gate-self-test job: the altitude tier stylelint rules and the Tier 4 component-hook transform. Runs in the ESLint CI job.",
     "test:token-lint": "node scripts/__tests__/stylelint-altitude-tiers.test.mjs && node scripts/__tests__/component-tokens.test.mjs",
+    "//check:dtcg": "The token source (v3 roots) and the generated resolvers conform to the DTCG 2025.10 Format and Resolver modules, against the official schemas vendored in scripts/schemas/. Vendor-typed tokens are a closed list (font-style, text-decoration). Needs build:tokens.",
+    "check:dtcg": "node scripts/check-dtcg.mjs",
+    "//check:resolver": "The generated DTCG 2025.10 resolvers (styles/dist-v5/resolver/<project>.resolver.json) resolve, through Terrazzo, to the values the compiled project bundle computes in a browser, for the full product of every modifier context. Composites and axis roles absent by design are named skips. Needs build:tokens and Chromium.",
+    "check:resolver": "node scripts/check-resolver.mjs",
     "//check:token-legacy": "No v2 token name disappears by accident during the token restructure: every renamed / private / restructured entry of .altitude/token-rename-map.json must still be declared in every project bundle (or by the axis rules / Sass where it always lived). Removed entries are reported while pending, never failed: their reason is in the map. Presence only; values are check:token-equivalence. Needs build:tokens.",
     "check:token-legacy": "node scripts/tokens/check-token-legacy.mjs",
     "//check:color-ramps": "Generated rungs of every tier-1 colour ramp (org.altitude.ramp.generated) must equal what scripts/tokens/gen-color-ramps.mjs derives from their authored neighbours (OKLab mix; white stands in at 0, black at 1000). Fails when an authored rung was retuned without regenerating. Fix: node scripts/tokens/gen-color-ramps.mjs.",
@@ -288,6 +292,7 @@
     "@open-wc/testing": "^4.0.0",
     "@open-wc/testing-helpers": "^3.0.1",
     "@playwright/test": "^1.42.0",
+    "@terrazzo/parser": "^2.9.0",
     "@vitest/browser": "3.2.7",
     "@vitest/coverage-v8": "3.2.7",
     "ajv": "^8",

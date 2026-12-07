@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 import { usesReferences, getReferences } from 'style-dictionary/utils';
 import { legacyLeaf, readFontWeight } from '../cli/lib/token-value.mjs';
+import { buildResolvers } from './resolver.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SD_ROOT = __dirname; // .../libs/al-web-components/styles
@@ -1638,6 +1639,22 @@ async function build() {
     await fs.writeFile(`${PROJECT_DIR}/${project}.css`, parts.join('\n'));
     projectBundles.push(`${project}.css (${base.size} base + ${modeDelta('light').length} per mode)`);
   }
+
+  // ---- 5. DTCG 2025.10 RESOLVERS ----
+  //
+  //     A generated face of the same source, one document per project
+  //     (styles/resolver.mjs; lore decision/dtcg-resolver-is-generated).
+  //     Nothing above reads it; `pnpm check:resolver` proves it agrees with
+  //     the bundles just written.
+  const resolvers = await buildResolvers({
+    dtcgDir: DTCG,
+    outDir: OUT,
+    projects: projectNames,
+    schemes: themes,
+    defaultScheme: DEFAULT_MODE,
+    axes: AXES,
+  });
+  console.log(`[tokens:v5] resolvers → ${OUT}/resolver/: ${resolvers.join(', ')}`);
 
   console.log(
     `[tokens:v5] build complete → ${OUT}/ ` +

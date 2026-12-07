@@ -5,8 +5,8 @@ summary: The build emits a DTCG 2025.10 resolver from the tier folders, proven e
 supersedes: []
 depends_on: []
 related: []
-code: [libs/al-web-components/styles/tokens-config.v5.mjs]
-verified: 2026-12-07T11:21
+code: [libs/al-web-components/styles/resolver.mjs, libs/al-web-components/styles/tokens-config.v5.mjs, scripts/check-dtcg.mjs, scripts/check-resolver.mjs, scripts/schemas/]
+verified: 2026-12-07T12:35
 ---
 
 # Dtcg resolver is generated
@@ -22,3 +22,6 @@ Owner asked (2026-12-07) for tokens in proper DTCG 2025.10 format with resolvers
 
 ## Consequences
 Promoting the resolver to source is a separate decision, taken once Style Dictionary reads one natively. Legacy v2 compat names are excluded from the resolver.
+
+## Built (2026-12-07)
+One resolver per project, not a `project` modifier: a design system is its own stylesheet, and a project modifier would overlap the colour scheme (brand rebinds differ per scheme). `styles/resolver.mjs` runs last in `build:tokens`; published as `@southleft/al-web-components/resolver/*`. `check:dtcg` (official schemas, vendored from Mortar) and `check:resolver` (Terrazzo vs Chromium, full product of contexts: 2 x 162 inputs, 0 mismatches) gate it in CI. Gotchas: a window context must hold the scheme's own rung values or a stock resolver slides two steps; axis tokens the CSS leaves `initial`/`omit` carry their fallback value, except where the project's sets declare them; Terrazzo 2.9 leaves aliases to a literal `0` unresolved.
