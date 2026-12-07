@@ -191,6 +191,8 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
       straight into it; the theme-switch script below re-asserts the visitor's
       stored preference on top. `contrast` (weak | strong) comes from the same
       registry block when a project sets one. `null` omits the attribute.
+      The docs chrome is compact by default; a visitor who picks "Default" in
+      the settings drawer stores that and the attribute is removed.
 
       No `data-al-project` here: the bundle is on `:root` already (linked
       after main.css), and on this element its rule would outrank the host's
@@ -200,6 +202,7 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
     <al-theme
       mode={project.defaultMode}
       contrast={project.contrast}
+      density="compact"
       data-brand-host
     >
       <div class="shell">
