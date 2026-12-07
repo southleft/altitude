@@ -1,0 +1,289 @@
+---
+/**
+ * The one token table of the Foundations tree: TOKEN · VALUE · EXAMPLE, the
+ * same three columns in every tier, so a primitive ramp, a semantic group, a
+ * recipe's slots and a component's hooks all read alike.
+ *
+ *   token    the CSS name (what you write), the dotted source path under it
+ *   value    one line per value, each with the token it aliases; a value
+ *            that differs by scheme is labelled light / dark. A muted note
+ *            under it says which axis retunes it
+ *   example  drawn from the value by what the token is FOR (`kind`, from
+ *            `exampleKind()` in lib/token-tiers.mjs). A row may pass `style`
+ *            for a composed specimen (a type role).
+ *
+ * Every row carries `data-q` (its names and values, lowercased) for the page
+ * filter.
+ */
+interface Value {
+  label?: string;
+  value: string;
+  /** What this value is read from (the aliased token), shown muted after it. */
+  alias?: string | null;
+}
+interface Row {
+  name: string;
+  path?: string | null;
+  values: Value[];
+  notes?: string[];
+  kind?: string | null;
+  style?: string;
+  sampleText?: string;
+}
+interface Props {
+  rows: Row[];
+  /** Heading above the table, e.g. the ramp or mixin it lists. */
+  label?: string;
+}
+
+const { rows, label } = Astro.props;
+const q = (row: Row) =>
+  [row.name, row.path, ...row.values.flatMap((v) => [v.value, v.alias]), ...(row.notes ?? [])].filter(Boolean).join(' ').toLowerCase();
+/** Distinct values, so a colour that is the same in both schemes shows one chip. */
+const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((w) => w.value === v.value) === i);
+---
+
+{label && <div class="micro token-table__label">{label}</div>}
+<table class="token-table">
+  <thead>
+    <tr>
+      <th scope="col">Token</th>
+      <th scope="col">Value</th>
+      <th scope="col">Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => {
+        const sample = row.values[0]?.value;
+        return (
+          <tr data-q={q(row)}>
+            <td class="token-table__token">
+              <code class="token-table__name">{row.name}</code>
+              {row.path && <span class="token-table__path">{row.path}</span>}
+            </td>
+            <td class="token-table__value">
+              {row.values.length === 0 && <span class="token-table__muted">—</span>}
+              {row.values.map((v) => (
+                <span class="token-table__line">
+                  {v.label && <span class="token-table__muted">{v.label}</span>}
+                  <code>{v.value}</code>
+                  {v.alias && <span class="token-table__alias">→ {v.alias}</span>}
+                </span>
+              ))}
+              {(row.notes ?? []).map((note) => (
+                <span class="token-table__note">{note}</span>
+              ))}
+            </td>
+            <td class="token-table__example">
+              {row.style && <span class="ex-text" style={row.style}>{row.sampleText ?? 'Aa'}</span>}
+              {!row.style && sample && row.kind === 'color' && (
+                <span class="ex-chips">
+                  {distinct(row.values).map((v) => (
+                    <span class="ex-chip" style={`background:${v.value}`} title={v.label ?? v.value} />
+                  ))}
+                </span>
+              )}
+              {!row.style && sample && row.kind === 'film' && (
+                <span class="ex-chips">
+                  {row.values.map((v, i) => (
+                    <span class:list={['ex-chip', 'ex-film', i === 1 ? 'ex-film--dark' : 'ex-film--light']}>
+                      <span style={`background:${v.value}`} />
+                    </span>
+                  ))}
+                </span>
+              )}
+              {!row.style && sample && row.kind === 'length' && <span class="ex-bar" style={`inline-size:${sample}`} />}
+              {!row.style && sample && row.kind === 'radius' && <span class="ex-radius" style={`border-radius:${sample}`} />}
+              {!row.style && sample && row.kind === 'width' && <span class="ex-line" style={`border-top-width:${sample}`} />}
+              {!row.style && sample && row.kind === 'style' && <span class="ex-line" style={`border-top-style:${sample}`} />}
+              {!row.style && sample && row.kind === 'shadow' && <span class="ex-shadow" style={`box-shadow:${sample}`} />}
+              {!row.style && sample && row.kind === 'opacity' && <span class="ex-opacity" style={`opacity:${sample}`} />}
+              {!row.style && sample && row.kind === 'font-family' && <span class="ex-text" style={`font-family:${sample}`}>Aa</span>}
+              {!row.style && sample && row.kind === 'font-size' && <span class="ex-text" style={`font-size:min(${sample}, 48px)`}>Aa</span>}
+              {!row.style && sample && row.kind === 'font-weight' && <span class="ex-text" style={`font-weight:${sample}`}>Aa</span>}
+              {!row.style && sample && row.kind === 'letter-spacing' && <span class="ex-text ex-text--sm" style={`letter-spacing:${sample}`}>TRACKING</span>}
+            </td>
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</table>
+
+<style>
+  .token-table__label {
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .token-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-block-end: var(--al-semantic-space-lg);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    line-height: 1.45;
+  }
+
+  .token-table th {
+    text-align: start;
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1.4 var(--al-semantic-typography-font-family-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--al-semantic-color-content-weak);
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
+    border-block-end: 1px solid var(--al-semantic-color-border);
+  }
+
+  .token-table th:nth-child(1) {
+    inline-size: 38%;
+  }
+
+  .token-table th:nth-child(2) {
+    inline-size: 44%;
+  }
+
+  .token-table td {
+    vertical-align: middle;
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
+    border-block-end: 1px solid var(--al-semantic-color-border-weak);
+    overflow-wrap: anywhere;
+  }
+
+  .token-table tr[hidden] {
+    display: none;
+  }
+
+  .token-table code {
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  .token-table__name {
+    display: block;
+    color: var(--al-semantic-color-content);
+  }
+
+  .token-table__path,
+  .token-table__note,
+  .token-table__alias,
+  .token-table__muted {
+    color: var(--al-semantic-color-content-weak);
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  .token-table__path,
+  .token-table__note,
+  .token-table__line {
+    display: block;
+  }
+
+  .token-table__muted {
+    display: inline-block;
+    min-inline-size: 3em;
+    margin-inline-end: var(--al-semantic-space-2xs);
+  }
+
+  .token-table__alias {
+    margin-inline-start: var(--al-semantic-space-xs);
+  }
+
+  .token-table__note {
+    margin-block-start: var(--al-semantic-space-3xs);
+  }
+
+  /* ---- examples ---- */
+  .token-table__example {
+    overflow: hidden;
+  }
+
+  .ex-chips {
+    display: inline-flex;
+    gap: var(--al-semantic-space-2xs);
+  }
+
+  .ex-chip {
+    display: block;
+    inline-size: 40px;
+    block-size: 28px;
+    border: 1px solid var(--al-semantic-color-border-weak);
+  }
+
+  /* A film is translucent: show it over a known light and dark ground. */
+  .ex-film--light {
+    background: #ffffff;
+  }
+
+  .ex-film--dark {
+    background: #1d1d1a;
+  }
+
+  .ex-film > span {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .ex-bar {
+    display: block;
+    max-inline-size: 100%;
+    min-inline-size: 1px;
+    block-size: 12px;
+    background: var(--al-semantic-color-content-primary);
+  }
+
+  .ex-radius {
+    display: block;
+    inline-size: 36px;
+    block-size: 36px;
+    border: 1.5px solid var(--al-semantic-color-content);
+  }
+
+  /* Top border only — the example IS the line being measured. */
+  .ex-line {
+    display: block;
+    inline-size: 64px;
+    border-top: 2px solid var(--al-semantic-color-border-strong);
+  }
+
+  .ex-shadow {
+    display: block;
+    inline-size: 64px;
+    block-size: 36px;
+    background: var(--al-semantic-color-background);
+  }
+
+  .ex-opacity {
+    display: block;
+    inline-size: 64px;
+    block-size: 28px;
+    background: var(--al-semantic-color-content);
+  }
+
+  .ex-text {
+    display: block;
+    color: var(--al-semantic-color-content);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ex-text--sm {
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  @media (max-width: 600px) {
+    .token-table th:nth-child(1) {
+      inline-size: 50%;
+    }
+
+    /* Phone width: the value alone; the example and alias need the room. */
+    .token-table th:nth-child(3),
+    .token-table td:nth-child(3),
+    .token-table__alias {
+      display: none;
+    }
+  }
+</style>

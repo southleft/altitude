@@ -567,18 +567,35 @@ export function aliasText(token) {
 /** Group heading: `scale` for tokens directly under the family. */
 export const groupPath = (family, group) => (group === 'scale' ? `semantic.${family}.*` : `semantic.${family}.${group}.*`);
 
+const TYPE_KINDS = ['font-family', 'font-size', 'font-weight', 'letter-spacing'];
+
 /**
- * Which visual specimen a semantic token gets on the page, by what it is FOR
- * (family/group), never by name. `null` → a value is all there is to show.
+ * Which example a token gets on the page, by what it is FOR (its family and
+ * group in the dotted path, any tier), never by its name. `null` → the value
+ * is all there is to show.
  */
-export function specimenKind(family, group) {
-  if (family === 'color' && group !== 'interaction') return 'color';
-  if (family === 'color') return 'film';
-  if (family === 'space') return 'space';
-  if (family === 'border' && group === 'radius') return 'radius';
-  if (family === 'border' && group === 'width') return 'width';
-  if (family === 'effect') return 'shadow';
+export function exampleKind(dotted) {
+  const segs = dotted.split('.');
+  const [family, group] = [segs[1], segs[2]];
+  if (family === 'color') return group === 'interaction' ? 'film' : 'color';
+  if (family === 'typography') return segs.find((s) => TYPE_KINDS.includes(s)) ?? null;
+  if (family === 'space') return 'length';
+  if (family === 'size') return 'length';
+  if (family === 'border') return { radius: 'radius', width: 'width', style: 'style' }[group] ?? null;
+  if (family === 'effect') return group === 'box-shadow' ? 'shadow' : null;
   if (family === 'opacity') return 'opacity';
+  return null;
+}
+
+/** The example for a recipe slot or component hook, by the CSS property it sets. */
+export function exampleKindOfProperty(property) {
+  if (/(^|-)color$/.test(property) || property === 'background' || property === 'fill' || property === 'stroke') return 'color';
+  if (property.endsWith('radius')) return 'radius';
+  if (property === 'box-shadow') return 'shadow';
+  if (/(^|-)width$/.test(property) && property.includes('border') || property.startsWith('outline-width')) return 'width';
+  if (TYPE_KINDS.includes(property)) return property;
+  if (property === 'opacity') return 'opacity';
+  if (/^(padding|margin|gap|inset)|^(row|column)-gap$/.test(property)) return 'length';
   return null;
 }
 

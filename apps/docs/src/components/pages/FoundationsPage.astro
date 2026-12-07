@@ -11,8 +11,8 @@
  * their dotted path with the `@` default, which scheme or axis owns them) and
  * this design system's built stylesheet (what each resolves to, light and
  * dark), both through `lib/token-tiers.mjs`; nothing here names a token, a
- * ramp or a family. The curated specimens (colour ramps, type roles, scale
- * bars) sit inside the tree row they illustrate.
+ * ramp or a family. Every table is <TokenTable>: token · value · example, the
+ * same three columns in every tier.
  *
  * Only v3 names are shown. The v2 names the bundles still emit beside them
  * until the v3 release are in `llms-tokens.txt`'s legacy appendix, marked
@@ -21,6 +21,7 @@
 import Shell from '../../layouts/Shell.astro';
 import DocsSection from '../DocsSection.astro';
 import DocsTable from '../DocsTable.astro';
+import TokenTable from '../TokenTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import { brandOverrides, breakpointScale } from '../../lib/tokens.mjs';
 import {
@@ -32,8 +33,8 @@ import {
   componentTokenSummary,
   componentTokensFor,
   axisText,
-  aliasText,
-  specimenKind,
+  exampleKind,
+  exampleKindOfProperty,
   renameOf,
 } from '../../lib/token-tiers.mjs';
 import { DEFAULT_PROJECT } from '../../lib/projects.mjs';
@@ -54,26 +55,96 @@ const recipes = recipeTiers(project);
 const hooks = componentTokenSummary(registry);
 const inScope = new Set(registry.components.map((c: any) => c.slug));
 
-/** What the filter matches a row on: every name it is known by, lowercased. */
-const q = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' ').toLowerCase();
-
 /**
  * Breakpoints are VALUES ONLY: a custom property cannot be read in a media
  * query, so no stylesheet emits one and the stylesheet has no value for the
- * semantic row. The value comes from the built token layer instead.
+ * semantic row. The value and the Sass name come from the built token layer.
  */
-const breakpointValue = new Map(
-  breakpointScale().map((row: any) => [renameOf(row.key)?.path ?? row.name, row.value])
+const breakpoints = new Map(
+  breakpointScale().map((row: any) => [renameOf(row.key)?.path ?? row.name, { value: row.value, sass: `$${row.key}` }])
 );
 
-/** The widest semantic space step sets the bar scale, so the chart is self-sizing. */
-const px = (v: string | null) => {
-  if (!v) return 0;
-  const n = parseFloat(v);
-  return v.endsWith('rem') ? n * 16 : n || 0;
+/* ---- rows for <TokenTable>: token · value · example, the same in every tier ---- */
+
+/** One value, or light and dark when the scheme changes it; each with the token it aliases. */
+const schemeValues = (
+  light: string | null,
+  dark: string | null,
+  byScheme: boolean,
+  alias: { light?: string | null; dark?: string | null; base?: string | null } = {}
+) =>
+  byScheme && dark && dark !== light
+    ? [
+        { label: 'light', value: light ?? '—', alias: alias.light ?? alias.base },
+        { label: 'dark', value: dark, alias: alias.dark ?? alias.base },
+      ]
+    : light
+      ? [{ value: light, alias: alias.base ?? alias.light ?? alias.dark }]
+      : [];
+
+const primitiveRows = (ramp: any) =>
+  ramp.steps.map((step: any) => {
+    const path = `${ramp.ramp}.${step.step}`;
+    return {
+      name: step.cssVar,
+      path,
+      values: step.value ? [{ value: step.value }] : [],
+      notes: step.value ? [] : ['not emitted as CSS'],
+      kind: exampleKind(path),
+    };
+  });
+
+const semanticRow = (token: any) => {
+  const breakpoint = breakpoints.get(token.path);
+  const light = token.light ?? breakpoint?.value ?? null;
+  return {
+    name: breakpoint ? breakpoint.sass : token.cssVar,
+    path: token.path,
+    values: token.axisOnly
+      ? token.axes[0].modes.map((m: any) => ({ label: m.mode, value: m.value, alias: m.alias }))
+      : schemeValues(light, token.dark, token.byScheme, token.aliases),
+    notes: token.axisOnly
+      ? [`No :root value — set by the ${token.axes.map((a: any) => a.axis).join(', ')} axis`]
+      : token.axes.length
+        ? [`Retuned by ${axisText(token)}`]
+        : [],
+    kind: exampleKind(token.path),
+  };
 };
-const spaceFamily = semantics.find((f: any) => f.family === 'space');
-const maxSpace = Math.max(...(spaceFamily?.groups.flatMap((g: any) => g.tokens.map((t: any) => px(t.light))) ?? [1]), 1);
+
+const slotRows = (mixin: any) =>
+  mixin.slots.map((slot: any) => {
+    // An axis role token (radius.control) has no :root value by design: show
+    // the first target that resolves, and say which one is read before it.
+    const at = slot.targets.findIndex((t: any) => t.light);
+    const target = slot.targets[at];
+    return {
+      name: slot.cssVar,
+      path: `sets ${slot.property}${slot.negate ? ' (negated)' : ''}`,
+      values: target ? schemeValues(target.light, target.dark, true, { base: target.path }) : [],
+      notes: slot.targets.slice(0, Math.max(at, 0)).map((t: any) => `reads ${t.path} first, when an axis sets it`),
+      kind: exampleKindOfProperty(slot.property),
+    };
+  });
+
+const hookRows = (list: any[]) =>
+  list.map((hook: any) => ({
+    name: hook.name,
+    path: ['sets ' + hook.property, ...hook.variants, ...hook.states].join(' · '),
+    values: hook.fallbacks.map((value: string) => ({ value })),
+    notes: [],
+    kind: exampleKindOfProperty(hook.property),
+  }));
+
+const typeRoleRows = types.map((row: any) => ({
+  name: row.path,
+  values: [
+    { label: 'family', value: row.values['font-family']?.split(',')[0] ?? '—' },
+    { label: 'size', value: `${row.values['font-size']} / ${row.values['line-height']}` },
+  ],
+  style: `font-family:${row.values['font-family']};font-size:min(${row.values['font-size']}, 28px);line-height:1.2`,
+  sampleText: `Design at ${site.name.toLowerCase()}`,
+}));
 
 /** Colour primitives split into their sub-families (brand, neutral, utility…), as the Studio tree does. */
 const colorPrimitives = primitives.find((f: any) => f.family === 'color');
@@ -147,7 +218,6 @@ const variesBy = (family: any) => {
     ></al-input>
     <div class="micro tree-status">
       <span data-search-status>{tiers.map((t: any) => `${t.count} ${t.label.toUpperCase()}`).join(' · ')}</span>
-      <span data-copy-note>CLICK A SWATCH TO COPY ITS HEX</span>
     </div>
     <p class="empty-note" data-search-empty hidden>NO TOKEN MATCHES THAT FILTER.</p>
 
@@ -170,21 +240,7 @@ const variesBy = (family: any) => {
                   {colorSubfamilies.map((sub) => (
                     <DocsSection id={`primitive-color-${sub.sub}`} label={`${sub.sub.toUpperCase()} — ${sub.count}`} meta={`${sub.ramps.length} ${sub.ramps.length === 1 ? 'RAMP' : 'RAMPS'}`}>
                       {sub.ramps.map((ramp: any) => (
-                        <div class="ramp" data-ramp={ramp.ramp} data-q={q(ramp.ramp, ramp.prefix, ...ramp.steps.flatMap((s: any) => [s.cssVar, s.value]))}>
-                          <div class="ramp__head">
-                            <span class="t-heading-sm" style="font-size:14px;line-height:20px">{rampLabel(ramp)}</span>
-                            <span class="mono" style="color:var(--al-semantic-color-content-weak)">{ramp.prefix}</span>
-                          </div>
-                          <div class="ramp__steps">
-                            {ramp.steps.map((step: any) => (
-                              <button class="ramp__step" type="button" data-hex={step.value ?? ''} title={step.cssVar}>
-                                <span class="ramp__chip" style={step.value ? `background:${step.value}` : ''} />
-                                <span class="ramp__name">{step.step}</span>
-                                <span class="ramp__value">{step.value ?? 'not emitted'}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
+                        <TokenTable label={`${rampLabel(ramp)} — ${ramp.prefix}`} rows={primitiveRows(ramp)} />
                       ))}
                     </DocsSection>
                   ))}
@@ -194,30 +250,9 @@ const variesBy = (family: any) => {
           }
           {otherPrimitives.map((family: any) => (
             <DocsSection id={`primitive-${family.family}`} label={`${family.family.toUpperCase()} — ${family.count}`} meta={`${family.ramps.length} ${family.ramps.length === 1 ? 'RAMP' : 'RAMPS'}`}>
-              <div class="spec-table spec-table--pair">
-                <div class="spec-table__head">
-                  <span>RAMP</span>
-                  <span>STEP · VALUE</span>
-                </div>
-                {family.ramps.map((ramp: any) => (
-                  <div class="spec-table__row" data-q={q(ramp.ramp, ramp.prefix, ...ramp.steps.flatMap((s: any) => [s.cssVar, s.value]))}>
-                    <span class="spec-table__name">
-                      {ramp.ramp}
-                      <span class="spec-table__desc mono">{ramp.prefix}</span>
-                    </span>
-                    <span class="spec-table__type">
-                      {ramp.steps.map((step: any, i: number) => (
-                        <>
-                          {i > 0 && ' · '}
-                          <span title={step.cssVar}>
-                            <strong>{step.step}</strong> {step.value ?? 'not emitted'}
-                          </span>
-                        </>
-                      ))}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {family.ramps.map((ramp: any) => (
+                <TokenTable label={family.ramps.length > 1 ? `${ramp.ramp} — ${ramp.prefix}` : undefined} rows={primitiveRows(ramp)} />
+              ))}
             </DocsSection>
           ))}
           <DocsSection
@@ -279,30 +314,10 @@ const variesBy = (family: any) => {
                 <al-accordion class="tree-level">
                   {family.family === 'typography' && types.length > 0 && (
                     <DocsSection id="semantic-typography-roles" label={`TYPE ROLES — ${types.length}`} meta="SPECIMENS">
-                      <div class="spec-table type-roles" data-type-roles={types.length}>
-                        <div class="spec-table__head">
-                          <span>ROLE · SIZE</span>
-                          <span>FAMILY / SIZE / LINE</span>
-                          <span>SPECIMEN</span>
-                        </div>
-                        {types.map((row: any) => (
-                          <div class="type-row" data-q={q(row.path, row.values['font-family'], row.values['font-size'])}>
-                            <span class="spec-table__name">{row.path}</span>
-                            <span class="spec-table__type">
-                              {row.values['font-family']?.split(',')[0]} · {row.values['font-size']} / {row.values['line-height']}
-                            </span>
-                            <span
-                              style={`font-family:${row.values['font-family']};font-size:${row.values['font-size']};line-height:${row.values['line-height']}`}
-                            >
-                              Design at {site.name.toLowerCase()}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
+                      <TokenTable rows={typeRoleRows} />
                     </DocsSection>
                   )}
                   {family.groups.map((group: any) => {
-                    const kind = specimenKind(family.family, group.group);
                     const isBreakpoint = family.family === 'size' && group.group === 'breakpoint';
                     return (
                       <DocsSection
@@ -318,75 +333,7 @@ const variesBy = (family: any) => {
                             (Sass <code class="mono">$al-breakpoint-*</code>, or the JSON).
                           </p>
                         )}
-                        <div class="spec-table tok-table">
-                          <div class="spec-table__head">
-                            <span>TOKEN</span>
-                            <span>{kind ? 'SPECIMEN' : ''}</span>
-                            <span>LIGHT</span>
-                            <span>DARK</span>
-                          </div>
-                          {group.tokens.map((token: any) => {
-                            const light = token.light ?? (isBreakpoint ? breakpointValue.get(token.path) ?? null : null);
-                            return (
-                              <div
-                                class="spec-table__row"
-                                data-token={token.cssVar}
-                                data-default={token.isDefault ? '' : undefined}
-                                data-axis-only={token.axisOnly ? '' : undefined}
-                                data-q={q(token.path, isBreakpoint ? null : token.cssVar, aliasText(token), light, token.dark)}
-                              >
-                                <span class="spec-table__name">
-                                  {token.path}
-                                  {!isBreakpoint && <span class="spec-table__desc mono">{token.cssVar}</span>}
-                                  <span class="spec-table__desc">→ {aliasText(token)}</span>
-                                  {token.axes.length > 0 && (
-                                    <span class="spec-table__desc" data-axis>
-                                      {token.axisOnly ? 'No :root value — set by ' : 'Retuned by '}
-                                      {axisText(token)}
-                                    </span>
-                                  )}
-                                </span>
-                                <span class="tok-specimen">
-                                  {kind === 'color' && token.light && (
-                                    <>
-                                      <span class="chip chip--light" style={`background:${token.light}`} />
-                                      <span class="chip chip--dark" style={`background:${token.dark}`} />
-                                    </>
-                                  )}
-                                  {kind === 'film' && token.light && (
-                                    <>
-                                      <span class="film film--light">
-                                        <span style={`background:${token.light}`} />
-                                      </span>
-                                      <span class="film film--dark">
-                                        <span style={`background:${token.dark}`} />
-                                      </span>
-                                    </>
-                                  )}
-                                  {kind === 'space' && token.light && (
-                                    <span class="scale-bar" style={`width:${Math.max((px(token.light) / maxSpace) * 100, 2)}%`} />
-                                  )}
-                                  {kind === 'radius' && (token.light || token.axes.length > 0) && (
-                                    <span class="radius-swatch" style={`border-radius:${token.light ?? token.axes[0].modes[0].value}`} />
-                                  )}
-                                  {kind === 'width' && token.light && (
-                                    <span class="border-specimen" style={`border-top-width:${token.light}`} />
-                                  )}
-                                  {kind === 'shadow' && token.light && (
-                                    <span class="shadow-swatch" style={`box-shadow:${token.light}`} />
-                                  )}
-                                  {kind === 'opacity' && token.light && (
-                                    <span class="opacity-specimen" style={`opacity:${token.light}`} />
-                                  )}
-                                </span>
-                                <span class="spec-table__default">{light ?? (token.axisOnly ? 'axis' : '—')}</span>
-                                <span class="spec-table__default">
-                                  {token.byScheme ? token.dark : light ? '= light' : token.axisOnly ? 'axis' : '—'}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        <TokenTable rows={group.tokens.map(semanticRow)} />
                       </DocsSection>
                     );
                   })}
@@ -417,35 +364,7 @@ const variesBy = (family: any) => {
             >
               {recipe.usage && <p class="t-body-sm foundations-note">{recipe.usage}</p>}
               {recipe.mixins.map((mixin: any) => (
-                <>
-                  <div class="micro group-label">@include {mixin.mixin} — {mixin.slots.length}</div>
-                  <div class="spec-table tok-table tok-table--recipe">
-                    <div class="spec-table__head">
-                      <span>SLOT</span>
-                      <span>PROPERTY</span>
-                      <span>DEFAULT (LIGHT / DARK)</span>
-                    </div>
-                    {mixin.slots.map((slot: any) => (
-                      <div class="spec-table__row" data-q={q(slot.path, slot.cssVar, slot.property, ...slot.targets.map((t: any) => t.cssVar))}>
-                        <span class="spec-table__name">
-                          {slot.path}
-                          <span class="spec-table__desc mono">{slot.cssVar}</span>
-                        </span>
-                        <span class="spec-table__type">{slot.negate ? `${slot.property} (negated)` : slot.property}</span>
-                        <span class="spec-table__default">
-                          {slot.targets.length === 0
-                            ? '—'
-                            : slot.targets.map((t: any) => (
-                                <span class="spec-table__desc">
-                                  → {t.path}
-                                  {t.light && ` · ${t.light}${t.dark && t.dark !== t.light ? ` / ${t.dark}` : ''}`}
-                                </span>
-                              ))}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </>
+                <TokenTable label={`@include ${mixin.mixin} — ${mixin.slots.length}`} rows={slotRows(mixin)} />
               ))}
             </DocsSection>
           ))}
@@ -469,25 +388,7 @@ const variesBy = (family: any) => {
               {hookComponents.map((row: any) => (
                 <DocsSection id={`hooks-${row.component.slug}`} label={`${row.component.slug.toUpperCase()} — ${row.count}`} meta={row.groups.map((g: any) => g.part).join(' · ')}>
                   {row.groups.map((group: any) => (
-                    <>
-                      <div class="micro group-label">{group.part} — {group.hooks.length}</div>
-                      <div class="spec-table tok-table tok-table--recipe">
-                        <div class="spec-table__head">
-                          <span>HOOK</span>
-                          <span>PROPERTY · VARIANT · STATE</span>
-                          <span>FALLS BACK TO</span>
-                        </div>
-                        {group.hooks.map((hook: any) => (
-                          <div class="spec-table__row" data-q={q(row.component.slug, hook.name, hook.property, ...hook.variants, ...hook.states, ...hook.fallbacks)}>
-                            <span class="spec-table__name mono">{hook.name}</span>
-                            <span class="spec-table__type">
-                              {[hook.property, ...hook.variants, ...hook.states].join(' · ')}
-                            </span>
-                            <span class="spec-table__default mono">{hook.fallbacks.join(', ') || '—'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </>
+                    <TokenTable label={`${group.part} — ${group.hooks.length}`} rows={hookRows(group.hooks)} />
                   ))}
                   <al-link variant="sm" href={`${href(`/components/${row.component.slug}`)}#section-component-tokens`}>
                     {row.component.slug} page →
@@ -524,12 +425,7 @@ const variesBy = (family: any) => {
     max-width: 480px;
   }
 
-  /* EXEMPT: one-line readout under the filter (status left, copy note right). */
   .tree-status {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--al-semantic-space-sm);
     margin-block: var(--al-semantic-space-xs) 0;
     color: var(--al-semantic-color-content-weak);
   }
@@ -542,171 +438,8 @@ const variesBy = (family: any) => {
   }
 
   /* The panels are DocsSection's markup, outside this page's scope. */
-  [data-q][hidden],
   .token-tree :global(al-accordion-panel[hidden]) {
     display: none;
-  }
-
-  .tok-table {
-    margin-bottom: var(--al-semantic-space-xl);
-  }
-
-  /* EXEMPT: TABULAR rows (R4) — token / specimen / light / dark. */
-  .tok-table .spec-table__head,
-  .tok-table .spec-table__row {
-    grid-template-columns: minmax(0, 1.7fr) 96px minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  /* EXEMPT: TABULAR rows (R4) — slot or hook / property / default. */
-  .tok-table--recipe .spec-table__head,
-  .tok-table--recipe .spec-table__row {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.4fr);
-  }
-
-  .tok-table--recipe .spec-table__default {
-    overflow-wrap: anywhere;
-  }
-
-  .group-label {
-    margin: var(--al-semantic-space-xs) 0 0;
-  }
-
-  .tok-specimen {
-    display: flex;
-    gap: var(--al-semantic-space-2xs);
-    align-items: center;
-    min-height: 24px;
-  }
-
-  .chip {
-    display: block;
-    inline-size: 32px;
-    block-size: 24px;
-    border: 1px solid var(--al-semantic-color-border-weak);
-  }
-
-  /* A film is translucent: show it over a known light and dark ground. */
-  .film {
-    display: block;
-    inline-size: 32px;
-    block-size: 24px;
-    border: 1px solid var(--al-semantic-color-border-weak);
-  }
-
-  .film--light {
-    background: #ffffff;
-  }
-
-  .film--dark {
-    background: #1d1d1a;
-  }
-
-  .film > span {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
-  .ramp {
-    margin-bottom: var(--al-semantic-space-xl);
-  }
-
-  /* EXEMPT: card-internal head (label + prefix on a repeating ramp row), not
-   * section arrangement — kept as CSS, matching .tier-cards__head. */
-  .ramp__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: var(--al-semantic-space-xs);
-  }
-
-  /* EXEMPT: decorative swatch strip — kept as CSS. */
-  .ramp__steps {
-    display: flex;
-    gap: var(--al-semantic-space-3xs);
-  }
-
-  .ramp__step {
-    flex: 1;
-    min-width: 0;
-    cursor: pointer;
-    border: none;
-    background: none;
-    padding: 0;
-    text-align: left;
-  }
-
-  .ramp__chip {
-    display: block;
-    height: 60px;
-    border: 1px solid var(--al-semantic-color-border-weak);
-  }
-
-  .ramp__name {
-    display: block;
-    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-    margin-top: var(--al-semantic-space-xs);
-    color: var(--al-semantic-color-content);
-  }
-
-  .ramp__value {
-    display: block;
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-    color: var(--al-semantic-color-content-weak);
-    margin-top: var(--al-semantic-space-2xs);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* EXEMPT: TABULAR row (label/type/sample), not section arrangement. */
-  .type-roles .spec-table__head,
-  .type-row {
-    display: grid;
-    grid-template-columns: 220px 220px minmax(0, 1fr);
-    gap: var(--al-semantic-space);
-    align-items: baseline;
-  }
-
-  .type-row {
-    padding: var(--al-semantic-space) 0;
-    border-bottom: 1px solid var(--al-semantic-color-border-weak);
-    overflow: hidden;
-  }
-
-  .scale-bar {
-    height: 14px;
-    background: var(--al-semantic-color-content-primary);
-    display: block;
-  }
-
-  .radius-swatch {
-    display: block;
-    width: 32px;
-    height: 32px;
-    border: 1.5px solid var(--al-semantic-color-content);
-  }
-
-  .shadow-swatch {
-    display: block;
-    width: 56px;
-    height: 32px;
-    background: var(--al-semantic-color-background);
-  }
-
-  /* Top border only — the specimen IS the line being measured. */
-  .border-specimen {
-    display: block;
-    inline-size: 56px;
-    border-top-style: solid;
-    border-top-color: var(--al-semantic-color-border);
-  }
-
-  .opacity-specimen {
-    display: block;
-    inline-size: 56px;
-    block-size: 24px;
-    background: var(--al-semantic-color-content);
   }
 
   @media (max-width: 600px) {
@@ -715,24 +448,13 @@ const variesBy = (family: any) => {
       border-inline-start: 0;
     }
   }
-
-  @media (max-width: 1000px) {
-    .tok-table .spec-table__head,
-    .tok-table .spec-table__row,
-    .type-roles .spec-table__head,
-    .type-row {
-      grid-template-columns: 1fr;
-      gap: var(--al-semantic-space-2xs);
-    }
-  }
 </style>
 
 <script>
-  // The filter: a row matches when any name it is known by contains the
-  // query (`data-q`). Panels with no visible row hide; panels with one open,
-  // so a match is never behind a closed header. Clearing restores the
-  // collapsed tree. Click-to-copy on the colour swatches, as the canvas's
-  // `copyHex` behaves, with the readout under the filter.
+  // The filter: a row matches when any name or value it carries contains the
+  // query (`data-q`, set by TokenTable). Panels with no visible row hide;
+  // panels with one open, so a match is never behind a closed header.
+  // Clearing restores the collapsed tree.
   await customElements.whenDefined('al-input');
   const input = document.getElementById('token-search') as (HTMLElement & { value: string }) | null;
   const status = document.querySelector<HTMLElement>('[data-search-status]');
@@ -740,11 +462,10 @@ const variesBy = (family: any) => {
   const idleStatus = status?.textContent ?? '';
   const rows = Array.from(document.querySelectorAll<HTMLElement>('.token-tree [data-q]'));
   type Panel = HTMLElement & { isActive: boolean };
-  // Deepest first, so a parent counts its children's final state.
-  const panels = Array.from(document.querySelectorAll<Panel>('.token-tree al-accordion-panel')).reverse();
+  const panels = Array.from(document.querySelectorAll<Panel>('.token-tree al-accordion-panel'));
 
-  const apply = () => {
-    const query = (input?.value ?? '').trim().toLowerCase();
+  input?.addEventListener('onInputChange', () => {
+    const query = (input.value ?? '').trim().toLowerCase();
     let shown = 0;
     for (const row of rows) {
       row.hidden = query !== '' && !(row.dataset.q ?? '').includes(query);
@@ -755,28 +476,7 @@ const variesBy = (family: any) => {
       panel.hidden = query !== '' && !visible;
       panel.isActive = query !== '' && visible;
     }
-    if (status) status.textContent = query ? `${shown} MATCHING ROWS` : idleStatus;
+    if (status) status.textContent = query ? `${shown} MATCHING TOKENS` : idleStatus;
     if (empty) empty.hidden = query === '' || shown > 0;
-  };
-  input?.addEventListener('onInputChange', apply);
-
-  const note = document.querySelector<HTMLElement>('[data-copy-note]');
-  const idle = note?.textContent ?? '';
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  for (const swatch of document.querySelectorAll<HTMLButtonElement>('[data-hex]')) {
-    swatch.addEventListener('click', async () => {
-      const hex = swatch.dataset.hex ?? '';
-      if (!hex) return;
-      try {
-        await navigator.clipboard.writeText(hex);
-        if (note) note.textContent = `COPIED ${hex.toUpperCase()}`;
-      } catch {
-        if (note) note.textContent = `COPY BLOCKED — ${hex.toUpperCase()}`;
-      }
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (note) note.textContent = idle;
-      }, 1500);
-    });
-  }
+  });
 </script>
