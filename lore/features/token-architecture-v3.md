@@ -6,7 +6,7 @@ priority: now
 summary: Restructure tokens into primitive, semantic, recipe and generated component tiers, matching Mortar, Figma and Workiva, with a validation layer.
 code: [libs/al-web-components/styles/tokens-dtcg/, libs/al-web-components/styles/tokens-config.v5.mjs]
 related: [decision/token-names-renamed-with-compat, decision/token-conventions-follow-workiva, decision/extend-token-pipeline, concept/recipe, concept/component-token]
-verified: 2026-12-03T09:34
+verified: 2026-12-07T10:33
 ---
 
 ## Why
@@ -39,8 +39,10 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-03: TOK-21 (#108) committed: generated hooks on all 75 components (1,280), listed in the CEM; authoring guidance (AGENTS.md, plop, skill) says never write a hook. v2 hooks kept in source until v4; brand layer not yet rolled out.
 - 2026-12-04: #88–#94 and #97 verified against acceptance and closed (contrast-axis parity, negative shadow rungs, v3 palette check; #116 filed). TOK-22 (#109): `pnpm test:component-tokens` proves Tier 4 on 650 stories (zero change unset, 928 hooks proven, 242 state hooks static, 110 named as unrendered); unknown-hook lint.
 - 2026-12-04: TOK-23 (#110) docs and agents on v3: docs site per-tier Foundations, new Recipes page, Component tokens on every component page, llms-tokens.txt by tier; tokens digest, llms.txt, skills, MCP (`get_tokens` tiers 1–4, resolver names recipe wearers) and `tokens.d.ts` per-tier types; MIGRATION.md §12 generated v2→v3 table (`check:migration-table`). Figma half (per-tier collections, live rename) moved to #113.
+- 2026-12-07: CI got past install for the first time since 2026-12-04 (lockfile fix). Lint errors were Enhance build leftovers (untracked); dep-needing self-tests moved to `test:token-lint`; al-theme/al-table contracts refreshed. Owner call: every colour ramp gains a 950 (blue.950 authored, others generated); light data-viz retuned for the darker v3 card (sequential blue 200/400/600/800/950, categorical.2 orange.400). Remaining CI reds: token and bundle snapshots (#111), 3 VRT diffs awaiting owner review (trader dashboard rows and sidebar, footer link size, breadcrumbs fixture text), phantom-token and audit (`cross-spawn`) gates not yet reached.
 
 ## Next (handoff)
+- Owner review of the 3 VRT diffs, then fix or rebaseline; then the phantom-token and audit gates.
 - Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
 - #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
 - Local builds: use the `.nvmrc` Node (22.22.3). A clean `node_modules` (2026-12-04) exposed an undeclared `postcss` dependency, now declared; `build:all` passes.

@@ -6,7 +6,7 @@ aliases: []
 code: [scripts/tokens/, scripts/stylelint/, scripts/contracts/emit-contracts.mjs, scripts/figma-parity/, scripts/lib/token-variables.mjs, scripts/lib/token-metadata-rules.mjs, scripts/generate-token-metadata.mjs, scripts/__tests__/, .altitude/RECIPES.md, .altitude/COMPONENT-TOKENS.md, .altitude/component-tokens.json, .altitude/token-equivalence-allowlist.json, libs/al-web-components/styles/tokens-dtcg/, libs/al-web-components/styles/tokens-config.v5.mjs, libs/al-web-components/theme-engine/, stylelint.config.mjs, vitest.config.mts, scripts/stylelint/altitude-tiers.mjs, scripts/__tests__/stylelint-altitude-tiers.test.mjs, .altitude/token-grammar.json, .altitude/token-rename-map.json, .altitude/TOKEN-ARCHITECTURE.md, .altitude/baselines/tokens/tier-findings.json, scripts/__tests__/validate-token-tiers.test.mjs, .altitude/baselines/tokens/computed.json, .altitude/token-equivalence-allowlist.json, scripts/__tests__/token-equivalence.test.mjs, scripts/__tests__/token-pipeline-tiers.test.mjs, scripts/__tests__/token-legacy.test.mjs, .altitude/baselines/tokens/v2-names.json, .altitude/token-sync/v2-variable-names.json, .altitude/contracts, .altitude/baselines, .altitude/token-sync, .altitude/ai-readiness, .altitude/visual-compare, .altitude/a11y, .altitude/gates.json, .altitude/BRANDS.md, .altitude/TOKENS.md, .altitude/token-removals.json, libs/altitude-mcp/src/lib, package.json, llms.txt, .claude/skills/altitude-facts, CLAUDE.md, scripts/check-palette-contrast.mjs, scripts/check-dataviz-palette.mjs, scripts/lib/token-describe.mjs, scripts/ai-readiness/, scripts/build-agent-skill.mjs, scripts/build-root-llms.mjs, scripts/emit-token-types.js, MIGRATION.md]
 depends_on: []
 related: []
-verified: 2026-12-07T10:18
+verified: 2026-12-07T10:33
 ---
 
 # Token architecture tooling
@@ -24,6 +24,8 @@ Defines the four-tier token architecture as data and gates the migration toward 
 - `scripts/tokens/capture-computed-tokens.mjs` measures every custom property in Chromium per project x scheme x nesting x axis mode; `check-token-equivalence.mjs` compares with `.altitude/baselines/tokens/computed.json`.
 
 - `scripts/stylelint/altitude-tiers.mjs` is the source-side enforcement: four stylelint rules (primitive-ref, recipe-ref, legacy-token, legacy-typography) wired into `stylelint.config.mjs`, proven by its self-test.
+
+- `scripts/check-dataviz-palette.mjs` checks the chart palette per brand and scheme against the card surface (`semantic.color.background`). The blue ramp is authored on an even lightness ladder (about 0.047 per rung, 50–950), and sequential steps must be at least 0.06 apart, so sequential steps sit two rungs apart.
 
 - `scripts/check-palette-contrast.mjs` reads v3 names and checks every `background.<role>` / `content.on.<role>` pair (@ and strong); a failing pair nothing renders is a named KNOWN GAP with its issue (#116) and fails again once a source reads the fill.
 
