@@ -636,6 +636,14 @@ html[data-booting] .shell {
   color: inherit;
 }
 
+/* The lift needs its hard offset shadow, or the card only jumps (it was
+   dropped when these became al-card). Set through the card's generated
+   Tier 4 hook, never by restyling the card. */
+.card-link:hover > al-card,
+.card-link:focus-visible > al-card {
+  --al-component-card-shadow: 6px 6px 0 var(--al-semantic-color-content-primary);
+}
+
 .tile {
   border: 1px solid var(--al-semantic-color-border-weak);
   padding: var(--al-semantic-space) var(--al-semantic-space-sm);
