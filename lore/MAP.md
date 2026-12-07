@@ -69,6 +69,7 @@ graph LR
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_extend_token_pipeline -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
+  decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12
