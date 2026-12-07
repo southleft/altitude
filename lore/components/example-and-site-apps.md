@@ -6,7 +6,7 @@ aliases: []
 code: [apps]
 depends_on: []
 related: []
-verified: 2026-12-03T13:20
+verified: 2026-12-07T10:18
 ---
 
 # Example and site apps
@@ -30,3 +30,4 @@ Component styles: [[component/component-library-styles]]. Tokens: [[component/to
 - The Southleft site reads colour primitives on purpose (fixed art palette) under one reasoned stylelint disable; moving it to scheme-scoped semantics is #115.
 - Build with the `.nvmrc` Node (22.22.3). The root `node_modules` was reinstalled clean on 2026-12-04; stale npm-era packages there had broken the docs prerender.
 - `apps/enhance` (retired) and `apps/open-pencil` (separate Bun workspace) are skipped by the token codemod.
+- `apps/enhance` and `apps/knapsack` are retired: only local leftovers remain, gitignored and ESLint-ignored (2026-12-07). The lore setup commit had swept Enhance's built `index.mjs` into git, and it carried every one of the branch's 272 lint errors.
