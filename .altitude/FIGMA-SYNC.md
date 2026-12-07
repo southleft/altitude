@@ -111,8 +111,10 @@ before it would create anything: same variable id, so every binding, alias and
 style that points at it survives. Never across collections, never onto an
 existing name, never from a name the plan still wants; each is a named miss.
 
-Translucent colours are `COMPOSE_COLOR` tokens (the Workiva convention) and are
-written to Figma as an alias plus an opacity, `{ color, opacity }`: the shape
+Translucent colours are DTCG 2025.10 composed colours in the source (`components`
+by `$ref` plus a literal `alpha`); the sync reads them through
+`legacyLeaf()` (`libs/al-web-components/cli/lib/token-value.mjs`) as Figma's
+COMPOSE_COLOR and writes an alias plus an opacity, `{ color, opacity }`: the shape
 figma-console-mcp exports as `composedColor` and the drift adapter reads back.
 
 

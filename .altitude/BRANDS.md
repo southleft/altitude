@@ -162,7 +162,7 @@ on both sides of it.
 
 Each `semantic.effect.box-shadow.*` is composed from geometry primitives
 (`primitive.effect.shadow.{offset-x,offset-y,blur,spread}`) and the colour
-`semantic.color.shadow.@` through COMPOSE_COLOR alphas. A brand re-tints every
+`semantic.color.shadow.@` through composed-colour alphas (DTCG 2025.10 §7.3). A brand re-tints every
 shadow by rebinding that one colour per scheme (Southleft does), and reshapes
 them by rebinding `semantic.effect.box-shadow.*` in `effect.json`.
 
@@ -410,7 +410,7 @@ with the base alias in the other (rule 6).
 There is no alpha ramp to keep in step any more. v2's `color.<family>.alpha.*`
 were hard-coded hex literals that did not follow a restated ramp (Southleft's
 orange primary kept a blue `border-primary-weak`); v3 has no alpha primitives,
-and every translucent colour is a `COMPOSE_COLOR` over a solid rung, so it
+and every translucent colour is a composed colour over a solid rung, so it
 follows the ramp. Southleft's first attempt, a private `color.southleft.*`
 namespace, is the other trap the ramp restatement avoids: a component styled
 against the shared ramp resolved to the base colour under the brand.

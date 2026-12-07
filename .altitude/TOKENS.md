@@ -122,7 +122,7 @@ background, shadow default) were resolved per scheme.
 - **Emitted:** `--al-semantic-color-*`, plus every v2 `--al-theme-color-*` name
   with the same value (rename map), in the bundles and in the axis rules.
 - **New:** `semantic.color.interaction.{hover,pressed}.{@,weak}` films
-  (Mortar values, `COMPOSE_COLOR`) and `content.on.<role>` (was
+  (Mortar values, composed colours) and `content.on.<role>` (was
   `content.<role>-weak`).
 - **Fixed:** inside a nested `data-al-mode`, `--al-theme-color-focus-ring` and
   `--al-theme-color-body-background` now flip with the scheme (they kept the
