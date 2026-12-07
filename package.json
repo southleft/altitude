@@ -263,7 +263,7 @@
     "test:token-lint": "node scripts/__tests__/stylelint-altitude-tiers.test.mjs && node scripts/__tests__/component-tokens.test.mjs",
     "//check:dtcg": "The token source (v3 roots) and the generated resolvers conform to the DTCG 2025.10 Format and Resolver modules, against the official schemas vendored in scripts/schemas/. Vendor-typed tokens are a closed list (font-style, text-decoration). Needs build:tokens.",
     "check:dtcg": "node scripts/check-dtcg.mjs",
-    "//check:resolver": "The generated DTCG 2025.10 resolvers (styles/dist-v5/resolver/<project>.resolver.json) resolve, through Terrazzo, to the values the compiled project bundle computes in a browser, for the full product of every modifier context. Composites and axis roles absent by design are named skips. Needs build:tokens and Chromium.",
+    "//check:resolver": "The generated DTCG 2025.10 resolvers (styles/resolver/<project>.resolver.json) resolve, through Terrazzo, to the values the compiled project bundle computes in a browser, for the full product of every modifier context. Composites and axis roles absent by design are named skips. Needs build:tokens and Chromium.",
     "check:resolver": "node scripts/check-resolver.mjs",
     "//check:token-legacy": "No v2 token name disappears by accident during the token restructure: every renamed / private / restructured entry of .altitude/token-rename-map.json must still be declared in every project bundle (or by the axis rules / Sass where it always lived). Removed entries are reported while pending, never failed: their reason is in the map. Presence only; values are check:token-equivalence. Needs build:tokens.",
     "check:token-legacy": "node scripts/tokens/check-token-legacy.mjs",

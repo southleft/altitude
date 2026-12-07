@@ -1648,13 +1648,13 @@ async function build() {
   //     the bundles just written.
   const resolvers = await buildResolvers({
     dtcgDir: DTCG,
-    outDir: OUT,
+    resolverDir: `${SD_ROOT}/resolver`,
     projects: projectNames,
     schemes: themes,
     defaultScheme: DEFAULT_MODE,
     axes: AXES,
   });
-  console.log(`[tokens:v5] resolvers → ${OUT}/resolver/: ${resolvers.join(', ')}`);
+  console.log(`[tokens:v5] resolvers → styles/resolver/: ${resolvers.join(', ')}`);
 
   console.log(
     `[tokens:v5] build complete → ${OUT}/ ` +

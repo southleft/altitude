@@ -4,8 +4,13 @@
  *
  * The tier folders and the axis mode files stay the only authored source; the
  * token build calls `buildResolvers()` last, and this writes, per design system
- * (project), `dist-v5/resolver/<project>.resolver.json` plus the strictly
- * 2025.10-valid source files it references under `dist-v5/resolver/<project>/`.
+ * (project), `styles/resolver/<project>.resolver.json`. The source is strictly
+ * 2025.10-valid, so a resolver references the source files themselves
+ * (`../tokens-dtcg/…`, the same relative path in the repo and the published
+ * package) and writes only what differs: the contrast windows, and an axis
+ * context that leaves out tokens the project declares
+ * (`styles/resolver/<project>/generated/`). Vendor-typed tokens already sit in
+ * their own source file (`tier-01-primitive/typography.vendor.json`).
  * Style Dictionary cannot read a resolver document (style-dictionary#1590), so
  * nothing here feeds the CSS; `pnpm check:resolver` proves the two agree.
  *
@@ -32,7 +37,7 @@ import { UNIT_CONVENTIONS, isAlias, aliasTarget } from '../cli/lib/token-value.m
 
 const EXT = 'org.altitude.resolver';
 const AXIS_EXT = 'org.altitude.axis';
-/** Types the 2025.10 Format does not define; isolated in `*.vendor.json` sources (closed list). */
+/** Types the 2025.10 Format does not define; their source lives in `*.vendor.json` files (closed list). */
 export const VENDOR_TYPES = new Set(['string']);
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -78,12 +83,15 @@ function publishable(node) {
   return { ...node, $extensions: Object.keys(rest).length ? rest : undefined };
 }
 
-export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defaultScheme, axes }) {
-  await fs.rm(path.join(outDir, 'resolver'), { recursive: true, force: true });
+export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, defaultScheme, axes }) {
+  await fs.rm(resolverDir, { recursive: true, force: true });
+  await fs.mkdir(resolverDir, { recursive: true });
   const written = [];
+  /** A source file, referenced where it lives: relative to the resolver document. */
+  const sourceRef = (file) => ({ $ref: path.relative(resolverDir, file).split(path.sep).join('/') });
   for (const project of projects) {
     const isBase = project === projects[0];
-    const dir = path.join(outDir, 'resolver', project);
+    const dir = path.join(resolverDir, project);
     const refOf = (file) => `${project}/${file}`;
     const seen = new Map();
     const write = async (file, json) => {
@@ -116,7 +124,7 @@ export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defau
       for (const f of files) for (const e of leaves(await readJson(f))) out.push({ ...e, file: path.relative(dtcgDir, f).split(path.sep).join('/') });
       return out;
     };
-    const copyFile = async (file, description) => publish(path.relative(dtcgDir, file).split(path.sep).join('/'), await fromFiles([file]), description);
+    const copyFile = async (file) => [sourceRef(file)];
 
     // ---- sets ----
     const brandDir = (tier) => path.join(dtcgDir, tier, 'brand', project);
@@ -125,7 +133,7 @@ export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defau
     const recipeFiles = await jsonFiles(path.join(dtcgDir, 'tier-03-recipe'));
     const setSources = async (files, label) => {
       const sources = [];
-      for (const f of files) sources.push(...await copyFile(f, `${label}: copied from styles/tokens-dtcg/${path.relative(dtcgDir, f).split(path.sep).join('/')}.`));
+      for (const f of files) sources.push(...await copyFile(f));
       return sources;
     };
     const sets = {
@@ -146,7 +154,7 @@ export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defau
         if ((await jsonFiles(path.dirname(brandScheme))).includes(brandScheme)) schemeFiles.push(brandScheme);
       }
       const schemeSources = [];
-      for (const f of schemeFiles) schemeSources.push(...await copyFile(f, `Colour scheme ${scheme}: copied from styles/tokens-dtcg/${path.relative(dtcgDir, f).split(path.sep).join('/')}.`));
+      for (const f of schemeFiles) schemeSources.push(...await copyFile(f));
       // The scheme's own value of each rung (brand rebind last), for the window to alias.
       const own = new Map((await fromFiles(schemeFiles)).map((e) => [e.path.join('.'), e.node.$value]));
       colorContexts[scheme] = schemeSources;
@@ -189,14 +197,18 @@ export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defau
         // fallback resolves; their `$value` records what that fallback resolves
         // to, which is the effective value. Where the project's own sets declare
         // the token, the CSS keeps that declaration instead, so it is left out.
-        const entries = leaves(doc).filter(({ path: segs, node }) => {
+        const all = leaves(doc);
+        const entries = all.filter(({ path: segs, node }) => {
           const css = node.$extensions?.[AXIS_EXT]?.css;
           return !(css && baseDeclares.has(segs.join('.')));
         });
         // The default density is the base ladder itself; restating it adds nothing.
+        // An unfiltered mode file is referenced where it lives.
         contexts[mode] = isDefault && spec.axis === 'density'
           ? []
-          : await publish(`axis/${spec.axis}/${mode}.json`, entries, `${spec.axis} = ${mode}: copied from styles/tokens-dtcg/tier-02-semantic/axis/${spec.axis}/${mode}.json.`);
+          : entries.length === all.length
+            ? [sourceRef(file)]
+            : await publish(`generated/${spec.axis}.${mode}.json`, entries, `Generated from tier-02-semantic/axis/${spec.axis}/${mode}.json for ${project}: the tokens ${project}'s own sets declare are left out, as the CSS keeps those declarations.`);
       }
       const def = spec.modes.find((m) => m === 'default' || m === 'full') ?? spec.modes[0];
       modifiers[spec.axis] = {
@@ -212,7 +224,7 @@ export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defau
     for (const [name, mod] of Object.entries(modifiers)) {
       for (const sources of Object.values(mod.contexts)) {
         for (const { $ref } of sources) {
-          const file = path.join(outDir, 'resolver', $ref);
+          const file = path.join(resolverDir, $ref);
           for (const e of leaves(await readJson(file))) {
             const p = e.path.join('.');
             const prior = writers.get(p);
@@ -248,7 +260,7 @@ export async function buildResolvers({ dtcgDir, outDir, projects, schemes, defau
         ...Object.keys(modifiers).map((m) => ({ $ref: `#/modifiers/${m}` })),
       ],
     };
-    const docPath = path.join(outDir, 'resolver', `${project}.resolver.json`);
+    const docPath = path.join(resolverDir, `${project}.resolver.json`);
     await fs.writeFile(docPath, `${JSON.stringify(document, null, 2)}\n`);
     written.push(`${project}.resolver.json (${Object.values(colorContexts).length} color contexts, ${seen.size} sources)`);
   }

@@ -6,7 +6,7 @@
  * Validates, against the official schemas vendored in `scripts/schemas/`:
  *   1. every v3 source file (`tier-01-primitive/`, `tier-02-semantic/`,
  *      `tier-03-recipe/`) against the Format schema;
- *   2. each `styles/dist-v5/resolver/<project>.resolver.json` against the
+ *   2. each `styles/resolver/<project>.resolver.json` against the
  *      Resolver schema;
  *   3. every source file a resolver references against the Format schema,
  *      with nothing stripped.
@@ -15,7 +15,7 @@
  * type for a font style or a text decoration, so those primitives are
  * `$type: "string"`, allowed only in VENDOR_FAMILIES. In the source they are
  * stripped before validation and counted; the resolver keeps them in
- * `*.vendor.json` sources, which may hold nothing else. A vendor-typed token
+ * `*.vendor.json` files (the source's `tier-01-primitive/typography.vendor.json`), which may hold nothing else. A vendor-typed token
  * anywhere else fails, so a new family is a decision, not a drift.
  *
  * The v2 roots (`tier-1/`, `tier-2/`) are compat material (#111) and are not
@@ -30,7 +30,7 @@ import Ajv from 'ajv';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DTCG = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
-const RESOLVER_DIR = join(ROOT, 'libs/al-web-components/styles/dist-v5/resolver');
+const RESOLVER_DIR = join(ROOT, 'libs/al-web-components/styles/resolver');
 const V3_ROOTS = ['tier-01-primitive', 'tier-02-semantic', 'tier-03-recipe'];
 const VENDOR_TYPES = new Set(['string']);
 const VENDOR_FAMILIES = ['primitive.typography.font-style', 'primitive.typography.text-decoration'];

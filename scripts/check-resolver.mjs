@@ -5,7 +5,7 @@
  * decision/dtcg-resolver-is-generated; Mortar's check-resolver, ADR 0008 §3).
  *
  * Two independent engines, one question. Terrazzo's parser resolves each
- * modifier input through `styles/dist-v5/resolver/<project>.resolver.json` the
+ * modifier input through `styles/resolver/<project>.resolver.json` the
  * way any 2025.10 tool would; a headless browser loads the project's bundle
  * (`css/project/<project>.css`) on an element carrying the matching
  * `data-al-*` attributes and reads every `--al-primitive-* / --al-semantic-*`
@@ -34,7 +34,7 @@ import { Logger, defineConfig, parse } from '@terrazzo/parser';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const V5 = join(ROOT, 'libs/al-web-components/styles/dist-v5');
-const RESOLVERS = join(V5, 'resolver');
+const RESOLVERS = join(ROOT, 'libs/al-web-components/styles/resolver');
 const EXT = 'org.altitude.resolver';
 const REM = 16;
 

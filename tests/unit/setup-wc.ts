@@ -11,9 +11,16 @@
  *    `unsafeCSS`, but every one of them reads `var(--al-*)` values that only
  *    exist on `:root`. Without it components lay out at collapsed sizes and a
  *    real pointer click has no hit target to land on.
+ *
+ * 3. The default design system's stylesheet, loaded after main.scss as a page
+ *    loads it. It carries the `[data-al-*]` axis rules (density, contrast,
+ *    motion, shape) since #117, so `<al-theme motion="reduced">` in a test
+ *    behaves as it does on a page. Built by `build:tokens` (CI's unit job runs
+ *    `pnpm run build` first).
  */
 import { afterEach } from 'vitest';
 import '../../libs/al-web-components/styles/main.scss';
+import '../../libs/al-web-components/styles/dist-v5/css/project/altitude.css';
 import { fixtureCleanup } from '@open-wc/testing-helpers';
 
 (globalThis as any).alAutoRegistry = true;
