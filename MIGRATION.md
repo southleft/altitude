@@ -682,6 +682,24 @@ What to change:
   longer white; a surface that must stay white reads
   `--al-semantic-color-background-weaker`. Dark is unchanged apart from the new
   `weaker` rung. [`.altitude/AXES.md`](./.altitude/AXES.md) §2.4-2.5.
+- **Every axis is a `data-al-*` attribute.** `data-al-density`,
+  `data-al-motion` and `data-al-shape` work on any element, like
+  `data-al-mode` and `data-al-contrast`; `<al-theme>` mirrors its props onto
+  them. An explicit `default` resets a region. Server-rendered pages serialize
+  each mirror beside its prop.
+
+### The token source is DTCG 2025.10 (only if you read the JSON)
+
+`@southleft/al-web-components/tokens-dtcg/*` now uses the DTCG 2025.10
+Format's value forms: colours are `{ colorSpace, components, hex }`
+objects, dimensions and durations `{ value, unit }`, numbers JSON numbers,
+font weights numbers, shadows `offsetX`/`offsetY`/`inset`, and a translucent
+colour a composed colour (`components` by `$ref` plus `alpha`). The CSS
+custom properties, `tokens.json` and every built file are unchanged. A tool
+that parsed the old strings (`"16px"`, `"#f0f7ff"`) reads the objects
+instead, or uses `@southleft/al-web-components/cli/lib/token-value.mjs`,
+which reads both. [`.altitude/TOKENS.md`](./.altitude/TOKENS.md)
+§ "DTCG 2025.10 format".
 
 ### Every v2 name
 

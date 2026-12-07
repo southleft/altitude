@@ -24,6 +24,7 @@
  * recipe file, a new axis) renders with no edit here. The few ORDER arrays
  * below decide order only, never membership — same rule as tokens.mjs.
  */
+import { legacyLeaf } from '../../../../libs/al-web-components/cli/lib/token-value.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
@@ -62,7 +63,9 @@ function leaves(node, segs = [], out = []) {
     if (key.startsWith('$') || !child || typeof child !== 'object') continue;
     const at = [...segs, key];
     if (isLeaf(child)) {
-      out.push({ path: at.join('.'), segs: at, value: child.$value, type: child.$type, ext: child.$extensions ?? {} });
+      // Shown as the CSS text the build emits (the source is DTCG 2025.10 objects).
+      const leaf = legacyLeaf(child);
+      out.push({ path: at.join('.'), segs: at, value: leaf.$value, type: child.$type, ext: leaf.$extensions ?? {} });
     } else {
       leaves(child, at, out);
     }
@@ -220,7 +223,10 @@ function axisOwnership() {
       for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, 'axis', axis, file)))) {
         if (!owned.has(leaf.path)) owned.set(leaf.path, {});
         const byAxis = owned.get(leaf.path);
-        (byAxis[axis] ??= {})[mode] = leaf.value;
+        // A composite (a motion transition) reads as its parts, not "[object Object]".
+        (byAxis[axis] ??= {})[mode] = leaf.value && typeof leaf.value === 'object' && !Array.isArray(leaf.value)
+          ? `(${Object.entries(leaf.value).map(([k, v]) => `${k} ${v}`).join(', ')})`
+          : leaf.value;
       }
     }
   }

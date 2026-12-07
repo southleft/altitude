@@ -16,6 +16,7 @@
  */
 import { isTokenLeaf } from '../../lib/dtcg-token.mjs';
 import { recipeSlots } from './recipes.mjs';
+import { readComposedColor, readNumber, readUnitValue } from '../../../libs/al-web-components/cli/lib/token-value.mjs';
 
 export const CHECKS = [
   'tier-root',
@@ -67,7 +68,18 @@ function walk(node, path, out) {
 }
 
 function refsOf(value) {
-  return [...JSON.stringify(value).matchAll(REF)].map((m) => m[1]);
+  // A composed colour references its base through a property-level `$ref`
+  // (DTCG 2025.10 Format §7.3), not a curly-brace alias.
+  const composed = readComposedColor(value);
+  // Only strings carry curly-brace aliases; a 2025.10 object value's own
+  // braces are not references.
+  const strings = [];
+  const collect = (v) => {
+    if (typeof v === 'string') strings.push(v);
+    else if (v && typeof v === 'object') for (const x of Object.values(v)) collect(x);
+  };
+  collect(value);
+  return strings.flatMap((str) => [...str.matchAll(REF)].map((m) => m[1])).concat(composed ? [composed.base] : []);
 }
 
 function isRaw(value) {
@@ -75,13 +87,11 @@ function isRaw(value) {
 }
 
 function numeric(value) {
-  if (typeof value === 'number') return value;
-  if (value && typeof value === 'object' && typeof value.value === 'number') return value.value;
-  if (typeof value !== 'string') return null;
-  const m = value.match(/^(-?\d*\.?\d+)(px|rem|ms|s|%)?$/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return m[2] === 's' ? n * 1000 : n;
+  const n = readNumber(value);
+  if (n !== null) return n;
+  const u = readUnitValue(value);
+  if (!u || !['', 'px', 'rem', 'ms', 's', '%'].includes(u.unit)) return null;
+  return u.unit === 's' ? u.value * 1000 : u.value;
 }
 
 /** v2 spells ramps without the tier root and family folders. Removed with the v2 roots (TOK-24). */
@@ -143,7 +153,7 @@ export function validate({ files, grammar }) {
     if (!home) continue;
     const rule = grammar.tiers[home];
     const refs = refsOf(t.node.$value);
-    const composed = t.node.$extensions?.['com.figma.expression']?.function === 'COMPOSE_COLOR';
+    const composed = readComposedColor(t.node.$value) !== null;
     if (rule.rawValues === false && isRaw(t.node.$value) && !(rule.rawValueExceptions ?? []).includes(t.node.$value)) {
       fail('tier-boundary', t.file, t.path, `raw value ${JSON.stringify(t.node.$value)} in tier ${rule.tier}; alias a tier-${rule.tier - 1} token`);
     }
@@ -375,21 +385,22 @@ export function validate({ files, grammar }) {
   }
 
   // ---- composed-color ----------------------------------------------------
+  // A composed colour is the DTCG 2025.10 form (lore decision/no-alpha-primitives,
+  // amended 2026-12-07): `components` a property-level `$ref` to one colour
+  // token, `alpha` a literal 0-1. The Figma-only `com.figma.expression`
+  // COMPOSE_COLOR extension is retired from the source; the Figma sync derives
+  // it at its boundary.
   for (const t of tokens) {
-    const e = t.node.$extensions?.['com.figma.expression'];
-    if (!e) continue;
-    if (e.function !== 'COMPOSE_COLOR') {
-      fail('composed-color', t.file, t.path, `unknown expression function "${e.function}"`);
-      continue;
+    if (t.node.$extensions?.['com.figma.expression']) {
+      fail('composed-color', t.file, t.path, 'com.figma.expression is retired from the source; write the colour as a 2025.10 composed colour');
     }
-    if (t.node.$type !== 'color') fail('composed-color', t.file, t.path, 'COMPOSE_COLOR on a token that is not a colour');
-    const refs = refsOf(t.node.$value);
-    if (refs.length !== 1 || !/^\{[^{}]+\}$/.test(String(t.node.$value))) fail('composed-color', t.file, t.path, 'base must be exactly one colour alias');
-    if (typeof e.alpha !== 'number' || e.alpha < 0 || e.alpha > 100) fail('composed-color', t.file, t.path, `alpha must be 0-100, found ${JSON.stringify(e.alpha)}`);
-    if (e.alphaReference !== undefined) {
-      const ref = String(e.alphaReference).match(/^\{([^{}]+)\}$/)?.[1];
-      if (!ref || !definedIn.has(ref)) fail('composed-color', t.file, t.path, `alphaReference ${JSON.stringify(e.alphaReference)} does not resolve`);
-    }
+    const composed = readComposedColor(t.node.$value);
+    if (!composed) continue;
+    if (t.node.$type !== 'color') fail('composed-color', t.file, t.path, 'a composed colour on a token that is not a colour');
+    const base = definedIn.get(composed.base);
+    if (!base) fail('composed-color', t.file, t.path, `base {${composed.base}} does not resolve`);
+    else if (base.node.$type !== 'color') fail('composed-color', t.file, t.path, `base {${composed.base}} is not a colour`);
+    if (composed.alpha < 0 || composed.alpha > 1) fail('composed-color', t.file, t.path, `alpha must be 0-1, found ${composed.alpha}`);
   }
   for (const t of tokens) {
     for (const [pattern, why] of Object.entries(grammar.primitive.forbidden)) {

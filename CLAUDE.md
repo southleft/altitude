@@ -82,9 +82,9 @@ no longer emits one.
 
 ### Design Tokens
 - **Edit `libs/al-web-components/styles/tokens-dtcg/**.json`** — the tracked, hand-authored
-  **DTCG** tree (`$value`/`$type`), the only token source you edit, and public API (the
-  `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and its
-  converter `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
+  **DTCG 2025.10** tree (read via `cli/lib/token-value.mjs`), the only token source and public API (the
+  `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and
+  `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
   FROM these tokens (`pnpm run parity:tokens-plan`, renaming variables in place), never the reverse.
 - **Every token carries two types:** `$type` (the DTCG type, deliberately coarse — `sizing`,
   `spacing`, `borderRadius`, `borderWidth`, `fontSizes` and `lineHeights` all collapse to
@@ -95,7 +95,7 @@ no longer emits one.
   types every token carries").
 - Adding a token by hand: set `$value`, `$type` **and** the `cssType` extension, then run
   `pnpm run generate:token-metadata` to fill in the derived metadata.
-- Built via **Style Dictionary v5** to CSS custom properties, JSON, and TypeScript types. Tiers:
+- Built via **Style Dictionary v5** to CSS custom properties, JSON and TypeScript types. Tiers:
   tier-1 (primitives), tier-2 (semantic `theme.*` tokens, plus the `theme/<mode>/`, `axis/<axis>/`
   and `brand/<brand>/` sets), tier-3 (theme-level aliases such as the header surfaces and the
   focus ring).

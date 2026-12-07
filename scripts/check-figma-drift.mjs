@@ -75,6 +75,7 @@ import { fileURLToPath } from 'node:url';
 import { normHex, rgbaToHex } from './lib/color.mjs';
 import { adaptFigmaConsoleExport, isFigmaConsoleExport, isStyleTypedCodeEntry } from './lib/figma-export-adapter.mjs';
 import { notCreatedReason } from './lib/token-variables.mjs';
+import { legacyLeaf } from '../libs/al-web-components/cli/lib/token-value.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -173,8 +174,10 @@ function isTokenNode(node) {
 function flattenTokenTree(node, prefix, ctx, file, out) {
   if (node === null || typeof node !== 'object') return;
   if (isTokenNode(node)) {
-    const value = '$value' in node ? node.$value : node.value;
-    const type = '$type' in node ? node.$type : node.type;
+    // The code side compares as the pre-2025.10 text the Figma rules expect.
+    const leaf = '$value' in node ? legacyLeaf(node) : node;
+    const value = '$value' in leaf ? leaf.$value : leaf.value;
+    const type = '$type' in leaf ? leaf.$type : leaf.type;
     out.push({ path: prefix, value, type, file, ...ctx });
     return;
   }

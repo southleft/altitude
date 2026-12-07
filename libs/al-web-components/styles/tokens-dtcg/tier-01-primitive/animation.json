@@ -3,7 +3,10 @@
     "animation": {
       "duration": {
         "0": {
-          "$value": "0s",
+          "$value": {
+            "value": 0,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -27,7 +30,10 @@
           }
         },
         "100": {
-          "$value": "0.1s",
+          "$value": {
+            "value": 0.1,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -51,7 +57,10 @@
           }
         },
         "200": {
-          "$value": "0.2s",
+          "$value": {
+            "value": 0.2,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -75,7 +84,10 @@
           }
         },
         "300": {
-          "$value": "0.3s",
+          "$value": {
+            "value": 0.3,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -99,7 +111,10 @@
           }
         },
         "400": {
-          "$value": "0.4s",
+          "$value": {
+            "value": 0.4,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -123,7 +138,10 @@
           }
         },
         "600": {
-          "$value": "0.6s",
+          "$value": {
+            "value": 0.6,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -147,7 +165,10 @@
           }
         },
         "800": {
-          "$value": "0.8s",
+          "$value": {
+            "value": 0.8,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -171,7 +192,10 @@
           }
         },
         "1200": {
-          "$value": "1.2s",
+          "$value": {
+            "value": 1.2,
+            "unit": "s"
+          },
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -197,8 +221,13 @@
       },
       "easing": {
         "ease": {
-          "$value": "ease",
-          "$type": "other",
+          "$value": [
+            0.25,
+            0.1,
+            0.25,
+            1
+          ],
+          "$type": "cubicBezier",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "other"
@@ -221,8 +250,13 @@
           }
         },
         "linear": {
-          "$value": "linear",
-          "$type": "other",
+          "$value": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "$type": "cubicBezier",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "other"

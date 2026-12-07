@@ -10,6 +10,7 @@
 //
 // Both are read-only inputs. This module never writes to either.
 
+import { legacyLeaf } from '../../../al-web-components/cli/lib/token-value.mjs';
 import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,7 +36,8 @@ export function loadFlatTokens() {
 /** Recursively flatten a DTCG token tree into {name, value, type} leaves. */
 function flattenDtcg(node, pathSegs, out) {
   if (node && typeof node === 'object' && '$value' in node) {
-    out.push({ name: nameFromSegments(pathSegs), value: node.$value, type: node.$type });
+    // The CSS text an agent writes, not the DTCG 2025.10 object the source holds.
+    out.push({ name: nameFromSegments(pathSegs), value: legacyLeaf(node).$value, type: node.$type });
     return;
   }
   if (!node || typeof node !== 'object') return;

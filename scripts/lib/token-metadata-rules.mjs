@@ -228,7 +228,7 @@ const semanticColourRules = () => {
       `Tier-2 text and icon colour on the neutral ladder, ${LADDER}. content.@ is body copy, content.weak secondary text.`,
     'semantic.color.border':
       `Tier-2 border and divider colour on the neutral ladder, ${LADDER}; plus focus-ring, the focus indicator (draw it with the focus-ring recipe).`,
-    'semantic.color.shadow': 'Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR).',
+    'semantic.color.shadow': 'Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10).',
     'semantic.color.transparent': 'Tier-2 translucent fills: none (no fill), weak (a light wash), backdrop (the scrim behind a modal).',
     'semantic.color.data-viz': 'Polarity and de-emphasis mark colours for charts: positive, negative, muted.',
     'semantic.color.data-viz.categorical': 'Series identity colours for charts, slots 1-8, assigned in order and never cycled. Slot 1 is the brand primary.',

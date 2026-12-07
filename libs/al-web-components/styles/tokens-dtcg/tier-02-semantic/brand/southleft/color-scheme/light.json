@@ -659,21 +659,23 @@
       },
       "shadow": {
         "@": {
-          "$value": "{primitive.color.neutral.light.200}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/light/200/$value/components"
+            },
+            "alpha": 0.3
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 30
-            },
             "org.altitude.brand": {
               "reason": "Southleft shadows are a light neutral tint, not near-black."
             },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [

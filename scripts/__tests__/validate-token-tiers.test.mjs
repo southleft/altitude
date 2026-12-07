@@ -13,6 +13,7 @@
  *
  * Run: node scripts/__tests__/validate-token-tiers.test.mjs
  */
+import { composedColor } from '../../libs/al-web-components/cli/lib/token-value.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -58,9 +59,8 @@ function good() {
           background: { '@': color('{primitive.color.neutral.0}'), danger: { '@': color('{primitive.color.neutral.500}') } },
           content: { on: { danger: { '@': color('{primitive.color.neutral.0}') } } },
           interaction: {
-            hover: { '@': color('{primitive.color.neutral.1000}', {
-              'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8, alphaReference: '{semantic.opacity.hover}' },
-            }) },
+            // A composed colour, DTCG 2025.10 Format §7.3: components by $ref, literal alpha.
+            hover: { '@': color(composedColor('primitive.color.neutral.1000', 0.08)) },
           },
         },
       },
@@ -71,9 +71,8 @@ function good() {
           background: { '@': color('{primitive.color.neutral.1000}'), danger: { '@': color('{primitive.color.neutral.500}') } },
           content: { on: { danger: { '@': color('{primitive.color.neutral.1000}') } } },
           interaction: {
-            hover: { '@': color('{primitive.color.neutral.0}', {
-              'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8, alphaReference: '{semantic.opacity.hover}' },
-            }) },
+            // A composed colour, DTCG 2025.10 Format §7.3: components by $ref, literal alpha.
+            hover: { '@': color(composedColor('primitive.color.neutral.0', 0.08)) },
           },
         },
       },
@@ -259,19 +258,19 @@ console.log('\nname-collision');
 
 console.log('\ncomposed-color');
 {
-  const set = (f, e, value) => {
+  const set = (f, value, ext) => {
     const t = f['tier-02-semantic/color-scheme/light.json'].semantic.color.interaction.hover['@'];
-    if (value) t.$value = value;
-    t.$extensions['com.figma.expression'] = e;
+    t.$value = value;
+    if (ext) t.$extensions = { ...t.$extensions, ...ext };
   };
-  let r = run((f) => set(f, { function: 'COMPOSE_COLOR', alpha: 140 }));
-  ok(hit(r, 'composed-color', /alpha must be 0-100/), 'alpha out of range fails');
-  r = run((f) => set(f, { function: 'COMPOSE_COLOR', alpha: 8, alphaReference: '{semantic.opacity.nope}' }));
-  ok(hit(r, 'composed-color', /does not resolve/), 'a dangling alphaReference fails');
-  r = run((f) => set(f, { function: 'MIX', alpha: 8 }));
-  ok(hit(r, 'composed-color', /unknown expression function/), 'an unknown expression function fails');
-  r = run((f) => set(f, { function: 'COMPOSE_COLOR', alpha: 8 }, '#000000'));
-  ok(hit(r, 'composed-color', /exactly one colour alias/), 'a raw base colour fails');
+  let r = run((f) => set(f, composedColor('primitive.color.neutral.1000', 1.4)));
+  ok(hit(r, 'composed-color', /alpha must be 0-1/), 'alpha out of range fails');
+  r = run((f) => set(f, composedColor('primitive.color.neutral.nope', 0.08)));
+  ok(hit(r, 'composed-color', /does not resolve/), 'a dangling base fails');
+  r = run((f) => set(f, composedColor('semantic.opacity.hover', 0.08)));
+  ok(hit(r, 'composed-color', /is not a colour/), 'a base that is not a colour fails');
+  r = run((f) => set(f, '{primitive.color.neutral.1000}', { 'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8 } }));
+  ok(hit(r, 'composed-color', /retired from the source/), 'the retired COMPOSE_COLOR extension fails');
 }
 
 console.log('\nrecipe-integrity');

@@ -21,6 +21,7 @@
  * needs a brand's values must read the BUILT brand bundle instead.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { legacyLeaf } from '../../libs/al-web-components/cli/lib/token-value.mjs';
 import { join, relative, sep } from 'node:path';
 
 import { authoredType, dtcgType, isTokenLeaf } from './dtcg-token.mjs';
@@ -79,7 +80,10 @@ export function loadTokenIndex({ tokensDir }) {
       continue;
     }
     const tree = JSON.parse(readFileSync(file, 'utf8'));
-    for (const [path, leaf] of flatten(tree, '', [])) {
+    // Leaves are read in the pre-2025.10 form the Figma rules were written for
+    // (CSS text, composed colours as alias + COMPOSE_COLOR), through the same
+    // shared function the token build uses.
+    for (const [path, leaf] of flatten(tree, '', []).map(([p, l]) => [p, legacyLeaf(l)])) {
       if (ctx.kind === 'axis') {
         if (!axis.has(path)) axis.set(path, []);
         axis.get(path).push({ axis: ctx.axis, mode: ctx.mode, file: rel });

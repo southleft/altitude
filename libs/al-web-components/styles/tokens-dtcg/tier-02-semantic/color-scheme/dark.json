@@ -1351,15 +1351,17 @@
       },
       "transparent": {
         "weak": {
-          "$value": "{primitive.color.neutral.dark.0}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/dark/0/$value/components"
+            },
+            "alpha": 0.1
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
-            },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 10
             },
             "org.primer.llm": {
               "usage": "Tier-2 translucent fills: none (no fill), weak (a light wash), backdrop (the scrim behind a modal)."
@@ -1429,15 +1431,17 @@
           }
         },
         "backdrop": {
-          "$value": "{primitive.color.neutral.dark.950}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/dark/950/$value/components"
+            },
+            "alpha": 0.8
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
-            },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 80
             },
             "org.primer.llm": {
               "usage": "Tier-2 translucent fills: none (no fill), weak (a light wash), backdrop (the scrim behind a modal)."
@@ -2946,15 +2950,17 @@
             }
           },
           "weak": {
-            "$value": "{primitive.color.brand.primary.500}",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": {
+                "$ref": "#/primitive/color/brand/primary/500/$value/components"
+              },
+              "alpha": 0.3
+            },
             "$type": "color",
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
-              },
-              "com.figma.expression": {
-                "function": "COMPOSE_COLOR",
-                "alpha": 30
               },
               "org.primer.llm": {
                 "usage": "Tier-2 primary border colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value."
@@ -4113,18 +4119,20 @@
       },
       "shadow": {
         "@": {
-          "$value": "{primitive.color.neutral.dark.950}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/dark/950/$value/components"
+            },
+            "alpha": 0.6
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 60
-            },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -4154,18 +4162,20 @@
           }
         },
         "strong": {
-          "$value": "{primitive.color.neutral.dark.950}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/dark/950/$value/components"
+            },
+            "alpha": 0.6
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 60
-            },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -4195,18 +4205,20 @@
           }
         },
         "weak": {
-          "$value": "{primitive.color.neutral.dark.200}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/dark/200/$value/components"
+            },
+            "alpha": 0.3
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 30
-            },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -4236,18 +4248,20 @@
           }
         },
         "neutral": {
-          "$value": "{primitive.color.neutral.dark.0}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/neutral/dark/0/$value/components"
+            },
+            "alpha": 0.3
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 30
-            },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -4277,18 +4291,20 @@
           }
         },
         "primary": {
-          "$value": "{primitive.color.brand.primary.100}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/brand/primary/100/$value/components"
+            },
+            "alpha": 0.3
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 30
-            },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -4318,18 +4334,20 @@
           }
         },
         "secondary": {
-          "$value": "{primitive.color.brand.secondary.100}",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": {
+              "$ref": "#/primitive/color/brand/secondary/100/$value/components"
+            },
+            "alpha": 0.3
+          },
           "$type": "color",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "color"
             },
-            "com.figma.expression": {
-              "function": "COMPOSE_COLOR",
-              "alpha": 30
-            },
             "org.primer.llm": {
-              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent (COMPOSE_COLOR)."
+              "usage": "Tier-2 shadow tint: @, weak, strong, plus neutral / primary / secondary tints. Translucent: a composed colour, its base by `$ref` plus a literal alpha (DTCG 2025.10)."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -4960,16 +4978,18 @@
       "interaction": {
         "hover": {
           "@": {
-            "$value": "{primitive.color.neutral.dark.0}",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": {
+                "$ref": "#/primitive/color/neutral/dark/0/$value/components"
+              },
+              "alpha": 0.05
+            },
             "$type": "color",
             "$description": "Hover film laid over any fill: `@` darkens on light surfaces / lightens on dark (Mortar interaction.hover), `weak` is the opposite film for filled or inverted surfaces.",
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
-              },
-              "com.figma.expression": {
-                "function": "COMPOSE_COLOR",
-                "alpha": 5
               },
               "org.primer.llm": {
                 "usage": "Hover film laid over any fill (never a step up the emphasis ladder): @ darkens a light surface or lightens a dark one; weak is the opposite film for filled surfaces."
@@ -5002,16 +5022,18 @@
             }
           },
           "weak": {
-            "$value": "{primitive.color.neutral.dark.1000}",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": {
+                "$ref": "#/primitive/color/neutral/dark/1000/$value/components"
+              },
+              "alpha": 0.2
+            },
             "$type": "color",
             "$description": "Hover film laid over any fill: `@` darkens on light surfaces / lightens on dark (Mortar interaction.hover), `weak` is the opposite film for filled or inverted surfaces.",
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
-              },
-              "com.figma.expression": {
-                "function": "COMPOSE_COLOR",
-                "alpha": 20
               },
               "org.primer.llm": {
                 "usage": "Hover film laid over any fill (never a step up the emphasis ladder): @ darkens a light surface or lightens a dark one; weak is the opposite film for filled surfaces."
@@ -5046,16 +5068,18 @@
         },
         "pressed": {
           "@": {
-            "$value": "{primitive.color.neutral.dark.0}",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": {
+                "$ref": "#/primitive/color/neutral/dark/0/$value/components"
+              },
+              "alpha": 0.2
+            },
             "$type": "color",
             "$description": "Pressed film laid over any fill; same `@` / `weak` pairing as hover, stronger.",
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
-              },
-              "com.figma.expression": {
-                "function": "COMPOSE_COLOR",
-                "alpha": 20
               },
               "org.primer.llm": {
                 "usage": "Pressed film laid over any fill: same @ / weak pairing as hover, stronger."
@@ -5088,16 +5112,18 @@
             }
           },
           "weak": {
-            "$value": "{primitive.color.neutral.dark.1000}",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": {
+                "$ref": "#/primitive/color/neutral/dark/1000/$value/components"
+              },
+              "alpha": 0.3
+            },
             "$type": "color",
             "$description": "Pressed film laid over any fill; same `@` / `weak` pairing as hover, stronger.",
             "$extensions": {
               "org.altitude.token": {
                 "cssType": "color"
-              },
-              "com.figma.expression": {
-                "function": "COMPOSE_COLOR",
-                "alpha": 30
               },
               "org.primer.llm": {
                 "usage": "Pressed film laid over any fill: same @ / weak pairing as hover, stronger."

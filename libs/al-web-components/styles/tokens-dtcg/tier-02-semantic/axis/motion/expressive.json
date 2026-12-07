@@ -186,7 +186,10 @@
         "hover": {
           "$value": {
             "duration": "{semantic.animation.duration.fast}",
-            "delay": "0s",
+            "delay": {
+              "value": 0,
+              "unit": "s"
+            },
             "timingFunction": "{semantic.animation.easing.standard}"
           },
           "$type": "transition",
@@ -216,7 +219,10 @@
         "expand": {
           "$value": {
             "duration": "{semantic.animation.duration.base}",
-            "delay": "0s",
+            "delay": {
+              "value": 0,
+              "unit": "s"
+            },
             "timingFunction": "{semantic.animation.easing.standard}"
           },
           "$type": "transition",
@@ -246,7 +252,10 @@
         "overlay": {
           "$value": {
             "duration": "{semantic.animation.duration.slow}",
-            "delay": "0s",
+            "delay": {
+              "value": 0,
+              "unit": "s"
+            },
             "timingFunction": "{semantic.animation.easing.standard}"
           },
           "$type": "transition",
@@ -276,7 +285,10 @@
         "emphasis": {
           "$value": {
             "duration": "{semantic.animation.duration.base}",
-            "delay": "0s",
+            "delay": {
+              "value": 0,
+              "unit": "s"
+            },
             "timingFunction": "{semantic.animation.easing.emphasized}"
           },
           "$type": "transition",

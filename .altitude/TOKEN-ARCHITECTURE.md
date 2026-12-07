@@ -98,24 +98,25 @@ Semantic tokens are the public variable API.
 
 ### Translucent colours
 
-Authored exactly as Workiva's `unify-tokens-next` does, which is proven against
-Figma: the `$value` is one colour alias, and the alpha is an expression.
+A DTCG 2025.10 composed colour (Format §7.3), as Mortar authors it: the
+`components` are a property-level `$ref` to one solid colour token, the
+`alpha` is a literal 0-1. A stock 2025.10 resolver computes the translucent
+value itself, scheme overrides of the base included.
 
 ```json
 "hover": {
   "$type": "color",
-  "$value": "{primitive.color.neutral.light.1000}",
-  "$extensions": {
-    "com.figma.expression": {
-      "function": "COMPOSE_COLOR",
-      "alpha": 8,
-      "alphaReference": "{semantic.opacity.hover}"
-    }
+  "$value": {
+    "colorSpace": "srgb",
+    "components": { "$ref": "#/primitive/color/neutral/light/1000/$value/components" },
+    "alpha": 0.08
   }
 }
 ```
 
-The build emits the alpha-applied colour; Figma receives an alias with opacity.
+The build emits the alpha-applied colour; Figma receives an alias with
+opacity, derived at the sync boundary (until 2026-12-07 the source carried
+Workiva's `com.figma.expression` COMPOSE_COLOR extension instead).
 Backdrops, shadow colours and the interaction films all use this. There is no
 ramp of pre-mixed alpha colours.
 

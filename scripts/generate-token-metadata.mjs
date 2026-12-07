@@ -188,7 +188,11 @@ function annotate(node, segs, ctx) {
     // during the tokens/ -> tokens-dtcg/ flip; authored by hand thereafter.
     // Vocabulary: the keys of TYPE_CSS_PROPERTIES in lib/token-metadata-rules.mjs.
     const cssType = existing['org.altitude.token']?.cssType;
-    if (cssType) ext['org.altitude.token'] = { cssType };
+    // `cssUnit` is authored too: the CSS unit of a `number` the DTCG 2025.10
+    // Format has no unit for (`%` tracking and radius; lore
+    // decision/percent-tracking-is-a-number). Dropping it would emit `1` for `1%`.
+    const cssUnit = existing['org.altitude.token']?.cssUnit;
+    if (cssType) ext['org.altitude.token'] = { cssType, ...(cssUnit ? { cssUnit } : {}) };
 
     // AXIS EMISSION INTENT — identity data too, carried verbatim. Only tokens
     // under `tier-2/axis/<axis>/<mode>.json` carry it: `{ "css": "initial" }`
@@ -203,14 +207,11 @@ function annotate(node, segs, ctx) {
     // (.altitude/TOKEN-ARCHITECTURE.md), carried verbatim for the same reason:
     //   org.altitude.ramp     { generated: true } marks a ramp rung whose value
     //                         scripts/tokens/gen-color-ramps.mjs derives
-    //   com.figma.expression  { function: "COMPOSE_COLOR", alpha } makes a
-    //                         translucent colour (the Workiva convention); the
-    //                         emitted value changes if it is dropped
     //   org.altitude.brand    { reason } on a brand's tier-2 rebind; required
     //                         by check:token-tiers (brand-rebind)
     //   org.altitude.recipe   { property, fallback, negate } on a Tier 3 slot;
     //                         the generated mixins change if it is dropped
-    for (const key of ['org.altitude.ramp', 'com.figma.expression', 'org.altitude.brand', 'org.altitude.recipe']) {
+    for (const key of ['org.altitude.ramp', 'org.altitude.brand', 'org.altitude.recipe']) {
       if (existing[key]) ext[key] = existing[key];
     }
 

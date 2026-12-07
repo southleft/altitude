@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 import { usesReferences, getReferences } from 'style-dictionary/utils';
+import { legacyLeaf, readFontWeight } from '../cli/lib/token-value.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SD_ROOT = __dirname; // .../libs/al-web-components/styles
@@ -81,7 +82,7 @@ function formatBoxShadowValue(value) {
 
 const unknownFontWeights = new Set();
 function formatFontWeightValue(value) {
-  const mapped = FONT_WEIGHTS[value];
+  const mapped = FONT_WEIGHTS[value] ?? readFontWeight(value) ?? undefined;
   if (mapped === undefined && !unknownFontWeights.has(value)) {
     unknownFontWeights.add(value);
     console.warn(`[tokens:v5] unknown font weight "${value}" -> falling back to ${themeFontWeightRegular}. Add it to FONT_WEIGHTS.`);
@@ -320,6 +321,46 @@ StyleDictionary.registerTransform({
     return GENERIC_FAMILY.test(v) ? v : `${v}, ${themeFontFamilyFallback}`;
   },
 });
+
+/*
+ * DTCG 2025.10 -> the text the transforms and formats below were written for.
+ *
+ * The source is in the 2025.10 Format's object forms (lore
+ * decision/dtcg-resolver-is-generated): `{ value, unit }`, colour objects,
+ * JSON numbers, `offsetX`/`offsetY` shadows, composed colours as a
+ * property-level `$ref` plus a literal alpha. This preprocessor renders each
+ * back to the exact text the pre-2025.10 source held, through the one shared
+ * reader (`cli/lib/token-value.mjs`, `legacyLeaf()`), before any transform runs. So every
+ * transform and format here is untouched and the emitted CSS is byte-identical
+ * by construction; the source syntax matters in this one place.
+ *
+ *   composed colour  -> `{base}` alias + the `com.figma.expression`
+ *                       COMPOSE_COLOR marker (alpha 0-100) `color/compose`
+ *                       already reads
+ *   shadow layers    -> `x` / `y` / `type`, as `formatBoxShadowValue` reads
+ *   transition       -> each sub-value as text
+ *   everything else  -> `cssValue()` (a `number` with a cssUnit extension
+ *                       renders `1%`, a colour with alpha `#rrggbbaa`)
+ */
+StyleDictionary.registerPreprocessor({
+  name: 'dtcg-2025-text',
+  preprocessor: (dictionary) => {
+    const walk = (node, inherited) => {
+      if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+      const type = node.$type ?? inherited;
+      if ('$value' in node) {
+        const legacy = legacyLeaf(node, type);
+        node.$value = legacy.$value;
+        if (legacy.$extensions) node.$extensions = legacy.$extensions;
+        return;
+      }
+      for (const [k, v] of Object.entries(node)) if (!k.startsWith('$')) walk(v, type);
+    };
+    walk(dictionary, undefined);
+    return dictionary;
+  },
+});
+const PREPROCESSORS = ['dtcg-2025-text'];
 
 StyleDictionary.registerTransformGroup({ name: 'css-v3-shape', transforms: V3_SHAPE_TRANSFORMS });
 StyleDictionary.registerTransformGroup({ name: 'scss-v3-shape', transforms: V3_SHAPE_TRANSFORMS });
@@ -615,6 +656,7 @@ const themeConfig = (themeName, { withCore = false } = {}) => {
   }
   return {
     usesDtcg: true,
+    preprocessors: PREPROCESSORS,
     log: { verbosity: 'silent', warnings: 'disabled' },
     source: themeSources(themeName),
     platforms,
@@ -679,6 +721,7 @@ const brandSources = (brandName, themeName) => {
 
 const brandConfig = (themeName, brandName) => ({
   usesDtcg: true,
+  preprocessors: PREPROCESSORS,
   log: { verbosity: 'verbose' },
   include: brandIncludes(themeName),
   source: brandSources(brandName, themeName),
@@ -971,6 +1014,7 @@ async function buildAxes({ baseSources }) {
   // The base `:root` build, to prove each DEFAULT mode says what :root says.
   const baseSd = new StyleDictionary({
     usesDtcg: true,
+    preprocessors: PREPROCESSORS,
     log: { verbosity: 'silent', warnings: 'disabled' },
     source: baseSources,
     platforms: { axis: { transformGroup: 'css-v3-shape' } },
@@ -1011,6 +1055,7 @@ async function buildAxes({ baseSources }) {
 
       const sd = new StyleDictionary({
         usesDtcg: true,
+        preprocessors: PREPROCESSORS,
         log: { verbosity: 'silent', warnings: 'disabled' },
         include: baseSources,
         source: [file],
@@ -1326,6 +1371,7 @@ async function build() {
       : { source: themeSources(theme) };
     const sd = new StyleDictionary({
       usesDtcg: true,
+      preprocessors: PREPROCESSORS,
       log: { verbosity: 'silent', warnings: 'disabled' },
       ...cfg,
       platforms: hostPlatform(destination, selector, narrowing),

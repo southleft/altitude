@@ -41,7 +41,7 @@
 
 | Stage | Path | Notes |
 |---|---|---|
-| Editable source | `libs/al-web-components/styles/tokens-dtcg/**.json` | DTCG `$value`/`$type`. Tracked, hand-authored. **This is what you edit** — there is no other token source. Also published as the package's `./tokens-dtcg/*` subpath export, so it is public API. |
+| Editable source | `libs/al-web-components/styles/tokens-dtcg/**.json` | DTCG 2025.10 Format (§ "DTCG 2025.10 format" below). Tracked, hand-authored. **This is what you edit** — there is no other token source. Also published as the package's `./tokens-dtcg/*` subpath export, so it is public API. |
 | Build config | `libs/al-web-components/styles/tokens-config.v5.mjs` | The sole config. Its `themes` and `brands` arrays decide which files are emitted; its `AXES` table decides which selector each axis mode is written under. |
 | Axis mode files | `libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` | `density`, `contrast`, `motion`, `shape` — one file per `data-al-<axis>` value. Outside every `:root` build; emitted as `[data-al-<axis>]` rules in every project bundle and recorded in `dist-v5/axes.json`. |
 | Primary output | `libs/al-web-components/styles/dist-v5/` | What Style Dictionary actually writes. Wiped and rebuilt on every run. |
@@ -103,8 +103,9 @@ goes through one emitter, `emitPairs()`, which applies three rules:
   has moved is emitted beside its successor with the same value text (not
   `var()`, so mode blocks still restate it), and skipped while its v2 token
   still exists.
-- **`COMPOSE_COLOR`.** A translucent colour emits its base at its alpha: hex8
-  when the base is a primitive, `color-mix()` over the variable otherwise.
+- **Composed colours.** A translucent colour (a DTCG 2025.10 composed colour,
+  its base by `$ref`) emits its base at its alpha: hex8 when the base is a
+  primitive, `color-mix()` over the variable otherwise.
 
 The refactor was verified byte-identical against the previous `dist-v5/`.
 
@@ -210,8 +211,9 @@ neutral ramps whole in `tier-01-primitive/brand/southleft/color.json`.
   is derived from its authored neighbours by `scripts/tokens/gen-color-ramps.mjs`
   (OKLab mix; white stands in at 0, black at 1000). Retune an authored rung,
   then run it; `pnpm run check:color-ramps` fails when a generated rung is stale.
-- **No alpha primitives.** The 17 tokens that read one are now `COMPOSE_COLOR`
-  on the solid rung (Workiva convention); the `color/compose` transform emits
+- **No alpha primitives.** The 17 tokens that read one are now composed colours
+  on the solid rung (authored as Workiva's COMPOSE_COLOR until 2026-12-07, now
+  the DTCG 2025.10 form); the `color/compose` transform emits
   `rgba()` and is transitive, so a box-shadow naming a shadow colour keeps the
   alpha. One value moved on purpose: `--al-theme-color-shadow-light` (its alpha
   primitive was not rung 300; see `.altitude/token-equivalence-allowlist.json`).
@@ -269,27 +271,41 @@ usable semantic if you drop it. `authoredType()` falls back to `$type` so such a
 resolves to *something*, but that is a safety net, not a licence to omit it.
 Every new token needs a `cssType` (`pull_request_template.md:25`).
 
-## DTCG `$type` conformance
+## DTCG 2025.10 format
 
-**904 of 910 tokens** carried a spec-conformant `$type` when counted
-(2026-10-06, v2 tree, axis mode files included; not recounted on v3). The
-rest are authored on a non-DTCG type rather than mislabelled, because DTCG
-cannot express them:
+Since 2026-12-07 the v3 roots (`tier-01-primitive/`, `tier-02-semantic/`,
+`tier-03-recipe/`) are written in the DTCG 2025.10 Format (Final Community
+Group Report, 2025-10-28), as Mortar's source is:
 
-| Tokens (2026-10-06) | `$type` | Why it cannot be mapped |
-|---|---|---|
-| 2 | `other` (`primitive.animation.easing.ease` / `.linear`, v2 `animation.timing.*`) | CSS keywords. DTCG `cubicBezier` could spell them as arrays, but the emitted value would change from `ease` to `cubic-bezier(...)`. |
-| 2 | `letterSpacing` | DTCG `dimension` admits only `px`/`rem`; these are percentages of the font size (`1%`), which is what Figma exports and what the typography composite means. |
-| 2 | `textDecoration` | DTCG has no equivalent type. |
+| `$type` | `$value` form |
+|---|---|
+| `color` | `{ "colorSpace": "srgb", "components": [r, g, b], "alpha"?, "hex" }`; a translucent colour is a composed colour, `components` a `$ref` to its base plus a literal `alpha` (Format §7.3) |
+| `dimension` | `{ "value": 16, "unit": "px" }` (`px` or `rem` only) |
+| `duration` | `{ "value": 0.2, "unit": "s" }` |
+| `number` | a JSON number. A unit the Format has no form for (`%` tracking, `%` radius) is `$extensions["org.altitude.token"].cssUnit` (lore decision/percent-tracking-is-a-number) |
+| `fontWeight` | a number (400, 500, 600, 700); the Figma sync maps it to the style name |
+| `fontFamily` | an array of family names |
+| `cubicBezier` | `[x1, y1, x2, y2]`; `ease` and `linear` are arrays too, and the build still emits the keyword |
+| `shadow` | `offsetX`, `offsetY`, `blur`, `spread`, `color`, `inset` |
+| `transition` | `duration` / `delay` durations, `timingFunction` a curve |
 
-Every other easing curve is DTCG `cubicBezier` (`[0.2, 0, 0, 1]`) since
-2026-10-06. The trimmed transform groups (below) mean SD's `cubicBezier/css`
-transform still does not fire; `formatCubicBezierValue()` in the config emits
-`cubic-bezier(0.2,0,0,1)` — no spaces, byte-identical to the strings the
-tokens used to be authored as. The tier-2 duration aliases moved from `other`
-to `duration` in the same change. Both were verified value-neutral by diffing
-the full `dist-v5/` emission. One value is outside DTCG syntax: the contrast
-axis's `currentColor` (`$type: color`).
+Every token uses one of the spec's 13 types except a closed vendor list:
+`string` for `primitive.typography.font-style.italic` and the two
+`text-decoration` primitives (the Format has no font-style or text-decoration
+type), as Mortar isolates its `string`/`boolean` families.
+
+**One reader.** `libs/al-web-components/cli/lib/token-value.mjs` reads both
+the 2025.10 objects and the older string forms. The token build's
+`dtcg-2025-text` preprocessor and the Figma sync both render values through
+its `legacyLeaf()`, back to the text the transforms and Figma rules were
+written for, so the conversion was verified byte-identical across every file
+in `dist-v5/` and `styles/dist/`. Scripts that read a value read it through
+that module, never by parsing a string.
+
+**Not converted:** the v2 roots (`tier-1/`, `tier-2/`) still hold the v2
+typography presets, the inverse legacy aliases and the breakpoints in the old
+syntax. They are compat material #111 removes or moves; the generated resolver
+and the strict 2025.10 check exclude them.
 
 ### Why the conformance pass was value-neutral, and the trap it avoided
 

@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { colorObject, readColor } from '../../libs/al-web-components/cli/lib/token-value.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIR = path.join(ROOT, 'libs/al-web-components/styles/tokens-dtcg/tier-01-primitive');
@@ -75,11 +76,14 @@ export function fillRamp(ramp) {
     if (!isGenerated(ramp[k])) continue;
     const lo = [...authored].reverse().find((a) => a < k);
     const hi = authored.find((a) => a > k);
-    const [ka, va] = lo === undefined ? [0, '#ffffff'] : [lo, ramp[lo].$value];
-    const [kb, vb] = hi === undefined ? [1000, '#000000'] : [hi, ramp[hi].$value];
+    // Values are DTCG 2025.10 colour objects (or legacy hex); mixing works on the hex.
+    const hexOf = (v) => readColor(v)?.hex.slice(0, 7).toLowerCase();
+    const [ka, va] = lo === undefined ? [0, '#ffffff'] : [lo, hexOf(ramp[lo].$value)];
+    const [kb, vb] = hi === undefined ? [1000, '#000000'] : [hi, hexOf(ramp[hi].$value)];
     const next = kb === ka ? va : mix(va, vb, (k - ka) / (kb - ka));
-    if (String(ramp[k].$value).toLowerCase() !== next) changes.push([k, ramp[k].$value, next]);
-    ramp[k].$value = next;
+    const was = hexOf(ramp[k].$value);
+    if (was !== next) changes.push([k, was, next]);
+    ramp[k].$value = colorObject(next);
   }
   return changes;
 }

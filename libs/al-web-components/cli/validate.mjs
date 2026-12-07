@@ -332,6 +332,7 @@ function resolveDtcgDir(override) {
   return null;
 }
 
+const COMPOSITE_TYPES = new Set(['typography', 'shadow', 'transition', 'border']);
 const kebab = (s) => String(s).replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[\s_]+/g, '-').toLowerCase();
 
 /**
@@ -368,7 +369,9 @@ function readDtcg(dir) {
       // A composite token (typography preset, shadow object, or an alias to one) is emitted as a
       // shorthand on the PARENT plus one custom property per sub-property. Register that shape so
       // a perfectly real `--al-…-letter-spacing` is never reported as phantom.
-      if ((v && typeof v === 'object' && !Array.isArray(v)) || node.$type === 'typography') {
+      // Only composite TYPES count: a DTCG 2025.10 colour or dimension is an
+      // object too, and its keys (`components`, `unit`) are not sub-properties.
+      if (COMPOSITE_TYPES.has(node.$type) && ((v && typeof v === 'object' && !Array.isArray(v)) || node.$type === 'typography')) {
         compositeGroups.add(parent);
         names.add(parent);
         if (v && typeof v === 'object' && !Array.isArray(v)) {

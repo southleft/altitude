@@ -3,7 +3,10 @@
     "border": {
       "radius": {
         "0": {
-          "$value": "0px",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -26,7 +29,10 @@
           }
         },
         "2": {
-          "$value": "2px",
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -49,7 +55,10 @@
           }
         },
         "4": {
-          "$value": "4px",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -72,7 +81,10 @@
           }
         },
         "6": {
-          "$value": "6px",
+          "$value": {
+            "value": 6,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -95,7 +107,10 @@
           }
         },
         "8": {
-          "$value": "8px",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -118,7 +133,10 @@
           }
         },
         "10": {
-          "$value": "10px",
+          "$value": {
+            "value": 10,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -141,7 +159,10 @@
           }
         },
         "12": {
-          "$value": "12px",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -164,7 +185,10 @@
           }
         },
         "16": {
-          "$value": "16px",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -187,7 +211,10 @@
           }
         },
         "20": {
-          "$value": "20px",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -210,7 +237,10 @@
           }
         },
         "24": {
-          "$value": "24px",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -233,7 +263,10 @@
           }
         },
         "32": {
-          "$value": "32px",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -256,7 +289,10 @@
           }
         },
         "999": {
-          "$value": "999px",
+          "$value": {
+            "value": 999,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -279,11 +315,12 @@
           }
         },
         "round": {
-          "$value": "50%",
-          "$type": "dimension",
+          "$value": 50,
+          "$type": "number",
           "$extensions": {
             "org.altitude.token": {
-              "cssType": "borderRadius"
+              "cssType": "borderRadius",
+              "cssUnit": "%"
             },
             "org.primer.llm": {
               "usage": "Tier-1 border-radius primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Value-keyed (radius.8 is 8px); 999 is the pill, round is 50%."
@@ -304,7 +341,10 @@
       },
       "width": {
         "0": {
-          "$value": "0px",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -340,7 +380,10 @@
           }
         },
         "1": {
-          "$value": "1px",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -376,7 +419,10 @@
           }
         },
         "2": {
-          "$value": "2px",
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -412,7 +458,10 @@
           }
         },
         "4": {
-          "$value": "4px",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          },
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
