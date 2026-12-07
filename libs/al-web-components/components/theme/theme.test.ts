@@ -26,6 +26,24 @@ describe('al-theme', () => {
     expect(modeOf(el)).toBe('light');
   });
 
+  it('mirrors every axis prop onto data-al-<axis>, and drops it when unset (#117)', async () => {
+    const el = await fixture<ALTheme>(
+      html`<al-theme density="compact" contrast="weak" motion="reduced" shape="pill"></al-theme>`
+    );
+    await el.updateComplete;
+    for (const [axis, value] of [['density', 'compact'], ['contrast', 'weak'], ['motion', 'reduced'], ['shape', 'pill']]) {
+      expect(el.getAttribute(`data-al-${axis}`), axis).toBe(value);
+    }
+
+    // A property set (what @lit/react does) mirrors too, and unset removes the
+    // attribute so the host inherits its ancestor's value.
+    el.density = 'default';
+    el.shape = undefined;
+    await el.updateComplete;
+    expect(el.getAttribute('data-al-density')).toBe('default');
+    expect(el.hasAttribute('data-al-shape')).toBe(false);
+  });
+
   it('renders light when it is the outermost host and sets no mode', async () => {
     // The pre-fix default, kept: a standalone bare <al-theme> looks exactly as
     // it always has.

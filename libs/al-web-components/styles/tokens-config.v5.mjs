@@ -781,7 +781,10 @@ function hostPlatform(destination, selector, { onlyNames = null, omitEqualTo = n
 // declarations hand-written in `components/theme/theme.scss`. Each is now a
 // set of DTCG MODE FILES — `tokens-dtcg/tier-2/axis/<axis>/<mode>.json`, one
 // file per attribute value, every file of an axis naming the same token paths
-// — and this section turns them into the `:host([…])` rules theme.scss loads.
+// — and this section turns them into `[data-al-<axis>='…']` rules written into
+// every project bundle, after the mode blocks. Any element can carry the
+// attribute; <al-theme> mirrors its props onto it (lore
+// decision/axes-are-data-attributes, #117).
 // The tree is the importer contract too: a canvas tool reads one collection per
 // axis directory and one mode per file (`.altitude/AXES.md` §2).
 //
@@ -799,12 +802,13 @@ function hostPlatform(destination, selector, { onlyNames = null, omitEqualTo = n
 //   rules[].types  limit a rule to tokens of these `$type`s. The OS
 //                  reduced-motion rule reuses `reduced`'s durations and nothing
 //                  else, exactly as the hand-written block did.
-//   (no rule)      a DEFAULT mode with no rule emits nothing: `default`
-//                  density and `default` shape are the base bundle / the
-//                  component fallbacks, so asserting them would change nesting
-//                  behaviour. `normal` contrast and `full` motion DO have rules
-//                  because the hand-written CSS did — a nested theme resets to
-//                  them rather than inheriting its ancestor's choice.
+//   default rules  an UNSET axis inherits ("no opinion"); an explicit
+//                  `default` resets the region. Density's default rule
+//                  restates the :root ramp; shape's resets the role tokens to
+//                  `initial` (genuinely absent, so call-site fallbacks
+//                  resolve), or to the project's own value where a brand sets
+//                  one (`resetToProject`). Motion's default is `full`, which
+//                  always had a rule.
 //
 // Per-token `$extensions["org.altitude.axis"].css` overrides `$value` in the
 // emitted CSS:
@@ -821,9 +825,11 @@ const AXES = [
   {
     axis: 'density',
     modes: ['default', 'compact', 'comfortable'],
+    document: true,
     rules: [
-      { mode: 'compact', selector: ":host([density='compact'])" },
-      { mode: 'comfortable', selector: ":host([density='comfortable'])" },
+      { mode: 'default', selector: "[data-al-density='default']" },
+      { mode: 'compact', selector: "[data-al-density='compact']" },
+      { mode: 'comfortable', selector: "[data-al-density='comfortable']" },
     ],
   },
   {
@@ -858,27 +864,32 @@ const AXES = [
   {
     axis: 'motion',
     modes: ['full', 'reduced', 'expressive'],
+    document: true,
     rules: [
-      { mode: 'reduced', selector: ":host([motion='reduced'])" },
-      { mode: 'expressive', selector: ":host([motion='expressive'])" },
+      { mode: 'reduced', selector: "[data-al-motion='reduced']" },
+      { mode: 'expressive', selector: "[data-al-motion='expressive']" },
       // Accessibility-first: the OS preference beats everything but an
       // explicit `full`, including `expressive` above (same specificity, later).
+      // `:where()` keeps it at 0,1,0 and covers the document root, so a page
+      // with no attribute anywhere still honours the OS setting.
       {
         mode: 'reduced',
-        selector: ":host(:not([motion='full']))",
+        selector: ":where(:root, [data-al-motion]):not([data-al-motion='full'])",
         media: '(prefers-reduced-motion: reduce)',
         types: ['duration'],
       },
-      // Must come after the media rule: both are 0,2,0, so order lets `full` win.
-      { mode: 'full', selector: ":host([motion='full'])" },
+      // Must come after the media rule: both are 0,1,0, so order lets `full` win.
+      { mode: 'full', selector: "[data-al-motion='full']" },
     ],
   },
   {
     axis: 'shape',
     modes: ['default', 'sharp', 'pill'],
+    document: true,
     rules: [
-      { mode: 'sharp', selector: ":host([shape='sharp'])" },
-      { mode: 'pill', selector: ":host([shape='pill'])" },
+      { mode: 'default', selector: "[data-al-shape='default']", omitAs: 'initial', resetToProject: true },
+      { mode: 'sharp', selector: "[data-al-shape='sharp']" },
+      { mode: 'pill', selector: "[data-al-shape='pill']" },
     ],
   },
 ];
@@ -1086,13 +1097,14 @@ async function buildAxes({ baseSources }) {
     }
 
     const hostRules = spec.rules.map((rule) => {
-      const decls = modes[rule.mode].tokens.filter(
-        (t) => t.declared !== null && (!rule.types || rule.types.includes(t.type))
-      );
+      const decls = modes[rule.mode].tokens
+        .map((t) => (t.declared === null && t.css === 'omit' && rule.omitAs ? { ...t, declared: rule.omitAs } : t))
+        .filter((t) => t.declared !== null && (!rule.types || rule.types.includes(t.type)));
       return {
         mode: rule.mode,
         selector: rule.selector,
         media: rule.media ?? null,
+        resetToProject: rule.resetToProject ?? false,
         // Legacy v2 names travel with their successor in the axis rules too,
         // or a component still reading the v2 name would miss the axis.
         declarations: Object.fromEntries(
@@ -1104,11 +1116,13 @@ async function buildAxes({ baseSources }) {
       };
     });
 
-    // A document axis also re-asserts each mode on any `[data-al-mode]` element
+    // The window axis also re-asserts each mode on any `[data-al-mode]` element
     // inside the region (the mode block re-declares the owned rungs there) and
     // gives `default` an explicit reset. Re-assertions come FIRST and every
     // selector is (0,1,0), so an element's own data-al-contrast always wins.
-    const rules = !spec.document
+    // The other axes own tokens no mode block declares, so plain inheritance
+    // carries them.
+    const rules = !spec.rebindsWithinColorScheme
       ? hostRules
       : [
           ...hostRules.map((r) => ({ ...r, selector: `:where(${r.selector}) [data-al-mode]` })),
@@ -1139,7 +1153,12 @@ async function buildAxes({ baseSources }) {
       })
       .join('\n');
     if (spec.document) {
-      documentAxes.push({ axis: spec.axis, owned: [...owned], schemeCopy: Object.fromEntries([...owned].map((n) => [n, schemeCopy(n)])), rules });
+      documentAxes.push({
+        axis: spec.axis,
+        owned: [...owned],
+        schemeCopy: spec.rebindsWithinColorScheme ? Object.fromEntries([...owned].map((n) => [n, schemeCopy(n)])) : {},
+        rules,
+      });
     }
     const destination = `${spec.axis}.scss`;
     if (!spec.document) await fs.writeFile(
@@ -1169,8 +1188,10 @@ async function buildAxes({ baseSources }) {
       };
     }
     manifest.axes[spec.axis] = {
-      attribute: spec.axis,
-      ...(spec.document ? { emittedIn: 'project bundles, on [data-al-contrast]', defaultSource: spec.defaultSource } : {}),
+      attribute: `data-al-${spec.axis}`,
+      prop: spec.axis,
+      ...(spec.document ? { emittedIn: `project bundles, on [data-al-${spec.axis}]` } : {}),
+      ...(spec.defaultSource ? { defaultSource: spec.defaultSource } : {}),
       default: defaultMode,
       modes: spec.modes,
       source: `tokens-dtcg/tier-02-semantic/axis/${spec.axis}/`,
@@ -1480,6 +1501,8 @@ async function build() {
   //     see "<al-theme> axes" above. Under the host dir so the legacy mirror
   //     skips the partials like the brand/mode ones; `axes.json` IS mirrored,
   //     so it ships in `dist/css/`.
+  // No axis writes a host partial any more; clear partials an older build left.
+  await fs.rm(AXIS_HOST_DIR, { recursive: true, force: true });
   await fs.mkdir(AXIS_HOST_DIR, { recursive: true });
   const { partials: axisPartials, documentAxes } = await buildAxes({ baseSources: themeSources(DEFAULT_MODE) });
 
@@ -1555,7 +1578,16 @@ async function build() {
       if (delta.length) parts.push(renderRule(withCopies(delta), { selector: `[data-al-mode='${t}']` }));
     }
     for (const axis of documentAxes) {
-      for (const rule of axis.rules) parts.push(renderRule(Object.entries(rule.declarations), { selector: rule.selector }));
+      for (const rule of axis.rules) {
+        // A reset to "default" means this project's default: where the
+        // project's base block declares the token (a brand rebinding a shape
+        // role), restate that instead of `initial`.
+        const decls = Object.entries(rule.declarations).map(([n, v]) =>
+          rule.resetToProject && v === 'initial' && base.has(n) ? [n, base.get(n)] : [n, v]
+        );
+        const css = renderRule(decls, { selector: rule.selector });
+        parts.push(rule.media ? `@media ${rule.media} {\n${css}}\n` : css);
+      }
     }
     await fs.writeFile(`${PROJECT_DIR}/${project}.css`, parts.join('\n'));
     projectBundles.push(`${project}.css (${base.size} base + ${modeDelta('light').length} per mode)`);

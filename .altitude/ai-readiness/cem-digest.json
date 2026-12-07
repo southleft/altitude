@@ -6940,7 +6940,7 @@
       {
         "name": "density",
         "type": "'default' | 'compact' | 'comfortable' | undefined",
-        "description": "Spacing density, as in Mortar and Figma: `compact` moves every\n`--al-semantic-space-*` rung and the control heights\n(`--al-semantic-size-height-*`) one primitive step down; `comfortable`\nmoves the spacing one step up and keeps the control heights. `default`\n(or unset) is the stylesheet's own spacing. Unset, a nested host inherits\nits ancestor's density."
+        "description": "Spacing density, as in Mortar and Figma: `compact` moves every\n`--al-semantic-space-*` rung and the control heights\n(`--al-semantic-size-height-*`) one primitive step down; `comfortable`\nmoves the spacing one step up and keeps the control heights. `default`\nresets a region to the stylesheet's own spacing. Mirrored onto the host\nas `data-al-density`. Unset, a nested host inherits its ancestor's density."
       },
       {
         "name": "contrast",
@@ -6950,12 +6950,12 @@
       {
         "name": "motion",
         "type": "'full' | 'reduced' | 'expressive' | undefined",
-        "description": "Motion axis. Falls back to `prefers-reduced-motion` when unset.\n`expressive` lengthens durations and swaps in springier easing on the\n`theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins\nunder `prefers-reduced-motion` unless `full` is set (accessibility-first\n— `expressive` is a decorative upgrade, not an override of the OS\npreference)."
+        "description": "Motion axis, mirrored onto the host as `data-al-motion`. Falls back to\n`prefers-reduced-motion` when unset (the stylesheet honours it on the\ndocument root too).\n`expressive` lengthens durations and swaps in springier easing on the\n`theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins\nunder `prefers-reduced-motion` unless `full` is set (accessibility-first\n— `expressive` is a decorative upgrade, not an override of the OS\npreference)."
       },
       {
         "name": "shape",
         "type": "'default' | 'sharp' | 'pill' | undefined",
-        "description": "Shape axis. Repoints the `semantic.border.radius.*` role tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it."
+        "description": "Shape axis. Repoints the `semantic.border.radius.*` role tokens\n(action/control/surface/indicator) that components map their\nborder-radius usage to. `default` (unset) reproduces today's per-brand\nradii exactly — the role tokens resolve through the existing\n`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius\nidentity still shows through until `sharp`/`pill` overrides it; set\nexplicitly, `default` resets a region to that. Mirrored onto the host as\n`data-al-shape`."
       }
     ],
     "events": [],

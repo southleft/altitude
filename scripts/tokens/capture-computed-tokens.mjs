@@ -16,7 +16,7 @@
  *   axis     none, or one mode of density / contrast / motion / shape
  * Axis modes are applied from dist-v5/axes.json: each rule's declarations are
  * set as inline custom properties on a descendant, which is what the generated
- * `:host([…])` rule does on <al-theme>. Rules behind a media query are skipped.
+ * `[data-al-<axis>]` rule does in the project bundle. Rules behind a media query are skipped.
  *
  *   node scripts/tokens/capture-computed-tokens.mjs            print a summary
  *   node scripts/tokens/capture-computed-tokens.mjs --write    rewrite the baseline

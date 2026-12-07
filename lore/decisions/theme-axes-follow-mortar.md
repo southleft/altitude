@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/neutral-ramp-per-colour-scheme]
 related: [decision/token-conventions-follow-workiva, component/token-architecture-tooling]
 code: [libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/, libs/al-web-components/styles/tokens-config.v5.mjs, libs/al-web-components/components/theme/, scripts/verify-contrast-axis.mjs, .altitude/AXES.md]
-verified: 2026-12-07T10:34
+verified: 2026-12-07T11:54
 ---
 
 # Theme axes follow Mortar
@@ -22,7 +22,7 @@ Altitude's light neutral ladder could not carry a window: page `light.100`, card
 - Density is `default | compact | comfortable`. `compact` moves every `semantic.space.*` rung and `semantic.size.height.*` one primitive step down; `comfortable` moves the spacing one step up and keeps the heights (Mortar's choice).
 - Contrast is `weak | default | strong`, matching Mortar exactly: the accessibility mode `more` is removed with no replacement.
 - The neutral background ladder runs one way in each scheme, with a new `weaker` rung: light `weaker 0 · weak 50 (page) · @ 100 (card) · strong 200 · stronger 300`; dark gains `weaker = dark.1000`. Southleft's light `@` rebind now points at `light.100`.
-- Contrast is a document axis: its rules go into every project bundle on `[data-al-contrast]` (mirrored by `<al-theme>`), after the mode blocks, aliasing scheme-resolved copies (`--al-scheme-color-background*`). The build fails if a bundle's ladder stops running one way.
+- Contrast is a document axis: its rules go into every project bundle on `[data-al-contrast]` (mirrored by `<al-theme>`), after the mode blocks, aliasing scheme-resolved copies (`--al-scheme-color-background*`). The build fails if a bundle's ladder stops running one way. Since 2026-12-07 density, motion and shape are emitted the same way ([[decision/axes-are-data-attributes]]); only contrast needs the scheme copies.
 
 ## Alternatives rejected
 

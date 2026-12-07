@@ -43,7 +43,7 @@
 |---|---|---|
 | Editable source | `libs/al-web-components/styles/tokens-dtcg/**.json` | DTCG `$value`/`$type`. Tracked, hand-authored. **This is what you edit** — there is no other token source. Also published as the package's `./tokens-dtcg/*` subpath export, so it is public API. |
 | Build config | `libs/al-web-components/styles/tokens-config.v5.mjs` | The sole config. Its `themes` and `brands` arrays decide which files are emitted; its `AXES` table decides which selector each axis mode is written under. |
-| Axis mode files | `libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` | `density`, `contrast`, `motion`, `shape` — one file per `<al-theme>` attribute value. Outside every `:root` build; emitted as `dist-v5/scss/host/axis/<axis>.scss` (loaded by `theme.scss`) and recorded in `dist-v5/axes.json`. |
+| Axis mode files | `libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` | `density`, `contrast`, `motion`, `shape` — one file per `data-al-<axis>` value. Outside every `:root` build; emitted as `[data-al-<axis>]` rules in every project bundle and recorded in `dist-v5/axes.json`. |
 | Primary output | `libs/al-web-components/styles/dist-v5/` | What Style Dictionary actually writes. Wiped and rebuilt on every run. |
 | Legacy mirror | `libs/al-web-components/styles/dist/` | A **byte-copy** of `dist-v5/` made by `scripts/copy-tokens-to-legacy-dist.js`, so pre-T6.1 `styles/dist/...` import paths keep resolving. Gitignored. |
 
@@ -392,9 +392,9 @@ The build resolves each file against the dark `:root` sources and fails on any
 drift between a default mode and `:root`, on an unreachable mode, and on motion
 use cases that disagree with `styles/core/mixins/motion.scss`. Outputs:
 
-- `dist-v5/scss/host/axis/<axis>.scss` — unlayered `:host([…])` rules, loaded
-  by `components/theme/theme.scss` inside its `@layer al.theme` block. Not
-  mirrored to `styles/dist/` (same rule as `scss/host/`).
+- `[data-al-<axis>='…']` rules in every project bundle (`css/project/<id>.css`),
+  after the mode blocks; any element can carry the attribute and `<al-theme>`
+  mirrors its props onto it (#117). No axis partial is written any more.
 - `dist-v5/axes.json` — mirrored to `styles/dist/axes.json`, published as
   `dist/css/axes.json` (`@southleft/al-web-components/axes.json`). Per axis:
   `attribute`, `default`, `modes`, `tokens` (CSS name → `{ path, type, emitted,

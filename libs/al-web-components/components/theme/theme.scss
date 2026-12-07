@@ -1,5 +1,3 @@
-@use 'sass:meta';
-
 // NO PALETTE LIVES HERE.
 //
 // This file used to `@use` the generated `:host([brand])` / `:host([mode])`
@@ -17,34 +15,19 @@
 // always modelled it. This component mirrors `mode` onto its host for those
 // blocks to match (theme.ts, `updated()`).
 //
-// NO AXIS VALUE LIVES HERE EITHER. The non-palette axes are DTCG tokens: one
-// mode file per attribute value, `styles/tokens-dtcg/tier-02-semantic/axis/
-// <axis>/<mode>.json`. The token build (`styles/tokens-config.v5.mjs`,
-// "<al-theme> axes") turns density, motion and shape into the `:host([…])`
-// rules loaded below. Contrast is not here: it re-points colour rungs the
-// stylesheet's `[data-al-mode]` blocks declare, so it is emitted into the
-// project bundles on `[data-al-contrast]`, which theme.ts mirrors. To change what an axis does, edit its mode
-// files; to change which selector a mode is written under, edit the emitter's
-// AXES table.
-//
-// The rationale these rules used to carry inline — why every motion value restates the complete token
-// set, why role tokens reset to `initial` and have no `:root` default, why the
-// neutral border has no contrast reset — is in `.altitude/AXES.md` §2. The
-// motion system that rides on the motion axis is `.altitude/MOTION.md`.
+// NO AXIS VALUE LIVES HERE EITHER. Every axis (mode, density, contrast,
+// motion, shape) is a `[data-al-<axis>='…']` rule in the design system's
+// stylesheet, generated from the DTCG mode files in `styles/tokens-dtcg/
+// tier-02-semantic/axis/<axis>/<mode>.json` by `styles/tokens-config.v5.mjs`
+// ("<al-theme> axes"). Any element can carry those attributes; this component
+// mirrors its props onto its host (theme.ts, `updated()`). The rationale for
+// what each axis declares is `.altitude/AXES.md` §2; the motion system that
+// rides on the motion axis is `.altitude/MOTION.md`.
 
 @layer al.theme {
-  /* T4.2 — base host. Token override values are applied via attribute
-     selectors so two adjacent `<al-theme>` subtrees produce distinct
-     `:host` --al-* values without polluting `:root`. */
+  /* T4.2 — base host. Renders no box; the values for its subtree come from
+     the stylesheet's `[data-al-*]` rules matching the mirrored attributes. */
   :host {
     display: contents;
   }
-
-  // The generated partials are deliberately unlayered and loaded INSIDE this
-  // block, so the compiled CSS is one `@layer al.theme` exactly as before.
-  // Order matches the hand-written rules they replace; inside `motion` the
-  // order is load-bearing and is fixed by the emitter.
-  @include meta.load-css('../../styles/dist-v5/scss/host/axis/density');
-  @include meta.load-css('../../styles/dist-v5/scss/host/axis/motion');
-  @include meta.load-css('../../styles/dist-v5/scss/host/axis/shape');
 }

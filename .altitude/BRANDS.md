@@ -170,11 +170,12 @@ them by rebinding `semantic.effect.box-shadow.*` in `effect.json`.
 
 ## 4. Spacing: what a brand may touch
 
-`semantic.space.{sm,md,lg}` are owned by the density axis
-(`tier-02-semantic/axis/density/*.json`). A `:host([density=…])` declaration on
-`<al-theme>` outranks the brand bundle's `:root` block, so a brand rebind of
-them is dead the moment `density` is written. The rest of the space ladder is
-free.
+The whole `semantic.space.*` ladder and the control heights are owned by the
+density axis (`tier-02-semantic/axis/density/*.json`). A `[data-al-density=…]`
+rule restates them on the element that carries it, so a brand rebind of any
+of them is dead inside that region. Restate the tier-1 `primitive.space`
+ramp instead (lore decision/brands-restate-tier-1): density moves along the
+brand's own ramp.
 
 **Rule: a brand set must not rebind `semantic.space.{sm,md,lg}`.**
 
@@ -576,8 +577,8 @@ ramps and `--al-semantic-*` rebinds — a token you expected to move that still
 reads the base value is a rebind that did not land.
 
 **`components/theme/theme.scss` needs no edit, and neither does `theme.ts`.**
-The theme host carries no palette and has no `brand` attribute; it loads only
-the four axis partials. (The emitter still writes `:host([brand])` partials
+The theme host carries no palette, no axis CSS and no `brand` attribute; it
+mirrors its axis props onto `data-al-*` (#117). (The emitter still writes `:host([brand])` partials
 into `dist-v5/scss/host/`, but nothing has loaded them since 2026-09-10.)
 
 ### 9.5 Widen the surfaces that enumerate brands

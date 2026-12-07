@@ -52,10 +52,11 @@ test.describe('T5.2 — SSR fixture', () => {
     // And no `brand`: al-theme carries no palette any more. A design system is
     // the stylesheet the page loads, which is the link asserted below.
     expect(html).not.toMatch(/<al-theme[^>]*\sbrand=/);
-    // The DSD template really does carry the component's own CSS — the axes it
-    // still owns. This is the per-host serialization cost `.altitude/SSR.md`
-    // documents; if it stops happening, the axes stop working before hydration.
-    expect(html).toContain(':host([contrast=more])');
+    // The DSD template carries the host rule and nothing else: since #117 every
+    // axis is a `[data-al-*]` rule in the project bundle, so no axis CSS is
+    // serialized per host (`.altitude/SSR.md`).
+    expect(html).toMatch(/:host\s*\{\s*display:\s*contents/);
+    expect(html).not.toMatch(/:host\(\[(density|contrast|motion|shape)/);
     expect(html).toContain('<slot>');
 
     // Both stylesheets the page links must exist — the 404 that made this

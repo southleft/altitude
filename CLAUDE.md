@@ -112,14 +112,12 @@ no longer emits one.
   at the same specificity, so the later file wins (reversed, a Southleft page renders Altitude's
   type, radii and dark colours — measured 2026-11-29). The page also sets `data-al-mode` on
   `<html>`, since `<al-theme>` does not repaint the page background.
-- `<al-theme mode density contrast motion shape>` (`components/theme/theme.ts`, `display: contents`)
-  is the scoped axis host and carries no palette. It mirrors `mode` onto itself as `data-al-mode`
-  and `contrast` as `data-al-contrast`. Density, motion and shape are DTCG mode files
-  (`tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`) emitted as the `:host([…])` partials
-  `theme.scss` loads; density (default | compact | comfortable) moves the whole space ladder and
-  the control heights, as in Mortar. Contrast (weak | default | strong) is Mortar's surface
-  window, a rule in each project bundle that slides background weak·@·strong one rung. A nested
-  host inherits every axis it does not set (`.altitude/AXES.md` §2.4-2.5).
+- **Every axis is a `data-al-<axis>` attribute** (mode, density, contrast, motion, shape) that
+  any element can carry, selected by project-bundle rules generated from
+  `tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`. `<al-theme>` (`display: contents`) is
+  the typed wrapper: no palette, no axis CSS, it mirrors each prop to `data-al-<axis>` (#117).
+  Density moves the whole space ladder and control heights; contrast slides the surface window
+  one rung (both as in Mortar). Unset inherits; `default` resets (`.altitude/AXES.md` §2).
 - **One design system per page.** The `[data-al-mode]` blocks are not scoped by project: with two
   bundles loaded, the later one supplies the mode values for every subtree (measured 2026-11-29).
   An element carrying `data-al-project` without a mode restarts that system in its default (dark) mode.
@@ -160,9 +158,8 @@ no longer emits one.
 - `@lit-labs/ssr` with Declarative Shadow DOM; `apps/ssr/` is the reference fixture. `.altitude/SSR.md`
   has the browser matrix and the four-step DSD hydration sequence (template parse → inline
   registry flag → `customElements.define` upgrade → `data-hydration` flip).
-- `<al-theme>`'s DSD template carries only its axis rules — about 4 KB of CSS text (measured
-  2026-11-29); the ~19.6 KB per-host palette went with the `brand` attribute. A page rendered for
-  no-JavaScript must serialize `data-al-mode` beside `mode`, because the host writes that mirror
+- `<al-theme>`'s DSD template carries no palette or axis CSS (#42, #117). A no-JavaScript page
+  must serialize each `data-al-<axis>` beside its prop, because the host writes those mirrors
   in a JavaScript lifecycle (`apps/ssr/scripts/build.mjs`).
 
 ### Deployments

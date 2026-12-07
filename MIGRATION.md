@@ -221,17 +221,14 @@ host up by tag name will not find it — including `<al-theme-switcher>`, whose
 `closest('al-theme')` walk is hardcoded to the plain tag. Set the axes on
 `<ALTheme>` directly rather than relying on that walk.
 
-**Pass only the axes you mean.** `density` and `contrast` are optional;
-omitting one leaves the attribute off, which is how you say "no position on
-this axis". `density="comfortable"` and omitting `density` are equivalent.
+**Pass only the axes you mean.** Every axis is optional; omitting one leaves
+its `data-al-*` attribute off, which is how you say "no position on this
+axis" (the region inherits). Pass `default` to reset a region.
 
-`<ALTheme>` is not a bare `createComponent` wrapper like every other one. It
-adds a layout effect that mirrors the five axes (`mode`, `density`,
-`contrast`, `motion`, `shape`) to ATTRIBUTES, because `@lit/react` sets
-reactive properties and the axis rules (`:host([density='compact'])` and so
-on) are attribute selectors. Without it the props are accepted, the
-properties are correct, and nothing re-themes. See
-`libs/al-react/src/components/Theme/Theme.tsx`.
+Every axis is a `data-al-<axis>` attribute selected by the design system's
+stylesheet; the element mirrors each prop onto it, so `<ALTheme>` is a plain
+`createComponent` wrapper like every other one (since #117). Without React
+you can skip the component: `<section data-al-density="compact">`.
 
 ### Theme presets — RETIRED 2026-08-25
 

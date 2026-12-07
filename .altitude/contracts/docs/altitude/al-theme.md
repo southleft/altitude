@@ -17,8 +17,10 @@ for every subtree.
 
 Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
 another `<al-theme>` only to change an axis for one region (a compact data
-table, a dark sidebar). A nested host inherits every axis it does not set,
-including `mode` and `contrast`. The page's own background
+table, a dark sidebar). A nested host inherits every axis it does not set.
+Each prop is mirrored onto the host as `data-al-<axis>`, the attribute the
+design system's stylesheet selects on, so a region can also set an axis with
+no component: `<section data-al-density="compact">`. The page's own background
 is not repainted by this element; set `data-al-mode` on `<html>` as well if
 the body colour must follow the mode.
 
@@ -57,8 +59,8 @@ Spacing density, as in Mortar and Figma: `compact` moves every
 `--al-semantic-space-*` rung and the control heights
 (`--al-semantic-size-height-*`) one primitive step down; `comfortable`
 moves the spacing one step up and keeps the control heights. `default`
-(or unset) is the stylesheet's own spacing. Unset, a nested host inherits
-its ancestor's density.
+resets a region to the stylesheet's own spacing. Mirrored onto the host
+as `data-al-density`. Unset, a nested host inherits its ancestor's density.
 
 #### `mode`
 
@@ -80,7 +82,9 @@ with no component at all.
 
 #### `motion`
 
-Motion axis. Falls back to `prefers-reduced-motion` when unset.
+Motion axis, mirrored onto the host as `data-al-motion`. Falls back to
+`prefers-reduced-motion` when unset (the stylesheet honours it on the
+document root too).
 `expressive` lengthens durations and swaps in springier easing on the
 `theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins
 under `prefers-reduced-motion` unless `full` is set (accessibility-first
@@ -94,7 +98,9 @@ Shape axis. Repoints the `semantic.border.radius.*` role tokens
 border-radius usage to. `default` (unset) reproduces today's per-brand
 radii exactly — the role tokens resolve through the existing
 `--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius
-identity still shows through until `sharp`/`pill` overrides it.
+identity still shows through until `sharp`/`pill` overrides it; set
+explicitly, `default` resets a region to that. Mirrored onto the host as
+`data-al-shape`.
 
 ## Variant axes
 

@@ -4,7 +4,9 @@ purpose: >-
   inside, and it renders nothing of its own (`display: contents`). It does not
   choose the design system: the palette is the system's stylesheet,
   `project/<id>.css`, which the page loads after `main.css`. There is no
-  `brand` attribute.
+  `brand` attribute. Every axis is a `data-al-<axis>` attribute that
+  stylesheet selects on; the host mirrors each prop onto itself, and any
+  element can carry the attribute directly.
 
 whenToUse:
   - >-
@@ -56,22 +58,26 @@ dos:
     `<al-theme density="compact">` around a table. It inherits the rest,
     including `mode`.
   - >-
-    Set `contrast` on any host, or `data-al-contrast` on any element: it is a
-    rule in the design system's stylesheet, so it works on a host that also
-    carries a mode, and nested `data-al-mode` regions inside it keep the
-    window.
+    Set an axis on any element when you don't need the component:
+    `<section data-al-density="compact">`, `data-al-contrast="weak"`,
+    `data-al-shape="pill"`. Every axis is a rule in the design system's
+    stylesheet, so the attribute and the host prop behave the same, nested
+    regions included.
   - >-
-    For server rendering with JavaScript disabled, serialise `data-al-mode`
-    beside `mode` (`<al-theme mode="dark" data-al-mode="dark">`). The host
-    writes that mirror in a lifecycle that does not run without script.
+    For server rendering with JavaScript disabled, serialise each
+    `data-al-<axis>` beside its prop
+    (`<al-theme mode="dark" data-al-mode="dark" density="compact" data-al-density="compact">`).
+    The host writes those mirrors in a lifecycle that does not run without
+    script.
 
 donts:
   - >-
     Don't write `brand="…"`. The attribute was removed; the usage validator
     rejects it and nothing reads it.
   - >-
-    Don't expect a nested host to reset `density` or `contrast`. Both inherit;
-    set `density="default"` or `contrast="default"` to return a region to the
+    Don't expect a nested host to reset an axis it does not set. Every axis
+    inherits; set `default` (`density="default"`, `contrast="default"`,
+    `shape="default"`) or `motion="full"` to return a region to the
     stylesheet's own values.
   - >-
     Don't use `contrast` for accessibility. It moves surface colours, not

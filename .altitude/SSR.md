@@ -52,9 +52,10 @@ For a component to render with Lit SSR:
 
 **Current design (since 2026-09-10, #42): the palette is not in the
 component.** A design system is its stylesheet, `project/<id>.css`, linked by
-the page; `<al-theme>`'s `static styles` carry only the four axis partials
-(density, contrast, motion, shape). So the DSD template `@lit-labs/ssr`
-serializes into each `<al-theme>` holds about 4 KB of CSS text — measured
+the page; since #117 (2026-12-07) `<al-theme>`'s `static styles` carry no axis
+CSS either (every axis is a `[data-al-*]` rule in that stylesheet), so its DSD
+template holds only the `display: contents` host rule. Before #117 it held
+about 4 KB of axis rules — measured
 2026-11-29 as the inlined sheet in
 `libs/al-web-components/dist/components/theme/theme.js` (3,888 characters) —
 instead of the 19,641 bytes per element the pre-#42 design paid.

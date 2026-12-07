@@ -95,8 +95,8 @@ export function travelDistances() {
 /**
  * The generated axis manifest (`styles/tokens-config.v5.mjs` writes it from
  * `styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json`; the library build copies
- * it beside `tokens.json`). It records the exact host rules `<al-theme>` emits
- * for every axis, which is what this page tabulates.
+ * it beside `tokens.json`). It records the exact `[data-al-<axis>]` rules the
+ * project bundles carry for every axis, which is what this page tabulates.
  */
 const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'axes.json');
 
@@ -109,7 +109,7 @@ const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css
  * `<al-theme>`, which broke three nesting cases), and a hand-written table here
  * would be the first thing to fall out of step with that rule. `os-reduce` is
  * the accessibility-first media-query rule, which is why its selector is
- * `:not([motion='full'])` rather than a value of its own.
+ * `:not([data-al-motion='full'])` rather than a value of its own.
  *
  * The `default` column is the UNSET axis: the legacy tier-2 pair resolves to its
  * `:root` value, while the role tokens are genuinely absent, so a component's

@@ -5,12 +5,12 @@
 // No palette lives in this component. A design system's colours, type and
 // radii are its own stylesheet (`project/<id>.css`: `:root,
 // [data-al-project='<id>']` for the default mode plus `[data-al-mode='…']`
-// deltas, emitted by `styles/tokens-config.v5.mjs`). This element mirrors
-// `mode` onto its host as `data-al-mode` for those blocks to match, and
-// `contrast` as `data-al-contrast` (the contrast window re-points colour
-// rungs, so it is a document rule in the same stylesheet). Density, motion
-// and shape are DTCG mode files (`styles/tokens-dtcg/tier-02-semantic/axis/
-// <axis>/<mode>.json`) emitted as the `:host([…])` rules `theme.scss` loads.
+// deltas, emitted by `styles/tokens-config.v5.mjs`). No axis CSS lives here
+// either: every axis (mode, density, contrast, motion, shape) is a
+// `data-al-<axis>` rule in that same stylesheet, which any element can carry,
+// and this element mirrors each prop onto its host as that attribute (lore
+// decision/axes-are-data-attributes, #117). The axes themselves are DTCG mode
+// files (`styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`).
 // See `.altitude/AXES.md`.
 //
 // There is no `brand` attribute (removed 2026-09-10, #42).
@@ -40,8 +40,10 @@ const composedParent = (node: Node): Element | null => {
  *
  * Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
  * another `<al-theme>` only to change an axis for one region (a compact data
- * table, a dark sidebar). A nested host inherits every axis it does not set,
- * including `mode` and `contrast`. The page's own background
+ * table, a dark sidebar). A nested host inherits every axis it does not set.
+ * Each prop is mirrored onto the host as `data-al-<axis>`, the attribute the
+ * design system's stylesheet selects on, so a region can also set an axis with
+ * no component: `<section data-al-density="compact">`. The page's own background
  * is not repainted by this element; set `data-al-mode` on `<html>` as well if
  * the body colour must follow the mode.
  *
@@ -80,8 +82,8 @@ export class ALTheme extends ALElement {
    * `--al-semantic-space-*` rung and the control heights
    * (`--al-semantic-size-height-*`) one primitive step down; `comfortable`
    * moves the spacing one step up and keeps the control heights. `default`
-   * (or unset) is the stylesheet's own spacing. Unset, a nested host inherits
-   * its ancestor's density.
+   * resets a region to the stylesheet's own spacing. Mirrored onto the host
+   * as `data-al-density`. Unset, a nested host inherits its ancestor's density.
    */
   @property() accessor density: 'default' | 'compact' | 'comfortable' | undefined;
 
@@ -98,7 +100,9 @@ export class ALTheme extends ALElement {
   @property() accessor contrast: 'default' | 'weak' | 'strong' | undefined;
 
   /**
-   * Motion axis. Falls back to `prefers-reduced-motion` when unset.
+   * Motion axis, mirrored onto the host as `data-al-motion`. Falls back to
+   * `prefers-reduced-motion` when unset (the stylesheet honours it on the
+   * document root too).
    * `expressive` lengthens durations and swaps in springier easing on the
    * `theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins
    * under `prefers-reduced-motion` unless `full` is set (accessibility-first
@@ -113,7 +117,9 @@ export class ALTheme extends ALElement {
    * border-radius usage to. `default` (unset) reproduces today's per-brand
    * radii exactly — the role tokens resolve through the existing
    * `--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius
-   * identity still shows through until `sharp`/`pill` overrides it.
+   * identity still shows through until `sharp`/`pill` overrides it; set
+   * explicitly, `default` resets a region to that. Mirrored onto the host as
+   * `data-al-shape`.
    */
   @property() accessor shape: 'default' | 'sharp' | 'pill' | undefined;
 
@@ -135,10 +141,12 @@ export class ALTheme extends ALElement {
     if (changed.has('mode') || (this.mode && !this.hasAttribute('data-al-mode'))) {
       this.syncModeMirror();
     }
-    if (changed.has('contrast')) {
+    for (const axis of ['density', 'contrast', 'motion', 'shape'] as const) {
+      if (!changed.has(axis)) continue;
       // Set: mirror it. Unset: drop it, so the host inherits its ancestor's.
-      if (this.contrast) this.setAttribute('data-al-contrast', this.contrast);
-      else this.removeAttribute('data-al-contrast');
+      const value = this[axis];
+      if (value) this.setAttribute(`data-al-${axis}`, value);
+      else this.removeAttribute(`data-al-${axis}`);
     }
   }
 

@@ -11,14 +11,17 @@ graph LR
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph decisions["Decisions"]
+    decision_axes_are_data_attributes["decision/axes-are-data-attributes"]:::draft
     decision_brands_restate_tier_1["decision/brands-restate-tier-1"]:::draft
     decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
     decision_drop_tertiary_colour_role["decision/drop-tertiary-colour-role"]:::draft
+    decision_dtcg_resolver_is_generated["decision/dtcg-resolver-is-generated"]:::draft
     decision_extend_token_pipeline["decision/extend-token-pipeline"]:::draft
     decision_interaction_states_are_overlay_films["decision/interaction-states-are-overlay-films"]:::draft
     decision_neutral_ramp_per_colour_scheme["decision/neutral-ramp-per-colour-scheme"]:::draft
     decision_no_alpha_primitives["decision/no-alpha-primitives"]:::draft
     decision_no_inverse_tokens["decision/no-inverse-tokens"]:::draft
+    decision_percent_tracking_is_a_number["decision/percent-tracking-is-a-number"]:::draft
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
@@ -36,6 +39,7 @@ graph LR
     feature_token_architecture_v3["feature/token-architecture-v3"]:::draft
   end
   style features fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
+  decision_axes_are_data_attributes --- decision_theme_axes_follow_mortar
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
   decision_component_token_names_from_bem --- feature_token_architecture_v3
@@ -64,10 +68,14 @@ graph LR
   concept_component_token --- feature_token_architecture_v3
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
+  decision_axes_are_data_attributes -. applies to .-> component_component_library_styles
+  decision_axes_are_data_attributes -. applies to .-> component_token_architecture_tooling
   decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
   decision_component_token_names_from_bem -. applies to .-> component_token_architecture_tooling
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
+  decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
   decision_extend_token_pipeline -. applies to .-> component_token_architecture_tooling
+  decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling

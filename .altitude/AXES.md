@@ -2,7 +2,10 @@
 
 > **Scope.** The six theming axes — `brand`, `mode`, `density`,
 > `contrast`, `shape`, `motion` — and how each is expressed as DTCG tokens.
-> Five are `<al-theme>` attributes. `brand` stopped being one on 2026-09-10
+> Five are `data-al-<axis>` attributes that any element can carry, selected by
+> rules in the project stylesheet; `<al-theme>` exposes them as typed props and
+> mirrors each onto its host (since 2026-12-07, #117, lore
+> decision/axes-are-data-attributes). `brand` stopped being one on 2026-09-10
 > (#42): a design system is now the stylesheet the page loads,
 > `@southleft/al-web-components/project/<id>.css`, so "brand" below means that
 > stylesheet's token set, never an attribute.
@@ -55,7 +58,9 @@ token bundles (the per-project stylesheet, `[data-al-mode]`). Since
 2026-10 the other four — `density`, `contrast`, `motion`, `shape` — are too:
 the literal declarations that used to be hand-written in
 `components/theme/theme.scss` now come from **mode files**, and theme.scss
-carries no axis value at all.
+carries no axis value at all. Since 2026-12-07 (#117) every axis is emitted the
+same way: `[data-al-<axis>='…']` rules in each project bundle, after the mode
+blocks, so `<section data-al-density="compact">` works with no component.
 
 ```
 styles/tokens-dtcg/tier-02-semantic/axis/
@@ -87,7 +92,7 @@ against the dark `:root` sources and writes:
 
 | Output | What it is |
 |---|---|
-| `styles/dist-v5/scss/host/axis/<axis>.scss` | The `:host([…])` rules for density, motion and shape. Unlayered; theme.scss loads all three with `meta.load-css()` inside its own `@layer al.theme` block, so the compiled component CSS is byte-identical to the hand-written rules it replaced. Not mirrored into `styles/dist/`, exactly like the brand/mode host partials. |
+| `styles/dist-v5/css/project/<id>.css` (each project bundle) | The `[data-al-<axis>='…']` rules for all four axes, after the `[data-al-mode]` blocks. Until 2026-12-07 density, motion and shape were `:host([…])` partials loaded by theme.scss; they worked only on an `<al-theme>` and were serialized into its DSD template. |
 | `styles/dist-v5/axes.json` → `styles/dist/axes.json` → published `dist/css/axes.json` (`@southleft/al-web-components/axes.json`) | The manifest: per axis, its modes, the default, every token's resolved value in every mode (CSS name, DTCG path, `$type`, whether it is emitted), and the exact rules emitted. Baselined by `.altitude/baselines/tokens/snapshot.json`. |
 
 What a mode file cannot say — which selector a mode is written under, and in
@@ -96,10 +101,15 @@ load-bearing (§2.2). The table today:
 
 | Axis | Rules, in source order | Default mode emits |
 |---|---|---|
-| density | `[density='compact']`, `[density='comfortable']` | nothing — `default` is the `:root` ramp |
+| density | `[data-al-density='default']`, `[data-al-density='compact']`, `[data-al-density='comfortable']` | the `:root` ladder, as an explicit reset |
 | contrast | document rules in every project bundle (§2.5): `:where([data-al-contrast='weak'\|'strong']) [data-al-mode]`, `[data-al-contrast='default']`, `[data-al-contrast='weak']`, `[data-al-contrast='strong']` | nothing — the colour scheme is the default; `default` is an explicit reset |
-| motion | `[motion='reduced']`, `[motion='expressive']`, `@media (prefers-reduced-motion: reduce) :not([motion='full'])` (reduced's durations only), `[motion='full']` | `full`, under `[motion='full']` |
-| shape | `[shape='sharp']`, `[shape='pill']` | nothing — role tokens stay undeclared (§2.3) |
+| motion | `[data-al-motion='reduced']`, `[data-al-motion='expressive']`, `@media (prefers-reduced-motion: reduce) :where(:root, [data-al-motion]):not([data-al-motion='full'])` (reduced's durations only), `[data-al-motion='full']` | `full`, under `[data-al-motion='full']` |
+| shape | `[data-al-shape='default']`, `[data-al-shape='sharp']`, `[data-al-shape='pill']` | role tokens back to `initial` (absent, §2.3), or to the project's own value where a brand sets one |
+
+An UNSET axis inherits ("no opinion"); only an explicit `default` resets. The
+OS reduced-motion rule now matches the document root as well as any element
+with a motion attribute, so a page with no attribute anywhere honours it (before
+#117 it applied only inside an `<al-theme>`).
 
 A token can override how it is emitted with
 `$extensions["org.altitude.axis"].css`:
@@ -119,9 +129,9 @@ apply); zero or two default modes; a default mode whose plain value differs
 from what `:root` emits (this replaced the "MUST track tier 2" comment the
 motion block used to carry); a value that is neither a literal nor one whole
 alias; and motion use cases that disagree with the `al-motion-transition()`
-mixin. `check-css-layers.js` lints the partials (0,3,0 budget, no `:root`, must
-stay unlayered, must be loaded inside theme.scss's layer), and
-`gate:token-usage` counts their declarations through `axes.json`.
+mixin. `check-css-layers.js` fails if an axis partial reappears or theme.scss
+loads one, and `gate:token-usage` counts the axis declarations through
+`axes.json`.
 
 **Importer contract.** Collection = `tokens-dtcg/tier-02-semantic/axis/<axis>/`;
 mode = file name; default = the file whose root extension says `default: true`;
@@ -146,7 +156,7 @@ independent dials. (The `:host([brand][mode])` blocks that once sat on the
 0,3,0 specificity ceiling were removed with the `brand` attribute on
 2026-09-10; the palette is the project stylesheet now.)
 
-### 2.1 Shape (`<al-theme shape="default|sharp|pill">`)
+### 2.1 Shape (`<al-theme shape="default|sharp|pill">`, or `data-al-shape` on any element)
 
 Four ROLE tokens, one per usage category a component's border-radius falls
 into:
@@ -189,7 +199,7 @@ elements already resolve to `50%`, and layering a 999px pill radius on an
 already-circular element is a no-op. `sharp` DOES square `indicator` (a square
 avatar is a legitimate shape statement at the brutalist end of the axis).
 
-### 2.2 Motion (`<al-theme motion="full|reduced|expressive">`)
+### 2.2 Motion (`<al-theme motion="full|reduced|expressive">`, or `data-al-motion` on any element)
 
 Seven tokens per mode — the un-roled pair and five ROLE tokens — plus four
 use-case composites (`.altitude/MOTION.md`):
@@ -269,13 +279,13 @@ but the same fallback pattern applies to both for one predictable rule.)
 
 The fallback pattern (`var(--role-token, var(--legacy-token))`) sidesteps
 the whole class of bug. The role token only ever gets a value from a DIRECT
-`:host([shape=…])` / `:host([motion=…])` declaration — never through
+`[data-al-shape=…]` / `[data-al-motion=…]` declaration — never through
 inheritance-of-a-formula — so it is either genuinely absent (fallback wins) or
 freshly, directly asserted (role token wins). This is also why the axis mode
 files sit outside every `:root` build, and why a `default`-mode role token's
 `$value` is importer data, never emitted.
 
-### 2.4 Density (`<al-theme density="default|compact|comfortable">`)
+### 2.4 Density (`<al-theme density="default|compact|comfortable">`, or `data-al-density` on any element)
 
 Mortar's and Figma's density. The axis owns the WHOLE spacing ladder
 (`semantic.space.3xs` … `4xl` and the unsuffixed default) and the control
@@ -283,7 +293,7 @@ heights (`semantic.size.height.sm`, `@`, `lg`):
 
 | Mode | Spacing | Control heights |
 |---|---|---|
-| `default` | the `:root` ladder (no rule emitted) | 32 / 40 / 48px |
+| `default` | the `:root` ladder (restated under `[data-al-density='default']`) | 32 / 40 / 48px |
 | `compact` | every rung one primitive step down (16 → 12, 20 → 16, 8 → 6 …) | one step down: 24 / 36 / 40px |
 | `comfortable` | every rung one primitive step up (16 → 20, 20 → 24, 8 → 10 …) | unchanged, as in Mortar |
 
@@ -314,13 +324,12 @@ was `normal | more`, where `more` raised disabled opacity to 1 and drew
 borders in `currentColor`; that mode was removed with no replacement (owner
 decision: match Mortar exactly), and disabled content stays at 0.4.
 
-**A document axis, emitted into every project bundle.** The rungs it moves
-are declared by the bundle's `[data-al-mode]` blocks, and a document rule on an
-element beats that element's own `:host` rules, so a `:host([contrast])` rule
-would be inert on any theme host carrying a mode (measured 2026-11-29 for the
-old `more` mode). The window rules therefore live in `project/<id>.css`, after
-the mode blocks, on `[data-al-contrast]`; `<al-theme>` mirrors `contrast` to
-that attribute the way it mirrors `mode`, and a page can set it on any element.
+**Emitted into every project bundle,** like every axis since #117. Contrast
+was the first: the rungs it moves are declared by the bundle's `[data-al-mode]`
+blocks, and a document rule on an element beats that element's own `:host`
+rules, so a `:host([contrast])` rule would be inert on any theme host carrying a
+mode (measured 2026-11-29 for the old `more` mode). Its rules live in
+`project/<id>.css`, after the mode blocks, on `[data-al-contrast]`.
 
 **Scheme-resolved copies.** A mode re-points rungs at each other
 (`weak` → `weaker`, `@` → `weak`), and custom properties substitute `var()`
@@ -337,7 +346,8 @@ those. Rule order and selectors, all (0,1,0) so an element's own value wins:
 The emitter fails the build if any bundle's resolved ladder stops running one
 way. `scripts/verify-contrast-axis.mjs` (`pnpm test:contrast-axis`) measures
 the painted colours in both schemes, on a host with a mode, on a plain
-element, and when nested.
+element, and when nested, and since #117 measures density, shape and motion
+the same way (host prop, bare attribute, nested inherit, `default` reset).
 
 ## 3. Recipe presets — RETIRED 2026-08-25
 
@@ -406,7 +416,8 @@ easing curve today.
 > shape/motion assertions described below are **no longer executed anywhere**.
 > Kept as the record of what was proved and how. `pnpm test:brands`,
 > `pnpm test:scoped-theming` and `pnpm test:contrast-axis` are the axis-related
-> checks that still run.
+> checks that still run; since #117 `test:contrast-axis` also measures density,
+> shape and motion in a browser.
 
 The retired checker — `AXES` included `shape` and
 `motion`; the per-preset computed-style comparison added `radiusRoleAction`
