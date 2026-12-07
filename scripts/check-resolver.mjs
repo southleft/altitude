@@ -19,7 +19,8 @@
  * under `unitConventions` (`%` tracking emitted as em, `%` radius).
  *
  * NAMED SKIPS, never silent: composites the CSS emits as a shorthand (shadow,
- * transition, typography), vendor-typed tokens, and axis role tokens the CSS
+ * transition, typography), vendor-typed tokens, breakpoints (Sass and JS only),
+ * and axis role tokens the CSS
  * leaves absent by design so a call-site fallback resolves (`.altitude/AXES.md`
  * §2.3). Each is counted. A recipe slot is compared with the semantic token it
  * defaults to, because the CSS never declares a slot.
@@ -168,6 +169,7 @@ try {
         }
         if (COMPOSITES.has(token.$type)) { skip(`${token.$type} composite (CSS emits a shorthand)`); continue; }
         if (token.$type === 'string') { skip('vendor-typed'); continue; }
+        if (id.startsWith('semantic.size.breakpoint.')) { skip('breakpoint (Sass and JS only, never a custom property)'); continue; }
         // A recipe slot is never declared; compare the semantic token it defaults to.
         const target = id.startsWith('recipe.') ? token.aliasChain?.[0] ?? null : id;
         const name = target ? cssName(target) : null;

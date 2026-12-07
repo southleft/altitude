@@ -20,8 +20,9 @@
  * it in a second place is how two tools come to disagree. A consumer that
  * needs a brand's values must read the BUILT brand bundle instead.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { legacyLeaf } from '../../libs/al-web-components/cli/lib/token-value.mjs';
+import { compatTypography } from '../../libs/al-web-components/styles/compat-typography.mjs';
 import { join, relative, sep } from 'node:path';
 
 import { authoredType, dtcgType, isTokenLeaf } from './dtcg-token.mjs';
@@ -80,6 +81,18 @@ export function loadTokenIndex({ tokensDir }) {
       continue;
     }
     const tree = JSON.parse(readFileSync(file, 'utf8'));
+    addTree(tree, rel, ctx);
+  }
+  // The v2 typography presets are synthesised from the recipe tier at build
+  // time (styles/compat-typography.mjs), not authored; the text styles in
+  // Figma follow them, so the index reads the same set. Presets are tier 1,
+  // their theme.typography aliases tier 2, as when they were files.
+  if (existsSync(join(tokensDir, 'tier-03-recipe/typography.json'))) {
+    const compat = compatTypography({ dtcgDir: tokensDir });
+    addTree({ typography: compat.typography }, 'compat:typography.preset', { kind: 'base', tier: 1, mode: 'default' });
+    addTree({ theme: compat.theme }, 'compat:theme.typography', { kind: 'base', tier: 2, mode: 'default' });
+  }
+  function addTree(tree, rel, ctx) {
     // Leaves are read in the pre-2025.10 form the Figma rules were written for
     // (CSS text, composed colours as alias + COMPOSE_COLOR), through the same
     // shared function the token build uses.
@@ -158,7 +171,7 @@ export const NOT_CREATED_IN_FIGMA = Object.freeze([
   Object.freeze({ prefix: 'primitive.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
   Object.freeze({ prefix: 'semantic.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
   Object.freeze({ prefix: 'recipe', why: 'Tier 3 belongs in a "Tier 3 | Recipes" collection the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)' }),
-  Object.freeze({ prefix: 'breakpoint', why: 'code-only (FIGMA-SYNC.md rule 3): a viewport width, not a design value; Sass-only in code' }),
+  Object.freeze({ prefix: 'semantic.size.breakpoint', why: 'code-only (FIGMA-SYNC.md rule 3): a viewport width, not a design value; Sass-only in code' }),
   Object.freeze({ prefix: 'primitive.typography.font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
 ]);
 

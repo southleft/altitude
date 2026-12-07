@@ -12,7 +12,7 @@ is the single place that answers "what's what". One entry per design system:
 
 | Field | What it decides |
 | --- | --- |
-| `id` / `name` / `brand` | identity; `brand` names the system's token set (`tokens-dtcg/tier-2/brand/<brand>/`, required by `check:ds-projects` R9), which the token build turns into the stylesheet `project/<brand>.css`. There is no `brand` attribute (removed 2026-09-10). The docs site links `project/<id>.css` by `id`, so keep `id` equal to `brand`, as both shipped projects do |
+| `id` / `name` / `brand` | identity; `brand` names the system's token set (`tokens-dtcg/tier-01-primitive/brand/<brand>/` and/or `tier-02-semantic/brand/<brand>/`, required by `check:ds-projects` R9 for every brand but the base `altitude`), which the token build turns into the stylesheet `project/<brand>.css`. There is no `brand` attribute (removed 2026-09-10). The docs site links `project/<id>.css` by `id`, so keep `id` equal to `brand`, as both shipped projects do |
 | `figma.fileKey` / `fileName` | the Figma library file — asserted before any write |
 | `figma.urlBase` | deep links in the report and the docs-page banner |
 | `figma.componentPagePrefix` | which Figma pages the digest snapshot reads (`🛠 `) |

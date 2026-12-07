@@ -29,13 +29,12 @@
 > `axis/` and `brand/<brand>/`), `tier-03-recipe/` (worn through generated
 > mixins, never declared) and generated `--al-component-*` hooks. Every v2
 > name is still emitted beside its successor ([`token-rename-map.json`](./token-rename-map.json);
-> consumer table in `MIGRATION.md` §12). Five v2 files remain until the v3
-> release (#111): `tier-1/typography.json` and `tier-2/typography.json` (the
-> legacy preset and role shorthands), `tier-1/breakpoints.json` (the Sass
-> `$al-breakpoint-*`), `tier-2/theme/<scheme>/colors.json` (the five `inverse`
-> role tokens) and `tier-2/brand/southleft/typography-primitives.json` (the
-> brand's legacy preset shorthands). Sections below that quote `theme.*` paths
-> or `--al-theme-*` names are history unless they say otherwise.
+> consumer table in `MIGRATION.md` §12). The v2 source roots are gone
+> (2026-12-07): typography lives in the recipe tier, as in Mortar and Figma, and
+> the v2 preset shorthands are synthesised from it by the build
+> (`styles/compat-typography.mjs`); breakpoints are `semantic.size.breakpoint.*`;
+> the five `inverse` role tokens are removed. Sections below that quote
+> `theme.*` paths or `--al-theme-*` names are history unless they say otherwise.
 
 ## Overview
 
@@ -129,9 +128,9 @@ background, shadow default) were resolved per scheme.
   outer value before). Declared in `.altitude/token-equivalence-allowlist.json`.
 - **Removed:** the tier-2 `inverse.100–900` ramp and `header.background` (no
   readers; two different rungs per scheme). The five `inverse` role tokens
-  still sit in `tier-2/theme/<scheme>/colors.json`, emitting only their v2
-  names; v3 has no inverse tokens (an inverted region applies the opposite
-  scheme), and the rename map lists them as removed.
+  went too (2026-12-07; until then their v2 names were still emitted from
+  `tier-2/theme/<scheme>/colors.json`): v3 has no inverse tokens (an inverted
+  region applies the opposite scheme), and the rename map lists them as removed.
 - **Southleft** colour overrides moved to
   `tier-02-semantic/brand/southleft/color-scheme/{light,dark}.json`, plus a
   focus-ring rebind (its primary border is rung 500).
@@ -154,10 +153,11 @@ now `duration.200`, value still `0.2s`) and `primitive.animation.easing.*` (was
   cannot change type in place. `italic` moved to `font-style.italic`.
 - The emitter picks the composite typography formatter by `$type`, not by
   name: the v3 atoms carry `typography` in their names too.
-- The `typography.preset.*` composites still sit in `tier-1/typography.json`
-  (and the `theme.typography.*` shorthands in `tier-2/typography.json`), but
-  only to emit the v2 `--al-typography-preset-*` / `--al-theme-typography-*`
-  names. Components wear the typography recipe (TOK-19), which reads
+- The `typography.preset.*` composites and `theme.typography.*` shorthands
+  are no longer authored (2026-12-07): `styles/compat-typography.mjs`
+  synthesises them from `recipe.typography` at build time, only to emit the v2
+  `--al-typography-preset-*` / `--al-theme-typography-*` names (and the Figma
+  text styles that follow them), byte-identical to the hand-authored set. Components wear the typography recipe (TOK-19), which reads
   `semantic.typography.<role>.<size>.*` (`RECIPES.md`).
 - **Shadows** are `semantic.effect.box-shadow.*`, composed from
   `primitive.effect.shadow.*` geometry and `semantic.color.shadow.*` (TOK-11).
@@ -182,10 +182,11 @@ Tier 2 no longer holds a raw pixel: `semantic.space.*`, the density axis,
   `check:token-equivalence` treats "had a value, now empty" as drift: the
   first version of this change slipped a primitive `var()` into `axes.json`
   past a gate that skipped empty values.
-- Breakpoints are still the Sass `$al-breakpoint-*` variables from
-  `tier-1/breakpoints.json`. The rename map names
-  `--al-semantic-size-breakpoint-*` (as `@custom-media`) as their successor;
-  the build does not emit it yet.
+- Breakpoints are `semantic.size.breakpoint.{xs,sm,md,lg,xl,2xl}` aliasing
+  `primitive.size.*` (Mortar's home for them). Never a custom property: the
+  build writes the Sass `$al-breakpoint-*` names components read, and
+  `tokens.json` keeps both names with resolved px values. `@custom-media`
+  output is not built.
 
 
 
@@ -333,10 +334,13 @@ Named skips: shadow and transition composites (emitted as shorthands), axis
 roles absent by design, vendor tokens; Terrazzo 2.9 leaves an alias to a literal
 `0` unresolved, so the check follows it and counts it.
 
-**Not converted:** the v2 roots (`tier-1/`, `tier-2/`) still hold the v2
-typography presets, the inverse legacy aliases and the breakpoints in the old
-syntax. They are compat material #111 removes or moves; the generated resolver
-and the strict 2025.10 check exclude them.
+**No v2 source left** (2026-12-07). The v2 roots (`tier-1/`, `tier-2/`) are
+deleted: the v2 typography presets are synthesised from `recipe.typography` at
+build time (`styles/compat-typography.mjs`), breakpoints are
+`semantic.size.breakpoint.*`, and the inverse aliases are removed. The whole
+source tree is the three v3 tiers, all strictly 2025.10-valid. The synthesised
+compat presets are legacy names, not source: the resolver does not describe
+them.
 
 ### Why the conformance pass was value-neutral, and the trap it avoided
 

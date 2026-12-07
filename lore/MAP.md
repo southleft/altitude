@@ -28,6 +28,7 @@ graph LR
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
+    decision_typography_lives_in_the_recipe_tier["decision/typography-lives-in-the-recipe-tier"]:::draft
   end
   style decisions fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph concepts["Concepts"]
@@ -79,6 +80,7 @@ graph LR
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
+  decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12
   classDef superseded fill:#f3f4f6,stroke:#9ca3af,color:#6b7280,stroke-dasharray:4 3

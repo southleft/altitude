@@ -139,7 +139,7 @@ API**, and commit the result.
 
 ## Two styling layers — know which one you're in
 
-1. **Altitude-owned brand tokens.** `libs/al-web-components/styles/tokens-dtcg/tier-2/brand/southleft/`
+1. **Altitude-owned brand tokens.** `libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/southleft/` (restated ramps) and `tier-02-semantic/brand/southleft/` (rebinds)
    — real design tokens in the hand-authored DTCG source that build into Southleft's stylesheet,
    `@southleft/al-web-components/project/southleft.css` (there is no `brand` attribute since
    2026-09-10). This is the sanctioned, tracked mechanism for brand theming; see
@@ -157,7 +157,7 @@ API**, and commit the result.
    `.sl-page`), so the fallback pattern lets the app's value win when present
    and still renders correctly with no app CSS loaded at all (the Storybook
    case). **The documented exit** is to promote these four values into real
-   tier-2 brand tokens under `tokens-dtcg/tier-2/brand/southleft/`, at which point
+   tier-2 brand tokens under `tokens-dtcg/tier-02-semantic/brand/southleft/`, at which point
    this file collapses to plain `var(--al-…)` references and the duplication
    disappears. Do not add a fifth ad hoc `--sl-*` fallback here without
    considering whether it belongs in layer 1 instead.

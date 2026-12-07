@@ -5,7 +5,7 @@
  *   code path (dotted)          Figma name                      emitted name
  *   theme.space.@               theme/space/@                   var(--al-theme-space)
  *   font-size.14                typography/font-size/14         var(--al-font-size-14)
- *   breakpoint.md               breakpoint/md                   $al-breakpoint-md   (SCSS only)
+ *   semantic.size.breakpoint.md theme/size/breakpoint/md        $al-breakpoint-md   (SCSS only)
  *   font-weight.italic          typography/font-weight/italic   (none: filtered from emission)
  *   theme.typography.body.md.regular  typography/body/md/regular (TEXT STYLE)  var(--al-theme-typography-body-md)
  *   theme.box-shadow.xl         theme/box-shadow/xl (EFFECT STYLE)          var(--al-theme-box-shadow-xl)
@@ -168,10 +168,14 @@ export function emittedNameForPath(codePath, { cssType } = {}) {
     };
   }
   if (base.includes('breakpoint')) {
+    // semantic.size.breakpoint.<step> is emitted under its v2 Sass name
+    // ($al-breakpoint-md; `2xl` was `xxl`), the name components read.
+    const step = codePath.split('.').at(-1);
+    const sass = codePath.startsWith('semantic.size.breakpoint.') ? `al-breakpoint-${step === '2xl' ? 'xxl' : step}` : base;
     return {
       kind: 'scss',
-      name: `$${base}`,
-      syntax: `$${base}`,
+      name: `$${sass}`,
+      syntax: `$${sass}`,
       reason: 'breakpoints are emitted as Sass variables only (al-scss-vars); a media query cannot read a custom property',
     };
   }

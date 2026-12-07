@@ -17,9 +17,9 @@
 > | `tier-2/brand/<b>/typography-primitives.json` | `tier-02-semantic/brand/<b>/typography.json` (type role rebinds, §2) |
 > | `theme.*` paths, `--al-theme-*` names | `semantic.*`, `--al-semantic-*` (v2 names still emitted beside them) |
 >
-> One v2 brand file remains: `tier-2/brand/southleft/typography-primitives.json`
-> emits Southleft's v2 `--al-typography-preset-*` names, which no component
-> reads. It goes with the v3 release (#111).
+> No v2 brand file remains (2026-12-07): Southleft's v2 `--al-typography-preset-*`
+> names are synthesised from the recipe tier with everyone else's
+> (`styles/compat-typography.mjs`) and follow its semantic typography rebinds.
 
 A brand in Altitude is **the whole look**, not the accent hue. Since 2026-09-10
 (#42) a brand is not an attribute: it is a design system's token set, built
@@ -145,9 +145,9 @@ The v2 route is gone. Until v3, components rendered the tier-1
 `--al-typography-preset-*` shorthand, `--al-theme-typography-*` was emitted and
 read by nothing, and the only working brand lever was a **tier-1-shaped
 override** in `tier-2/brand/<brand>/typography-primitives.json` (Style
-Dictionary resolves `source` over `include`). That file still exists for
-Southleft, but only to keep the legacy preset names it emits equal to what the
-recipe renders; nothing reads them, and it is removed in #111. Do not create
+Dictionary resolves `source` over `include`). That file was deleted on
+2026-12-07: the legacy preset names are now synthesised from the recipe tier,
+so they follow the brand's semantic typography rebinds by construction. Do not create
 one for a new brand.
 
 Weight and tracking are per variant (`-medium`, `-semibold`, `-bold`), set by
@@ -454,8 +454,9 @@ need does not exist, add it to its ramp in `tokens-dtcg/tier-01-primitive/`
 in ramp order (value-keyed ramps: the key is the value) — never rename or
 re-value an existing rung.
 
-**Do not create ANY of these files for `altitude`.** See
-`tier-2/brand/altitude/README.md`: `tokens-altitude-{light,dark}.css` is
+**Do not create ANY of these files for `altitude`.** It is the base system,
+the unbranded tree itself (`check:ds-projects` R9 expects no brand folder for
+it): `tokens-altitude-{light,dark}.css` is
 asserted byte-identical to the base bundles, so any brand file for it fails
 `test:brands`. Giving altitude character is a re-scope, not a brand edit.
 Overriding nothing is the only form of "mirror the base" that cannot drift:

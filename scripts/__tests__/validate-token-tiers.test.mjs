@@ -98,7 +98,8 @@ console.log('\nbaseline fixture');
 }
 
 console.log('\nfile classification');
-ok(tierOfFile('tier-1/colors.json') === 'primitive' && tierOfFile('tier-02-semantic/x.json') === 'semantic' && tierOfFile('tier-03-recipe/x.json') === 'recipe', 'v2 and v3 folder names resolve to a tier');
+ok(tierOfFile('tier-01-primitive/colors.json') === 'primitive' && tierOfFile('tier-02-semantic/x.json') === 'semantic' && tierOfFile('tier-03-recipe/x.json') === 'recipe', 'the v3 folder names resolve to a tier');
+ok(tierOfFile('tier-1/colors.json') === null, 'a v2 folder name no longer resolves (the v2 roots are gone)');
 ok(tierOfFile('misc/x.json') === null, 'a file outside every tier folder has no tier');
 ok(modeOfFile('tier-2/axis/density/compact.json')?.group === 'axis:density', 'axis mode file is recognised');
 ok(modeOfFile('tier-02-semantic/color-scheme/dark.json')?.mode === 'dark', 'colour-scheme file is recognised');

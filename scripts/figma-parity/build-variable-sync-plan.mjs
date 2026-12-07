@@ -492,7 +492,14 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
     // Placed by CODE path (pathPlacement): the plan, not the live neighbours,
     // decides the collection, because v3 reuses folder names across tiers.
     if ((layout.pathPlacement ?? []).some((p) => entry.path.startsWith(p.prefix))) v.placedByPath = true;
-    const from = new Set([...(renames.byPath.get(entry.path) ?? []), ...(emitted.name ? renames.byCss.get(emitted.name) ?? [] : [])]);
+    // The rename map keys a successor by its CSS name; a Sass-only token
+    // (a breakpoint, emitted as $al-breakpoint-*) is found by that name too.
+    const cssOfPath = `--al-${entry.path.split('.').filter((seg) => seg !== '@').join('-')}`;
+    const from = new Set([
+      ...(renames.byPath.get(entry.path) ?? []),
+      ...(emitted.name ? renames.byCss.get(emitted.name) ?? [] : []),
+      ...(renames.byCss.get(cssOfPath) ?? []),
+    ]);
     from.delete(name);
     if (from.size) v.renameFrom = [...from].sort();
     const note = codeNote(emitted);

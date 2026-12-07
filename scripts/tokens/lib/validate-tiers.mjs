@@ -37,9 +37,9 @@ const REF = /\{([^{}]+)\}/g;
 /** Which tier a file belongs to, from its folder. v2 and v3 folder names both resolve. */
 export function tierOfFile(file) {
   const top = file.split('/')[0];
-  if (/^tier-0?1(-primitive)?$/.test(top)) return 'primitive';
-  if (/^tier-0?2(-semantic)?$/.test(top)) return 'semantic';
-  if (/^tier-0?3(-recipe)?$/.test(top)) return 'recipe';
+  if (top === 'tier-01-primitive') return 'primitive';
+  if (top === 'tier-02-semantic') return 'semantic';
+  if (top === 'tier-03-recipe') return 'recipe';
   return null;
 }
 
@@ -94,15 +94,9 @@ function numeric(value) {
   return u.unit === 's' ? u.value * 1000 : u.value;
 }
 
-/** v2 spells ramps without the tier root and family folders. Removed with the v2 roots (TOK-24). */
+/** Where a grammar ramp lives in the tree. (The v2 spellings went with the v2 roots, 2026-12-07.) */
 function legacyRampPaths(ramp) {
-  const p = ramp
-    .replace(/^color\.(brand|utility)\./, 'color.')
-    .replace(/^color\.neutral\.(light|dark)$/, 'color.neutral-$1')
-    .replace(/^color\.data-viz/, 'color.dataviz')
-    .replace(/^typography\./, '')
-    .replace(/^effect\.shadow/, 'box-shadow');
-  return [`primitive.${ramp}`, p];
+  return [`primitive.${ramp}`];
 }
 
 export function validate({ files, grammar }) {

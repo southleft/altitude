@@ -87,14 +87,20 @@ for (const [scheme, ink] of [['light', 500], ['dark', 100]]) {
     },
   });
 }
-// A v2-shaped shadow composite naming a composed colour: the case that lost its
-// alpha before color/compose was transitive (the real tier-1 box-shadow.* do this).
-write('tier-1/fixture.json', {
-  'box-shadow': {
-    fixture: {
-      $value: { x: '0', y: '2', blur: '4', spread: '0', color: '{semantic.fixture.film}', type: 'dropShadow' },
-      $type: 'shadow',
-      $extensions: ext('boxShadow'),
+// A shadow composite naming a composed colour: the case that lost its alpha
+// before color/compose was transitive (semantic.effect.box-shadow.* do this).
+// DTCG 2025.10 shape (offsetX/offsetY, dimension objects, inset).
+const px = (value) => ({ value, unit: 'px' });
+write('tier-02-semantic/fixture-effect.json', {
+  semantic: {
+    effect: {
+      'box-shadow': {
+        fixture: {
+          $value: { offsetX: px(0), offsetY: px(2), blur: px(4), spread: px(0), color: '{semantic.fixture.film}', inset: false },
+          $type: 'shadow',
+          $extensions: ext('boxShadow'),
+        },
+      },
     },
   },
 });
@@ -153,7 +159,7 @@ ok(!altitude.includes('#abcdef') && !dark.includes('#abcdef'), 'the brand ramp d
 
 console.log('\nCOMPOSE_COLOR');
 ok(decl(dark, '--al-semantic-fixture-film')[0] === 'rgba(0, 0, 0, 0.08)', 'a primitive base emits rgba() at the alpha');
-ok(decl(dark, '--al-box-shadow-fixture')[0] === '0px 2px 4px 0px rgba(0, 0, 0, 0.08)', 'a composite referencing a composed colour keeps the alpha');
+ok(decl(dark, '--al-semantic-effect-box-shadow-fixture')[0] === '0px 2px 4px 0px rgba(0, 0, 0, 0.08)', 'a composite referencing a composed colour keeps the alpha');
 ok(decl(dark, '--al-semantic-fixture-tint')[0] === 'color-mix(in srgb, var(--al-semantic-fixture-ink) 50%, transparent)', 'a semantic base emits color-mix over the variable');
 
 console.log('\nlegacy names');

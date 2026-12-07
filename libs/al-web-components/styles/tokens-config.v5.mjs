@@ -17,6 +17,8 @@ import StyleDictionary from 'style-dictionary';
 import { usesReferences, getReferences } from 'style-dictionary/utils';
 import { legacyLeaf, readFontWeight } from '../cli/lib/token-value.mjs';
 import { buildResolvers } from './resolver.mjs';
+import { compatTypography } from './compat-typography.mjs';
+import os from 'node:os';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SD_ROOT = __dirname; // .../libs/al-web-components/styles
@@ -27,6 +29,9 @@ const REPO_ROOT = path.resolve(WORKSPACE_ROOT, '../..');
 // (scripts/__tests__/token-pipeline-tiers.test.mjs). Unset in every real build.
 const DTCG = process.env.AL_TOKENS_DTCG ? path.resolve(process.env.AL_TOKENS_DTCG) : `${SD_ROOT}/tokens-dtcg`;
 const OUT = process.env.AL_TOKENS_OUT ? path.resolve(process.env.AL_TOKENS_OUT) : 'dist-v5';
+// The generated resolvers sit beside the source they reference (`../tokens-dtcg/`),
+// so a build pointed at another tree (a test fixture) writes them beside that tree.
+const RESOLVER_DIR = process.env.AL_TOKENS_DTCG ? path.join(path.dirname(DTCG), 'resolver') : `${SD_ROOT}/resolver`;
 const RENAME_MAP = process.env.AL_TOKENS_RENAME_MAP
   ? path.resolve(process.env.AL_TOKENS_RENAME_MAP)
   : path.join(REPO_ROOT, '.altitude/token-rename-map.json');
@@ -496,7 +501,9 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
       if (ref && !isPrimitive(ref)) {
         value = `color-mix(in srgb, var(--${themePrefix}-${ref.name}) ${expression.alpha}%, transparent)`;
       }
-    } else if (writesReferences(token) && options.outputReferences) {
+    } else if (writesReferences(token) && options.outputReferences && !token.name.includes('breakpoint')) {
+      // A breakpoint stays resolved: it is read by Sass and JS media queries,
+      // which cannot read a custom property (`tokens.json` "al-breakpoint-md": "768px").
       const origValue = tokenOriginalValue(token);
       // Only a WHOLE-value alias becomes var(): a composite whose parts name
       // other tokens (a v3 shadow built from geometry primitives and a shadow
@@ -549,17 +556,13 @@ StyleDictionary.registerFormat({
 StyleDictionary.registerFormat({
   name: 'al-scss-vars',
   format: ({ dictionary, options }) => {
+    // Breakpoints are `semantic.size.breakpoint.*` (Mortar's home for them);
+    // components read the v2 Sass names (`$al-breakpoint-md`), which the
+    // rename map pairs with each successor, so those are what this writes,
+    // as resolved values (Sass media queries cannot read a custom property).
     const breakpointVariables = dictionary.allTokens
-      .filter((token) => token.name.includes('breakpoint'))
-      .map((token) => {
-        let value = JSON.parse(JSON.stringify(tokenValue(token)));
-        const origValue = tokenOriginalValue(token);
-        if (options.outputReferences && usesReferences(origValue)) {
-          const refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
-          value = refs.map((ref) => `breakpoint-${ref.name}`).join(', ');
-        }
-        return `$${themePrefix}-${token.name}: ${value};`;
-      })
+      .filter((token) => token.path.slice(0, 3).join('.') === 'semantic.size.breakpoint')
+      .flatMap((token) => (legacyByName.get(`--${themePrefix}-${token.name}`) ?? []).map((legacy) => `$${legacy.slice(2)}: ${tokenValue(token)};`))
       .join('\n');
 
     const themeDeclaration = `$${themePrefix}-theme-prefix: '${themePrefix}';\n`;
@@ -598,11 +601,13 @@ const V3_BASE = (themeName) => [
   // .altitude/RECIPES.md).
 ];
 
+// The v2 typography presets, synthesised from the recipe tier at the start of
+// build() (styles/compat-typography.mjs) and written to a temp file, so they
+// emit exactly as when they were authored. There is no v2 source root.
+let COMPAT_TYPOGRAPHY = null;
+
 const themeSources = (themeName) => [
-  `${DTCG}/tier-1/*.json`,
-  `${DTCG}/tier-2/*.json`,
-  `${DTCG}/tier-2/theme/${themeName}/*.json`,
-  `${DTCG}/tier-3/theme/${themeName}/*.json`,
+  COMPAT_TYPOGRAPHY,
   ...V3_BASE(themeName),
 ];
 
@@ -665,11 +670,8 @@ const themeConfig = (themeName, { withCore = false } = {}) => {
 };
 
 const brandIncludes = (themeName) => [
-    `${DTCG}/tier-1/*.json`,
-    `${DTCG}/tier-2/typography.json`,
-    `${DTCG}/tier-2/theme/${themeName}/*.json`,
-    `${DTCG}/tier-3/theme/${themeName}/*.json`,
-    ...V3_BASE(themeName),
+  COMPAT_TYPOGRAPHY,
+  ...V3_BASE(themeName),
 ];
 
 // Brand deltas only — the full token surface comes from `brandIncludes` above.
@@ -705,15 +707,12 @@ const brandIncludes = (themeName) => [
 // the `theme.scss` `@use` order needed to change.
 const brandSources = (brandName, themeName) => {
   const files = [
-    `${DTCG}/tier-2/brand/${brandName}/*.json`,
     // v3: a brand restates whole primitive ramps, plus a sparse tier-2 rebind
     // per colour scheme (.altitude/TOKEN-ARCHITECTURE.md § Brands).
     `${DTCG}/tier-01-primitive/brand/${brandName}/*.json`,
     `${DTCG}/tier-02-semantic/brand/${brandName}/*.json`,
   ];
   if (themeName) {
-    const modeFile = `${DTCG}/tier-2/brand/${brandName}/mode/${themeName}/colors.json`;
-    if (existsSync(modeFile)) files.push(modeFile);
     const schemeFile = `${DTCG}/tier-02-semantic/brand/${brandName}/color-scheme/${themeName}.json`;
     if (existsSync(schemeFile)) files.push(schemeFile);
   }
@@ -1307,6 +1306,10 @@ async function build() {
   // Clean previous v5 output so deletions surface.
   await fs.rm(OUT, { recursive: true, force: true });
 
+  const compatDir = await fs.mkdtemp(path.join(os.tmpdir(), 'al-compat-typography-'));
+  COMPAT_TYPOGRAPHY = path.join(compatDir, 'typography-presets.json');
+  await fs.writeFile(COMPAT_TYPOGRAPHY, JSON.stringify(compatTypography({ dtcgDir: DTCG }), null, 2));
+
   const themes = ['light', 'dark'];
   // Which mode `:root` carries in a project bundle. Dark, matching what
   // main.css has baked into `:root` since v3 — changing it would silently
@@ -1648,7 +1651,7 @@ async function build() {
   //     the bundles just written.
   const resolvers = await buildResolvers({
     dtcgDir: DTCG,
-    resolverDir: `${SD_ROOT}/resolver`,
+    resolverDir: RESOLVER_DIR,
     projects: projectNames,
     schemes: themes,
     defaultScheme: DEFAULT_MODE,

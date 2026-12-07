@@ -3,7 +3,7 @@
 //  - dist/css/tokens.json + dist/css/aliases.json — the flat, fully-resolved
 //    `--al-*` -> value map Style Dictionary v5 ships (the "default" build:
 //    altitude brand, light mode).
-//  - styles/tokens-dtcg/{tier-1,tier-2,tier-3}/** — the DTCG source tree
+//  - styles/tokens-dtcg/{tier-01-primitive,tier-02-semantic,tier-03-recipe}/** — the DTCG source tree
 //    those flat files are built from, which is the only place tier / brand /
 //    mode metadata lives (a token's CSS custom-property NAME is stable
 //    across brand/mode; only its VALUE changes, via a different directory).
@@ -65,7 +65,7 @@ function jsonFilesIn(dir) {
  * Every .json under `dir`, at any depth, paired with the path segments between
  * `dir` and the file.
  *
- * `jsonFilesIn` above is deliberately flat and stays that way — tier-1/tier-2
+ * `jsonFilesIn` above is deliberately flat and stays that way — the tier
  * roots are single-level. A BRAND directory is not: a brand may carry its own
  * mode overrides at `<brand>/mode/<mode>/*.json`, and reading it flat silently
  * dropped every one of them. Measured before this fix: southleft's 18 mode
@@ -91,31 +91,8 @@ export function loadDtcgIndex() {
   const root = PATHS.tokensDtcgDir;
   const records = [];
 
-  for (const f of jsonFilesIn(join(root, 'tier-1'))) records.push(...flattenFile(f, 1, {}));
-  for (const f of jsonFilesIn(join(root, 'tier-2'))) records.push(...flattenFile(f, 2, {}));
-
-  const brandDir = join(root, 'tier-2', 'brand');
-  if (existsSync(brandDir)) {
-    for (const brand of readdirSync(brandDir)) {
-      // Recursive: a brand may nest per-mode overrides under `mode/<mode>/`.
-      // The segments between the brand root and the file tell us which.
-      for (const { file, segments } of jsonFilesUnder(join(brandDir, brand))) {
-        const modeIdx = segments.indexOf('mode');
-        const mode = modeIdx >= 0 ? segments[modeIdx + 1] : undefined;
-        records.push(...flattenFile(file, 2, mode ? { brand, mode } : { brand }));
-      }
-    }
-  }
-
-  for (const tier of [2, 3]) {
-    const themeDir = join(root, tier === 2 ? 'tier-2' : 'tier-3', 'theme');
-    if (!existsSync(themeDir)) continue;
-    for (const mode of readdirSync(themeDir)) {
-      for (const f of jsonFilesIn(join(themeDir, mode))) {
-        records.push(...flattenFile(f, tier, { mode }));
-      }
-    }
-  }
+  // The v2 roots (tier-1/, tier-2/, tier-3/) were removed 2026-12-07; a v2 name
+  // is answered as the token it moved to (rename map, below).
 
   // v3 tiers (.altitude/TOKEN-ARCHITECTURE.md): primitives are tier 1, a
   // brand restates them (tier 1 + brand), semantics are tier 2 with one file

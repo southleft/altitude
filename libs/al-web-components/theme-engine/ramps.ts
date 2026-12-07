@@ -127,16 +127,12 @@ export const MODE_SEMANTICS = {
     '--al-theme-color-background-neutral-strong': 'var(--al-color-neutral-700)',
     '--al-theme-color-background-neutral-bold': 'var(--al-color-neutral-600)',
     '--al-theme-color-background-neutral-weak': 'var(--al-color-neutral-900)',
-    '--al-theme-color-background-inverse-default': 'var(--al-color-neutral-100)',
     '--al-theme-color-background-success-default': 'var(--al-color-success-400)',
     '--al-theme-color-background-transparent-strong': 'color-mix(in srgb, var(--al-color-neutral-900) 80%, transparent)',
     '--al-theme-color-border-neutral-default': 'var(--al-color-neutral-700)',
     '--al-theme-color-border-neutral-weak': 'var(--al-color-neutral-700)',
-    '--al-theme-color-border-inverse-default': 'var(--al-color-neutral-700)',
     '--al-theme-color-content-neutral-default': 'var(--al-color-neutral-200)',
     '--al-theme-color-content-neutral-weak': 'var(--al-color-neutral-400)',
-    '--al-theme-color-content-inverse-default': 'var(--al-color-neutral-800)',
-    '--al-theme-color-content-inverse-strong': 'var(--al-color-neutral-800)',
     // The engine paints one shadow colour per mode (see engine.ts's elevation
     // block); tier-2 dark routes shadow.default through shadow.dark, so the
     // alias below matches the shipped sheet exactly.
@@ -147,16 +143,12 @@ export const MODE_SEMANTICS = {
     '--al-theme-color-background-neutral-strong': 'var(--al-color-neutral-200)',
     '--al-theme-color-background-neutral-bold': 'var(--al-color-neutral-300)',
     '--al-theme-color-background-neutral-weak': 'var(--al-color-neutral-200)',
-    '--al-theme-color-background-inverse-default': 'var(--al-color-neutral-800)',
     '--al-theme-color-background-success-default': 'var(--al-color-success-600)',
     '--al-theme-color-background-transparent-strong': 'color-mix(in srgb, var(--al-color-neutral-900) 60%, transparent)',
     '--al-theme-color-border-neutral-default': 'var(--al-color-neutral-300)',
     '--al-theme-color-border-neutral-weak': 'var(--al-color-neutral-300)',
-    '--al-theme-color-border-inverse-default': 'var(--al-color-neutral-700)',
     '--al-theme-color-content-neutral-default': 'var(--al-color-neutral-800)',
     '--al-theme-color-content-neutral-weak': 'var(--al-color-neutral-600)',
-    '--al-theme-color-content-inverse-default': 'var(--al-color-neutral-100)',
-    '--al-theme-color-content-inverse-strong': 'var(--al-color-neutral-100)',
     // Tier-2 light routes shadow.default through shadow.NEUTRAL rather than
     // shadow.light. The engine writes a single derived colour for the mode and
     // aliases BOTH names to it (see engine.ts), so this points at the one the

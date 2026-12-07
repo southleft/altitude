@@ -18,8 +18,8 @@
  * `*.vendor.json` files (the source's `tier-01-primitive/typography.vendor.json`), which may hold nothing else. A vendor-typed token
  * anywhere else fails, so a new family is a decision, not a drift.
  *
- * The v2 roots (`tier-1/`, `tier-2/`) are compat material (#111) and are not
- * checked. Needs `build:tokens` for 2 and 3.
+ * The source is the three v3 tiers; there is no other root (the v2 roots were
+ * deleted 2026-12-07). Needs `build:tokens` for 2 and 3.
  *
  *   node scripts/check-dtcg.mjs
  */

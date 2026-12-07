@@ -28,8 +28,9 @@
  *
  * What the Format cannot say lives in `$extensions["org.altitude.resolver"]`
  * (the CSS attribute each context maps to, the `%` unit convention, the vendor
- * types), never a value. The v2 roots (`tier-1/`, `tier-2/`) and the legacy
- * `--al-theme-*` names are compat material and are not described.
+ * types), never a value. The legacy `--al-theme-*` names (including the v2
+ * typography presets the build synthesises) are compat material and are not
+ * described.
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -243,7 +244,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
         stylesheet: `project/${project}.css`,
         vendorTypes: [...VENDOR_TYPES],
         unitConventions: Object.fromEntries(Object.entries(UNIT_CONVENTIONS).map(([unit, c]) => [unit, { extension: 'org.altitude.token.cssUnit', css: c.css, description: c.description }])),
-        notDescribed: 'The v2 roots (tier-1/, tier-2/) and the legacy --al-theme-* names: compat material until v4.',
+        notDescribed: 'The legacy --al-theme-* names, including the synthesised v2 typography presets: compat material until v4.',
       },
     };
     const document = {
