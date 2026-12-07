@@ -161,8 +161,15 @@ pair('ERR_PHANTOM_TOKEN',
   const axis = run('<style>al-button { border-radius: var(--al-semantic-border-radius-surface); }</style><al-button>Go</al-button>');
   assert('an axis token (declared by a mode file, not the base build) is accepted', !has(axis, 'ERR_PHANTOM_TOKEN'), seen(axis));
 
-  const composite = run('<style>al-button { font: var(--al-theme-typography-body-md); letter-spacing: var(--al-theme-typography-body-md-letter-spacing); }</style><al-button>Go</al-button>');
-  assert('composite typography shorthand + sub-property are accepted', !has(composite, 'ERR_PHANTOM_TOKEN'), seen(composite));
+  // The v2 typography shorthands are synthesised by the token build from the
+  // recipe tier (styles/compat-typography.mjs), so only the BUILT token set
+  // declares them; with no dist/ there is nothing to accept them against.
+  if (existsSync(resolve(REPO, 'libs/al-web-components/dist/css/tokens.json'))) {
+    const composite = run('<style>al-button { font: var(--al-theme-typography-body-md); letter-spacing: var(--al-theme-typography-body-md-letter-spacing); }</style><al-button>Go</al-button>');
+    assert('composite typography shorthand + sub-property are accepted', !has(composite, 'ERR_PHANTOM_TOKEN'), seen(composite));
+  } else {
+    SKIPPED.push('composite typography shorthand + sub-property: needs the built token set (dist/css/tokens.json)');
+  }
 
   const quoted = run('Use `var(--al-theme-focus-ring-color)` — it does not exist.\n\n<al-button>Go</al-button>\n', { ext: 'md' });
   assert('a token named inside prose backticks is not a read', !has(quoted, 'ERR_PHANTOM_TOKEN'), seen(quoted));

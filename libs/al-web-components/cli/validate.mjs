@@ -837,9 +837,15 @@ function shippedProjectIds(cemPaths) {
         for (const f of readdirSync(built)) if (/\.css$/.test(f)) ids.add(f.replace(/\.css$/, ''));
         continue;
       }
-      const brands = join(root, 'styles/tokens-dtcg/tier-2/brand');
-      if (existsSync(brands)) {
-        for (const e of readdirSync(brands, { withFileTypes: true })) if (e.isDirectory()) ids.add(e.name);
+      // Unbuilt: the base system plus every brand folder in the v3 source (a
+      // brand restates tier-1 ramps and/or rebinds tier-2 tokens).
+      const dtcg = join(root, 'styles/tokens-dtcg');
+      if (existsSync(dtcg)) ids.add('altitude');
+      for (const tier of ['tier-01-primitive', 'tier-02-semantic']) {
+        const brands = join(dtcg, tier, 'brand');
+        if (existsSync(brands)) {
+          for (const e of readdirSync(brands, { withFileTypes: true })) if (e.isDirectory()) ids.add(e.name);
+        }
       }
     } catch { /* unreadable — contributes nothing */ }
   }

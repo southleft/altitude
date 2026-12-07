@@ -14,7 +14,7 @@
  * The Figma-prefix table below used to live in three places that could only
  * agree by luck: `scripts/figma-atoms/token-map.mjs` (ALIASES, the generator's
  * binding map), `scripts/audit-figma-vs-code.mjs` (its inverse) and a regex in
- * `scripts/figma-atoms/sync-token-metadata.mjs`. The variable sync plan
+ * a since-deleted metadata sync script. The variable sync plan
  * (`scripts/figma-parity/build-variable-sync-plan.mjs`) and the drift check's
  * figma_export_tokens adapter read it from here, and the plan CROSS-CHECKS it
  * against token-map.mjs on every run, so a fourth copy cannot drift silently.

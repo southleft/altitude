@@ -22,4 +22,4 @@ The owner found legacy typography in the token source (2026-12-07): 180 v2 compo
 - Drop the v2 preset names now: breaks the v3 compat promise ([[decision/token-names-renamed-with-compat]]).
 
 ## Consequences
-The source is the three v3 tiers only. The compat presets go in v4 with the other legacy names. `figma-atoms/sync-token-metadata.mjs` still reads the deleted roots (it already read a `tier-3/` that never existed); unused.
+The source is the three v3 tiers only. The compat presets go in v4 with the other legacy names. `figma-atoms/sync-token-metadata.mjs`, which read the deleted roots (and a `tier-3/` that never existed) and ran nowhere, was deleted on the owner's call.
