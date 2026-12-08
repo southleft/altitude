@@ -33,6 +33,7 @@ import {
   recipeTiers,
   componentTokenSummary,
   componentTokensFor,
+  componentLocals,
   axisText,
   exampleKind,
   exampleKindOfProperty,
@@ -128,14 +129,91 @@ const slotRows = (mixin: any) =>
     };
   });
 
-const hookRows = (list: any[]) =>
-  list.map((hook: any) => ({
-    name: hook.name,
-    path: ['sets ' + hook.property, ...hook.variants, ...hook.states].join(' · '),
-    values: hook.fallbacks.map((value: string) => ({ value })),
-    notes: [],
-    kind: exampleKindOfProperty(hook.property),
-  }));
+/**
+ * Every emitted primitive and semantic token by its CSS name, with its value
+ * per scheme and its dotted path, so a hook's authored `var()` chain reads as
+ * the value it lands on and the token it lands on.
+ */
+const known = new Map<string, { path: string; light: string; dark: string }>();
+for (const family of primitives)
+  for (const ramp of family.ramps)
+    for (const step of ramp.steps) if (step.value) known.set(step.cssVar, { path: `${ramp.ramp}.${step.step}`, light: step.value, dark: step.value });
+for (const family of semantics)
+  for (const group of family.groups)
+    for (const token of group.tokens) if (token.light) known.set(token.cssVar, { path: token.path, light: token.light, dark: token.dark ?? token.light });
+
+/** The end of the top-level `var(` group starting at `open`, or -1. */
+const closeOf = (text: string, open: number) => {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return -1;
+};
+
+/**
+ * A CSS value as it resolves on this page in one scheme: `var(--a, fallback)`
+ * is `--a` when this bundle declares it, else its fallback; a compound value
+ * resolves each `var()` in it, and a component's own variable (`--al-toggle-width`)
+ * reads its default from `locals`. `alias` is the token a lone `var()` lands on.
+ * Null only when nothing declares a variable and it has no fallback.
+ */
+const resolveCss = (
+  text: string,
+  scheme: 'light' | 'dark',
+  locals: Map<string, string> = new Map(),
+  depth = 0
+): { value: string; alias: string | null } | null => {
+  if (depth > 8) return null;
+  const t = text.trim();
+  if (!t.includes('var(')) return { value: t, alias: null };
+  if (t.startsWith('var(') && closeOf(t, 3) === t.length - 1) {
+    const inner = t.slice(4, -1);
+    const name = /^\s*(--[\w-]+)/.exec(inner)?.[1] ?? '';
+    const hit = known.get(name);
+    if (hit) return { value: hit[scheme], alias: hit.path };
+    if (locals.has(name)) return resolveCss(locals.get(name)!, scheme, locals, depth + 1);
+    const comma = inner.indexOf(',');
+    return comma === -1 ? null : resolveCss(inner.slice(comma + 1), scheme, locals, depth + 1);
+  }
+  let out = '';
+  for (let i = 0; i < t.length; ) {
+    const at = t.indexOf('var(', i);
+    if (at === -1) {
+      out += t.slice(i);
+      break;
+    }
+    const end = closeOf(t, at + 3);
+    const part = end === -1 ? null : resolveCss(t.slice(at, end + 1), scheme, locals, depth + 1);
+    if (!part) return null;
+    out += t.slice(i, at) + part.value;
+    i = end + 1;
+  }
+  return { value: out, alias: null };
+};
+
+const hookRows = (list: any[], locals: Map<string, string>) =>
+  list.map((hook: any) => {
+    const values = hook.fallbacks.flatMap((raw: string) => {
+      const light = resolveCss(raw, 'light', locals);
+      const dark = resolveCss(raw, 'dark', locals);
+      if (!light || !dark) return [{ value: raw }];
+      return dark.value !== light.value
+        ? [
+            { label: 'light', value: light.value, alias: light.alias },
+            { label: 'dark', value: dark.value, alias: dark.alias },
+          ]
+        : [{ value: light.value, alias: light.alias }];
+    });
+    return {
+      name: hook.name,
+      path: ['sets ' + hook.property, ...hook.variants, ...hook.states].join(' · '),
+      values,
+      notes: [],
+      kind: exampleKindOfProperty(hook.property),
+    };
+  });
 
 const typeRoleRows = types.map((row: any) => ({
   name: row.path,
@@ -181,6 +259,8 @@ const variesBy = (family: any) => {
 interface Group {
   id: string;
   label: string;
+  /** The index entry, when the label is too long for it. */
+  short?: string;
   meta?: string;
   note?: string;
   tables: { label?: string; rows: any[] }[];
@@ -259,12 +339,15 @@ const tier3: Family[] = recipes.map((recipe: any) => ({
   groups: recipe.mixins.map((mixin: any) => ({
     id: `recipe-${recipe.name}-${mixin.mixin}`,
     label: `@include ${mixin.mixin}`,
+    // `al-recipe-dropdown-panel-item-hover` under Dropdown-panel → `item-hover`; the recipe's own mixin → `base`.
+    short: mixin.mixin.replace(`al-recipe-${recipe.name}`, '').replace(/^-/, '') || 'base',
     tables: [{ rows: slotRows(mixin) }],
   })),
 }));
 
 /** Tier 4: each component's hooks, grouped by the element they style (root first), as the Studio groups them. */
 const tier4: Family[] = hooks.components.map((row: any) => {
+  const locals = componentLocals(row.component);
   const groups = new Map<string, any[]>();
   for (const hook of componentTokensFor(row.component)) {
     const key = hook.part ?? 'root element';
@@ -278,7 +361,7 @@ const tier4: Family[] = hooks.components.map((row: any) => {
     groups: [...groups.entries()].map(([part, list]) => ({
       id: `hooks-${row.component.slug}-${part.replace(/\W+/g, '-')}`,
       label: part,
-      tables: [{ rows: hookRows(list) }],
+      tables: [{ rows: hookRows(list, locals) }],
     })),
   };
 });
@@ -387,7 +470,7 @@ const tierTabs = [
             {tier.id === 'tier-4' && !hooks.available ? (
               <p class="empty-note">THE TIER 4 MANIFEST (.altitude/component-tokens.json) IS NOT IN THIS CHECKOUT.</p>
             ) : (
-              <al-layout variant="grid" gap="2xl" style="--al-layout-template: 200px minmax(0, 1fr)">
+              <al-layout variant="grid" gap="2xl" class="tier-body">
                 <nav class="tier-index" aria-label={`${tier.label} families`}>
                   <ul>
                     {tier.families.map((family) => (
@@ -401,7 +484,7 @@ const tierTabs = [
                             {family.groups.map((group) => (
                               <li data-index-for={group.id}>
                                 <a href={`#${group.id}`}>
-                                  <span>{group.label}</span>
+                                  <span>{group.short ?? group.label}</span>
                                   <span class="tier-index__count">{count([group])}</span>
                                 </a>
                               </li>
@@ -568,6 +651,7 @@ const tierTabs = [
     padding: var(--al-semantic-space-3xs) var(--al-semantic-space-xs);
     color: var(--al-semantic-color-content);
     font-size: var(--al-semantic-typography-font-size-sm);
+    line-height: 1.35;
     text-decoration: none;
   }
 
@@ -636,7 +720,16 @@ const tierTabs = [
     display: none;
   }
 
-  @media (max-width: 767px) {
+  /* The index beside the tables while both fit; below that the tables take the width. */
+  .tier-body {
+    --al-layout-template: 180px minmax(0, 1fr);
+  }
+
+  @media (max-width: 1199px) {
+    .tier-body {
+      --al-layout-template: minmax(0, 1fr);
+    }
+
     .tier-index {
       display: none;
     }

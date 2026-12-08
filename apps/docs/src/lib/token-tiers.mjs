@@ -552,6 +552,29 @@ export function componentTokensFor(component) {
   }));
 }
 
+/**
+ * A component's own custom properties and their DEFAULT value: the first
+ * declaration of each `--al-<slug>…` name in its SCSS (the host rule; later
+ * ones are variants). Lets a hook whose fallback reads one
+ * (`var(--al-toggle-width)`) show the value it lands on.
+ *
+ * @returns {Map<string, string>} `--al-toggle-width` → `40px`
+ */
+export function componentLocals(component) {
+  const out = new Map();
+  const dir = path.join(COMPONENTS_DIR, component.slug);
+  if (!fs.existsSync(dir)) return out;
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.scss'))) {
+    const source = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    for (const m of source.matchAll(/(--al-[\w-]+)\s*:\s*((?:#\{[^}]*\}|[^;{}])+);/g)) {
+      if (m[1].startsWith('--al-component-') || out.has(m[1])) continue;
+      // `#{var(--x)}` is Sass interpolation around plain CSS.
+      out.set(m[1], m[2].replace(/#\{([^}]*)\}/g, '$1').trim());
+    }
+  }
+  return out;
+}
+
 /** v2 hand-written hook → the generated hook(s) it now sits inside, for one component. */
 export function legacyHookSuccessors(component) {
   const out = new Map();
@@ -598,8 +621,8 @@ export function aliasText(token) {
 export const groupPath = (family, group) => (group === 'scale' ? `semantic.${family}.*` : `semantic.${family}.${group}.*`);
 
 const TYPE_KINDS = ['font-family', 'font-size', 'font-weight', 'letter-spacing', 'line-height', 'font-style', 'text-decoration'];
-/** A shadow part (`effect.shadow.blur.8`) is drawn as that part alone. */
-const SHADOW_PARTS = { 'offset-x': 'shadow-x', 'offset-y': 'shadow-y', blur: 'shadow-blur', spread: 'shadow-spread', color: 'color' };
+/** A shadow part: offsets and spread are lengths (a bar never clips, at 48px either); a blur is drawn blurred. */
+const SHADOW_PARTS = { 'offset-x': 'length', 'offset-y': 'length', blur: 'shadow-blur', spread: 'length', color: 'color' };
 
 /**
  * Which example a token gets on the page, by what it is FOR (its family and

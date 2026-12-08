@@ -93,10 +93,7 @@ const planes = (value: string) => {
   return Number.isFinite(n) ? Math.min(5, 1 + Math.round(Math.log10(Math.max(n, 0) + 1))) : 1;
 };
 const SHADOW_PART: Record<string, (v: string) => string> = {
-  'shadow-x': (v) => `${v} 0 0 0`,
-  'shadow-y': (v) => `0 ${v} 0 0`,
   'shadow-blur': (v) => `0 0 ${v} 0`,
-  'shadow-spread': (v) => `0 0 0 ${v}`,
 };
 ---
 
@@ -117,20 +114,45 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
           <tr data-q={q(row)}>
             <td class="token-table__token">
               <code class="token-table__name">{row.name}</code>
-              {row.path && <span class="token-table__path">{row.path}</span>}
+              {row.path && (
+                <span class="token-table__path">
+                  {row.path.split('.').map((seg, i) => (
+                    <Fragment>
+                      {i > 0 && '.'}
+                      {i > 0 && <wbr />}
+                      {seg}
+                    </Fragment>
+                  ))}
+                </span>
+              )}
             </td>
             <td class="token-table__value">
+              <div class:list={['token-table__values', row.values.some((v) => v.label) && 'token-table__values--labelled']}>
               {row.values.length === 0 && <span class="token-table__muted">—</span>}
               {row.values.map((v) => (
                 <span class="token-table__line">
-                  {v.label && <span class="token-table__muted">{v.label}</span>}
-                  <code>{v.value}</code>
-                  {v.alias && <span class="token-table__alias">→ {v.alias}</span>}
+                  {v.label && <span class="token-table__label-cell">{v.label}</span>}
+                  <span>
+                    <code>{v.value}</code>
+                    {v.alias && (
+                      <span class="token-table__alias">
+                        →{' '}
+                        {v.alias.split('.').map((seg, i) => (
+                          <Fragment>
+                            {i > 0 && '.'}
+                            {i > 0 && <wbr />}
+                            {seg}
+                          </Fragment>
+                        ))}
+                      </span>
+                    )}
+                  </span>
                 </span>
               ))}
               {(row.notes ?? []).map((note) => (
                 <span class="token-table__note">{note}</span>
               ))}
+              </div>
             </td>
             <td class="token-table__example">
               {row.style && <span class="ex-text" style={row.style}>{row.sampleText ?? 'Aa'}</span>}
@@ -234,18 +256,19 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
   }
 
   .token-table th:nth-child(1) {
-    inline-size: 38%;
+    inline-size: 40%;
   }
 
-  .token-table th:nth-child(2) {
-    inline-size: 44%;
+  /* The example column is a fixed slot; the value takes what is left. */
+  .token-table th:nth-child(3) {
+    inline-size: 128px;
   }
 
   .token-table td {
     vertical-align: middle;
     padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
     border-block-end: 1px solid var(--al-semantic-color-border-weak);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .token-table tr[hidden] {
@@ -266,6 +289,7 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
   .token-table__note,
   .token-table__alias,
   .token-table__muted {
+    overflow-wrap: anywhere;
     color: var(--al-semantic-color-content-weak);
     font-size: var(--al-semantic-typography-font-size-xs);
   }
@@ -276,14 +300,36 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
     display: block;
   }
 
-  .token-table__muted {
-    display: inline-block;
-    min-inline-size: 6em;
-    margin-inline-end: var(--al-semantic-space-2xs);
+  .token-table__line + .token-table__line {
+    margin-block-start: var(--al-semantic-space-3xs);
   }
 
+  /* Labelled values (light / dark, axis modes): one grid per cell, so the
+     label column is as wide as its longest label and every value lines up. */
+  .token-table__values--labelled {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--al-semantic-space-sm);
+    row-gap: var(--al-semantic-space-3xs);
+  }
+
+  .token-table__values--labelled .token-table__line {
+    display: contents;
+  }
+
+  .token-table__values--labelled .token-table__note {
+    grid-column: 1 / -1;
+  }
+
+  .token-table__label-cell {
+    color: var(--al-semantic-color-content-weak);
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  /* The aliased token on its own line under the value, never wrapped beside it. */
   .token-table__alias {
-    margin-inline-start: var(--al-semantic-space-xs);
+    display: block;
   }
 
   .token-table__note {
@@ -492,7 +538,7 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
 
   @media (max-width: 600px) {
     .token-table th:nth-child(1) {
-      inline-size: 50%;
+      inline-size: 55%;
     }
 
     /* Phone width: the value alone; the example and alias need the room. */
