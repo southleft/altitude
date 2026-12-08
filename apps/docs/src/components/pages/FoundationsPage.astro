@@ -15,7 +15,7 @@
  * The semantic tier is organised by COLLECTION, not by family, because a
  * collection is what decides the columns: Color scheme (light · dark), then
  * one per theme axis (Contrast, Density, Shape, Motion — each `data-al-<axis>`
- * mode a column, `tier-02-semantic/axis/<axis>/<mode>.json`), then the fixed
+ * mode a column, `tier-02-semantic/<axis>/<axis>.<mode>.json`), then the fixed
  * families nothing varies. Recipe slots and component hooks are read in a
  * colour scheme too, so their tables are Light | Dark, a value the scheme does
  * not change spanning both. Every example draws the live token under its
@@ -680,7 +680,7 @@ const axisDefaults = JSON.stringify(Object.fromEntries(Object.entries(AXES).map(
                     </header>
                     <p class="t-body-md foundations-lede" data-brand-overrides={overrides.properties.length}>
                       {overrides.reason ??
-                        `A brand is one override file, tier-01-primitive/brand/${project.brand}.json: it restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`}
+                        `A brand is one theme file, tier-01-primitive/theme/theme.${project.brand}.json: it restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`}
                     </p>
                     {overrides.properties.length > 0 && (
                       <DocsTable

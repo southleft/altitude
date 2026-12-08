@@ -6,7 +6,7 @@
  * documents the layer that MOVES it. Same rule applies: nothing here is typed.
  * The durations, curves and travel distances are read from the built token
  * layer, the `<al-theme motion>` matrix is read from the generated axis manifest
- * (`dist/css/axes.json`, built from `tokens-dtcg/tier-2/axis/motion/` — the role
+ * (`dist/css/axes.json`, built from `tokens-dtcg/tier-02-semantic/motion/` — the role
  * tokens have no `:root` default, so tokens.json cannot carry them), and the choreography tokens and keyframe presets are imported
  * from the published runtime. See `src/lib/motion.mjs`.
  *
@@ -334,7 +334,7 @@ const TIERS = [
               <span>{axis.properties.length} PROPERTIES</span>
             </div>
             <p class="t-body-md motion-lede">
-              Read from the motion axis tokens, <code>tokens-dtcg/tier-2/axis/motion/</code>, as
+              Read from the motion axis tokens, <code>tokens-dtcg/tier-02-semantic/motion/</code>, as
               the token build emits them. Every block asserts the complete
               set even where a value is unchanged — custom properties inherit, so a partial block
               would mean "adopt whatever an outer <code>&lt;al-theme&gt;</code> decided" rather than

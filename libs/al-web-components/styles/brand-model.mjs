@@ -4,9 +4,9 @@
  * from Mortar's `src/tokens/scripts/theme-model.js` (its theme files are
  * Altitude's brand files).
  *
- * A brand is ONE file, `tier-01-primitive/brand/<brand>.json`, as in Mortar and
- * Figma (one override file per theme, one mode per theme in the Figma
- * collection):
+ * A brand is ONE file, `tier-01-primitive/theme/theme.<brand>.json`, a Mortar
+ * theme (one override file per theme, one mode per theme in the Figma
+ * collection; paths in styles/token-layout.mjs):
  *
  *   primitive.*                              restated ramps (the brand's values)
  *   semantic.*                               overlays that apply in every scheme
@@ -19,6 +19,8 @@
  * Pure: no file system.
  */
 
+import { themeOfFile, DEFAULT_THEME } from './token-layout.mjs';
+
 /** The group a brand file nests its per-scheme overlays under, beneath a tier root. */
 export const SCHEME_GROUP = 'color-scheme';
 
@@ -28,8 +30,11 @@ export const overlayScheme = (path) => (path.length > 3 && path[1] === SCHEME_GR
 /** The path a brand-file path re-binds: the scheme scoping folded away, any other path unchanged. */
 export const canonicalPath = (path) => (overlayScheme(path) ? [path[0], ...path.slice(3)] : path);
 
-/** The brand a token file belongs to (`…/brand/<brand>.json`), or null. */
-export const brandOfFile = (file) => /(?:^|\/)brand\/([a-z0-9-]+)\.json$/.exec(file)?.[1] ?? null;
+/** The brand a token file belongs to (`…/theme/theme.<brand>.json`), or null; the default theme is the foundation, not a brand. */
+export const brandOfFile = (file) => {
+  const id = themeOfFile(file);
+  return id && id !== DEFAULT_THEME ? id : null;
+};
 
 function walk(node, path, inherited, visit) {
   if (!node || typeof node !== 'object' || Array.isArray(node)) return;

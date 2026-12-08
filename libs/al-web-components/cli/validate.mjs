@@ -841,10 +841,14 @@ function shippedProjectIds(cemPaths) {
       // brand restates tier-1 ramps and/or rebinds tier-2 tokens).
       const dtcg = join(root, 'styles/tokens-dtcg');
       if (existsSync(dtcg)) ids.add('altitude');
-      // One override file per brand: tier-01-primitive/brand/<brand>.json.
-      const brands = join(dtcg, 'tier-01-primitive', 'brand');
-      if (existsSync(brands)) {
-        for (const e of readdirSync(brands, { withFileTypes: true })) if (e.isFile() && e.name.endsWith('.json')) ids.add(e.name.slice(0, -5));
+      // One file per brand, a Mortar theme: tier-01-primitive/theme/theme.<brand>.json.
+      // The default theme is the foundation itself (the base system above).
+      const themes = join(dtcg, 'tier-01-primitive', 'theme');
+      if (existsSync(themes)) {
+        for (const e of readdirSync(themes, { withFileTypes: true })) {
+          const id = e.isFile() && /^theme\.([a-z0-9-]+)\.json$/.exec(e.name)?.[1];
+          if (id && id !== 'default') ids.add(id);
+        }
       }
     } catch { /* unreadable — contributes nothing */ }
   }

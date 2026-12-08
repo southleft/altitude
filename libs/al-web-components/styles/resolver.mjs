@@ -36,6 +36,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { UNIT_CONVENTIONS, isAlias, aliasTarget } from '../cli/lib/token-value.mjs';
 import { brandParts } from './brand-model.mjs';
+import { themeFile, schemeFile, axisFile } from './token-layout.mjs';
 
 const EXT = 'org.altitude.resolver';
 const AXIS_EXT = 'org.altitude.axis';
@@ -134,13 +135,13 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
     // semantic set, its per-scheme overlays the colour contexts. Each part is
     // published as a generated source, because the file's scheme-scoped paths
     // (`semantic.color-scheme.<scheme>.*`) are not the paths they re-bind.
-    const brand = isBase ? { flat: [], overlays: {} } : brandParts(await readJson(path.join(dtcgDir, 'tier-01-primitive', 'brand', `${project}.json`)));
+    const brand = isBase ? { flat: [], overlays: {} } : brandParts(await readJson(themeFile(project, dtcgDir)));
     const asEntries = (list) => list.map(({ path: segs, token }) => ({ path: segs, node: token }));
     const brandPrimitive = asEntries(brand.flat.filter((e) => e.path[0] === 'primitive'));
     const brandSemantic = asEntries(brand.flat.filter((e) => e.path[0] !== 'primitive'));
     const primitiveFiles = await jsonFiles(path.join(dtcgDir, 'tier-01-primitive'));
     const semanticFiles = await jsonFiles(path.join(dtcgDir, 'tier-02-semantic'));
-    const brandNote = `Generated from styles/tokens-dtcg/tier-01-primitive/brand/${project}.json`;
+    const brandNote = `Generated from styles/tokens-dtcg/${themeFile(project)}`;
     const recipeFiles = await jsonFiles(path.join(dtcgDir, 'tier-03-recipe'));
     const setSources = async (files, label) => {
       const sources = [];
@@ -165,7 +166,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
     const colorContexts = {};
     const colorAttributes = {};
     for (const scheme of schemes) {
-      const schemeFiles = [path.join(dtcgDir, 'tier-02-semantic', 'color-scheme', `${scheme}.json`)];
+      const schemeFiles = [schemeFile(scheme, dtcgDir)];
       const brandScheme = asEntries(brand.overlays[scheme] ?? []);
       const schemeSources = [];
       for (const f of schemeFiles) schemeSources.push(...await copyFile(f));
@@ -179,7 +180,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
         // naively that would slide two steps, as `var()` would in CSS. Each slid
         // rung takes the SCHEME's own value of the rung it moves to (the CSS
         // aliases scheme-resolved copies for the same reason).
-        const file = path.join(dtcgDir, 'tier-02-semantic', 'axis', 'contrast', `${mode}.json`);
+        const file = axisFile('contrast', mode, dtcgDir);
         const window = leaves(await readJson(file)).map(({ path: segs, node }) => {
           const target = isAlias(node.$value) ? aliasTarget(node.$value) : null;
           if (!target || !own.has(target)) return { path: segs, node: publishable(node) };
@@ -187,7 +188,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
         });
         colorContexts[`${scheme}-${mode}`] = [
           ...schemeSources,
-          ...await publish(`generated/color.${scheme}-${mode}.json`, window, `Generated from tier-02-semantic/axis/contrast/${mode}.json for colour scheme ${scheme}: each slid rung holds the scheme's own value of the rung it moves to.`),
+          ...await publish(`generated/color.${scheme}-${mode}.json`, window, `Generated from ${axisFile('contrast', mode)} for colour scheme ${scheme}: each slid rung holds the scheme's own value of the rung it moves to.`),
         ];
         colorAttributes[`${scheme}-${mode}`] = { 'data-al-mode': scheme, 'data-al-contrast': mode };
       }
@@ -205,7 +206,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
     for (const spec of axes.filter((a) => a.axis !== 'contrast')) {
       const contexts = {};
       for (const mode of spec.modes) {
-        const file = path.join(dtcgDir, 'tier-02-semantic', 'axis', spec.axis, `${mode}.json`);
+        const file = axisFile(spec.axis, mode, dtcgDir);
         const doc = await readJson(file);
         const isDefault = doc.$extensions?.[AXIS_EXT]?.default === true;
         // `css: "initial"` / `"omit"` tokens are absent in CSS, so a var()
@@ -223,7 +224,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
           ? []
           : entries.length === all.length
             ? [sourceRef(file)]
-            : await publish(`generated/${spec.axis}.${mode}.json`, entries, `Generated from tier-02-semantic/axis/${spec.axis}/${mode}.json for ${project}: the tokens ${project}'s own sets declare are left out, as the CSS keeps those declarations.`);
+            : await publish(`generated/${spec.axis}.${mode}.json`, entries, `Generated from ${axisFile(spec.axis, mode)} for ${project}: the tokens ${project}'s own sets declare are left out, as the CSS keeps those declarations.`);
       }
       const def = spec.modes.find((m) => m === 'default' || m === 'full') ?? spec.modes[0];
       modifiers[spec.axis] = {

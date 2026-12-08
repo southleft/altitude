@@ -76,6 +76,7 @@ import { normHex, rgbaToHex } from './lib/color.mjs';
 import { adaptFigmaConsoleExport, isFigmaConsoleExport, isStyleTypedCodeEntry } from './lib/figma-export-adapter.mjs';
 import { notCreatedReason } from './lib/token-variables.mjs';
 import { legacyLeaf } from '../libs/al-web-components/cli/lib/token-value.mjs';
+import { axisOfFile, themeOfFile, schemeOfFile, themes, DEFAULT_THEME } from '../libs/al-web-components/styles/token-layout.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -110,10 +111,7 @@ try {
 }
 
 const TOKENS_DIR = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
-const BRAND_DIR = join(TOKENS_DIR, 'tier-2/brand');
-const KNOWN_BRANDS = existsSync(BRAND_DIR)
-  ? readdirSync(BRAND_DIR).filter((n) => statSync(join(BRAND_DIR, n)).isDirectory())
-  : [];
+const KNOWN_BRANDS = themes(TOKENS_DIR).filter((id) => id !== DEFAULT_THEME);
 
 /** Paths that exist code-side only — excluded from drift by policy.
  *  See .altitude/FIGMA-SYNC.md "2026-08-20 — verified corrections": icons DO
@@ -151,7 +149,10 @@ function contextFor(relFile) {
   const parts = relFile.split('/');
   // v3 folders (.altitude/TOKEN-ARCHITECTURE.md) normalise to the v2 names.
   const tier = parts[0].replace(/^tier-0?(\d+)(-[a-z]+)?$/, 'tier-$1');
-  if (parts[1] === 'color-scheme') return { collection: 'theme', mode: parts[2].replace(/\.json$/, ''), brand: null };
+  const scheme = schemeOfFile(relFile);
+  if (scheme) return { collection: 'theme', mode: scheme, brand: null };
+  const theme = themeOfFile(relFile);
+  if (theme) return theme === DEFAULT_THEME ? { collection: 'primitive', mode: 'default', brand: null } : { collection: 'brand', mode: 'default', brand: theme };
   if (tier === 'tier-1' && parts[1] !== 'brand') return { collection: 'primitive', mode: 'default', brand: null };
   if (parts[1] === 'theme') {
     return { collection: tier === 'tier-3' ? 'composed' : 'theme', mode: parts[2], brand: null };
@@ -195,7 +196,7 @@ function loadCodeEntries(tokensDir) {
     // (default/compact/comfortable all name semantic.space.*). Figma has no axis
     // collections yet, so reading them as `semantic` would report the
     // non-default modes as drift. Code-only until they are pushed.
-    if (rel.startsWith('tier-2/axis/') || rel.startsWith('tier-02-semantic/axis/')) continue;
+    if (axisOfFile(rel)) continue;
     const ctx = contextFor(rel);
     const json = JSON.parse(readFileSync(file, 'utf8'));
     flattenTokenTree(json, '', ctx, rel, out);

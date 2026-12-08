@@ -1,17 +1,19 @@
 {
-  "$description": "<al-theme density=\"comfortable\">. Every spacing rung moves one primitive step up; control heights keep their default, as in Mortar.",
+  "$description": "<al-theme density=\"compact\">. Every spacing rung and the control heights move one primitive step down, as in Mortar and Figma.",
   "$extensions": {
     "org.altitude.axis": {
       "axis": "density",
       "attribute": "density",
-      "mode": "comfortable",
+      "mode": "compact",
       "default": false
-    }
+    },
+    "com.figma.collection": "Tier 2 | Density",
+    "com.figma.modeName": "Compact"
   },
   "semantic": {
     "space": {
       "3xs": {
-        "$value": "{primitive.space.4}",
+        "$value": "{primitive.space.1}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -39,11 +41,44 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "fee919bf-0c76-4e72-8ec9-b0469e3f890f"
+            "uuid": "72f7a778-3168-4907-9756-9b2d51daa362"
           }
         }
       },
       "2xs": {
+        "$value": "{primitive.space.2}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "spacing"
+          },
+          "org.primer.llm": {
+            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "margin",
+              "padding",
+              "gap",
+              "row-gap",
+              "column-gap",
+              "grid-gap",
+              "top",
+              "right",
+              "bottom",
+              "left",
+              "inset"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-12-04"
+          },
+          "com.adobe.id": {
+            "uuid": "600cd093-7bea-48a6-b7c9-d798488a9c5c"
+          }
+        }
+      },
+      "xs": {
         "$value": "{primitive.space.6}",
         "$type": "dimension",
         "$extensions": {
@@ -72,12 +107,45 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "edf4b5bd-d5f2-47fc-bbbe-aa3e51e78a18"
+            "uuid": "5abd5e5c-0331-4fce-8969-0b62c07d6843"
           }
         }
       },
-      "xs": {
+      "sm": {
         "$value": "{primitive.space.10}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "spacing"
+          },
+          "org.primer.llm": {
+            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "margin",
+              "padding",
+              "gap",
+              "row-gap",
+              "column-gap",
+              "grid-gap",
+              "top",
+              "right",
+              "bottom",
+              "left",
+              "inset"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-10-06"
+          },
+          "com.adobe.id": {
+            "uuid": "931c1184-fa33-4980-98a3-2e54b0f761bc"
+          }
+        }
+      },
+      "@": {
+        "$value": "{primitive.space.12}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -105,11 +173,11 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "2d852c6f-0165-4264-9e55-68f6c1b24752"
+            "uuid": "b03c2f81-819f-4da6-8c55-39b03d8586ac"
           }
         }
       },
-      "sm": {
+      "md": {
         "$value": "{primitive.space.16}",
         "$type": "dimension",
         "$extensions": {
@@ -138,12 +206,45 @@
             "introduced": "2026-10-06"
           },
           "com.adobe.id": {
-            "uuid": "06e13174-19af-443c-9784-f66b69721f7b"
+            "uuid": "ce2ee8a0-96e4-4b67-bb61-5b4f40209a8d"
           }
         }
       },
-      "@": {
+      "lg": {
         "$value": "{primitive.space.20}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "spacing"
+          },
+          "org.primer.llm": {
+            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "margin",
+              "padding",
+              "gap",
+              "row-gap",
+              "column-gap",
+              "grid-gap",
+              "top",
+              "right",
+              "bottom",
+              "left",
+              "inset"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-10-06"
+          },
+          "com.adobe.id": {
+            "uuid": "63240ac5-2675-4443-9810-4442f968fd49"
+          }
+        }
+      },
+      "xl": {
+        "$value": "{primitive.space.24}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -171,44 +272,11 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "2f382005-998b-454e-ae8b-d0148c103834"
+            "uuid": "348fe8d7-98dd-4550-ad13-632b8bc2f067"
           }
         }
       },
-      "md": {
-        "$value": "{primitive.space.24}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "spacing"
-          },
-          "org.primer.llm": {
-            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "margin",
-              "padding",
-              "gap",
-              "row-gap",
-              "column-gap",
-              "grid-gap",
-              "top",
-              "right",
-              "bottom",
-              "left",
-              "inset"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-10-06"
-          },
-          "com.adobe.id": {
-            "uuid": "40e541ee-3689-4e0a-98a5-a99fdc311352"
-          }
-        }
-      },
-      "lg": {
+      "2xl": {
         "$value": "{primitive.space.28}",
         "$type": "dimension",
         "$extensions": {
@@ -234,14 +302,14 @@
             ]
           },
           "com.atlassian.token": {
-            "introduced": "2026-10-06"
+            "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "c65edf52-500b-425d-a7c9-9b5702f9b942"
+            "uuid": "1b25f76c-32ce-4912-ac49-1e9fbd4693bc"
           }
         }
       },
-      "xl": {
+      "3xl": {
         "$value": "{primitive.space.32}",
         "$type": "dimension",
         "$extensions": {
@@ -270,78 +338,12 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "903e4f5d-0b79-42ea-ae1f-51c5a3b7139d"
-          }
-        }
-      },
-      "2xl": {
-        "$value": "{primitive.space.36}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "spacing"
-          },
-          "org.primer.llm": {
-            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "margin",
-              "padding",
-              "gap",
-              "row-gap",
-              "column-gap",
-              "grid-gap",
-              "top",
-              "right",
-              "bottom",
-              "left",
-              "inset"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-12-04"
-          },
-          "com.adobe.id": {
-            "uuid": "6269edcf-ab57-4010-a90c-ea16e56e96f3"
-          }
-        }
-      },
-      "3xl": {
-        "$value": "{primitive.space.40}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "spacing"
-          },
-          "org.primer.llm": {
-            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "margin",
-              "padding",
-              "gap",
-              "row-gap",
-              "column-gap",
-              "grid-gap",
-              "top",
-              "right",
-              "bottom",
-              "left",
-              "inset"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-12-04"
-          },
-          "com.adobe.id": {
-            "uuid": "b7126d2a-c085-4d16-9b8a-52ac343a7877"
+            "uuid": "2b77c382-e28e-4922-a6a1-ca74ad5be633"
           }
         }
       },
       "4xl": {
-        "$value": "{primitive.space.80}",
+        "$value": "{primitive.space.48}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -369,7 +371,7 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "752cffe7-dace-4601-af89-3c25938e7d2d"
+            "uuid": "06d7ce31-bf14-4da8-a019-5f5ec09a1a17"
           }
         }
       }
@@ -377,7 +379,7 @@
     "size": {
       "height": {
         "sm": {
-          "$value": "{primitive.size.32}",
+          "$value": "{primitive.size.24}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -400,11 +402,39 @@
               "introduced": "2026-12-04"
             },
             "com.adobe.id": {
-              "uuid": "3ccb9bf9-1425-472a-b414-95e0c9d2c287"
+              "uuid": "670c9043-5fe7-42cd-9dfc-2bd24a2d59fc"
             }
           }
         },
         "@": {
+          "$value": "{primitive.size.36}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "sizing"
+            },
+            "org.primer.llm": {
+              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): sm, the unsuffixed default and lg; <al-theme density=\"compact\"> moves each one primitive step down. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "width",
+                "height",
+                "min-width",
+                "min-height",
+                "max-width",
+                "max-height"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-04"
+            },
+            "com.adobe.id": {
+              "uuid": "473c9f64-14bf-4a5b-9ff9-33ccc0c7fbef"
+            }
+          }
+        },
+        "lg": {
           "$value": "{primitive.size.40}",
           "$type": "dimension",
           "$extensions": {
@@ -428,35 +458,7 @@
               "introduced": "2026-12-04"
             },
             "com.adobe.id": {
-              "uuid": "86b6f7bb-27ed-450e-9e3c-fe2e881e7dcd"
-            }
-          }
-        },
-        "lg": {
-          "$value": "{primitive.size.48}",
-          "$type": "dimension",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "sizing"
-            },
-            "org.primer.llm": {
-              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): sm, the unsuffixed default and lg; <al-theme density=\"compact\"> moves each one primitive step down. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "width",
-                "height",
-                "min-width",
-                "min-height",
-                "max-width",
-                "max-height"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-12-04"
-            },
-            "com.adobe.id": {
-              "uuid": "e82bf049-2ac1-4e03-bd42-dd8987b8ef88"
+              "uuid": "98175775-838e-45d6-b169-5a221afc957c"
             }
           }
         }

@@ -1,18 +1,20 @@
 {
-  "$description": "<al-theme motion=\"expressive\">. Lengthens the role durations and swaps in the spring curve; the legacy pair stays at its default. OS prefers-reduced-motion still wins over it.",
+  "$description": "<al-theme motion=\"reduced\">, and the durations of the prefers-reduced-motion rule that every theme without motion=\"full\" receives. Every duration is zero; easing is moot at 0s and resets so a reduced theme nested in an expressive one does not carry its spring curves.",
   "$extensions": {
     "org.altitude.axis": {
       "axis": "motion",
       "attribute": "motion",
-      "mode": "expressive",
+      "mode": "reduced",
       "default": false
-    }
+    },
+    "com.figma.collection": "Tier 2 | Motion",
+    "com.figma.modeName": "Reduced"
   },
   "semantic": {
     "animation": {
       "duration": {
         "@": {
-          "$value": "{primitive.animation.duration.200}",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -31,12 +33,12 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "75634b95-12ec-4ec0-9c16-788a1a40707b"
+              "uuid": "2803f8fc-0147-4f94-86a4-7e6672ccc4e9"
             }
           }
         },
         "long": {
-          "$value": "{primitive.animation.duration.400}",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -55,12 +57,12 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "b3eef71e-898d-4291-940f-497595068581"
+              "uuid": "e8ceedcf-b246-427a-a336-80fd10268ed6"
             }
           }
         },
         "fast": {
-          "$value": "{primitive.animation.duration.300}",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -79,12 +81,12 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "f559f592-c826-4e89-af5c-2469d69f4c4a"
+              "uuid": "fa2481ac-2557-470a-ac67-61673cc174d0"
             }
           }
         },
         "base": {
-          "$value": "{primitive.animation.duration.600}",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -103,12 +105,12 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "d87a1f2b-fba2-4fa3-923b-d948c8a5416f"
+              "uuid": "8fbdc6cd-c074-4639-907c-887b1ab26be2"
             }
           }
         },
         "slow": {
-          "$value": "{primitive.animation.duration.800}",
+          "$value": "{primitive.animation.duration.0}",
           "$type": "duration",
           "$extensions": {
             "org.altitude.token": {
@@ -127,18 +129,21 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "5cfe2c03-f1f2-41d9-ad3d-70b585b2cf2b"
+              "uuid": "23537b3e-e148-4c82-926c-94b38a86970f"
             }
           }
         }
       },
       "easing": {
         "standard": {
-          "$value": "{primitive.animation.easing.spring}",
+          "$value": "{primitive.animation.easing.cubic-bezier}",
           "$type": "cubicBezier",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "initial"
             },
             "org.primer.llm": {
               "usage": "Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function."
@@ -153,16 +158,19 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "4471cbae-3382-4bc1-bae2-7535899e3a79"
+              "uuid": "1024faa3-d801-4669-8735-a661b3f7a9d4"
             }
           }
         },
         "emphasized": {
-          "$value": "{primitive.animation.easing.spring}",
+          "$value": "{primitive.animation.easing.cubic-bezier}",
           "$type": "cubicBezier",
           "$extensions": {
             "org.altitude.token": {
               "cssType": "other"
+            },
+            "org.altitude.axis": {
+              "css": "initial"
             },
             "org.primer.llm": {
               "usage": "Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function."
@@ -177,7 +185,7 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "8037af32-3fe9-4db6-ac3b-0bd81ed27263"
+              "uuid": "fac418e4-055a-4c80-9fef-cd6d15e8b1f0"
             }
           }
         }
@@ -212,7 +220,7 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "c62f4316-dd41-44ba-ab88-f53a29247f63"
+              "uuid": "0ccfe05a-78e5-4597-9e12-395af89c3b2e"
             }
           }
         },
@@ -245,7 +253,7 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "26f6efe1-f15b-4318-87d7-f9a84b248514"
+              "uuid": "4fbdf122-023b-47b2-b40e-c2a6fa196c2f"
             }
           }
         },
@@ -278,7 +286,7 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "cd1f783a-e08a-479d-a36f-9ad2e5c79984"
+              "uuid": "240f3b47-4f80-462b-8cbd-d59dc42c3f63"
             }
           }
         },
@@ -311,7 +319,7 @@
               "introduced": "2026-10-06"
             },
             "com.adobe.id": {
-              "uuid": "81ec7732-c2dc-404d-bb67-3c5f64acd979"
+              "uuid": "122cf199-bf1c-45ab-8bd3-7111053adb3e"
             }
           }
         }

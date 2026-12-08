@@ -11,10 +11,10 @@
 >
 > | v2 | v3 |
 > |---|---|
-> | `tier-2/brand/<b>/color-primitives.json` | `tier-01-primitive/brand/<b>.json` (whole ramps) |
-> | `tier-2/brand/<b>/mode/<m>/colors.json`, `colors.json` | `tier-01-primitive/brand/<b>.json` (`semantic.color-scheme.<scheme>.*`) |
-> | `tier-2/brand/<b>/borders.json`, `shadows.json` | `tier-01-primitive/brand/<b>.json`, `effect.json` |
-> | `tier-2/brand/<b>/typography-primitives.json` | `tier-01-primitive/brand/<b>.json` (type role rebinds, §2) |
+> | `tier-2/brand/<b>/color-primitives.json` | `tier-01-primitive/theme/theme.<b>.json` (whole ramps) |
+> | `tier-2/brand/<b>/mode/<m>/colors.json`, `colors.json` | `tier-01-primitive/theme/theme.<b>.json` (`semantic.color-scheme.<scheme>.*`) |
+> | `tier-2/brand/<b>/borders.json`, `shadows.json` | `tier-01-primitive/theme/theme.<b>.json`, `effects.json` |
+> | `tier-2/brand/<b>/typography-primitives.json` | `tier-01-primitive/theme/theme.<b>.json` (type role rebinds, §2) |
 > | `theme.*` paths, `--al-theme-*` names | `semantic.*`, `--al-semantic-*` (v2 names still emitted beside them) |
 >
 > No v2 brand file remains (2026-12-07): Southleft's v2 `--al-typography-preset-*`
@@ -124,7 +124,7 @@ styles/core/mixins/_recipes.scss      → font-family / font-size / line-height 
 So a brand changes type by rebinding the **role scale**,
 `semantic.typography.<role>.<size>.{font-family,font-size,line-height}`
 (roles `body`, `heading`, `display`; sizes `xs` to `lg`), in
-`tier-01-primitive/brand/<brand>.json`. Each rebind is an ordinary
+`tier-01-primitive/theme/theme.<brand>.json`. Each rebind is an ordinary
 tier-2 rebind under the §6 rules: it names a path the base defines, aliases a
 primitive and carries `$extensions["org.altitude.brand"].reason`. Rebind the
 role scale, not the atoms: the recipe reads only the weight and letter-spacing
@@ -171,7 +171,7 @@ them by rebinding `semantic.effect.box-shadow.*` in `effect.json`.
 ## 4. Spacing: what a brand may touch
 
 The whole `semantic.space.*` ladder and the control heights are owned by the
-density axis (`tier-02-semantic/axis/density/*.json`). A `[data-al-density=…]`
+density axis (`tier-02-semantic/density/density.*.json`). A `[data-al-density=…]`
 rule restates them on the element that carries it, so a brand rebind of any
 of them is dead inside that region. Restate the tier-1 `primitive.space`
 ramp instead (lore decision/brands-restate-tier-1): density moves along the
@@ -186,11 +186,11 @@ brand's own ramp.
 | Axis | Owns | Where |
 |---|---|---|
 | `mode` | every token whose value differs between light and dark (most of `semantic.color.*`) | the `[data-al-mode]` blocks of `project/<brand>.css`, built from `tier-02-semantic/color-scheme/<mode>.json` and the brand's `color-scheme/<mode>.json`; `<al-theme>` mirrors `mode` onto itself as `data-al-mode` |
-| `density` | `semantic.space.{sm,md,lg}` | `tier-02-semantic/axis/density/` |
-| `contrast` | `semantic.color.border.@`, `semantic.opacity.disabled` | `tier-02-semantic/axis/contrast/` |
-| `motion` | `semantic.animation.{duration,easing,transition}.*` | `tier-02-semantic/axis/motion/` |
-| `shape` | `semantic.border.radius.{action,control,surface,indicator}` | `tier-02-semantic/axis/shape/` |
-| `brand` | its tier-1 ramps, plus its overlays (semantic rebinds) | `tier-01-primitive/brand/<brand>.json` (one file per brand) |
+| `density` | `semantic.space.{sm,md,lg}` | `tier-02-semantic/density/` |
+| `contrast` | `semantic.color.border.@`, `semantic.opacity.disabled` | `tier-02-semantic/contrast/` |
+| `motion` | `semantic.animation.{duration,easing,transition}.*` | `tier-02-semantic/motion/` |
+| `shape` | `semantic.border.radius.{action,control,surface,indicator}` | `tier-02-semantic/shape/` |
+| `brand` | its tier-1 ramps, plus its overlays (semantic rebinds) | `tier-01-primitive/theme/theme.<brand>.json` (one file per brand) |
 
 `shape` and the `motion` role tokens are documented in full in
 [`AXES.md`](./AXES.md) — that file, not this section, is the source of truth
@@ -206,10 +206,10 @@ shared. `check:token-tiers` enforces every rule marked ✓
 
 One override file per brand, as a Mortar theme and as the Figma collection
 models it (2026-12-07): everything the brand changes sits in
-`tier-01-primitive/brand/<brand>.json`, read through `styles/brand-model.mjs`
+`tier-01-primitive/theme/theme.<brand>.json`, read through `styles/brand-model.mjs`
 (`brandParts()`). Where in the file says what a token is:
 
-| In `tier-01-primitive/brand/<brand>.json` | What | Tier |
+| In `tier-01-primitive/theme/theme.<brand>.json` | What | Tier |
 |---|---|---|
 | `primitive.*` | whole restated ramps from the brand-owned units: `color.brand.*`, `color.utility.*`, `color.neutral.{light,dark}`, plus any `brandOwned` ramp in the grammar | 1 |
 | `semantic.color-scheme.<scheme>.*` | colour rebinds for one scheme (canonical path `semantic.*`) | 2 |
@@ -258,7 +258,7 @@ mode) — do not hand-edit these; read them back out of the build.
 | | altitude | southleft |
 |---|---|---|
 | Archetype | general-purpose reference | high-contrast utilitarian |
-| Primary ramp | blue | red (`tier-01-primitive/brand/southleft.json` restates `brand.primary` and both neutral ramps) |
+| Primary ramp | blue | red (`tier-01-primitive/theme/theme.southleft.json` restates `brand.primary` and both neutral ramps) |
 | Type family | Public Sans | **IBM Plex Sans** (body, small headings); **Agrandir** (large headings, display) |
 | Body-md size / leading | 16 / 24 | 16 / **20** |
 | Radius `@` / `lg` | 6 / 12 | **2 / 4**, pill actions |
@@ -386,7 +386,7 @@ bundles. Details: `.altitude/baselines/README.md`.
 ### 9.1 Author the token set
 
 ```
-libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/<brand>.json
+libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json
   primitive.color.*                    # whole restated brand-owned ramps (rule 1)
   semantic.color-scheme.light.color.*  # colour rebinds — the same paths in both schemes (rule 6)
   semantic.color-scheme.dark.color.*
@@ -398,7 +398,7 @@ libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/<brand>.json
 #### 9.1.1 Restate the ramp, then rebind only what needs another rung
 
 A brand recolours by **restating a tier-1 ramp whole** in
-`tier-01-primitive/brand/<brand>.json`: `color.brand.primary`,
+`tier-01-primitive/theme/theme.<brand>.json`: `color.brand.primary`,
 `color.brand.secondary`, `color.utility.*` or `color.neutral.{light,dark}`
 (the `brandOwned` ramps in `token-grammar.json`). Every semantic token that
 aliases that ramp follows. A ramp is restated whole or not at all (rule 1), and
@@ -420,7 +420,7 @@ against the shared ramp resolved to the base colour under the brand.
 
 DTCG shape (`$value`/`$type`), hand-authored — this tree *is* the source, there
 is no other one to keep in sync. Copy
-`tier-01-primitive/brand/southleft.json` for the canonical form:
+`tier-01-primitive/theme/theme.southleft.json` for the canonical form:
 
 ```json
 { "semantic": { "border": { "radius": { "@": {
@@ -446,7 +446,7 @@ you by `pnpm run generate:token-metadata`; `pnpm run check:token-metadata` is
 its drift gate. Run both after adding a brand file.
 
 **No registration step for files.** `brandSources()` in
-`tokens-config.v5.mjs` reads every `tier-01-primitive/brand/<brand>.json`,
+`tokens-config.v5.mjs` reads every `tier-01-primitive/theme/theme.<brand>.json`,
 splits it with `brandParts()` into its every-scheme part and one part per
 `semantic.color-scheme.<scheme>`, and loads the every-scheme part plus that
 scheme's part for each scheme build. The only build file that must name your brand is the
@@ -468,7 +468,7 @@ dark on-primary ink into the light bundle (deleted 2026-08-30).
 
 **No `motion` rebinds, no shape axis files — and no gate stops a motion
 rebind.** `shape` and `motion` are brand-agnostic axis mode files
-(`tier-02-semantic/axis/<axis>/`, [`AXES.md`](./AXES.md) §2), never per-brand
+(`tier-02-semantic/<axis>/<axis>/`, [`AXES.md`](./AXES.md) §2), never per-brand
 files. Writing `semantic.animation.*` into a brand set makes the axes multiply
 instead of compose — 2 brands × 3 shapes × 3 motions — which is the exact
 thing the six-independent-dials model exists to prevent.
@@ -483,7 +483,7 @@ names `semantic.animation.*`; keep it true.
 #### The shape-role exception — and an open discrepancy
 
 The rule above is **motion-only**. Shape's role tokens are a different case:
-`tier-01-primitive/brand/southleft.json` rebinds
+`tier-01-primitive/theme/theme.southleft.json` rebinds
 `semantic.border.radius.surface` (4px) and `semantic.border.radius.action`
 (999px), and they emit as real declarations in the `:root,
 [data-al-project='southleft']` block of `project/southleft.css`. So a brand
@@ -531,8 +531,8 @@ axis — you get the same look with no invariant to argue about.
 
 ### 9.2 Colour is per scheme
 
-Every colour rebind lives in `color-scheme/light.json` **and**
-`color-scheme/dark.json`, with the same paths in both (rule 6): a semantic
+Every colour rebind lives in `color-scheme/color-scheme.light.json` **and**
+`color-scheme/color-scheme.dark.json`, with the same paths in both (rule 6): a semantic
 colour aliases a primitive per scheme, and the bundle's `[data-al-mode]` blocks
 carry what differs. There is no scheme-independent colour file any more; v2's
 top-level `colors.json` plus `mode/<theme>/colors.json` escape hatch is gone.

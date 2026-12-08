@@ -11,7 +11,7 @@
  *
  * Modes. A token authored in tier-{2,3}/theme/{light,dark}/ has a value per
  * mode (`light`, `dark`); every other file is single-valued (`default`).
- * tier-2/axis/** (the <al-theme> density/contrast/motion/shape mode files)
+ * tier-02-semantic/<axis>/** (the <al-theme> density/contrast/motion/shape mode files)
  * restates paths per AXIS mode, which no Figma collection carries yet, so
  * those are indexed separately in `axis` and never mixed into `byPath`.
  * tier-2/brand/<brand>/** is project-scoped override data (Southleft's file,
@@ -22,6 +22,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { legacyLeaf } from '../../libs/al-web-components/cli/lib/token-value.mjs';
+import { themeOfFile, schemeOfFile, axisOfFile, DEFAULT_THEME } from '../../libs/al-web-components/styles/token-layout.mjs';
 import { compatTypography } from '../../libs/al-web-components/styles/compat-typography.mjs';
 import { join, relative, sep } from 'node:path';
 
@@ -52,10 +53,13 @@ export function fileContext(rel) {
   const parts = rel.split('/');
   // v2 `tier-1/`, v3 `tier-01-primitive/` (.altitude/TOKEN-ARCHITECTURE.md).
   const tier = Number(/^tier-0?(\d+)/.exec(parts[0])?.[1]) || null;
-  if (parts[1] === 'axis') return { kind: 'axis', tier, axis: parts[2], mode: parts[3]?.replace(/\.json$/, '') };
-  if (parts[1] === 'brand') return { kind: 'brand', tier, brand: parts[2], mode: parts[3] === 'mode' || parts[3] === 'color-scheme' ? parts[4]?.replace(/\.json$/, '') : 'default' };
-  if (parts[1] === 'theme') return { kind: 'base', tier, mode: parts[2] };
-  if (parts[1] === 'color-scheme') return { kind: 'base', tier, mode: parts[2].replace(/\.json$/, '') };
+  const axis = axisOfFile(rel);
+  if (axis) return { kind: 'axis', tier, ...axis };
+  const theme = themeOfFile(rel);
+  // The default theme is the foundation itself, not a brand.
+  if (theme) return theme === DEFAULT_THEME ? { kind: 'base', tier, mode: 'default' } : { kind: 'brand', tier, brand: theme, mode: 'default' };
+  const scheme = schemeOfFile(rel);
+  if (scheme) return { kind: 'base', tier, mode: scheme };
   return { kind: 'base', tier, mode: 'default' };
 }
 

@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validate, CHECKS, tierOfFile, modeOfFile } from '../tokens/lib/validate-tiers.mjs';
+import { validate, CHECKS, tierOfFile, modeOfFile, brandOfFile } from '../tokens/lib/validate-tiers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const grammar = JSON.parse(readFileSync(join(ROOT, '.altitude/token-grammar.json'), 'utf8'));
@@ -53,7 +53,7 @@ function good() {
     'tier-01-primitive/opacity.json': { primitive: { opacity: { 8: num(8) } } },
     'tier-02-semantic/opacity.json': { semantic: { opacity: { hover: { ...num('{primitive.opacity.8}') } } } },
     'tier-02-semantic/space.json': { semantic: { space: { md: dim('{primitive.space.16}') } } },
-    'tier-02-semantic/color-scheme/light.json': {
+    'tier-02-semantic/color-scheme/color-scheme.light.json': {
       semantic: {
         color: {
           background: { '@': color('{primitive.color.neutral.0}'), danger: { '@': color('{primitive.color.neutral.500}') } },
@@ -65,7 +65,7 @@ function good() {
         },
       },
     },
-    'tier-02-semantic/color-scheme/dark.json': {
+    'tier-02-semantic/color-scheme/color-scheme.dark.json': {
       semantic: {
         color: {
           background: { '@': color('{primitive.color.neutral.1000}'), danger: { '@': color('{primitive.color.neutral.500}') } },
@@ -101,9 +101,10 @@ console.log('\nfile classification');
 ok(tierOfFile('tier-01-primitive/colors.json') === 'primitive' && tierOfFile('tier-02-semantic/x.json') === 'semantic' && tierOfFile('tier-03-recipe/x.json') === 'recipe', 'the v3 folder names resolve to a tier');
 ok(tierOfFile('tier-1/colors.json') === null, 'a v2 folder name no longer resolves (the v2 roots are gone)');
 ok(tierOfFile('misc/x.json') === null, 'a file outside every tier folder has no tier');
-ok(modeOfFile('tier-2/axis/density/compact.json')?.group === 'axis:density', 'axis mode file is recognised');
-ok(modeOfFile('tier-02-semantic/color-scheme/dark.json')?.mode === 'dark', 'colour-scheme file is recognised');
-ok(modeOfFile('tier-2/brand/southleft/mode/dark/colors.json')?.brand === 'southleft', 'brand scheme file is recognised');
+ok(modeOfFile('tier-02-semantic/density/density.compact.json')?.group === 'axis:density', 'axis mode file is recognised');
+ok(modeOfFile('tier-02-semantic/color-scheme/color-scheme.dark.json')?.mode === 'dark', 'colour-scheme file is recognised');
+ok(brandOfFile('tier-01-primitive/theme/theme.southleft.json') === 'southleft', 'a theme file is a brand');
+ok(brandOfFile('tier-01-primitive/theme/theme.default.json') === null, 'the default theme is the foundation, not a brand');
 
 console.log('\ntier-root');
 {
@@ -145,8 +146,8 @@ console.log('\nramp-completeness');
 {
   let r = run((f) => {
     delete f['tier-01-primitive/color.json'].primitive.color.neutral[500];
-    f['tier-02-semantic/color-scheme/light.json'].semantic.color.background.danger['@'] = color('{primitive.color.neutral.0}');
-    f['tier-02-semantic/color-scheme/dark.json'].semantic.color.background.danger['@'] = color('{primitive.color.neutral.0}');
+    f['tier-02-semantic/color-scheme/color-scheme.light.json'].semantic.color.background.danger['@'] = color('{primitive.color.neutral.0}');
+    f['tier-02-semantic/color-scheme/color-scheme.dark.json'].semantic.color.background.danger['@'] = color('{primitive.color.neutral.0}');
   });
   ok(hit(r, 'ramp-completeness', /missing rung\(s\): 500/), 'a missing rung fails (the gap Workiva\'s validator does not catch)');
   r = run((f) => {
@@ -171,15 +172,15 @@ console.log('\nramp-completeness');
 console.log('\nbrand-completeness');
 {
   const r = run((f) => {
-    f['tier-01-primitive/brand/acme.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 1000: color('#100800') } } } };
+    f['tier-01-primitive/theme/theme.acme.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 1000: color('#100800') } } } };
   });
   ok(hit(r, 'brand-completeness', /without rung\(s\): 500/), 'a brand that restates half a ramp fails');
   const r2 = run((f) => {
-    f['tier-01-primitive/brand/acme.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 500: color('#807060'), 1000: color('#100800') } } } };
+    f['tier-01-primitive/theme/theme.acme.json'] = { primitive: { color: { neutral: { 0: color('#fffaf0'), 500: color('#807060'), 1000: color('#100800') } } } };
   });
   ok(!hit(r2, 'brand-completeness'), 'a brand that restates the whole ramp passes');
   const r3 = run((f) => {
-    f['tier-01-primitive/brand/acme.json'] = { primitive: { space: { 8: dim('8px') } } };
+    f['tier-01-primitive/theme/theme.acme.json'] = { primitive: { space: { 8: dim('8px') } } };
   });
   ok(hit(r3, 'brand-completeness', /outside the brand-owned units/), 'a brand primitive outside the owned units fails');
 }
@@ -189,7 +190,7 @@ console.log('\nbrand-rebind');
   const why = { 'org.altitude.brand': { reason: 'acme surfaces are darker' } };
   const rebind = (light, dark, extra = why) => (f) => {
     // One brand file (Mortar's theme file): per-scheme overlays under semantic.color-scheme.<scheme>.
-    f['tier-01-primitive/brand/acme.json'] = {
+    f['tier-01-primitive/theme/theme.acme.json'] = {
       semantic: { 'color-scheme': {
         light: { color: { background: { '@': color(light, extra) } } },
         dark: { color: { background: { '@': color(dark, extra) } } },
@@ -203,7 +204,7 @@ console.log('\nbrand-rebind');
   r = run(rebind('{primitive.color.neutral.0}', '{primitive.color.neutral.1000}'));
   ok(hit(r, 'brand-rebind', /inert/), 'a rebind equal to the base in every scheme fails');
   r = run((f) => {
-    f['tier-01-primitive/brand/acme.json'] = { semantic: { space: { xl: { ...dim('{primitive.space.16}'), $extensions: { ...ext('spacing'), ...why } } } } };
+    f['tier-01-primitive/theme/theme.acme.json'] = { semantic: { space: { xl: { ...dim('{primitive.space.16}'), $extensions: { ...ext('spacing'), ...why } } } } };
   });
   ok(hit(r, 'brand-rebind', /does not define/), 'a rebind of a path the base lacks fails');
 }
@@ -216,20 +217,20 @@ console.log('\nnaming-grammar');
   ok(hit(r, 'naming-grammar', /"xxl" is not allowed/), 'a forbidden ladder member fails');
   for (const [role, re] of [['error', /Use `danger`/], ['inverse', /opposite colour scheme/], ['tertiary', /no reader/]]) {
     r = run((f) => {
-      for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/${m}.json`].semantic.color.background[role] = { '@': color('{primitive.color.neutral.500}') };
+      for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/color-scheme.${m}.json`].semantic.color.background[role] = { '@': color('{primitive.color.neutral.500}') };
     });
     ok(hit(r, 'naming-grammar', re), `role "${role}" fails with its reason`);
   }
   r = run((f) => {
-    for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/${m}.json`].semantic.color.background.bold = color('{primitive.color.neutral.500}');
+    for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/color-scheme.${m}.json`].semantic.color.background.bold = color('{primitive.color.neutral.500}');
   });
   ok(hit(r, 'naming-grammar', /variant "bold"/), 'a variant outside the emphasis ladder fails');
   r = run((f) => {
-    for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/${m}.json`].semantic.color.fill = { '@': color('{primitive.color.neutral.500}') };
+    for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/color-scheme.${m}.json`].semantic.color.fill = { '@': color('{primitive.color.neutral.500}') };
   });
   ok(hit(r, 'naming-grammar', /colour property "fill"/), 'an unknown colour property fails');
   r = run((f) => {
-    for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/${m}.json`].semantic.color.background['danger-strong'] = color('{primitive.color.neutral.500}');
+    for (const m of ['light', 'dark']) f[`tier-02-semantic/color-scheme/color-scheme.${m}.json`].semantic.color.background['danger-strong'] = color('{primitive.color.neutral.500}');
   });
   ok(hit(r, 'naming-grammar', /joins role and emphasis/), 'the v2 <role>-<emphasis> spelling fails');
 }
@@ -237,7 +238,7 @@ console.log('\nnaming-grammar');
 console.log('\nmode-parity');
 {
   const r = run((f) => {
-    delete f['tier-02-semantic/color-scheme/dark.json'].semantic.color.background.danger;
+    delete f['tier-02-semantic/color-scheme/color-scheme.dark.json'].semantic.color.background.danger;
   });
   ok(hit(r, 'mode-parity', /mode "dark" lacks 1 path/), 'a scheme missing a path its sibling carries fails');
 }
@@ -265,7 +266,7 @@ console.log('\nname-collision');
 console.log('\ncomposed-color');
 {
   const set = (f, value, ext) => {
-    const t = f['tier-02-semantic/color-scheme/light.json'].semantic.color.interaction.hover['@'];
+    const t = f['tier-02-semantic/color-scheme/color-scheme.light.json'].semantic.color.interaction.hover['@'];
     t.$value = value;
     if (ext) t.$extensions = { ...t.$extensions, ...ext };
   };

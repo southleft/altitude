@@ -18,6 +18,7 @@
  *      Figma path differ. ALIASES bridges them (same table as audit-figma-vs-code.mjs).
  */
 import { brandParts } from '../../libs/al-web-components/styles/brand-model.mjs';
+import { themeOfFile, themeFile, axisOfFile } from '../../libs/al-web-components/styles/token-layout.mjs';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,7 +68,7 @@ const FILES = [
   ...walkJson('tier-1'), ...walkJson('tier-2'), ...walkJson('tier-3'),
   ...walkJson('tier-01-primitive'), ...walkJson('tier-02-semantic'), ...walkJson('tier-03-recipe'),
 ]
-  .filter((f) => !/^tier-0?[12](-[a-z]+)?\/(brand|axis)\//.test(f))
+  .filter((f) => !themeOfFile(f) && !axisOfFile(f))
   .sort();
 
 // A BRAND may introduce tokens the base tiers never declare (southleft's
@@ -75,7 +76,7 @@ const FILES = [
 // component ops report them 'unresolved' and the variant silently loses the binding.
 // One override file per brand (styles/brand-model.mjs): its paths are read
 // through brandParts(), so a per-scheme overlay counts as the path it re-binds.
-const BRAND_FILE = BRAND ? join(TOKENS, 'tier-01-primitive/brand', `${BRAND}.json`) : null;
+const BRAND_FILE = BRAND ? themeFile(BRAND, TOKENS) : null;
 
 function flatten(node, prefix, out) {
   for (const [k, v] of Object.entries(node)) {

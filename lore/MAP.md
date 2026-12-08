@@ -29,6 +29,7 @@ graph LR
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
+    decision_tokens_mirror_mortar["decision/tokens-mirror-mortar"]:::draft
     decision_typography_lives_in_the_recipe_tier["decision/typography-lives-in-the-recipe-tier"]:::draft
   end
   style decisions fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
@@ -41,6 +42,7 @@ graph LR
     feature_token_architecture_v3["feature/token-architecture-v3"]:::draft
   end
   style features fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
+  component_token_architecture_tooling --- decision_tokens_mirror_mortar
   decision_axes_are_data_attributes --- decision_theme_axes_follow_mortar
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
@@ -71,6 +73,11 @@ graph LR
   decision_theme_axes_follow_mortar --- component_token_architecture_tooling
   decision_token_conventions_follow_workiva --- feature_token_architecture_v3
   decision_token_names_renamed_with_compat --- feature_token_architecture_v3
+  decision_tokens_mirror_mortar -. supersedes .-> decision_extend_token_pipeline
+  decision_tokens_mirror_mortar --- feature_token_architecture_v3
+  decision_tokens_mirror_mortar --- concept_recipe
+  decision_tokens_mirror_mortar --- decision_brands_restate_tier_1
+  decision_tokens_mirror_mortar --- decision_axes_are_data_attributes
   concept_component_token --- feature_token_architecture_v3
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
@@ -86,6 +93,7 @@ graph LR
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
+  decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
   decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12

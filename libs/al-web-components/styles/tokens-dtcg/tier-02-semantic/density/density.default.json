@@ -1,49 +1,18 @@
 {
-  "$description": "<al-theme density=\"compact\">. Every spacing rung and the control heights move one primitive step down, as in Mortar and Figma.",
+  "$description": "The default density: what the :root bundle carries (tier-02-semantic/space.json, size.json). No host rule is emitted for it; the token build fails if these values drift from :root.",
   "$extensions": {
     "org.altitude.axis": {
       "axis": "density",
       "attribute": "density",
-      "mode": "compact",
-      "default": false
-    }
+      "mode": "default",
+      "default": true
+    },
+    "com.figma.collection": "Tier 2 | Density",
+    "com.figma.modeName": "Default"
   },
   "semantic": {
     "space": {
       "3xs": {
-        "$value": "{primitive.space.1}",
-        "$type": "dimension",
-        "$extensions": {
-          "org.altitude.token": {
-            "cssType": "spacing"
-          },
-          "org.primer.llm": {
-            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
-          },
-          "com.salesforce.styling": {
-            "cssProperties": [
-              "margin",
-              "padding",
-              "gap",
-              "row-gap",
-              "column-gap",
-              "grid-gap",
-              "top",
-              "right",
-              "bottom",
-              "left",
-              "inset"
-            ]
-          },
-          "com.atlassian.token": {
-            "introduced": "2026-12-04"
-          },
-          "com.adobe.id": {
-            "uuid": "72f7a778-3168-4907-9756-9b2d51daa362"
-          }
-        }
-      },
-      "2xs": {
         "$value": "{primitive.space.2}",
         "$type": "dimension",
         "$extensions": {
@@ -72,12 +41,12 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "600cd093-7bea-48a6-b7c9-d798488a9c5c"
+            "uuid": "03e8e400-c940-4a79-b854-f0d8af1c85b8"
           }
         }
       },
-      "xs": {
-        "$value": "{primitive.space.6}",
+      "2xs": {
+        "$value": "{primitive.space.4}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -105,12 +74,12 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "5abd5e5c-0331-4fce-8969-0b62c07d6843"
+            "uuid": "650322db-331b-4920-bb70-090927cda8f2"
           }
         }
       },
-      "sm": {
-        "$value": "{primitive.space.10}",
+      "xs": {
+        "$value": "{primitive.space.8}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -135,14 +104,14 @@
             ]
           },
           "com.atlassian.token": {
-            "introduced": "2026-10-06"
+            "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "931c1184-fa33-4980-98a3-2e54b0f761bc"
+            "uuid": "8273413b-ea6a-4ceb-9497-8aa6cc6301d4"
           }
         }
       },
-      "@": {
+      "sm": {
         "$value": "{primitive.space.12}",
         "$type": "dimension",
         "$extensions": {
@@ -171,11 +140,11 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "b03c2f81-819f-4da6-8c55-39b03d8586ac"
+            "uuid": "0c9f580c-877d-44e9-ba97-90f1c222e078"
           }
         }
       },
-      "md": {
+      "@": {
         "$value": "{primitive.space.16}",
         "$type": "dimension",
         "$extensions": {
@@ -201,14 +170,14 @@
             ]
           },
           "com.atlassian.token": {
-            "introduced": "2026-10-06"
+            "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "ce2ee8a0-96e4-4b67-bb61-5b4f40209a8d"
+            "uuid": "c13e0f4c-71fd-4aab-9f95-68788ba1e13f"
           }
         }
       },
-      "lg": {
+      "md": {
         "$value": "{primitive.space.20}",
         "$type": "dimension",
         "$extensions": {
@@ -234,14 +203,14 @@
             ]
           },
           "com.atlassian.token": {
-            "introduced": "2026-10-06"
+            "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "63240ac5-2675-4443-9810-4442f968fd49"
+            "uuid": "fa0484df-f7e6-415d-8ed4-88d11700f1f2"
           }
         }
       },
-      "xl": {
+      "lg": {
         "$value": "{primitive.space.24}",
         "$type": "dimension",
         "$extensions": {
@@ -270,11 +239,11 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "348fe8d7-98dd-4550-ad13-632b8bc2f067"
+            "uuid": "359b1f6c-2521-479d-859c-e9fd722ee3cc"
           }
         }
       },
-      "2xl": {
+      "xl": {
         "$value": "{primitive.space.28}",
         "$type": "dimension",
         "$extensions": {
@@ -303,11 +272,11 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "1b25f76c-32ce-4912-ac49-1e9fbd4693bc"
+            "uuid": "652c094c-c8a0-4432-8524-f9b874fe0564"
           }
         }
       },
-      "3xl": {
+      "2xl": {
         "$value": "{primitive.space.32}",
         "$type": "dimension",
         "$extensions": {
@@ -336,12 +305,12 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "2b77c382-e28e-4922-a6a1-ca74ad5be633"
+            "uuid": "26290673-6fb4-4757-b546-f72182a45f32"
           }
         }
       },
-      "4xl": {
-        "$value": "{primitive.space.48}",
+      "3xl": {
+        "$value": "{primitive.space.36}",
         "$type": "dimension",
         "$extensions": {
           "org.altitude.token": {
@@ -369,7 +338,40 @@
             "introduced": "2026-12-04"
           },
           "com.adobe.id": {
-            "uuid": "06d7ce31-bf14-4da8-a019-5f5ec09a1a17"
+            "uuid": "57a8b014-b27b-479b-b927-5722fabe9d42"
+          }
+        }
+      },
+      "4xl": {
+        "$value": "{primitive.space.64}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.altitude.token": {
+            "cssType": "spacing"
+          },
+          "org.primer.llm": {
+            "usage": "Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density=\"compact\"> moves each one primitive step down, \"comfortable\" one step up, as in Mortar. Legal CSS surface: margin, padding, gap."
+          },
+          "com.salesforce.styling": {
+            "cssProperties": [
+              "margin",
+              "padding",
+              "gap",
+              "row-gap",
+              "column-gap",
+              "grid-gap",
+              "top",
+              "right",
+              "bottom",
+              "left",
+              "inset"
+            ]
+          },
+          "com.atlassian.token": {
+            "introduced": "2026-12-04"
+          },
+          "com.adobe.id": {
+            "uuid": "1573cfd7-1b5a-4053-aa8a-36f0e2309c9c"
           }
         }
       }
@@ -377,7 +379,7 @@
     "size": {
       "height": {
         "sm": {
-          "$value": "{primitive.size.24}",
+          "$value": "{primitive.size.32}",
           "$type": "dimension",
           "$extensions": {
             "org.altitude.token": {
@@ -400,39 +402,11 @@
               "introduced": "2026-12-04"
             },
             "com.adobe.id": {
-              "uuid": "670c9043-5fe7-42cd-9dfc-2bd24a2d59fc"
+              "uuid": "f6e198f3-dd0b-4614-96d0-c4ef0592abdf"
             }
           }
         },
         "@": {
-          "$value": "{primitive.size.36}",
-          "$type": "dimension",
-          "$extensions": {
-            "org.altitude.token": {
-              "cssType": "sizing"
-            },
-            "org.primer.llm": {
-              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): sm, the unsuffixed default and lg; <al-theme density=\"compact\"> moves each one primitive step down. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
-            },
-            "com.salesforce.styling": {
-              "cssProperties": [
-                "width",
-                "height",
-                "min-width",
-                "min-height",
-                "max-width",
-                "max-height"
-              ]
-            },
-            "com.atlassian.token": {
-              "introduced": "2026-12-04"
-            },
-            "com.adobe.id": {
-              "uuid": "473c9f64-14bf-4a5b-9ff9-33ccc0c7fbef"
-            }
-          }
-        },
-        "lg": {
           "$value": "{primitive.size.40}",
           "$type": "dimension",
           "$extensions": {
@@ -456,7 +430,35 @@
               "introduced": "2026-12-04"
             },
             "com.adobe.id": {
-              "uuid": "98175775-838e-45d6-b169-5a221afc957c"
+              "uuid": "59d80908-20c5-4eed-9ebc-3606296a1e08"
+            }
+          }
+        },
+        "lg": {
+          "$value": "{primitive.size.48}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "sizing"
+            },
+            "org.primer.llm": {
+              "usage": "Control heights for interactive form controls (button, input, select, search, stepper): sm, the unsuffixed default and lg; <al-theme density=\"compact\"> moves each one primitive step down. Every control takes its height from this scale rather than from padding plus line-height, so a type-scale change cannot move a control height. Legal CSS surface: height, min-height, block-size."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "width",
+                "height",
+                "min-width",
+                "min-height",
+                "max-width",
+                "max-height"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-04"
+            },
+            "com.adobe.id": {
+              "uuid": "4c329452-3fff-418b-81f6-cb378fb07424"
             }
           }
         }

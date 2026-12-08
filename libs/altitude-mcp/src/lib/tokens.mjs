@@ -11,7 +11,8 @@
 // Both are read-only inputs. This module never writes to either.
 
 import { legacyLeaf } from '../../../al-web-components/cli/lib/token-value.mjs';
-import { brandParts } from '../../../al-web-components/styles/brand-model.mjs';
+import { brandParts, brandOfFile } from '../../../al-web-components/styles/brand-model.mjs';
+import { SCHEME_DIR, THEME_DIR, schemeOfFile } from '../../../al-web-components/styles/token-layout.mjs';
 import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -100,14 +101,13 @@ export function loadDtcgIndex() {
   // per colour scheme. Axis mode files stay out, as above.
   for (const f of jsonFilesIn(join(root, 'tier-01-primitive'))) records.push(...flattenFile(f, 1, {}));
   for (const f of jsonFilesIn(join(root, 'tier-02-semantic'))) records.push(...flattenFile(f, 2, {}));
-  const schemeDir = join(root, 'tier-02-semantic', 'color-scheme');
-  for (const f of jsonFilesIn(schemeDir)) records.push(...flattenFile(f, 2, { mode: f.slice(schemeDir.length + 1, -'.json'.length) }));
-  // A brand is one file, tier-01-primitive/brand/<brand>.json (Mortar's theme
-  // file), split by brandParts(): a token's tier is its root key, a per-scheme
+  for (const f of jsonFilesIn(join(root, SCHEME_DIR))) records.push(...flattenFile(f, 2, { mode: schemeOfFile(f) }));
+  // A brand is one file, tier-01-primitive/theme/theme.<brand>.json (a Mortar
+  // theme; the default theme is the foundation itself, so it is skipped), split by brandParts(): a token's tier is its root key, a per-scheme
   // overlay (semantic.color-scheme.<scheme>.*) carries that scheme as its mode.
-  const brandDir = join(root, 'tier-01-primitive', 'brand');
-  for (const f of jsonFilesIn(brandDir)) {
-    const brand = f.slice(brandDir.length + 1, -'.json'.length);
+  for (const f of jsonFilesIn(join(root, THEME_DIR))) {
+    const brand = brandOfFile(f);
+    if (!brand) continue;
     const { flat, overlays } = brandParts(JSON.parse(readFileSync(f, 'utf8')));
     const record = ({ path, token }, extra) => ({
       name: nameFromSegments(path),

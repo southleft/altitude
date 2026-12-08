@@ -46,7 +46,10 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-07: CI got past install for the first time since 2026-12-04 (lockfile fix). Lint errors were Enhance build leftovers (untracked); dep-needing self-tests moved to `test:token-lint`; al-theme/al-table contracts refreshed. Owner call: every colour ramp gains a 950 (blue.950 authored, others generated); light data-viz retuned for the darker v3 card (sequential blue 200/400/600/800/950, categorical.2 orange.400). Remaining CI reds: token and bundle snapshots (#111), 3 VRT diffs awaiting owner review (trader dashboard rows and sidebar, footer link size, breadcrumbs fixture text), phantom-token and audit (`cross-spawn`) gates not yet reached.
 - 2026-12-07: owner asked for one axis model and proper DTCG 2025.10 with resolvers (lore log 2026-12-07-dtcg-2025-10-and-one-axis-model). Built: every axis a `data-al-*` attribute (#117); the v3 source in 2025.10 value syntax through one shared reader (build output byte-identical); generated per-project resolvers proven equal to the CSS (check:dtcg, check:resolver).
 
+- 2026-12-08: owner compared v3 against Figma OSDS and Mortar and chose to rebaseline the tree on Mortar's (decision/tokens-mirror-mortar; plan and audit in lore/log/2026-12-08-rebaseline-on-mortar.md). Phase 1 (layout, zero visual change) done.
+
 ## Next (handoff)
+- Rebaseline on Mortar, phases 2–6 (lore/log/2026-12-08-rebaseline-on-mortar.md): Tier 2 vocabulary, recipes as Mortar's set worn with one include, component state attributes, appearance + Figma collections, then the build decision.
 - Owner review of the 3 VRT diffs, then fix or rebaseline; then the phantom-token and audit gates.
 - Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
 - #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.

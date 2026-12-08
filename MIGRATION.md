@@ -662,7 +662,7 @@ What to change:
    shorthand from `--al-semantic-typography-<role>-<size>-{font-family,font-size,line-height}`.
 4. **A removed name**: the table gives the reason and the replacement.
 5. **A brand token set**: it moved from `tier-2/brand/<brand>/` to one
-   override file, `tier-01-primitive/brand/<brand>.json`: whole restated ramps
+   override file, `tier-01-primitive/theme/theme.<brand>.json`: whole restated ramps
    (`primitive.*`) and reasoned rebinds (`semantic.*`, per scheme under
    `semantic.color-scheme.<scheme>.*`), as Mortar's theme files. See
    [`.altitude/BRANDS.md`](./.altitude/BRANDS.md) §6.

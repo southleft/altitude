@@ -73,7 +73,7 @@ const emitted = Object.keys(JSON.parse(readFileSync(TOKENS_JSON, 'utf8')));
 /**
  * The <al-theme> AXIS declarations (density / contrast / motion / shape).
  *
- * The axis host rules are generated from `tokens-dtcg/tier-2/axis/**` into
+ * The axis host rules are generated from `tokens-dtcg/tier-02-semantic/<axis>/**` into
  * `styles/dist-v5/scss/host/axis/` — a directory this scan skips, like every
  * build output — and `axes.json` records every custom property those rules
  * declare. Only `rules[].declarations` count: the manifest also lists the

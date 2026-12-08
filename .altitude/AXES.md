@@ -13,7 +13,7 @@
 > modeled on southleft/figma's "Hyper Token" collections (Shape, Motion,
 > Appearance). Since 2026-10 density/contrast/motion/shape are mode files
 > rather than hand-written CSS (§2); since v3 they live under
-> `styles/tokens-dtcg/tier-02-semantic/axis/` and name `semantic.*` paths
+> `styles/tokens-dtcg/tier-02-semantic/<axis>/` and name `semantic.*` paths
 > (`--al-semantic-*`). The v2 role names (`--al-theme-border-radius-role-*`,
 > `--al-theme-animation-duration-role-*`, …) are legacy: still emitted beside
 > their successors, never written in new code. The
@@ -63,7 +63,7 @@ same way: `[data-al-<axis>='…']` rules in each project bundle, after the mode
 blocks, so `<section data-al-density="compact">` works with no component.
 
 ```
-styles/tokens-dtcg/tier-02-semantic/axis/
+styles/tokens-dtcg/tier-02-semantic/<axis>/
   density/   default.json (default)   compact.json   comfortable.json
   contrast/  weak.json   strong.json          (default = the colour scheme)
   motion/    full.json (default)   reduced.json   expressive.json
@@ -133,7 +133,7 @@ mixin. `check-css-layers.js` fails if an axis partial reappears or theme.scss
 loads one, and `gate:token-usage` counts the axis declarations through
 `axes.json`.
 
-**Importer contract.** Collection = `tokens-dtcg/tier-02-semantic/axis/<axis>/`;
+**Importer contract.** Collection = `tokens-dtcg/tier-02-semantic/<axis>/<axis>/`;
 mode = file name; default = the file whose root extension says `default: true`;
 variables = the token paths, named by the usual `--al-<path>` rule (`@` is
 dropped). Every mode names every path; a token marked `css: "omit"` is
@@ -145,8 +145,8 @@ which an importer resolves per colour-scheme mode, as in Mortar's
 
 ### 2.0.1 Why no per-brand axis files
 
-A brand's files (`tier-01-primitive/brand/<brand>.json` and
-`tier-01-primitive/brand/<brand>.json`, the brand contract in `BRANDS.md` §6) have
+A brand's files (`tier-01-primitive/theme/theme.<brand>.json` and
+`tier-01-primitive/theme/theme.<brand>.json`, the brand contract in `BRANDS.md` §6) have
 no `shape` or `motion` file and never should: adding one would make
 the axes multiply (2 brands × 3 shapes × 3 motions = a combinatorial file
 explosion) instead of compose. The axis rules are brand-agnostic by
@@ -182,7 +182,7 @@ resolves — the SAME per-brand token the component read before it adopted the
 role token. That token is already brand-aware, so `shape="default"` costs
 nothing: every brand renders byte-identical to before — except a brand that
 sets a role token itself (southleft rebinds `action` and `surface` in
-`tier-01-primitive/brand/southleft.json`; `BRANDS.md` §9.1 records the
+`tier-01-primitive/theme/theme.southleft.json`; `BRANDS.md` §9.1 records the
 contradiction). `shape/default.json` still gives each role a `$value`
 (`{primitive.border.radius.6}`, Altitude's `semantic.border.radius.@`, or
 `.round` for `indicator`) marked `css: "omit"`, so an importer has a default
@@ -254,7 +254,7 @@ these nesting cases.)
 
 (Written in v2 names. In v3 the same rule holds for
 `semantic.border.radius.{action,…}` and `semantic.animation.{duration,easing}.<role>`;
-a brand rebind in `tier-01-primitive/brand/<brand>.json` is a `:root` declaration
+a brand rebind in `tier-01-primitive/theme/theme.<brand>.json` is a `:root` declaration
 on purpose, which is the southleft exception in `BRANDS.md` §9.1.)
 
 The first draft gave role tokens a tier-2 default that SELF-REFERENCED the
@@ -431,7 +431,7 @@ needed no axis-specific change — only a rebaseline
 `--al-animation-timing-{emphasized,spring}`).
 
 **Axes as tokens (2026-10).** Moving density/contrast/motion/shape into
-`tokens-dtcg/tier-2/axis/` (since v3, `tier-02-semantic/axis/`) was verified as a no-op on the shipped CSS: the
+`tokens-dtcg/tier-02-semantic/<axis>/` (since v3, `tier-02-semantic/<axis>/`) was verified as a no-op on the shipped CSS: the
 compressed compile of `components/theme/theme.scss` is byte-identical before
 and after, and every pre-existing file under `styles/dist-v5/` is unchanged.
 The token snapshot moved only by the new `axes.json` manifest (it is

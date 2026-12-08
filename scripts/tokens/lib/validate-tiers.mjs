@@ -17,6 +17,7 @@
 import { isTokenLeaf } from '../../lib/dtcg-token.mjs';
 import { recipeSlots } from './recipes.mjs';
 import { brandParts, brandOfFile as brandFileOf } from '../../../libs/al-web-components/styles/brand-model.mjs';
+import { axisOfFile, schemeOfFile } from '../../../libs/al-web-components/styles/token-layout.mjs';
 import { readComposedColor, readNumber, readUnitValue } from '../../../libs/al-web-components/cli/lib/token-value.mjs';
 
 export const CHECKS = [
@@ -47,14 +48,15 @@ export function tierOfFile(file) {
 /** A mode file restates paths on purpose; it is never a collision or a base definition. */
 export function modeOfFile(file) {
   let m;
-  if ((m = file.match(/\/axis\/([a-z-]+)\/([a-z-]+)\.json$/))) return { group: `axis:${m[1]}`, mode: m[2] };
-  if ((m = file.match(/\/brand\/([a-z-]+)\/(?:mode|color-scheme)\/([a-z-]+)(?:\/|\.)/))) return { group: `brand:${m[1]}:scheme`, mode: m[2], brand: m[1] };
-  if ((m = file.match(/\/(?:theme|color-scheme)\/([a-z-]+)(?:\/|\.)/))) return { group: `${file.split('/')[0]}:scheme`, mode: m[1] };
+  const axis = axisOfFile(file);
+  if (axis) return { group: `axis:${axis.axis}`, mode: axis.mode };
+  const scheme = schemeOfFile(file);
+  if (scheme) return { group: `${file.split('/')[0]}:scheme`, mode: scheme };
   return null;
 }
 
 export function brandOfFile(file) {
-  // A brand is one file, tier-01-primitive/brand/<brand>.json (styles/brand-model.mjs).
+  // A brand is one file, tier-01-primitive/theme/theme.<brand>.json (styles/brand-model.mjs).
   return brandFileOf(file);
 }
 
@@ -182,7 +184,7 @@ export function validate({ files, grammar }) {
       // background rung at another, and the build resolves it per colour
       // scheme (tokens-config.v5.mjs, `rebindsWithinColorScheme`).
       const isBackgroundRemap =
-        /\/axis\/contrast\//.test(t.file) && t.path.startsWith('semantic.color.background.') && ref.startsWith('semantic.color.background.');
+        axisOfFile(t.file)?.axis === 'contrast' && t.path.startsWith('semantic.color.background.') && ref.startsWith('semantic.color.background.');
       if (isBackgroundRemap) continue;
       fail('tier-boundary', t.file, t.path, `tier ${rule.tier} references {${ref}} (${target}); allowed: ${rule.references.join(', ') || 'nothing'}`);
     }

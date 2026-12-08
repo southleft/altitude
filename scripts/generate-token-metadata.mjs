@@ -199,7 +199,7 @@ function annotate(node, segs, ctx) {
     if (cssType) ext['org.altitude.token'] = { cssType, ...(cssUnit ? { cssUnit } : {}) };
 
     // AXIS EMISSION INTENT — identity data too, carried verbatim. Only tokens
-    // under `tier-2/axis/<axis>/<mode>.json` carry it: `{ "css": "initial" }`
+    // under `tier-02-semantic/<axis>/<axis>.<mode>.json` carry it: `{ "css": "initial" }`
     // or `{ "css": "omit" }` tells the axis emitter in tokens-config.v5.mjs to
     // write the guaranteed-invalid value, or nothing, instead of `$value`
     // (`.altitude/AXES.md` §2). It cannot be derived from anything else, so a

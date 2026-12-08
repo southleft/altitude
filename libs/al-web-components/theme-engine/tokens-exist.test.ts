@@ -32,7 +32,7 @@ import axes from '../styles/dist/axes.json';
 /**
  * The ONE documented exception. These nine role-axis properties deliberately
  * carry no tier-2 `:root` default — the `<al-theme shape>` / `<al-theme motion>`
- * host rules generated from `styles/tokens-dtcg/tier-02-semantic/axis/` declare them, and
+ * host rules generated from `styles/tokens-dtcg/tier-02-semantic/<axis>/` declare them, and
  * every consuming component reads them as `var(--…-role-x, var(--…-legacy))`
  * (`.altitude/AXES.md` §2.3). They are still verified below: each one must be
  * declared by a rule in `styles/dist/axes.json` (the manifest of those rules),

@@ -29,6 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
 import { tokenValuesFor } from './tokens.mjs';
+import { axes as layoutAxes, schemes as layoutSchemes, axisFile, schemeFile } from '../../../../libs/al-web-components/styles/token-layout.mjs';
 
 const REPO_ROOT = repoRoot();
 const LIB = path.join(REPO_ROOT, 'libs', 'al-web-components');
@@ -216,14 +217,13 @@ const SEMANTIC_ORDER = ['color', 'space', 'size', 'border', 'effect', 'typograph
 
 /**
  * Which axis modes set a semantic path. `{ path → { axis → { mode → alias } } }`,
- * from `tier-02-semantic/axis/<axis>/<mode>.json`.
+ * from `tier-02-semantic/<axis>/<axis>.<mode>.json`.
  */
 function axisOwnership() {
   const owned = new Map();
-  for (const axis of subdirs(path.join(SEMANTIC_DIR, 'axis'))) {
-    for (const file of jsonFiles(path.join(SEMANTIC_DIR, 'axis', axis))) {
-      const mode = file.replace(/\.json$/, '');
-      for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, 'axis', axis, file)))) {
+  for (const [axis, modes] of Object.entries(layoutAxes(DTCG))) {
+    for (const mode of modes) {
+      for (const leaf of leaves(readJson(axisFile(axis, mode, DTCG)))) {
         if (!owned.has(leaf.path)) owned.set(leaf.path, {});
         const byAxis = owned.get(leaf.path);
         // Raw: a composite (a motion transition) is resolved per mode by semanticTiers.
@@ -238,7 +238,7 @@ function axisOwnership() {
  * Tier 2, grouped by FAMILY (`semantic.<family>`) and then by GROUP (the next
  * segment: `color.background`, `size.icon`, `typography.body` …; a token
  * directly under its family, like `semantic.space.sm`, is in the `scale`
- * group). Colour tokens come from `color-scheme/<scheme>.json`, so each
+ * group). Colour tokens come from `color-scheme/color-scheme.<scheme>.json`, so each
  * carries the primitive it aliases in light and in dark. Tokens an axis owns
  * (the shape radii, the motion roles) carry the value per axis mode; the ones
  * with no `:root` value say so.
@@ -268,9 +268,8 @@ export function semanticTiers(project) {
   for (const file of jsonFiles(SEMANTIC_DIR)) {
     for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, file)))) add(leaf, 'base');
   }
-  for (const file of jsonFiles(path.join(SEMANTIC_DIR, 'color-scheme'))) {
-    const scheme = file.replace(/\.json$/, '');
-    for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, 'color-scheme', file)))) add(leaf, scheme);
+  for (const scheme of layoutSchemes(DTCG)) {
+    for (const leaf of leaves(readJson(schemeFile(scheme, DTCG)))) add(leaf, scheme);
   }
   // Axis-only tokens (no base or scheme file declares them) still belong in
   // the public API: components read them, and the axis supplies the value.

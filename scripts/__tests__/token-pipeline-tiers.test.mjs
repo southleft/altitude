@@ -77,7 +77,7 @@ write('tier-02-semantic/fixture.json', {
 });
 const film = (base) => color(base, { 'com.figma.expression': { function: 'COMPOSE_COLOR', alpha: 8 } });
 for (const [scheme, ink] of [['light', 500], ['dark', 100]]) {
-  write(`tier-02-semantic/color-scheme/${scheme}.json`, {
+  write(`tier-02-semantic/color-scheme/color-scheme.${scheme}.json`, {
     semantic: {
       fixture: {
         ink: { '@': color(`{primitive.fixture.color.${ink}}`) },
@@ -107,7 +107,7 @@ write('tier-02-semantic/fixture-effect.json', {
 write('tier-03-recipe/fixture.json', {
   recipe: { fixture: { slot: { $value: '{semantic.fixture.gap.@}', $type: 'dimension', $extensions: ext('spacing') } } },
 });
-write('tier-01-primitive/brand/southleft.json', { // merged into the one brand file
+write('tier-01-primitive/theme/theme.southleft.json', { // merged into the one brand file
   primitive: { fixture: { color: { 100: color('#fafafa'), 500: color('#abcdef'), 900: color('#111111') } } },
 });
 

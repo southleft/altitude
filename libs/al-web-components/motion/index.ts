@@ -13,7 +13,7 @@
  *           `--al-semantic-animation-{duration,easing,distance}-*`
  *   Tier 2  the theme's role tokens, driven by the `<al-theme motion>` axis
  *           `--al-semantic-animation-{duration,easing}-{fast,base,slow,standard,emphasized}`
- *           (`tokens-dtcg/tier-02-semantic/axis/motion/<mode>.json`; see
+ *           (`tokens-dtcg/tier-02-semantic/motion/motion.<mode>.json`; see
  *           `.altitude/MOTION.md` for which role each use case reads)
  *   Tier 3  THIS MODULE — multi-element, multi-phase sequences
  *
