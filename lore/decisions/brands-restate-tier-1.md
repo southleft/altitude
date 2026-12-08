@@ -2,7 +2,7 @@
 title: A brand restates tier-1 ramps; tier-2 rebinds are the exception
 status: draft
 summary: Brands differ by primitive ramps (blue vs red primary, retuned neutrals); semantic aliases are shared, with sparse per-scheme rebinds as the exception.
-code: [libs/al-web-components/styles/brand-model.mjs, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/brand/, .altitude/BRANDS.md]
+code: [libs/al-web-components/styles/brand-model.mjs, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/theme/, .altitude/BRANDS.md]
 related: [feature/token-architecture-v3, decision/primitives-are-private]
 verified: 2026-12-07T15:07
 ---
