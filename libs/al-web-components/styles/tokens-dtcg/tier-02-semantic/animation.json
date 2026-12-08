@@ -101,6 +101,90 @@
               "uuid": "2374aedd-4c27-413c-bf89-f1c0e3ca9e38"
             }
           }
+        },
+        "instant": {
+          "$value": "{primitive.animation.duration.0}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "20fe47a7-77f2-4e0f-b373-5ff23aafb9f2"
+            }
+          }
+        },
+        "quick": {
+          "$value": "{primitive.animation.duration.100}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "eca45a79-a949-43d4-977b-8abab229480a"
+            }
+          }
+        },
+        "medium": {
+          "$value": "{primitive.animation.duration.200}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "de4ef468-cd16-486a-b895-b7271c33c6d4"
+            }
+          }
+        },
+        "extra-long": {
+          "$value": "{primitive.animation.duration.600}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "1f4d1996-35f7-4cfe-a158-8e1123cd60f0"
+            }
+          }
         }
       },
       "easing": {
@@ -221,6 +305,27 @@
             },
             "com.adobe.id": {
               "uuid": "5af7352f-d4a3-4567-8b35-8607119dde80"
+            }
+          }
+        },
+        "linear": {
+          "$value": "{primitive.animation.easing.linear}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-timing-function",
+                "transition-timing-function"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "e131e819-6221-44f6-b0ad-ba0f1686dfc6"
             }
           }
         }

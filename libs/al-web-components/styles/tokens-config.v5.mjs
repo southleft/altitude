@@ -583,7 +583,8 @@ StyleDictionary.registerFormat({
     // as resolved values (Sass media queries cannot read a custom property).
     const breakpointVariables = dictionary.allTokens
       .filter((token) => token.path.slice(0, 3).join('.') === 'semantic.size.breakpoint')
-      .flatMap((token) => (legacyByName.get(`--${themePrefix}-${token.name}`) ?? []).map((legacy) => `$${legacy.slice(2)}: ${tokenValue(token)};`))
+      // A breakpoint with no v2 name (one Mortar added) is written as $al-breakpoint-<rung>.
+      .flatMap((token) => (legacyByName.get(`--${themePrefix}-${token.name}`) ?? [`--${themePrefix}-breakpoint-${token.path.at(-1)}`]).map((legacy) => `$${legacy.slice(2)}: ${tokenValue(token)};`))
       .join('\n');
 
     const themeDeclaration = `$${themePrefix}-theme-prefix: '${themePrefix}';\n`;

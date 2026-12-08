@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1228,
+  "total": 1307,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "tiers": {
@@ -10,7 +10,7 @@
       "component": "--al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component"
     },
     "legacy": "v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.",
-    "fontSizeNamingScheme": "t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>)",
+    "fontSizeNamingScheme": "t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>)",
     "fontSizeStops": [
       "2xs",
       "xs",
@@ -21,14 +21,20 @@
       "xl",
       "2xl",
       "3xl",
-      "4xl"
+      "4xl",
+      "5xl"
     ],
-    "fontWeights": "--al-semantic-typography-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black)",
+    "fontWeights": "--al-semantic-typography-font-weight-{black,bold,extrabold,extralight,light,medium,regular,semibold,thin} ONLY (no -heavy)",
     "fontWeightNames": [
+      "black",
       "bold",
+      "extrabold",
+      "extralight",
+      "light",
       "medium",
       "regular",
-      "semibold"
+      "semibold",
+      "thin"
     ],
     "themeTokensPrefix": "--al-semantic-* (var() chains to the --al-primitive-* ramps; recipes and component hooks sit on top)",
     "primitiveTokensPrefix": "--al-primitive-* (emitted, never read)",
@@ -4033,6 +4039,11 @@
         "name": "--al-primitive-border-width-4",
         "value": "4px",
         "description": "BorderWidth token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in border-width/outline-width/border and 11 more; resolves to 4px in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-border-width-8",
+        "value": "8px",
+        "description": "BorderWidth token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in border-width/outline-width/border and 11 more; resolves to 8px in light and dark alike."
       }
     ],
     "primitive-color-brand": [
@@ -5221,6 +5232,13 @@
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 1260px in light and dark alike."
       }
     ],
+    "primitive-size-128": [
+      {
+        "name": "--al-primitive-size-128",
+        "value": "128px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 128px in light and dark alike."
+      }
+    ],
     "primitive-size-1360": [
       {
         "name": "--al-primitive-size-1360",
@@ -5249,6 +5267,20 @@
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 160px in light and dark alike."
       }
     ],
+    "primitive-size-1600": [
+      {
+        "name": "--al-primitive-size-1600",
+        "value": "1600px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 1600px in light and dark alike."
+      }
+    ],
+    "primitive-size-1920": [
+      {
+        "name": "--al-primitive-size-1920",
+        "value": "1920px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 1920px in light and dark alike."
+      }
+    ],
     "primitive-size-20": [
       {
         "name": "--al-primitive-size-20",
@@ -5268,6 +5300,13 @@
         "name": "--al-primitive-size-240",
         "value": "240px",
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 240px in light and dark alike."
+      }
+    ],
+    "primitive-size-28": [
+      {
+        "name": "--al-primitive-size-28",
+        "value": "28px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 28px in light and dark alike."
       }
     ],
     "primitive-size-32": [
@@ -5305,6 +5344,13 @@
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 40px in light and dark alike."
       }
     ],
+    "primitive-size-44": [
+      {
+        "name": "--al-primitive-size-44",
+        "value": "44px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 44px in light and dark alike."
+      }
+    ],
     "primitive-size-48": [
       {
         "name": "--al-primitive-size-48",
@@ -5319,11 +5365,32 @@
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 480px in light and dark alike."
       }
     ],
+    "primitive-size-56": [
+      {
+        "name": "--al-primitive-size-56",
+        "value": "56px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 56px in light and dark alike."
+      }
+    ],
     "primitive-size-600": [
       {
         "name": "--al-primitive-size-600",
         "value": "600px",
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 600px in light and dark alike."
+      }
+    ],
+    "primitive-size-64": [
+      {
+        "name": "--al-primitive-size-64",
+        "value": "64px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 64px in light and dark alike."
+      }
+    ],
+    "primitive-size-72": [
+      {
+        "name": "--al-primitive-size-72",
+        "value": "72px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 72px in light and dark alike."
       }
     ],
     "primitive-size-720": [
@@ -5359,6 +5426,13 @@
         "name": "--al-primitive-size-800",
         "value": "800px",
         "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 800px in light and dark alike."
+      }
+    ],
+    "primitive-size-96": [
+      {
+        "name": "--al-primitive-size-96",
+        "value": "96px",
+        "description": "Sizing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in width/height/min-width and 3 more; resolves to 96px in light and dark alike."
       }
     ],
     "primitive-space-0": [
@@ -5408,6 +5482,13 @@
         "name": "--al-primitive-space-160",
         "value": "160px",
         "description": "Spacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in margin/padding/gap and 8 more; resolves to 10rem in light and dark alike."
+      }
+    ],
+    "primitive-space-192": [
+      {
+        "name": "--al-primitive-space-192",
+        "value": "192px",
+        "description": "Spacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in margin/padding/gap and 8 more; resolves to 12rem in light and dark alike."
       }
     ],
     "primitive-space-2": [
@@ -5625,9 +5706,29 @@
         "description": "FontSizes token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-size/font; resolves to 4.5rem in light and dark alike."
       },
       {
+        "name": "--al-primitive-typography-font-weight-black",
+        "value": "900",
+        "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 900 in light and dark alike."
+      },
+      {
         "name": "--al-primitive-typography-font-weight-bold",
         "value": "700",
         "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 700 in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-font-weight-extrabold",
+        "value": "800",
+        "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 800 in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-font-weight-extralight",
+        "value": "200",
+        "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 200 in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-font-weight-light",
+        "value": "300",
+        "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 300 in light and dark alike."
       },
       {
         "name": "--al-primitive-typography-font-weight-medium",
@@ -5643,6 +5744,11 @@
         "name": "--al-primitive-typography-font-weight-semibold",
         "value": "600",
         "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 600 in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-font-weight-thin",
+        "value": "100",
+        "description": "FontWeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in font-weight/font; resolves to 100 in light and dark alike."
       }
     ],
     "primitive-typography-letter": [
@@ -5657,9 +5763,29 @@
         "description": "LetterSpacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in letter-spacing; resolves to 0.01em in light and dark alike."
       },
       {
+        "name": "--al-primitive-typography-letter-spacing-3",
+        "value": "0.03em",
+        "description": "LetterSpacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in letter-spacing; resolves to 0.03em in light and dark alike."
+      },
+      {
         "name": "--al-primitive-typography-letter-spacing-6",
         "value": "0.06em",
         "description": "LetterSpacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in letter-spacing; resolves to 0.06em in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-letter-spacing-neg-1",
+        "value": "-0.01em",
+        "description": "LetterSpacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in letter-spacing; resolves to -0.01em in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-letter-spacing-neg-3",
+        "value": "-0.03em",
+        "description": "LetterSpacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in letter-spacing; resolves to -0.03em in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-letter-spacing-neg-6",
+        "value": "-0.06em",
+        "description": "LetterSpacing token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in letter-spacing; resolves to -0.06em in light and dark alike."
       }
     ],
     "primitive-typography-line": [
@@ -5727,6 +5853,11 @@
         "name": "--al-primitive-typography-line-height-60",
         "value": "60px",
         "description": "LineHeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in line-height/font; resolves to 3.75rem in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-line-height-68",
+        "value": "68px",
+        "description": "LineHeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in line-height/font; resolves to 4.25rem in light and dark alike."
       },
       {
         "name": "--al-primitive-typography-line-height-72",
@@ -5837,9 +5968,29 @@
         "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 1.2s in light and dark alike."
       },
       {
+        "name": "--al-semantic-animation-duration-extra-long",
+        "value": "var(--al-primitive-animation-duration-600)",
+        "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.6s in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-duration-instant",
+        "value": "var(--al-primitive-animation-duration-0)",
+        "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0s in light and dark alike."
+      },
+      {
         "name": "--al-semantic-animation-duration-long",
         "value": "var(--al-primitive-animation-duration-400)",
         "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.4s in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-duration-medium",
+        "value": "var(--al-primitive-animation-duration-200)",
+        "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.2s in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-duration-quick",
+        "value": "var(--al-primitive-animation-duration-100)",
+        "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.1s in light and dark alike."
       },
       {
         "name": "--al-semantic-animation-duration-short",
@@ -5872,6 +6023,11 @@
         "name": "--al-semantic-animation-easing-gentle",
         "value": "var(--al-primitive-animation-easing-gentle)",
         "description": "Other token in the semantic layer (tier 2), legal in animation-timing-function/transition-timing-function; resolves to cubic-bezier(0.76,0,0.24,1) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-animation-easing-linear",
+        "value": "var(--al-primitive-animation-easing-linear)",
+        "description": "Other token in the semantic layer (tier 2), legal in animation-timing-function/transition-timing-function; resolves to linear in light and dark alike."
       }
     ],
     "semantic-border-radius": [
@@ -5891,6 +6047,11 @@
         "description": "BorderRadius token in the semantic layer (tier 1), legal in border-radius; resolves to 8px in light and dark alike."
       },
       {
+        "name": "--al-semantic-border-radius-none",
+        "value": "var(--al-primitive-border-radius-0)",
+        "description": "BorderRadius token in the semantic layer (tier 2), legal in border-radius; resolves to 0px in light and dark alike."
+      },
+      {
         "name": "--al-semantic-border-radius-pill",
         "value": "var(--al-primitive-border-radius-999)",
         "description": "BorderRadius token in the semantic layer (tier 2), legal in border-radius; resolves to 999px in light and dark alike."
@@ -5906,12 +6067,22 @@
         "description": "BorderRadius token in the semantic layer (tier 2), legal in border-radius; resolves to 4px in light and dark alike."
       },
       {
+        "name": "--al-semantic-border-radius-xl",
+        "value": "var(--al-primitive-border-radius-16)",
+        "description": "BorderRadius token in the semantic layer (tier 2), legal in border-radius; resolves to 16px in light and dark alike."
+      },
+      {
         "name": "--al-semantic-border-radius-xs",
         "value": "var(--al-primitive-border-radius-4)",
         "description": "BorderRadius token in the semantic layer (tier 1), legal in border-radius; resolves to 4px in light and dark alike."
       }
     ],
     "semantic-border-style": [
+      {
+        "name": "--al-semantic-border-style",
+        "value": "var(--al-primitive-border-style-solid)",
+        "description": "BorderStyle token in the semantic layer (tier 2), legal in border-style/outline-style/border and 1 more; resolves to solid in light and dark alike."
+      },
       {
         "name": "--al-semantic-border-style-dashed",
         "value": "var(--al-primitive-border-style-dashed)",
@@ -5943,6 +6114,16 @@
         "name": "--al-semantic-border-width-md",
         "value": "var(--al-primitive-border-width-2)",
         "description": "BorderWidth token in the semantic layer (tier 1), legal in border-width/outline-width/border and 11 more; resolves to 2px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-border-width-none",
+        "value": "var(--al-primitive-border-width-0)",
+        "description": "BorderWidth token in the semantic layer (tier 2), legal in border-width/outline-width/border and 11 more; resolves to 0px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-border-width-xl",
+        "value": "var(--al-primitive-border-width-8)",
+        "description": "BorderWidth token in the semantic layer (tier 2), legal in border-width/outline-width/border and 11 more; resolves to 8px in light and dark alike."
       }
     ],
     "semantic-color-background": [
@@ -6902,10 +7083,28 @@
         "description": "Opacity token in the semantic layer (tier 2), legal in opacity; resolves to 0.4 in light and dark alike."
       }
     ],
+    "semantic-opacity-full": [
+      {
+        "name": "--al-semantic-opacity-full",
+        "value": "var(--al-primitive-opacity-100)",
+        "description": "Opacity token in the semantic layer (tier 2), legal in opacity; resolves to 1 in light and dark alike."
+      }
+    ],
+    "semantic-opacity-none": [
+      {
+        "name": "--al-semantic-opacity-none",
+        "value": "var(--al-primitive-opacity-0)",
+        "description": "Opacity token in the semantic layer (tier 2), legal in opacity; resolves to 0 in light and dark alike."
+      }
+    ],
     "semantic-size-breakpoint": [
       {
         "name": "--al-semantic-size-breakpoint-2xl",
         "value": "1440px"
+      },
+      {
+        "name": "--al-semantic-size-breakpoint-3xl",
+        "value": "1920px"
       },
       {
         "name": "--al-semantic-size-breakpoint-lg",
@@ -6935,6 +7134,46 @@
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 40px in light and dark alike."
       },
       {
+        "name": "--al-semantic-size-height-2xl",
+        "value": "var(--al-primitive-size-64)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 64px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-2xs",
+        "value": "var(--al-primitive-size-16)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 16px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-3xl",
+        "value": "var(--al-primitive-size-72)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 72px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-3xs",
+        "value": "var(--al-primitive-size-8)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 8px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-4xl",
+        "value": "var(--al-primitive-size-80)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 80px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-5xl",
+        "value": "var(--al-primitive-size-96)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 96px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-6xl",
+        "value": "var(--al-primitive-size-128)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 128px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-7xl",
+        "value": "var(--al-primitive-size-320)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 320px in light and dark alike."
+      },
+      {
         "name": "--al-semantic-size-height-chart-lg",
         "value": "var(--al-primitive-size-360)",
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 360px in light and dark alike."
@@ -6960,6 +7199,11 @@
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 48px in light and dark alike."
       },
       {
+        "name": "--al-semantic-size-height-md",
+        "value": "var(--al-primitive-size-44)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 44px in light and dark alike."
+      },
+      {
         "name": "--al-semantic-size-height-sm",
         "value": "var(--al-primitive-size-32)",
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 32px in light and dark alike."
@@ -6973,6 +7217,21 @@
         "name": "--al-semantic-size-height-sparkline-sm",
         "value": "var(--al-primitive-size-24)",
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 24px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-textarea",
+        "value": "var(--al-primitive-size-240)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 240px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-xl",
+        "value": "var(--al-primitive-size-56)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 56px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-height-xs",
+        "value": "var(--al-primitive-size-28)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 28px in light and dark alike."
       }
     ],
     "semantic-size-icon": [
@@ -6987,9 +7246,39 @@
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 36px in light and dark alike."
       },
       {
+        "name": "--al-semantic-size-icon-2xs",
+        "value": "var(--al-primitive-size-8)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 8px in light and dark alike."
+      },
+      {
         "name": "--al-semantic-size-icon-3xl",
         "value": "var(--al-primitive-size-40)",
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 40px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-icon-4xl",
+        "value": "var(--al-primitive-size-48)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 48px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-icon-5xl",
+        "value": "var(--al-primitive-size-64)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 64px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-icon-6xl",
+        "value": "var(--al-primitive-size-72)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 72px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-icon-7xl",
+        "value": "var(--al-primitive-size-80)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 80px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-icon-8xl",
+        "value": "var(--al-primitive-size-96)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 96px in light and dark alike."
       },
       {
         "name": "--al-semantic-size-icon-lg",
@@ -7027,6 +7316,21 @@
         "name": "--al-semantic-size-max-width-2xl",
         "value": "var(--al-primitive-size-1440)",
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 1440px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-max-width-2xs",
+        "value": "var(--al-primitive-size-240)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 240px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-max-width-3xl",
+        "value": "var(--al-primitive-size-1600)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 1600px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-max-width-4xl",
+        "value": "var(--al-primitive-size-1920)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 1920px in light and dark alike."
       },
       {
         "name": "--al-semantic-size-max-width-lg",
@@ -7101,6 +7405,58 @@
         "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 4rem in light and dark alike."
       }
     ],
+    "semantic-space-5xl": [
+      {
+        "name": "--al-semantic-space-5xl",
+        "value": "var(--al-primitive-space-80)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 5rem in light and dark alike."
+      }
+    ],
+    "semantic-space-6xl": [
+      {
+        "name": "--al-semantic-space-6xl",
+        "value": "var(--al-primitive-space-96)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 6rem in light and dark alike."
+      }
+    ],
+    "semantic-space-7xl": [
+      {
+        "name": "--al-semantic-space-7xl",
+        "value": "var(--al-primitive-space-128)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 8rem in light and dark alike."
+      }
+    ],
+    "semantic-space-8xl": [
+      {
+        "name": "--al-semantic-space-8xl",
+        "value": "var(--al-primitive-space-160)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 10rem in light and dark alike."
+      }
+    ],
+    "semantic-space-card": [
+      {
+        "name": "--al-semantic-space-card-padding-block",
+        "value": "var(--al-primitive-space-24)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 1.5rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-space-card-padding-inline",
+        "value": "var(--al-primitive-space-24)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 1.5rem in light and dark alike."
+      }
+    ],
+    "semantic-space-grid": [
+      {
+        "name": "--al-semantic-space-grid-column-gap",
+        "value": "var(--al-primitive-space-24)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 1.5rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-space-grid-row-gap",
+        "value": "var(--al-primitive-space-24)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 1.5rem in light and dark alike."
+      }
+    ],
     "semantic-space-lg": [
       {
         "name": "--al-semantic-space-lg",
@@ -7113,6 +7469,13 @@
         "name": "--al-semantic-space-md",
         "value": "var(--al-primitive-space-20)",
         "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 1.25rem in light and dark alike."
+      }
+    ],
+    "semantic-space-none": [
+      {
+        "name": "--al-semantic-space-none",
+        "value": "var(--al-primitive-space-0)",
+        "description": "Spacing token in the semantic layer (tier 2), legal in margin/padding/gap and 8 more; resolves to 0rem in light and dark alike."
       }
     ],
     "semantic-space-sm": [
@@ -7262,6 +7625,11 @@
         "description": "FontFamilies token in the semantic layer (tier 2), legal in font-family/font; resolves to Agrandir, sans-serif in light and dark alike."
       },
       {
+        "name": "--al-semantic-typography-font-family-tertiary",
+        "value": "var(--al-primitive-typography-font-family-secondary)",
+        "description": "FontFamilies token in the semantic layer (tier 2), legal in font-family/font; resolves to Agrandir, sans-serif in light and dark alike."
+      },
+      {
         "name": "--al-semantic-typography-font-size",
         "value": "var(--al-primitive-typography-font-size-16)",
         "description": "FontSizes token in the semantic layer (tier 2), legal in font-size/font; resolves to 1rem in light and dark alike."
@@ -7285,6 +7653,11 @@
         "name": "--al-semantic-typography-font-size-4xl",
         "value": "var(--al-primitive-typography-font-size-48)",
         "description": "FontSizes token in the semantic layer (tier 2), legal in font-size/font; resolves to 3rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-size-5xl",
+        "value": "var(--al-primitive-typography-font-size-64)",
+        "description": "FontSizes token in the semantic layer (tier 2), legal in font-size/font; resolves to 4rem in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-font-size-lg",
@@ -7312,9 +7685,29 @@
         "description": "FontSizes token in the semantic layer (tier 2), legal in font-size/font; resolves to 0.75rem in light and dark alike."
       },
       {
+        "name": "--al-semantic-typography-font-weight-black",
+        "value": "var(--al-primitive-typography-font-weight-black)",
+        "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 900 in light and dark alike."
+      },
+      {
         "name": "--al-semantic-typography-font-weight-bold",
         "value": "var(--al-primitive-typography-font-weight-bold)",
         "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 700 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-extrabold",
+        "value": "var(--al-primitive-typography-font-weight-extrabold)",
+        "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 800 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-extralight",
+        "value": "var(--al-primitive-typography-font-weight-extralight)",
+        "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 200 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-light",
+        "value": "var(--al-primitive-typography-font-weight-light)",
+        "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 300 in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-font-weight-medium",
@@ -7330,6 +7723,11 @@
         "name": "--al-semantic-typography-font-weight-semibold",
         "value": "var(--al-primitive-typography-font-weight-semibold)",
         "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 600 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-font-weight-thin",
+        "value": "var(--al-primitive-typography-font-weight-thin)",
+        "description": "FontWeights token in the semantic layer (tier 2), legal in font-weight/font; resolves to 100 in light and dark alike."
       }
     ],
     "semantic-typography-heading": [
@@ -7381,9 +7779,39 @@
     ],
     "semantic-typography-letter": [
       {
+        "name": "--al-semantic-typography-letter-spacing-loose",
+        "value": "var(--al-primitive-typography-letter-spacing-1)",
+        "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to 0.01em in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-letter-spacing-looser",
+        "value": "var(--al-primitive-typography-letter-spacing-3)",
+        "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to 0.03em in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-letter-spacing-loosest",
+        "value": "var(--al-primitive-typography-letter-spacing-6)",
+        "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to 0.06em in light and dark alike."
+      },
+      {
         "name": "--al-semantic-typography-letter-spacing-normal",
         "value": "var(--al-primitive-typography-letter-spacing-0)",
         "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to normal in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-letter-spacing-tight",
+        "value": "var(--al-primitive-typography-letter-spacing-neg-1)",
+        "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to -0.01em in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-letter-spacing-tighter",
+        "value": "var(--al-primitive-typography-letter-spacing-neg-3)",
+        "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to -0.03em in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-letter-spacing-tightest",
+        "value": "var(--al-primitive-typography-letter-spacing-neg-6)",
+        "description": "LetterSpacing token in the semantic layer (tier 2), legal in letter-spacing; resolves to -0.06em in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-letter-spacing-wide",
@@ -7421,6 +7849,11 @@
         "name": "--al-semantic-typography-line-height-4xl",
         "value": "var(--al-primitive-typography-line-height-52)",
         "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 3.25rem in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-typography-line-height-5xl",
+        "value": "var(--al-primitive-typography-line-height-68)",
+        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 4.25rem in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-line-height-lg",
@@ -7480,6 +7913,11 @@
         "name": "--al-semantic-z-index-fixed",
         "value": "var(--al-primitive-z-index-500)",
         "description": "Other token in the semantic layer (tier 2), legal in z-index; resolves to 500 in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-z-index-hover",
+        "value": "var(--al-primitive-z-index-100)",
+        "description": "Other token in the semantic layer (tier 2), legal in z-index; resolves to 100 in light and dark alike."
       },
       {
         "name": "--al-semantic-z-index-modal",

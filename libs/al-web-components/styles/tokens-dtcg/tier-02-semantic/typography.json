@@ -77,6 +77,27 @@
               "uuid": "f12157a2-459a-459f-b170-05cec338c5c0"
             }
           }
+        },
+        "tertiary": {
+          "$value": "{primitive.typography.font-family.secondary}",
+          "$type": "fontFamily",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontFamilies"
+            },
+            "org.primer.llm": {
+              "usage": "Type face by role: primary (UI), secondary (display), mono (metadata: table headers, token names, timestamps). Legal CSS surface: font-family. A whole text style is a typography preset (recipe, #106); read an atom only to set one property."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-family",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "4918473f-5d19-4b7a-a689-dbae80dcee2c"
+            }
+          }
         }
       },
       "font-size": {
@@ -317,6 +338,27 @@
             },
             "com.adobe.id": {
               "uuid": "14d8a834-dd80-4711-af14-77d5743a3c1c"
+            }
+          }
+        },
+        "5xl": {
+          "$value": "{primitive.typography.font-size.64}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontSizes"
+            },
+            "org.primer.llm": {
+              "usage": "Font-size ladder, 2xs (10px) to 4xl (48px), @ = 16px body. Legal CSS surface: font-size. A whole text style is a typography preset (recipe, #106); read an atom only to set one property."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-size",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "9b9851a6-f405-4a94-a841-118c1553164c"
             }
           }
         }
@@ -561,6 +603,27 @@
               "uuid": "a71f0947-6de7-4a2b-8dee-de345d45a558"
             }
           }
+        },
+        "5xl": {
+          "$value": "{primitive.typography.line-height.68}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "lineHeights"
+            },
+            "org.primer.llm": {
+              "usage": "Line-height ladder, 2xs (14px) to 4xl (52px), @ = 24px body. Legal CSS surface: line-height."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "line-height",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "cefd7df1-3bfb-4171-b5ff-81b841fb3f1a"
+            }
+          }
         }
       },
       "font-weight": {
@@ -659,6 +722,111 @@
               "uuid": "093a3409-6feb-4c34-a0c3-5892d9acfc01"
             }
           }
+        },
+        "thin": {
+          "$value": "{primitive.typography.font-weight.thin}",
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "2c91fd8d-c7d2-4f9a-9199-adc42a559c7f"
+            }
+          }
+        },
+        "extralight": {
+          "$value": "{primitive.typography.font-weight.extralight}",
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "214e5b3c-0399-4fa3-8f67-cc5f0f8c156b"
+            }
+          }
+        },
+        "light": {
+          "$value": "{primitive.typography.font-weight.light}",
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "fea1c143-c476-4d78-a0b4-48e9e50727c7"
+            }
+          }
+        },
+        "extrabold": {
+          "$value": "{primitive.typography.font-weight.extrabold}",
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "b53ab11f-1e0b-4d1a-aff0-4c534e78cc96"
+            }
+          }
+        },
+        "black": {
+          "$value": "{primitive.typography.font-weight.black}",
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "cd4d931f-d6ad-4d81-8119-5de176321e47"
+            }
+          }
         }
       },
       "letter-spacing": {
@@ -728,6 +896,126 @@
             },
             "com.adobe.id": {
               "uuid": "69d805f3-e328-4782-a22b-ab4c181a3c79"
+            }
+          }
+        },
+        "tightest": {
+          "$value": "{primitive.typography.letter-spacing.neg-6}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "3831b473-abd5-40d5-8532-d50f078a5dda"
+            }
+          }
+        },
+        "tighter": {
+          "$value": "{primitive.typography.letter-spacing.neg-3}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "47e9e0ff-b66a-473f-9370-8668ebef04df"
+            }
+          }
+        },
+        "tight": {
+          "$value": "{primitive.typography.letter-spacing.neg-1}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "0da5e10a-21db-4cb1-85c4-31f848778f4d"
+            }
+          }
+        },
+        "loose": {
+          "$value": "{primitive.typography.letter-spacing.1}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "f7b930e7-3bfe-4a4d-8dac-6a89917f58bb"
+            }
+          }
+        },
+        "looser": {
+          "$value": "{primitive.typography.letter-spacing.3}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "21d6db25-111c-4f18-8b58-7bfcd3525545"
+            }
+          }
+        },
+        "loosest": {
+          "$value": "{primitive.typography.letter-spacing.6}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing"
+            },
+            "org.primer.llm": {
+              "usage": "Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "1f84ccc2-10ec-4a59-ad62-099dc5076096"
             }
           }
         }

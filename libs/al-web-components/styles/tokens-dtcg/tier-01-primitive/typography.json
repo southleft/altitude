@@ -961,6 +961,30 @@
             }
           }
         },
+        "68": {
+          "$value": {
+            "value": 68,
+            "unit": "px"
+          },
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "lineHeights"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 line-height primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "line-height",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "602af682-fb1c-4d9f-b392-8e5e9c5f7883"
+            }
+          }
+        },
         "72": {
           "$value": {
             "value": 72,
@@ -1112,6 +1136,111 @@
               "uuid": "e8d2be30-1fa8-46c9-9410-c21dbee003de"
             }
           }
+        },
+        "thin": {
+          "$value": 100,
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 font-weight primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "042e8cf0-3ed2-48d7-a18c-692ae6ea5eb5"
+            }
+          }
+        },
+        "extralight": {
+          "$value": 200,
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 font-weight primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "aa963c9f-9fb2-449c-b674-7b9c09fcf1ce"
+            }
+          }
+        },
+        "light": {
+          "$value": 300,
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 font-weight primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "309eac48-c1d5-405d-a4f8-78fe654c24d5"
+            }
+          }
+        },
+        "extrabold": {
+          "$value": 800,
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 font-weight primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "494644d8-8afc-4cb0-80fb-2e9fa8a048e8"
+            }
+          }
+        },
+        "black": {
+          "$value": 900,
+          "$type": "fontWeight",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "fontWeights"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 font-weight primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "font-weight",
+                "font"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "d0202dbd-8411-46a0-a338-7632c7e95359"
+            }
+          }
         }
       },
       "letter-spacing": {
@@ -1163,6 +1292,27 @@
             }
           }
         },
+        "3": {
+          "$value": 3,
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing",
+              "cssUnit": "%"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 letter-spacing primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "571d30f4-a7a6-4f2b-97b0-c03fa933666e"
+            }
+          }
+        },
         "6": {
           "$value": 6,
           "$type": "number",
@@ -1184,6 +1334,69 @@
             },
             "com.adobe.id": {
               "uuid": "8c701ffc-f252-4787-adee-d7c07e0534ca"
+            }
+          }
+        },
+        "neg-1": {
+          "$value": -1,
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing",
+              "cssUnit": "%"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 letter-spacing primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "629fdad9-e496-418b-b4ec-12460816b554"
+            }
+          }
+        },
+        "neg-3": {
+          "$value": -3,
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing",
+              "cssUnit": "%"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 letter-spacing primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "9e289d13-c1e4-4103-9e67-c77fbd361dad"
+            }
+          }
+        },
+        "neg-6": {
+          "$value": -6,
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "letterSpacing",
+              "cssUnit": "%"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 letter-spacing primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Percentage-authored (Figma’s %); DTCG has no type that fits a percentage-of-font-size dimension, so this family is left deliberately untyped rather than mislabelled `dimension` — see .altitude/TOKENS.md."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "letter-spacing"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "826d1d4d-1ebb-45a8-9fcb-af660a89929b"
             }
           }
         }

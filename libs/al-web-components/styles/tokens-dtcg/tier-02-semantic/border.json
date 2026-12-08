@@ -113,6 +113,72 @@
               "uuid": "61bc7e80-ca28-4c14-b1f8-a6605c5302cb"
             }
           }
+        },
+        "none": {
+          "$value": "{primitive.border.width.0}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderWidth"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-width",
+                "outline-width",
+                "border",
+                "border-top",
+                "border-right",
+                "border-bottom",
+                "border-left",
+                "border-block",
+                "border-block-start",
+                "border-block-end",
+                "border-inline",
+                "border-inline-start",
+                "border-inline-end",
+                "outline"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "6ec1790a-716d-457c-9681-9d17240ead97"
+            }
+          }
+        },
+        "xl": {
+          "$value": "{primitive.border.width.8}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderWidth"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-width",
+                "outline-width",
+                "border",
+                "border-top",
+                "border-right",
+                "border-bottom",
+                "border-left",
+                "border-block",
+                "border-block-start",
+                "border-block-end",
+                "border-inline",
+                "border-inline-start",
+                "border-inline-end",
+                "outline"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "8aa64a1e-3229-4d06-9c05-655eba9d7e9e"
+            }
+          }
         }
       },
       "radius": {
@@ -276,6 +342,46 @@
               "uuid": "2c21eae7-a5be-4d6d-b115-b126a09cca91"
             }
           }
+        },
+        "none": {
+          "$value": "{primitive.border.radius.0}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "9f8f791c-91e2-41ab-8720-40ad5b560f70"
+            }
+          }
+        },
+        "xl": {
+          "$value": "{primitive.border.radius.16}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "9accd4b8-f843-4646-92c4-7ec64275f4dd"
+            }
+          }
         }
       },
       "style": {
@@ -354,6 +460,29 @@
             },
             "com.adobe.id": {
               "uuid": "60afbdaf-49b8-4869-9a46-95e8bbb1bb1c"
+            }
+          }
+        },
+        "@": {
+          "$value": "{primitive.border.style.solid}",
+          "$type": "strokeStyle",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderStyle"
+            },
+            "org.primer.llm": {
+              "usage": "Border and outline line style: solid, dashed, dotted. Legal CSS surface: border-style, outline-style."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-style",
+                "outline-style",
+                "border",
+                "outline"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "7b71cfce-a06b-4960-9c51-376bd9f25e6f"
             }
           }
         }

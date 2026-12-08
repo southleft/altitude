@@ -32,6 +32,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Logger, defineConfig, parse } from '@terrazzo/parser';
+import { axes as layoutAxes, axisFile } from '../libs/al-web-components/styles/token-layout.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const V5 = join(ROOT, 'libs/al-web-components/styles/dist-v5');
@@ -54,7 +55,24 @@ async function loadResolver(file) {
 const product = (lists) => lists.reduce((acc, [name, values]) => acc.flatMap((a) => values.map((v) => ({ ...a, [name]: v }))), [{}]);
 // The build's name/kebab drops `@` and a key's leading minus (`spread.-8` -> `…-spread-8`).
 const cssName = (id) => `--al-${id.split('.').filter((s) => s !== '@').map((s) => s.replace(/^-+/, '')).join('-')}`;
-const ROLE = /^semantic\.(border\.radius\.(action|control|surface|indicator)|animation\.(duration\.(fast|base|slow)|easing\.(standard|emphasized)))$/;
+// Axis role tokens: a mode file marks them `org.altitude.axis.css` "omit" or
+// "initial", so CSS leaves them undeclared there and the call site's fallback
+// resolves. Read from the axis files, so a new role needs no edit here.
+const ROLE_PATHS = (() => {
+  const dtcg = join(dirname(fileURLToPath(import.meta.url)), '..', 'libs/al-web-components/styles/tokens-dtcg');
+  const out = new Set();
+  const walk = (node, path) => {
+    for (const [k, v] of Object.entries(node)) {
+      if (k.startsWith('$') || !v || typeof v !== 'object') continue;
+      if ('$value' in v) {
+        if (['omit', 'initial'].includes(v.$extensions?.['org.altitude.axis']?.css)) out.add([...path, k].join('.'));
+      } else walk(v, [...path, k]);
+    }
+  };
+  for (const [axis, modes] of Object.entries(layoutAxes(dtcg))) for (const mode of modes) walk(JSON.parse(readFileSync(axisFile(axis, mode, dtcg), 'utf8')), []);
+  return out;
+})();
+const ROLE = { test: (path) => ROLE_PATHS.has(path) };
 const round = (n) => Math.round(n * 1000) / 1000;
 
 // ---- canonical forms ----
