@@ -14,6 +14,10 @@
  *
  * Every row carries `data-q` (its names and values, lowercased) for the page
  * filter.
+ *
+ * A value that reads a variable only its component declares (`var(--al-toggle-width)`,
+ * no fallback) cannot be drawn on this page; its example says so instead of
+ * drawing an empty box.
  */
 interface Value {
   label?: string;
@@ -41,6 +45,59 @@ const q = (row: Row) =>
   [row.name, row.path, ...row.values.flatMap((v) => [v.value, v.alias]), ...(row.notes ?? [])].filter(Boolean).join(' ').toLowerCase();
 /** Distinct values, so a colour that is the same in both schemes shows one chip. */
 const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((w) => w.value === v.value) === i);
+
+/** Every `var(--x)` names a page-wide token (semantic, primitive) or carries a fallback. */
+const resolvesHere = (value: string) => {
+  for (const m of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
+    if (/^--al-(semantic|primitive)-/.test(m[1])) continue;
+    let depth = 0;
+    let i = m.index! + m[0].length;
+    let hasFallback = false;
+    for (; i < value.length; i++) {
+      const ch = value[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') { if (depth === 0) break; depth--; }
+      else if (ch === ',' && depth === 0) { hasFallback = true; break; }
+    }
+    if (!hasFallback) return false;
+  }
+  return true;
+};
+
+const KEYWORD_CURVES: Record<string, number[]> = {
+  ease: [0.25, 0.1, 0.25, 1],
+  linear: [0, 0, 1, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+};
+/** The easing curve a value names (a keyword or cubic-bezier(), alone or in a transition), as an SVG path in a 40×28 box. */
+const curvePath = (value: string) => {
+  const bezier = /cubic-bezier\(([^)]+)\)/.exec(value)?.[1].split(',').map(Number);
+  const word = value.split(/\s+/).find((w) => KEYWORD_CURVES[w]);
+  const pts = bezier?.length === 4 ? bezier : word ? KEYWORD_CURVES[word] : null;
+  if (!pts) return null;
+  const [x1, y1, x2, y2] = pts;
+  const X = (x: number) => (2 + x * 36).toFixed(1);
+  const Y = (y: number) => (26 - y * 24).toFixed(1);
+  return `M${X(0)},${Y(0)} C${X(x1)},${Y(y1)} ${X(x2)},${Y(y2)} ${X(1)},${Y(1)}`;
+};
+/** A duration in ms (`0.2s`, `150ms`, or the first time in a transition). */
+const millis = (value: string) => {
+  const m = /(-?[\d.]+)(ms|s)\b/.exec(value);
+  return m ? Number(m[1]) * (m[2] === 's' ? 1000 : 1) : null;
+};
+/** Planes in the z-index stack: more for a higher layer, 1–5. */
+const planes = (value: string) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(5, 1 + Math.round(Math.log10(Math.max(n, 0) + 1))) : 1;
+};
+const SHADOW_PART: Record<string, (v: string) => string> = {
+  'shadow-x': (v) => `${v} 0 0 0`,
+  'shadow-y': (v) => `0 ${v} 0 0`,
+  'shadow-blur': (v) => `0 0 ${v} 0`,
+  'shadow-spread': (v) => `0 0 0 ${v}`,
+};
 ---
 
 {label && <div class="micro token-table__label">{label}</div>}
@@ -77,32 +134,72 @@ const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((
             </td>
             <td class="token-table__example">
               {row.style && <span class="ex-text" style={row.style}>{row.sampleText ?? 'Aa'}</span>}
-              {!row.style && sample && row.kind === 'color' && (
-                <span class="ex-chips">
-                  {distinct(row.values).map((v) => (
-                    <span class="ex-chip" style={`background:${v.value}`} title={v.label ?? v.value} />
-                  ))}
+              {!row.style && sample && !resolvesHere(sample) && (
+                <span class="token-table__muted ex-local" title="This value reads a variable the component declares in its own styles, so it can only be drawn inside the component.">
+                  set inside the component
                 </span>
               )}
-              {!row.style && sample && row.kind === 'film' && (
-                <span class="ex-chips">
-                  {row.values.map((v, i) => (
-                    <span class:list={['ex-chip', 'ex-film', i === 1 ? 'ex-film--dark' : 'ex-film--light']}>
-                      <span style={`background:${v.value}`} />
+              {!row.style && sample && resolvesHere(sample) && (
+                <Fragment>
+                  {row.kind === 'color' && (
+                    <span class="ex-chips">
+                      {distinct(row.values).map((v) => (
+                        <span class="ex-chip" style={`background:${v.value}`} title={v.label ?? v.value} />
+                      ))}
                     </span>
-                  ))}
-                </span>
+                  )}
+                  {row.kind === 'film' && (
+                    <span class="ex-chips">
+                      {row.values.map((v, i) => (
+                        <span class:list={['ex-chip', 'ex-film', i === 1 ? 'ex-film--dark' : 'ex-film--light']}>
+                          <span style={`background:${v.value}`} />
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  {row.kind === 'length' && <span class="ex-bar" style={`--v:${sample}`} />}
+                  {row.kind === 'radius' && <span class="ex-radius" style={`border-radius:${sample}`} />}
+                  {row.kind === 'width' && <span class="ex-line" style={`border-top-width:${sample}`} />}
+                  {row.kind === 'style' && <span class="ex-line" style={`border-top-style:${sample}`} />}
+                  {row.kind === 'shadow' && <span class="ex-shadow" style={`box-shadow:${sample}`} />}
+                  {SHADOW_PART[row.kind ?? ''] && (
+                    <span class="ex-shadow" style={`box-shadow:${SHADOW_PART[row.kind!](sample)} var(--al-semantic-color-content-weak)`} />
+                  )}
+                  {row.kind === 'outline-offset' && <span class="ex-outline" style={`outline-offset:${sample}`} />}
+                  {row.kind === 'opacity' && <span class="ex-opacity" style={`opacity:${sample}`} />}
+                  {row.kind === 'z-index' && (
+                    <span class="ex-planes" title={`z-index ${sample}`}>
+                      {Array.from({ length: planes(sample) }, () => <span />)}
+                    </span>
+                  )}
+                  {row.kind === 'duration' && (
+                    <span class="ex-track" style={`--fill:${Math.min(1, (millis(sample) ?? 0) / 1200)};--run:${sample}`}>
+                      <span class="ex-track__dot" />
+                    </span>
+                  )}
+                  {(row.kind === 'easing' || row.kind === 'transition') && curvePath(sample) && (
+                    <span class="ex-curve" style={row.kind === 'transition' ? `--run-all:${sample}` : `--ease:${sample}`}>
+                      <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">
+                        <path class="ex-curve__axis" d="M2,26 H38 M2,26 V2" />
+                        <path class="ex-curve__line" d={curvePath(sample)} />
+                      </svg>
+                      <span class="ex-track ex-track--bare"><span class="ex-track__dot" /></span>
+                    </span>
+                  )}
+                  {row.kind === 'font-family' && <span class="ex-text" style={`font-family:${sample}`}>Aa</span>}
+                  {row.kind === 'font-size' && <span class="ex-text" style={`font-size:min(${sample}, 48px)`}>Aa</span>}
+                  {row.kind === 'font-weight' && <span class="ex-text" style={`font-weight:${sample}`}>Aa</span>}
+                  {row.kind === 'font-style' && <span class="ex-text" style={`font-style:${sample}`}>Aa</span>}
+                  {row.kind === 'text-decoration' && <span class="ex-text" style={`text-decoration:${sample}`}>Aa</span>}
+                  {row.kind === 'letter-spacing' && <span class="ex-text ex-text--sm" style={`letter-spacing:${sample}`}>TRACKING</span>}
+                  {row.kind === 'line-height' && (
+                    <span class="ex-leading" style={`line-height:${sample}`}>
+                      <span>Line one</span>
+                      <span>Line two</span>
+                    </span>
+                  )}
+                </Fragment>
               )}
-              {!row.style && sample && row.kind === 'length' && <span class="ex-bar" style={`inline-size:${sample}`} />}
-              {!row.style && sample && row.kind === 'radius' && <span class="ex-radius" style={`border-radius:${sample}`} />}
-              {!row.style && sample && row.kind === 'width' && <span class="ex-line" style={`border-top-width:${sample}`} />}
-              {!row.style && sample && row.kind === 'style' && <span class="ex-line" style={`border-top-style:${sample}`} />}
-              {!row.style && sample && row.kind === 'shadow' && <span class="ex-shadow" style={`box-shadow:${sample}`} />}
-              {!row.style && sample && row.kind === 'opacity' && <span class="ex-opacity" style={`opacity:${sample}`} />}
-              {!row.style && sample && row.kind === 'font-family' && <span class="ex-text" style={`font-family:${sample}`}>Aa</span>}
-              {!row.style && sample && row.kind === 'font-size' && <span class="ex-text" style={`font-size:min(${sample}, 48px)`}>Aa</span>}
-              {!row.style && sample && row.kind === 'font-weight' && <span class="ex-text" style={`font-weight:${sample}`}>Aa</span>}
-              {!row.style && sample && row.kind === 'letter-spacing' && <span class="ex-text ex-text--sm" style={`letter-spacing:${sample}`}>TRACKING</span>}
             </td>
           </tr>
         );
@@ -181,7 +278,7 @@ const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((
 
   .token-table__muted {
     display: inline-block;
-    min-inline-size: 3em;
+    min-inline-size: 6em;
     margin-inline-end: var(--al-semantic-space-2xs);
   }
 
@@ -225,8 +322,10 @@ const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((
     block-size: 100%;
   }
 
+  /* `--v` holds the length, so a value that does not resolve draws nothing rather than a full-width bar. */
   .ex-bar {
     display: block;
+    inline-size: var(--v, 0);
     max-inline-size: 100%;
     min-inline-size: 1px;
     block-size: 12px;
@@ -259,6 +358,123 @@ const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((
     inline-size: 64px;
     block-size: 28px;
     background: var(--al-semantic-color-content);
+  }
+
+  .ex-outline {
+    display: block;
+    inline-size: 32px;
+    block-size: 20px;
+    margin: 8px;
+    background: var(--al-semantic-color-background-strong);
+    outline: 2px solid var(--al-semantic-color-content-primary);
+  }
+
+  /* Higher layers stack more planes. */
+  .ex-planes {
+    position: relative;
+    display: block;
+    inline-size: 64px;
+    block-size: 32px;
+  }
+
+  .ex-planes > span {
+    position: absolute;
+    inline-size: 32px;
+    block-size: 20px;
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-strong);
+  }
+
+  .ex-planes > span:nth-child(2) { transform: translate(6px, 3px); }
+  .ex-planes > span:nth-child(3) { transform: translate(12px, 6px); }
+  .ex-planes > span:nth-child(4) { transform: translate(18px, 9px); }
+  .ex-planes > span:nth-child(5) { transform: translate(24px, 12px); }
+
+  .ex-planes > span:last-child {
+    background: var(--al-semantic-color-content-primary);
+    border-color: var(--al-semantic-color-content-primary);
+  }
+
+  /* A duration: the filled share of a 1.2s track; hovering the row runs the dot over that time. */
+  .ex-track {
+    position: relative;
+    display: block;
+    inline-size: 96px;
+    block-size: 12px;
+    background: linear-gradient(var(--al-semantic-color-content-primary), var(--al-semantic-color-content-primary)) no-repeat 0 50% / calc(var(--fill, 0) * 100%) 2px,
+      linear-gradient(var(--al-semantic-color-border), var(--al-semantic-color-border)) no-repeat 0 50% / 100% 2px;
+  }
+
+  .ex-track--bare {
+    inline-size: 56px;
+    background: linear-gradient(var(--al-semantic-color-border), var(--al-semantic-color-border)) no-repeat 0 50% / 100% 2px;
+  }
+
+  .ex-track__dot {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 0;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--al-semantic-color-content);
+  }
+
+  .ex-curve {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--al-semantic-space-xs);
+  }
+
+  .ex-curve__axis {
+    fill: none;
+    stroke: var(--al-semantic-color-border);
+    stroke-width: 1;
+  }
+
+  .ex-curve__line {
+    fill: none;
+    stroke: var(--al-semantic-color-content-primary);
+    stroke-width: 1.5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ex-track > .ex-track__dot {
+      transition: transform var(--run, 0s) ease;
+    }
+
+    .ex-curve .ex-track__dot {
+      transition: transform 0.8s var(--ease, ease);
+    }
+
+    .ex-curve[style*='--run-all'] .ex-track__dot {
+      transition: transform var(--run-all);
+    }
+
+    .token-table tr:hover .ex-track > .ex-track__dot {
+      transform: translateX(calc(var(--fill, 1) * 88px));
+    }
+
+    .token-table tr:hover .ex-track--bare > .ex-track__dot {
+      transform: translateX(48px);
+    }
+  }
+
+  .ex-leading {
+    display: flex;
+    flex-direction: column;
+    inline-size: max-content;
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
+  }
+
+  /* Each line box tinted, so the leading is visible. */
+  .ex-leading > span:first-child {
+    background: var(--al-semantic-color-background-strong);
+  }
+
+  .ex-local {
+    font-style: italic;
   }
 
   .ex-text {

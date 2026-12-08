@@ -262,7 +262,9 @@ export function projectBundle(project) {
         ? 'light'
         : /data-al-mode=['"]?dark/.test(selector)
           ? 'dark'
-          : /:root|data-al-project/.test(selector)
+          : // An axis rule names :root too (the reduced-motion block is
+            // `:where(:root, [data-al-motion]):not(…)`); it is a mode, not the base.
+            /:root|data-al-project/.test(selector) && !/data-al-(?!project|mode)[a-z]+/.test(selector)
             ? 'base'
             : null;
       if (!which) continue;

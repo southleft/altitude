@@ -1,11 +1,13 @@
 ---
 /**
  * Foundations — the canvas's `data-screen-label="Foundations"` screen,
- * rendered for ONE design system as the TIER TREE the Figma Studio shows
- * (figma.southleft-llc.workers.dev): Primitives, Semantics, Hypertokens
- * (recipes) and Component hooks as top-level panels, each family and
- * sub-family a nested panel, one filter over all of them (v3 token
- * architecture, `.altitude/TOKEN-ARCHITECTURE.md`; issue #110).
+ * rendered for ONE design system in the shape of the Figma Studio's token
+ * tree (figma.southleft-llc.workers.dev): the four tiers (Primitives,
+ * Semantics, Hypertokens, Component hooks) as tabs; in each, a sticky index
+ * of its families beside the families themselves, each a heading over its
+ * tables; one filter over all of them (v3 token architecture,
+ * `.altitude/TOKEN-ARCHITECTURE.md`; issue #110). Nothing nests: the tree is
+ * tabs → index → headings, not accordions in accordions.
  *
  * Every row is read at build time: the DTCG source tree (which tokens exist,
  * their dotted path with the `@` default, which scheme or axis owns them) and
@@ -19,7 +21,6 @@
  * "do not use" — never on this page.
  */
 import Shell from '../../layouts/Shell.astro';
-import DocsSection from '../DocsSection.astro';
 import DocsTable from '../DocsTable.astro';
 import TokenTable from '../TokenTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
@@ -88,8 +89,8 @@ const primitiveRows = (ramp: any) =>
     return {
       name: step.cssVar,
       path,
-      values: step.value ? [{ value: step.value }] : [],
-      notes: step.value ? [] : ['not emitted as CSS'],
+      values: [{ value: step.value ?? step.source }],
+      notes: step.value ? [] : ['Sass and JSON only — no custom property (DTCG has no type for it)'],
       kind: exampleKind(path),
     };
   });
@@ -157,29 +158,14 @@ const colorSubfamilies = (() => {
     if (!out.has(sub)) out.set(sub, []);
     out.get(sub)!.push(ramp);
   }
-  return [...out.entries()].map(([sub, ramps]) => ({
-    sub,
-    ramps,
-    count: ramps.reduce((n: number, r: any) => n + r.steps.length, 0),
-  }));
+  return [...out.entries()].map(([sub, ramps]) => ({ sub, ramps }));
 })();
 const rampLabel = (ramp: any) => {
   const segs = ramp.ramp.split('.');
   return segs.slice(3).join('.') || segs[2] || ramp.steps.map((step: any) => step.step).join(' · ');
 };
 
-/** Tier 4: each component's hooks, grouped by the element they style (root first), as the Studio groups them. */
-const hookComponents = hooks.components.map((row: any) => {
-  const groups = new Map<string, any[]>();
-  for (const hook of componentTokensFor(row.component)) {
-    const key = hook.part ?? 'root element';
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(hook);
-  }
-  return { ...row, groups: [...groups.entries()].map(([part, list]) => ({ part, hooks: list })) };
-});
-
-/** Which semantic families an axis or the scheme retunes, for the panel's "varies by" note. */
+/** Which semantic families an axis or the scheme retunes, for the family's "varies by" note. */
 const variesBy = (family: any) => {
   const axes = new Set<string>();
   for (const group of family.groups)
@@ -189,6 +175,121 @@ const variesBy = (family: any) => {
     }
   return [...axes];
 };
+
+/* ---- the tree: tier (a tab) → family (a heading, an index entry) → group (a sub-heading) → tables ---- */
+
+interface Group {
+  id: string;
+  label: string;
+  meta?: string;
+  note?: string;
+  tables: { label?: string; rows: any[] }[];
+}
+interface Family {
+  id: string;
+  label: string;
+  meta?: string;
+  note?: string;
+  link?: { href: string; text: string };
+  groups: Group[];
+}
+const count = (groups: Group[]) => groups.reduce((n, g) => n + g.tables.reduce((m, t) => m + t.rows.length, 0), 0);
+/** `date-picker` → `Date-picker`: only the first letter, so a hyphenated name stays readable. */
+const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const tier1: Family[] = [
+  ...(colorPrimitives
+    ? [
+        {
+          id: 'primitive-color',
+          label: 'color',
+          groups: colorSubfamilies.map((sub) => ({
+            id: `primitive-color-${sub.sub}`,
+            label: sub.sub,
+            meta: plural(sub.ramps.length, 'ramp'),
+            tables: sub.ramps.map((ramp: any) => ({ label: `${rampLabel(ramp)} — ${ramp.prefix}`, rows: primitiveRows(ramp) })),
+          })),
+        },
+      ]
+    : []),
+  ...otherPrimitives.map((family: any) => ({
+    id: `primitive-${family.family}`,
+    label: family.family,
+    groups: family.ramps.map((ramp: any) => ({
+      id: `primitive-${ramp.ramp.split('.').slice(1).join('-')}`,
+      label: ramp.ramp.split('.').slice(2).join('.'),
+      meta: ramp.prefix,
+      tables: [{ rows: primitiveRows(ramp) }],
+    })),
+  })),
+];
+
+const tier2: Family[] = semantics.map((family: any) => {
+  const varies = variesBy(family);
+  const roles: Group[] =
+    family.family === 'typography' && types.length > 0
+      ? [{ id: 'semantic-typography-roles', label: 'type roles', meta: 'specimens', tables: [{ rows: typeRoleRows }] }]
+      : [];
+  return {
+    id: `semantic-${family.family}`,
+    label: family.family,
+    meta: varies.length ? `varies by ${varies.join(' · ')}` : undefined,
+    groups: [
+      ...roles,
+      ...family.groups.map((group: any) => ({
+        id: `semantic-${family.family}-${group.group}`,
+        label: group.group,
+        meta: group.group === 'scale' ? `semantic.${family.family}.*` : `semantic.${family.family}.${group.group}.*`,
+        note:
+          family.family === 'size' && group.group === 'breakpoint'
+            ? 'Values only, not CSS custom properties: a custom property cannot be read in a media query, so no stylesheet emits one. Use the value in the query itself (Sass $al-breakpoint-*, or the JSON).'
+            : undefined,
+        tables: [{ rows: group.tokens.map(semanticRow) }],
+      })),
+    ],
+  };
+});
+
+const tier3: Family[] = recipes.map((recipe: any) => ({
+  id: `recipe-${recipe.name}`,
+  label: recipe.name,
+  meta: `worn by ${plural(recipe.wearers.filter((slug: string) => inScope.has(slug)).length, 'component')}`,
+  note: recipe.usage ?? undefined,
+  groups: recipe.mixins.map((mixin: any) => ({
+    id: `recipe-${recipe.name}-${mixin.mixin}`,
+    label: `@include ${mixin.mixin}`,
+    tables: [{ rows: slotRows(mixin) }],
+  })),
+}));
+
+/** Tier 4: each component's hooks, grouped by the element they style (root first), as the Studio groups them. */
+const tier4: Family[] = hooks.components.map((row: any) => {
+  const groups = new Map<string, any[]>();
+  for (const hook of componentTokensFor(row.component)) {
+    const key = hook.part ?? 'root element';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(hook);
+  }
+  return {
+    id: `hooks-${row.component.slug}`,
+    label: row.component.slug,
+    link: { href: `${href(`/components/${row.component.slug}`)}#section-component-tokens`, text: `${row.component.slug} page →` },
+    groups: [...groups.entries()].map(([part, list]) => ({
+      id: `hooks-${row.component.slug}-${part.replace(/\W+/g, '-')}`,
+      label: part,
+      tables: [{ rows: hookRows(list) }],
+    })),
+  };
+});
+
+/** `nested`: the index lists each family's groups too (the hook tier's 70 components would drown it). */
+const tierTabs = [
+  { id: 'tier-1', label: 'Primitives', count: tiers[0].count, families: tier1, nested: true },
+  { id: 'tier-2', label: 'Semantics', count: tiers[1].count, families: tier2, nested: true },
+  { id: 'tier-3', label: 'Hypertokens', count: tiers[2].count, families: tier3, nested: true },
+  { id: 'tier-4', label: 'Component hooks', count: hooks.total, families: tier4, nested: false },
+];
 ---
 
 <Shell
@@ -201,10 +302,10 @@ const variesBy = (family: any) => {
     <div class="micro">{indexEyebrow('foundations')}</div>
     <al-heading tagName="h1" variant="display-md" isBold>Foundations</al-heading>
     <p class="t-body-md foundations-lede">
-      The token layer as a tree, in four tiers. Read primitives never; read semantic tokens always;
-      assign a recipe slot to restyle every component that wears it; set a component hook to
-      override one component. Every row is read at build time from the DTCG sources and this design
-      system's stylesheet, <code class="mono">project/{project.id}.css</code>.
+      The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
+      recipe slot to restyle every component that wears it; set a component hook to override one
+      component. Every row is read at build time from the DTCG sources and this design system's
+      stylesheet, <code class="mono">project/{project.id}.css</code>.
     </p>
 
     <!-- EXEMPT: single-line filter bar, intrinsic to this one element (not
@@ -221,193 +322,193 @@ const variesBy = (family: any) => {
     </div>
     <p class="empty-note" data-search-empty hidden>NO TOKEN MATCHES THAT FILTER.</p>
 
-    <al-accordion class="docs-sections token-tree" data-tiers={tiers.length}>
-      <!-- ============================================================ TIER 1 -->
-      <DocsSection id="tier-1" label={`1 · PRIMITIVES — ${tiers[0].count}`} meta="RAMPS, FAMILIES, RUNGS · EMITTED, NEVER READ">
-        <p class="t-body-md foundations-lede tier-note" data-never-read>
-          Raw values in complete ramps, emitted as <code class="mono">--al-primitive-*</code> so the
-          runtime theme engine can re-theme a page by writing them. <strong>Never read one.</strong>
-          No component or app stylesheet may write <code class="mono">var(--al-primitive-…)</code>
-          (<code class="mono">altitude/primitive-ref</code> fails it): read the semantic token that
-          aliases it. A dimension ramp is keyed by its value (<code class="mono">primitive.space.16</code>
-          is 16px); a colour ramp by its step.
-        </p>
-        <al-accordion class="tree-level">
-          {
-            colorPrimitives && (
-              <DocsSection id="primitive-color" label={`COLOR — ${colorPrimitives.count}`} meta={colorSubfamilies.map((s) => s.sub).join(' · ')}>
-                <al-accordion class="tree-level">
-                  {colorSubfamilies.map((sub) => (
-                    <DocsSection id={`primitive-color-${sub.sub}`} label={`${sub.sub.toUpperCase()} — ${sub.count}`} meta={`${sub.ramps.length} ${sub.ramps.length === 1 ? 'RAMP' : 'RAMPS'}`}>
-                      {sub.ramps.map((ramp: any) => (
-                        <TokenTable label={`${rampLabel(ramp)} — ${ramp.prefix}`} rows={primitiveRows(ramp)} />
-                      ))}
-                    </DocsSection>
-                  ))}
-                </al-accordion>
-              </DocsSection>
-            )
-          }
-          {otherPrimitives.map((family: any) => (
-            <DocsSection id={`primitive-${family.family}`} label={`${family.family.toUpperCase()} — ${family.count}`} meta={`${family.ramps.length} ${family.ramps.length === 1 ? 'RAMP' : 'RAMPS'}`}>
-              {family.ramps.map((ramp: any) => (
-                <TokenTable label={family.ramps.length > 1 ? `${ramp.ramp} — ${ramp.prefix}` : undefined} rows={primitiveRows(ramp)} />
-              ))}
-            </DocsSection>
-          ))}
-          <DocsSection
-            id="primitive-brand"
-            label={`BRAND — ${project.brand.toUpperCase()}`}
-            meta={overrides.isReference ? 'REFERENCE SYSTEM' : `${overrides.properties.length} OF ${overrides.compared} TOKENS DIFFER`}
-          >
-            <p class="t-body-md foundations-lede tier-note" data-brand-overrides={overrides.properties.length}>
-              {
-                overrides.reason ??
-                  `A brand is one override file, tier-01-primitive/brand/${project.brand}.json: it restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`
-              }
-            </p>
-            {
-              overrides.properties.length > 0 && (
-                <DocsTable
-                  caption="Tokens this design system resolves differently"
-                  columns={[
-                    { key: 'name', label: 'Property', isWrapping: true },
-                    { key: 'modes', label: 'Differs in' },
-                    { key: 'value', label: 'This system (light / dark)', isWrapping: true },
-                    { key: 'base', label: 'Reference (light / dark)', isWrapping: true },
-                  ]}
-                  rows={overrides.properties.map((property: any) => ({
-                    name: property.name,
-                    modes: property.modes.join(' + '),
-                    value: property.value,
-                    base: property.base ?? '—',
-                  }))}
-                />
-              )
-            }
-          </DocsSection>
-        </al-accordion>
-      </DocsSection>
+    <al-tabs class="token-tiers" data-tiers={tierTabs.length}>
+      {
+        tierTabs.map((tier) => (
+          <al-tab>
+            {tier.label}
+            <span class="tier-count" data-tier-count>
+              {tier.count}
+            </span>
+          </al-tab>
+        ))
+      }
+      {
+        tierTabs.map((tier) => (
+          <al-tab-panel slot="panel" data-tier={tier.id}>
+            <div class="tier-intro">
+              {tier.id === 'tier-1' && (
+                <p class="t-body-md foundations-lede" data-never-read>
+                  Raw values in complete ramps, emitted as <code class="mono">--al-primitive-*</code> so the
+                  runtime theme engine can re-theme a page by writing them. <strong>Never read one.</strong>{' '}
+                  No component or app stylesheet may write <code class="mono">var(--al-primitive-…)</code>{' '}
+                  (<code class="mono">altitude/primitive-ref</code> fails it): read the semantic token that
+                  aliases it. A dimension ramp is keyed by its value (<code class="mono">primitive.space.16</code>{' '}
+                  is 16px); a colour ramp by its step.
+                </p>
+              )}
+              {tier.id === 'tier-2' && (
+                <p class="t-body-md foundations-lede">
+                  Roles, not values: what a value is <em>for</em>. Read these in component and app CSS. Each
+                  ladder's default is the unnamed <code class="mono">@</code> member, dropped from the CSS
+                  name — <code class="mono">semantic.space.@</code> is <code class="mono">--al-semantic-space</code>.
+                  Colour is{' '}
+                  <code class="mono">semantic.color.&lt;property&gt;[.&lt;role&gt;].&lt;variant&gt;</code> with
+                  the variants <code class="mono">weakest · weaker · weak · @ · strong · stronger · strongest</code>;
+                  hover and pressed are the <code class="mono">interaction</code> films laid over any fill. A
+                  colour that differs by scheme lists light and dark; a token an axis owns lists its value per
+                  mode.
+                </p>
+              )}
+              {tier.id === 'tier-3' && (
+                <p class="t-body-md foundations-lede">
+                  A recipe (hypertoken) names the semantic roles several components wear together. Components
+                  wear it through a generated SCSS mixin; a page <strong>assigns</strong> a slot
+                  (<code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>) and
+                  every wearer in that subtree follows. Never read a slot and never declare one on{' '}
+                  <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
+                  falls back to the semantic token, resolved where it is worn.{' '}
+                  <al-link variant="sm" href={href('/recipes')}>Every recipe, with its wearers →</al-link>
+                </p>
+              )}
+              {tier.id === 'tier-4' && (
+                <p class="t-body-md foundations-lede" data-hook-components={hooks.components.length}>
+                  The build wraps each component declaration that reads a token in a hook named from its BEM
+                  selector:{' '}
+                  <code class="mono">--al-component-&lt;component&gt;[-&lt;variant&gt;][-&lt;part&gt;]-&lt;property&gt;[-&lt;state&gt;]</code>.
+                  No stylesheet sets one, so unset it renders the authored value exactly. Set one on{' '}
+                  <code class="mono">:root</code>, an ancestor or the element to override that one component;
+                  prefer a semantic change (a brand) or a recipe slot (every wearer) when either fits. A name
+                  not listed here does nothing.
+                </p>
+              )}
+            </div>
 
-      <!-- ============================================================ TIER 2 -->
-      <DocsSection id="tier-2" label={`2 · SEMANTICS — ${tiers[1].count}`} meta="EACH ROLE POINTS AT A PRIMITIVE RUNG · THE PUBLIC API">
-        <p class="t-body-md foundations-lede tier-note">
-          Roles, not values: what a value is <em>for</em>. Read these in component and app CSS. Each
-          ladder's default is the unnamed <code class="mono">@</code> member, dropped from the CSS name —
-          <code class="mono">semantic.space.@</code> is <code class="mono">--al-semantic-space</code>.
-          Colour is{' '}
-          <code class="mono">semantic.color.&lt;property&gt;[.&lt;role&gt;].&lt;variant&gt;</code> with the
-          variants <code class="mono">weakest · weaker · weak · @ · strong · stronger · strongest</code>;
-          hover and pressed are the <code class="mono">interaction</code> films laid over any fill. Some
-          roles vary by mode: colours by scheme (both columns shown), radii by shape, spacing by
-          density; a token an axis owns lists its value per mode.
-        </p>
-        <al-accordion class="tree-level">
-          {semantics.map((family: any) => {
-            const varies = variesBy(family);
-            return (
-              <DocsSection
-                id={`semantic-${family.family}`}
-                label={`${family.family.toUpperCase()} — ${family.count}`}
-                meta={varies.length ? `VARIES BY ${varies.join(' · ').toUpperCase()}` : ''}
-              >
-                <al-accordion class="tree-level">
-                  {family.family === 'typography' && types.length > 0 && (
-                    <DocsSection id="semantic-typography-roles" label={`TYPE ROLES — ${types.length}`} meta="SPECIMENS">
-                      <TokenTable rows={typeRoleRows} />
-                    </DocsSection>
-                  )}
-                  {family.groups.map((group: any) => {
-                    const isBreakpoint = family.family === 'size' && group.group === 'breakpoint';
-                    return (
-                      <DocsSection
-                        id={`semantic-${family.family}-${group.group}`}
-                        label={`${group.group.toUpperCase()} — ${group.tokens.length}`}
-                        meta={group.group === 'scale' ? `semantic.${family.family}.*` : `semantic.${family.family}.${group.group}.*`}
-                        rawMeta
-                      >
-                        {isBreakpoint && (
-                          <p class="t-body-sm foundations-note" data-value-only>
-                            Values only, not CSS custom properties: a custom property cannot be read in a
-                            media query, so no stylesheet emits one. Use the value in the query itself
-                            (Sass <code class="mono">$al-breakpoint-*</code>, or the JSON).
-                          </p>
+            {tier.id === 'tier-4' && !hooks.available ? (
+              <p class="empty-note">THE TIER 4 MANIFEST (.altitude/component-tokens.json) IS NOT IN THIS CHECKOUT.</p>
+            ) : (
+              <al-layout variant="grid" gap="2xl" style="--al-layout-template: 200px minmax(0, 1fr)">
+                <nav class="tier-index" aria-label={`${tier.label} families`}>
+                  <ul>
+                    {tier.families.map((family) => (
+                      <li data-index-for={family.id}>
+                        <a href={`#${family.id}`}>
+                          <span>{title(family.label)}</span>
+                          <span class="tier-index__count">{count(family.groups)}</span>
+                        </a>
+                        {tier.nested && family.groups.length > 1 && (
+                          <ul>
+                            {family.groups.map((group) => (
+                              <li data-index-for={group.id}>
+                                <a href={`#${group.id}`}>
+                                  <span>{group.label}</span>
+                                  <span class="tier-index__count">{count([group])}</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
                         )}
-                        <TokenTable rows={group.tokens.map(semanticRow)} />
-                      </DocsSection>
-                    );
-                  })}
-                </al-accordion>
-              </DocsSection>
-            );
-          })}
-        </al-accordion>
-      </DocsSection>
+                      </li>
+                    ))}
+                    {tier.id === 'tier-1' && (
+                      <li data-index-for="primitive-brand">
+                        <a href="#primitive-brand">
+                          <span>Brand overrides</span>
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </nav>
 
-      <!-- ============================================================ TIER 3 -->
-      <DocsSection id="tier-3" label={`3 · HYPERTOKENS — ${tiers[2].count}`} meta={`${recipes.length} RECIPES · COMPOSED SURFACES, CONTROLS, FOCUS, TYPE`}>
-        <p class="t-body-md foundations-lede tier-note">
-          A recipe (hypertoken) names the semantic roles several components wear together. Components
-          wear it through a generated SCSS mixin; a page <strong>assigns</strong> a slot
-          (<code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>) and
-          every wearer in that subtree follows. Never read a slot and never declare one on{' '}
-          <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
-          falls back to the semantic token, resolved where it is worn.{' '}
-          <al-link variant="sm" href={href('/recipes')}>Every recipe, with its wearers →</al-link>
-        </p>
-        <al-accordion class="tree-level">
-          {recipes.map((recipe: any) => (
-            <DocsSection
-              id={`recipe-${recipe.name}`}
-              label={`${recipe.name.toUpperCase()} — ${recipe.slotCount}`}
-              meta={`WORN BY ${recipe.wearers.filter((slug: string) => inScope.has(slug)).length} COMPONENTS`}
-            >
-              {recipe.usage && <p class="t-body-sm foundations-note">{recipe.usage}</p>}
-              {recipe.mixins.map((mixin: any) => (
-                <TokenTable label={`@include ${mixin.mixin} — ${mixin.slots.length}`} rows={slotRows(mixin)} />
-              ))}
-            </DocsSection>
-          ))}
-        </al-accordion>
-      </DocsSection>
-
-      <!-- ============================================================ TIER 4 -->
-      <DocsSection id="tier-4" label={`4 · COMPONENT HOOKS — ${hooks.total}`} meta={`${hooks.components.length} COMPONENTS · GENERATED, NEVER AUTHORED`}>
-        <p class="t-body-md foundations-lede tier-note">
-          The build wraps each component declaration that reads a token in a hook named from its BEM
-          selector:{' '}
-          <code class="mono">--al-component-&lt;component&gt;[-&lt;variant&gt;][-&lt;part&gt;]-&lt;property&gt;[-&lt;state&gt;]</code>.
-          No stylesheet sets one, so unset it renders the authored value exactly. Set one on{' '}
-          <code class="mono">:root</code>, an ancestor or the element to override that one component;
-          prefer a semantic change (a brand) or a recipe slot (every wearer) when either fits. A name
-          not listed here does nothing.
-        </p>
-        {
-          hooks.available ? (
-            <al-accordion class="tree-level" data-hook-components={hooks.components.length}>
-              {hookComponents.map((row: any) => (
-                <DocsSection id={`hooks-${row.component.slug}`} label={`${row.component.slug.toUpperCase()} — ${row.count}`} meta={row.groups.map((g: any) => g.part).join(' · ')}>
-                  {row.groups.map((group: any) => (
-                    <TokenTable label={`${group.part} — ${group.hooks.length}`} rows={hookRows(group.hooks)} />
+                <div class="tier-content">
+                  {tier.families.map((family) => (
+                    <section class="token-family" id={family.id} data-family>
+                      <header class="token-family__head">
+                        <al-heading tagName="h2" variant="sm" isBold>
+                          {title(family.label)}
+                        </al-heading>
+                        <span class="micro token-family__meta">
+                          {plural(count(family.groups), 'token')}
+                          {family.meta && ` · ${family.meta}`}
+                        </span>
+                      </header>
+                      {family.note && <p class="t-body-sm foundations-note">{family.note}</p>}
+                      {family.groups.map((group) => (
+                        <section class="token-group" id={group.id} data-group>
+                          {group.label && (
+                            <h3 class="micro token-group__head">
+                              {group.label}
+                              <span class="token-group__meta">
+                                {count([group])}
+                                {group.meta && ` · ${group.meta}`}
+                              </span>
+                            </h3>
+                          )}
+                          {group.note && (
+                            <p class="t-body-sm foundations-note" data-value-only>
+                              {group.note}
+                            </p>
+                          )}
+                          {group.tables.map((table) => (
+                            <TokenTable label={table.label} rows={table.rows} />
+                          ))}
+                        </section>
+                      ))}
+                      {family.link && (
+                        <al-link variant="sm" href={family.link.href}>
+                          {family.link.text}
+                        </al-link>
+                      )}
+                    </section>
                   ))}
-                  <al-link variant="sm" href={`${href(`/components/${row.component.slug}`)}#section-component-tokens`}>
-                    {row.component.slug} page →
-                  </al-link>
-                </DocsSection>
-              ))}
-            </al-accordion>
-          ) : (
-            <p class="empty-note">THE TIER 4 MANIFEST (.altitude/component-tokens.json) IS NOT IN THIS CHECKOUT.</p>
-          )
-        }
-      </DocsSection>
-    </al-accordion>
+
+                  {tier.id === 'tier-1' && (
+                    <section class="token-family" id="primitive-brand" data-family data-family-static>
+                      <header class="token-family__head">
+                        <al-heading tagName="h2" variant="sm" isBold>
+                          Brand overrides — {project.brand}
+                        </al-heading>
+                        <span class="micro token-family__meta">
+                          {overrides.isReference ? 'reference system' : `${overrides.properties.length} of ${overrides.compared} tokens differ`}
+                        </span>
+                      </header>
+                      <p class="t-body-md foundations-lede" data-brand-overrides={overrides.properties.length}>
+                        {overrides.reason ??
+                          `A brand is one override file, tier-01-primitive/brand/${project.brand}.json: it restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`}
+                      </p>
+                      {overrides.properties.length > 0 && (
+                        <DocsTable
+                          caption="Tokens this design system resolves differently"
+                          columns={[
+                            { key: 'name', label: 'Property', isWrapping: true },
+                            { key: 'modes', label: 'Differs in' },
+                            { key: 'value', label: 'This system (light / dark)', isWrapping: true },
+                            { key: 'base', label: 'Reference (light / dark)', isWrapping: true },
+                          ]}
+                          rows={overrides.properties.map((property: any) => ({
+                            name: property.name,
+                            modes: property.modes.join(' + '),
+                            value: property.value,
+                            base: property.base ?? '—',
+                          }))}
+                        />
+                      )}
+                    </section>
+                  )}
+                </div>
+              </al-layout>
+            )}
+          </al-tab-panel>
+        ))
+      }
+    </al-tabs>
   </div>
 </Shell>
 
 <style>
   .foundations-note {
     margin: 0 0 var(--al-semantic-space-sm);
+    max-width: 640px;
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -416,67 +517,186 @@ const variesBy = (family: any) => {
     max-width: 640px;
   }
 
-  .tier-note {
-    margin-bottom: var(--al-semantic-space-xl);
-  }
-
   .tree-search {
     display: block;
     max-width: 480px;
   }
 
   .tree-status {
-    margin-block: var(--al-semantic-space-xs) 0;
+    margin-block: var(--al-semantic-space-xs) var(--al-semantic-space-xl);
     color: var(--al-semantic-color-content-weak);
   }
 
-  /* A nested level of the tree: indented so the depth reads at a glance. */
-  .tree-level {
-    display: block;
-    padding-inline-start: var(--al-semantic-space-sm);
-    border-inline-start: 1px solid var(--al-semantic-color-border-weak);
+  .tier-count {
+    margin-inline-start: var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content-weak);
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-2xs);
   }
 
-  /* The panels are DocsSection's markup, outside this page's scope. */
-  .token-tree :global(al-accordion-panel[hidden]) {
+  .tier-intro {
+    padding-block-start: var(--al-semantic-space-xl);
+  }
+
+  .tier-intro .foundations-lede {
+    margin-bottom: var(--al-semantic-space-2xl);
+  }
+
+  /* ---- the index: a sticky list of the tier's families, beside them ---- */
+  .tier-index {
+    position: sticky;
+    inset-block-start: var(--al-semantic-space-lg);
+    align-self: start;
+    max-block-size: calc(100vh - 2 * var(--al-semantic-space-lg));
+    overflow-y: auto;
+  }
+
+  .tier-index ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tier-index ul ul {
+    margin-block-end: var(--al-semantic-space-xs);
+  }
+
+  .tier-index a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--al-semantic-space-xs);
+    padding: var(--al-semantic-space-3xs) var(--al-semantic-space-xs);
+    color: var(--al-semantic-color-content);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    text-decoration: none;
+  }
+
+  .tier-index ul ul a {
+    padding-inline-start: var(--al-semantic-space-lg);
+    color: var(--al-semantic-color-content-weak);
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  .tier-index a:hover {
+    background: var(--al-semantic-color-background-weak);
+    color: var(--al-semantic-color-content);
+  }
+
+  .tier-index__count {
+    color: var(--al-semantic-color-content-weak);
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+  }
+
+  .tier-index li[hidden] {
     display: none;
   }
 
-  @media (max-width: 600px) {
-    .tree-level {
-      padding-inline-start: 0;
-      border-inline-start: 0;
+  /* ---- families and groups: headings over tables, nothing nested ---- */
+  .token-family {
+    scroll-margin-block-start: var(--al-semantic-space-lg);
+    margin-block-end: var(--al-semantic-space-4xl);
+  }
+
+  /* EXEMPT: a heading and its one-line meta on a baseline — intrinsic to this header, not section arrangement. */
+  .token-family__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
+    padding-block-end: var(--al-semantic-space-xs);
+    margin-block-end: var(--al-semantic-space-md);
+    border-block-end: 1px solid var(--al-semantic-color-border-strong);
+  }
+
+  .token-family__meta,
+  .token-group__meta {
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .token-group {
+    scroll-margin-block-start: var(--al-semantic-space-lg);
+  }
+
+  .token-group__meta {
+    margin-inline-start: var(--al-semantic-space-sm);
+  }
+
+  .token-group__head {
+    margin: var(--al-semantic-space-xl) 0 var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content);
+  }
+
+  .token-group:first-of-type .token-group__head {
+    margin-block-start: 0;
+  }
+
+  .token-family[hidden],
+  .token-group[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .tier-index {
+      display: none;
     }
   }
 </style>
 
 <script>
   // The filter: a row matches when any name or value it carries contains the
-  // query (`data-q`, set by TokenTable). Panels with no visible row hide;
-  // panels with one open, so a match is never behind a closed header.
-  // Clearing restores the collapsed tree.
+  // query (`data-q`, set by TokenTable). Groups and families with no visible
+  // row hide, and so do their index entries; each tab shows its own count, and
+  // a query with no match in the open tab moves to the first tab that has one.
+  // Clearing restores everything.
   await customElements.whenDefined('al-input');
   const input = document.getElementById('token-search') as (HTMLElement & { value: string }) | null;
   const status = document.querySelector<HTMLElement>('[data-search-status]');
   const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+  const tabs = document.querySelector<HTMLElement & { activeIndex: number }>('.token-tiers');
   const idleStatus = status?.textContent ?? '';
-  const rows = Array.from(document.querySelectorAll<HTMLElement>('.token-tree [data-q]'));
-  type Panel = HTMLElement & { isActive: boolean };
-  const panels = Array.from(document.querySelectorAll<Panel>('.token-tree al-accordion-panel'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.token-tiers [data-tier]'));
+  const counts = Array.from(document.querySelectorAll<HTMLElement>('.token-tiers [data-tier-count]'));
+  const idleCounts = counts.map((c) => c.textContent ?? '');
 
-  input?.addEventListener('onInputChange', () => {
-    const query = (input.value ?? '').trim().toLowerCase();
+  const filter = (query: string) => {
     let shown = 0;
-    for (const row of rows) {
-      row.hidden = query !== '' && !(row.dataset.q ?? '').includes(query);
-      if (!row.hidden) shown += 1;
-    }
-    for (const panel of panels) {
-      const visible = panel.querySelector('[data-q]:not([hidden])') !== null;
-      panel.hidden = query !== '' && !visible;
-      panel.isActive = query !== '' && visible;
+    const perTier = panels.map((panel) => {
+      let n = 0;
+      for (const row of panel.querySelectorAll<HTMLElement>('[data-q]')) {
+        row.hidden = query !== '' && !(row.dataset.q ?? '').includes(query);
+        if (!row.hidden) n += 1;
+      }
+      for (const section of panel.querySelectorAll<HTMLElement>('[data-group], [data-family]')) {
+        const visible = section.matches('[data-family-static]') ? false : section.querySelector('[data-q]:not([hidden])') !== null;
+        section.hidden = query !== '' && !visible;
+        const entry = panel.querySelector<HTMLElement>(`[data-index-for="${section.id}"]`);
+        if (entry) entry.hidden = section.hidden;
+      }
+      shown += n;
+      return n;
+    });
+    counts.forEach((c, i) => (c.textContent = query ? String(perTier[i]) : idleCounts[i]));
+    if (tabs && query && perTier[tabs.activeIndex ?? 0] === 0) {
+      const first = perTier.findIndex((n) => n > 0);
+      if (first !== -1) tabs.activeIndex = first;
     }
     if (status) status.textContent = query ? `${shown} MATCHING TOKENS` : idleStatus;
     if (empty) empty.hidden = query === '' || shown > 0;
-  });
+  };
+  input?.addEventListener('onInputChange', () => filter((input.value ?? '').trim().toLowerCase()));
+
+  // A link to a family or group (the index, or a #semantic-color URL) opens
+  // the tab that holds it first, then scrolls to it.
+  await customElements.whenDefined('al-tabs');
+  const reveal = (id: string) => {
+    const target = id ? document.getElementById(id) : null;
+    const panel = target?.closest<HTMLElement>('[data-tier]');
+    if (!target || !panel || !tabs) return;
+    const index = panels.indexOf(panel);
+    if (index !== -1 && tabs.activeIndex !== index) tabs.activeIndex = index;
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  };
+  window.addEventListener('hashchange', () => reveal(decodeURIComponent(location.hash.slice(1))));
+  if (location.hash) reveal(decodeURIComponent(location.hash.slice(1)));
 </script>

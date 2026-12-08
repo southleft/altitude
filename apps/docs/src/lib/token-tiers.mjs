@@ -193,6 +193,8 @@ export function primitiveTiers(project) {
         step: leaf.segs.at(-1),
         cssVar,
         value: row ? row.light.value : null,
+        // Unemitted (a vendor-typed font style): the source value, for Sass and JSON readers.
+        source: row ? null : String(leaf.value),
         emitted: Boolean(row),
       });
     }
@@ -224,10 +226,8 @@ function axisOwnership() {
       for (const leaf of leaves(readJson(path.join(SEMANTIC_DIR, 'axis', axis, file)))) {
         if (!owned.has(leaf.path)) owned.set(leaf.path, {});
         const byAxis = owned.get(leaf.path);
-        // A composite (a motion transition) reads as its parts, not "[object Object]".
-        (byAxis[axis] ??= {})[mode] = leaf.value && typeof leaf.value === 'object' && !Array.isArray(leaf.value)
-          ? `(${Object.entries(leaf.value).map(([k, v]) => `${k} ${v}`).join(', ')})`
-          : leaf.value;
+        // Raw: a composite (a motion transition) is resolved per mode by semanticTiers.
+        (byAxis[axis] ??= {})[mode] = leaf.value;
       }
     }
   }
@@ -298,6 +298,36 @@ export function semanticTiers(project) {
         }))
       : [];
     token.axisOnly = !row && token.axes.length > 0;
+  }
+
+  /**
+   * A raw axis-mode value as this bundle's CSS text, in that mode: an alias the
+   * same axis also owns (a transition's `duration.fast`) is read in the same
+   * mode, any other through the stylesheet; a transition becomes its shorthand.
+   */
+  const resolveIn = (raw, axis, mode) => {
+    const alias = aliasOf(raw);
+    if (alias) {
+      const owned = axes.get(alias)?.[axis]?.[mode];
+      return owned !== undefined ? resolveIn(owned, axis, mode) : values.alias(alias) ?? alias;
+    }
+    if (Array.isArray(raw) && raw.length === 4 && raw.every((n) => typeof n === 'number')) return `cubic-bezier(${raw.join(', ')})`;
+    if (raw && typeof raw === 'object') {
+      const { duration, timingFunction, delay, ...rest } = raw;
+      return [duration, timingFunction, delay, ...Object.values(rest)].filter((v) => v !== undefined).map((v) => resolveIn(v, axis, mode)).join(' ');
+    }
+    return String(raw);
+  };
+
+  for (const token of tokens.values()) {
+    for (const { axis, modes } of token.axes) {
+      for (const m of modes) {
+        const raw = axes.get(token.path)[axis][m.mode];
+        const alias = aliasOf(raw);
+        m.alias = alias ?? (raw && typeof raw === 'object' && !Array.isArray(raw) ? null : String(raw));
+        m.value = resolveIn(raw, axis, m.mode);
+      }
+    }
   }
 
   const families = new Map();
@@ -567,23 +597,26 @@ export function aliasText(token) {
 /** Group heading: `scale` for tokens directly under the family. */
 export const groupPath = (family, group) => (group === 'scale' ? `semantic.${family}.*` : `semantic.${family}.${group}.*`);
 
-const TYPE_KINDS = ['font-family', 'font-size', 'font-weight', 'letter-spacing'];
+const TYPE_KINDS = ['font-family', 'font-size', 'font-weight', 'letter-spacing', 'line-height', 'font-style', 'text-decoration'];
+/** A shadow part (`effect.shadow.blur.8`) is drawn as that part alone. */
+const SHADOW_PARTS = { 'offset-x': 'shadow-x', 'offset-y': 'shadow-y', blur: 'shadow-blur', spread: 'shadow-spread', color: 'color' };
 
 /**
  * Which example a token gets on the page, by what it is FOR (its family and
- * group in the dotted path, any tier), never by its name. `null` → the value
- * is all there is to show.
+ * group in the dotted path, any tier), never by its name. Every family has
+ * one; `null` only for a path no family covers.
  */
 export function exampleKind(dotted) {
   const segs = dotted.split('.');
   const [family, group] = [segs[1], segs[2]];
   if (family === 'color') return group === 'interaction' ? 'film' : 'color';
   if (family === 'typography') return segs.find((s) => TYPE_KINDS.includes(s)) ?? null;
-  if (family === 'space') return 'length';
-  if (family === 'size') return 'length';
+  if (family === 'space' || family === 'size') return 'length';
   if (family === 'border') return { radius: 'radius', width: 'width', style: 'style' }[group] ?? null;
-  if (family === 'effect') return group === 'box-shadow' ? 'shadow' : null;
+  if (family === 'effect') return group === 'box-shadow' ? 'shadow' : group === 'shadow' ? SHADOW_PARTS[segs[3]] ?? null : null;
   if (family === 'opacity') return 'opacity';
+  if (family === 'z-index') return 'z-index';
+  if (family === 'animation') return { duration: 'duration', easing: 'easing', transition: 'transition', distance: 'length' }[group] ?? null;
   return null;
 }
 
@@ -593,9 +626,16 @@ export function exampleKindOfProperty(property) {
   if (property.endsWith('radius')) return 'radius';
   if (property === 'box-shadow') return 'shadow';
   if (/(^|-)width$/.test(property) && property.includes('border') || property.startsWith('outline-width')) return 'width';
+  if (/^(border|outline)(-[a-z]+)?-style$/.test(property)) return 'style';
+  if (property === 'outline-offset') return 'outline-offset';
   if (TYPE_KINDS.includes(property)) return property;
   if (property === 'opacity') return 'opacity';
-  if (/^(padding|margin|gap|inset)|^(row|column)-gap$/.test(property)) return 'length';
+  if (property === 'z-index') return 'z-index';
+  if (/duration$/.test(property)) return 'duration';
+  if (/timing-function$/.test(property)) return 'easing';
+  if (property === 'transition') return 'transition';
+  if (/^(padding|margin|gap|inset|top|right|bottom|left)|^(row|column)-gap$/.test(property)) return 'length';
+  if (/^(min-|max-)?(width|height|inline-size|block-size)$/.test(property)) return 'length';
   return null;
 }
 
