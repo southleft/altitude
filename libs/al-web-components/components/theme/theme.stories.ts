@@ -32,7 +32,7 @@ export default {
     mode: { control: 'radio', options: ['light', 'dark'] },
     density: { control: 'radio', options: ['default', 'compact', 'comfortable'] },
     contrast: { control: 'radio', options: ['weak', 'default', 'strong'] },
-    motion: { control: 'radio', options: ['full', 'reduced', 'expressive'] },
+    motion: { control: 'radio', options: ['default', 'reduced', 'expressive'] },
     shape: { control: 'radio', options: ['default', 'sharp', 'pill'] },
   },
 };

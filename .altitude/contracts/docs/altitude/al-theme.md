@@ -39,7 +39,7 @@ No Figma component set is mapped for `al-theme` in the **Altitude Design System*
 | `contrast` | string | `'default' \| 'weak' \| 'strong' \| undefined` | — | — |
 | `density` | string | `'default' \| 'compact' \| 'comfortable' \| undefined` | — | — |
 | `mode` | string | `'light' \| 'dark' \| undefined` | — | — |
-| `motion` | string | `'full' \| 'reduced' \| 'expressive' \| undefined` | — | — |
+| `motion` | string | `'default' \| 'reduced' \| 'expressive' \| 'full' \| undefined` | — | — |
 | `shape` | string | `'default' \| 'sharp' \| 'pill' \| undefined` | — | — |
 | `text-size` | string | `'default' \| 'small' \| 'large' \| undefined` | — | — |
 
@@ -83,14 +83,13 @@ with no component at all.
 
 #### `motion`
 
-Motion axis, mirrored onto the host as `data-al-motion`. Falls back to
-`prefers-reduced-motion` when unset (the stylesheet honours it on the
-document root too).
-`expressive` lengthens durations and swaps in springier easing on the
-`theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins
-under `prefers-reduced-motion` unless `full` is set (accessibility-first
-— `expressive` is a decorative upgrade, not an override of the OS
-preference).
+Motion axis, as in Mortar, mirrored onto the host as `data-al-motion`.
+`expressive` lengthens the durations, `reduced` sets them to zero, and
+`default` resets a region to the stylesheet's own. The OS
+`prefers-reduced-motion` setting wins over every mode (Mortar's rule), on
+the document root too, so `expressive` is a decorative upgrade that never
+overrides it. `full` is a deprecated alias of `default`, kept until v4;
+it no longer overrides the OS setting.
 
 #### `shape`
 

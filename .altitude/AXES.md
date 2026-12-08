@@ -64,10 +64,11 @@ blocks, so `<section data-al-density="compact">` works with no component.
 
 ```
 styles/tokens-dtcg/tier-02-semantic/<axis>/
-  density/   default.json (default)   compact.json   comfortable.json
-  contrast/  weak.json   strong.json          (default = the colour scheme)
-  motion/    full.json (default)   reduced.json   expressive.json
-  shape/     default.json (default) sharp.json    pill.json
+  density/   density.default.json (default)   density.compact.json   density.comfortable.json
+  text-size/ text-size.default.json (default) text-size.small.json text-size.large.json
+  contrast/  contrast.weak.json   contrast.strong.json   (default = the colour scheme)
+  motion/    motion.default.json (default)   motion.reduced.json   motion.expressive.json
+  shape/     shape.default.json (default)    shape.sharp.json      shape.pill.json
 ```
 
 One directory per axis, one file per attribute value. Every file of an axis
@@ -103,7 +104,7 @@ load-bearing (§2.2). The table today:
 |---|---|---|
 | density | `[data-al-density='default']`, `[data-al-density='compact']`, `[data-al-density='comfortable']` | the `:root` ladder, as an explicit reset |
 | contrast | document rules in every project bundle (§2.5): `:where([data-al-contrast='weak'\|'strong']) [data-al-mode]`, `[data-al-contrast='default']`, `[data-al-contrast='weak']`, `[data-al-contrast='strong']` | nothing — the colour scheme is the default; `default` is an explicit reset |
-| motion | `[data-al-motion='reduced']`, `[data-al-motion='expressive']`, `@media (prefers-reduced-motion: reduce) :where(:root, [data-al-motion]):not([data-al-motion='full'])` (reduced's durations only), `[data-al-motion='full']` | `full`, under `[data-al-motion='full']` |
+| motion | `[data-al-motion='default']` (and the deprecated alias `[data-al-motion='full']`), `[data-al-motion='reduced']`, `[data-al-motion='expressive']`, then `@media (prefers-reduced-motion: reduce) :root, [data-al-motion]` (reduced's durations only) | `default` |
 | shape | `[data-al-shape='default']`, `[data-al-shape='sharp']`, `[data-al-shape='pill']` | role tokens back to `initial` (absent, §2.3), or to the project's own value where a brand sets one |
 
 An UNSET axis inherits ("no opinion"); only an explicit `default` resets. The
@@ -199,7 +200,7 @@ elements already resolve to `50%`, and layering a 999px pill radius on an
 already-circular element is a no-op. `sharp` DOES square `indicator` (a square
 avatar is a legitimate shape statement at the brutalist end of the axis).
 
-### 2.2 Motion (`<al-theme motion="full|reduced|expressive">`, or `data-al-motion` on any element)
+### 2.2 Motion (`<al-theme motion="default|reduced|expressive">`, or `data-al-motion` on any element)
 
 Seven tokens per mode — the un-roled pair and five ROLE tokens — plus four
 use-case composites (`.altitude/MOTION.md`):
@@ -221,15 +222,17 @@ rules declare both.)
 
 | Mode | Durations (un-roled pair; fast/base/slow) | Easing roles |
 |---|---|---|
-| `full` (default) | 0.2s / 0.4s; roles `initial` → fall back to the pair | `initial` → fall back to `semantic.animation.easing.@` |
+| `default` | 0.2s / 0.4s; roles `initial` → fall back to the pair | `initial` → fall back to `semantic.animation.easing.@` |
 | `reduced` | all `0s` | `initial` (moot at 0s) |
 | `expressive` | 0.2s / 0.4s; roles 0.3s / 0.6s / 0.8s | `primitive.animation.easing.spring` |
 
-OS `prefers-reduced-motion` still wins over an explicit `motion="expressive"`
-choice exactly as it wins over the unset default — only `motion="full"` opts
-back in. That is why the `full` rule must come AFTER the media rule: both are
-0,2,0, so source order decides. `expressive` is a decorative upgrade, not a
-licence to override the user's OS preference.
+OS `prefers-reduced-motion` wins over every mode, as in Mortar (its
+`reducedMotionMode`): the media rule comes last and both its branches are
+0,1,0, so it beats any `[data-al-motion='…']` rule. `expressive` is a
+decorative upgrade, never a licence to override the user's OS preference.
+`full`, Altitude's name for `default` before Mortar's, is a deprecated alias
+kept until v4; since 2026-12-08 it no longer opts out of the OS preference
+(lore decision/tokens-mirror-mortar).
 
 **Every explicit motion value asserts the COMPLETE token set**, even where a
 value equals the default. Custom properties inherit, so a nested `<al-theme>`

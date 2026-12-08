@@ -74,8 +74,7 @@ const systems = PROJECTS.map((candidate) => ({
     </al-select>
     <al-select label="Motion" data-setting="motion">
       <al-list>
-        <al-list-item value="system">Follow system setting</al-list-item>
-        <al-list-item value="full">Full</al-list-item>
+        <al-list-item value="default">Default</al-list-item>
         <al-list-item value="reduced">Reduced</al-list-item>
         <al-list-item value="expressive">Expressive</al-list-item>
       </al-list>
@@ -124,7 +123,7 @@ const systems = PROJECTS.map((candidate) => ({
     shape: host?.getAttribute('shape') ?? null,
   };
   /** What each select shows when the axis attribute is absent. */
-  const UNSET: Record<Axis, string> = { density: 'default', 'text-size': 'default', contrast: 'default', motion: 'system', shape: 'default' };
+  const UNSET: Record<Axis, string> = { density: 'default', 'text-size': 'default', contrast: 'default', motion: 'default', shape: 'default' };
 
   const read = (): Partial<Record<Axis, string>> => {
     try {

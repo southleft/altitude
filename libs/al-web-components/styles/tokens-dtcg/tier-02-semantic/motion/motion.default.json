@@ -1,14 +1,14 @@
 {
-  "$description": "The default motion. With no motion attribute nothing is emitted and the :root values apply (tier-2/animations.json; the token build fails if these drift from it). <al-theme motion=\"full\"> restates them and is the only value that survives OS prefers-reduced-motion. Role tokens are emitted as `initial` so each component's var(--role, var(--legacy)) fallback resolves; their $value records what that fallback is.",
+  "$description": "The default motion (Mortar motion.default). With no motion attribute nothing is emitted and the :root values apply (tier-02-semantic/animation.json; the token build fails if these drift from it). data-al-motion=\"default\" (or <al-theme motion=\"default\">) resets a region to them. The OS prefers-reduced-motion setting still wins, as in Mortar; `full` is a deprecated alias of this mode. Role tokens are emitted as `initial` so each component var(--role, var(--legacy)) fallback resolves; their $value records what that fallback is.",
   "$extensions": {
     "org.altitude.axis": {
       "axis": "motion",
       "attribute": "motion",
-      "mode": "full",
+      "mode": "default",
       "default": true
     },
     "com.figma.collection": "Tier 2 | Motion",
-    "com.figma.modeName": "Full"
+    "com.figma.modeName": "Default"
   },
   "semantic": {
     "animation": {

@@ -48,9 +48,9 @@
     },
     {
       "name": "motion",
-      "description": "Motion axis, mirrored onto the host as `data-al-motion`. Falls back to\n`prefers-reduced-motion` when unset (the stylesheet honours it on the\ndocument root too).\n`expressive` lengthens durations and swaps in springier easing on the\n`theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins\nunder `prefers-reduced-motion` unless `full` is set (accessibility-first\n— `expressive` is a decorative upgrade, not an override of the OS\npreference).",
+      "description": "Motion axis, as in Mortar, mirrored onto the host as `data-al-motion`.\n`expressive` lengthens the durations, `reduced` sets them to zero, and\n`default` resets a region to the stylesheet's own. The OS\n`prefers-reduced-motion` setting wins over every mode (Mortar's rule), on\nthe document root too, so `expressive` is a decorative upgrade that never\noverrides it. `full` is a deprecated alias of `default`, kept until v4;\nit no longer overrides the OS setting.",
       "type": "string",
-      "rawType": "'full' | 'reduced' | 'expressive' | undefined",
+      "rawType": "'default' | 'reduced' | 'expressive' | 'full' | undefined",
       "bindings": {
         "code": {
           "attribute": "motion"

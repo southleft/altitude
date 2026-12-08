@@ -28,8 +28,8 @@ export type PresetDensity = 'compact' | 'cozy' | 'comfortable';
 export type PresetContrast = 'normal' | 'more';
 /** `<al-theme shape>` values — `styles/tokens-dtcg/tier-02-semantic/shape/`. Repoints `theme.border.radius.role.*`. */
 export type PresetShape = 'default' | 'sharp' | 'pill';
-/** `<al-theme motion>` values — `styles/tokens-dtcg/tier-02-semantic/motion/`. `reduced` still wins under OS `prefers-reduced-motion` unless `full` is set. */
-export type PresetMotion = 'full' | 'reduced' | 'expressive';
+/** `<al-theme motion>` values — `styles/tokens-dtcg/tier-02-semantic/motion/`. The OS `prefers-reduced-motion` setting wins over every mode, as in Mortar. */
+export type PresetMotion = 'default' | 'reduced' | 'expressive';
 
 /**
  * The brand x mode pairs the token pipeline emits, from the `brands` array in
@@ -53,7 +53,7 @@ export type Preset = PresetBundle & {
   contrast?: PresetContrast;
   /** OPTIONAL. `shape="default"` matches no rule, so only `'sharp'` / `'pill'` are worth setting. */
   shape?: PresetShape;
-  /** OPTIONAL. `motion="full"` matches no rule, so only `'reduced'` / `'expressive'` are worth setting. */
+  /** OPTIONAL. `motion="default"` is the stylesheet's own motion, so only `'reduced'` / `'expressive'` are worth setting. */
   motion?: PresetMotion;
 };
 

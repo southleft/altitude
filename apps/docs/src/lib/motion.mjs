@@ -108,8 +108,8 @@ const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'd
  * names the COMPLETE token set (a partial block silently inherits from an outer
  * `<al-theme>`, which broke three nesting cases), and a hand-written table here
  * would be the first thing to fall out of step with that rule. `os-reduce` is
- * the accessibility-first media-query rule, which is why its selector is
- * `:not([data-al-motion='full'])` rather than a value of its own.
+ * the media-query rule (Mortar's: the OS setting wins over every mode), which
+ * is why it selects `:root, [data-al-motion]` rather than a value of its own.
  *
  * The `default` column is the UNSET axis: the legacy tier-2 pair resolves to its
  * `:root` value, while the role tokens are genuinely absent, so a component's
@@ -131,8 +131,10 @@ export function motionAxis() {
       declarations.set(property, { raw, value: raw === 'initial' ? 'initial' : resolve(raw) });
     }
     return {
-      id: rule.media ? 'os-reduce' : rule.mode,
-      label: rule.media ? 'OS reduce' : rule.mode,
+      // The attribute value a rule selects (`full`, the deprecated alias, shares
+      // the `default` mode), so two rules for one mode stay two columns.
+      id: rule.media ? 'os-reduce' : /data-al-motion='([a-z-]+)'/.exec(rule.selector)?.[1] ?? rule.mode,
+      label: rule.media ? 'OS reduce' : /data-al-motion='([a-z-]+)'/.exec(rule.selector)?.[1] ?? rule.mode,
       selector: rule.selector,
       declarations,
       /** True when the rule sits inside `@media (prefers-reduced-motion: reduce)`. */

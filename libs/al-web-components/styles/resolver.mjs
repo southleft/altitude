@@ -226,7 +226,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
             ? [sourceRef(file)]
             : await publish(`generated/${spec.axis}.${mode}.json`, entries, `Generated from ${axisFile(spec.axis, mode)} for ${project}: the tokens ${project}'s own sets declare are left out, as the CSS keeps those declarations.`);
       }
-      const def = spec.modes.find((m) => m === 'default' || m === 'full') ?? spec.modes[0];
+      const def = spec.modes.find((m) => m === 'default') ?? spec.modes[0];
       modifiers[spec.axis] = {
         description: `The ${spec.axis} axis (data-al-${spec.axis}).`,
         contexts,

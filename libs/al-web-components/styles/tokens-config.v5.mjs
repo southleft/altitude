@@ -914,23 +914,24 @@ const AXES = [
   },
   {
     axis: 'motion',
-    modes: ['full', 'reduced', 'expressive'],
+    modes: ['default', 'reduced', 'expressive'],
     document: true,
     rules: [
+      { mode: 'default', selector: "[data-al-motion='default']" },
+      // Deprecated alias of `default` (Altitude's name before Mortar's); goes in v4.
+      { mode: 'default', selector: "[data-al-motion='full']" },
       { mode: 'reduced', selector: "[data-al-motion='reduced']" },
       { mode: 'expressive', selector: "[data-al-motion='expressive']" },
-      // Accessibility-first: the OS preference beats everything but an
-      // explicit `full`, including `expressive` above (same specificity, later).
-      // `:where()` keeps it at 0,1,0 and covers the document root, so a page
-      // with no attribute anywhere still honours the OS setting.
+      // The OS preference wins over every mode, as in Mortar (its
+      // reducedMotionMode): `:root` and every element that sets a motion mode
+      // take the reduced durations under the media query. Both branches are
+      // (0,1,0) and the rule comes last, so it beats the mode rules above.
       {
         mode: 'reduced',
-        selector: ":where(:root, [data-al-motion]):not([data-al-motion='full'])",
+        selector: ':root, [data-al-motion]',
         media: '(prefers-reduced-motion: reduce)',
         types: ['duration'],
       },
-      // Must come after the media rule: both are 0,1,0, so order lets `full` win.
-      { mode: 'full', selector: "[data-al-motion='full']" },
     ],
   },
   {

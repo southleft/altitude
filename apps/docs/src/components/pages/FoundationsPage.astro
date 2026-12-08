@@ -86,7 +86,7 @@ const AXES: Record<string, { modes: string[]; default: string }> = {
   density: { modes: ['compact', 'default', 'comfortable'], default: 'default' },
   'text-size': { modes: ['small', 'default', 'large'], default: 'default' },
   shape: { modes: ['sharp', 'default', 'pill'], default: 'default' },
-  motion: { modes: ['reduced', 'full', 'expressive'], default: 'full' },
+  motion: { modes: ['reduced', 'default', 'expressive'], default: 'default' },
 };
 /** `date-picker` → `Date-picker`: only the first letter, so a hyphenated name stays readable. */
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

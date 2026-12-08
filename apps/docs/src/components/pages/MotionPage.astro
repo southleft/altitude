@@ -21,8 +21,8 @@
  *
  * Three things follow for free, none of which needed page-specific code:
  *   - `prefers-reduced-motion: reduce` stops every demo, because theme.scss's
- *     accessibility-first rule zeroes the role durations for any theme that has
- *     not explicitly opted back in with `motion="full"`;
+ *     media-query rule zeroes the durations on the root and on every element
+ *     that sets a motion mode (Mortar's rule: the OS setting wins);
  *   - the axis switcher is not a mock — it is the real attribute, and the live
  *     readout below it is the real resolved value;
  *   - the tier-1 demos change too, which is the honest answer to "what does
@@ -86,7 +86,6 @@ const curvePath = (p: number[]) =>
 
 const AXIS_CHOICES = [
   { id: 'default', label: 'default', note: 'attribute absent' },
-  { id: 'full', label: 'full', note: 'explicit opt-back-in' },
   { id: 'reduced', label: 'reduced', note: 'every duration → 0s' },
   { id: 'expressive', label: 'expressive', note: 'longer, springier' },
 ];
@@ -166,10 +165,9 @@ await animatePreset(cardEl, 'blur-up', { delay: '80ms' });`;
 
 const REDUCED_SAMPLE = `import { createCache, isReducedMotion } from 'altitude-web-components/motion';
 
-// Reads the TOKENS at \`el\` first, which encodes the <al-theme>
-// axis's whole cascade including the accessibility-first
-// \`:not([motion='full'])\` rule, and only falls back to the raw
-// OS query for content no <al-theme> governs.
+// True when the motion axis zeroed the durations at \`el\`
+// (motion="reduced") or the OS asks for reduced motion.
+// Either one is enough, as in Mortar.
 if (isReducedMotion(el, createCache())) {
   el.replaceChildren(nextView);   // jump to the end state
 } else {
@@ -397,10 +395,10 @@ const TIERS = [
             }
             <p class="t-body-sm motion-note">
               <strong>OS reduce</strong> is the media-query rule, not a value you can set:{' '}
-              <code>@media (prefers-reduced-motion: reduce) &#123; :host(:not([motion='full'])) &#125;</code>.
-              It is declared last so it beats <code>expressive</code> at equal specificity — a
-              decorative choice never overrides the OS preference. Only an explicit{' '}
-              <code>motion="full"</code>, declared after it, opts back in.
+              <code>@media (prefers-reduced-motion: reduce) &#123; :root, [data-al-motion] &#125;</code>.
+              It is declared last so it beats every mode at equal specificity, as in Mortar: no
+              mode overrides the OS preference. <code>full</code> is a deprecated alias of{' '}
+              <code>default</code>.
             </p>
           </>
         )
@@ -718,8 +716,7 @@ const TIERS = [
         <code>&lt;al-theme motion&gt;</code> axis, and the OS query itself. The OS query matters on
         its own because the axis only zeroes tokens on <code>:host</code> — content that is not
         wrapped in an <code>&lt;al-theme&gt;</code> gets no treatment from the token layer at all.
-        Deciding from the OS query alone would be wrong in the other direction: it would ignore an
-        explicit <code>motion="full"</code> opt-in.
+        Either authority reducing is enough: the OS setting wins over every mode, as in Mortar.
       </p>
       <p class="t-body-md motion-lede">
         So <code>isReducedMotion()</code> reads the tokens first — which encodes the whole cascade
@@ -1409,7 +1406,9 @@ const TIERS = [
       if (!value || value === 'default') scope?.removeAttribute('motion');
       else scope?.setAttribute('motion', value);
       for (const other of buttons) other.isSelected = other === button;
-      paint();
+      // <al-theme> mirrors `motion` onto `data-al-motion` (what the stylesheet
+      // selects on) in its update, so read the tokens once that has landed.
+      Promise.resolve((scope as HTMLElement & { updateComplete?: Promise<unknown> })?.updateComplete).then(paint);
     });
   }
 

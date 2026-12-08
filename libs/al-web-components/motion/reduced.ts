@@ -1,26 +1,19 @@
 /**
  * Reduced-motion detection, scoped to the element being animated.
  *
- * Altitude has TWO authorities for reduced motion and they do not always agree:
+ * Altitude has TWO authorities for reduced motion:
  *
- *   a. the `<al-theme motion>` axis — the host rules generated from
+ *   a. the motion axis — the rules generated from
  *      `styles/tokens-dtcg/tier-02-semantic/motion/motion.*.json` (`.altitude/AXES.md`),
- *      which zeroes the role duration tokens for `motion="reduced"` and, via
- *      its own `@media (prefers-reduced-motion: reduce)` block, for any theme
- *      that has not explicitly opted back in with `motion="full"`;
+ *      which zero the duration tokens for `data-al-motion="reduced"` and, under
+ *      `@media (prefers-reduced-motion: reduce)`, on the document root and every
+ *      element that sets a motion mode (Mortar's rule: the OS setting wins over
+ *      every mode);
  *   b. the OS `prefers-reduced-motion` query itself.
  *
- * (b) matters on its own because theme.scss only zeroes tokens on `:host` —
- * content that is NOT wrapped in an `<al-theme>` gets no reduced-motion
- * treatment from the token layer at all. Deciding from the OS query alone
- * would be wrong in the other direction: it would ignore an explicit
- * `motion="full"` opt-in and an explicit `motion="reduced"` on a machine with
- * no OS preference set.
- *
- * So the check reads the TOKENS first (which encodes theme.scss's whole
- * cascade, including its accessibility-first `:not([motion='full'])` rule,
- * without duplicating a single selector in JS) and only falls back to the raw
- * OS query for content no theme governs.
+ * Either one reducing is enough. The token read catches an explicit
+ * `motion="reduced"` on a machine with no OS preference; the OS query catches
+ * content whose resolved tokens the axis never zeroed.
  */
 
 import { resolveValue, toMs, type TokenCache } from './resolve.js';
@@ -32,9 +25,6 @@ import { resolveValue, toMs, type TokenCache } from './resolve.js';
  */
 const ROLE_BASE = 'var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration))';
 
-/** Plain `al-theme`, or a version-suffixed alias from `registerAltitude({ mode: 'versioned' })`. */
-const AL_THEME_TAG = /^al-theme(-\d+){0,3}$/;
-
 function prefersReducedOS(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   try {
@@ -45,39 +35,11 @@ function prefersReducedOS(): boolean {
 }
 
 /**
- * Walk the COMPOSED ancestry (hopping shadow boundaries via `ShadowRoot.host`)
- * looking for the nearest governing theme host. `Element.closest()` cannot do
- * this — it stops dead at a shadow root, and every Altitude component renders
- * into one.
- *
- * Returns true only when the nearest `<al-theme>` explicitly opted back in with
- * `motion="full"`. Nearest wins, matching how the CSS cascade resolves nested
- * theme hosts.
- */
-function nearestThemeOptsIntoFullMotion(start: Element | null): boolean {
-  let node: Node | null = start;
-  while (node) {
-    if (node.nodeType === Node.ELEMENT_NODE && AL_THEME_TAG.test((node as Element).localName)) {
-      return (node as Element).getAttribute('motion') === 'full';
-    }
-    const parent: Node | null = node.parentNode;
-    node = parent && (parent as ShadowRoot).host ? (parent as ShadowRoot).host : parent;
-  }
-  return false;
-}
-
-/**
- * Should this element animate without motion?
- *
- * Note the asymmetry: a zeroed token is treated as authoritative, but a
- * NON-zero token is not treated as "motion is fine" — because an unthemed
- * element resolves to the un-zeroed `:root` default no matter what the user's
- * OS preference says. Only an explicit `motion="full"` overrides the OS.
+ * Should this element animate without motion? True when its resolved duration
+ * token is zero (the motion axis reduced it) or the OS asks for reduced motion.
  */
 export function isReducedMotion(scope: Element, cache: TokenCache): boolean {
   const themed = resolveValue(ROLE_BASE, scope, cache);
   if (themed && toMs(themed) === 0) return true;
-
-  if (!prefersReducedOS()) return false;
-  return !nearestThemeOptsIntoFullMotion(scope);
+  return prefersReducedOS();
 }

@@ -77,15 +77,15 @@ donts:
   - >-
     Don't expect a nested host to reset an axis it does not set. Every axis
     inherits; set `default` (`density="default"`, `contrast="default"`,
-    `shape="default"`) or `motion="full"` to return a region to the
+    `shape="default"`, `motion="default"`) to return a region to the
     stylesheet's own values.
   - >-
     Don't use `contrast` for accessibility. It moves surface colours, not
     text or disabled opacity; it has no high-contrast mode.
   - >-
-    Don't set `motion="full"` unless the user chose it. `full` overrides the
-    operating system's reduced-motion preference, which `expressive` and an
-    unset host both respect.
+    Don't use `motion` to override the user's reduced-motion setting. The
+    operating system's preference wins over every mode, as in Mortar;
+    `full` is a deprecated alias of `default` and no longer overrides it.
 
 accessibility:
   - >-

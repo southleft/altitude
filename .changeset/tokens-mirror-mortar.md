@@ -27,3 +27,5 @@ The token tree now follows Mortar's layout and vocabulary. Every existing token 
 - Motion: durations `instant`, `quick`, `medium` and `extra-long`, and `easing.linear`.
 
 **Text size axis.** `<al-theme text-size="small | default | large">` (React `textSize`), or `data-al-text-size` on any element, moves every font size and line height one step: both ladders and every type role.
+
+**Motion follows Mortar.** The default motion mode is now `default` (`<al-theme motion="default">`). The OS `prefers-reduced-motion` setting wins over every mode, as in Mortar. `full` still works, as a deprecated alias of `default` until v4. It no longer overrides the OS setting. `isReducedMotion()` follows the same rule.

@@ -44,7 +44,10 @@ export async function capture() {
   for (const [axis, def] of Object.entries(axes)) {
     for (const rule of def.rules) {
       if (rule.media) continue;
-      axisModes.push({ axis, mode: rule.mode, declarations: rule.declarations });
+      // Keyed by the attribute value the rule selects, so a deprecated alias
+      // (motion `full`, now a rule for the `default` mode) keeps its context.
+      const value = new RegExp(`data-al-${axis}='([a-z0-9-]+)'`).exec(rule.selector)?.[1] ?? rule.mode;
+      axisModes.push({ axis, mode: value, declarations: rule.declarations });
     }
   }
   const projects = fs.readdirSync(projectDir).filter((f) => f.endsWith('.css')).sort();
