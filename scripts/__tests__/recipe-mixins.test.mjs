@@ -26,11 +26,30 @@ console.log('\nmixin shape');
     },
   });
   ok(findings.length === 0, 'a valid recipe has no findings');
-  ok(text.includes('@mixin al-recipe-form-control($hooks: ()) {'), 'one mixin per object that holds slots, named from its path');
+  ok(text.includes('@mixin al-recipe-form-control($hooks: (), $states: ()) {'), 'one mixin per unit, named from its path');
   ok(text.includes('border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))));'), 'reads the slot, then the semantic, then the fallback; @ is dropped from the name');
-  ok(text.includes('@mixin al-recipe-form-control-hover($hooks: ()) {') && text.includes('border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-strong)));'), '`state` is dropped from the mixin name but kept in the slot name');
-  ok(text.includes('outline-offset: -al-recipe-hook($hooks, outline-offset, calc(-1 * var(--al-recipe-form-control-inset-offset, var(--al-semantic-border-width-md))));'), '`property` overrides the slot key and `negate` wraps the chain');
+  ok(!text.includes('@mixin al-recipe-form-control-hover') && text.includes('@each $state in -al-recipe-order($states, (hover))') && text.includes('border-color: var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-strong));'), 'a state nests inside its unit (no mixin of its own) and keeps `state` in the slot name');
+  ok(text.includes('@mixin al-recipe-form-control-inset($hooks: (), $states: ()) {') && text.includes('outline-offset: -al-recipe-hook($hooks, outline-offset, calc(-1 * var(--al-recipe-form-control-inset-offset, var(--al-semantic-border-width-md))));'), 'a part is its own unit; `property` overrides the slot key and `negate` wraps the chain');
   ok(!/^\s*--al-recipe-[a-z-]+\s*:/m.test(text), 'no slot is ever declared');
+}
+
+console.log('\nMortar paths, variants and renamed slots');
+{
+  const { text, findings } = run({
+    form: {
+      control: {
+        '@': { border: { color: slot('{semantic.color.border.strong}', { property: 'border-color', formerly: '--al-recipe-form-control-border-color-old' }) } },
+        selection: {
+          background: { color: slot('{semantic.color.transparent.none}', { property: 'background-color' }) },
+          checkbox: { $extensions: { 'org.altitude.recipe': { extends: 'recipe.form.control.selection' } }, border: { radius: slot('{semantic.border.radius.xs}', { property: 'border-radius' }) } },
+        },
+      },
+    },
+  });
+  ok(findings.length === 0, 'Mortar paths are valid recipe source');
+  ok(text.includes('var(--al-recipe-form-control-border-color, var(--al-recipe-form-control-border-color-old, var(--al-semantic-color-border-strong)))'), 'a renamed slot reads its new name, then its former name, then the semantic');
+  ok(/@mixin al-recipe-form-control-selection-checkbox\(\$hooks: \(\), \$states: \(\)\) \{\n {2}@include al-recipe-form-control-selection\(\$hooks, \$states\);/.test(text), 'a variant (extends) wears its base unit first');
+  ok(!text.includes('@mixin al-recipe-form-control-selection-background'), 'a property group (background.color) is never a unit');
 }
 
 console.log('\ninvalid slots');

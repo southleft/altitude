@@ -115,41 +115,26 @@
     width: 18px;
     height: 18px;
     overflow: hidden;
-    /* The selection recipe (form-control.json § selection). Control boundary:
-     * border-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md) matches the
-     * Figma library and keeps an 18px control legible for low-vision users. */
-    @include al-recipe-form-control-selection-box;
-    @include al-recipe-form-control-selection-radio;
-    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
-
-    /**
-     * Custom radio on native input checked
-     */
-    .al-c-radio__input:checked + & {
-      @include al-recipe-form-control-selection-checked;
-    }
-
-    /**
-     * Custom radio with error
+    /* The radio selection recipe (forms.json § selection), box and states.
+     * Control boundary: border-strong meets 3:1 (WCAG 1.4.11); 2px
+     * (border-width-md) matches the Figma library and keeps an 18px control
+     * legible for low-vision users.
      *
-     * The error edge must stay visible when the radio is CHECKED as well
-     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #4). The checked rule above is
-     * (0,3,0) and beat a plain `.al-is-error &` (0,2,0), so a checked radio in
-     * error drew the primary edge and looked valid. The second selector
+     * Invalid: the error edge must stay visible when the radio is CHECKED as
+     * well (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #4). The checked selector
+     * is (0,3,0) and beat a plain `.al-is-error &` (0,2,0), so a checked radio
+     * in error drew the primary edge and looked valid; the second selector
      * restates the checked case at (0,4,0). The fill and the inner ring stay
-     * primary: only the edge carries the error, as it does unchecked.
-     */
-    .al-is-error &,
-    .al-is-error .al-c-radio__input:checked + & {
-      @include al-recipe-form-control-selection-invalid;
-    }
-
-    /**
-     * Custom radio with disabled
-     */
-    .al-c-radio__input:disabled + & {
-      @include al-recipe-form-control-selection-disabled;
-    }
+     * primary: only the edge carries the error, as it does unchecked. */
+    @include al-recipe-form-control-selection-radio(
+      (),
+      (
+        selected: '.al-c-radio__input:checked + &',
+        invalid: '.al-is-error &, .al-is-error .al-c-radio__input:checked + &',
+        disabled: '.al-c-radio__input:disabled + &',
+      )
+    );
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Custom radio with disabled and checked
@@ -177,7 +162,7 @@
       -webkit-mask-position: center center;
       -webkit-mask-size: 24px 24px;
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"%3E%3Cpath d="m11,22c6.08,0,11-4.92,11-11S17.08,0,11,0,0,4.92,0,11s4.92,11,11,11Zm0-5.5c3.04,0,5.5-2.46,5.5-5.5s-2.46-5.5-5.5-5.5-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5Z" fill="white" fill-rule="evenodd" stroke-width="0"/%3E%3C/svg%3E');
-      @include al-recipe-form-control-selection-indicator;
+      @include al-recipe-form-control-selection-indicator((), (disabled: '.al-c-radio__input:checked:disabled + &'));
       opacity: 0;
 
       /**
@@ -185,13 +170,6 @@
        */
       .al-c-radio__input:checked + & {
         opacity: inherit;
-      }
-
-      /**
-       * Custom check when native input is checked and disabled
-       */
-      .al-c-radio__input:checked:disabled + & {
-        @include al-recipe-form-control-selection-indicator-disabled;
       }
     }
   }

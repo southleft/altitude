@@ -29,6 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
 import { tokenValuesFor } from './tokens.mjs';
+import { recipeSlots } from '../../../../libs/al-web-components/styles/recipe-model.mjs';
 import { axes as layoutAxes, schemes as layoutSchemes, axisFile, schemeFile } from '../../../../libs/al-web-components/styles/token-layout.mjs';
 
 const REPO_ROOT = repoRoot();
@@ -423,7 +424,8 @@ const WEARERS = (() => {
   /** wrapper mixin → the mixins it includes */
   const wraps = new Map();
   for (const file of fs.existsSync(MIXIN_DIR) ? fs.readdirSync(MIXIN_DIR) : []) {
-    if (!file.endsWith('.scss') || file === '_recipes.scss') continue;
+    // _recipes.scss counts too: a variant unit wears its base (`extends`).
+    if (!file.endsWith('.scss')) continue;
     for (const [name, body] of mixinBodies(fs.readFileSync(path.join(MIXIN_DIR, file), 'utf8'))) {
       wraps.set(name, includesIn(body));
     }
@@ -466,8 +468,8 @@ const GENERATED_MIXINS = (() => {
  * Tier 3: every recipe in `tier-03-recipe/*.json`, its mixins, and each slot
  * with the semantic token it falls back to.
  *
- * Mixin names follow the generator's rule (`scripts/tokens/lib/recipes.mjs`):
- * the slot's owning path with `recipe` and `state` dropped. Each is checked
+ * Recipes, units and mixin names come from the generator's own model
+ * (`styles/recipe-model.mjs`): one mixin per unit, its states nested. Each is checked
  * against the generated `_recipes.scss`, and one that is not there is reported
  * (`generated: false`) rather than shown as if it were.
  *
@@ -479,48 +481,48 @@ const GENERATED_MIXINS = (() => {
 export function recipeTiers(project) {
   const values = valuesFor(project);
   const recipes = [];
+  // One recipe per file, as Mortar names them (forms, focus, surface-overlay…),
+  // and one mixin per unit with its states nested (styles/recipe-model.mjs).
   for (const file of jsonFiles(RECIPE_DIR)) {
     const json = readJson(path.join(RECIPE_DIR, file));
-    for (const [name, tree] of Object.entries(json?.recipe ?? {})) {
-      const byMixin = new Map();
-      let usage = null;
-      for (const leaf of leaves(tree, ['recipe', name])) {
-        usage ??= leaf.ext?.['org.primer.llm']?.usage ?? null;
-        const ext = leaf.ext?.[EXT] ?? {};
-        const owner = leaf.segs.slice(0, -1).filter((s, i) => !(i === 0 && s === 'recipe') && s !== 'state');
-        const mixin = `al-recipe-${owner.join('-')}`;
-        const targets = [leaf.value, ext.fallback]
-          .map(aliasOf)
-          .filter(Boolean)
-          .map((dotted) => {
-            const cssVar = cssVarOf(dotted);
-            const row = values.row(cssVar);
-            return { path: dotted, cssVar, light: row?.light.value ?? null, dark: row?.dark.value ?? null };
-          });
-        if (!byMixin.has(mixin)) byMixin.set(mixin, []);
-        byMixin.get(mixin).push({
-          path: leaf.path,
-          cssVar: cssVarOf(leaf.path),
-          property: ext.property ?? leaf.segs.at(-1),
-          negate: ext.negate === true,
-          targets,
-        });
-      }
-      const mixins = [...byMixin.entries()].map(([mixin, slots]) => ({
-        mixin,
-        generated: GENERATED_MIXINS ? GENERATED_MIXINS.has(mixin) : null,
-        wearers: wearersOf(mixin),
-        slots,
-      }));
-      recipes.push({
-        name,
-        file: `tier-03-recipe/${file}`,
-        usage,
-        slotCount: mixins.reduce((n, m) => n + m.slots.length, 0),
-        wearers: [...new Set(mixins.flatMap((m) => m.wearers))].sort(),
-        mixins,
+    const { slots, units } = recipeSlots({ [file]: json });
+    if (!slots.length) continue;
+    const byMixin = new Map(units.map((u) => [u.mixin, []]));
+    let usage = null;
+    for (const slot of slots) {
+      const node = slot.path.split('.').reduce((o, k) => o?.[k], json);
+      usage ??= node?.$extensions?.['org.primer.llm']?.usage ?? null;
+      byMixin.get(slot.mixin).push({
+        path: slot.path,
+        cssVar: cssVarOf(slot.path),
+        property: slot.property,
+        negate: slot.negate,
+        state: slot.state,
+        formerly: slot.formerly,
+        targets: slot.targets.map((dotted) => {
+          const cssVar = cssVarOf(dotted);
+          const row = values.row(cssVar);
+          return { path: dotted, cssVar, light: row?.light.value ?? null, dark: row?.dark.value ?? null };
+        }),
       });
     }
+    const mixins = units
+      .filter((u) => byMixin.get(u.mixin).length || u.extends)
+      .map((u) => ({
+        mixin: u.mixin,
+        extends: u.extends,
+        generated: GENERATED_MIXINS ? GENERATED_MIXINS.has(u.mixin) : null,
+        wearers: wearersOf(u.mixin),
+        slots: byMixin.get(u.mixin),
+      }));
+    recipes.push({
+      name: file.replace(/\.json$/, ''),
+      file: `tier-03-recipe/${file}`,
+      usage,
+      slotCount: slots.length,
+      wearers: [...new Set(mixins.flatMap((m) => m.wearers))].sort(),
+      mixins,
+    });
   }
   return recipes;
 }

@@ -70,7 +70,7 @@
     gap: var(--al-semantic-space);
     padding: var(--al-popover-container-padding, #{var(--al-semantic-space)} #{var(--al-semantic-space)}#{var(--al-semantic-space)} #{var(--al-semantic-space)});
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg));
-    @include al-recipe-dropdown-panel; /* fill and lift, shared with dropdown-panel */
+    @include al-recipe-surface-overlay-panel; /* fill and lift, shared with dropdown-panel */
     z-index: var(--al-semantic-z-index-popover);
     // The surface's own content colour, so the heading and slotted copy never
     // inherit the trigger region's colour (light-on-light from an inverse
@@ -118,7 +118,7 @@
     .al-c-popover--menu & {
       padding: 0;
       border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-md));
-      @include al-recipe-dropdown-panel; /* v2: a real overlay gets the panel lift */
+      @include al-recipe-surface-overlay-panel; /* v2: a real overlay gets the panel lift */
     }
 
     /**

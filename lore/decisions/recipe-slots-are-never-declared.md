@@ -2,7 +2,7 @@
 title: Recipe slots are never declared
 status: draft
 summary: Generated mixins read var(--al-recipe-<slot>, var(--al-semantic-…)); no stylesheet declares a slot, so the default re-resolves in a nested scheme.
-code: [scripts/tokens/lib/recipes.mjs, scripts/tokens/gen-recipe-mixins.mjs, libs/al-web-components/styles/core/mixins/_recipes.scss, scripts/__tests__/recipe-browser.test.mjs, .altitude/RECIPES.md]
+code: [libs/al-web-components/styles/recipe-model.mjs, scripts/tokens/lib/recipes.mjs, scripts/tokens/gen-recipe-mixins.mjs, libs/al-web-components/styles/core/mixins/_recipes.scss, scripts/__tests__/recipe-browser.test.mjs, .altitude/RECIPES.md]
 related: [concept/recipe, decision/primitives-are-private, feature/token-architecture-v3]
 ---
 

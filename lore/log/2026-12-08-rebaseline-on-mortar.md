@@ -56,3 +56,20 @@ Each phase ends green on `check:token-equivalence`, `check:dtcg`, `check:resolve
   - All readers take paths from `styles/token-layout.mjs`: the build, the resolver, brand-model, the MCP, the CLI validator, the tier validator, figma drift, token-map, token-variables, ds-projects and the docs `token-tiers.mjs`.
   - Gates: equivalence (drift 0), dtcg, resolver, tiers, metadata and pipeline pass, and `pnpm verify` passes. The variable-sync plan and trap index were regenerated (only paths and lines changed).
   - Changed from the plan: motion `full` keeps its name for now. Unlike Mortar's `default`, it also survives prefers-reduced-motion, so the rename is a behaviour decision for phase 2. Recipe file renames (focus-ring → focus, form-control → forms, …) move with phase 3, because their content changes there too.
+- 2026-12-08: phase 2 done, in five commits: 2a colour 6f9203fc, 2b non-colour 0cf97b7b, 2c text-size f4bd4ed8, 2d motion b933f7c4, 2e deprecations 8d27b2bd.
+  - **Rule for shared names:** a name Mortar and Altitude share keeps Altitude's value. Mortar's `space.md` (16) sits below `@` (24) where Altitude's `md` (20) sits above `@` (16), so retuning shared names would have moved every component. Only missing names were added, with Altitude values.
+  - **Layers and shadow casts** alias the Altitude token of the same role (page = `background.weak`; card, control and overlay = `background.@`). The contrast mode files slide the layers with their rung.
+  - **Build rule:** a semantic colour aliasing another semantic colour is written as its target's text, never `var(target)`. A `var()` chain declared on `:root` does not flip inside a nested `data-al-mode`; check:resolver caught this.
+  - **Text-size axis:** it restates both ladders AND every type role, because Altitude's roles alias primitives and components read the roles.
+  - **Motion (owner to review):** `default` replaces `full`, and the OS reduce-motion setting wins over every mode, as in Mortar. `full` is a deprecated alias that no longer overrides the OS.
+  - **Not adopted:**
+    - `border.style.none`: DTCG strokeStyle has no 'none'.
+    - Mortar's shadow geometry, gradient, background blur and transform families, and the `scale.*` levers: they need new primitive families. They move to phase 5 with the appearance axis.
+  - **Gates found real defects along the way:** the resolver combinatorics (now colour × each other axis), negative tracking keys colliding (now neg-N), new breakpoints never reaching Sass, and the Motion page readout running one click behind.
+- 2026-12-08: phase 3 done (recipes):
+  - **Files:** focus, forms, surface-overlay and surface-overlay-panel, in Mortar's paths. Every slot kept its uuid. Slot CSS names mostly survive (dots become hyphens). The renamed ones record `formerly`, which the mixin still reads.
+  - **Mixins:** one per unit, with the unit's states nested and keyed on a `$states` map, else the standard `[data-*]` selectors. States are written in the wearer's order, because `al-input` needs invalid last and input-stepper needs focus last. Variants (`extends`) wear their base, so checkbox, rounded overlay and inset focus are one include each.
+  - **Wearers:** 10 stylesheets moved to one include per element.
+  - **Proof:** all 75 component stylesheets compiled at HEAD and after, with identical declarations once slot chains are reduced to their defaults. The only cascade flips are between selectors of different specificity, or between different elements. Vitest recipe tests that assign OLD slot names still pass, which proves the compatibility.
+  - **One model:** the recipe model moved to `styles/recipe-model.mjs`, so the generator, contracts, docs and MCP share it (the MCP ships without scripts/).
+  - **Next:** phase 4, so the `$states` maps can mostly go.

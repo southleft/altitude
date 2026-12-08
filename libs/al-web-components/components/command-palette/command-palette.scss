@@ -31,7 +31,7 @@
 
     &.al-is-active::after {
       pointer-events: all;
-      @include al-recipe-overlay-backdrop;
+      @include al-recipe-surface-overlay-backdrop;
     }
   }
 
@@ -70,8 +70,7 @@
     inset-block-start: 15vh;
     inset-inline-start: 50%;
     transform: translateX(-50%);
-    @include al-recipe-overlay;
-    @include al-recipe-overlay-rounded;
+    @include al-recipe-surface-overlay-rounded;
     /* A lighter lift than the modal surfaces (lg, not the recipe's xl): the
      * palette sits high on the page over its own backdrop. */
     box-shadow: var(--al-semantic-effect-box-shadow-lg);
@@ -148,12 +147,19 @@
     gap: var(--al-semantic-space-sm);
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
     @include al-theme-typography-body-sm;
-    @include al-recipe-dropdown-panel-item; /* the shared menu item treatment */
+    /* The shared menu item treatment; the keyboard-active option is the
+     * highlighted item. */
+    @include al-recipe-surface-overlay-panel-item(
+      (),
+      (
+        hover: null,
+        highlighted: '&.al-is-active',
+        selected: null,
+        selected-hover: null,
+        disabled: null,
+      )
+    );
     cursor: pointer;
-
-    &.al-is-active {
-      @include al-recipe-dropdown-panel-item-highlighted;
-    }
   }
 
   .al-c-command-palette__option-icon {

@@ -2276,8 +2276,8 @@
           "part": "custom-check",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none))",
-            "var(--al-recipe-form-control-selection-state-checked-background-color, var(--al-semantic-color-content-on-primary))"
+            "var(--al-recipe-form-control-selection-background-color, var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none)))",
+            "var(--al-recipe-form-control-selection-state-selected-background-color, var(--al-recipe-form-control-selection-state-checked-background-color, var(--al-semantic-color-content-on-primary)))"
           ],
           "legacyHooks": []
         },
@@ -2298,8 +2298,8 @@
           "part": "custom-check",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong))",
-            "var(--al-recipe-form-control-selection-state-checked-border-color, var(--al-semantic-color-border-primary))"
+            "var(--al-recipe-form-control-selection-border-color, var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong)))",
+            "var(--al-recipe-form-control-selection-state-selected-border-color, var(--al-recipe-form-control-selection-state-checked-border-color, var(--al-semantic-color-border-primary)))"
           ],
           "legacyHooks": []
         },
@@ -2332,7 +2332,7 @@
           "part": "custom-check",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style))"
+            "var(--al-recipe-form-control-selection-border-style, var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style)))"
           ],
           "legacyHooks": []
         },
@@ -2342,7 +2342,7 @@
           "part": "custom-check",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md))"
+            "var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)))"
           ],
           "legacyHooks": []
         },
@@ -2988,7 +2988,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))"
+            "var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))"
           ],
           "legacyHooks": []
         },
@@ -2998,7 +2998,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))"
+            "var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))"
           ],
           "legacyHooks": []
         },
@@ -3008,7 +3008,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)))"
+            "var(--al-recipe-surface-overlay-rounded-border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))))"
           ],
           "legacyHooks": []
         },
@@ -3030,7 +3030,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))",
+            "var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))",
             "var(--al-semantic-effect-box-shadow-lg)"
           ],
           "legacyHooks": []
@@ -3343,7 +3343,7 @@
           "part": "option",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none))"
+            "var(--al-recipe-surface-overlay-panel-item-background-color, var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none)))"
           ],
           "legacyHooks": []
         },
@@ -3356,7 +3356,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong))"
+            "var(--al-recipe-surface-overlay-panel-item-state-highlighted-background-color, var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong)))"
           ],
           "legacyHooks": []
         },
@@ -3366,7 +3366,7 @@
           "part": "option",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content))"
+            "var(--al-recipe-surface-overlay-panel-item-content-color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)))"
           ],
           "legacyHooks": []
         },
@@ -3849,7 +3849,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))"
+            "var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))"
           ],
           "legacyHooks": []
         },
@@ -3879,7 +3879,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))"
+            "var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))"
           ],
           "legacyHooks": []
         },
@@ -3889,7 +3889,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)))"
+            "var(--al-recipe-surface-overlay-rounded-border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))))"
           ],
           "legacyHooks": []
         },
@@ -3941,7 +3941,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))"
+            "var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))"
           ],
           "legacyHooks": []
         },
@@ -4110,7 +4110,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))"
+            "var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))"
           ],
           "legacyHooks": []
         },
@@ -4130,7 +4130,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))"
+            "var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))"
           ],
           "legacyHooks": []
         },
@@ -4140,7 +4140,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))"
+            "var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))"
           ],
           "legacyHooks": []
         },
@@ -4227,7 +4227,7 @@
           "property": "background-color",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))"
+            "var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)))"
           ],
           "legacyHooks": []
         },
@@ -4287,7 +4287,7 @@
           "property": "box-shadow",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-panel-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))"
+            "var(--al-panel-box-shadow, var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))))"
           ],
           "legacyHooks": []
         }
@@ -5965,7 +5965,7 @@
           "part": "field",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))"
+            "var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))"
           ],
           "legacyHooks": []
         },
@@ -6025,7 +6025,7 @@
           "part": "field",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))"
+            "var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))"
           ],
           "legacyHooks": [
             "--al-input-min-height"
@@ -6114,7 +6114,7 @@
           "part": "field-placeholder",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))",
+            "var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))",
             "var(--al-semantic-color-content-weaker)"
           ],
           "legacyHooks": []
@@ -6440,7 +6440,7 @@
           "part": "body",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-input-stepper-block-size, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))"
+            "var(--al-input-stepper-block-size, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))"
           ],
           "legacyHooks": [
             "--al-input-stepper-block-size"
@@ -8231,7 +8231,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))"
+            "var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)))"
           ],
           "legacyHooks": []
         },
@@ -8295,7 +8295,7 @@
           "part": "container",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))"
+            "var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))"
           ],
           "legacyHooks": []
         },
@@ -8340,7 +8340,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))"
+            "var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)))"
           ],
           "legacyHooks": []
         },
@@ -8366,7 +8366,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))"
+            "var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))"
           ],
           "legacyHooks": []
         },
@@ -8616,8 +8616,8 @@
           "part": "custom-radio",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none))",
-            "var(--al-recipe-form-control-selection-state-checked-background-color, var(--al-semantic-color-content-on-primary))"
+            "var(--al-recipe-form-control-selection-background-color, var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none)))",
+            "var(--al-recipe-form-control-selection-state-selected-background-color, var(--al-recipe-form-control-selection-state-checked-background-color, var(--al-semantic-color-content-on-primary)))"
           ],
           "legacyHooks": []
         },
@@ -8638,8 +8638,8 @@
           "part": "custom-radio",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong))",
-            "var(--al-recipe-form-control-selection-state-checked-border-color, var(--al-semantic-color-border-primary))"
+            "var(--al-recipe-form-control-selection-border-color, var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong)))",
+            "var(--al-recipe-form-control-selection-state-selected-border-color, var(--al-recipe-form-control-selection-state-checked-border-color, var(--al-semantic-color-border-primary)))"
           ],
           "legacyHooks": []
         },
@@ -8672,7 +8672,7 @@
           "part": "custom-radio",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style))"
+            "var(--al-recipe-form-control-selection-border-style, var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style)))"
           ],
           "legacyHooks": []
         },
@@ -8682,7 +8682,7 @@
           "part": "custom-radio",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md))"
+            "var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)))"
           ],
           "legacyHooks": []
         },
@@ -9607,7 +9607,7 @@
           "part": "output",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))"
+            "var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))"
           ],
           "legacyHooks": []
         },
@@ -9677,7 +9677,7 @@
           "part": "output",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))"
+            "var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))"
           ],
           "legacyHooks": []
         },
@@ -9710,7 +9710,7 @@
           "part": "output-placeholder",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))"
+            "var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))"
           ],
           "legacyHooks": []
         },
@@ -9822,7 +9822,7 @@
           "part": "output-range-one",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))"
+            "var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))"
           ],
           "legacyHooks": []
         },
@@ -9882,7 +9882,7 @@
           "part": "output-range-one",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))"
+            "var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))"
           ],
           "legacyHooks": []
         },
@@ -9915,7 +9915,7 @@
           "part": "output-range-one-placeholder",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))"
+            "var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))"
           ],
           "legacyHooks": []
         },
@@ -13089,7 +13089,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))"
+            "var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))"
           ],
           "legacyHooks": []
         },
@@ -13152,7 +13152,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))"
+            "var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))"
           ],
           "legacyHooks": []
         },
@@ -13221,7 +13221,7 @@
           "part": "input-placeholder",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))",
+            "var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))",
             "var(--al-semantic-color-content-weaker)"
           ],
           "legacyHooks": []
@@ -13414,7 +13414,7 @@
           "part": "button",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none))"
+            "var(--al-recipe-surface-overlay-panel-item-background-color, var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none)))"
           ],
           "legacyHooks": []
         },
@@ -13427,7 +13427,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-state-selected-background-color, var(--al-semantic-color-background-primary))"
+            "var(--al-recipe-surface-overlay-panel-item-state-selected-background-color, var(--al-recipe-dropdown-panel-item-state-selected-background-color, var(--al-semantic-color-background-primary)))"
           ],
           "legacyHooks": []
         },
@@ -13440,7 +13440,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong))"
+            "var(--al-recipe-surface-overlay-panel-item-state-hover-background-color, var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong)))"
           ],
           "legacyHooks": []
         },
@@ -13450,7 +13450,7 @@
           "part": "button",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content))"
+            "var(--al-recipe-surface-overlay-panel-item-content-color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)))"
           ],
           "legacyHooks": []
         },
@@ -13463,7 +13463,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-state-selected-color, var(--al-semantic-color-content-on-primary))"
+            "var(--al-recipe-surface-overlay-panel-item-state-selected-content-color, var(--al-recipe-dropdown-panel-item-state-selected-color, var(--al-semantic-color-content-on-primary)))"
           ],
           "legacyHooks": []
         },
@@ -13526,7 +13526,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-dropdown-panel-item-state-disabled-opacity, var(--al-semantic-opacity-disabled))"
+            "var(--al-recipe-surface-overlay-panel-item-state-disabled-opacity, var(--al-recipe-dropdown-panel-item-state-disabled-opacity, var(--al-semantic-opacity-disabled)))"
           ],
           "legacyHooks": []
         },

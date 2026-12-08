@@ -40,7 +40,7 @@
      * Active drawer with backdrop
      */
     &.al-is-active::after {
-      @include al-recipe-overlay-backdrop;
+      @include al-recipe-surface-overlay-backdrop;
     }
   }
 
@@ -56,7 +56,7 @@
     width: var(--al-drawer-container-width, #{320px});
     height: 100vh;
     /* The overlay recipe; square, because the drawer is anchored to an edge. */
-    @include al-recipe-overlay;
+    @include al-recipe-surface-overlay;
     transition: transform var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transform: translateX(-100%);
     opacity: 0;

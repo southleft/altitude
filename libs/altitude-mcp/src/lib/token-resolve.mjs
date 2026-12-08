@@ -37,6 +37,7 @@
 // turns out to contain; an alias pointing at a role that stopped existing
 // simply stops resolving, and says so.
 
+import { recipeSlots, cssVar as recipeCssVar } from '../../../al-web-components/styles/recipe-model.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATHS, HINTS } from './paths.mjs';
@@ -243,22 +244,11 @@ export function buildVocabulary(palette, brand) {
 function recipesWearing(token) {
   const dir = join(PATHS.tokensDtcgDir, 'tier-03-recipe');
   if (!existsSync(dir)) return [];
-  const out = [];
-  const css = (path) => `--al-${path.split('.').filter((x) => x !== '@').join('-')}`;
-  const walk = (node, segs) => {
-    for (const [k, v] of Object.entries(node ?? {})) {
-      if (k.startsWith('$') || !v || typeof v !== 'object') continue;
-      if ('$value' in v) {
-        const target = /^\{(semantic\.[^}]+)\}$/.exec(String(v.$value))?.[1];
-        if (target && css(target) === `--${token}`) {
-          const mixin = `al-recipe-${segs.filter((x, i) => !(i === 0 && x === 'recipe') && x !== 'state').join('-')}`;
-          out.push({ slot: css([...segs, k].join('.')), mixin, property: v.$extensions?.['org.altitude.recipe']?.property ?? k });
-        }
-      } else walk(v, [...segs, k]);
-    }
-  };
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) walk(JSON.parse(readFileSync(join(dir, f), 'utf8')), []);
-  return out;
+  const files = Object.fromEntries(readdirSync(dir).filter((x) => x.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))]));
+  // One mixin per recipe unit, its states nested (styles/recipe-model.mjs).
+  return recipeSlots(files)
+    .slots.filter((s) => s.targets.some((t) => recipeCssVar(t) === `--${token}`))
+    .map((s) => ({ slot: recipeCssVar(s.path), mixin: s.mixin, property: s.property, ...(s.state ? { state: s.state } : {}) }));
 }
 
 /** Every brand the digest carries a bundle for. */

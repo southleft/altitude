@@ -90,7 +90,18 @@
   .al-c-time-selector-list__button {
     @include al-theme-typography-body-sm;
     text-transform: uppercase;
-    @include al-recipe-dropdown-panel-item; /* the shared menu item treatment */
+    /* The shared menu item treatment and its states: an active time is the
+     * selected item. */
+    @include al-recipe-surface-overlay-panel-item(
+      (),
+      (
+        hover: '&:hover:not(:active, :disabled, &.al-is-active)',
+        highlighted: null,
+        selected: '&.al-is-active',
+        selected-hover: null,
+        disabled: '&:disabled',
+      )
+    );
     border-radius: 40px;
     border: none;
     padding: var(--al-semantic-space-xs);
@@ -102,25 +113,10 @@
     transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
-     * Hover state
-     */
-    &:hover:not(:active, :disabled, &.al-is-active) {
-      @include al-recipe-dropdown-panel-item-hover;
-    }
-
-    /**
-     * Active state
-     */
-    &.al-is-active {
-      @include al-recipe-dropdown-panel-item-selected;
-    }
-
-    /**
      * Disabled state
      */
     &:disabled {
       cursor: not-allowed;
-      @include al-recipe-dropdown-panel-item-disabled;
     }
   }
 }

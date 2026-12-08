@@ -666,7 +666,7 @@ export function foundationsMarkdown(context = DEFAULT_CONTEXT) {
     '',
     table(
       ['Recipe', 'Mixins', 'Slots'],
-      recipes.map((r) => [`[\`recipe.${r.name}\`](${site.url}/recipes#recipe-${r.name})`, r.mixins.length, r.slotCount]),
+      recipes.map((r) => [`[\`${r.name}\`](${site.url}/recipes#recipe-${r.name})`, r.mixins.length, r.slotCount]),
     ),
     '',
     `## Tier 4 — component tokens (${tiers[3].count})`,

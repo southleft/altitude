@@ -9,7 +9,7 @@
 
 @layer al.component {
   .al-c-dropdown-panel {
-    @include al-recipe-dropdown-panel((box-shadow: --al-panel-box-shadow)); /* fill and lift */
+    @include al-recipe-surface-overlay-panel((box-shadow: --al-panel-box-shadow)); /* fill and lift */
     border-start-start-radius: var(--al-dropdown-panel-border-block-start-left-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius)));
     border-start-end-radius: var(--al-dropdown-panel-border-block-start-right-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius)));
     border-end-end-radius: var(--al-dropdown-panel-border-block-end-right-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius)));

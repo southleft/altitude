@@ -87,8 +87,20 @@
    * floating label's background patch matches against (input.scss /
    * textarea.scss `--al-input-label-background`), so the two must name the
    * same token or the patch shows as a seam across the top border.
+   *
+   * The recipe's states are written in the order below: invalid last, so a
+   * focused field in error keeps the danger edge.
    */
-  @include al-recipe-form-control((min-height: --al-input-min-height, background-color: --al-input-background));
+  @include al-recipe-form-control(
+    (min-height: --al-input-min-height, background-color: --al-input-background),
+    (
+      hover: '&:hover:not(:active, :focus, :focus-visible, :disabled)',
+      focus: '&:active, &:focus, &:focus-visible',
+      disabled: '&:disabled',
+      placeholder: '&::placeholder',
+      invalid: '.al-is-error &, .al-is-error &:hover:not(:active, :focus, :focus-visible, :disabled, :read-only)',
+    )
+  );
   @include al-recipe-form-control-text;
   transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), box-shadow var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 
@@ -105,10 +117,6 @@
    * Hover state
    * - Prevents hover while others states are present
    */
-  &:hover:not(:active, :focus, :focus-visible, :disabled) {
-    @include al-recipe-form-control-hover;
-  }
-
   /**
    * Active, focus, and focus-visible states
    * - Uses box-shadow to make the border thicker to prevent shifting of content
@@ -123,7 +131,6 @@
      * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not. The halo is
      * a box-shadow ring, which no single token slot can state.
      */
-    @include al-recipe-form-control-focus;
     box-shadow: 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak);
     outline: none;
   }
@@ -141,7 +148,6 @@
    */
   &:disabled {
     cursor: not-allowed;
-    @include al-recipe-form-control-disabled;
 
     ~ * {
       color: var(--al-semantic-color-content);
@@ -150,18 +156,10 @@
   }
 
   /**
-   * Placeholder text
-   */
-  &::placeholder {
-    @include al-recipe-form-control-placeholder;
-  }
-
-  /**
    * Error state
    */
   .al-is-error &,
   .al-is-error &:hover:not(:active, :focus, :focus-visible, :disabled, :read-only) {
-    @include al-recipe-form-control-invalid;
     box-shadow: 0px 0px 0px 1px var(--al-semantic-color-border-danger);
   }
 }
@@ -237,6 +235,5 @@
 }
 
 @mixin al-focus-inset() {
-  @include al-recipe-focus-ring;
   @include al-recipe-focus-ring-inset;
 }

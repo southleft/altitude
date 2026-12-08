@@ -341,16 +341,24 @@ function directDeclBindings(rule) {
 
 /** `al-recipe-<mixin>[(…)]` -> { cssProp: tokenBinding } from the recipe source (.altitude/RECIPES.md). */
 let RECIPE_SLOTS;
+let RECIPE_UNITS;
 function recipeIncludeBindings(params) {
   const mixin = String(params).trim().split('(')[0].trim();
   if (!mixin.startsWith('al-recipe-')) return {};
   if (!RECIPE_SLOTS) {
     const dir = join(REPO_ROOT, 'libs/al-web-components/styles/tokens-dtcg/tier-03-recipe');
     const files = existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))])) : {};
-    RECIPE_SLOTS = recipeSlots(files).slots;
+    ({ slots: RECIPE_SLOTS, units: RECIPE_UNITS } = recipeSlots(files));
   }
+  // A variant wears its base unit first (`extends`); a unit's states nest in
+  // their own selectors, so only its base slots are this rule's declarations.
+  const unitsOf = (name) => {
+    const unit = RECIPE_UNITS.find((u) => u.mixin === name);
+    return unit?.extends ? [...unitsOf(unit.extends), name] : [name];
+  };
+  const chain = unitsOf(mixin);
   const out = {};
-  for (const slot of RECIPE_SLOTS.filter((x) => x.mixin === mixin && !x.negate)) {
+  for (const slot of RECIPE_SLOTS.filter((x) => chain.includes(x.mixin) && !x.state && !x.negate)) {
     const suffix = slot.targets.map((t) => cssVar(t).slice('--al-'.length)).find((x) => CSS_TO_TOKEN[x]);
     if (suffix) out[slot.property] = { code: `--al-${suffix}`, figma: CSS_TO_TOKEN[suffix].figma };
   }

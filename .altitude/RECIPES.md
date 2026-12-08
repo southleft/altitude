@@ -18,7 +18,10 @@ Walk down and stop at the first rung that fits.
 
 ## Authoring a recipe
 
-`tier-03-recipe/<name>.json`, root `recipe`. Each leaf is a slot:
+`tier-03-recipe/<file>.json`, root `recipe`, in Mortar's files and paths
+(`focus.json`, `forms.json`, `surface-overlay.json`,
+`surface-overlay-panel.json`, `typography.json`; lore
+decision/tokens-mirror-mortar). Each leaf is a slot:
 
 ```json
 {
@@ -46,7 +49,16 @@ Walk down and stop at the first rung that fits.
   so a radius slot aliases `semantic.border.radius.control` with fallback
   `semantic.border.radius.@`.
 - `negate: true` sets `calc(-1 * …)`, for an inset (a negative offset).
-- `state.<state>` groups the slots for one state: they become their own mixin.
+- `state.<state>` groups the slots for one state. They nest inside their
+  unit's mixin (below), never a mixin of their own.
+- `formerly` is the slot's CSS name before Mortar's paths
+  (`--al-recipe-overlay-background-color`). The mixin still reads it after the
+  new name, until v4, so a page assigning the old slot keeps working.
+- `state` (on a slot outside `state.*`) puts it in a state: Mortar's
+  `form.control.@.content.placeholder` is the `placeholder` state.
+- On a GROUP, `extends` names another unit that this one wears first: a variant
+  (`selection.checkbox`, `surface-overlay.rounded`, `focus-ring.inset`) carries
+  its base, as Mortar's `-checkbox` utility carries the selection recipe.
 
 Then run `pnpm tokens:recipes`. `pnpm check:recipe-mixins` fails while the
 generated file is stale, and `check:token-tiers` (recipe-integrity) checks
@@ -54,26 +66,48 @@ every slot.
 
 ## What the build makes
 
-`styles/core/mixins/_recipes.scss`, tracked and generated. One mixin per object
-that holds slots, named from its path with `recipe` and `state` dropped:
+`styles/core/mixins/_recipes.scss`, tracked and generated. **One mixin per
+unit**, as Mortar has one utility class per recipe: a unit is a group holding
+slots, named from its path with `recipe` and `@` dropped. Property groups in
+Mortar's paths (`background.color`, `border.radius`) are never units.
 
-| Slots | Mixin |
-|---|---|
-| `recipe.focus-ring.*` | `al-recipe-focus-ring` |
-| `recipe.focus-ring.inset.*` | `al-recipe-focus-ring-inset` |
-| `recipe.form-control.state.hover.*` | `al-recipe-form-control-hover` |
+| Unit | Mixin | Its states |
+|---|---|---|
+| `recipe.form.control.@` | `al-recipe-form-control` | hover, invalid, disabled, focus, placeholder |
+| `recipe.form.control.selection.checkbox` | `al-recipe-form-control-selection-checkbox` | (wears `-selection`: selected, invalid, disabled) |
+| `recipe.surface-overlay-panel.item` | `al-recipe-surface-overlay-panel-item` | hover, highlighted, selected, selected-hover, disabled |
+| `recipe.focus-ring.inset` | `al-recipe-focus-ring-inset` | (wears `al-recipe-focus-ring`) |
 
-Each declaration reads its slot, then the semantic token:
+A component wears one include per element it styles:
 
 ```scss
-@mixin al-recipe-focus-ring() {
-  outline-color: var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring));
-  …
+.al-c-input-stepper__body {
+  @include al-recipe-form-control(
+    (min-height: --al-input-stepper-block-size),   // $hooks: a v2 hook in front of a base slot
+    (                                              // $states: where this component marks each state
+      hover: '.al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within)',
+      invalid: '.al-is-error &',
+      disabled: '.al-is-disabled &',
+      focus: '&:focus-within',
+      placeholder: null,                           // null: leave the state out
+    )
+  );
 }
 ```
 
-A component wears a recipe with `@include`; it never writes
-`var(--al-recipe-…)` by hand (`altitude/recipe-ref` fails it).
+- **`$states` is optional.** A state left out gets the standard selector:
+  `[data-invalid]`, `:disabled` / `[data-disabled]`, `[data-checked]`,
+  `[data-highlighted]` and so on, Mortar's and Base UI's attributes. Phase 4 of
+  the Mortar rebaseline moves components onto those attributes, after which
+  most `$states` maps go away.
+- **States are written in the order `$states` lists them, then the recipe's
+  own.** A later state wins at equal specificity, so the order is the
+  component's call: `al-input` puts `invalid` last (a focused field in error
+  keeps the danger edge), and input-stepper puts `focus` last.
+- Each declaration reads its slot, then its former name, then the semantic token.
+
+A component never writes `var(--al-recipe-…)` by hand (`altitude/recipe-ref`
+fails it).
 
 ## Slots are never declared
 
@@ -112,11 +146,13 @@ create it.
 
 ## Recipes
 
-| Recipe | Issue | Wearers |
+| Recipe (file) | Units | Wearers |
 |---|---|---|
-| `focus-ring` | #101 | every interactive component, through `al-focus` / `al-focus-inset` |
-| `form-control` | #102 | input, textarea, range (through `al-input`); select, search, combobox, date pickers (through their inner `<al-input>`); input-stepper's box (frame only, `$hooks` keeps `--al-input-stepper-block-size`) |
-| `form-control.selection` | #103 | checkbox, radio (box, mark, hover halo, checked / invalid / disabled). Toggle keeps its own track and thumb roles. |
-| `overlay` | #104 | dialog, command palette (fill, shadow, stacking, rounded corners, backdrop); drawer (square: no `rounded`). The palette keeps its lighter `lg` shadow. |
-| `dropdown-panel` | #105 | dropdown-panel, popover container and its menu variant (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). Radius and stacking stay per component. `dropdown-panel.item` (rest, hover, highlighted, selected, selected-hover, disabled) is worn by menu items (link and button), command-palette options and time-selector slots. |
-| `typography` | #106 | every type preset, through `al-theme-typography-*` (and the v2 `al-typography-preset-*` aliases): scale from `semantic.typography.<role>.<size>`, weight and tracking per variant. Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |
+| `focus` | `focus-ring`, `focus-ring-inset` | every interactive component, through `al-focus` / `al-focus-inset` |
+| `forms` | `form-control`, `form-control-text`, `form-control-selection` (+`-checkbox`, `-radio`), `-selection-indicator`, `-selection-halo` | input, textarea, range (through `al-input`); select, search, combobox, date pickers (through their inner `<al-input>`); input-stepper's box (`$hooks` keeps `--al-input-stepper-block-size`); checkbox and radio (box, mark, hover halo). Toggle keeps its own track and thumb roles. |
+| `surface-overlay` | `surface-overlay`, `surface-overlay-rounded`, `surface-overlay-backdrop` | dialog and command palette (rounded), drawer (square); every backdrop |
+| `surface-overlay-panel` | `surface-overlay-panel`, `surface-overlay-panel-item` | dropdown-panel and popover (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). The item is worn by menu items (link and button), command-palette options and time-selector slots. |
+| `typography` | one per role and size, and per weight | every type preset, through `al-theme-typography-*` (and the v2 `al-typography-preset-*` aliases). Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |
+
+Still to come from Mortar (phase 5): `canvas`, the `motion` recipes and the
+`surface` recipe with its appearance axis.

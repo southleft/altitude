@@ -266,9 +266,12 @@ const slotRows = (mixin: any): Row[] =>
     const cell = (value: string): Cell => ({ value, alias: target.path, live: liveOf(target.cssVar, value) });
     return {
       name: slot.cssVar,
-      path: `sets ${slot.property}${slot.negate ? ' (negated)' : ''}`,
+      path: `${slot.state ? `${slot.state} state: ` : ''}sets ${slot.property}${slot.negate ? ' (negated)' : ''}`,
       ...(target ? schemeCells(cell(target.light), cell(target.dark ?? target.light)) : {}),
-      notes: slot.targets.slice(0, Math.max(at, 0)).map((t: any) => `Reads ${t.path} first, when an axis sets it`),
+      notes: [
+        ...slot.targets.slice(0, Math.max(at, 0)).map((t: any) => `Reads ${t.path} first, when an axis sets it`),
+        ...(slot.formerly ? [`Formerly ${slot.formerly}, still read until v4`] : []),
+      ],
       kind: exampleKindOfProperty(slot.property),
     };
   });
@@ -450,8 +453,10 @@ const tier3: Family[] = recipes.map((recipe: any) => ({
   groups: recipe.mixins.map((mixin: any) => ({
     id: `recipe-${recipe.name}-${mixin.mixin}`,
     label: `@include ${mixin.mixin}`,
-    // `al-recipe-dropdown-panel-item-hover` under Dropdown-panel → `item-hover`; the recipe's own mixin → `base`.
-    short: mixin.mixin.replace(`al-recipe-${recipe.name}`, '').replace(/^-/, '') || 'base',
+    // One mixin per unit, its states nested. Under forms, `al-recipe-form-control-selection-checkbox`
+    // → `selection-checkbox`; the recipe's first unit → its own name.
+    short: mixin.mixin.replace(`${recipe.mixins[0].mixin}-`, '').replace(/^al-recipe-/, ''),
+    ...(mixin.extends ? { note: `Wears @include ${mixin.extends} first, then these.` } : {}),
     tables: [{ rows: slotRows(mixin) }],
   })),
 }));

@@ -115,43 +115,27 @@
     width: 18px;
     height: 18px;
     overflow: hidden;
-    /* The selection recipe (form-control.json § selection). Control boundary:
-     * border-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md) matches the
-     * Figma library and keeps an 18px control legible for low-vision users. */
-    @include al-recipe-form-control-selection-box;
-    @include al-recipe-form-control-selection-checkbox;
-    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
-
-    /**
-     * Custom checkbox on native input checked and indeterminate
-     */
-    .al-c-checkbox__input:checked + &,
-    .al-is-indeterminate & {
-      @include al-recipe-form-control-selection-checked;
-    }
-
-    /**
-     * Custom checkbox with error
+    /* The checkbox selection recipe (forms.json § selection), box and states.
+     * Control boundary: border-strong meets 3:1 (WCAG 1.4.11); 2px
+     * (border-width-md) matches the Figma library and keeps an 18px control
+     * legible for low-vision users.
      *
-     * The error edge must stay visible when the box is CHECKED as well
-     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #3). The checked rule above is
+     * Invalid: the error edge must stay visible when the box is CHECKED as well
+     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #3). The checked selector is
      * (0,3,0) and beat a plain `.al-is-error &` (0,2,0), so a checked box in
-     * error drew the primary edge and looked valid. The second selector
-     * restates the checked case at (0,4,0). Indeterminate is (0,2,0) and
-     * already lost to the plain rule by source order. The fill and the glyph
-     * stay primary: only the edge carries the error, as it does unchecked.
-     */
-    .al-is-error &,
-    .al-is-error .al-c-checkbox__input:checked + & {
-      @include al-recipe-form-control-selection-invalid;
-    }
-
-    /**
-     * Custom checkbox with disabled
-     */
-    .al-c-checkbox__input:disabled + & {
-      @include al-recipe-form-control-selection-disabled;
-    }
+     * error drew the primary edge and looked valid; the second selector
+     * restates the checked case at (0,4,0). Indeterminate is (0,2,0) and loses
+     * to the plain one by source order. The fill and the glyph stay primary:
+     * only the edge carries the error, as it does unchecked. */
+    @include al-recipe-form-control-selection-checkbox(
+      (),
+      (
+        selected: '.al-c-checkbox__input:checked + &, .al-is-indeterminate &',
+        invalid: '.al-is-error &, .al-is-error .al-c-checkbox__input:checked + &',
+        disabled: '.al-c-checkbox__input:disabled + &',
+      )
+    );
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Custom checkbox with disabled and checked
@@ -180,7 +164,10 @@
       -webkit-mask-position: center center;
       -webkit-mask-size: 18px 18px;
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm14.88,6.38l-7,7c-.49.49-1.28.49-1.77,0l-3-3c-.49-.49-.49-1.28,0-1.77.49-.49,1.28-.49,1.77,0l2.12,2.12,6.12-6.12c.49-.49,1.28-.49,1.77,0,.49.49.49,1.28,0,1.77Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
-      @include al-recipe-form-control-selection-indicator;
+      @include al-recipe-form-control-selection-indicator(
+        (),
+        (disabled: '.al-c-checkbox__input:checked:disabled + &, .al-is-indeterminate .al-c-checkbox__input:disabled + &')
+      );
       opacity: 0;
 
       /**
@@ -197,14 +184,6 @@
         opacity: inherit;
         mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm12.91,10.25H4.91c-.69,0-1.25-.56-1.25-1.25s.56-1.25,1.25-1.25h8c.69,0,1.25.56,1.25,1.25s-.56,1.25-1.25,1.25Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
         -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm12.91,10.25H4.91c-.69,0-1.25-.56-1.25-1.25s.56-1.25,1.25-1.25h8c.69,0,1.25.56,1.25,1.25s-.56,1.25-1.25,1.25Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
-      }
-
-      /**
-       * Custom check when native input is checked and disabled
-       */
-      .al-c-checkbox__input:checked:disabled + &,
-      .al-is-indeterminate .al-c-checkbox__input:disabled + & {
-        @include al-recipe-form-control-selection-indicator-disabled;
       }
     }
   }

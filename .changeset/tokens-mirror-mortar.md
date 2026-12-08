@@ -29,3 +29,9 @@ The token tree now follows Mortar's layout and vocabulary. Every existing token 
 **Text size axis.** `<al-theme text-size="small | default | large">` (React `textSize`), or `data-al-text-size` on any element, moves every font size and line height one step: both ladders and every type role.
 
 **Motion follows Mortar.** The default motion mode is now `default` (`<al-theme motion="default">`). The OS `prefers-reduced-motion` setting wins over every mode, as in Mortar. `full` still works, as a deprecated alias of `default` until v4. It no longer overrides the OS setting. `isReducedMotion()` follows the same rule.
+
+**Recipes follow Mortar.** The recipe files and paths are now Mortar's:
+- `focus.json`, `forms.json` (`recipe.form.control.@`, `…selection`), `surface-overlay.json` (was `overlay`) and `surface-overlay-panel.json` (was `dropdown-panel`).
+- Each recipe unit is one Sass mixin with its states nested, for example `@include al-recipe-form-control($hooks, $states)`. The per-state mixins (`al-recipe-form-control-hover` and so on) are gone; they were internal to the library.
+- Slots whose CSS name changed read their old name as a fallback until v4. For example, `--al-recipe-overlay-background-color` still restyles dialogs, drawers and the command palette.
+

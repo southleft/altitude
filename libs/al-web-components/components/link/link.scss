@@ -123,7 +123,17 @@
     padding-block: var(--al-semantic-space-xs);
     padding-inline-end: var(--al-semantic-space);
     padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-semantic-space)});
-    @include al-recipe-dropdown-panel-item; /* the shared menu item treatment */
+    /* The shared menu item treatment and its states. */
+    @include al-recipe-surface-overlay-panel-item(
+      (),
+      (
+        hover: '&:hover:not(:active, .al-is-disabled)',
+        highlighted: null,
+        selected: '&.al-is-selected',
+        selected-hover: '&.al-is-selected:hover:not(:active, .al-is-disabled)',
+        disabled: null,
+      )
+    );
 
     /**
      * Menu item link focus outline with rounded borders
@@ -149,7 +159,6 @@
      * Menu item link hover state
      */
     &:hover:not(:active, .al-is-disabled) {
-      @include al-recipe-dropdown-panel-item-hover;
       text-decoration: none;
     }
 
@@ -165,20 +174,6 @@
       &::before {
         visibility: visible;
         opacity: 1;
-      }
-    }
-
-    /**
-     * Menu item link selected state
-     */
-    &.al-is-selected {
-      @include al-recipe-dropdown-panel-item-selected;
-
-      /**
-       * Menu item link hover state on a selected menu item
-       */
-      &:hover:not(:active, .al-is-disabled) {
-        @include al-recipe-dropdown-panel-item-selected-hover;
       }
     }
   }

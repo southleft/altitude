@@ -47,7 +47,6 @@ export function tierOfFile(file) {
 
 /** A mode file restates paths on purpose; it is never a collision or a base definition. */
 export function modeOfFile(file) {
-  let m;
   const axis = axisOfFile(file);
   if (axis) return { group: `axis:${axis.axis}`, mode: axis.mode };
   const scheme = schemeOfFile(file);

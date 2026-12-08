@@ -47,41 +47,32 @@
   .al-c-input-stepper__body {
     display: flex;
     align-items: stretch;
-    /* The form-control recipe's frame: boundary (3:1, WCAG 1.4.11), fill,
-     * radius and height. The text inset belongs to the middle segment. */
-    @include al-recipe-form-control((min-height: --al-input-stepper-block-size));
+    /* The form-control recipe, frame and states: boundary (3:1, WCAG 1.4.11),
+     * fill, radius and height. The text inset belongs to the middle segment.
+     *
+     * Hover: not while focused (the focus ring owns the edge), in error (the
+     * danger edge must stay) or disabled (not interactive). Error and disabled
+     * are excluded on the ROOT rather than left to lose on specificity: this
+     * selector is (0,5,0) and would otherwise beat `.al-is-error &` (0,2,0).
+     * Decision 2026-11-29 #8.
+     *
+     * Focus lands on the inner input, but the ring belongs to the whole
+     * segmented box: a ring around the middle segment alone would read as a
+     * separate control from the two buttons flanking it. */
+    @include al-recipe-form-control(
+      (min-height: --al-input-stepper-block-size),
+      (
+        hover: '.al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within)',
+        invalid: '.al-is-error &',
+        disabled: '.al-is-disabled &',
+        focus: '&:focus-within',
+        placeholder: null,
+      )
+    );
     block-size: var(--al-input-stepper-block-size, var(--al-semantic-size-height));
     overflow: hidden;
 
-    .al-is-error & {
-      @include al-recipe-form-control-invalid;
-    }
-
-    .al-is-disabled & {
-      @include al-recipe-form-control-disabled;
-    }
-
-    /**
-     * Hover: the border-neutral-bold edge every other text control takes from
-     * the al-input mixin (general.scss). The stepper lost it when v2 moved the
-     * boundary from the input to this box. Decision 2026-11-29 #8.
-     *
-     * Not while focused (the focus ring owns the edge), in error (the danger
-     * edge must stay) or disabled (not interactive). Error and disabled are
-     * excluded on the ROOT rather than left to lose on specificity: this rule
-     * is (0,5,0) and would otherwise beat `.al-is-error &` (0,2,0).
-     */
-    .al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within) {
-      @include al-recipe-form-control-hover;
-    }
-
-    /**
-     * Focus lands on the inner input, but the RING belongs to the whole
-     * segmented box — a ring drawn around the middle segment alone would read
-     * as a separate control from the two buttons flanking it.
-     */
     &:focus-within {
-      @include al-recipe-form-control-focus;
       box-shadow: 0 0 0 3px var(--al-semantic-color-border-primary-weak);
     }
   }
