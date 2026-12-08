@@ -89,6 +89,7 @@ graph LR
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
   decision_foundations_tokens_by_collection_and_mode -. applies to .-> component_example_and_site_apps
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
+  decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
