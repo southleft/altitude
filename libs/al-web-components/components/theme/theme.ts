@@ -6,7 +6,7 @@
 // radii are its own stylesheet (`project/<id>.css`: `:root,
 // [data-al-project='<id>']` for the default mode plus `[data-al-mode='…']`
 // deltas, emitted by `styles/tokens-config.v5.mjs`). No axis CSS lives here
-// either: every axis (mode, density, contrast, motion, shape) is a
+// either: every axis (mode, density, text size, contrast, motion, shape) is a
 // `data-al-<axis>` rule in that same stylesheet, which any element can carry,
 // and this element mirrors each prop onto its host as that attribute (lore
 // decision/axes-are-data-attributes, #117). The axes themselves are DTCG mode
@@ -28,7 +28,7 @@ const composedParent = (node: Node): Element | null => {
 
 /**
  * A theming host: wraps a subtree and sets its colour mode and four token axes
- * (density, contrast, motion, shape) for every component inside it. It renders
+ * (density, text size, contrast, motion, shape) for every component inside it. It renders
  * nothing of its own (`display: contents`), so it never affects layout.
  *
  * A theme host does not choose the design system. The palette comes from the
@@ -51,7 +51,7 @@ const composedParent = (node: Node): Element | null => {
  * `--al-<component>-*` hooks), or to switch design systems (load the system's
  * stylesheet).
  *
- * @summary Scoped theme host that sets colour mode, density, contrast, motion and shape for its subtree.
+ * @summary Scoped theme host that sets colour mode, density, text size, contrast, motion and shape for its subtree.
  *
  * @slot - The content the theme applies to.
  */
@@ -86,6 +86,16 @@ export class ALTheme extends ALElement {
    * as `data-al-density`. Unset, a nested host inherits its ancestor's density.
    */
   @property() accessor density: 'default' | 'compact' | 'comfortable' | undefined;
+
+  /**
+   * Text size, as in Mortar: `small` moves every font size and line height
+   * (the `--al-semantic-typography-font-size-*` / `-line-height-*` ladders and
+   * each type role, `--al-semantic-typography-body-md-font-size` and the rest)
+   * one primitive step down, `large` one step up. `default` resets a region to
+   * the stylesheet's own type. Mirrored onto the host as `data-al-text-size`.
+   * Unset, a nested host inherits its ancestor's text size.
+   */
+  @property({ attribute: 'text-size' }) accessor textSize: 'default' | 'small' | 'large' | undefined;
 
   /**
    * Surface contrast, as in Mortar and Figma: slides the neutral background
@@ -141,10 +151,11 @@ export class ALTheme extends ALElement {
     if (changed.has('mode') || (this.mode && !this.hasAttribute('data-al-mode'))) {
       this.syncModeMirror();
     }
-    for (const axis of ['density', 'contrast', 'motion', 'shape'] as const) {
-      if (!changed.has(axis)) continue;
+    const axes = { density: 'density', contrast: 'contrast', motion: 'motion', shape: 'shape', textSize: 'text-size' } as const;
+    for (const [prop, axis] of Object.entries(axes) as [keyof typeof axes, string][]) {
+      if (!changed.has(prop)) continue;
       // Set: mirror it. Unset: drop it, so the host inherits its ancestor's.
-      const value = this[axis];
+      const value = this[prop];
       if (value) this.setAttribute(`data-al-${axis}`, value);
       else this.removeAttribute(`data-al-${axis}`);
     }

@@ -10,8 +10,8 @@
  * (`css/project/<project>.css`) on an element carrying the matching
  * `data-al-*` attributes and reads every `--al-primitive-* / --al-semantic-*`
  * custom property. Both sides are normalised to one canonical form and
- * compared token by token. Altitude's axes are small, so the matrix is the
- * FULL product of every modifier's contexts, per project.
+ * compared token by token. The matrix is every colour context against every
+ * mode of each other axis (the axes own disjoint tokens), per project.
  *
  * STANDARD VALUES ONLY. The resolver side is read as a stock 2025.10 tool
  * reads it; no vendor extension feeds an expected value, with one declared
@@ -155,7 +155,20 @@ try {
     const page = await browser.newPage();
     await page.setContent(`<!doctype html><html><head><style>${cssText}</style></head><body><div id="shell"></div></body></html>`);
 
-    const inputs = product(Object.entries(doc.modifiers).map(([name, mod]) => [name, Object.keys(mod.contexts)]));
+    // Every colour context against every mode of each other axis, the rest at
+    // their defaults. The axes own disjoint tokens (density the space ladder and
+    // heights, text-size the type, motion the durations, shape the radii), and
+    // colour x contrast is already one modifier, so this covers every token in
+    // every mode it has; the full product stopped fitting in memory at five
+    // modifiers (486 inputs per project).
+    const mods = Object.entries(doc.modifiers);
+    const defaults = Object.fromEntries(mods.map(([name, mod]) => [name, mod.default ?? Object.keys(mod.contexts)[0]]));
+    const seen = new Set();
+    const inputs = mods
+      .filter(([name]) => name !== 'color')
+      .flatMap(([name, mod]) => product([['color', Object.keys(doc.modifiers.color.contexts)], [name, Object.keys(mod.contexts)]]))
+      .map((pair) => ({ ...defaults, ...pair }))
+      .filter((input) => !seen.has(JSON.stringify(input)) && seen.add(JSON.stringify(input)));
     const skips = {};
     let compared = 0;
     let mismatches = 0;

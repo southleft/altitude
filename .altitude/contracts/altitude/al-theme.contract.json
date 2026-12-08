@@ -4,7 +4,7 @@
   "name": "Theme",
   "version": "1.0.0",
   "status": "source",
-  "description": "A theming host: wraps a subtree and sets its colour mode and four token axes\n(density, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Render\none design system per page: the stylesheets' `[data-al-mode]` blocks are not\nscoped by system, so with two loaded the later one supplies the mode values\nfor every subtree.\n\nWrap the app once at the root, `<al-theme mode=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set.\nEach prop is mirrored onto the host as `data-al-<axis>`, the attribute the\ndesign system's stylesheet selects on, so a region can also set an axis with\nno component: `<section data-al-density=\"compact\">`. The page's own background\nis not repainted by this element; set `data-al-mode` on `<html>` as well if\nthe body colour must follow the mode.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
+  "description": "A theming host: wraps a subtree and sets its colour mode and four token axes\n(density, text size, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Render\none design system per page: the stylesheets' `[data-al-mode]` blocks are not\nscoped by system, so with two loaded the later one supplies the mode values\nfor every subtree.\n\nWrap the app once at the root, `<al-theme mode=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set.\nEach prop is mirrored onto the host as `data-al-<axis>`, the attribute the\ndesign system's stylesheet selects on, so a region can also set an axis with\nno component: `<section data-al-density=\"compact\">`. The page's own background\nis not repainted by this element; set `data-al-mode` on `<html>` as well if\nthe body colour must follow the mode.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
   "semantics": {
     "element": null,
     "role": null
@@ -66,6 +66,19 @@
       "bindings": {
         "code": {
           "attribute": "shape"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "text-size",
+      "description": "Text size, as in Mortar: `small` moves every font size and line height\n(the `--al-semantic-typography-font-size-*` / `-line-height-*` ladders and\neach type role, `--al-semantic-typography-body-md-font-size` and the rest)\none primitive step down, `large` one step up. `default` resets a region to\nthe stylesheet's own type. Mirrored onto the host as `data-al-text-size`.\nUnset, a nested host inherits its ancestor's text size.",
+      "type": "string",
+      "rawType": "'default' | 'small' | 'large' | undefined",
+      "bindings": {
+        "code": {
+          "attribute": "text-size",
+          "member": "textSize"
         },
         "figma": null
       }

@@ -6943,6 +6943,11 @@
         "description": "Spacing density, as in Mortar and Figma: `compact` moves every\n`--al-semantic-space-*` rung and the control heights\n(`--al-semantic-size-height-*`) one primitive step down; `comfortable`\nmoves the spacing one step up and keeps the control heights. `default`\nresets a region to the stylesheet's own spacing. Mirrored onto the host\nas `data-al-density`. Unset, a nested host inherits its ancestor's density."
       },
       {
+        "name": "text-size",
+        "type": "'default' | 'small' | 'large' | undefined",
+        "description": "Text size, as in Mortar: `small` moves every font size and line height\n(the `--al-semantic-typography-font-size-*` / `-line-height-*` ladders and\neach type role, `--al-semantic-typography-body-md-font-size` and the rest)\none primitive step down, `large` one step up. `default` resets a region to\nthe stylesheet's own type. Mirrored onto the host as `data-al-text-size`.\nUnset, a nested host inherits its ancestor's text size."
+      },
+      {
         "name": "contrast",
         "type": "'default' | 'weak' | 'strong' | undefined",
         "description": "Surface contrast, as in Mortar and Figma: slides the neutral background\nwindow (`--al-semantic-color-background-weak`, the unsuffixed default and\n`-strong`) one rung along the colour scheme's ladder. `weak` moves it\ntoward the quiet end, `strong` toward the emphatic end; `default` (or\nunset) is the colour scheme's own ladder. Mirrored onto the host as\n`data-al-contrast`, which the design system's stylesheet selects on, so a\nregion can also set it with no component. Unset, a nested host inherits\nits ancestor's contrast."

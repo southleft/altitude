@@ -1,7 +1,7 @@
 ---
 /**
  * Display settings: a drawer that sets the design system, the colour scheme
- * and the four `<al-theme>` axes (density, contrast, motion, shape) for the
+ * and the five `<al-theme>` axes (density, text size, contrast, motion, shape) for the
  * whole docs site, chrome and live previews alike.
  *
  * Built from the library's own components (al-drawer, al-select, al-button),
@@ -58,6 +58,13 @@ const systems = PROJECTS.map((candidate) => ({
         <al-list-item value="comfortable">Comfortable</al-list-item>
       </al-list>
     </al-select>
+    <al-select label="Text size" data-setting="text-size">
+      <al-list>
+        <al-list-item value="small">Small</al-list-item>
+        <al-list-item value="default">Default</al-list-item>
+        <al-list-item value="large">Large</al-list-item>
+      </al-list>
+    </al-select>
     <al-select label="Contrast" data-setting="contrast">
       <al-list>
         <al-list-item value="weak">Weak</al-list-item>
@@ -99,8 +106,8 @@ const systems = PROJECTS.map((candidate) => ({
 
   registerIcons({ gear });
 
-  type Axis = 'density' | 'contrast' | 'motion' | 'shape';
-  const AXES: Axis[] = ['density', 'contrast', 'motion', 'shape'];
+  type Axis = 'density' | 'text-size' | 'contrast' | 'motion' | 'shape';
+  const AXES: Axis[] = ['density', 'text-size', 'contrast', 'motion', 'shape'];
   const AXES_KEY = 'al-docs-axes';
   const MODE_KEY = 'al-docs-theme';
 
@@ -111,12 +118,13 @@ const systems = PROJECTS.map((candidate) => ({
   /** The project's own axis values, as the server rendered them, before any visitor choice. */
   const projectDefaults: Record<Axis, string | null> = {
     density: host?.getAttribute('density') ?? null,
+    'text-size': host?.getAttribute('text-size') ?? null,
     contrast: host?.getAttribute('contrast') ?? null,
     motion: host?.getAttribute('motion') ?? null,
     shape: host?.getAttribute('shape') ?? null,
   };
   /** What each select shows when the axis attribute is absent. */
-  const UNSET: Record<Axis, string> = { density: 'default', contrast: 'default', motion: 'system', shape: 'default' };
+  const UNSET: Record<Axis, string> = { density: 'default', 'text-size': 'default', contrast: 'default', motion: 'system', shape: 'default' };
 
   const read = (): Partial<Record<Axis, string>> => {
     try {

@@ -5,7 +5,7 @@
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
 
 A theming host: wraps a subtree and sets its colour mode and four token axes
-(density, contrast, motion, shape) for every component inside it. It renders
+(density, text size, contrast, motion, shape) for every component inside it. It renders
 nothing of its own (`display: contents`), so it never affects layout.
 
 A theme host does not choose the design system. The palette comes from the
@@ -32,7 +32,7 @@ stylesheet).
 
 No Figma component set is mapped for `al-theme` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (5)
+## Props (6)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
@@ -41,6 +41,7 @@ No Figma component set is mapped for `al-theme` in the **Altitude Design System*
 | `mode` | string | `'light' \| 'dark' \| undefined` | — | — |
 | `motion` | string | `'full' \| 'reduced' \| 'expressive' \| undefined` | — | — |
 | `shape` | string | `'default' \| 'sharp' \| 'pill' \| undefined` | — | — |
+| `text-size` | string | `'default' \| 'small' \| 'large' \| undefined` | — | — |
 
 #### `contrast`
 
@@ -101,6 +102,15 @@ radii exactly — the role tokens resolve through the existing
 identity still shows through until `sharp`/`pill` overrides it; set
 explicitly, `default` resets a region to that. Mirrored onto the host as
 `data-al-shape`.
+
+#### `text-size`
+
+Text size, as in Mortar: `small` moves every font size and line height
+(the `--al-semantic-typography-font-size-*` / `-line-height-*` ladders and
+each type role, `--al-semantic-typography-body-md-font-size` and the rest)
+one primitive step down, `large` one step up. `default` resets a region to
+the stylesheet's own type. Mirrored onto the host as `data-al-text-size`.
+Unset, a nested host inherits its ancestor's text size.
 
 ## Variant axes
 

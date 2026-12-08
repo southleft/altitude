@@ -869,6 +869,21 @@ const AXES = [
     ],
   },
   {
+    // Mortar's text-size axis: every font size and line height, the ladders
+    // and each type role, one primitive step down (small) or up (large).
+    // Altitude's type roles alias primitives directly, so a mode restates the
+    // roles as well as the ladders, or components (which read the roles)
+    // would not move.
+    axis: 'text-size',
+    modes: ['default', 'small', 'large'],
+    document: true,
+    rules: [
+      { mode: 'default', selector: "[data-al-text-size='default']" },
+      { mode: 'small', selector: "[data-al-text-size='small']" },
+      { mode: 'large', selector: "[data-al-text-size='large']" },
+    ],
+  },
+  {
     // Mortar's and Figma's WINDOW axis: `weak` / `strong` slide the neutral
     // background window (weak, @, strong) one rung along the colour scheme's
     // ladder. Its default IS the colour scheme (`defaultSource`), so there is
