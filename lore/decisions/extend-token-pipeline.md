@@ -1,6 +1,6 @@
 ---
 title: Extend Altitude's token pipeline instead of porting Mortar's token-build
-status: draft
+status: superseded
 summary: tokens-config.v5.mjs gains tier rules, recipe mixins and the Tier 4 emitter; Mortar's token-build.js is not adopted.
 code: [libs/al-web-components/styles/tokens-config.v5.mjs]
 related: [feature/token-architecture-v3]

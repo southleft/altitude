@@ -16,7 +16,7 @@ graph LR
     decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
     decision_drop_tertiary_colour_role["decision/drop-tertiary-colour-role"]:::draft
     decision_dtcg_resolver_is_generated["decision/dtcg-resolver-is-generated"]:::draft
-    decision_extend_token_pipeline["decision/extend-token-pipeline"]:::draft
+    decision_extend_token_pipeline["decision/extend-token-pipeline"]:::superseded
     decision_foundations_tokens_by_collection_and_mode["decision/foundations-tokens-by-collection-and-mode"]:::draft
     decision_interaction_states_are_overlay_films["decision/interaction-states-are-overlay-films"]:::draft
     decision_neutral_ramp_per_colour_scheme["decision/neutral-ramp-per-colour-scheme"]:::draft
@@ -87,7 +87,6 @@ graph LR
   decision_component_token_names_from_bem -. applies to .-> component_token_architecture_tooling
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
-  decision_extend_token_pipeline -. applies to .-> component_token_architecture_tooling
   decision_foundations_tokens_by_collection_and_mode -. applies to .-> component_example_and_site_apps
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
