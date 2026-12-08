@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { STAGE_GLYPHS_ID, buildStageGlyphs } from './src/lib/stage-glyphs.mjs';
+import { glyphImports } from './src/lib/glyph-imports.mjs';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, watch } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -83,7 +84,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
 
   vite: {
-    plugins: [stageGlyphs(), docsTokens()],
+    plugins: [glyphImports(), stageGlyphs(), docsTokens()],
     optimizeDeps: {
       /*
        * NEVER PRE-BUNDLE THE WORKSPACE LIBRARIES.
