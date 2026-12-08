@@ -202,7 +202,7 @@ al-heading {
   font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-lg-font-size, 16px)/var(--al-semantic-typography-display-lg-line-height, normal) var(--al-semantic-typography-display-lg-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: clamp(44px, 6.2vw, 74px);
   line-height: 0.98;
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
   text-wrap: balance;
   margin: 0;
 }
@@ -212,7 +212,7 @@ al-heading {
   font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-md-font-size, 16px)/var(--al-semantic-typography-display-md-line-height, normal) var(--al-semantic-typography-display-md-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: var(--al-semantic-typography-font-size-4xl);
   line-height: 1.05;
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
   margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
 }
 
@@ -221,7 +221,7 @@ al-heading {
   font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-lg-font-size, 16px)/var(--al-semantic-typography-heading-lg-line-height, normal) var(--al-semantic-typography-heading-lg-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: var(--al-semantic-typography-font-size-3xl);
   line-height: 1.15;
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
   text-wrap: balance;
   margin: 0;
 }
@@ -231,7 +231,7 @@ al-heading {
   font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-sm-font-size, 16px)/var(--al-semantic-typography-heading-sm-line-height, normal) var(--al-semantic-typography-heading-sm-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: var(--al-semantic-typography-font-size-md);
   line-height: var(--al-semantic-typography-line-height);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wide, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
   margin: 0;
 }
 
@@ -254,7 +254,7 @@ al-heading {
 /* The mono uppercase micro-label — the canvas's most-repeated element. */
 .micro {
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
 }
@@ -265,7 +265,7 @@ al-heading {
 
 .micro--lg {
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-primary);
 }
 
@@ -283,7 +283,7 @@ al-heading {
   padding-top: var(--al-semantic-space);
   margin-bottom: var(--al-semantic-space);
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   text-transform: uppercase;
 }
 
@@ -401,7 +401,7 @@ html[data-booting] .shell {
 
 .sidebar__eyebrow {
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   margin-top: var(--al-semantic-space-sm);
 }
@@ -512,7 +512,7 @@ html[data-booting] .shell {
   display: flex;
   justify-content: space-between;
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   margin: var(--al-semantic-space-md) 0 var(--al-semantic-space-xs);
   padding-top: var(--al-semantic-space);
@@ -541,7 +541,7 @@ html[data-booting] .shell {
 
 .sidebar__version {
   font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/var(--al-semantic-typography-line-height-2xs) var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
 
@@ -696,7 +696,7 @@ html[data-booting] .shell {
   padding: var(--al-semantic-space-sm) var(--al-semantic-space-3xl);
   border-bottom: 1px solid var(--al-semantic-color-border-strong);
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
 
@@ -849,7 +849,7 @@ html[data-booting] .shell {
   border: 1px dashed var(--al-semantic-color-border-strong);
   border-radius: var(--al-semantic-border-radius-xs, 2px);
   font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
 }
@@ -871,7 +871,7 @@ html[data-booting] .shell {
   top: 10px;
   left: 12px;
   font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
 
@@ -923,7 +923,7 @@ html[data-booting] .shell {
 
 .pg__loading-label {
   font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   text-transform: uppercase;
   color: var(--al-semantic-color-content-weak);
 }
@@ -969,7 +969,7 @@ html[data-booting] .shell {
 
 .pg__control-label {
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   margin-bottom: var(--al-semantic-space-sm);
   text-transform: uppercase;
@@ -1032,7 +1032,7 @@ html[data-booting] .shell {
   gap: var(--al-semantic-space-sm);
   padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content);
   cursor: pointer;
   list-style: none;
@@ -1088,7 +1088,7 @@ html[data-booting] .shell {
 .spec-table__head {
   padding: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
 }
@@ -1133,7 +1133,7 @@ html[data-booting] .shell {
 
 .status {
   font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   text-transform: uppercase;
   border: 1px solid var(--al-semantic-color-border);
   color: var(--al-semantic-color-content-weak);
@@ -1185,7 +1185,7 @@ html[data-booting] .shell {
   gap: var(--al-semantic-space);
   padding: var(--al-semantic-space-md) var(--al-semantic-space-3xl);
   font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-wider);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
 

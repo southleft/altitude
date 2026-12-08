@@ -394,6 +394,29 @@ export const FAMILY_USAGE_RULES = {
  * (e.g. colour -> opacity) and must stay a manual/flagged migration.
  */
 export const KNOWN_LIFECYCLE = [
+  // Altitude names with an exact Mortar equivalent (lore decision/tokens-mirror-mortar):
+  // the same value under Mortar's name, so a call site swaps the var() name only.
+  {
+    file: 'tier-02-semantic/typography.json',
+    path: 'semantic.typography.letter-spacing.wide',
+    replacement: 'semantic.typography.letter-spacing.loose',
+    sameProperty: true,
+    reason: 'Mortar names this rung loose (tracking tightest…loosest); both alias primitive.typography.letter-spacing.1.',
+  },
+  {
+    file: 'tier-02-semantic/typography.json',
+    path: 'semantic.typography.letter-spacing.wider',
+    replacement: 'semantic.typography.letter-spacing.loosest',
+    sameProperty: true,
+    reason: 'Mortar names this rung loosest; both alias primitive.typography.letter-spacing.6.',
+  },
+  {
+    file: 'tier-02-semantic/border.json',
+    path: 'semantic.border.style.solid',
+    replacement: 'semantic.border.style.@',
+    sameProperty: true,
+    reason: 'Mortar names the default border style border.style.@; both alias primitive.border.style.solid.',
+  },
   {
     file: 'tier-2/theme/dark/colors.json',
     path: 'theme.color.background.inverse-strong',
