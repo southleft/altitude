@@ -1,68 +1,61 @@
 ---
 /**
- * The one token table of the Foundations tree: TOKEN · VALUE · EXAMPLE, the
- * same three columns in every tier, so a primitive ramp, a semantic group, a
- * recipe's slots and a component's hooks all read alike.
+ * The one token table of the Foundations page, in the shape of Figma's
+ * Variables panel: a TOKEN column, then ONE COLUMN PER MODE of the collection
+ * the table lists (Light | Dark for the colour scheme; Compact | Default |
+ * Comfortable for density …), or a single Value column where nothing varies.
  *
- *   token    the CSS name (what you write), the dotted source path under it
- *   value    one line per value, each with the token it aliases; a value
- *            that differs by scheme is labelled light / dark. A muted note
- *            under it says which axis retunes it
- *   example  drawn from the value by what the token is FOR (`kind`, from
- *            `exampleKind()` in lib/token-tiers.mjs). A row may pass `style`
- *            for a composed specimen (a type role).
+ *   token   the CSS name (a button: click copies it), the dotted path under it
+ *   cell    an example, the value, and the token it aliases. A row whose value
+ *           is the same in every mode may span the mode columns (`all`).
+ *
+ * LIVE EXAMPLES. A mode column names its axis and mode (`axis: 'mode', mode:
+ * 'dark'`); every example in it carries that attribute (`data-al-mode="dark"`)
+ * and draws `cell.live` (`var(--al-semantic-…, <value>)`), so what it shows is
+ * what the stylesheet gives a page in that mode, through the real cascade.
+ * Every axis rule sets custom properties only (measured 2026-12-08), so the
+ * attribute repaints nothing but the example. The fallback in `live` covers a
+ * role token the default mode leaves `initial` (shape and motion roles).
+ *
+ * A value that depends on the page's colour scheme in a column that is not
+ * the scheme (contrast) carries both texts (`schemes`); CSS shows the one the
+ * page is in.
+ *
+ * The page script marks the column of the page's current mode `.is-current`
+ * (and the table `.has-current`); below 600px only that column shows.
  *
  * Every row carries `data-q` (its names and values, lowercased) for the page
  * filter.
- *
- * A value that reads a variable only its component declares (`var(--al-toggle-width)`,
- * no fallback) cannot be drawn on this page; its example says so instead of
- * drawing an empty box.
  */
-interface Value {
-  label?: string;
-  value: string;
-  /** What this value is read from (the aliased token), shown muted after it. */
-  alias?: string | null;
-}
-interface Row {
-  name: string;
-  path?: string | null;
-  values: Value[];
-  notes?: string[];
-  kind?: string | null;
-  style?: string;
-  sampleText?: string;
-}
+import type { Cell, Column, Row, Text } from '../lib/token-table';
+
 interface Props {
   rows: Row[];
+  columns: Column[];
   /** Heading above the table, e.g. the ramp or mixin it lists. */
   label?: string;
 }
 
-const { rows, label } = Astro.props;
-const q = (row: Row) =>
-  [row.name, row.path, ...row.values.flatMap((v) => [v.value, v.alias]), ...(row.notes ?? [])].filter(Boolean).join(' ').toLowerCase();
-/** Distinct values, so a colour that is the same in both schemes shows one chip. */
-const distinct = (values: Value[]) => values.filter((v, i) => values.findIndex((w) => w.value === v.value) === i);
+const { rows, columns, label } = Astro.props;
+const isModal = columns.some((c) => c.axis);
 
-/** Every `var(--x)` names a page-wide token (semantic, primitive) or carries a fallback. */
-const resolvesHere = (value: string) => {
-  for (const m of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-    if (/^--al-(semantic|primitive)-/.test(m[1])) continue;
-    let depth = 0;
-    let i = m.index! + m[0].length;
-    let hasFallback = false;
-    for (; i < value.length; i++) {
-      const ch = value[i];
-      if (ch === '(') depth++;
-      else if (ch === ')') { if (depth === 0) break; depth--; }
-      else if (ch === ',' && depth === 0) { hasFallback = true; break; }
-    }
-    if (!hasFallback) return false;
-  }
-  return true;
-};
+const texts = (cell?: Cell): Text[] => (!cell ? [] : cell.schemes ? [cell, cell.schemes.light, cell.schemes.dark] : [cell]);
+const q = (row: Row) =>
+  [
+    row.name,
+    row.path,
+    ...[row.all, ...Object.values(row.cells ?? {})].flatMap((c) => texts(c)).flatMap((t) => [t.value, t.alias]),
+    ...(row.notes ?? []),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+/** `data-al-<axis>="<mode>"` for an example in this column; nothing for a plain column. */
+const modeAttr = (column?: Column) => (column?.axis && column.mode ? { [`data-al-${column.axis}`]: column.mode } : {});
+
+/** Kinds drawn as a small tile left of the value; the rest draw full width under it. */
+const INLINE = new Set(['color', 'film', 'radius', 'width', 'style', 'shadow', 'shadow-blur', 'opacity', 'z-index', 'outline-offset', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration']);
 
 const KEYWORD_CURVES: Record<string, number[]> = {
   ease: [0.25, 0.1, 0.25, 1],
@@ -92,31 +85,56 @@ const planes = (value: string) => {
   const n = Number(value);
   return Number.isFinite(n) ? Math.min(5, 1 + Math.round(Math.log10(Math.max(n, 0) + 1))) : 1;
 };
-const SHADOW_PART: Record<string, (v: string) => string> = {
-  'shadow-blur': (v) => `0 0 ${v} 0`,
+/**
+ * The first component of a space-separated value (`0.5rem 1rem` padding →
+ * `0.5rem`), so a bar draws one length instead of failing to parse two and
+ * drawing full width. A `var()` or `calc()` is one component.
+ */
+const firstComponent = (text: string) => {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === ' ' && depth === 0) return text.slice(0, i);
+  }
+  return text;
 };
+/** A dotted path or alias, split so each dot can take a line break after it. */
+const dotted = (text: string) => text.split('.');
 ---
 
-{label && <div class="micro token-table__label">{label}</div>}
-<table class="token-table">
+{label && <div class="micro tt-label">{label}</div>}
+<table class:list={['tt', isModal && 'tt--modal']}>
   <thead>
     <tr>
-      <th scope="col">Token</th>
-      <th scope="col">Value</th>
-      <th scope="col">Example</th>
+      <th scope="col" class="tt-token-col">Token</th>
+      {
+        columns.map((c) => (
+          <th scope="col" class:list={[c.axis && 'tt-mode-col']} data-col-axis={c.axis} data-col-mode={c.mode}>
+            {c.label}
+            {c.axis && <span class="tt-current-mark">current</span>}
+          </th>
+        ))
+      }
     </tr>
   </thead>
   <tbody>
     {
       rows.map((row) => {
-        const sample = row.values[0]?.value;
+        const kind = row.kind ?? '';
+        const slots = row.all
+          ? [{ column: undefined as Column | undefined, cell: row.all as Cell | undefined, span: columns.length }]
+          : columns.map((column) => ({ column: column as Column | undefined, cell: row.cells?.[column.key], span: 1 }));
         return (
           <tr data-q={q(row)}>
-            <td class="token-table__token">
-              <code class="token-table__name">{row.name}</code>
+            <th scope="row" class="tt-token">
+              <button type="button" class="tt-name" data-copy={row.name} title="Copy">
+                {row.name}
+              </button>
               {row.path && (
-                <span class="token-table__path">
-                  {row.path.split('.').map((seg, i) => (
+                <span class="tt-path">
+                  {dotted(row.path).map((seg, i) => (
                     <Fragment>
                       {i > 0 && '.'}
                       {i > 0 && <wbr />}
@@ -125,104 +143,149 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
                   ))}
                 </span>
               )}
-            </td>
-            <td class="token-table__value">
-              <div class:list={['token-table__values', row.values.some((v) => v.label) && 'token-table__values--labelled']}>
-              {row.values.length === 0 && <span class="token-table__muted">—</span>}
-              {row.values.map((v) => (
-                <span class="token-table__line">
-                  {v.label && <span class="token-table__label-cell">{v.label}</span>}
-                  <span>
-                    <code>{v.value}</code>
-                    {v.alias && (
-                      <span class="token-table__alias">
-                        →{' '}
-                        {v.alias.split('.').map((seg, i) => (
-                          <Fragment>
-                            {i > 0 && '.'}
-                            {i > 0 && <wbr />}
-                            {seg}
-                          </Fragment>
-                        ))}
-                      </span>
-                    )}
-                  </span>
-                </span>
-              ))}
               {(row.notes ?? []).map((note) => (
-                <span class="token-table__note">{note}</span>
+                <span class="tt-note">{note}</span>
               ))}
-              </div>
-            </td>
-            <td class="token-table__example">
-              {row.style && <span class="ex-text" style={row.style}>{row.sampleText ?? 'Aa'}</span>}
-              {!row.style && sample && !resolvesHere(sample) && (
-                <span class="token-table__muted ex-local" title="This value reads a variable the component declares in its own styles, so it can only be drawn inside the component.">
-                  set inside the component
+            </th>
+            {slots.map(({ column, cell, span }) => {
+              const value = cell?.value ?? '';
+              const live = cell?.live ?? value;
+              const attr = modeAttr(column);
+              const inline = !row.style && INLINE.has(kind);
+              const text = (t: Text, extra?: string) => (
+                <span class:list={['tt-text', extra]}>
+                  <code class="tt-value">
+                    {t.value.split(',').map((part, i) => (
+                      <Fragment>
+                        {i > 0 && ','}
+                        {i > 0 && <wbr />}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </code>
+                  {t.alias && (
+                    <span class="tt-alias">
+                      {dotted(t.alias).map((seg, i) => (
+                        <Fragment>
+                          {i > 0 && '.'}
+                          {i > 0 && <wbr />}
+                          {seg}
+                        </Fragment>
+                      ))}
+                    </span>
+                  )}
                 </span>
-              )}
-              {!row.style && sample && resolvesHere(sample) && (
+              );
+              const example = value ? (
                 <Fragment>
-                  {row.kind === 'color' && (
-                    <span class="ex-chips">
-                      {distinct(row.values).map((v) => (
-                        <span class="ex-chip" style={`background:${v.value}`} title={v.label ?? v.value} />
+                  {row.style && (
+                    <span class="ex-text ex-specimen" style={row.style}>
+                      {row.sampleText ?? 'Aa'}
+                    </span>
+                  )}
+                  {!row.style && kind === 'color' && <span class="ex-chip" {...attr} style={`background:${live}`} />}
+                  {!row.style && kind === 'film' && (
+                    <span class="ex-chip ex-film" {...attr}>
+                      <span style={`background:${live}`} />
+                    </span>
+                  )}
+                  {!row.style && kind === 'length' && <span class="ex-bar" {...attr} style={`--v:${firstComponent(live)}`} />}
+                  {!row.style && kind === 'radius' && <span class="ex-radius" {...attr} style={`border-radius:${live}`} />}
+                  {!row.style && kind === 'width' && <span class="ex-line" {...attr} style={`border-top-width:${live}`} />}
+                  {!row.style && kind === 'style' && <span class="ex-line" {...attr} style={`border-top-style:${live}`} />}
+                  {!row.style && kind === 'shadow' && <span class="ex-shadow" {...attr} style={`box-shadow:${live}`} />}
+                  {!row.style && kind === 'shadow-blur' && (
+                    <span class="ex-shadow" {...attr} style={`box-shadow:0 0 ${live} 0 var(--al-semantic-color-content-weak)`} />
+                  )}
+                  {!row.style && kind === 'outline-offset' && <span class="ex-outline" {...attr} style={`outline-offset:${live}`} />}
+                  {!row.style && kind === 'opacity' && <span class="ex-opacity" {...attr} style={`opacity:${live}`} />}
+                  {!row.style && kind === 'z-index' && (
+                    <span class="ex-planes" title={`z-index ${value}`}>
+                      {Array.from({ length: planes(value) }, () => (
+                        <span />
                       ))}
                     </span>
                   )}
-                  {row.kind === 'film' && (
-                    <span class="ex-chips">
-                      {row.values.map((v, i) => (
-                        <span class:list={['ex-chip', 'ex-film', i === 1 ? 'ex-film--dark' : 'ex-film--light']}>
-                          <span style={`background:${v.value}`} />
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                  {row.kind === 'length' && <span class="ex-bar" style={`--v:${sample}`} />}
-                  {row.kind === 'radius' && <span class="ex-radius" style={`border-radius:${sample}`} />}
-                  {row.kind === 'width' && <span class="ex-line" style={`border-top-width:${sample}`} />}
-                  {row.kind === 'style' && <span class="ex-line" style={`border-top-style:${sample}`} />}
-                  {row.kind === 'shadow' && <span class="ex-shadow" style={`box-shadow:${sample}`} />}
-                  {SHADOW_PART[row.kind ?? ''] && (
-                    <span class="ex-shadow" style={`box-shadow:${SHADOW_PART[row.kind!](sample)} var(--al-semantic-color-content-weak)`} />
-                  )}
-                  {row.kind === 'outline-offset' && <span class="ex-outline" style={`outline-offset:${sample}`} />}
-                  {row.kind === 'opacity' && <span class="ex-opacity" style={`opacity:${sample}`} />}
-                  {row.kind === 'z-index' && (
-                    <span class="ex-planes" title={`z-index ${sample}`}>
-                      {Array.from({ length: planes(sample) }, () => <span />)}
-                    </span>
-                  )}
-                  {row.kind === 'duration' && (
-                    <span class="ex-track" style={`--fill:${Math.min(1, (millis(sample) ?? 0) / 1200)};--run:${sample}`}>
+                  {!row.style && kind === 'duration' && (
+                    <span class="ex-track" style={`--fill:${Math.min(1, (millis(value) ?? 0) / 1200)};--run:${value}`}>
                       <span class="ex-track__dot" />
                     </span>
                   )}
-                  {(row.kind === 'easing' || row.kind === 'transition') && curvePath(sample) && (
-                    <span class="ex-curve" style={row.kind === 'transition' ? `--run-all:${sample}` : `--ease:${sample}`}>
+                  {!row.style && (kind === 'easing' || kind === 'transition') && curvePath(value) && (
+                    <span class="ex-curve" style={kind === 'transition' ? `--run-all:${value}` : `--ease:${value}`}>
                       <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">
                         <path class="ex-curve__axis" d="M2,26 H38 M2,26 V2" />
-                        <path class="ex-curve__line" d={curvePath(sample)} />
+                        <path class="ex-curve__line" d={curvePath(value)} />
                       </svg>
-                      <span class="ex-track ex-track--bare"><span class="ex-track__dot" /></span>
+                      <span class="ex-track ex-track--bare">
+                        <span class="ex-track__dot" />
+                      </span>
                     </span>
                   )}
-                  {row.kind === 'font-family' && <span class="ex-text" style={`font-family:${sample}`}>Aa</span>}
-                  {row.kind === 'font-size' && <span class="ex-text" style={`font-size:min(${sample}, 48px)`}>Aa</span>}
-                  {row.kind === 'font-weight' && <span class="ex-text" style={`font-weight:${sample}`}>Aa</span>}
-                  {row.kind === 'font-style' && <span class="ex-text" style={`font-style:${sample}`}>Aa</span>}
-                  {row.kind === 'text-decoration' && <span class="ex-text" style={`text-decoration:${sample}`}>Aa</span>}
-                  {row.kind === 'letter-spacing' && <span class="ex-text ex-text--sm" style={`letter-spacing:${sample}`}>TRACKING</span>}
-                  {row.kind === 'line-height' && (
-                    <span class="ex-leading" style={`line-height:${sample}`}>
+                  {!row.style && kind === 'font-family' && (
+                    <span class="ex-text" {...attr} style={`font-family:${live}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-size' && (
+                    <span class="ex-text" {...attr} style={`font-size:min(${live}, 28px)`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-weight' && (
+                    <span class="ex-text" {...attr} style={`font-weight:${live}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-style' && (
+                    <span class="ex-text" style={`font-style:${value}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'text-decoration' && (
+                    <span class="ex-text" style={`text-decoration:${value}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'letter-spacing' && (
+                    <span class="ex-text ex-text--sm" {...attr} style={`letter-spacing:${live}`}>
+                      TRACKING
+                    </span>
+                  )}
+                  {!row.style && kind === 'line-height' && (
+                    <span class="ex-leading" {...attr} style={`line-height:${live}`}>
                       <span>Line one</span>
                       <span>Line two</span>
                     </span>
                   )}
                 </Fragment>
-              )}
-            </td>
+              ) : null;
+              return (
+                <td
+                  colspan={span > 1 ? span : undefined}
+                  class:list={['tt-cell', span === 1 && column?.axis && 'tt-mode-col']}
+                  data-col-axis={span === 1 ? column?.axis : undefined}
+                  data-col-mode={span === 1 ? column?.mode : undefined}
+                >
+                  {!cell ? (
+                    <span class="tt-muted">—</span>
+                  ) : (
+                    <div class:list={['tt-cell__body', inline && 'tt-cell__body--inline']}>
+                      {inline && <span class="tt-ex">{example}</span>}
+                      {cell.schemes ? (
+                        <span class="tt-texts">
+                          {text(cell.schemes.light, 'tt-scheme-light')}
+                          {text(cell.schemes.dark, 'tt-scheme-dark')}
+                        </span>
+                      ) : (
+                        text(cell)
+                      )}
+                      {!inline && <span class="tt-ex tt-ex--block">{example}</span>}
+                    </div>
+                  )}
+                </td>
+              );
+            })}
           </tr>
         );
       })
@@ -230,136 +293,189 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
   </tbody>
 </table>
 
+<script>
+  // Click a token name to copy it. One listener for every table on the page.
+  const announcer = document.createElement('span');
+  announcer.setAttribute('aria-live', 'polite');
+  Object.assign(announcer.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' });
+  document.body.append(announcer);
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+    if (!button) return;
+    let message = 'Copied';
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? '');
+    } catch {
+      message = 'Copy failed';
+    }
+    button.dataset.copied = message;
+    announcer.textContent = `${message}: ${button.dataset.copy}`;
+    setTimeout(() => delete button.dataset.copied, 1200);
+  });
+</script>
+
 <style>
-  .token-table__label {
+  .tt-label {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-2xs);
     color: var(--al-semantic-color-content-weak);
   }
 
-  .token-table {
+  .tt {
     inline-size: 100%;
     border-collapse: collapse;
     table-layout: fixed;
     margin-block-end: var(--al-semantic-space-lg);
     font-size: var(--al-semantic-typography-font-size-sm);
-    line-height: 1.45;
+    line-height: 1.4;
   }
 
-  .token-table th {
+  .tt thead th {
     text-align: start;
     font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1.4 var(--al-semantic-typography-font-family-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--al-semantic-color-content-weak);
-    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
+    padding: var(--al-semantic-space-2xs) var(--al-semantic-space-sm) var(--al-semantic-space-2xs) 0;
     border-block-end: 1px solid var(--al-semantic-color-border);
   }
 
-  .token-table th:nth-child(1) {
-    inline-size: 40%;
+  .tt-token-col {
+    inline-size: 36%;
   }
 
-  /* The example column is a fixed slot; the value takes what is left. */
-  .token-table th:nth-child(3) {
-    inline-size: 128px;
-  }
-
-  .token-table td {
-    vertical-align: middle;
+  .tt td,
+  .tt tbody th {
+    vertical-align: top;
+    text-align: start;
+    font-weight: inherit;
     padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
     border-block-end: 1px solid var(--al-semantic-color-border-weak);
     overflow-wrap: break-word;
   }
 
-  .token-table tr[hidden] {
+  .tt tr[hidden] {
     display: none;
   }
 
-  .token-table code {
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: var(--al-semantic-typography-font-size-xs);
+  /* ---- the current mode's column ---- */
+  .tt-current-mark {
+    display: none;
+    margin-inline-start: var(--al-semantic-space-2xs);
+    padding: 0 var(--al-semantic-space-3xs);
+    border-radius: var(--al-semantic-border-radius-sm);
+    background: var(--al-semantic-color-background-primary-weaker);
+    color: var(--al-semantic-color-content-primary);
+    letter-spacing: 0.04em;
   }
 
-  .token-table__name {
-    display: block;
+  .tt th.is-current .tt-current-mark {
+    display: inline-block;
+  }
+
+  .tt thead th.is-current {
     color: var(--al-semantic-color-content);
   }
 
-  .token-table__path,
-  .token-table__note,
-  .token-table__alias,
-  .token-table__muted {
+  /* ---- token column ---- */
+  .tt-name {
+    all: unset;
+    position: relative;
+    display: block;
+    cursor: copy;
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
     overflow-wrap: anywhere;
-    color: var(--al-semantic-color-content-weak);
-    font-size: var(--al-semantic-typography-font-size-xs);
   }
 
-  .token-table__path,
-  .token-table__note,
-  .token-table__line {
+  .tt-name:hover {
+    color: var(--al-semantic-color-content-primary);
+  }
+
+  .tt-name:focus-visible {
+    outline: 2px solid var(--al-semantic-color-border-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .tt-name[data-copied]::after {
+    content: attr(data-copied);
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    padding: 0 var(--al-semantic-space-2xs);
+    border-radius: var(--al-semantic-border-radius-sm);
+    background: var(--al-semantic-color-content);
+    color: var(--al-semantic-color-background);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+    white-space: nowrap;
+  }
+
+  .tt-path,
+  .tt-note,
+  .tt-alias,
+  .tt-muted {
     display: block;
+    color: var(--al-semantic-color-content-weak);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+    overflow-wrap: anywhere;
   }
 
-  .token-table__line + .token-table__line {
+  .tt-note {
     margin-block-start: var(--al-semantic-space-3xs);
+    font-style: italic;
   }
 
-  /* Labelled values (light / dark, axis modes): one grid per cell, so the
-     label column is as wide as its longest label and every value lines up. */
-  .token-table__values--labelled {
+  /* ---- a value cell: example, value, alias ---- */
+  .tt-cell__body {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: var(--al-semantic-space-sm);
-    row-gap: var(--al-semantic-space-3xs);
-  }
-
-  .token-table__values--labelled .token-table__line {
-    display: contents;
-  }
-
-  .token-table__values--labelled .token-table__note {
-    grid-column: 1 / -1;
-  }
-
-  .token-table__label-cell {
-    color: var(--al-semantic-color-content-weak);
-    font-size: var(--al-semantic-typography-font-size-xs);
-  }
-
-  /* The aliased token on its own line under the value, never wrapped beside it. */
-  .token-table__alias {
-    display: block;
-  }
-
-  .token-table__note {
-    margin-block-start: var(--al-semantic-space-3xs);
-  }
-
-  /* ---- examples ---- */
-  .token-table__example {
-    overflow: hidden;
-  }
-
-  .ex-chips {
-    display: inline-flex;
     gap: var(--al-semantic-space-2xs);
   }
 
+  .tt-cell__body--inline {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--al-semantic-space-xs);
+  }
+
+  .tt-text {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .tt-value {
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
+  }
+
+  .tt-alias::before {
+    content: '→ ';
+  }
+
+  /* A contrast cell carries both schemes' text; show the page's. */
+  :global(:root:not([data-al-mode='dark'])) .tt-scheme-dark,
+  :global(:root[data-al-mode='dark']) .tt-scheme-light {
+    display: none;
+  }
+
+  .tt-ex {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  /* ---- examples ---- */
   .ex-chip {
     display: block;
-    inline-size: 40px;
-    block-size: 28px;
-    border: 1px solid var(--al-semantic-color-border-weak);
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--al-semantic-border-radius-sm);
+    box-shadow: inset 0 0 0 1px var(--al-semantic-color-border-weak);
   }
 
-  /* A film is translucent: show it over a known light and dark ground. */
-  .ex-film--light {
-    background: #ffffff;
-  }
-
-  .ex-film--dark {
-    background: #1d1d1a;
+  /* A film is translucent: shown over the column's own background. */
+  .ex-film {
+    overflow: hidden;
+    background: var(--al-semantic-color-background);
   }
 
   .ex-film > span {
@@ -374,67 +490,82 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
     inline-size: var(--v, 0);
     max-inline-size: 100%;
     min-inline-size: 1px;
-    block-size: 12px;
+    block-size: 8px;
+    border-radius: 1px;
     background: var(--al-semantic-color-content-primary);
   }
 
   .ex-radius {
     display: block;
-    inline-size: 36px;
-    block-size: 36px;
+    inline-size: 24px;
+    block-size: 24px;
     border: 1.5px solid var(--al-semantic-color-content);
   }
 
   /* Top border only — the example IS the line being measured. */
   .ex-line {
     display: block;
-    inline-size: 64px;
+    inline-size: 24px;
+    margin-block-start: 11px;
     border-top: 2px solid var(--al-semantic-color-border-strong);
   }
 
   .ex-shadow {
     display: block;
-    inline-size: 64px;
-    block-size: 36px;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--al-semantic-border-radius-sm);
     background: var(--al-semantic-color-background);
   }
 
   .ex-opacity {
     display: block;
-    inline-size: 64px;
-    block-size: 28px;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--al-semantic-border-radius-sm);
     background: var(--al-semantic-color-content);
   }
 
   .ex-outline {
     display: block;
-    inline-size: 32px;
-    block-size: 20px;
-    margin: 8px;
+    inline-size: 18px;
+    block-size: 14px;
+    margin: 5px;
     background: var(--al-semantic-color-background-strong);
-    outline: 2px solid var(--al-semantic-color-content-primary);
+    outline: 1.5px solid var(--al-semantic-color-content-primary);
   }
 
   /* Higher layers stack more planes. */
   .ex-planes {
     position: relative;
     display: block;
-    inline-size: 64px;
-    block-size: 32px;
+    inline-size: 32px;
+    block-size: 24px;
   }
 
   .ex-planes > span {
     position: absolute;
-    inline-size: 32px;
-    block-size: 20px;
+    inline-size: 18px;
+    block-size: 12px;
     background: var(--al-semantic-color-background);
     border: 1px solid var(--al-semantic-color-border-strong);
   }
 
-  .ex-planes > span:nth-child(2) { transform: translate(6px, 3px); }
-  .ex-planes > span:nth-child(3) { transform: translate(12px, 6px); }
-  .ex-planes > span:nth-child(4) { transform: translate(18px, 9px); }
-  .ex-planes > span:nth-child(5) { transform: translate(24px, 12px); }
+  .ex-planes > span:nth-child(2) {
+    transform: translate(3px, 3px);
+  }
+
+  .ex-planes > span:nth-child(3) {
+    transform: translate(6px, 6px);
+  }
+
+  .ex-planes > span:nth-child(4) {
+    transform: translate(9px, 9px);
+  }
+
+  .ex-planes > span:nth-child(5) {
+    transform: translate(12px, 12px);
+  }
 
   .ex-planes > span:last-child {
     background: var(--al-semantic-color-content-primary);
@@ -446,19 +577,21 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
     position: relative;
     display: block;
     inline-size: 96px;
-    block-size: 12px;
-    background: linear-gradient(var(--al-semantic-color-content-primary), var(--al-semantic-color-content-primary)) no-repeat 0 50% / calc(var(--fill, 0) * 100%) 2px,
+    max-inline-size: 100%;
+    block-size: 10px;
+    background:
+      linear-gradient(var(--al-semantic-color-content-primary), var(--al-semantic-color-content-primary)) no-repeat 0 50% / calc(var(--fill, 0) * 100%) 2px,
       linear-gradient(var(--al-semantic-color-border), var(--al-semantic-color-border)) no-repeat 0 50% / 100% 2px;
   }
 
   .ex-track--bare {
-    inline-size: 56px;
+    inline-size: 48px;
     background: linear-gradient(var(--al-semantic-color-border), var(--al-semantic-color-border)) no-repeat 0 50% / 100% 2px;
   }
 
   .ex-track__dot {
     position: absolute;
-    inset-block-start: 2px;
+    inset-block-start: 1px;
     inset-inline-start: 0;
     inline-size: 8px;
     block-size: 8px;
@@ -497,12 +630,12 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
       transition: transform var(--run-all);
     }
 
-    .token-table tr:hover .ex-track > .ex-track__dot {
+    .tt tr:hover .ex-track > .ex-track__dot {
       transform: translateX(calc(var(--fill, 1) * 88px));
     }
 
-    .token-table tr:hover .ex-track--bare > .ex-track__dot {
-      transform: translateX(48px);
+    .tt tr:hover .ex-track--bare > .ex-track__dot {
+      transform: translateX(40px);
     }
   }
 
@@ -514,19 +647,16 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
     color: var(--al-semantic-color-content);
   }
 
-  /* Each line box tinted, so the leading is visible. */
+  /* The first line box tinted, so the leading is visible. */
   .ex-leading > span:first-child {
     background: var(--al-semantic-color-background-strong);
   }
 
-  .ex-local {
-    font-style: italic;
-  }
-
   .ex-text {
     display: block;
+    min-inline-size: 24px;
     color: var(--al-semantic-color-content);
-    line-height: 1.2;
+    line-height: 1.1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -536,15 +666,17 @@ const SHADOW_PART: Record<string, (v: string) => string> = {
     font-size: var(--al-semantic-typography-font-size-xs);
   }
 
+  .ex-specimen {
+    max-inline-size: 100%;
+  }
+
   @media (max-width: 600px) {
-    .token-table th:nth-child(1) {
-      inline-size: 55%;
+    .tt-token-col {
+      inline-size: 50%;
     }
 
-    /* Phone width: the value alone; the example and alias need the room. */
-    .token-table th:nth-child(3),
-    .token-table td:nth-child(3),
-    .token-table__alias {
+    /* Phone width: only the page's current mode; its header says which. */
+    .tt.has-current .tt-mode-col:not(.is-current) {
       display: none;
     }
   }
