@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1184,
+  "total": 1228,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "tiers": {
@@ -35,6 +35,7 @@
     "contentColorSuffixesByRole": {
       "neutral": [
         "(none: the @ default)",
+        "strong",
         "weak",
         "weaker"
       ],
@@ -54,22 +55,44 @@
         "weaker"
       ],
       "on-danger": [
-        "(none: the @ default)"
+        "(none: the @ default)",
+        "weak",
+        "weaker"
+      ],
+      "on-disabled": [
+        "(none: the @ default)",
+        "weak",
+        "weaker"
       ],
       "on-info": [
-        "(none: the @ default)"
+        "(none: the @ default)",
+        "weak",
+        "weaker"
+      ],
+      "on-neutral": [
+        "(none: the @ default)",
+        "weak",
+        "weaker"
       ],
       "on-primary": [
-        "(none: the @ default)"
+        "(none: the @ default)",
+        "weak",
+        "weaker"
       ],
       "on-secondary": [
-        "(none: the @ default)"
+        "(none: the @ default)",
+        "weak",
+        "weaker"
       ],
       "on-success": [
-        "(none: the @ default)"
+        "(none: the @ default)",
+        "weak",
+        "weaker"
       ],
       "on-warning": [
-        "(none: the @ default)"
+        "(none: the @ default)",
+        "weak",
+        "weaker"
       ],
       "primary": [
         "(none: the @ default)",
@@ -104,6 +127,9 @@
         "weak",
         "weaker"
       ],
+      "accent": [
+        "(none: the @ default)"
+      ],
       "danger": [
         "(none: the @ default)",
         "strong",
@@ -112,6 +138,14 @@
         "weaker"
       ],
       "disabled": [
+        "(none: the @ default)",
+        "weak",
+        "weaker"
+      ],
+      "gradient-start": [
+        "(none: the @ default)"
+      ],
+      "gradient-stop": [
         "(none: the @ default)"
       ],
       "info": [
@@ -155,7 +189,8 @@
         "(none: the @ default)",
         "strong",
         "stronger",
-        "weak"
+        "weak",
+        "weaker"
       ],
       "danger": [
         "(none: the @ default)",
@@ -1063,9 +1098,20 @@
         "al-semantic-color-background-danger-strong": "#ff8b92",
         "al-semantic-color-background-danger-stronger": "#f5d2d4",
         "al-semantic-color-background-disabled": "#3c3c35",
+        "al-semantic-color-background-disabled-weak": "#1d1d1a",
+        "al-semantic-color-background-disabled-weaker": "#181816",
+        "al-semantic-color-background-neutral": "#a5a399",
+        "al-semantic-color-background-neutral-weak": "#1d1d1a",
+        "al-semantic-color-background-neutral-weaker": "#181816",
+        "al-semantic-color-background-accent": "#8ea6ff",
+        "al-semantic-color-background-gradient-start": "#181816",
+        "al-semantic-color-background-gradient-stop": "#000000",
         "al-semantic-color-transparent-weak": "rgba(255, 255, 255, 0.1)",
         "al-semantic-color-transparent-none": "rgba(0, 0, 0, 0)",
         "al-semantic-color-transparent-backdrop": "rgba(19, 19, 17, 0.8)",
+        "al-semantic-color-transparent-weaker": "rgba(255, 255, 255, 0.05)",
+        "al-semantic-color-transparent-strong": "rgba(255, 255, 255, 0.2)",
+        "al-semantic-color-transparent-stronger": "rgba(255, 255, 255, 0.4)",
         "al-semantic-color-content-weak": "#a5a399",
         "al-semantic-color-content": "#f1f0ea",
         "al-semantic-color-content-weaker": "#a5a399",
@@ -1074,11 +1120,29 @@
         "al-semantic-color-content-primary-strong": "#8ea6ff",
         "al-semantic-color-content-primary-stronger": "#d4dff8",
         "al-semantic-color-content-on-primary": "#0e1834",
+        "al-semantic-color-content-on-primary-weak": "rgba(14, 24, 52, 0.8)",
+        "al-semantic-color-content-on-primary-weaker": "rgba(14, 24, 52, 0.64)",
         "al-semantic-color-content-on-secondary": "#1d1d1a",
+        "al-semantic-color-content-on-secondary-weak": "rgba(29, 29, 26, 0.8)",
+        "al-semantic-color-content-on-secondary-weaker": "rgba(29, 29, 26, 0.64)",
         "al-semantic-color-content-on-info": "#0e1834",
+        "al-semantic-color-content-on-info-weak": "rgba(14, 24, 52, 0.8)",
+        "al-semantic-color-content-on-info-weaker": "rgba(14, 24, 52, 0.64)",
         "al-semantic-color-content-on-success": "#1d1d1a",
+        "al-semantic-color-content-on-success-weak": "rgba(29, 29, 26, 0.8)",
+        "al-semantic-color-content-on-success-weaker": "rgba(29, 29, 26, 0.64)",
         "al-semantic-color-content-on-warning": "#1d1d1a",
+        "al-semantic-color-content-on-warning-weak": "rgba(29, 29, 26, 0.8)",
+        "al-semantic-color-content-on-warning-weaker": "rgba(29, 29, 26, 0.64)",
         "al-semantic-color-content-on-danger": "#1d1d1a",
+        "al-semantic-color-content-on-danger-weak": "rgba(29, 29, 26, 0.8)",
+        "al-semantic-color-content-on-danger-weaker": "rgba(29, 29, 26, 0.64)",
+        "al-semantic-color-content-on-neutral": "#000000",
+        "al-semantic-color-content-on-neutral-weak": "rgba(0, 0, 0, 0.8)",
+        "al-semantic-color-content-on-neutral-weaker": "rgba(0, 0, 0, 0.64)",
+        "al-semantic-color-content-on-disabled": "#bdbbb2",
+        "al-semantic-color-content-on-disabled-weak": "rgba(189, 187, 178, 0.8)",
+        "al-semantic-color-content-on-disabled-weaker": "rgba(189, 187, 178, 0.64)",
         "al-semantic-color-content-secondary-weaker": "#3c3c35",
         "al-semantic-color-content-secondary": "#a5a399",
         "al-semantic-color-content-secondary-strong": "#7c7a70",
@@ -1100,6 +1164,8 @@
         "al-semantic-color-content-danger-strong": "#ff6d76",
         "al-semantic-color-content-danger-stronger": "#f5d2d4",
         "al-semantic-color-content-disabled": "#7c7a70",
+        "al-semantic-color-content-neutral": "#a5a399",
+        "al-semantic-color-content-strong": "#ffffff",
         "al-semantic-color-border-weak": "#3c3c35",
         "al-semantic-color-border": "#3c3c35",
         "al-semantic-color-border-strong": "#7c7a70",
@@ -1136,12 +1202,21 @@
         "al-semantic-color-border-danger-stronger": "#f5d2d4",
         "al-semantic-color-border-disabled": "#3c3c35",
         "al-semantic-color-border-focus-ring": "#8ea6ff",
+        "al-semantic-color-border-neutral": "#6f6b61",
+        "al-semantic-color-border-neutral-weak": "#3c3c35",
+        "al-semantic-color-border-weaker": "#1d1d1a",
         "al-semantic-color-shadow": "rgba(19, 19, 17, 0.6)",
         "al-semantic-color-shadow-strong": "rgba(19, 19, 17, 0.6)",
         "al-semantic-color-shadow-weak": "rgba(213, 211, 204, 0.3)",
         "al-semantic-color-shadow-neutral": "rgba(255, 255, 255, 0.3)",
         "al-semantic-color-shadow-primary": "rgba(233, 238, 252, 0.3)",
         "al-semantic-color-shadow-secondary": "rgba(245, 238, 224, 0.3)",
+        "al-semantic-color-shadow-box-drop": "rgba(19, 19, 17, 0.6)",
+        "al-semantic-color-shadow-box-drop-sm": "rgba(213, 211, 204, 0.3)",
+        "al-semantic-color-shadow-box-drop-md": "rgba(19, 19, 17, 0.6)",
+        "al-semantic-color-shadow-box-inner": "rgba(213, 211, 204, 0.3)",
+        "al-semantic-color-shadow-text-drop": "rgba(19, 19, 17, 0.6)",
+        "al-semantic-color-shadow-text-inner": "rgba(213, 211, 204, 0.3)",
         "al-semantic-color-data-viz-categorical-1": "#2e5ce6",
         "al-semantic-color-data-viz-categorical-2": "#d95926",
         "al-semantic-color-data-viz-categorical-3": "#199e70",
@@ -1161,7 +1236,11 @@
         "al-semantic-color-interaction-hover": "rgba(255, 255, 255, 0.05)",
         "al-semantic-color-interaction-hover-weak": "rgba(0, 0, 0, 0.2)",
         "al-semantic-color-interaction-pressed": "rgba(255, 255, 255, 0.2)",
-        "al-semantic-color-interaction-pressed-weak": "rgba(0, 0, 0, 0.3)"
+        "al-semantic-color-interaction-pressed-weak": "rgba(0, 0, 0, 0.3)",
+        "al-semantic-color-layer-base": "#131311",
+        "al-semantic-color-layer-raised": "#1d1d1a",
+        "al-semantic-color-layer-control": "#1d1d1a",
+        "al-semantic-color-layer-overlay": "#1d1d1a"
       },
       "altitude:light": {
         "al-semantic-color-background-weaker": "#ffffff",
@@ -1200,9 +1279,20 @@
         "al-semantic-color-background-danger-strong": "#bf323c",
         "al-semantic-color-background-danger-stronger": "#bf323c",
         "al-semantic-color-background-disabled": "#d5d3cc",
+        "al-semantic-color-background-disabled-weak": "#f1f0ea",
+        "al-semantic-color-background-disabled-weaker": "#f8f7f4",
+        "al-semantic-color-background-neutral": "#6f6b61",
+        "al-semantic-color-background-neutral-weak": "#d5d3cc",
+        "al-semantic-color-background-neutral-weaker": "#f1f0ea",
+        "al-semantic-color-background-accent": "#2450cc",
+        "al-semantic-color-background-gradient-start": "#ffffff",
+        "al-semantic-color-background-gradient-stop": "#f1f0ea",
         "al-semantic-color-transparent-weak": "rgba(255, 255, 255, 0.1)",
         "al-semantic-color-transparent-none": "rgba(0, 0, 0, 0)",
         "al-semantic-color-transparent-backdrop": "rgba(19, 19, 17, 0.6)",
+        "al-semantic-color-transparent-weaker": "rgba(255, 255, 255, 0.05)",
+        "al-semantic-color-transparent-strong": "rgba(255, 255, 255, 0.2)",
+        "al-semantic-color-transparent-stronger": "rgba(255, 255, 255, 0.4)",
         "al-semantic-color-content-weak": "#6f6b61",
         "al-semantic-color-content": "#1d1d1a",
         "al-semantic-color-content-weaker": "#6f6b61",
@@ -1211,11 +1301,29 @@
         "al-semantic-color-content-primary-strong": "#2450cc",
         "al-semantic-color-content-primary-stronger": "#2b3a63",
         "al-semantic-color-content-on-primary": "#ffffff",
+        "al-semantic-color-content-on-primary-weak": "rgba(255, 255, 255, 0.8)",
+        "al-semantic-color-content-on-primary-weaker": "rgba(255, 255, 255, 0.64)",
         "al-semantic-color-content-on-secondary": "#ffffff",
+        "al-semantic-color-content-on-secondary-weak": "rgba(255, 255, 255, 0.8)",
+        "al-semantic-color-content-on-secondary-weaker": "rgba(255, 255, 255, 0.64)",
         "al-semantic-color-content-on-info": "#ffffff",
+        "al-semantic-color-content-on-info-weak": "rgba(255, 255, 255, 0.8)",
+        "al-semantic-color-content-on-info-weaker": "rgba(255, 255, 255, 0.64)",
         "al-semantic-color-content-on-success": "#ffffff",
+        "al-semantic-color-content-on-success-weak": "rgba(255, 255, 255, 0.8)",
+        "al-semantic-color-content-on-success-weaker": "rgba(255, 255, 255, 0.64)",
         "al-semantic-color-content-on-warning": "#1d1d1a",
+        "al-semantic-color-content-on-warning-weak": "rgba(29, 29, 26, 0.8)",
+        "al-semantic-color-content-on-warning-weaker": "rgba(29, 29, 26, 0.64)",
         "al-semantic-color-content-on-danger": "#ffffff",
+        "al-semantic-color-content-on-danger-weak": "rgba(255, 255, 255, 0.8)",
+        "al-semantic-color-content-on-danger-weaker": "rgba(255, 255, 255, 0.64)",
+        "al-semantic-color-content-on-neutral": "#ffffff",
+        "al-semantic-color-content-on-neutral-weak": "rgba(255, 255, 255, 0.8)",
+        "al-semantic-color-content-on-neutral-weaker": "rgba(255, 255, 255, 0.64)",
+        "al-semantic-color-content-on-disabled": "#3c3c35",
+        "al-semantic-color-content-on-disabled-weak": "rgba(60, 60, 53, 0.8)",
+        "al-semantic-color-content-on-disabled-weaker": "rgba(60, 60, 53, 0.64)",
         "al-semantic-color-content-secondary-weaker": "#f1f0ea",
         "al-semantic-color-content-secondary": "#6f6b61",
         "al-semantic-color-content-secondary-strong": "#a5a399",
@@ -1237,6 +1345,8 @@
         "al-semantic-color-content-danger-strong": "#bf323c",
         "al-semantic-color-content-danger-stronger": "#4d2327",
         "al-semantic-color-content-disabled": "#a5a399",
+        "al-semantic-color-content-neutral": "#3c3c35",
+        "al-semantic-color-content-strong": "#000000",
         "al-semantic-color-border-weak": "#d5d3cc",
         "al-semantic-color-border": "#d5d3cc",
         "al-semantic-color-border-strong": "#7c7a70",
@@ -1273,12 +1383,21 @@
         "al-semantic-color-border-danger-stronger": "#bf323c",
         "al-semantic-color-border-disabled": "#d5d3cc",
         "al-semantic-color-border-focus-ring": "#2e5ce6",
+        "al-semantic-color-border-neutral": "#6f6b61",
+        "al-semantic-color-border-neutral-weak": "#bdbbb2",
+        "al-semantic-color-border-weaker": "#f1f0ea",
         "al-semantic-color-shadow": "rgba(19, 19, 17, 0.3)",
         "al-semantic-color-shadow-strong": "rgba(19, 19, 17, 0.6)",
         "al-semantic-color-shadow-weak": "rgba(213, 211, 204, 0.3)",
         "al-semantic-color-shadow-neutral": "rgba(19, 19, 17, 0.3)",
         "al-semantic-color-shadow-primary": "rgba(14, 24, 52, 0.3)",
         "al-semantic-color-shadow-secondary": "rgba(25, 19, 6, 0.3)",
+        "al-semantic-color-shadow-box-drop": "rgba(19, 19, 17, 0.3)",
+        "al-semantic-color-shadow-box-drop-sm": "rgba(213, 211, 204, 0.3)",
+        "al-semantic-color-shadow-box-drop-md": "rgba(19, 19, 17, 0.6)",
+        "al-semantic-color-shadow-box-inner": "rgba(213, 211, 204, 0.3)",
+        "al-semantic-color-shadow-text-drop": "rgba(19, 19, 17, 0.3)",
+        "al-semantic-color-shadow-text-inner": "rgba(213, 211, 204, 0.3)",
         "al-semantic-color-data-viz-categorical-1": "#2e5ce6",
         "al-semantic-color-data-viz-categorical-2": "#d95926",
         "al-semantic-color-data-viz-categorical-3": "#1baf7a",
@@ -1298,7 +1417,11 @@
         "al-semantic-color-interaction-hover": "rgba(0, 0, 0, 0.05)",
         "al-semantic-color-interaction-hover-weak": "rgba(255, 255, 255, 0.2)",
         "al-semantic-color-interaction-pressed": "rgba(0, 0, 0, 0.1)",
-        "al-semantic-color-interaction-pressed-weak": "rgba(255, 255, 255, 0.3)"
+        "al-semantic-color-interaction-pressed-weak": "rgba(255, 255, 255, 0.3)",
+        "al-semantic-color-layer-base": "#f8f7f4",
+        "al-semantic-color-layer-raised": "#f1f0ea",
+        "al-semantic-color-layer-control": "#f1f0ea",
+        "al-semantic-color-layer-overlay": "#f1f0ea"
       },
       "southleft:dark": {
         "al-semantic-color-background-weaker": "#000000",
@@ -1337,9 +1460,20 @@
         "al-semantic-color-background-danger-strong": "#ff8b92",
         "al-semantic-color-background-danger-stronger": "#f5d2d4",
         "al-semantic-color-background-disabled": "#4a453a",
+        "al-semantic-color-background-disabled-weak": "#322e26",
+        "al-semantic-color-background-disabled-weaker": "#232019",
+        "al-semantic-color-background-neutral": "#cfc9bc",
+        "al-semantic-color-background-neutral-weak": "#322e26",
+        "al-semantic-color-background-neutral-weaker": "#232019",
+        "al-semantic-color-background-accent": "#ff7152",
+        "al-semantic-color-background-gradient-start": "#232019",
+        "al-semantic-color-background-gradient-stop": "#000000",
         "al-semantic-color-transparent-weak": "rgba(253, 252, 250, 0.1)",
         "al-semantic-color-transparent-none": "rgba(0, 0, 0, 0)",
         "al-semantic-color-transparent-backdrop": "rgba(24, 23, 20, 0.8)",
+        "al-semantic-color-transparent-weaker": "rgba(253, 252, 250, 0.05)",
+        "al-semantic-color-transparent-strong": "rgba(253, 252, 250, 0.2)",
+        "al-semantic-color-transparent-stronger": "rgba(253, 252, 250, 0.4)",
         "al-semantic-color-content-weak": "#a49981",
         "al-semantic-color-content": "#fdfcfa",
         "al-semantic-color-content-weaker": "#cfc9bc",
@@ -1348,11 +1482,29 @@
         "al-semantic-color-content-primary-strong": "#ff7152",
         "al-semantic-color-content-primary-stronger": "#ffb8a8",
         "al-semantic-color-content-on-primary": "#1f0600",
+        "al-semantic-color-content-on-primary-weak": "rgba(31, 6, 0, 0.8)",
+        "al-semantic-color-content-on-primary-weaker": "rgba(31, 6, 0, 0.64)",
         "al-semantic-color-content-on-secondary": "#322e26",
+        "al-semantic-color-content-on-secondary-weak": "rgba(50, 46, 38, 0.8)",
+        "al-semantic-color-content-on-secondary-weaker": "rgba(50, 46, 38, 0.64)",
         "al-semantic-color-content-on-info": "#1f0600",
+        "al-semantic-color-content-on-info-weak": "rgba(31, 6, 0, 0.8)",
+        "al-semantic-color-content-on-info-weaker": "rgba(31, 6, 0, 0.64)",
         "al-semantic-color-content-on-success": "#322e26",
+        "al-semantic-color-content-on-success-weak": "rgba(50, 46, 38, 0.8)",
+        "al-semantic-color-content-on-success-weaker": "rgba(50, 46, 38, 0.64)",
         "al-semantic-color-content-on-warning": "#322e26",
+        "al-semantic-color-content-on-warning-weak": "rgba(50, 46, 38, 0.8)",
+        "al-semantic-color-content-on-warning-weaker": "rgba(50, 46, 38, 0.64)",
         "al-semantic-color-content-on-danger": "#322e26",
+        "al-semantic-color-content-on-danger-weak": "rgba(50, 46, 38, 0.8)",
+        "al-semantic-color-content-on-danger-weaker": "rgba(50, 46, 38, 0.64)",
+        "al-semantic-color-content-on-neutral": "#000000",
+        "al-semantic-color-content-on-neutral-weak": "rgba(0, 0, 0, 0.8)",
+        "al-semantic-color-content-on-neutral-weaker": "rgba(0, 0, 0, 0.64)",
+        "al-semantic-color-content-on-disabled": "#d8d4cb",
+        "al-semantic-color-content-on-disabled-weak": "rgba(216, 212, 203, 0.8)",
+        "al-semantic-color-content-on-disabled-weaker": "rgba(216, 212, 203, 0.64)",
         "al-semantic-color-content-secondary-weaker": "#4a453a",
         "al-semantic-color-content-secondary": "#cfc9bc",
         "al-semantic-color-content-secondary-strong": "#a49981",
@@ -1374,6 +1526,8 @@
         "al-semantic-color-content-danger-strong": "#ff6d76",
         "al-semantic-color-content-danger-stronger": "#f5d2d4",
         "al-semantic-color-content-disabled": "#a49981",
+        "al-semantic-color-content-neutral": "#cfc9bc",
+        "al-semantic-color-content-strong": "#fdfcfa",
         "al-semantic-color-border-weak": "#4a453a",
         "al-semantic-color-border": "#4a453a",
         "al-semantic-color-border-strong": "#a49981",
@@ -1410,12 +1564,21 @@
         "al-semantic-color-border-danger-stronger": "#f5d2d4",
         "al-semantic-color-border-disabled": "#4a453a",
         "al-semantic-color-border-focus-ring": "#f05735",
+        "al-semantic-color-border-neutral": "#5f5747",
+        "al-semantic-color-border-neutral-weak": "#4a453a",
+        "al-semantic-color-border-weaker": "#322e26",
         "al-semantic-color-shadow": "rgba(226, 224, 218, 0.3)",
         "al-semantic-color-shadow-strong": "rgba(24, 23, 20, 0.6)",
         "al-semantic-color-shadow-weak": "rgba(226, 224, 218, 0.3)",
         "al-semantic-color-shadow-neutral": "rgba(253, 252, 250, 0.3)",
         "al-semantic-color-shadow-primary": "rgba(255, 222, 214, 0.3)",
         "al-semantic-color-shadow-secondary": "rgba(245, 238, 224, 0.3)",
+        "al-semantic-color-shadow-box-drop": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-box-drop-sm": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-box-drop-md": "rgba(24, 23, 20, 0.6)",
+        "al-semantic-color-shadow-box-inner": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-text-drop": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-text-inner": "rgba(226, 224, 218, 0.3)",
         "al-semantic-color-data-viz-categorical-1": "#f05735",
         "al-semantic-color-data-viz-categorical-2": "#3987e5",
         "al-semantic-color-data-viz-categorical-3": "#199e70",
@@ -1435,7 +1598,11 @@
         "al-semantic-color-interaction-hover": "rgba(253, 252, 250, 0.05)",
         "al-semantic-color-interaction-hover-weak": "rgba(0, 0, 0, 0.2)",
         "al-semantic-color-interaction-pressed": "rgba(253, 252, 250, 0.2)",
-        "al-semantic-color-interaction-pressed-weak": "rgba(0, 0, 0, 0.3)"
+        "al-semantic-color-interaction-pressed-weak": "rgba(0, 0, 0, 0.3)",
+        "al-semantic-color-layer-base": "#181714",
+        "al-semantic-color-layer-raised": "#232019",
+        "al-semantic-color-layer-control": "#232019",
+        "al-semantic-color-layer-overlay": "#232019"
       },
       "southleft:light": {
         "al-semantic-color-background-weaker": "#fdfcfa",
@@ -1474,9 +1641,20 @@
         "al-semantic-color-background-danger-strong": "#bf323c",
         "al-semantic-color-background-danger-stronger": "#bf323c",
         "al-semantic-color-background-disabled": "#e2e0da",
+        "al-semantic-color-background-disabled-weak": "#f3f1eb",
+        "al-semantic-color-background-disabled-weaker": "#f8f6f2",
+        "al-semantic-color-background-neutral": "#5f5747",
+        "al-semantic-color-background-neutral-weak": "#e2e0da",
+        "al-semantic-color-background-neutral-weaker": "#f3f1eb",
+        "al-semantic-color-background-accent": "#eb2b00",
+        "al-semantic-color-background-gradient-start": "#fdfcfa",
+        "al-semantic-color-background-gradient-stop": "#f3f1eb",
         "al-semantic-color-transparent-weak": "rgba(253, 252, 250, 0.1)",
         "al-semantic-color-transparent-none": "rgba(0, 0, 0, 0)",
         "al-semantic-color-transparent-backdrop": "rgba(24, 23, 20, 0.6)",
+        "al-semantic-color-transparent-weaker": "rgba(253, 252, 250, 0.05)",
+        "al-semantic-color-transparent-strong": "rgba(253, 252, 250, 0.2)",
+        "al-semantic-color-transparent-stronger": "rgba(253, 252, 250, 0.4)",
         "al-semantic-color-content-weak": "#5f5747",
         "al-semantic-color-content": "#181714",
         "al-semantic-color-content-weaker": "#5f5747",
@@ -1485,11 +1663,29 @@
         "al-semantic-color-content-primary-strong": "#ff7152",
         "al-semantic-color-content-primary-stronger": "#751600",
         "al-semantic-color-content-on-primary": "#1f0600",
+        "al-semantic-color-content-on-primary-weak": "rgba(253, 252, 250, 0.8)",
+        "al-semantic-color-content-on-primary-weaker": "rgba(253, 252, 250, 0.64)",
         "al-semantic-color-content-on-secondary": "#fdfcfa",
+        "al-semantic-color-content-on-secondary-weak": "rgba(253, 252, 250, 0.8)",
+        "al-semantic-color-content-on-secondary-weaker": "rgba(253, 252, 250, 0.64)",
         "al-semantic-color-content-on-info": "#fdfcfa",
+        "al-semantic-color-content-on-info-weak": "rgba(253, 252, 250, 0.8)",
+        "al-semantic-color-content-on-info-weaker": "rgba(253, 252, 250, 0.64)",
         "al-semantic-color-content-on-success": "#fdfcfa",
+        "al-semantic-color-content-on-success-weak": "rgba(253, 252, 250, 0.8)",
+        "al-semantic-color-content-on-success-weaker": "rgba(253, 252, 250, 0.64)",
         "al-semantic-color-content-on-warning": "#322e26",
+        "al-semantic-color-content-on-warning-weak": "rgba(50, 46, 38, 0.8)",
+        "al-semantic-color-content-on-warning-weaker": "rgba(50, 46, 38, 0.64)",
         "al-semantic-color-content-on-danger": "#fdfcfa",
+        "al-semantic-color-content-on-danger-weak": "rgba(253, 252, 250, 0.8)",
+        "al-semantic-color-content-on-danger-weaker": "rgba(253, 252, 250, 0.64)",
+        "al-semantic-color-content-on-neutral": "#fdfcfa",
+        "al-semantic-color-content-on-neutral-weak": "rgba(253, 252, 250, 0.8)",
+        "al-semantic-color-content-on-neutral-weaker": "rgba(253, 252, 250, 0.64)",
+        "al-semantic-color-content-on-disabled": "#4a453a",
+        "al-semantic-color-content-on-disabled-weak": "rgba(74, 69, 58, 0.8)",
+        "al-semantic-color-content-on-disabled-weaker": "rgba(74, 69, 58, 0.64)",
         "al-semantic-color-content-secondary-weaker": "#f3f1eb",
         "al-semantic-color-content-secondary": "#5f5747",
         "al-semantic-color-content-secondary-strong": "#cfc9bc",
@@ -1511,6 +1707,8 @@
         "al-semantic-color-content-danger-strong": "#bf323c",
         "al-semantic-color-content-danger-stronger": "#4d2327",
         "al-semantic-color-content-disabled": "#cfc9bc",
+        "al-semantic-color-content-neutral": "#4a453a",
+        "al-semantic-color-content-strong": "#000000",
         "al-semantic-color-border-weak": "#cfc9bc",
         "al-semantic-color-border": "#cfc9bc",
         "al-semantic-color-border-strong": "#4a453a",
@@ -1547,12 +1745,21 @@
         "al-semantic-color-border-danger-stronger": "#bf323c",
         "al-semantic-color-border-disabled": "#e2e0da",
         "al-semantic-color-border-focus-ring": "#f05735",
+        "al-semantic-color-border-neutral": "#5f5747",
+        "al-semantic-color-border-neutral-weak": "#d8d4cb",
+        "al-semantic-color-border-weaker": "#f3f1eb",
         "al-semantic-color-shadow": "rgba(226, 224, 218, 0.3)",
         "al-semantic-color-shadow-strong": "rgba(24, 23, 20, 0.6)",
         "al-semantic-color-shadow-weak": "rgba(226, 224, 218, 0.3)",
         "al-semantic-color-shadow-neutral": "rgba(24, 23, 20, 0.3)",
         "al-semantic-color-shadow-primary": "rgba(31, 6, 0, 0.3)",
         "al-semantic-color-shadow-secondary": "rgba(25, 19, 6, 0.3)",
+        "al-semantic-color-shadow-box-drop": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-box-drop-sm": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-box-drop-md": "rgba(24, 23, 20, 0.6)",
+        "al-semantic-color-shadow-box-inner": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-text-drop": "rgba(226, 224, 218, 0.3)",
+        "al-semantic-color-shadow-text-inner": "rgba(226, 224, 218, 0.3)",
         "al-semantic-color-data-viz-categorical-1": "#f05735",
         "al-semantic-color-data-viz-categorical-2": "#2a78d6",
         "al-semantic-color-data-viz-categorical-3": "#1baf7a",
@@ -1572,7 +1779,11 @@
         "al-semantic-color-interaction-hover": "rgba(0, 0, 0, 0.05)",
         "al-semantic-color-interaction-hover-weak": "rgba(253, 252, 250, 0.2)",
         "al-semantic-color-interaction-pressed": "rgba(0, 0, 0, 0.1)",
-        "al-semantic-color-interaction-pressed-weak": "rgba(253, 252, 250, 0.3)"
+        "al-semantic-color-interaction-pressed-weak": "rgba(253, 252, 250, 0.3)",
+        "al-semantic-color-layer-base": "#f8f6f2",
+        "al-semantic-color-layer-raised": "#f3f1eb",
+        "al-semantic-color-layer-control": "#f3f1eb",
+        "al-semantic-color-layer-overlay": "#f3f1eb"
       }
     },
     "collapsedLadders": {
@@ -1624,46 +1835,26 @@
           "distinctValues": 4
         },
         {
-          "ladder": "al-semantic-color-border",
-          "surface": "border",
-          "role": "neutral",
-          "present": [
-            "weak",
-            "@",
-            "strong",
-            "stronger"
-          ],
-          "collisions": [
-            {
-              "steps": [
-                "weak",
-                "@"
-              ],
-              "value": "#3c3c35"
-            }
-          ],
-          "rungs": 4,
-          "distinctValues": 3
-        },
-        {
           "ladder": "al-semantic-color-content",
           "surface": "content",
           "role": "neutral",
           "present": [
             "weaker",
             "weak",
-            "@"
+            "@",
+            "strong"
           ],
           "collisions": [
             {
               "steps": [
                 "weaker",
-                "weak"
+                "weak",
+                "@"
               ],
               "value": "#a5a399"
             }
           ],
-          "rungs": 3,
+          "rungs": 4,
           "distinctValues": 2
         },
         {
@@ -1734,6 +1925,29 @@
         }
       ],
       "altitude:light": [
+        {
+          "ladder": "al-semantic-color-background",
+          "surface": "background",
+          "role": "neutral",
+          "present": [
+            "weaker",
+            "weak",
+            "@",
+            "strong",
+            "stronger"
+          ],
+          "collisions": [
+            {
+              "steps": [
+                "weak",
+                "strong"
+              ],
+              "value": "#d5d3cc"
+            }
+          ],
+          "rungs": 5,
+          "distinctValues": 4
+        },
         {
           "ladder": "al-semantic-color-background-danger",
           "surface": "background",
@@ -1868,6 +2082,7 @@
           "surface": "border",
           "role": "neutral",
           "present": [
+            "weaker",
             "weak",
             "@",
             "strong",
@@ -1876,14 +2091,14 @@
           "collisions": [
             {
               "steps": [
-                "weak",
-                "@"
+                "@",
+                "stronger"
               ],
-              "value": "#d5d3cc"
+              "value": "#6f6b61"
             }
           ],
-          "rungs": 4,
-          "distinctValues": 3
+          "rungs": 5,
+          "distinctValues": 4
         },
         {
           "ladder": "al-semantic-color-content",
@@ -1892,7 +2107,8 @@
           "present": [
             "weaker",
             "weak",
-            "@"
+            "@",
+            "strong"
           ],
           "collisions": [
             {
@@ -1903,8 +2119,8 @@
               "value": "#6f6b61"
             }
           ],
-          "rungs": 3,
-          "distinctValues": 2
+          "rungs": 4,
+          "distinctValues": 3
         },
         {
           "ladder": "al-semantic-color-content-primary",
@@ -1931,6 +2147,29 @@
       ],
       "southleft:dark": [
         {
+          "ladder": "al-semantic-color-background",
+          "surface": "background",
+          "role": "neutral",
+          "present": [
+            "weaker",
+            "weak",
+            "@",
+            "strong",
+            "stronger"
+          ],
+          "collisions": [
+            {
+              "steps": [
+                "weak",
+                "strong"
+              ],
+              "value": "#322e26"
+            }
+          ],
+          "rungs": 5,
+          "distinctValues": 4
+        },
+        {
           "ladder": "al-semantic-color-background-info",
           "surface": "background",
           "role": "info",
@@ -1954,22 +2193,22 @@
           "distinctValues": 4
         },
         {
-          "ladder": "al-semantic-color-border",
-          "surface": "border",
+          "ladder": "al-semantic-color-content",
+          "surface": "content",
           "role": "neutral",
           "present": [
+            "weaker",
             "weak",
             "@",
-            "strong",
-            "stronger"
+            "strong"
           ],
           "collisions": [
             {
               "steps": [
-                "weak",
+                "weaker",
                 "@"
               ],
-              "value": "#4a453a"
+              "value": "#cfc9bc"
             }
           ],
           "rungs": 4,
@@ -2044,6 +2283,29 @@
       ],
       "southleft:light": [
         {
+          "ladder": "al-semantic-color-background",
+          "surface": "background",
+          "role": "neutral",
+          "present": [
+            "weaker",
+            "weak",
+            "@",
+            "strong",
+            "stronger"
+          ],
+          "collisions": [
+            {
+              "steps": [
+                "weak",
+                "strong"
+              ],
+              "value": "#e2e0da"
+            }
+          ],
+          "rungs": 5,
+          "distinctValues": 4
+        },
+        {
           "ladder": "al-semantic-color-background-danger",
           "surface": "background",
           "role": "danger",
@@ -2173,35 +2435,14 @@
           "distinctValues": 4
         },
         {
-          "ladder": "al-semantic-color-border",
-          "surface": "border",
-          "role": "neutral",
-          "present": [
-            "weak",
-            "@",
-            "strong",
-            "stronger"
-          ],
-          "collisions": [
-            {
-              "steps": [
-                "weak",
-                "@"
-              ],
-              "value": "#cfc9bc"
-            }
-          ],
-          "rungs": 4,
-          "distinctValues": 3
-        },
-        {
           "ladder": "al-semantic-color-content",
           "surface": "content",
           "role": "neutral",
           "present": [
             "weaker",
             "weak",
-            "@"
+            "@",
+            "strong"
           ],
           "collisions": [
             {
@@ -2212,8 +2453,8 @@
               "value": "#5f5747"
             }
           ],
-          "rungs": 3,
-          "distinctValues": 2
+          "rungs": 4,
+          "distinctValues": 3
         }
       ]
     },
@@ -2353,6 +2594,52 @@
           "southleft:light": {
             "ratio": 4.44,
             "passes": false
+          }
+        }
+      },
+      "al-semantic-color-content-on-neutral": {
+        "fill": "al-semantic-color-background-neutral",
+        "min": 4.5,
+        "misleadingName": false,
+        "byScope": {
+          "altitude:dark": {
+            "ratio": 8.3,
+            "passes": true
+          },
+          "altitude:light": {
+            "ratio": 5.31,
+            "passes": true
+          },
+          "southleft:dark": {
+            "ratio": 12.73,
+            "passes": true
+          },
+          "southleft:light": {
+            "ratio": 6.96,
+            "passes": true
+          }
+        }
+      },
+      "al-semantic-color-content-on-disabled": {
+        "fill": "al-semantic-color-background-disabled",
+        "min": 4.5,
+        "misleadingName": false,
+        "byScope": {
+          "altitude:dark": {
+            "ratio": 5.78,
+            "passes": true
+          },
+          "altitude:light": {
+            "ratio": 7.42,
+            "passes": true
+          },
+          "southleft:dark": {
+            "ratio": 6.44,
+            "passes": true
+          },
+          "southleft:light": {
+            "ratio": 7.22,
+            "passes": true
           }
         }
       }
@@ -5665,6 +5952,11 @@
         "description": "Background fill for the neutral role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #f1f0ea in light and #1d1d1a in dark."
       },
       {
+        "name": "--al-semantic-color-background-accent",
+        "value": "var(--al-primitive-color-brand-primary-400)",
+        "description": "Background fill for the accent role at emphasis step 1 of 1 (@); resolves to #2450cc in light and #8ea6ff in dark."
+      },
+      {
         "name": "--al-semantic-color-background-danger",
         "value": "var(--al-primitive-color-utility-danger-400)",
         "description": "Background fill for the danger role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #d63d47 in light and #ff6d76 in dark."
@@ -5692,7 +5984,27 @@
       {
         "name": "--al-semantic-color-background-disabled",
         "value": "var(--al-primitive-color-neutral-dark-700)",
-        "description": "Background fill for the disabled role at emphasis step 1 of 1 (@); resolves to #d5d3cc in light and #3c3c35 in dark."
+        "description": "Background fill for the disabled role at emphasis step 3 of 3 (weaker → weak → @); resolves to #d5d3cc in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-disabled-weak",
+        "value": "var(--al-primitive-color-neutral-dark-800)",
+        "description": "Background fill for the disabled role at emphasis step 2 of 3 (weaker → weak → @); resolves to #f1f0ea in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-disabled-weaker",
+        "value": "var(--al-primitive-color-neutral-dark-900)",
+        "description": "Background fill for the disabled role at emphasis step 1 of 3 (weaker → weak → @); resolves to #f8f7f4 in light and #181816 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-gradient-start",
+        "value": "var(--al-primitive-color-neutral-dark-900)",
+        "description": "Background fill for the gradient-start role at emphasis step 1 of 1 (@); resolves to #ffffff in light and #181816 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-gradient-stop",
+        "value": "var(--al-primitive-color-neutral-dark-1000)",
+        "description": "Background fill for the gradient-stop role at emphasis step 1 of 1 (@); resolves to #f1f0ea in light and #000000 in dark."
       },
       {
         "name": "--al-semantic-color-background-info",
@@ -5718,6 +6030,21 @@
         "name": "--al-semantic-color-background-info-weaker",
         "value": "var(--al-primitive-color-brand-primary-800)",
         "description": "Background fill for the info role at emphasis step 1 of 5 (weaker → weak → @ → strong → stronger); resolves to #e9eefc in light and #2b3a63 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
+      },
+      {
+        "name": "--al-semantic-color-background-neutral",
+        "value": "var(--al-primitive-color-neutral-dark-400)",
+        "description": "Background fill for the neutral role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #6f6b61 in light and #a5a399 in dark."
+      },
+      {
+        "name": "--al-semantic-color-background-neutral-weak",
+        "value": "var(--al-primitive-color-neutral-dark-800)",
+        "description": "Background fill for the neutral role at emphasis step 2 of 5 (weaker → weak → @ → strong → stronger); resolves to #d5d3cc in light and #1d1d1a in dark; in dark it is the SAME value as \"@\", so stepping between them changes nothing; in light it is the SAME value as \"strong\", so stepping between them changes nothing."
+      },
+      {
+        "name": "--al-semantic-color-background-neutral-weaker",
+        "value": "var(--al-primitive-color-neutral-dark-900)",
+        "description": "Background fill for the neutral role at emphasis step 1 of 5 (weaker → weak → @ → strong → stronger); resolves to #f1f0ea in light and #181816 in dark; in light it is the SAME value as \"@\", so stepping between them changes nothing."
       },
       {
         "name": "--al-semantic-color-background-primary",
@@ -5844,7 +6171,7 @@
       {
         "name": "--al-semantic-color-border",
         "value": "var(--al-primitive-color-neutral-dark-700)",
-        "description": "Border/stroke colour for the neutral role at emphasis step 2 of 4 (weak → @ → strong → stronger); resolves to #d5d3cc in light and #3c3c35 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
+        "description": "Border/stroke colour for the neutral role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #d5d3cc in light and #3c3c35 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
       },
       {
         "name": "--al-semantic-color-border-danger",
@@ -5907,6 +6234,16 @@
         "description": "Border/stroke colour for the info role at emphasis step 1 of 5 (weaker → weak → @ → strong → stronger); resolves to #e9eefc in light and #0e1834 in dark."
       },
       {
+        "name": "--al-semantic-color-border-neutral",
+        "value": "var(--al-primitive-color-neutral-dark-600)",
+        "description": "Border/stroke colour for the neutral role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #6f6b61 in light and dark alike; in light it is the SAME value as \"stronger\", so stepping between them changes nothing."
+      },
+      {
+        "name": "--al-semantic-color-border-neutral-weak",
+        "value": "var(--al-primitive-color-neutral-dark-700)",
+        "description": "Border/stroke colour for the neutral role at emphasis step 2 of 5 (weaker → weak → @ → strong → stronger); resolves to #bdbbb2 in light and #3c3c35 in dark; in dark it is the SAME value as \"@\", so stepping between them changes nothing."
+      },
+      {
         "name": "--al-semantic-color-border-primary",
         "value": "var(--al-primitive-color-brand-primary-400)",
         "description": "Border/stroke colour for the primary role at emphasis step 3 of 5 (weaker → weak → @ → strong → stronger); resolves to #2e5ce6 in light and #8ea6ff in dark."
@@ -5959,12 +6296,12 @@
       {
         "name": "--al-semantic-color-border-strong",
         "value": "var(--al-primitive-color-neutral-dark-500)",
-        "description": "Border/stroke colour for the neutral role at emphasis step 3 of 4 (weak → @ → strong → stronger); resolves to #7c7a70 in light and dark alike."
+        "description": "Border/stroke colour for the neutral role at emphasis step 4 of 5 (weaker → weak → @ → strong → stronger); resolves to #7c7a70 in light and dark alike."
       },
       {
         "name": "--al-semantic-color-border-stronger",
         "value": "var(--al-primitive-color-neutral-dark-400)",
-        "description": "Border/stroke colour for the neutral role at emphasis step 4 of 4 (weak → @ → strong → stronger); resolves to #6f6b61 in light and #a5a399 in dark."
+        "description": "Border/stroke colour for the neutral role at emphasis step 5 of 5 (weaker → weak → @ → strong → stronger); resolves to #6f6b61 in light and #a5a399 in dark."
       },
       {
         "name": "--al-semantic-color-border-success",
@@ -6019,14 +6356,19 @@
       {
         "name": "--al-semantic-color-border-weak",
         "value": "var(--al-primitive-color-neutral-dark-700)",
-        "description": "Border/stroke colour for the neutral role at emphasis step 1 of 4 (weak → @ → strong → stronger); resolves to #d5d3cc in light and #3c3c35 in dark; in light and dark it is the SAME value as \"@\", so stepping between them changes nothing."
+        "description": "Border/stroke colour for the neutral role at emphasis step 2 of 5 (weaker → weak → @ → strong → stronger); resolves to #d5d3cc in light and #3c3c35 in dark; in light and dark it is the SAME value as \"@\", so stepping between them changes nothing."
+      },
+      {
+        "name": "--al-semantic-color-border-weaker",
+        "value": "var(--al-primitive-color-neutral-dark-800)",
+        "description": "Border/stroke colour for the neutral role at emphasis step 1 of 5 (weaker → weak → @ → strong → stronger); resolves to #f1f0ea in light and #1d1d1a in dark."
       }
     ],
     "semantic-color-content": [
       {
         "name": "--al-semantic-color-content",
         "value": "var(--al-primitive-color-neutral-dark-100)",
-        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 3 of 3 (weaker → weak → @); resolves to #1d1d1a in light and #f1f0ea in dark."
+        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 3 of 4 (weaker → weak → @ → strong); resolves to #1d1d1a in light and #f1f0ea in dark."
       },
       {
         "name": "--al-semantic-color-content-danger",
@@ -6074,34 +6416,129 @@
         "description": "Foreground (text/icon) colour for the info role at emphasis step 1 of 4 (weaker → @ → strong → stronger); resolves to #d4dff8 in light and #303d66 in dark."
       },
       {
+        "name": "--al-semantic-color-content-neutral",
+        "value": "var(--al-primitive-color-neutral-dark-400)",
+        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 3 of 4 (weaker → weak → @ → strong); resolves to #3c3c35 in light and #a5a399 in dark; in dark it is the SAME value as \"weaker\", so stepping between them changes nothing; in dark it is the SAME value as \"weak\", so stepping between them changes nothing."
+      },
+      {
         "name": "--al-semantic-color-content-on-danger",
         "value": "var(--al-primitive-color-neutral-dark-800)",
-        "description": "Foreground (text/icon) colour for the on-danger role at emphasis step 1 of 1 (@); resolves to #ffffff in light and #1d1d1a in dark; against al-semantic-color-background-danger that measures 4.55:1 in light and 6.20:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the on-danger role at emphasis step 3 of 3 (weaker → weak → @); resolves to #ffffff in light and #1d1d1a in dark; against al-semantic-color-background-danger that measures 4.55:1 in light and 6.20:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-danger-weak",
+        "value": "rgba(29, 29, 26, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-danger role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.8) in light and rgba(29, 29, 26, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-danger-weaker",
+        "value": "rgba(29, 29, 26, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-danger role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.64) in light and rgba(29, 29, 26, 0.64) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-disabled",
+        "value": "var(--al-primitive-color-neutral-dark-300)",
+        "description": "Foreground (text/icon) colour for the on-disabled role at emphasis step 3 of 3 (weaker → weak → @); resolves to #3c3c35 in light and #bdbbb2 in dark; against al-semantic-color-background-disabled that measures 7.42:1 in light and 5.78:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-disabled-weak",
+        "value": "rgba(189, 187, 178, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-disabled role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(60, 60, 53, 0.8) in light and rgba(189, 187, 178, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-disabled-weaker",
+        "value": "rgba(189, 187, 178, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-disabled role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(60, 60, 53, 0.64) in light and rgba(189, 187, 178, 0.64) in dark."
       },
       {
         "name": "--al-semantic-color-content-on-info",
         "value": "var(--al-primitive-color-brand-primary-900)",
-        "description": "Foreground (text/icon) colour for the on-info role at emphasis step 1 of 1 (@); resolves to #ffffff in light and #0e1834 in dark; against al-semantic-color-background-info that measures 5.54:1 in light and 7.55:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the on-info role at emphasis step 3 of 3 (weaker → weak → @); resolves to #ffffff in light and #0e1834 in dark; against al-semantic-color-background-info that measures 5.54:1 in light and 7.55:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-info-weak",
+        "value": "rgba(14, 24, 52, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-info role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.8) in light and rgba(14, 24, 52, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-info-weaker",
+        "value": "rgba(14, 24, 52, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-info role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.64) in light and rgba(14, 24, 52, 0.64) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-neutral",
+        "value": "var(--al-primitive-color-neutral-dark-1000)",
+        "description": "Foreground (text/icon) colour for the on-neutral role at emphasis step 3 of 3 (weaker → weak → @); resolves to #ffffff in light and #000000 in dark; against al-semantic-color-background-neutral that measures 5.31:1 in light and 8.30:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-neutral-weak",
+        "value": "rgba(0, 0, 0, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-neutral role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.8) in light and rgba(0, 0, 0, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-neutral-weaker",
+        "value": "rgba(0, 0, 0, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-neutral role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.64) in light and rgba(0, 0, 0, 0.64) in dark."
       },
       {
         "name": "--al-semantic-color-content-on-primary",
         "value": "var(--al-primitive-color-brand-primary-900)",
-        "description": "Foreground (text/icon) colour for the on-primary role at emphasis step 1 of 1 (@); resolves to #ffffff in light and #0e1834 in dark; against al-semantic-color-background-primary that measures 5.54:1 in light and 7.55:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the on-primary role at emphasis step 3 of 3 (weaker → weak → @); resolves to #ffffff in light and #0e1834 in dark; against al-semantic-color-background-primary that measures 5.54:1 in light and 7.55:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-primary-weak",
+        "value": "rgba(14, 24, 52, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-primary role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.8) in light and rgba(14, 24, 52, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-primary-weaker",
+        "value": "rgba(14, 24, 52, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-primary role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.64) in light and rgba(14, 24, 52, 0.64) in dark."
       },
       {
         "name": "--al-semantic-color-content-on-secondary",
         "value": "var(--al-primitive-color-neutral-dark-800)",
-        "description": "Foreground (text/icon) colour for the on-secondary role at emphasis step 1 of 1 (@); resolves to #ffffff in light and #1d1d1a in dark; against al-semantic-color-background-secondary that measures 16.90:1 in light and 14.80:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the on-secondary role at emphasis step 3 of 3 (weaker → weak → @); resolves to #ffffff in light and #1d1d1a in dark; against al-semantic-color-background-secondary that measures 16.90:1 in light and 14.80:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-secondary-weak",
+        "value": "rgba(29, 29, 26, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-secondary role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.8) in light and rgba(29, 29, 26, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-secondary-weaker",
+        "value": "rgba(29, 29, 26, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-secondary role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.64) in light and rgba(29, 29, 26, 0.64) in dark."
       },
       {
         "name": "--al-semantic-color-content-on-success",
         "value": "var(--al-primitive-color-neutral-dark-800)",
-        "description": "Foreground (text/icon) colour for the on-success role at emphasis step 1 of 1 (@); resolves to #ffffff in light and #1d1d1a in dark; against al-semantic-color-background-success that measures 5.31:1 in light and 9.33:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the on-success role at emphasis step 3 of 3 (weaker → weak → @); resolves to #ffffff in light and #1d1d1a in dark; against al-semantic-color-background-success that measures 5.31:1 in light and 9.33:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-success-weak",
+        "value": "rgba(29, 29, 26, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-success role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.8) in light and rgba(29, 29, 26, 0.8) in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-on-success-weaker",
+        "value": "rgba(29, 29, 26, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-success role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(255, 255, 255, 0.64) in light and rgba(29, 29, 26, 0.64) in dark."
       },
       {
         "name": "--al-semantic-color-content-on-warning",
         "value": "var(--al-primitive-color-neutral-dark-800)",
-        "description": "Foreground (text/icon) colour for the on-warning role at emphasis step 1 of 1 (@); resolves to #1d1d1a in light and dark alike; against al-semantic-color-background-warning that measures 9.57:1 in light and 9.57:1 in dark, clearing the 4.5:1 WCAG AA floor."
+        "description": "Foreground (text/icon) colour for the on-warning role at emphasis step 3 of 3 (weaker → weak → @); resolves to #1d1d1a in light and dark alike; against al-semantic-color-background-warning that measures 9.57:1 in light and 9.57:1 in dark, clearing the 4.5:1 WCAG AA floor."
+      },
+      {
+        "name": "--al-semantic-color-content-on-warning-weak",
+        "value": "rgba(29, 29, 26, 0.8)",
+        "description": "Foreground (text/icon) colour for the on-warning role at emphasis step 2 of 3 (weaker → weak → @); resolves to rgba(29, 29, 26, 0.8) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-content-on-warning-weaker",
+        "value": "rgba(29, 29, 26, 0.64)",
+        "description": "Foreground (text/icon) colour for the on-warning role at emphasis step 1 of 3 (weaker → weak → @); resolves to rgba(29, 29, 26, 0.64) in light and dark alike."
       },
       {
         "name": "--al-semantic-color-content-primary",
@@ -6142,6 +6579,11 @@
         "name": "--al-semantic-color-content-secondary-weaker",
         "value": "var(--al-primitive-color-neutral-dark-700)",
         "description": "Foreground (text/icon) colour for the secondary role at emphasis step 1 of 4 (weaker → @ → strong → stronger); resolves to #f1f0ea in light and #3c3c35 in dark."
+      },
+      {
+        "name": "--al-semantic-color-content-strong",
+        "value": "var(--al-primitive-color-neutral-dark-0)",
+        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 4 of 4 (weaker → weak → @ → strong); resolves to #000000 in light and #ffffff in dark."
       },
       {
         "name": "--al-semantic-color-content-success",
@@ -6186,12 +6628,12 @@
       {
         "name": "--al-semantic-color-content-weak",
         "value": "var(--al-primitive-color-neutral-dark-400)",
-        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 2 of 3 (weaker → weak → @); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"weaker\", so stepping between them changes nothing."
+        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 2 of 4 (weaker → weak → @ → strong); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"weaker\", so stepping between them changes nothing."
       },
       {
         "name": "--al-semantic-color-content-weaker",
         "value": "var(--al-primitive-color-neutral-dark-400)",
-        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 1 of 3 (weaker → weak → @); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
+        "description": "Foreground (text/icon) colour for the neutral role at emphasis step 1 of 4 (weaker → weak → @ → strong); resolves to #6f6b61 in light and #a5a399 in dark; in light and dark it is the SAME value as \"weak\", so stepping between them changes nothing."
       }
     ],
     "semantic-color-data": [
@@ -6298,11 +6740,53 @@
         "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.3) in light and rgba(0, 0, 0, 0.3) in dark."
       }
     ],
+    "semantic-color-layer": [
+      {
+        "name": "--al-semantic-color-layer-base",
+        "value": "var(--al-primitive-color-neutral-dark-950)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to #f8f7f4 in light and #131311 in dark."
+      },
+      {
+        "name": "--al-semantic-color-layer-control",
+        "value": "var(--al-primitive-color-neutral-dark-800)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-layer-overlay",
+        "value": "var(--al-primitive-color-neutral-dark-800)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #1d1d1a in dark."
+      },
+      {
+        "name": "--al-semantic-color-layer-raised",
+        "value": "var(--al-primitive-color-neutral-dark-800)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to #f1f0ea in light and #1d1d1a in dark."
+      }
+    ],
     "semantic-color-shadow": [
       {
         "name": "--al-semantic-color-shadow",
         "value": "rgba(19, 19, 17, 0.6)",
         "description": "Shadow colour for the neutral role at emphasis step 2 of 3 (weak → @ → strong); resolves to rgba(19, 19, 17, 0.3) in light and rgba(19, 19, 17, 0.6) in dark; in dark it is the SAME value as \"strong\", so stepping between them changes nothing."
+      },
+      {
+        "name": "--al-semantic-color-shadow-box-drop",
+        "value": "rgba(19, 19, 17, 0.6)",
+        "description": "Shadow colour for the box-drop role at emphasis step 1 of 1 (@); resolves to rgba(19, 19, 17, 0.3) in light and rgba(19, 19, 17, 0.6) in dark."
+      },
+      {
+        "name": "--al-semantic-color-shadow-box-drop-md",
+        "value": "rgba(19, 19, 17, 0.6)",
+        "description": "Shadow colour for the box-drop-md role at emphasis step 1 of 1 (@); resolves to rgba(19, 19, 17, 0.6) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-shadow-box-drop-sm",
+        "value": "rgba(213, 211, 204, 0.3)",
+        "description": "Shadow colour for the box-drop-sm role at emphasis step 1 of 1 (@); resolves to rgba(213, 211, 204, 0.3) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-shadow-box-inner",
+        "value": "rgba(213, 211, 204, 0.3)",
+        "description": "Shadow colour for the box-inner role at emphasis step 1 of 1 (@); resolves to rgba(213, 211, 204, 0.3) in light and dark alike."
       },
       {
         "name": "--al-semantic-color-shadow-neutral",
@@ -6325,6 +6809,16 @@
         "description": "Shadow colour for the neutral role at emphasis step 3 of 3 (weak → @ → strong); resolves to rgba(19, 19, 17, 0.6) in light and dark alike; in dark it is the SAME value as \"@\", so stepping between them changes nothing."
       },
       {
+        "name": "--al-semantic-color-shadow-text-drop",
+        "value": "rgba(19, 19, 17, 0.6)",
+        "description": "Shadow colour for the text-drop role at emphasis step 1 of 1 (@); resolves to rgba(19, 19, 17, 0.3) in light and rgba(19, 19, 17, 0.6) in dark."
+      },
+      {
+        "name": "--al-semantic-color-shadow-text-inner",
+        "value": "rgba(213, 211, 204, 0.3)",
+        "description": "Shadow colour for the text-inner role at emphasis step 1 of 1 (@); resolves to rgba(213, 211, 204, 0.3) in light and dark alike."
+      },
+      {
         "name": "--al-semantic-color-shadow-weak",
         "value": "rgba(213, 211, 204, 0.3)",
         "description": "Shadow colour for the neutral role at emphasis step 1 of 3 (weak → @ → strong); resolves to rgba(213, 211, 204, 0.3) in light and dark alike."
@@ -6342,9 +6836,24 @@
         "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to rgba(0, 0, 0, 0) in light and dark alike."
       },
       {
+        "name": "--al-semantic-color-transparent-strong",
+        "value": "rgba(255, 255, 255, 0.2)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.2) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-transparent-stronger",
+        "value": "rgba(255, 255, 255, 0.4)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.4) in light and dark alike."
+      },
+      {
         "name": "--al-semantic-color-transparent-weak",
         "value": "rgba(255, 255, 255, 0.1)",
         "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.1) in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-color-transparent-weaker",
+        "value": "rgba(255, 255, 255, 0.05)",
+        "description": "Color token in the semantic layer (tier 2), legal in color/background-color/background and 12 more; resolves to rgba(255, 255, 255, 0.05) in light and dark alike."
       }
     ],
     "semantic-effect-box": [

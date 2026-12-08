@@ -198,6 +198,7 @@ export const SCOPE_RULES = Object.freeze([
   { tier: 1, scopes: [], why: 'tier-1 primitive: consumed through a tier-2 alias, never bound directly' },
   // v3 semantic colour (.altitude/TOKEN-ARCHITECTURE.md § Colour). Same surfaces as v2.
   { prefix: 'semantic.color.background', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Legal CSS surface: background-color, background' },
+  { prefix: 'semantic.color.layer', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Mortar layers are surface fills: background-color, background' },
   { prefix: 'semantic.color.content', scopes: ['TEXT_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'Legal CSS surface: color, fill, stroke (text and icon glyphs)' },
   { prefix: 'semantic.color.border', scopes: ['STROKE_COLOR'], why: 'Legal CSS surface: border-color, border, outline-color (focus-ring included)' },
   { prefix: 'semantic.color.shadow', scopes: ['EFFECT_COLOR'], why: 'shadow tints the box-shadow composites embed' },

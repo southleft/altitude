@@ -511,7 +511,26 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
       // other tokens (a v3 shadow built from geometry primitives and a shadow
       // colour) keeps its resolved value, or it would collapse to one part.
       if (typeof origValue === 'string' && /^\{[^{}]+\}$/.test(origValue.trim()) && usesReferences(origValue)) {
-        const refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
+        let refs = getReferences(origValue, dictionary.tokens, { usesDtcg: true });
+        // A semantic colour naming another semantic colour (Mortar's layers
+        // and shadow casts) is written as the TEXT its target is written as,
+        // never var(target): the mode blocks restate only declarations whose
+        // text differs, and a var() chain declared on :root would resolve
+        // there and not flip inside a nested data-al-mode (the legacy names
+        // follow the same rule, above). A target that is not itself a whole
+        // alias (a composed colour) is written as its resolved value.
+        if (token.path[0] === 'semantic' && token.path[1] === 'color') {
+          for (let hops = 0; refs.length === 1 && refs[0].path[0] === 'semantic' && hops < 8; hops++) {
+            const next = tokenOriginalValue(refs[0]);
+            const composed = refs[0].$extensions?.['com.figma.expression']?.function === 'COMPOSE_COLOR';
+            if (composed || typeof next !== 'string' || !/^\{[^{}]+\}$/.test(next.trim())) {
+              refs = [];
+              value = formatCubicBezierValue(tokenValue(token));
+              break;
+            }
+            refs = getReferences(next, dictionary.tokens, { usesDtcg: true });
+          }
+        }
         refs.forEach((ref) => {
           // A typography composite's regular variant is emitted without the
           // suffix (formatToken); any other token named -regular keeps it.

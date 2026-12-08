@@ -24,6 +24,9 @@
       ],
       "rawValues": false,
       "sameTierReferences": [
+        "semantic.color.layer",
+        "semantic.color.shadow.box",
+        "semantic.color.shadow.text",
         "semantic.effect.box-shadow",
         "semantic.animation.transition"
       ],
@@ -413,6 +416,7 @@
       "pattern": "semantic.color.<property>[.<role>].<variant>  (variant `@` = default, dropped from the CSS name)",
       "properties": [
         "background",
+        "layer",
         "content",
         "border",
         "shadow",
@@ -445,7 +449,9 @@
           "@",
           "strong",
           "stronger",
-          "strongest"
+          "strongest",
+          "start",
+          "stop"
         ],
         "content": [
           "weakest",
@@ -472,21 +478,40 @@
           "strong",
           "neutral",
           "primary",
-          "secondary"
+          "secondary",
+          "sm",
+          "md",
+          "drop",
+          "inner"
         ],
         "transparent": [
           "none",
+          "weaker",
           "weak",
+          "strong",
+          "stronger",
           "backdrop"
         ],
         "interaction": [
           "@",
           "weak"
+        ],
+        "layer": [
+          "base",
+          "raised",
+          "control",
+          "overlay"
         ]
       },
       "onPairing": {
-        "pattern": "semantic.color.content.on.<role>.<@|disabled>",
-        "rule": "Every filled role (background.<role>.@) has an ink: content.on.<role>.@. check:palette-contrast measures each pair, with the interaction films applied."
+        "pattern": "semantic.color.content.on.<role>.<@|weak|weaker|disabled>",
+        "rule": "Every filled role (background.<role>.@) has an ink: content.on.<role>.@. check:palette-contrast measures each pair, with the interaction films applied.",
+        "variants": [
+          "@",
+          "weak",
+          "weaker",
+          "disabled"
+        ]
       },
       "interaction": {
         "rule": "Hover and pressed are translucent films laid over whatever fill is underneath. The emphasis ladder is never used to express a state. A per-role state token is an exception that must be listed here with a reason.",
@@ -503,9 +528,29 @@
         "interaction": [
           "hover",
           "pressed"
+        ],
+        "layer": [],
+        "background": [
+          "primary",
+          "secondary",
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "disabled",
+          "selected",
+          "accent",
+          "gradient"
+        ],
+        "shadow": [
+          "box",
+          "text",
+          "drop"
         ]
       },
-      "rolesByPropertyNote": "interaction.<state>.<@|weak>: the \"role\" slot names the state."
+      "rolesByPropertyNote": "interaction.<state>.<@|weak>: the \"role\" slot names the state.",
+      "mortarNote": "Mortar (withmortar/design-system) is the template (lore decision/tokens-mirror-mortar): layer.{base,raised,control,overlay}, background.accent and background.gradient.{start,stop}, shadow.{box.drop.{sm,@,md},box.inner,text.{drop,inner}}, the five-rung transparent ladder and content.on.<role>.{@,weak,weaker} are its names. Altitude keeps its own extra rungs (intent strong/stronger) and data-viz."
     },
     "groups": {
       "space": {
