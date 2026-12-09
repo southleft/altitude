@@ -32,6 +32,7 @@ export const CHECKS = [
   'brand-completeness',
   'brand-rebind',
   'recipe-integrity',
+  'figma-collection',
 ];
 
 const REF = /\{([^{}]+)\}/g;
@@ -498,6 +499,47 @@ export function validate({ files, grammar }) {
     for (const f of recipeSlots(recipeFiles).findings) fail('recipe-integrity', f.file, f.path, f.message);
     for (const s of recipeSlots(recipeFiles).slots) {
       for (const t of s.targets) if (!definedIn.has(t)) fail('recipe-integrity', s.file, s.path, `fallback {${t}} does not resolve`);
+    }
+  }
+
+  // ---- figma-collection --------------------------------------------------
+  // Every file names its Figma collection and mode (Mortar's layout), so a
+  // canvas importer and the variable-sync plan read one collection per folder
+  // and one mode per file. The grammar maps each place to its collection.
+  const collections = grammar.figma?.collections ?? {};
+  if (!Object.keys(collections).some((k) => !k.startsWith('$'))) {
+    notRun['figma-collection'] = 'token-grammar.json has no figma.collections map';
+  } else {
+    const placeOf = (file) => {
+      const tier = tierOfFile(file);
+      if (brandOfFile(file) || /(?:^|\/)theme\.[a-z0-9-]+\.json$/.test(file)) return `${tier}.theme`;
+      const ax = axisOfFile(file);
+      if (ax) return `${tier}.axis.${ax.axis}`;
+      if (schemeOfFile(file)) return `${tier}.color-scheme`;
+      return tier;
+    };
+    const modesSeen = new Map(); // collection -> Map(modeName -> file)
+    for (const [file, json] of Object.entries(files)) {
+      const tier = tierOfFile(file);
+      if (!tier) continue;
+      const ext = json?.$extensions ?? {};
+      const coll = ext['com.figma.collection'];
+      const mode = ext['com.figma.modeName'];
+      const place = placeOf(file);
+      const want = collections[place];
+      if (!want) fail('figma-collection', file, place, `no collection for "${place}" in token-grammar.json figma.collections`);
+      else if (coll !== want) fail('figma-collection', file, place, `com.figma.collection is ${JSON.stringify(coll)}; this place's collection is "${want}"`);
+      if (typeof mode !== 'string' || !mode) {
+        fail('figma-collection', file, place, 'no com.figma.modeName');
+        continue;
+      }
+      // A file outside a moded folder shares its collection's one mode; a mode
+      // file (axis, scheme, theme) is the only file of its mode.
+      const moded = place !== tier;
+      if (!modesSeen.has(coll)) modesSeen.set(coll, new Map());
+      const seen = modesSeen.get(coll);
+      if (moded && seen.has(mode)) fail('figma-collection', file, place, `modeName "${mode}" is also ${seen.get(mode)}'s; each mode file names its own mode`);
+      seen.set(mode, file);
     }
   }
 

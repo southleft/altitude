@@ -118,6 +118,7 @@ import {
   textStyleNameForPath,
 } from '../lib/figma-variable-names.mjs';
 import { aliasTarget, figmaSpecFor, isStyleToken, loadTokenIndex, notCreatedReason, primaryLeaf } from '../lib/token-variables.mjs';
+import { axisOfFile, schemeOfFile, themeOfFile } from '../../libs/al-web-components/styles/token-layout.mjs';
 import { fnv1a, renderApplySnippet, renderInventorySnippet } from './variable-sync-snippet.mjs';
 
 const GENERATOR = 'scripts/figma-parity/build-variable-sync-plan.mjs';
@@ -160,6 +161,68 @@ export const LIVE_LAYOUT = Object.freeze({
     modes: Object.freeze({ light: 'Light', dark: 'Dark' }),
   }),
 });
+
+// ── the target layout (#113) ───────────────────────────────────────────────
+//
+// What the file's collections WILL be once the live dry run (#113) moves it to
+// Mortar's layout: read from every source file's $extensions
+// ["com.figma.collection"] / ["com.figma.modeName"] (check:token-tiers
+// figma-collection holds them to .altitude/token-grammar.json). One collection
+// per folder, one mode per file: Tier 2 | Color Scheme (Light, Dark), one per
+// axis (Density, Contrast, Motion, Shape, Text Size), Tier 3 | Recipe and
+// Tier 3 | Appearance (seven modes). The apply snippet still writes the LIVE
+// layout above: it refuses to create collections, so the move is the dry run's.
+// Each planned variable records `targetCollection`; recipe slots and axis
+// tokens, which the live layout cannot hold, are counted here per collection.
+export function targetLayout(tokensDir) {
+  const walk = (dir) => readdirSync(dir).sort().flatMap((n) => {
+    const full = join(dir, n);
+    return statSync(full).isDirectory() ? walk(full) : n.endsWith('.json') ? [full] : [];
+  });
+  const collections = new Map();
+  const pathCollection = new Map();
+  const pathRank = new Map();
+  const errors = [];
+  // A path lives in ONE collection. A collection with modes holds it over a
+  // single-mode one (a scheme or axis restates a semantic path per mode); a
+  // theme only decides a path no base file defines.
+  const RANK = (rel) => (schemeOfFile(rel) || axisOfFile(rel) ? 0 : themeOfFile(rel) ? 2 : 1);
+  for (const file of walk(tokensDir)) {
+    const rel = relative(tokensDir, file).split(sep).join('/');
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    const name = json.$extensions?.['com.figma.collection'];
+    const mode = json.$extensions?.['com.figma.modeName'];
+    if (!name || !mode) {
+      errors.push(`${rel}: no com.figma.collection / com.figma.modeName`);
+      continue;
+    }
+    if (!collections.has(name)) collections.set(name, { name, modes: [], files: 0, tokens: new Set() });
+    const c = collections.get(name);
+    c.files += 1;
+    if (!c.modes.includes(mode)) c.modes.push(mode);
+    const leaves = (node, segs) => {
+      for (const [k, v] of Object.entries(node ?? {})) {
+        if (k.startsWith('$') || !v || typeof v !== 'object') continue;
+        if ('$value' in v) {
+          const p = [...segs, k].join('.');
+          c.tokens.add(p);
+          const rank = RANK(rel);
+          if (!pathCollection.has(p) || rank < pathRank.get(p)) {
+            pathCollection.set(p, name);
+            pathRank.set(p, rank);
+          }
+        } else leaves(v, [...segs, k]);
+      }
+    };
+    leaves(json, []);
+  }
+  const DEFAULT_FIRST = (modes) => [...modes.filter((m) => m === 'Default'), ...modes.filter((m) => m !== 'Default')];
+  return {
+    collections: [...collections.values()].map((c) => ({ name: c.name, modes: DEFAULT_FIRST(c.modes), files: c.files, tokens: c.tokens.size })),
+    pathCollection,
+    errors,
+  };
+}
 
 // ── Figma-only variables ─────────────────────────────────────────────────
 //
@@ -376,6 +439,8 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
   errors.push(...loadErrors);
 
   const collByName = new Map(layout.collections.map((c) => [c.name, c]));
+  const target = targetLayout(tokensDir);
+  errors.push(...target.errors);
   const descriptions = {};
   const addDesc = (text) => {
     if (!text) return null;
@@ -484,6 +549,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
       name,
       path: entry.path,
       collection,
+      targetCollection: target.pathCollection.get(entry.path) ?? null,
       resolvedType: spec.resolvedType,
       codeSyntax: { WEB: emitted.syntax },
       scopes: [...rule.scopes],
@@ -557,6 +623,10 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
     generator: GENERATOR,
     project: project.id,
     figma: { fileKey: project.figma.fileKey, fileName: project.figma.fileName },
+    targetLayout: {
+      $comment: 'Mortar\'s collections, read from every source file\'s com.figma.collection / com.figma.modeName: where #113\'s live dry run moves the file. Each variable\'s targetCollection names its place; the apply snippet still writes `layout` (the live file) and creates no collection.',
+      collections: target.collections,
+    },
     layout: {
       collections: layout.collections.map((c) => ({ name: c.name, modes: [...c.modes], defaultMode: c.defaultMode })),
       placement: layout.placement.map((p) => ({ ...p })),

@@ -837,14 +837,18 @@
   },
   "figma": {
     "collections": {
+      "$comment": "Every source file's $extensions[\"com.figma.collection\"] and [\"com.figma.modeName\"] (Mortar's names and layout). check:token-tiers figma-collection holds every file to this map: the key is the file's place (tier, then the axis or scheme folder, or the theme folder), the value its collection. A mode file names its mode; a collection with modes has one file per mode, each with its own modeName.",
       "primitive": "Tier 1 | Primitive",
-      "semantic.color-scheme": "Tier 2 | Color Scheme",
+      "primitive.theme": "Tier 1 | Theme",
       "semantic": "Tier 2 | Semantic",
-      "semantic.axis.density": "Tier 2 | Density",
+      "semantic.color-scheme": "Tier 2 | Color Scheme",
       "semantic.axis.contrast": "Tier 2 | Contrast",
+      "semantic.axis.density": "Tier 2 | Density",
       "semantic.axis.motion": "Tier 2 | Motion",
       "semantic.axis.shape": "Tier 2 | Shape",
-      "recipe": "Tier 3 | Recipes"
+      "semantic.axis.text-size": "Tier 2 | Text Size",
+      "recipe": "Tier 3 | Recipe",
+      "recipe.axis.appearance": "Tier 3 | Appearance"
     },
     "rules": [
       "Tier 1 variables carry empty scopes (private).",

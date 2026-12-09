@@ -55,7 +55,7 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - Owner calls from phase 4: rename the checkbox/radio hooks so their selected and disabled states move to `data-*`; one form-control state order for al-input and input-stepper.
 - Owner review of the 3 VRT diffs, then fix or rebaseline; then the phantom-token and audit gates.
 - Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
-- #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
+- #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (move the file to the plan's `targetLayout`: Mortar's collections, including "Tier 3 | Recipe" and "Tier 3 | Appearance"), #115 Southleft site fixed palette.
 - Local builds: use the `.nvmrc` Node (22.22.3). A clean `node_modules` (2026-12-04) exposed an undeclared `postcss` dependency, now declared; `build:all` passes.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
 

@@ -178,10 +178,14 @@ from the `type` part's target (`semantic.effect.gradient.type.<linear|radial>`).
 
 ## Figma
 
-A slot is a variable in a `Tier 3 | Recipes` collection aliasing its semantic
-variable. The live file does not have that collection yet, so recipes are in
-`NOT_CREATED_IN_FIGMA` until the live dry run (#113) teaches the sync to
-create it.
+A slot is a variable aliasing its semantic variable, in Mortar's collections:
+`Tier 3 | Recipe` (one mode) and `Tier 3 | Appearance` (one mode per appearance
+file). Every source file names its collection and mode
+(`com.figma.collection` / `com.figma.modeName`, held by `check:token-tiers`
+figma-collection to `.altitude/token-grammar.json`), and the variable-sync
+plan's `targetLayout` lists them with each variable's `targetCollection`. The
+live file has neither collection yet and the apply snippet creates none, so
+recipes stay in `NOT_CREATED_IN_FIGMA` until the live dry run (#113).
 
 ## Recipes
 

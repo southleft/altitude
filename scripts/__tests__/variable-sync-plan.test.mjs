@@ -86,6 +86,10 @@ console.log('\n1. The plan');
   assert('a ramp the v2 file never had is created, not renamed', byName.get('color/neutral/dark/950')?.createIfMissing === true && !byName.get('color/neutral/dark/950')?.renameFrom);
   assert('the 50% radius is described but its value is not carried', byName.get('border/radius/round')?.valueSync !== true && byName.get('border/radius/round').codeSyntax.WEB === 'var(--al-primitive-border-radius-round)');
   assert('every description ends with the code line', plan.variables.every((v) => /\n?(CSS: var\(--al-|Sass: \$al-|No CSS name: )/.test(fullDescription(plan, v) ?? '')));
+  // #113's target: Mortar's collections, one per folder and one mode per file.
+  const tc = (n) => plan.targetLayout.collections.find((c) => c.name === n);
+  assert('the target layout lists Mortar\'s collections from the source metadata', ['Tier 1 | Primitive', 'Tier 2 | Semantic', 'Tier 2 | Color Scheme', 'Tier 2 | Density', 'Tier 2 | Text Size', 'Tier 3 | Recipe'].every(tc) && tc('Tier 3 | Appearance')?.modes.length === 7 && tc('Tier 2 | Color Scheme')?.modes.join() === 'Dark,Light');
+  assert('a variable records its target collection: a scheme colour in Color Scheme, and every variable has one', plan.variables.find((v) => v.path === 'semantic.color.background.@')?.targetCollection === 'Tier 2 | Color Scheme' && plan.variables.every((v) => v.targetCollection));
   // The six v2 elevation styles are renamed; phase 5b added none and the inset ladder (no v2 name to rename from).
   const V2_EFFECTS = ['xs', 'sm', '@', 'md', 'lg', 'xl'].map((r) => `theme/box-shadow/${r}`);
   assert('effect styles are planned under theme/box-shadow/*, the v2 six renamed from box-shadow/*', plan.styles.effect.length === 11 && plan.styles.effect.every((s) => s.name.startsWith('theme/box-shadow/')) && V2_EFFECTS.every((n) => plan.styles.effect.find((s) => s.name === n)?.renameFrom[0] === n.slice(6)));

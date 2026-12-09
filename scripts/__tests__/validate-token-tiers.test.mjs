@@ -43,9 +43,20 @@ g.primitive.ramps = {
   space: { valueKeyed: true, required: [0, 8, 16] },
 };
 
+/** Each file's Figma collection and mode, as the grammar maps its place. */
+function stamp(files) {
+  const C = grammar.figma.collections;
+  for (const [file, json] of Object.entries(files)) {
+    const scheme = /color-scheme\.([a-z]+)\.json$/.exec(file)?.[1];
+    const coll = file.startsWith('tier-01') ? C.primitive : file.startsWith('tier-03') ? C.recipe : scheme ? C['semantic.color-scheme'] : C.semantic;
+    json.$extensions = { 'com.figma.collection': coll, 'com.figma.modeName': scheme ? scheme[0].toUpperCase() + scheme.slice(1) : 'Default' };
+  }
+  return files;
+}
+
 /** A tree that satisfies every check. Each case clones it and breaks one thing. */
 function good() {
-  return {
+  return stamp({
     'tier-01-primitive/color.json': {
       primitive: { color: { neutral: { 0: color('#ffffff'), 500: color('#808080'), 1000: color('#000000') } } },
     },
@@ -80,7 +91,7 @@ function good() {
     'tier-03-recipe/form-control.json': {
       recipe: { 'form-control': { 'background-color': color('{semantic.color.background.@}') } },
     },
-  };
+  });
 }
 
 function run(mutate) {
@@ -95,6 +106,14 @@ console.log('\nbaseline fixture');
   const r = run();
   ok(r.findings.length === 0, `the good tree has no findings (${r.findings.map((f) => `${f.check}:${f.path}`).join(' | ') || 'none'})`);
   ok(Object.keys(r.notRun).length === 0, 'every check ran on the good tree');
+}
+
+console.log('\nfigma-collection and name-collision (rebaseline phase 5)');
+{
+  ok(hit(run((f) => delete f['tier-02-semantic/space.json'].$extensions), 'figma-collection', /space|semantic/), 'a file with no collection is a finding');
+  ok(hit(run((f) => { f['tier-01-primitive/space.json'].$extensions['com.figma.collection'] = 'Tier 2 | Semantic'; }), 'figma-collection', /Tier 1 \| Primitive/), 'a file in the wrong collection is a finding');
+  ok(hit(run((f) => { f['tier-02-semantic/color-scheme/color-scheme.dark.json'].$extensions['com.figma.modeName'] = 'Light'; }), 'figma-collection', /also/), 'two mode files with one modeName is a finding');
+  ok(hit(run((f) => { f['tier-01-primitive/space.json'].primitive.space['-8'] = dim('-8px'); }), 'name-collision', /space-8/), 'a negative key and its positive twin emit one CSS name (the build drops the minus)');
 }
 
 console.log('\nfile classification');
