@@ -1,0 +1,115 @@
+{
+  "$description": "Vendor-typed semantic roles ($type string): the gradient keywords (type, shape, extent), aliasing tier-1 effect.gradient.*. Closed list: scripts/check-dtcg.mjs VENDOR_FAMILIES.",
+  "$extensions": {
+    "com.figma.collection": "Tier 2 | Semantic",
+    "com.figma.modeName": "Default"
+  },
+  "semantic": {
+    "effect": {
+      "gradient": {
+        "type": {
+          "linear": {
+            "$value": "{primitive.effect.gradient.type.linear}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "c2dea098-b808-4016-a38a-800745ec22ac"
+              }
+            }
+          },
+          "radial": {
+            "$value": "{primitive.effect.gradient.type.radial}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "bf3f5167-9af1-4fbb-865d-544476c94deb"
+              }
+            }
+          }
+        },
+        "shape": {
+          "@": {
+            "$value": "{primitive.effect.gradient.shape.circle}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "b1bf7e89-c191-4523-b70e-1bd567f76c29"
+              }
+            }
+          }
+        },
+        "extent": {
+          "@": {
+            "$value": "{primitive.effect.gradient.extent.farthest-corner}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "cd456f2e-ca93-4dfe-a3e3-2cf4112cca7b"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

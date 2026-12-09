@@ -41,6 +41,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   FAMILY_USAGE_RULES,
+  SUBTREE_USAGE_RULES,
   KNOWN_LIFECYCLE,
   TYPE_CSS_PROPERTIES,
   otherTypeCssProperties,
@@ -222,7 +223,11 @@ function annotate(node, segs, ctx) {
     // Exact family first. A recipe (which nests parts and states) and the type
     // scale (semantic.typography.<role>.<size>) are covered by one rule on
     // their root, the longest ruled prefix.
-    const ruleKey = FAMILY_USAGE_RULES[family] ? family : /^(recipe|semantic\.typography)\./.test(family) ? prefixRuleKey(family) : undefined;
+    const ruleKey = FAMILY_USAGE_RULES[family]
+      ? family
+      : /^(recipe|semantic\.typography)\./.test(family) || SUBTREE_USAGE_RULES.some((r) => family.startsWith(`${r}.`))
+        ? prefixRuleKey(family)
+        : undefined;
     const usage = ruleKey && FAMILY_USAGE_RULES[ruleKey];
     // A family with no rule gets NO usage string and used to be dropped without
     // a word. That silence is what let the 2026-08 token rename leave 19

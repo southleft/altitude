@@ -120,7 +120,8 @@ export function composedColor(base, alpha) {
  * resolver publishes this table in its extension.
  */
 export const UNIT_CONVENTIONS = Object.freeze({
-  '%': Object.freeze({ css: '%', description: 'Percent. Letter-spacing: of the element\'s font size (the build emits 1% as 0.01em). Border radius: of the box.' }),
+  '%': Object.freeze({ css: '%', description: 'Percent. Letter-spacing: of the element\'s font size (the build emits 1% as 0.01em). Border radius: of the box. Gradient position: of the box.' }),
+  deg: Object.freeze({ css: 'deg', description: 'Degrees: gradient angles, rotation and skew (Mortar\'s com.fig.cssUnit "deg").' }),
 });
 
 /** The CSS unit a `number` token declares through its extension, or null. */

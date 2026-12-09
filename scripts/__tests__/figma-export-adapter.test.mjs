@@ -70,7 +70,11 @@ if (r) {
   }
 
   console.log('\n4. Scope of the comparison');
-  assert('a Figma-only variable is missing-in-code', r.missingInCode.length === 1 && r.missingInCode[0].path === 'primitive.border.radius.3');
+  // radius.3 has no code token. The value-only rename heuristic may pair it with
+  // any code-only 3px primitive (phase 5b's shadow offset-x.3 is one); either
+  // way it is reported, never silently matched.
+  const radius3 = r.missingInCode.filter((e) => e.path === 'primitive.border.radius.3').length + r.possibleRenames.filter((e) => e.to === 'primitive.border.radius.3').length;
+  assert('a Figma-only variable is reported (missing-in-code, or a possible rename)', radius3 === 1 && r.missingInCode.every((e) => e.path === 'primitive.border.radius.3'));
   assert('composite typography / shadow tokens (Figma STYLES) are not reported missing', !r.missingInFigma.some((e) => /^(theme\.)?(typography\.(preset|body|heading|display)|box-shadow)/.test(e.path)));
   assert('a token the fixture does not carry is still missing-in-figma', r.missingInFigma.some((e) => e.path === 'primitive.color.data-viz.blue.50'));
   assert('a token the file never carries by policy is listed, not reported missing', r.notCreatedByPolicy?.some((e) => e.path === 'primitive.typography.font-family.plex') && !r.missingInFigma.some((e) => e.path === 'primitive.typography.font-family.plex'));

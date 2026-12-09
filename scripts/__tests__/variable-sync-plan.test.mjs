@@ -86,7 +86,9 @@ console.log('\n1. The plan');
   assert('a ramp the v2 file never had is created, not renamed', byName.get('color/neutral/dark/950')?.createIfMissing === true && !byName.get('color/neutral/dark/950')?.renameFrom);
   assert('the 50% radius is described but its value is not carried', byName.get('border/radius/round')?.valueSync !== true && byName.get('border/radius/round').codeSyntax.WEB === 'var(--al-primitive-border-radius-round)');
   assert('every description ends with the code line', plan.variables.every((v) => /\n?(CSS: var\(--al-|Sass: \$al-|No CSS name: )/.test(fullDescription(plan, v) ?? '')));
-  assert('effect styles are planned under theme/box-shadow/*, renamed from box-shadow/*', plan.styles.effect.length === 6 && plan.styles.effect.every((s) => s.name.startsWith('theme/box-shadow/') && s.renameFrom[0] === s.name.slice(6)));
+  // The six v2 elevation styles are renamed; phase 5b added none and the inset ladder (no v2 name to rename from).
+  const V2_EFFECTS = ['xs', 'sm', '@', 'md', 'lg', 'xl'].map((r) => `theme/box-shadow/${r}`);
+  assert('effect styles are planned under theme/box-shadow/*, the v2 six renamed from box-shadow/*', plan.styles.effect.length === 11 && plan.styles.effect.every((s) => s.name.startsWith('theme/box-shadow/')) && V2_EFFECTS.every((n) => plan.styles.effect.find((s) => s.name === n)?.renameFrom[0] === n.slice(6)));
   const hide = plan.styles.text.filter((s) => s.action === 'hide');
   assert('the 20 italic/underline text styles are hidden with a _ prefix', hide.length === 20 && hide.every((s) => s.hiddenName === `_${s.name}` && /\/(italic|underline)$/.test(s.name)));
   assert('every planned Figma name maps back to its code path', plan.variables.every((v) => pathForFigmaName(v.name, new Set(plan.variables.map((x) => x.path))) === v.path && figmaNameForPath(v.path) === v.name));
@@ -131,7 +133,8 @@ console.log('\n4. The apply snippet against a fake Figma file');
   assert('dry run plans codeSyntax on every existing variable that has a CSS/Sass name', dry.counts.codeSyntax === plan.variables.filter((v) => !NEW(v.name) && v.codeSyntax.WEB && (v.createIfMissing || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round')).length);
   assert('dry run narrows the ALL_SCOPES variables', dry.scopes.length >= 28 && dry.scopes.every((s) => s.from.includes('ALL_SCOPES')));
   assert('dry run reports the seeded value drift (literal and alias)', dry.valueDrift.some((d) => d.name === 'opacity/40' && d.live === 50 && d.want === 40) && dry.valueDrift.some((d) => d.name === 'theme/color/background/weak' && d.mode === 'Dark' && d.live === '{color/neutral/dark/800}'));
-  assert('dry run renames 6 effect styles and hides 20 text styles', dry.counts.effectRename === 6 && dry.counts.textHide === 20);
+  // The fake seeds every planned effect style under its renameFrom name.
+  assert(`dry run renames ${plan.styles.effect.length} effect styles and hides 20 text styles`, dry.counts.effectRename === plan.styles.effect.length && dry.counts.textHide === 20);
   assert('dry run names the Figma-only variable', dry.liveOnly.some((v) => v.name === 'border/radius/3'));
   assert('dry run has no misses', dry.misses.length === 0, JSON.stringify(dry.misses.slice(0, 3)));
 
@@ -157,7 +160,7 @@ console.log('\n4. The apply snippet against a fake Figma file');
   const inv = await run(fresh, renderInventorySnippet(plan));
   const d = diffAgainstLive(plan, normalizeLive(inv, 'inventory'));
   assert('inventory snippet is read-only', fresh.mutations() === 0);
-  assert('--live diff agrees with the snippet dry run', d.counts.create === dry.counts.create && d.counts.codeSyntax === dry.counts.codeSyntax && d.counts.scopes === dry.counts.scopes && d.counts.description === dry.counts.description && d.counts.valueDrift === dry.counts.valueDrift && d.counts.effectRename === 6,
+  assert('--live diff agrees with the snippet dry run', d.counts.create === dry.counts.create && d.counts.codeSyntax === dry.counts.codeSyntax && d.counts.scopes === dry.counts.scopes && d.counts.description === dry.counts.description && d.counts.valueDrift === dry.counts.valueDrift && d.counts.effectRename === plan.styles.effect.length,
     JSON.stringify({ live: d.counts, snippet: dry.counts }));
 }
 

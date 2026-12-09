@@ -112,6 +112,10 @@ export const TYPE_CSS_PROPERTIES = {
   letterSpacing: ['letter-spacing'],
   textDecoration: ['text-decoration'],
   typography: ['font'],
+  backgroundBlur: ['backdrop-filter', 'filter'],
+  gradient: ['background-image', 'background'],
+  gradientKeyword: ['background-image', 'background'],
+  transform: ['transform', 'translate', 'scale', 'rotate'],
 };
 
 /**
@@ -138,6 +142,10 @@ export const TYPE_CSS_PROPERTY_ROOTS = {
   letterSpacing: ['letter-spacing'],
   textDecoration: ['text-decoration'],
   typography: ['font'],
+  backgroundBlur: ['backdrop-filter', 'filter'],
+  gradient: ['background-image', 'background'],
+  gradientKeyword: ['background-image', 'background'],
+  transform: ['transform', 'translate', 'scale', 'rotate'],
 };
 
 /**
@@ -248,6 +256,14 @@ const semanticColourRules = () => {
   return r;
 };
 
+/**
+ * Rule keys that cover their whole subtree (a family below them with no rule
+ * of its own inherits it), for families whose sub-groups are structure, not
+ * meaning: shadow geometry (<cast>.<kind>.<rung>), gradient and transform
+ * ladders. Recipes and the type scale have always worked this way.
+ */
+export const SUBTREE_USAGE_RULES = ['primitive.effect.gradient', 'primitive.transform', 'semantic.effect.gradient', 'semantic.effect.shadow', 'semantic.transform'];
+
 export const FAMILY_USAGE_RULES = {
   ...semanticColourRules(),
   // ---- tier-1 primitive scales (structural rule, parameterized by role) ----
@@ -284,6 +300,9 @@ export const FAMILY_USAGE_RULES = {
   'primitive.effect.shadow.offset-y': TIER1_SCALE('shadow-offset') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
   'primitive.effect.shadow.blur': TIER1_SCALE('shadow-blur') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
   'primitive.effect.shadow.spread': TIER1_SCALE('shadow-spread') + ' Value-keyed px (negative spread pulls the shadow in); semantic.effect.box-shadow composes it.',
+  'primitive.effect.background.blur': TIER1_SCALE('backdrop-blur') + ' Value-keyed px (Mortar\'s ladder); semantic.effect.background.blur names the roles.',
+  'primitive.effect.gradient': TIER1_SCALE('gradient') + ' Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json).',
+  'primitive.transform': TIER1_SCALE('transform') + ' Value-keyed: scale in hundredths (98 is 0.98), translate in px, rotate and skew in degrees (number + cssUnit deg). semantic.transform names the roles.',
   'primitive.space': TIER1_SCALE('space') + ' Value-keyed (space.16 is 16px), no gaps. Every semantic space token and density mode aliases it.',
   'primitive.size': TIER1_SCALE('size') + ' Value-keyed (size.40 is 40px): control heights, icon sizes, max-widths, chart and header heights.',
   'primitive.border.radius': TIER1_SCALE('border-radius') + ' Value-keyed (radius.8 is 8px); 999 is the pill, round is 50%.',
@@ -371,7 +390,12 @@ export const FAMILY_USAGE_RULES = {
   // ---- tier-2 shape/motion/elevation roles ----
   'semantic.border.radius': 'Semantic corner-radius scale (xs, sm, the unsuffixed default, md, lg, round, pill), aliasing tier-1 border.radius.*. Components read the shape-axis role first and fall back to a step of this scale, var(--al-semantic-border-radius-<role>, var(--al-semantic-border-radius-<step>)) with roles such as control, action and indicator, so <al-theme shape> can restyle them while an unset shape keeps the brand value. Legal CSS surface: border-radius.',
   'semantic.border.width': 'Semantic border-width roles, aliasing tier-1 border.width.*. Legal CSS surface: border-width, outline-width.',
-  'semantic.effect.box-shadow': 'Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow.',
+  'semantic.effect.box-shadow': 'Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow.',
+  'semantic.effect.box-shadow.inset': 'Inner-shadow composites (none, sm, @, md), Mortar\'s box-shadow.inset: each reads semantic.effect.shadow.box.inner.<rung> and the inner-shadow colour, and emits the inset keyword. Legal CSS surface: box-shadow.',
+  'semantic.effect.shadow': 'Shadow geometry in Mortar\'s paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted).',
+  'semantic.effect.background.blur': 'Backdrop blur roles (none, sm, @, md, lg), aliasing tier-1 effect.background.blur.*. Read through backdrop-filter: blur(<token>); the surface recipe\'s glass appearance uses @.',
+  'semantic.effect.gradient': 'Gradient roles (Mortar\'s): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image.',
+  'semantic.transform': 'Transform roles (Mortar\'s): scale none/shrink/grow, translate per axis negative/positive, rotate turns, skew. Read through the individual transform properties (translate, scale, rotate) or transform; the motion recipes read them.',
   'semantic.animation.duration': 'Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration.',
   'semantic.animation.easing': 'Easing curves at :root: the unsuffixed default, entrance, exit, gentle and decelerate; the fallbacks behind the motion-axis roles standard and emphasized. Legal CSS surface: animation-timing-function, transition-timing-function.',
   'semantic.animation.distance': 'Travel distance for the motion presets (sm 8px, md 24px, lg 64px). Override one on an element to change how far it moves. Legal CSS surface: translate, transform.',

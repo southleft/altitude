@@ -9,10 +9,10 @@
         "xs": {
           "$value": {
             "color": "{semantic.color.shadow.@}",
-            "offsetX": "{primitive.effect.shadow.offset-x.0}",
-            "offsetY": "{primitive.effect.shadow.offset-y.1}",
-            "blur": "{primitive.effect.shadow.blur.2}",
-            "spread": "{primitive.effect.shadow.spread.0}",
+            "offsetX": "{semantic.effect.shadow.box.drop.xs.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.xs.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.xs.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.xs.spread}",
             "inset": false
           },
           "$type": "shadow",
@@ -21,7 +21,7 @@
               "cssType": "boxShadow"
             },
             "org.primer.llm": {
-              "usage": "Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow."
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -39,10 +39,10 @@
         "sm": {
           "$value": {
             "color": "{semantic.color.shadow.@}",
-            "offsetX": "{primitive.effect.shadow.offset-x.0}",
-            "offsetY": "{primitive.effect.shadow.offset-y.1}",
-            "blur": "{primitive.effect.shadow.blur.2}",
-            "spread": "{primitive.effect.shadow.spread.0}",
+            "offsetX": "{semantic.effect.shadow.box.drop.sm.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.sm.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.sm.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.sm.spread}",
             "inset": false
           },
           "$type": "shadow",
@@ -51,7 +51,7 @@
               "cssType": "boxShadow"
             },
             "org.primer.llm": {
-              "usage": "Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow."
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -69,10 +69,10 @@
         "@": {
           "$value": {
             "color": "{semantic.color.shadow.@}",
-            "offsetX": "{primitive.effect.shadow.offset-x.0}",
-            "offsetY": "{primitive.effect.shadow.offset-y.1}",
-            "blur": "{primitive.effect.shadow.blur.2}",
-            "spread": "{primitive.effect.shadow.spread.0}",
+            "offsetX": "{semantic.effect.shadow.box.drop.@.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.@.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.@.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.@.spread}",
             "inset": false
           },
           "$type": "shadow",
@@ -81,7 +81,7 @@
               "cssType": "boxShadow"
             },
             "org.primer.llm": {
-              "usage": "Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow."
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -99,10 +99,10 @@
         "md": {
           "$value": {
             "color": "{semantic.color.shadow.@}",
-            "offsetX": "{primitive.effect.shadow.offset-x.0}",
-            "offsetY": "{primitive.effect.shadow.offset-y.8}",
-            "blur": "{primitive.effect.shadow.blur.24}",
-            "spread": "{primitive.effect.shadow.spread.0}",
+            "offsetX": "{semantic.effect.shadow.box.drop.md.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.md.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.md.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.md.spread}",
             "inset": false
           },
           "$type": "shadow",
@@ -111,7 +111,7 @@
               "cssType": "boxShadow"
             },
             "org.primer.llm": {
-              "usage": "Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow."
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -129,10 +129,10 @@
         "lg": {
           "$value": {
             "color": "{semantic.color.shadow.@}",
-            "offsetX": "{primitive.effect.shadow.offset-x.0}",
-            "offsetY": "{primitive.effect.shadow.offset-y.12}",
-            "blur": "{primitive.effect.shadow.blur.32}",
-            "spread": "{primitive.effect.shadow.spread.-8}",
+            "offsetX": "{semantic.effect.shadow.box.drop.lg.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.lg.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.lg.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.lg.spread}",
             "inset": false
           },
           "$type": "shadow",
@@ -141,7 +141,7 @@
               "cssType": "boxShadow"
             },
             "org.primer.llm": {
-              "usage": "Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow."
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -159,10 +159,10 @@
         "xl": {
           "$value": {
             "color": "{semantic.color.shadow.@}",
-            "offsetX": "{primitive.effect.shadow.offset-x.0}",
-            "offsetY": "{primitive.effect.shadow.offset-y.24}",
-            "blur": "{primitive.effect.shadow.blur.48}",
-            "spread": "{primitive.effect.shadow.spread.-12}",
+            "offsetX": "{semantic.effect.shadow.box.drop.xl.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.xl.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.xl.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.xl.spread}",
             "inset": false
           },
           "$type": "shadow",
@@ -171,7 +171,7 @@
               "cssType": "boxShadow"
             },
             "org.primer.llm": {
-              "usage": "Semantic elevation roles (xs…xl), aliasing tier-1 box-shadow.*. Legal CSS surface: box-shadow."
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
             },
             "com.salesforce.styling": {
               "cssProperties": [
@@ -183,6 +183,2172 @@
             },
             "com.adobe.id": {
               "uuid": "3d1ba0ad-3f64-436b-9abd-ecf891b7912f"
+            }
+          }
+        },
+        "none": {
+          "$value": {
+            "color": "{semantic.color.shadow.@}",
+            "offsetX": "{semantic.effect.shadow.box.drop.none.offset-x}",
+            "offsetY": "{semantic.effect.shadow.box.drop.none.offset-y}",
+            "blur": "{semantic.effect.shadow.box.drop.none.blur}",
+            "spread": "{semantic.effect.shadow.box.drop.none.spread}",
+            "inset": false
+          },
+          "$type": "shadow",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "boxShadow"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic elevation roles (none, xs…xl): each composite reads its geometry, semantic.effect.shadow.box.drop.<rung>, and a shadow colour, so in the base system the two cannot drift. A brand that rebinds a composite (Southleft: transparent or two-layer shadows) states its own geometry there. Legal CSS surface: box-shadow."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "box-shadow"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "3171b1b3-50e0-4ebe-bdea-85fc83a125d0"
+            }
+          }
+        },
+        "inset": {
+          "none": {
+            "$value": {
+              "color": "{semantic.color.shadow.box.inner}",
+              "offsetX": "{semantic.effect.shadow.box.inner.none.offset-x}",
+              "offsetY": "{semantic.effect.shadow.box.inner.none.offset-y}",
+              "blur": "{semantic.effect.shadow.box.inner.none.blur}",
+              "spread": "{semantic.effect.shadow.box.inner.none.spread}",
+              "inset": true
+            },
+            "$type": "shadow",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "boxShadow"
+              },
+              "org.primer.llm": {
+                "usage": "Inner-shadow composites (none, sm, @, md), Mortar's box-shadow.inset: each reads semantic.effect.shadow.box.inner.<rung> and the inner-shadow colour, and emits the inset keyword. Legal CSS surface: box-shadow."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "box-shadow"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "759caac8-9a83-4d8e-8993-6eedb3323ffa"
+              }
+            }
+          },
+          "sm": {
+            "$value": {
+              "color": "{semantic.color.shadow.box.inner}",
+              "offsetX": "{semantic.effect.shadow.box.inner.sm.offset-x}",
+              "offsetY": "{semantic.effect.shadow.box.inner.sm.offset-y}",
+              "blur": "{semantic.effect.shadow.box.inner.sm.blur}",
+              "spread": "{semantic.effect.shadow.box.inner.sm.spread}",
+              "inset": true
+            },
+            "$type": "shadow",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "boxShadow"
+              },
+              "org.primer.llm": {
+                "usage": "Inner-shadow composites (none, sm, @, md), Mortar's box-shadow.inset: each reads semantic.effect.shadow.box.inner.<rung> and the inner-shadow colour, and emits the inset keyword. Legal CSS surface: box-shadow."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "box-shadow"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "67dc2d27-3a68-4de2-ac67-a633edc7b214"
+              }
+            }
+          },
+          "@": {
+            "$value": {
+              "color": "{semantic.color.shadow.box.inner}",
+              "offsetX": "{semantic.effect.shadow.box.inner.@.offset-x}",
+              "offsetY": "{semantic.effect.shadow.box.inner.@.offset-y}",
+              "blur": "{semantic.effect.shadow.box.inner.@.blur}",
+              "spread": "{semantic.effect.shadow.box.inner.@.spread}",
+              "inset": true
+            },
+            "$type": "shadow",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "boxShadow"
+              },
+              "org.primer.llm": {
+                "usage": "Inner-shadow composites (none, sm, @, md), Mortar's box-shadow.inset: each reads semantic.effect.shadow.box.inner.<rung> and the inner-shadow colour, and emits the inset keyword. Legal CSS surface: box-shadow."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "box-shadow"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "1cd2cef5-91ca-444f-aa98-06120f6d3d33"
+              }
+            }
+          },
+          "md": {
+            "$value": {
+              "color": "{semantic.color.shadow.box.inner}",
+              "offsetX": "{semantic.effect.shadow.box.inner.md.offset-x}",
+              "offsetY": "{semantic.effect.shadow.box.inner.md.offset-y}",
+              "blur": "{semantic.effect.shadow.box.inner.md.blur}",
+              "spread": "{semantic.effect.shadow.box.inner.md.spread}",
+              "inset": true
+            },
+            "$type": "shadow",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "boxShadow"
+              },
+              "org.primer.llm": {
+                "usage": "Inner-shadow composites (none, sm, @, md), Mortar's box-shadow.inset: each reads semantic.effect.shadow.box.inner.<rung> and the inner-shadow colour, and emits the inset keyword. Legal CSS surface: box-shadow."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "box-shadow"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "580ac1a7-f8f0-4d01-9f4d-750343edb295"
+              }
+            }
+          }
+        }
+      },
+      "background": {
+        "blur": {
+          "none": {
+            "$value": "{primitive.effect.background.blur.0}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "backgroundBlur"
+              },
+              "org.primer.llm": {
+                "usage": "Backdrop blur roles (none, sm, @, md, lg), aliasing tier-1 effect.background.blur.*. Read through backdrop-filter: blur(<token>); the surface recipe's glass appearance uses @."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "backdrop-filter",
+                  "filter"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "9d9d5552-b78c-4b2d-af02-eac712b504d5"
+              }
+            }
+          },
+          "sm": {
+            "$value": "{primitive.effect.background.blur.2}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "backgroundBlur"
+              },
+              "org.primer.llm": {
+                "usage": "Backdrop blur roles (none, sm, @, md, lg), aliasing tier-1 effect.background.blur.*. Read through backdrop-filter: blur(<token>); the surface recipe's glass appearance uses @."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "backdrop-filter",
+                  "filter"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "38a604ca-a8d7-4823-a959-c692ec006dc1"
+              }
+            }
+          },
+          "@": {
+            "$value": "{primitive.effect.background.blur.4}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "backgroundBlur"
+              },
+              "org.primer.llm": {
+                "usage": "Backdrop blur roles (none, sm, @, md, lg), aliasing tier-1 effect.background.blur.*. Read through backdrop-filter: blur(<token>); the surface recipe's glass appearance uses @."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "backdrop-filter",
+                  "filter"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "1b03efab-11d3-4c0d-a946-5116fae0312d"
+              }
+            }
+          },
+          "md": {
+            "$value": "{primitive.effect.background.blur.8}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "backgroundBlur"
+              },
+              "org.primer.llm": {
+                "usage": "Backdrop blur roles (none, sm, @, md, lg), aliasing tier-1 effect.background.blur.*. Read through backdrop-filter: blur(<token>); the surface recipe's glass appearance uses @."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "backdrop-filter",
+                  "filter"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "68333426-0994-4eaa-9929-1713edd3828e"
+              }
+            }
+          },
+          "lg": {
+            "$value": "{primitive.effect.background.blur.12}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "backgroundBlur"
+              },
+              "org.primer.llm": {
+                "usage": "Backdrop blur roles (none, sm, @, md, lg), aliasing tier-1 effect.background.blur.*. Read through backdrop-filter: blur(<token>); the surface recipe's glass appearance uses @."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "backdrop-filter",
+                  "filter"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "3e81bfe3-6b55-45e4-9568-e7b6d6a1934e"
+              }
+            }
+          }
+        }
+      },
+      "gradient": {
+        "angle": {
+          "@": {
+            "$value": "{primitive.effect.gradient.angle.180}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "5c16fc33-72d7-42b4-8d23-b5477a7660da"
+              }
+            }
+          },
+          "up": {
+            "$value": "{primitive.effect.gradient.angle.0}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "03994082-9ef3-4a32-b0f2-b646e73d3841"
+              }
+            }
+          },
+          "up-right": {
+            "$value": "{primitive.effect.gradient.angle.45}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "e3d9c142-4828-4128-b149-12afaeb5f4e3"
+              }
+            }
+          },
+          "right": {
+            "$value": "{primitive.effect.gradient.angle.90}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "f46b89b5-380c-4f83-a062-e1015bc3ff56"
+              }
+            }
+          },
+          "down-right": {
+            "$value": "{primitive.effect.gradient.angle.135}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "a2d1b407-cd47-4047-bbe9-db241c682fc6"
+              }
+            }
+          },
+          "down": {
+            "$value": "{primitive.effect.gradient.angle.180}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "536b77a2-7ff9-478b-8661-6de09116414c"
+              }
+            }
+          },
+          "down-left": {
+            "$value": "{primitive.effect.gradient.angle.225}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "5badc2b1-c8a9-44f5-9dc4-2a3275314ed9"
+              }
+            }
+          },
+          "left": {
+            "$value": "{primitive.effect.gradient.angle.270}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "5b72604e-642b-4324-a5fc-7753ae880c67"
+              }
+            }
+          },
+          "up-left": {
+            "$value": "{primitive.effect.gradient.angle.315}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.primer.llm": {
+                "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "5d71200d-b726-4245-9be1-c050e9e35bb5"
+              }
+            }
+          }
+        },
+        "position": {
+          "x": {
+            "@": {
+              "$value": "{primitive.effect.gradient.position.50}",
+              "$type": "number",
+              "$extensions": {
+                "org.altitude.token": {
+                  "cssType": "gradient"
+                },
+                "org.primer.llm": {
+                  "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+                },
+                "com.salesforce.styling": {
+                  "cssProperties": [
+                    "background-image",
+                    "background"
+                  ]
+                },
+                "com.atlassian.token": {
+                  "introduced": "2026-12-09"
+                },
+                "com.adobe.id": {
+                  "uuid": "2099e899-9c78-43e1-b75e-4218d3ab0984"
+                }
+              }
+            }
+          },
+          "y": {
+            "@": {
+              "$value": "{primitive.effect.gradient.position.50}",
+              "$type": "number",
+              "$extensions": {
+                "org.altitude.token": {
+                  "cssType": "gradient"
+                },
+                "org.primer.llm": {
+                  "usage": "Gradient roles (Mortar's): angle (the @ default points down, and the eight compass directions), stop position, and the type, shape and extent keywords ($type string). The surface recipe composes them into background-image."
+                },
+                "com.salesforce.styling": {
+                  "cssProperties": [
+                    "background-image",
+                    "background"
+                  ]
+                },
+                "com.atlassian.token": {
+                  "introduced": "2026-12-09"
+                },
+                "com.adobe.id": {
+                  "uuid": "51049448-1a86-4fea-a955-80a1de09f50b"
+                }
+              }
+            }
+          }
+        }
+      },
+      "shadow": {
+        "box": {
+          "drop": {
+            "none": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "efa8c363-d558-4235-a692-86dd257e106a"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "ddc3d7db-feef-4cd7-b59f-7fc295e38c7c"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "e610c078-d280-4cf7-88fa-0cf1a562be42"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "91c425e3-74f6-4dbe-8c49-86e9e22c2fff"
+                  }
+                }
+              }
+            },
+            "xs": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "455a0f09-4061-4a5d-91a1-978a680e88e7"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "69bbe93d-879e-404b-b7ee-dc67f036586b"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "5d316522-ae10-41f9-90e4-03a8fe35b4e7"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "b500ef20-0938-4b83-86cf-085351a859d1"
+                  }
+                }
+              }
+            },
+            "sm": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "2a9a9647-e83d-46c6-80b6-a04665f8cdf3"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "a30647bf-811a-40a9-828f-b3e9e1f310ba"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "33fbd41c-d4db-4d20-bfee-d05b62dd128a"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "89ab4c6c-d303-4701-8778-efb955216031"
+                  }
+                }
+              }
+            },
+            "@": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "97375f62-b4fd-48a1-bc7f-a726fd6b2413"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "7fe19de1-603c-4824-9f56-99d8a410310a"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "3bb87464-a463-4661-80ee-ff85959b8d10"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "6194df8c-66c5-4505-a232-6f2125869067"
+                  }
+                }
+              }
+            },
+            "md": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "82647cac-3fed-4c2f-bb20-c02416b30547"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.8}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "3021bd58-6f91-4808-9dea-ce8abb7d59c5"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.24}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "8b4f5342-0292-4668-883b-8b59ab4c9bca"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "8d89b304-2fd8-4bd3-88d7-215bfc7b80cf"
+                  }
+                }
+              }
+            },
+            "lg": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "4f01a8d9-1409-41f4-8506-322e976f216a"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.12}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "ebd0e0bc-7750-4ba2-a187-a5e81c86c6e1"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.32}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "24f8e64b-1200-4c8e-806a-ecb49623a786"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.-8}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "d51dad26-bf63-4e5e-b79a-0a53b2960dd0"
+                  }
+                }
+              }
+            },
+            "xl": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "50cdab79-878e-4af0-8032-4f07ddd876a6"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.24}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "53a9cca0-f775-4f34-9ab8-d152d75b89f7"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.48}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "30368a7a-a120-495d-9f04-ccec04a9c194"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.-12}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "d531e7e9-fb7e-4322-95c9-ae4bed02b1c3"
+                  }
+                }
+              }
+            }
+          },
+          "inner": {
+            "none": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "87aafcfa-85b7-4f6a-9eed-b727fc65a028"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "f96a5d4a-4860-406c-931e-07bd68ae5798"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "7f1ca53c-7f77-4909-ad3a-5f60b5f197e8"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "5cad6235-75a2-4d66-8ed5-1a3a2e482e91"
+                  }
+                }
+              }
+            },
+            "sm": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "c7d5183c-4610-4f20-9915-7e1847e1dcfc"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "dc57fc58-bbe5-4926-b7f9-8e5d5e6fb358"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "99984416-d225-4537-bb04-9324fa2d39df"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "17a8a33a-66e9-4fbc-8834-94728e106174"
+                  }
+                }
+              }
+            },
+            "@": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "39ce7977-3192-4851-8473-0e15bd793c67"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "611dd427-0e49-4711-abb6-f090467125aa"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.4}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "9f689519-d762-447f-9d58-5a7a80059f9f"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "a93607da-a7bb-44c2-b345-a68d0be61a3b"
+                  }
+                }
+              }
+            },
+            "md": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "7a068ebf-3fe7-4331-ba91-dc76c643b830"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.4}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "20518d44-863f-46ce-aeac-94f132809c61"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.12}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "b6ec3401-30df-444a-8db3-1211a484f39c"
+                  }
+                }
+              },
+              "spread": {
+                "$value": "{primitive.effect.shadow.spread.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "ec8c5b88-5646-443e-bd8c-a2d853ee9f7c"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "text": {
+          "drop": {
+            "none": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "51f26f4b-b936-4e0c-8dc0-0afb6daaf071"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "a267f11e-4905-440c-84fb-11f0d2c2c2a9"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "8c00c938-1c86-4591-9899-63db4b60d966"
+                  }
+                }
+              }
+            },
+            "sm": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "f85c9ebc-19b4-47e5-99bb-792874b22d98"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "10d0e43d-590d-43bf-b3d0-46c65815b807"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "b1107eac-c633-4d17-a4a4-d05b05ac31f2"
+                  }
+                }
+              }
+            },
+            "@": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "406cecca-8cca-4832-9aa1-92138593cb09"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "862da04c-efc3-4772-8ffe-b8c77c9cae0f"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.4}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "bf548c58-ed19-4496-b373-b94f4c68e3e5"
+                  }
+                }
+              }
+            },
+            "md": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.3}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "2143b12a-519d-46c8-9e93-423929109be4"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.3}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "73c6aee0-fc07-4b37-9c47-5b0a47130d1b"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.8}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "83938b8f-d17d-484a-ba08-37db0acc9ee2"
+                  }
+                }
+              }
+            }
+          },
+          "inner": {
+            "none": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "996f5ea4-a66a-4732-b11d-98e645642c1a"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "840b80ac-7790-4749-8aac-31eacb2549a2"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.0}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "03d6abf7-6628-4b6f-b4fe-b7dca49a58d2"
+                  }
+                }
+              }
+            },
+            "sm": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "ba960b9d-97fc-4806-ac31-a8167564f128"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.1}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "7412297d-2acd-43a2-b229-5b74374631d0"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "d120ef4d-a4ab-41e8-9a15-4eda10beb9f3"
+                  }
+                }
+              }
+            },
+            "@": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "127d081f-9022-46f5-999b-70bb2515b1e7"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.2}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "ec6b3a74-2818-4f03-b165-48bbad85eb26"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.4}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "a006058b-4e93-4ee4-9268-7a9bc757f3e8"
+                  }
+                }
+              }
+            },
+            "md": {
+              "offset-x": {
+                "$value": "{primitive.effect.shadow.offset-x.3}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "4db79e2c-6d2a-4c29-8507-80df04851f2c"
+                  }
+                }
+              },
+              "offset-y": {
+                "$value": "{primitive.effect.shadow.offset-y.3}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "48242a4e-bac7-4af8-aab2-6a312998a1cb"
+                  }
+                }
+              },
+              "blur": {
+                "$value": "{primitive.effect.shadow.blur.8}",
+                "$type": "dimension",
+                "$extensions": {
+                  "org.altitude.token": {
+                    "cssType": "boxShadow"
+                  },
+                  "org.primer.llm": {
+                    "usage": "Shadow geometry in Mortar's paths, semantic.effect.shadow.<box|text>.<drop|inner>.<rung>.<offset-x|offset-y|blur|spread>: one variable per scalar, as Figma stores a shadow. The box-shadow composites read it; text shadows have geometry only (CSS text-shadow takes no spread and no inset, so no composite is emitted)."
+                  },
+                  "com.salesforce.styling": {
+                    "cssProperties": [
+                      "box-shadow"
+                    ]
+                  },
+                  "com.atlassian.token": {
+                    "introduced": "2026-12-09"
+                  },
+                  "com.adobe.id": {
+                    "uuid": "cea08d7d-77c5-46b6-afd2-3b43f6476b55"
+                  }
+                }
+              }
             }
           }
         }

@@ -402,7 +402,9 @@ export function validate({ files, grammar }) {
   }
 
   // ---- name-collision ----------------------------------------------------
-  const cssName = (path) => path.split('.').filter((s) => s !== '@').join('-');
+  // The build's name/kebab drops `@` and a key's leading minus, so `translate.-2`
+  // and `translate.2` are one CSS name; write a negative key as `neg-N`.
+  const cssName = (path) => path.split('.').filter((s) => s !== '@').map((s) => s.replace(/^-+/, '')).join('-');
   const seen = new Map();
   for (const t of baseTokens) {
     const name = cssName(t.path);

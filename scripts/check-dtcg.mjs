@@ -33,7 +33,12 @@ const DTCG = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
 const RESOLVER_DIR = join(ROOT, 'libs/al-web-components/styles/resolver');
 const V3_ROOTS = ['tier-01-primitive', 'tier-02-semantic', 'tier-03-recipe'];
 const VENDOR_TYPES = new Set(['string']);
-const VENDOR_FAMILIES = ['primitive.typography.font-style', 'primitive.typography.text-decoration'];
+const VENDOR_FAMILIES = [
+  'primitive.typography.font-style',
+  'primitive.typography.text-decoration',
+  // CSS gradient keywords (Mortar's $type string): the type names the function, shape and extent a radial's geometry.
+  ...['type', 'shape', 'extent'].flatMap((k) => [`primitive.effect.gradient.${k}`, `semantic.effect.gradient.${k}`, `recipe.surface.background.gradient.${k}`]),
+];
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const walkFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
