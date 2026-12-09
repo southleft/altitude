@@ -219,6 +219,12 @@
       "name": "--al-theme-color-dataviz-categorical-2",
       "scheme": "light",
       "reason": "2026-12-07, owner call: light categorical.2 moved from orange.300 (2.80:1 on the v3 card, outside the documented relief slots) to orange.400 (3.40:1); CVD separation holds (check:dataviz-palette). Dark mode unchanged."
+    },
+    {
+      "name": "--al-theme-border-radius-role-indicator",
+      "axis": "shape",
+      "mode": "sharp",
+      "reason": "Rebaseline phase 5a: semantic.border.radius.indicator was $type number (50%, round) in the default and pill shape modes but dimension (radius.0) in sharp, so one Figma variable / resolver path had two types. Sharp now aliases primitive.border.radius.square, a number-typed 0% beside round, so the text is 0% where it was 0px. border-radius: 0% and 0px are the same used value (no visible change); px cannot be a number token's unit (the closed unitConventions list)."
     }
   ]
 }

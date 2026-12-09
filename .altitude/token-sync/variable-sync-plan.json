@@ -422,18 +422,18 @@
     }
   ],
   "summary": {
-    "variables": 908,
+    "variables": 909,
     "byCollection": {
-      "Tier 1 | Primitive": 525,
+      "Tier 1 | Primitive": 526,
       "Tier 1 | Colors": 187,
       "Tier 2 | Theme": 196
     },
     "codeSyntax": {
-      "css": 899,
+      "css": 900,
       "scss": 7,
       "none": 2
     },
-    "createIfMissing": 709,
+    "createIfMissing": 710,
     "notCreated": 198,
     "valueSyncOff": 5,
     "hiddenFromPublishing": 2,
@@ -447,7 +447,7 @@
       "axisRoleTokens": 17,
       "brandOverrideFiles": 1
     },
-    "descriptions": 119,
+    "descriptions": 120,
     "figmaOnly": 3
   },
   "variables": [
@@ -481,6 +481,7 @@
     {"name":"border/radius/8","path":"primitive.border.radius.8","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-border-radius-8)"},"scopes":[],"description":"17be281ad456","values":{"Default":8},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/border.json"},
     {"name":"border/radius/999","path":"primitive.border.radius.999","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-border-radius-999)"},"scopes":[],"description":"17be281ad456","values":{"Default":999},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/border.json","renameFrom":["border/radius/pill"]},
     {"name":"border/radius/round","path":"primitive.border.radius.round","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-border-radius-round)"},"scopes":[],"description":"17be281ad456","values":null,"valueSync":"50% is a pill; as a bare Figma FLOAT it would read as a 50px radius","createIfMissing":false,"source":"tier-01-primitive/border.json"},
+    {"name":"border/radius/square","path":"primitive.border.radius.square","collection":"Tier 1 | Primitive","resolvedType":"FLOAT","codeSyntax":{"WEB":"var(--al-primitive-border-radius-square)"},"scopes":[],"description":"4fb272bd7c21","values":{"Default":0},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/border.json"},
     {"name":"border/style/dashed","path":"primitive.border.style.dashed","collection":"Tier 1 | Primitive","resolvedType":"STRING","codeSyntax":{"WEB":"var(--al-primitive-border-style-dashed)"},"scopes":[],"description":"4bc3800e315e","values":{"Default":"dashed"},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/border.json"},
     {"name":"border/style/dotted","path":"primitive.border.style.dotted","collection":"Tier 1 | Primitive","resolvedType":"STRING","codeSyntax":{"WEB":"var(--al-primitive-border-style-dotted)"},"scopes":[],"description":"4bc3800e315e","values":{"Default":"dotted"},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/border.json"},
     {"name":"border/style/solid","path":"primitive.border.style.solid","collection":"Tier 1 | Primitive","resolvedType":"STRING","codeSyntax":{"WEB":"var(--al-primitive-border-style-solid)"},"scopes":[],"description":"4bc3800e315e","values":{"Default":"solid"},"valueSync":true,"createIfMissing":true,"source":"tier-01-primitive/border.json"},
@@ -1749,7 +1750,7 @@
     "rule": "Live variables with no code token. The apply snippet reports what binds each one (variable aliases and styles always; every node with --scan-figma-only). With --exec --write --delete-figma-only it rebinds each binding to the nearest planned variable of the same family and collection by live value (a tie is a named miss, never a guess), records every rebind, and deletes the variable only when a full re-scan finds nothing bound to it. Only the variables listed here are ever deleted.",
     "source": "triage decision 2026-11-29 (Sync-prep decisions: Figma-only variables with no code token)",
     "variables": [
-      {"name":"border/radius/3","collection":"Tier 1 | Primitive","family":"border/radius/","rebindCandidates":12},
+      {"name":"border/radius/3","collection":"Tier 1 | Primitive","family":"border/radius/","rebindCandidates":13},
       {"name":"typography/line-height/116","collection":"Tier 1 | Primitive","family":"typography/line-height/","rebindCandidates":15},
       {"name":"typography/line-height/76","collection":"Tier 1 | Primitive","family":"typography/line-height/","rebindCandidates":15}
     ]
@@ -1795,6 +1796,7 @@
     "4bc3800e315e": "Tier-1 border-style primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). The CSS border-style keywords a semantic border style may alias.\nCSS properties: border-style, outline-style, border, outline.",
     "4d786a5d869a": "Tier-2 success background colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value.\nCSS properties: color, background-color, background, border-color, border, outline-color, outline, box-shadow, fill, stroke, text-decoration-color, caret-color, accent-color, text-stroke, scrollbar-color.",
     "4ddc46846ced": "The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*).\nCSS properties: line-height, font.",
+    "4fb272bd7c21": "A square corner (0%) in the number type the percent radius (round, 50%) has, so a shape role that is round in one mode and square in another keeps one $type in every mode (semantic.border.radius.indicator). Same used value as radius.0.\nTier-1 border-radius primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Value-keyed (radius.8 is 8px); 999 is the pill, round is 50%.\nCSS properties: border-radius.",
     "5042f449b134": "CSS properties: margin, padding, gap, row-gap, column-gap, grid-gap, top, right, bottom, left, inset.",
     "504983fa6838": "Series identity colours for charts, slots 1-8, assigned in order and never cycled. Slot 1 is the brand primary.\nCSS properties: color, background-color, background, border-color, border, outline-color, outline, box-shadow, fill, stroke, text-decoration-color, caret-color, accent-color, text-stroke, scrollbar-color.",
     "5186a0f2b242": "Tier-2 success border colour, `weakest · weaker · weak · @ · strong · stronger · strongest` (`@` is the default, dropped from the CSS name). The role name is the component variant value.\nCSS properties: color, background-color, background, border-color, border, outline-color, outline, box-shadow, fill, stroke, text-decoration-color, caret-color, accent-color, text-stroke, scrollbar-color.",

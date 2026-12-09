@@ -358,14 +358,33 @@ export function validate({ files, grammar }) {
     if (!t.mode) continue;
     if (!groups.has(t.mode.group)) groups.set(t.mode.group, new Map());
     const g = groups.get(t.mode.group);
-    if (!g.has(t.mode.mode)) g.set(t.mode.mode, { file: t.file, paths: new Set() });
+    if (!g.has(t.mode.mode)) g.set(t.mode.mode, { file: t.file, paths: new Set(), types: new Map() });
     g.get(t.mode.mode).paths.add(t.path);
+    g.get(t.mode.mode).types.set(t.path, t.node.$type);
   }
   for (const [group, modes] of groups) {
     const all = new Set([...modes.values()].flatMap((m) => [...m.paths]));
     for (const [mode, { file, paths }] of modes) {
       const lacking = [...all].filter((p) => !paths.has(p));
       if (lacking.length) fail('mode-parity', file, group, `mode "${mode}" lacks ${lacking.length} path(s) its siblings carry: ${lacking.slice(0, 4).join(', ')}${lacking.length > 4 ? ', …' : ''}`);
+    }
+    // One path is one variable in every mode (a Figma collection, a resolver
+    // modifier): its $type cannot change with the mode. Mortar's validator
+    // rule; it caught semantic.border.radius.indicator (number in default and
+    // pill, dimension in sharp).
+    for (const p of all) {
+      const byType = new Map();
+      for (const [mode, { file, types }] of modes) {
+        if (!types.has(p)) continue;
+        const ty = types.get(p) ?? '(none)';
+        if (!byType.has(ty)) byType.set(ty, []);
+        byType.get(ty).push({ mode, file });
+      }
+      if (byType.size < 2) continue;
+      const [first, ...rest] = [...byType.entries()].sort((a, b) => b[1].length - a[1].length);
+      for (const [ty, list] of rest) {
+        for (const { mode, file } of list) fail('mode-parity', file, p, `$type "${ty}" in mode "${mode}", but "${first[0]}" in ${first[1].map((m) => m.mode).join(', ')}; one path has one $type in every mode`);
+      }
     }
   }
 

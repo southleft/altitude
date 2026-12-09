@@ -341,6 +341,31 @@
               "uuid": "fd9a2137-ee24-4a3c-959a-36fc1d1833e2"
             }
           }
+        },
+        "square": {
+          "$value": 0,
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius",
+              "cssUnit": "%"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-1 border-radius primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Value-keyed (radius.8 is 8px); 999 is the pill, round is 50%."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "ae9d64c0-8b37-4244-a9ff-ec352eec7d61"
+            }
+          },
+          "$description": "A square corner (0%) in the number type the percent radius (round, 50%) has, so a shape role that is round in one mode and square in another keeps one $type in every mode (semantic.border.radius.indicator). Same used value as radius.0."
         }
       },
       "width": {

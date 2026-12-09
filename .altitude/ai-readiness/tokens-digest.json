@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1307,
+  "total": 1308,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "tiers": {
@@ -4000,6 +4000,11 @@
         "name": "--al-primitive-border-radius-round",
         "value": "50%",
         "description": "BorderRadius token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in border-radius; resolves to 50% in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-border-radius-square",
+        "value": "0%",
+        "description": "BorderRadius token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in border-radius; resolves to 0% in light and dark alike."
       }
     ],
     "primitive-border-style": [
