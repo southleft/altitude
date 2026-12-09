@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/neutral-ramp-per-colour-scheme]
 related: [decision/token-conventions-follow-workiva, component/token-architecture-tooling]
 code: [libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/density/, libs/al-web-components/styles/tokens-dtcg/tier-02-semantic/contrast/, libs/al-web-components/styles/tokens-config.v5.mjs, libs/al-web-components/components/theme/, scripts/verify-contrast-axis.mjs, .altitude/AXES.md]
-verified: 2026-12-07T11:54
+verified: 2026-12-09T12:55
 ---
 
 # Theme axes follow Mortar

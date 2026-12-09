@@ -64,6 +64,10 @@ graph LR
   decision_no_alpha_primitives --- decision_interaction_states_are_overlay_films
   decision_no_inverse_tokens --- feature_token_architecture_v3
   decision_primitives_are_private --- feature_token_architecture_v3
+  decision_recipe_axis_modes_declare_slots --> decision_recipe_slots_are_never_declared
+  decision_recipe_axis_modes_declare_slots --> decision_axes_are_data_attributes
+  decision_recipe_axis_modes_declare_slots --- concept_recipe
+  decision_recipe_axis_modes_declare_slots --- decision_tokens_mirror_mortar
   decision_recipe_slots_are_never_declared --- concept_recipe
   decision_recipe_slots_are_never_declared --- decision_primitives_are_private
   decision_recipe_slots_are_never_declared --- feature_token_architecture_v3

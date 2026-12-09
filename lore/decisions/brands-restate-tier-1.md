@@ -4,7 +4,7 @@ status: draft
 summary: Brands differ by primitive ramps (blue vs red primary, retuned neutrals); semantic aliases are shared, with sparse per-scheme rebinds as the exception.
 code: [libs/al-web-components/styles/brand-model.mjs, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/theme/, .altitude/BRANDS.md]
 related: [feature/token-architecture-v3, decision/primitives-are-private]
-verified: 2026-12-07T15:07
+verified: 2026-12-09T12:55
 ---
 
 **Chose** (Kelsey, 2026-12-03): brands are defined at tier 1, as themes are in Mortar and Figma.
