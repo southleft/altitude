@@ -13,4 +13,6 @@ verified: 2026-12-09T11:24
 
 **Cost:** `getComputedStyle(:root)` shows no recipe values; docs and the MCP read the recipe JSON. A colour slot a page assigns resolves where it is assigned, like any custom property.
 
+**One exception:** a recipe axis's non-default modes (Mortar's appearance) are declared on `[data-al-<axis>]`, with island re-declaration: [[decision/recipe-axis-modes-declare-slots]]. The default mode follows this decision.
+
 **Proof:** `pnpm test:recipes` checks, in Chromium on both bundles, the nested-scheme flip, a subtree assignment and a `:root` assignment.

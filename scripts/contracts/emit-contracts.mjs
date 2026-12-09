@@ -57,6 +57,7 @@ import { PLAN } from '../figma-atoms/plan.mjs';
 import { ARRANGEMENT_PRIMITIVES } from './figma/conventions.mjs';
 import { argOf } from '../lib/argv.mjs';
 import { recipeSlots, cssVar } from '../tokens/lib/recipes.mjs';
+import { recipeFiles } from '../../libs/al-web-components/styles/token-layout.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..');
@@ -346,8 +347,8 @@ function recipeIncludeBindings(params) {
   const mixin = String(params).trim().split('(')[0].trim();
   if (!mixin.startsWith('al-recipe-')) return {};
   if (!RECIPE_SLOTS) {
-    const dir = join(REPO_ROOT, 'libs/al-web-components/styles/tokens-dtcg/tier-03-recipe');
-    const files = existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))])) : {};
+    const dtcg = join(REPO_ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+    const files = Object.fromEntries(recipeFiles(dtcg).map((f) => [f, JSON.parse(readFileSync(join(dtcg, f), 'utf8'))]));
     ({ slots: RECIPE_SLOTS, units: RECIPE_UNITS } = recipeSlots(files));
   }
   // A variant wears its base unit first (`extends`); a unit's states nest in

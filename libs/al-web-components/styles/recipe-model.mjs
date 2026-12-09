@@ -18,6 +18,23 @@
  *                  after the new name, until v4
  *       state      the state a slot outside `state.*` belongs to (Mortar's
  *                  `content.placeholder` is the `placeholder` state)
+ *       property   false: a PART, read only by another slot's template or the
+ *                  derived gradient, never declared on its own
+ *       template   the value as CSS around the chain: `{}` is this slot's
+ *                  chain, `{recipe.x.y}` another slot's (`blur({})`,
+ *                  `{}, {recipe.surface.effect.box-shadow-inset}`)
+ *
+ * A unit holding `background.gradient.*` parts gets a DERIVED
+ * `background-image` (`gradientImage()`): a gradient function name cannot be
+ * substituted through var(), so the function comes from the `type` part's
+ * target (`semantic.effect.gradient.type.<linear|radial>`), and the image is
+ * itself a slot (`--al-recipe-<unit>-background-image`) a mode can restate.
+ *
+ * A RECIPE AXIS is a folder of mode files, `tier-03-recipe/<axis>/<axis>.<mode>.json`
+ * (Mortar's appearance). The default mode is the recipe (the mixin's fallbacks);
+ * every other mode is declared by the build on `[data-al-<axis>='<mode>']`
+ * (`recipeAxisModes()`), the one place slots ARE declared: see lore
+ * decision/recipe-axis-modes-declare-slots.
  *
  * SLOTS ARE NEVER DECLARED. The mixin reads
  *   <property>: var(--al-recipe-<slot>[, var(<formerly>)], var(--al-semantic-<target>…));
@@ -71,6 +88,13 @@ export const STATE_SELECTORS = {
   disabled: '&:disabled, &[data-disabled]',
   focus: '&:focus-within',
   placeholder: '&::placeholder',
+  // Mortar's motion triggers: pointer and keyboard both (a lift bound to
+  // :hover alone gives keyboard users nothing), the press, and Base UI's
+  // mount / unmount frames.
+  interactive: '&:hover:not(:disabled, [data-disabled]), &:focus-visible:not(:disabled, [data-disabled])',
+  pressed: '&:active:not(:disabled, [data-disabled])',
+  starting: '&[data-starting-style]',
+  ending: '&[data-ending-style]',
 };
 
 /**
@@ -83,10 +107,10 @@ export const STATE_SELECTORS = {
  * has focus-within); the placeholder is a pseudo-element, so last. A state a
  * recipe has that is not listed here is a finding, never silently placed.
  */
-export const STATE_ORDER = ['hover', 'highlighted', 'selected', 'selected-hover', 'focus', 'invalid', 'readonly', 'disabled', 'placeholder'];
+export const STATE_ORDER = ['hover', 'interactive', 'pressed', 'highlighted', 'selected', 'selected-hover', 'focus', 'invalid', 'readonly', 'disabled', 'placeholder', 'starting', 'ending'];
 
 /** Mortar path groups that spell a CSS property (`background.color`), never a part. */
-const PROPERTY_GROUPS = new Set(['background', 'border', 'content', 'effect', 'padding', 'margin', 'shadow', 'multiline']);
+const PROPERTY_GROUPS = new Set(['background', 'border', 'content', 'effect', 'padding', 'margin', 'shadow', 'multiline', 'transform']);
 
 const mixinOf = (unitSegs) => `al-recipe-${unitSegs.filter((s, i) => !(i === 0 && s === 'recipe') && s !== '@').join('-')}`;
 
@@ -98,7 +122,7 @@ export function recipeSlots(files) {
   const slots = [];
   const units = new Map();
   const findings = [];
-  const walk = (node, segs, file, unitSegs, state) => {
+  const walk = (node, segs, file, unitSegs, state, inProperty = false) => {
     const ext = node.$extensions?.[EXT];
     if (ext?.extends && !state) units.set(mixinOf(segs), { mixin: mixinOf(segs), path: segs.join('.'), extends: mixinOf(ext.extends.split('.')) });
     for (const [key, child] of Object.entries(node)) {
@@ -106,15 +130,17 @@ export function recipeSlots(files) {
       const at = [...segs, key];
       if (key === 'state' && !isTokenLeaf(child)) {
         for (const [name, group] of Object.entries(child)) {
-          if (!name.startsWith('$') && group && typeof group === 'object') walk(group, [...at, name], file, unitSegs, name);
+          if (!name.startsWith('$') && group && typeof group === 'object') walk(group, [...at, name], file, unitSegs, name, inProperty);
         }
         continue;
       }
       if (!isTokenLeaf(child)) {
         // Every group is a step toward a unit (a part of the recipe) unless it
         // names a CSS property group in Mortar's paths (`border.radius`).
-        const isPart = !state && !PROPERTY_GROUPS.has(key);
-        walk(child, at, file, isPart ? at : unitSegs, state);
+        // Inside a property group every group is still that property's
+        // (`background.gradient.start`), never a part.
+        const isPart = !state && !inProperty && !PROPERTY_GROUPS.has(key);
+        walk(child, at, file, isPart ? at : unitSegs, state, inProperty || PROPERTY_GROUPS.has(key));
         continue;
       }
       const path = at.join('.');
@@ -127,11 +153,12 @@ export function recipeSlots(files) {
         else if (!m[1].startsWith('semantic.')) findings.push({ file, path, message: `slot aliases {${m[1]}}; a slot aliases a semantic token` });
         else targets.push(m[1]);
       }
-      const property = e.property ?? key;
-      if (!/^-?[a-z][a-z-]*$/.test(property)) findings.push({ file, path, message: `"${property}" is not a CSS property name` });
+      const property = e.property === false ? null : e.property ?? key;
+      if (property !== null && !/^-?[a-z][a-z-]*$/.test(property)) findings.push({ file, path, message: `"${property}" is not a CSS property name` });
+      if (e.template !== undefined && (typeof e.template !== 'string' || !e.template.includes('{}'))) findings.push({ file, path, message: 'template must be a string holding `{}` (this slot\'s chain)' });
       const mixin = mixinOf(unitSegs);
       if (!units.has(mixin)) units.set(mixin, { mixin, path: unitSegs.join('.'), extends: null });
-      slots.push({ path, file, property, targets, formerly: e.formerly ?? null, negate: e.negate === true, selector: null, mixin, state: e.state ?? state ?? null });
+      slots.push({ path, file, property, targets, formerly: e.formerly ?? null, negate: e.negate === true, template: e.template ?? null, selector: null, mixin, state: e.state ?? state ?? null });
     }
   };
   for (const [file, json] of Object.entries(files)) {
@@ -140,10 +167,45 @@ export function recipeSlots(files) {
   return { slots, units: [...units.values()], findings };
 }
 
-function value({ path, targets, formerly, negate }) {
-  const chain = [cssVar(path), ...(formerly ? [formerly] : []), ...targets.map(cssVar)].reduceRight((inner, name) => (inner ? `var(${name}, ${inner})` : `var(${name})`), '');
-  return negate ? `calc(-1 * ${chain})` : chain;
+const chainOf = (names) => names.reduceRight((inner, name) => (inner ? `var(${name}, ${inner})` : `var(${name})`), '');
+
+/** One slot's read: its own name, its former name, then its semantic target(s). */
+function chain({ path, targets, formerly, negate }) {
+  const c = chainOf([cssVar(path), ...(formerly ? [formerly] : []), ...targets.map(cssVar)]);
+  return negate ? `calc(-1 * ${c})` : c;
 }
+
+/** A slot's CSS value: its chain, inside its template (`{recipe.x}` reads another slot). */
+function value(s, byPath, read = chain) {
+  if (!s.template) return read(s);
+  return s.template.replace(/\{([^{}]*)\}/g, (_, ref) => {
+    if (!ref) return read(s);
+    const other = byPath.get(ref);
+    if (!other) throw new Error(`recipe ${s.path}: template names {${ref}}, which is no slot`);
+    return read(other);
+  });
+}
+
+const GRADIENT = /\.background\.gradient\.([a-z-]+)$/;
+/**
+ * The derived `background-image` of a unit with `background.gradient.*` parts,
+ * or null. `read(slot)` is how a part is read (its chain in a mixin; its
+ * declared slot in an axis mode rule).
+ */
+export function gradientImage(unitSlots, read = chain) {
+  const part = Object.fromEntries(unitSlots.filter((s) => GRADIENT.test(s.path)).map((s) => [GRADIENT.exec(s.path)[1], s]));
+  if (!part.type) return null;
+  const type = part.type.targets[0]?.split('.').at(-1);
+  const r = (k) => {
+    if (!part[k]) throw new Error(`recipe ${part.type.path}: a ${type} gradient needs background.gradient.${k}`);
+    return read(part[k]);
+  };
+  if (type === 'linear') return `linear-gradient(${r('angle')}, ${r('start')}, ${r('stop')})`;
+  if (type === 'radial') return `radial-gradient(${r('shape')} ${r('extent')} at ${r('position-x')} ${r('position-y')}, ${r('start')}, ${r('stop')})`;
+  throw new Error(`recipe ${part.type.path}: gradient type "${type}" is neither linear nor radial`);
+}
+/** The CSS name of a unit's derived background image slot. */
+export const imageSlotOf = (unitPath) => cssVar(`${unitPath}.background.image`);
 
 /** The generated `_recipes.scss` text. */
 export function renderRecipeMixins(files) {
@@ -151,7 +213,7 @@ export function renderRecipeMixins(files) {
   const byMixin = new Map(units.map((u) => [u.mixin, []]));
   for (const s of slots) byMixin.get(s.mixin).push(s);
   const seen = new Map();
-  for (const s of slots) {
+  for (const s of slots.filter((x) => x.property)) {
     const key = `${s.mixin}|${s.state ?? s.selector ?? ''}|${s.property}`;
     if (seen.has(key)) findings.push({ file: s.file, path: s.path, message: `${s.mixin} sets ${s.property} twice (also ${seen.get(key)})` });
     seen.set(key, s.path);
@@ -218,14 +280,19 @@ export function renderRecipeMixins(files) {
     }
     out.push('', `@mixin ${u.mixin}($hooks: (), $states: ()) {`);
     if (u.extends) out.push(`  @include ${u.extends}($hooks, $states);`);
-    for (const s of base) out.push(`  ${s.property}: -al-recipe-hook($hooks, ${s.property}, ${value(s)});`);
+    const byPath = new Map(list.map((s) => [s.path, s]));
+    // A templated value may hold a top-level comma (two shadows): parenthesised,
+    // it is one Sass argument and prints unchanged.
+    for (const s of base) if (s.property) out.push(`  ${s.property}: -al-recipe-hook($hooks, ${s.property}, ${s.template ? `(${value(s, byPath)})` : value(s, byPath)});`);
+    const image = gradientImage(base);
+    if (image) out.push(`  background-image: -al-recipe-hook($hooks, background-image, var(${imageSlotOf(u.path)}, ${image}));`);
     const stateBlocks = nested.filter((b) => b.state).sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state));
     if (stateBlocks.length) {
       out.push(`  @each $state in -al-recipe-order($states, (${stateBlocks.map((b) => b.state).join(', ')})) {`);
       out.push('    $selector: -al-recipe-state($states, $state);');
       stateBlocks.forEach((b, i) => {
         out.push(`    ${i ? '} @else if' : '@if'} $selector and $state == ${b.state} {`, '      #{$selector} {');
-        for (const s of b.slots) out.push(`        ${s.property}: ${value(s)};`);
+        for (const s of b.slots) if (s.property) out.push(`        ${s.property}: ${value(s, byPath)};`);
         out.push('      }');
       });
       out.push('    }', '  }');
@@ -233,4 +300,50 @@ export function renderRecipeMixins(files) {
     out.push('}');
   }
   return { text: out.join('\n') + '\n', slots, units, findings };
+}
+
+/**
+ * A recipe axis's non-default modes as slot declarations, for the build to
+ * write on `[data-al-<axis>='<mode>']`. `modes` is { mode: parsed JSON } and
+ * `defaultMode` names the one that is the recipe itself.
+ *
+ * Each slot is declared as its semantic target(s), never reading itself (a
+ * declaration cannot), and a part a template or the gradient reads is declared
+ * too, so the composed values read the mode's own parts. The default mode is
+ * declared as `initial` everywhere, so `data-al-<axis>="default"` resets a
+ * region to the recipe's own fallbacks. Returns { mode: { '--name': value } }
+ * and the findings (a mode whose paths differ from the default's).
+ */
+export function recipeAxisModes(modes, defaultMode) {
+  const findings = [];
+  const parsed = Object.fromEntries(Object.entries(modes).map(([mode, json]) => [mode, recipeSlots({ [`${mode}`]: json })]));
+  const base = parsed[defaultMode];
+  if (!base) throw new Error(`recipe axis: no default mode "${defaultMode}"`);
+  const declare = (s) => chainOf([...(s.formerly ? [s.formerly] : []), ...s.targets.map(cssVar)]);
+  const out = {};
+  for (const [mode, { slots, findings: f }] of Object.entries(parsed)) {
+    findings.push(...f.map((x) => ({ ...x, file: `${mode}: ${x.file}` })));
+    const paths = new Set(slots.map((s) => s.path));
+    const want = new Set(base.slots.map((s) => s.path));
+    for (const p of want) if (!paths.has(p)) findings.push({ file: mode, path: p, message: `mode "${mode}" lacks a slot the default mode has` });
+    for (const p of paths) if (!want.has(p)) findings.push({ file: mode, path: p, message: `mode "${mode}" has a slot the default mode lacks` });
+    const decls = {};
+    const units = new Map();
+    for (const s of slots) {
+      if (!units.has(s.mixin)) units.set(s.mixin, []);
+      units.get(s.mixin).push(s);
+    }
+    for (const list of units.values()) {
+      const unitPath = list[0].path.split('.').slice(0, -1).join('.');
+      for (const s of list) decls[cssVar(s.path)] = mode === defaultMode ? 'initial' : declare(s);
+      // The derived image reads this element's declared parts.
+      const image = gradientImage(list, (part) => `var(${cssVar(part.path)})`);
+      if (image) {
+        const unit = base.units.find((u) => u.mixin === list[0].mixin);
+        decls[imageSlotOf(unit?.path ?? unitPath)] = mode === defaultMode ? 'initial' : image;
+      }
+    }
+    out[mode] = decls;
+  }
+  return { modes: out, findings };
 }

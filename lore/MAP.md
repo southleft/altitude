@@ -24,6 +24,7 @@ graph LR
     decision_no_inverse_tokens["decision/no-inverse-tokens"]:::draft
     decision_percent_tracking_is_a_number["decision/percent-tracking-is-a-number"]:::draft
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
+    decision_recipe_axis_modes_declare_slots["decision/recipe-axis-modes-declare-slots"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
@@ -89,6 +90,7 @@ graph LR
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
   decision_foundations_tokens_by_collection_and_mode -. applies to .-> component_example_and_site_apps
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
+  decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles

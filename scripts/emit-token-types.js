@@ -23,7 +23,7 @@ const REPO = path.resolve(__dirname, '..');
 const V5 = path.join(REPO, 'libs/al-web-components/styles/dist-v5');
 const TOKENS_JSON = path.join(V5, 'tokens.json');
 
-function main() {
+async function main() {
   if (!fs.existsSync(TOKENS_JSON)) {
     console.error('[token-types] missing input — run build:tokens first.');
     process.exit(1);
@@ -44,7 +44,10 @@ function main() {
       else walk(v, [...segs, k]);
     }
   };
-  if (fs.existsSync(recipeDir)) for (const f of fs.readdirSync(recipeDir).filter((x) => x.endsWith('.json')).sort()) walk(JSON.parse(fs.readFileSync(path.join(recipeDir, f), 'utf8')), []);
+  // Every recipe file, a recipe axis by its default mode (its other modes restate the same slots).
+  const { recipeFiles } = await import('../libs/al-web-components/styles/token-layout.mjs');
+  const dtcgDir = path.dirname(recipeDir);
+  for (const f of recipeFiles(dtcgDir)) walk(JSON.parse(fs.readFileSync(path.join(dtcgDir, f), 'utf8')), []);
   const manifestFile = path.join(REPO, '.altitude/component-tokens.json');
   const hooks = fs.existsSync(manifestFile)
     ? Object.values(JSON.parse(fs.readFileSync(manifestFile, 'utf8')).components).flatMap((c) => c.hooks.map((h) => h.name.slice(2)))
@@ -95,4 +98,7 @@ function main() {
   console.log(`[token-types] wrote ${names.length} token names → tokens.d.ts + aliases.json`);
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

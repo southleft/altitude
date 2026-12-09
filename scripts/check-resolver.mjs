@@ -151,7 +151,7 @@ try {
     const conventions = doc.sets.primitive.$extensions[EXT].unitConventions ?? {};
     const resolver = await loadResolver(docFile);
     const cssText = readFileSync(join(V5, 'css/project', `${project}.css`), 'utf8');
-    const declared = new Set(cssText.match(/--al-(?:primitive|semantic)-[\w-]+(?=\s*:)/g));
+    const declared = new Set(cssText.match(/--al-(?:primitive|semantic|recipe)-[\w-]+(?=\s*:)/g));
     const page = await browser.newPage();
     await page.setContent(`<!doctype html><html><head><style>${cssText}</style></head><body><div id="shell"></div></body></html>`);
 
@@ -201,8 +201,13 @@ try {
         if (COMPOSITES.has(token.$type)) { skip(`${token.$type} composite (CSS emits a shorthand)`); continue; }
         if (token.$type === 'string') { skip('vendor-typed'); continue; }
         if (id.startsWith('semantic.size.breakpoint.')) { skip('breakpoint (Sass and JS only, never a custom property)'); continue; }
-        // A recipe slot is never declared; compare the semantic token it defaults to.
-        const target = id.startsWith('recipe.') ? token.aliasChain?.[0] ?? null : id;
+        // A recipe slot is compared with its own declaration where the CSS makes
+        // one (a recipe axis mode, data-al-appearance); otherwise, as no stylesheet
+        // declares a slot, with the semantic token it defaults to.
+        const ownSlot = id.startsWith('recipe.') ? cssName(id) : null;
+        const slotDeclared = ownSlot && declared.has(ownSlot) && css[ownSlot] !== undefined && !['', 'initial'].includes(css[ownSlot].trim());
+        if (slotDeclared) skips['(compared) recipe axis slot against its own declaration'] = (skips['(compared) recipe axis slot against its own declaration'] ?? 0) + 1;
+        const target = slotDeclared ? id : id.startsWith('recipe.') ? token.aliasChain?.[0] ?? null : id;
         const name = target ? cssName(target) : null;
         if (!name) { skip('recipe slot with no alias'); continue; }
         const value = css[name];

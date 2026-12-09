@@ -149,6 +149,33 @@ and themes do not: they change primitives, and the recipes follow.
 
 Proof: `pnpm test:recipes` (Chromium, both project bundles).
 
+### The one exception: a recipe axis (appearance)
+
+A recipe axis is a folder of mode files, `tier-03-recipe/<axis>/<axis>.<mode>.json`
+(Mortar's appearance axis: `appearance.{default,outlined,surface,elevated,gradient,gradient-radial,glass}.json`).
+Every mode states the same slots (`check:token-tiers` recipe-integrity).
+
+- The **default mode is the recipe**: `@include al-recipe-surface` reads each slot
+  with the default mode's semantic target as its fallback, like every recipe.
+- Every **other mode is declared** by the build on `[data-al-appearance='<mode>']`
+  in each project bundle, and re-declared on any element inside that region that
+  resets another axis (`[data-al-mode]`, `[data-al-density]`, …) without an
+  appearance of its own, so a colour slot resolves in that island's scheme.
+  `data-al-appearance="default"` declares the slots `initial`, a reset.
+- Known limit, as in Mortar: two different appearance modes nested above one
+  island resolve by source order.
+
+Why: lore decision/recipe-axis-modes-declare-slots. Proof: `test:recipes`
+(default, a mode, a light island inside it, a reset, glass, radial) and
+`check:resolver`, which compares each declared slot with its own declaration.
+
+**Parts and templates.** A slot with `property: false` is a part, read only by
+another slot's `template` (`blur({})`, `{}, {recipe.surface.effect.box-shadow-inset}`)
+or by the derived gradient. A unit with `background.gradient.*` parts gets a
+derived `background-image`, itself a slot (`--al-recipe-surface-background-image`):
+a gradient function cannot be substituted through `var()`, so the function comes
+from the `type` part's target (`semantic.effect.gradient.type.<linear|radial>`).
+
 ## Figma
 
 A slot is a variable in a `Tier 3 | Recipes` collection aliasing its semantic
@@ -166,5 +193,10 @@ create it.
 | `surface-overlay-panel` | `surface-overlay-panel`, `surface-overlay-panel-item` | dropdown-panel and popover (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). The item is worn by menu items (link and button), command-palette options and time-selector slots. |
 | `typography` | one per role and size, and per weight | every type preset, through `al-theme-typography-*` (and the v2 `al-typography-preset-*` aliases). Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |
 
-Still to come from Mortar (phase 5): `canvas`, the `motion` recipes and the
-`surface` recipe with its appearance axis.
+| `appearance/` (`surface`) | `surface` | none yet: wearing it changes how a component looks, so the candidates (card, the docs page panels) wait for the owner |
+| `canvas` | `canvas` | none yet (the page root is the candidate) |
+| `motion` | `motion-lift`, `-press`, `-enter`, `-exit`, `-slide`, `-grow`, `-feedback`, `-collapse` | none yet. Timing on the resting element; lift and grow move under `interactive` (hover or keyboard focus), press under `pressed`, enter under `starting` (`[data-starting-style]`), exit under `ending`. The wearer names `transition-property`. |
+
+Not yet from Mortar: the typography styles Altitude lacks (`code.md`, `code.sm`,
+`heading.xs`, `kicker.md`; `kicker.sm` is Altitude's `overline.sm`), and Mortar's
+choreography tier.

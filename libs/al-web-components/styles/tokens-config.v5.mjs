@@ -19,7 +19,8 @@ import { legacyLeaf, readFontWeight } from '../cli/lib/token-value.mjs';
 import { buildResolvers } from './resolver.mjs';
 import { compatTypography } from './compat-typography.mjs';
 import { brandParts, toTree } from './brand-model.mjs';
-import { THEME_DIR, DEFAULT_THEME, themeOfFile, schemeFile, axisDir, axisFile, axisOfFile } from './token-layout.mjs';
+import { THEME_DIR, DEFAULT_THEME, themeOfFile, schemeFile, axisDir, axisFile, axisOfFile, recipeAxes, recipeAxisFile } from './token-layout.mjs';
+import { recipeAxisModes } from './recipe-model.mjs';
 import os from 'node:os';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1252,6 +1253,56 @@ async function buildAxes({ baseSources }) {
       modes: spec.modes,
       source: `tokens-dtcg/tier-02-semantic/${spec.axis}/`,
       tokens: byName,
+      rules,
+    };
+  }
+
+  // RECIPE AXES (Mortar's appearance): `tier-03-recipe/<axis>/<axis>.<mode>.json`.
+  // The default mode IS the recipe (the generated mixin's fallbacks), so it is
+  // declared only as `initial` (an explicit default resets a region). Every
+  // other mode declares the recipe's slots on `[data-al-<axis>='<mode>']`: the
+  // one place a slot is declared (lore decision/recipe-axis-modes-declare-slots).
+  // A declared colour resolves where it is declared, so each mode is restated
+  // on every element inside its region that resets another axis (a colour
+  // scheme, contrast, density, shape, text-size or motion island) and carries
+  // no mode of this axis: the slot then resolves in that island's values.
+  // Known limit, as in Mortar: two different modes of this axis nested above
+  // one island resolve by source order.
+  const islands = ['[data-al-mode]', ...AXES.map((a) => `[data-al-${a.axis}]`)].join(', ');
+  for (const [axis, spec] of Object.entries(recipeAxes(DTCG))) {
+    const docs = {};
+    for (const mode of spec.modes) docs[mode] = JSON.parse(await fs.readFile(recipeAxisFile(axis, mode, DTCG), 'utf8'));
+    const { modes: decls, findings } = recipeAxisModes(docs, spec.default);
+    if (findings.length) throw new Error(`[tokens:v5] recipe axis "${axis}": ${findings.map((f) => `${f.file} ${f.path}: ${f.message}`).join('; ')}`);
+    for (const [mode, doc] of Object.entries(docs)) {
+      const meta = doc.$extensions?.['org.altitude.axis'] ?? {};
+      if (meta.axis !== axis || meta.mode !== mode) throw new Error(`[tokens:v5] ${axis}/${axis}.${mode}.json: $extensions["org.altitude.axis"] must name axis "${axis}" and mode "${mode}"`);
+    }
+    const attr = `data-al-${axis}`;
+    const others = spec.modes.filter((m) => m !== spec.default);
+    const rules = [
+      { mode: spec.default, selector: `[${attr}='${spec.default}']`, media: null, declarations: decls[spec.default] },
+      ...others.map((mode) => ({ mode, selector: `[${attr}='${mode}']`, media: null, declarations: decls[mode] })),
+      ...others.map((mode) => ({ mode, selector: `:where([${attr}='${mode}']) :is(${islands}):not([${attr}])`, media: null, declarations: decls[mode] })),
+    ];
+    documentAxes.push({ axis, owned: Object.keys(decls[spec.default]), schemeCopy: {}, rules });
+    const tokens = {};
+    for (const name of Object.keys(decls[spec.default])) {
+      tokens[name] = {
+        type: 'recipe-slot',
+        emitted: true,
+        values: Object.fromEntries(spec.modes.map((m) => [m, m === spec.default ? null : decls[m][name]])),
+      };
+    }
+    manifest.axes[axis] = {
+      attribute: attr,
+      prop: axis,
+      tier: 'recipe',
+      emittedIn: `project bundles, on [${attr}]`,
+      default: spec.default,
+      modes: [spec.default, ...others],
+      source: `tokens-dtcg/tier-03-recipe/${axis}/`,
+      tokens,
       rules,
     };
   }

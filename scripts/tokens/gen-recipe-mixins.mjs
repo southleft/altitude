@@ -13,17 +13,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderRecipeMixins } from './lib/recipes.mjs';
+import { recipeFiles } from '../../libs/al-web-components/styles/token-layout.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const DIR = path.join(ROOT, 'libs/al-web-components/styles/tokens-dtcg/tier-03-recipe');
+const DTCG = path.join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
 const OUT = path.join(ROOT, 'libs/al-web-components/styles/core/mixins/_recipes.scss');
 
+// Every top-level recipe, then each recipe axis's default mode (the recipe its
+// other modes restate; styles/token-layout.mjs recipeFiles()).
 const files = {};
-if (fs.existsSync(DIR)) {
-  for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
-    files[`tier-03-recipe/${f}`] = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
-  }
-}
+for (const f of recipeFiles(DTCG)) files[f] = JSON.parse(fs.readFileSync(path.join(DTCG, f), 'utf8'));
 const { text, slots, findings } = renderRecipeMixins(files);
 for (const f of findings) console.error(`  ${f.file} :: ${f.path} — ${f.message}`);
 if (findings.length) {

@@ -36,7 +36,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { UNIT_CONVENTIONS, isAlias, aliasTarget } from '../cli/lib/token-value.mjs';
 import { brandParts } from './brand-model.mjs';
-import { themeFile, schemeFile, axisFile } from './token-layout.mjs';
+import { themeFile, schemeFile, axisFile, recipeAxes, recipeAxisFile } from './token-layout.mjs';
 
 const EXT = 'org.altitude.resolver';
 const AXIS_EXT = 'org.altitude.axis';
@@ -232,6 +232,25 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
         contexts,
         default: def,
         $extensions: { [EXT]: { cssAttribute: `data-al-${spec.axis}` } },
+      };
+    }
+
+    // ---- recipe axes (Mortar's appearance) ----
+    // Each mode file is a context; the default mode is the recipe itself, which
+    // the CSS never declares (a slot reads its semantic default), and the
+    // others are declared on [data-al-<axis>]. Published through publish(),
+    // because a mode carries vendor-typed slots (the gradient keywords).
+    for (const [axis, spec] of Object.entries(recipeAxes(dtcgDir))) {
+      const contexts = {};
+      for (const mode of spec.modes) {
+        const file = recipeAxisFile(axis, mode, dtcgDir);
+        contexts[mode] = await publish(`generated/${axis}.${mode}.json`, leaves(await readJson(file)), `Generated from ${recipeAxisFile(axis, mode)}: the ${axis} axis's ${mode} mode (vendor-typed slots split out).`);
+      }
+      modifiers[axis] = {
+        description: `The ${axis} recipe axis (data-al-${axis}): each mode restates the recipe's slots.`,
+        contexts,
+        default: spec.default,
+        $extensions: { [EXT]: { cssAttribute: `data-al-${axis}`, tier: 'recipe' } },
       };
     }
 

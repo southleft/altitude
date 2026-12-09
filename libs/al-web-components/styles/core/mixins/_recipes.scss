@@ -30,6 +30,10 @@ $-al-recipe-states: (
   disabled: '&:disabled, &[data-disabled]',
   focus: '&:focus-within',
   placeholder: '&::placeholder',
+  interactive: '&:hover:not(:disabled, [data-disabled]), &:focus-visible:not(:disabled, [data-disabled])',
+  pressed: '&:active:not(:disabled, [data-disabled])',
+  starting: '&[data-starting-style]',
+  ending: '&[data-ending-style]',
 );
 
 @function -al-recipe-hook($hooks, $property, $value) {
@@ -51,6 +55,11 @@ $-al-recipe-states: (
     @return map.get($states, $state);
   }
   @return map.get($-al-recipe-states, $state);
+}
+
+@mixin al-recipe-canvas($hooks: (), $states: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-canvas-background-color, var(--al-semantic-color-layer-base)));
+  color: -al-recipe-hook($hooks, color, var(--al-recipe-canvas-content-color, var(--al-semantic-color-content)));
 }
 
 @mixin al-recipe-focus-ring($hooks: (), $states: ()) {
@@ -152,6 +161,89 @@ $-al-recipe-states: (
 
 @mixin al-recipe-form-control-selection-halo($hooks: (), $states: ()) {
   background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-halo-background-color, var(--al-semantic-color-background-strong)));
+}
+
+@mixin al-recipe-motion-lift($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-lift-duration, var(--al-semantic-animation-duration-short)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-lift-easing, var(--al-semantic-animation-easing)));
+  @each $state in -al-recipe-order($states, (interactive)) {
+    $selector: -al-recipe-state($states, $state);
+    @if $selector and $state == interactive {
+      #{$selector} {
+        translate: 0 var(--al-recipe-motion-lift-transform-translate-y, var(--al-semantic-transform-translate-y-negative-sm));
+        scale: var(--al-recipe-motion-lift-transform-scale, var(--al-semantic-transform-scale-grow-sm));
+      }
+    }
+  }
+}
+
+@mixin al-recipe-motion-press($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-press-duration, var(--al-semantic-animation-duration-quick)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-press-easing, var(--al-semantic-animation-easing)));
+  @each $state in -al-recipe-order($states, (pressed)) {
+    $selector: -al-recipe-state($states, $state);
+    @if $selector and $state == pressed {
+      #{$selector} {
+        translate: 0 var(--al-recipe-motion-press-transform-translate-y, var(--al-semantic-transform-translate-y-positive-sm));
+        scale: var(--al-recipe-motion-press-transform-scale, var(--al-semantic-transform-scale-shrink-sm));
+      }
+    }
+  }
+}
+
+@mixin al-recipe-motion-enter($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-enter-duration, var(--al-semantic-animation-duration-medium)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-enter-easing, var(--al-semantic-animation-easing-entrance)));
+  @each $state in -al-recipe-order($states, (starting)) {
+    $selector: -al-recipe-state($states, $state);
+    @if $selector and $state == starting {
+      #{$selector} {
+        opacity: var(--al-recipe-motion-enter-opacity, var(--al-semantic-opacity-none));
+        translate: 0 var(--al-recipe-motion-enter-transform-translate-y, var(--al-semantic-transform-translate-y-positive-lg));
+      }
+    }
+  }
+}
+
+@mixin al-recipe-motion-exit($hooks: (), $states: ()) {
+  @each $state in -al-recipe-order($states, (ending)) {
+    $selector: -al-recipe-state($states, $state);
+    @if $selector and $state == ending {
+      #{$selector} {
+        transition-duration: var(--al-recipe-motion-exit-duration, var(--al-semantic-animation-duration-short));
+        transition-timing-function: var(--al-recipe-motion-exit-easing, var(--al-semantic-animation-easing-exit));
+        opacity: var(--al-recipe-motion-exit-opacity, var(--al-semantic-opacity-none));
+      }
+    }
+  }
+}
+
+@mixin al-recipe-motion-slide($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-slide-duration, var(--al-semantic-animation-duration-long)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-slide-easing, var(--al-semantic-animation-easing)));
+}
+
+@mixin al-recipe-motion-grow($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-grow-duration, var(--al-semantic-animation-duration-medium)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-grow-easing, var(--al-semantic-animation-easing)));
+  @each $state in -al-recipe-order($states, (interactive)) {
+    $selector: -al-recipe-state($states, $state);
+    @if $selector and $state == interactive {
+      #{$selector} {
+        scale: var(--al-recipe-motion-grow-transform-scale, var(--al-semantic-transform-scale-grow-sm));
+      }
+    }
+  }
+}
+
+@mixin al-recipe-motion-feedback($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-feedback-duration, var(--al-semantic-animation-duration-short)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-feedback-easing, var(--al-semantic-animation-easing)));
+}
+
+@mixin al-recipe-motion-collapse($hooks: (), $states: ()) {
+  transition-duration: -al-recipe-hook($hooks, transition-duration, var(--al-recipe-motion-collapse-duration, var(--al-semantic-animation-duration-short)));
+  transition-timing-function: -al-recipe-hook($hooks, transition-timing-function, var(--al-recipe-motion-collapse-easing, var(--al-semantic-animation-easing)));
 }
 
 @mixin al-recipe-surface-overlay-panel($hooks: (), $states: ()) {
@@ -475,4 +567,17 @@ $-al-recipe-states: (
 @mixin al-recipe-typography-overline-sm-semibold($hooks: (), $states: ()) {
   font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-overline-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
   letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
+}
+
+@mixin al-recipe-surface($hooks: (), $states: ()) {
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-surface-background-color, var(--al-semantic-color-transparent-none)));
+  backdrop-filter: -al-recipe-hook($hooks, backdrop-filter, (blur(var(--al-recipe-surface-background-blur, var(--al-semantic-effect-background-blur-none)))));
+  border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-surface-border-color, var(--al-semantic-color-transparent-none)));
+  border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-surface-border-width, var(--al-semantic-border-width-none)));
+  border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-surface-border-style, var(--al-semantic-border-style)));
+  border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-surface-border-radius, var(--al-semantic-border-radius-none)));
+  box-shadow: -al-recipe-hook($hooks, box-shadow, (var(--al-recipe-surface-effect-box-shadow, var(--al-semantic-effect-box-shadow-none)), var(--al-recipe-surface-effect-box-shadow-inset, var(--al-semantic-effect-box-shadow-inset-none))));
+  padding-block: -al-recipe-hook($hooks, padding-block, var(--al-recipe-surface-padding-block, var(--al-semantic-space-none)));
+  padding-inline: -al-recipe-hook($hooks, padding-inline, var(--al-recipe-surface-padding-inline, var(--al-semantic-space-none)));
+  background-image: -al-recipe-hook($hooks, background-image, var(--al-recipe-surface-background-image, linear-gradient(var(--al-recipe-surface-background-gradient-angle, var(--al-semantic-effect-gradient-angle)), var(--al-recipe-surface-background-gradient-start, var(--al-semantic-color-transparent-none)), var(--al-recipe-surface-background-gradient-stop, var(--al-semantic-color-transparent-none)))));
 }

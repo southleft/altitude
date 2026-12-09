@@ -38,7 +38,8 @@
 // simply stops resolving, and says so.
 
 import { recipeSlots, cssVar as recipeCssVar } from '../../../al-web-components/styles/recipe-model.mjs';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { recipeFiles } from '../../../al-web-components/styles/token-layout.mjs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATHS, HINTS } from './paths.mjs';
 // The digest readers live in token-detail.mjs, not here, so the dependency runs
@@ -242,9 +243,8 @@ export function buildVocabulary(palette, brand) {
  * usually what a caller choosing a colour for "all form fields" wants.
  */
 function recipesWearing(token) {
-  const dir = join(PATHS.tokensDtcgDir, 'tier-03-recipe');
-  if (!existsSync(dir)) return [];
-  const files = Object.fromEntries(readdirSync(dir).filter((x) => x.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))]));
+  if (!existsSync(join(PATHS.tokensDtcgDir, 'tier-03-recipe'))) return [];
+  const files = Object.fromEntries(recipeFiles(PATHS.tokensDtcgDir).map((f) => [f, JSON.parse(readFileSync(join(PATHS.tokensDtcgDir, f), 'utf8'))]));
   // One mixin per recipe unit, its states nested (styles/recipe-model.mjs).
   return recipeSlots(files)
     .slots.filter((s) => s.targets.some((t) => recipeCssVar(t) === `--${token}`))

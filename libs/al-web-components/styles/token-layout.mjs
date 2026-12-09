@@ -10,6 +10,9 @@
  *   tier-02-semantic/color-scheme/color-scheme.<scheme>.json
  *   tier-02-semantic/<axis>/<axis>.<mode>.json       one file per axis mode
  *   tier-03-recipe/*.json                            recipe slots
+ *   tier-03-recipe/<axis>/<axis>.<mode>.json         a recipe axis (Mortar's appearance):
+ *                                                    the default mode is the recipe,
+ *                                                    the others restate its slots
  *
  * Every reader takes paths from here rather than spelling them, so the layout
  * can't drift between the build, the resolver, the validators, the MCP and the
@@ -43,10 +46,15 @@ export const themeOfFile = (file) => /(?:^|[\\/])theme\.([a-z0-9-]+)\.json$/.exe
 /** The scheme a file is (`color-scheme.<scheme>.json`, with or without its folder), or null. */
 export const schemeOfFile = (file) => /(?:^|[\\/])color-scheme\.([a-z0-9-]+)\.json$/.exec(file)?.[1] ?? null;
 
-/** `{ axis, mode }` for an axis mode file (`tier-02-semantic/<axis>/<axis>.<mode>.json`), or null. */
+/**
+ * `{ axis, mode, tier }` for an axis mode file, or null: a semantic axis
+ * (`tier-02-semantic/<axis>/<axis>.<mode>.json`) or a recipe axis
+ * (`tier-03-recipe/<axis>/<axis>.<mode>.json`, Mortar's appearance).
+ */
 export function axisOfFile(file) {
-  const m = /(?:^|[\\/])tier-02-semantic[\\/]([a-z0-9-]+)[\\/]([a-z0-9-]+)\.([a-z0-9-]+)\.json$/.exec(file);
-  return m && m[1] === m[2] && m[1] !== 'color-scheme' ? { axis: m[1], mode: m[3] } : null;
+  const m = /(?:^|[\\/])(tier-02-semantic|tier-03-recipe)[\\/]([a-z0-9-]+)[\\/]([a-z0-9-]+)\.([a-z0-9-]+)\.json$/.exec(file);
+  if (!m || m[2] !== m[3] || m[2] === 'color-scheme') return null;
+  return { axis: m[2], mode: m[4], tier: m[1] === TIER_DIRS.recipe ? 'recipe' : 'semantic' };
 }
 
 const listJson = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : []);
@@ -77,3 +85,39 @@ export const themes = (root) => {
   const ids = listJson(join(root, THEME_DIR)).map(themeOfFile).filter(Boolean);
   return [...ids.filter((id) => id === DEFAULT_THEME), ...ids.filter((id) => id !== DEFAULT_THEME)];
 };
+
+export const recipeAxisDir = (axis, root) => join(root, `${TIER_DIRS.recipe}/${axis}`);
+export const recipeAxisFile = (axis, mode, root) => join(root, `${TIER_DIRS.recipe}/${axis}/${axis}.${mode}.json`);
+
+/**
+ * Every recipe axis folder, as `{ axis: { modes, default } }`. The default is
+ * the mode whose file says `$extensions["org.altitude.axis"].default: true`.
+ */
+export function recipeAxes(root) {
+  const dir = join(root, TIER_DIRS.recipe);
+  const out = {};
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const files = listJson(path.join(dir, entry.name)).filter((f) => axisOfFile(path.join(TIER_DIRS.recipe, entry.name, f))?.axis === entry.name);
+    if (!files.length) continue;
+    const modes = files.map((f) => axisOfFile(path.join(TIER_DIRS.recipe, entry.name, f)).mode);
+    const def = modes.filter((m) => JSON.parse(fs.readFileSync(recipeAxisFile(entry.name, m, root), 'utf8')).$extensions?.['org.altitude.axis']?.default === true);
+    if (def.length !== 1) throw new Error(`token-layout: recipe axis "${entry.name}" needs exactly one default mode, found ${def.length}`);
+    out[entry.name] = { modes, default: def[0] };
+  }
+  return out;
+}
+
+/**
+ * The recipe files, relative to `root` (`tier-03-recipe/<file>.json`): every
+ * top-level recipe, then each recipe axis's DEFAULT mode, which is the recipe
+ * the mixins are generated from. Every reader of "the recipes" takes this list.
+ */
+export function recipeFiles(root) {
+  const dir = join(root, TIER_DIRS.recipe);
+  return [
+    ...listJson(dir).map((f) => `${TIER_DIRS.recipe}/${f}`),
+    ...Object.entries(recipeAxes(root)).map(([axis, a]) => `${TIER_DIRS.recipe}/${axis}/${axis}.${a.default}.json`),
+  ];
+}

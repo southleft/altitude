@@ -15,7 +15,7 @@
  * The rules and why they exist: .altitude/TOKEN-ARCHITECTURE.md.
  */
 import { isTokenLeaf } from '../../lib/dtcg-token.mjs';
-import { recipeSlots } from './recipes.mjs';
+import { recipeSlots, recipeAxisModes } from './recipes.mjs';
 import { brandParts, brandOfFile as brandFileOf } from '../../../libs/al-web-components/styles/brand-model.mjs';
 import { axisOfFile, schemeOfFile } from '../../../libs/al-web-components/styles/token-layout.mjs';
 import { readComposedColor, readNumber, readUnitValue } from '../../../libs/al-web-components/cli/lib/token-value.mjs';
@@ -471,7 +471,30 @@ export function validate({ files, grammar }) {
       if (lacking.length) fail('recipe-integrity', file, `recipe.typography.${key}`, `lacks ${lacking.join(', ')}`);
     }
     // What the mixin generator needs: a semantic fallback, a CSS property name.
-    const recipeFiles = Object.fromEntries(Object.entries(files).filter(([f]) => tierOfFile(f) === 'recipe'));
+    // The recipes: every recipe file but a recipe axis's non-default modes,
+    // which restate the default's slots and are checked as an axis below.
+    const isAxisDefault = (f, json) => json?.$extensions?.['org.altitude.axis']?.default === true;
+    const recipeFiles = Object.fromEntries(Object.entries(files).filter(([f, json]) => tierOfFile(f) === 'recipe' && (!axisOfFile(f) || isAxisDefault(f, json))));
+    const recipeAxisGroups = new Map();
+    for (const [f, json] of Object.entries(files)) {
+      const ax = tierOfFile(f) === 'recipe' ? axisOfFile(f) : null;
+      if (!ax) continue;
+      if (!recipeAxisGroups.has(ax.axis)) recipeAxisGroups.set(ax.axis, { modes: {}, def: null });
+      const g = recipeAxisGroups.get(ax.axis);
+      g.modes[ax.mode] = json;
+      if (isAxisDefault(f, json)) g.def = ax.mode;
+    }
+    for (const [axis, g] of recipeAxisGroups) {
+      if (!g.def) {
+        fail('recipe-integrity', `tier-03-recipe/${axis}/`, axis, 'a recipe axis needs one mode marked $extensions["org.altitude.axis"].default');
+        continue;
+      }
+      try {
+        for (const f of recipeAxisModes(g.modes, g.def).findings) fail('recipe-integrity', `tier-03-recipe/${axis}/${f.file}`, f.path, f.message);
+      } catch (err) {
+        fail('recipe-integrity', `tier-03-recipe/${axis}/`, axis, err.message);
+      }
+    }
     for (const f of recipeSlots(recipeFiles).findings) fail('recipe-integrity', f.file, f.path, f.message);
     for (const s of recipeSlots(recipeFiles).slots) {
       for (const t of s.targets) if (!definedIn.has(t)) fail('recipe-integrity', s.file, s.path, `fallback {${t}} does not resolve`);

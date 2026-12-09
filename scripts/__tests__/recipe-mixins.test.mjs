@@ -89,6 +89,45 @@ console.log('\none state order for every recipe');
   ok(run({ u: { state: { wiggle: { color: slot('{semantic.color.content.@}') } } } }).findings.some((f) => /STATE_ORDER/.test(f.message)), 'a state STATE_ORDER does not place is refused');
 }
 
+console.log('\nparts, templates, derived gradient and a recipe axis');
+{
+  const { recipeAxisModes } = await import('../tokens/lib/recipes.mjs');
+  const surface = (bg, type) => ({
+    surface: {
+      background: {
+        color: slot(`{${bg}}`, { property: 'background-color' }),
+        blur: slot('{semantic.effect.background.blur.none}', { property: 'backdrop-filter', template: 'blur({})' }),
+        gradient: {
+          start: slot('{semantic.color.transparent.none}', { property: false }),
+          stop: slot('{semantic.color.transparent.none}', { property: false }),
+          angle: slot('{semantic.effect.gradient.angle.@}', { property: false }),
+          type: slot(`{semantic.effect.gradient.type.${type}}`, { property: false }),
+          shape: slot('{semantic.effect.gradient.shape.@}', { property: false }),
+          extent: slot('{semantic.effect.gradient.extent.@}', { property: false }),
+          'position-x': slot('{semantic.effect.gradient.position.x.@}', { property: false }),
+          'position-y': slot('{semantic.effect.gradient.position.y.@}', { property: false }),
+        },
+      },
+      effect: {
+        'box-shadow': slot('{semantic.effect.box-shadow.none}', { property: 'box-shadow', template: '{}, {recipe.surface.effect.box-shadow-inset}' }),
+        'box-shadow-inset': slot('{semantic.effect.box-shadow.inset.none}', { property: false }),
+      },
+    },
+  });
+  const { text, findings } = run(surface('semantic.color.transparent.none', 'linear'));
+  ok(findings.length === 0, 'parts (property: false) and templates are valid recipe source');
+  ok(text.includes('@mixin al-recipe-surface(') && !/@mixin al-recipe-surface-background-gradient/.test(text), 'a group inside a property group is never a unit');
+  ok(text.includes('backdrop-filter: -al-recipe-hook($hooks, backdrop-filter, (blur(var(--al-recipe-surface-background-blur'), 'a template wraps the chain');
+  ok(text.includes('box-shadow: -al-recipe-hook($hooks, box-shadow, (var(--al-recipe-surface-effect-box-shadow, var(--al-semantic-effect-box-shadow-none)), var(--al-recipe-surface-effect-box-shadow-inset'), 'a template reads another slot, parenthesised as one Sass argument');
+  ok(!/^\s*(start|stop|angle):/m.test(text) && text.includes('background-image: -al-recipe-hook($hooks, background-image, var(--al-recipe-surface-background-image, linear-gradient('), 'parts are never declared alone; the gradient is derived into background-image');
+  const axis = recipeAxisModes({ default: { recipe: surface('semantic.color.transparent.none', 'linear') }, glass: { recipe: surface('semantic.color.layer.raised', 'radial') } }, 'default');
+  ok(axis.findings.length === 0, 'a recipe axis whose modes carry the same slots has no findings', JSON.stringify(axis.findings));
+  ok(axis.modes.default['--al-recipe-surface-background-color'] === 'initial', 'the default mode declares initial (a reset)');
+  ok(axis.modes.glass['--al-recipe-surface-background-color'] === 'var(--al-semantic-color-layer-raised)' && /^radial-gradient\(var\(--al-recipe-surface-background-gradient-shape\)/.test(axis.modes.glass['--al-recipe-surface-background-image']), 'another mode declares its targets and a gradient of its own type, reading its declared parts');
+  const missing = recipeAxisModes({ default: { recipe: surface('semantic.color.transparent.none', 'linear') }, bad: { recipe: { surface: { background: { color: slot('{semantic.color.layer.raised}', { property: 'background-color' }) } } } } }, 'default');
+  ok(missing.findings.some((f) => /lacks a slot/.test(f.message)), 'a mode that lacks a slot the default has is a finding');
+}
+
 console.log('\ninvalid slots');
 ok(run({ r: { color: slot('{primitive.color.brand.primary.500}') } }).findings.some((f) => /aliases a semantic/.test(f.message)), 'a slot that aliases a primitive is refused');
 ok(run({ r: { color: slot('#ff0000') } }).findings.some((f) => /single alias/.test(f.message)), 'a raw value is refused');

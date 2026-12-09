@@ -7,7 +7,9 @@
  *   1. unassigned, the probe gets the semantic value of ITS context, so a
  *      nested data-al-mode subtree flips it (the defect a declared slot has);
  *   2. assigning a slot on a subtree restyles the wearers inside it only;
- *   3. assigning a slot on :root restyles every wearer.
+ *   3. assigning a slot on :root restyles every wearer;
+ *   4. the appearance axis: default is the mixin fallback, a mode applies on
+ *      its region, an island inside it re-resolves, default resets.
  *
  * Needs build:tokens (dist-v5). Runs as `pnpm test:recipes`.
  */
@@ -35,6 +37,13 @@ const probe = sass.compileString(
   `@use 'recipes' as *;
    .wear { @include al-recipe-focus-ring; }
    .want { color: var(--al-semantic-color-border-focus-ring); outline-width: var(--al-semantic-border-width-md); }`,
+  { loadPaths: [path.join(ROOT, 'libs/al-web-components/styles/core/mixins')] },
+).css;
+
+const surfaceProbe = sass.compileString(
+  `@use 'recipes' as *;
+   .surface { @include al-recipe-surface; display: block; }
+   .raised { color: var(--al-semantic-color-layer-raised); }`,
   { loadPaths: [path.join(ROOT, 'libs/al-web-components/styles/core/mixins')] },
 ).css;
 
@@ -75,6 +84,33 @@ try {
     const w = await read();
     ok(w.width === '5px' && w.nestedWidth === '5px', 'a slot assigned on :root restyles every wearer, nested scheme included', `${w.width}, ${w.nestedWidth}`);
     await page.close();
+
+    // The appearance axis (lore decision/recipe-axis-modes-declare-slots): the
+    // default mode is the mixin's fallback; another mode is declared on
+    // [data-al-appearance] and re-declared on an island inside its region.
+    const surface = await browser.newPage();
+    await surface.setContent(`<!doctype html><html data-al-mode="dark"><head>
+      <style>${fs.readFileSync(path.join(BUNDLES, `${project}.css`), 'utf8')}</style><style>${surfaceProbe}</style></head><body>
+      <i id="plain" class="surface"></i>
+      <div data-al-appearance="elevated"><i id="elevated" class="surface"></i><i id="raised-dark" class="raised"></i>
+        <div data-al-mode="light"><i id="island" class="surface"></i><i id="raised-light" class="raised"></i></div>
+        <div data-al-appearance="default"><i id="reset" class="surface"></i></div>
+      </div>
+      <div data-al-appearance="glass"><i id="glass" class="surface"></i></div>
+      <div data-al-appearance="gradient-radial"><i id="radial" class="surface"></i></div>
+    </body></html>`);
+    const s = await surface.evaluate(() => {
+      const cs = (id) => getComputedStyle(document.getElementById(id));
+      const pick = (id) => ({ bg: cs(id).backgroundColor, border: cs(id).borderTopWidth, shadow: cs(id).boxShadow, blur: cs(id).backdropFilter, image: cs(id).backgroundImage, pad: cs(id).paddingTop });
+      return { plain: pick('plain'), elevated: pick('elevated'), island: pick('island'), reset: pick('reset'), glass: pick('glass'), radial: pick('radial'), raisedDark: cs('raised-dark').color, raisedLight: cs('raised-light').color };
+    });
+    ok(s.plain.bg === 'rgba(0, 0, 0, 0)' && s.plain.border === '0px' && s.plain.pad === '0px', 'no appearance: the default mode (transparent, no edge, no inset)', JSON.stringify(s.plain));
+    ok(s.elevated.bg === s.raisedDark && s.elevated.border !== '0px' && s.elevated.shadow !== 'none' && s.elevated.pad !== '0px', 'elevated: the raised layer, an edge, a shadow and the card inset', JSON.stringify(s.elevated));
+    ok(s.island.bg === s.raisedLight && s.raisedLight !== s.raisedDark, 'a light island inside an elevated region resolves the slot in light', `${s.island.bg} vs ${s.raisedLight}`);
+    ok(s.reset.bg === s.plain.bg && s.reset.border === '0px', 'data-al-appearance="default" resets a region to the recipe', JSON.stringify(s.reset));
+    ok(/blur\(/.test(s.glass.blur) && s.glass.blur !== 'blur(0px)', 'glass: a backdrop blur', s.glass.blur);
+    ok(/^radial-gradient\(/.test(s.radial.image), 'gradient-radial: the derived background-image is a radial gradient', s.radial.image);
+    await surface.close();
   }
 } finally {
   await browser.close();
