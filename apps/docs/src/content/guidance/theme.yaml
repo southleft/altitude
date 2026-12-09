@@ -22,8 +22,9 @@ whenToUse:
     raised surface) one rung along the colour scheme's ladder, as in Mortar
     and Figma.
   - >-
-    Setting the motion level of a subtree: `reduced`, `full` or `expressive`,
-    with the operating system's reduced-motion preference used when unset.
+    Setting the motion level of a subtree: `reduced`, `expressive` or
+    `default`, with the operating system's reduced-motion preference winning
+    over all of them.
 
 whenNotToUse:
   - text: >-
@@ -127,10 +128,10 @@ sources:
       The host does not repaint the page body; set `data-al-mode` on the root
       element as well.
   - path: libs/al-web-components/components/theme/theme.ts
-    contains: '`reduced` still wins'
+    contains: setting wins over every mode
     note: >-
-      Motion falls back to the OS preference; `full` is the only value that
-      overrides it.
+      The OS reduced-motion preference wins over every motion mode; `full` is a
+      deprecated alias of `default` and no longer overrides it.
   - path: libs/al-web-components/styles/tokens-config.v5.mjs
     contains: A DOCUMENT axis, not a host one
     note: >-

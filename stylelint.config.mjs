@@ -51,6 +51,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { axes, axisFile } from './libs/al-web-components/styles/token-layout.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('.', import.meta.url));
 
@@ -194,7 +195,7 @@ export default {
  * stays unknown: reading it through var() is a real mistake.
  */
 function axisCustomProperties() {
-  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg', 'tier-02-semantic', 'axis');
+  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg');
   const declared = {};
   const walk = (node, segs) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
@@ -206,14 +207,15 @@ function axisCustomProperties() {
     }
     for (const [key, child] of Object.entries(node)) if (!key.startsWith('$')) walk(child, [...segs, key]);
   };
-  if (fs.existsSync(root)) {
-    for (const axis of fs.readdirSync(root)) {
-      const dir = path.join(root, axis);
-      if (!fs.statSync(dir).isDirectory()) continue;
-      for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-        walk(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')), []);
-      }
-    }
+  // Axis folders come from the one layout module. An empty result is a hard
+  // failure: this list once read a folder the layout had moved, found nothing,
+  // and every axis role token read as unknown in CI only.
+  const modes = axes(root);
+  if (!Object.keys(modes).length) {
+    throw new Error(`stylelint.config.mjs found no axis mode files under ${root} (styles/token-layout.mjs axes()).`);
+  }
+  for (const [axis, list] of Object.entries(modes)) {
+    for (const mode of list) walk(JSON.parse(fs.readFileSync(axisFile(axis, mode, root), 'utf8')), []);
   }
   // The axis rules also declare each token's v2 name (.altitude/token-rename-map.json),
   // so a component still reading it during the migration is not "unknown".

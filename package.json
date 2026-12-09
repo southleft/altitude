@@ -260,7 +260,7 @@
     "//test:token-pipeline": "Self-test for the v3 tier support in tokens-config.v5.mjs: builds a copy of the token tree plus one fixture token per tier root into a temp dir and asserts names follow the path, primitives stay private, colour-scheme files and brand primitive restatements land in the right bundles, COMPOSE_COLOR emits the alpha, and rename-map legacy names are emitted beside their successor. Needs pnpm install.",
     "test:token-pipeline": "node scripts/__tests__/token-pipeline-tiers.test.mjs",
     "//test:token-lint": "The v3 token self-tests that need installed dependencies (stylelint, postcss), so they cannot run in the no-install gate-self-test job: the altitude tier stylelint rules and the Tier 4 component-hook transform. Runs in the ESLint CI job.",
-    "test:token-lint": "node scripts/__tests__/stylelint-altitude-tiers.test.mjs && node scripts/__tests__/component-tokens.test.mjs",
+    "test:token-lint": "node scripts/__tests__/stylelint-altitude-tiers.test.mjs && node scripts/__tests__/component-tokens.test.mjs && node scripts/__tests__/recipe-mixins.test.mjs",
     "//check:dtcg": "The token source (v3 roots) and the generated resolvers conform to the DTCG 2025.10 Format and Resolver modules, against the official schemas vendored in scripts/schemas/. Vendor-typed tokens are a closed list (font-style, text-decoration). Needs build:tokens.",
     "check:dtcg": "node scripts/check-dtcg.mjs",
     "//check:resolver": "The generated DTCG 2025.10 resolvers (styles/resolver/<project>.resolver.json) resolve, through Terrazzo, to the values the compiled project bundle computes in a browser, for the full product of every modifier context. Composites and axis roles absent by design are named skips. Needs build:tokens and Chromium.",

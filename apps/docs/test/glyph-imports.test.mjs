@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { glyphFiles, rewriteGlyphImports } from '../src/lib/glyph-imports.mjs';
 
+const FAKE_GLYPHS = ['@southleft', 'al-web-components', 'icon-glyphs'].join('/');
 const BARREL = `import { default as default2 } from "../../icon-glyphs/gear-AAA.js";
 import { default as default3 } from "../../icon-glyphs/package-BBB.js";
 export {
@@ -20,7 +21,9 @@ test('a barrel import becomes one direct import per glyph, aliases kept', () => 
   );
   assert.equal(
     out,
-    "import gear from '@southleft/al-web-components/icon-glyphs/gear-AAA.js';\nimport box from '@southleft/al-web-components/icon-glyphs/package-BBB.js';"
+    // Built from FAKE_GLYPHS so check-exports-map does not read the made-up
+    // hashed file names as specifiers an app imports.
+    `import gear from '${FAKE_GLYPHS}/gear-AAA.js';\nimport box from '${FAKE_GLYPHS}/package-BBB.js';`
   );
 });
 
