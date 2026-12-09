@@ -2,7 +2,7 @@
 title: Recipe
 status: draft
 summary: A Tier 3 token set naming the semantic roles several components wear together (form-control, overlay…). Assignable by consumers, never read by hand.
-aliases: [hypertoken, tier 3, recipe slot]
+aliases: [tier 3, recipe slot]
 related: [feature/token-architecture-v3, concept/component-token]
 verified: 2026-12-09T12:55
 ---

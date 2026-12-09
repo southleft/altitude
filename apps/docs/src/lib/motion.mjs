@@ -6,7 +6,7 @@
  *
  *   Tier 1  raw durations, easings and travel distances
  *           → the built token layer (`tokens.mjs` → `dist/css/tokens.json`),
- *             the same source Foundations reads.
+ *             the same source the Tokens page reads.
  *   Tier 2  the `<al-theme motion>` axis
  *           → PARSED OUT OF `components/theme/theme.scss`. The role tokens
  *             (`--al-theme-animation-*-role-*`) deliberately have NO `:root`
@@ -189,7 +189,7 @@ export function themeMotionTokens() {
  * system's own stylesheet and reports what it finds. A system that starts
  * overriding motion makes the page say so, instead of making the page wrong.
  *
- * Reuses `brandOverrides()` — the same comparison Foundations uses for its
+ * Reuses `brandOverrides()` — the same comparison the Tokens page uses for its
  * brand delta table — rather than re-reading the stylesheet here.
  *
  * @param {object} project a docs project record

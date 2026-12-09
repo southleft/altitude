@@ -1,10 +1,10 @@
 ---
 /**
- * Foundations — the canvas's `data-screen-label="Foundations"` screen,
+ * Tokens (was Foundations) — the canvas's `data-screen-label="Foundations"` screen,
  * rendered for ONE design system in the shape of Figma's Variables panel and
  * the Studio's token tree (figma.southleft-llc.workers.dev).
  *
- *   toolbar   sticky: the tier switch (Primitives, Semantics, Hypertokens,
+ *   toolbar   sticky: the tier switch (Primitives, Semantics, Recipes,
  *             Component hooks — a segmented control of al-toggle-buttons) and
  *             one filter over every tier
  *   index     sticky, beside the tables: the open tier's families and groups,
@@ -534,7 +534,7 @@ const tier4: Family[] = hooks.components.map((row: any) => {
 const tierViews = [
   { id: 'tier-1', label: 'Primitives', count: tiers[0].count, families: tier1, nested: true },
   { id: 'tier-2', label: 'Semantics', count: tiers[1].count, families: tier2, nested: true },
-  { id: 'tier-3', label: 'Hypertokens', count: tiers[2].count, families: tier3, nested: true },
+  { id: 'tier-3', label: 'Recipes', count: tiers[2].count, families: tier3, nested: true },
   { id: 'tier-4', label: 'Component hooks', count: hooks.total, families: tier4, nested: false },
 ];
 const axisDefaults = JSON.stringify({
@@ -545,13 +545,13 @@ const axisDefaults = JSON.stringify({
 
 <Shell
   context={context}
-  title="Foundations"
+  title="Tokens"
   description={`The ${site.fullName} token layer in four tiers — ${tiers.map((t: any) => `${t.count} ${t.label.toLowerCase()}`).join(', ')} tokens.`}
-  active="foundations"
+  active="tokens"
 >
   <div class="page" data-axis-defaults={axisDefaults}>
-    <div class="micro">{indexEyebrow('foundations')}</div>
-    <al-heading tagName="h1" variant="display-md" isBold>Foundations</al-heading>
+    <div class="micro">{indexEyebrow('tokens')}</div>
+    <al-heading tagName="h1" variant="display-md" isBold>Tokens</al-heading>
     <p class="t-body-md foundations-lede">
       The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
       recipe slot to restyle every component that wears it; set a component hook to override one
@@ -616,13 +616,13 @@ const axisDefaults = JSON.stringify({
             )}
             {tier.id === 'tier-3' && (
               <p class="t-body-md foundations-lede">
-                A recipe (hypertoken) names the semantic roles several components wear together. Components
+                A recipe names the semantic roles several components wear together. Components
                 wear it through a generated SCSS mixin; a page <strong>assigns</strong> a slot
                 (<code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>) and
                 every wearer in that subtree follows. Never read a slot and never declare one on{' '}
                 <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
-                falls back to the semantic token, resolved where it is worn.{' '}
-                <al-link variant="sm" href={href('/recipes')}>Every recipe, with its wearers →</al-link>
+                falls back to the semantic token, resolved where it is worn. Pages and apps assign slots;
+                brands and themes change primitives, and the recipes follow.
               </p>
             )}
             {tier.id === 'tier-4' && (

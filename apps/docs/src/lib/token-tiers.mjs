@@ -1,6 +1,6 @@
 /**
  * The token layer BY TIER — the v3 architecture (`.altitude/TOKEN-ARCHITECTURE.md`),
- * as the Foundations page, the Recipes page, each component page and
+ * as the Tokens page, each component page and
  * `llms-tokens.txt` present it.
  *
  *   Tier 1  primitive.*   --al-primitive-*   emitted, never read
@@ -381,7 +381,7 @@ export function colorGrammar(project) {
 
 /**
  * The type scale by role, `semantic.typography.<role>.<size>.{font-family,font-size,line-height}`,
- * resolved for this design system — the specimen rows Foundations renders.
+ * resolved for this design system — the specimen rows the Tokens page renders.
  */
 export function typeRoles(project) {
   const typography = semanticTiers(project).find((f) => f.family === 'typography');

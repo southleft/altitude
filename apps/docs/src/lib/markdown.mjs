@@ -518,7 +518,7 @@ function componentTokensMarkdown(component, context = DEFAULT_CONTEXT) {
     '',
     'Tier 4: generated from this component\'s stylesheet, never authored, and unset by every stylesheet, so an unset ' +
       'hook renders the fallback exactly. Set one on `:root`, an ancestor or the element to override this component ' +
-      `only; to restyle every component sharing a role, change the semantic token or assign a [recipe](${context.site.url}/recipes) slot. ` +
+      `only; to restyle every component sharing a role, change the semantic token or assign a [recipe](${context.site.url}/tokens#tier-3) slot. ` +
       'A name not listed here does nothing.',
     '',
     table(
@@ -536,17 +536,19 @@ function componentTokensMarkdown(component, context = DEFAULT_CONTEXT) {
   ];
 }
 
-/** The Foundations page, as Markdown — the token layer by tier, v3 names only. */
-export function foundationsMarkdown(context = DEFAULT_CONTEXT) {
-  const { project, site } = context;
+/** The Tokens page, as Markdown — the token layer by tier, v3 names only. */
+export function tokensMarkdown(context = DEFAULT_CONTEXT) {
+  const { project, site, registry } = context;
   const tiers = tierSummary(context);
+  const inScope = new Set(registry.components.map((c) => c.slug));
+  const slotValue = (t) => (t.light === null ? null : t.light === t.dark ? t.light : `${t.light} / ${t.dark}`);
   const overrides = brandOverrides(project, DEFAULT_PROJECT);
   const primitives = primitiveTiers(project);
   const semantics = semanticTiers(project);
   const recipes = recipeTiers(project);
   const breakpoints = breakpointScale();
   return [
-    '# Foundations',
+    '# Tokens',
     '',
     `The ${site.fullName} token layer in four tiers, read at build time from the DTCG sources ` +
       `(\`tokens-dtcg/\`) and this design system's stylesheet, \`project/${project.id}.css\`. Read primitives never; ` +
@@ -660,58 +662,28 @@ export function foundationsMarkdown(context = DEFAULT_CONTEXT) {
       : []),
     `## Tier 3 — recipes (${recipes.length} recipes, ${tiers[2].count} slots)`,
     '',
-    'A recipe names the semantic roles several components wear together. Components wear it through a generated SCSS ' +
-      'mixin; a page assigns a slot (`.my-form { --al-recipe-form-control-border-radius: 0; }`) and every wearer in that ' +
-      `subtree follows. Never read a slot, never declare one. Every slot: [Recipes](${site.url}/recipes).`,
-    '',
-    table(
-      ['Recipe', 'Mixins', 'Slots'],
-      recipes.map((r) => [`[\`${r.name}\`](${site.url}/recipes#recipe-${r.name})`, r.mixins.length, r.slotCount]),
-    ),
-    '',
-    `## Tier 4 — component tokens (${tiers[3].count})`,
-    '',
-    'Generated, never authored: `--al-component-<component>[-<variant>][-<part>]-<property>[-<state>]`, named from the ' +
-      'BEM selector of each declaration that reads a token. No stylesheet sets one, so unset it renders the authored ' +
-      'value exactly. Set one on `:root`, an ancestor or the element to override that one component. Each component ' +
-      'page lists every hook it has ("Component tokens"); a name not listed there does nothing.',
-    '',
-  ].join('\n');
-}
-
-/** The Recipes page (token tier 3), as Markdown. */
-export function recipesMarkdown(context = DEFAULT_CONTEXT) {
-  const { project, site, registry } = context;
-  const recipes = recipeTiers(project);
-  const inScope = new Set(registry.components.map((c) => c.slug));
-  const value = (t) => (t.light === null ? null : t.light === t.dark ? t.light : `${t.light} / ${t.dark}`);
-  return [
-    '# Recipes',
-    '',
-    `Tier 3 of the ${site.fullName} token layer ([Foundations](${site.url}/foundations) has all four). A recipe names ` +
-      'the semantic roles several components wear together. Values are this design system\'s, from ' +
-      `\`project/${project.id}.css\`.`,
+    'A recipe names the semantic roles several components wear together.',
     '',
     '- **Wear:** component SCSS includes the generated mixin (`@include al-recipe-focus-ring;`). Each declaration reads ' +
       '`var(--al-recipe-<slot>, var(--al-semantic-…))`, so the default resolves at the wearer and follows a nested scheme or axis.',
     '- **Assign:** a page or app sets a slot on `:root` or a subtree and every wearer there follows ' +
       '(`.my-form { --al-recipe-form-control-border-radius: 0; }`). Assign a colour slot inside the scheme it is for.',
     '- **Never read, never declare:** no stylesheet writes `var(--al-recipe-…)` by hand (`altitude/recipe-ref` fails it); ' +
-      'a declared `var()` slot would resolve on `:root` and keep the outer scheme\'s colour inside a nested one.',
+      "a declared `var()` slot would resolve on `:root` and keep the outer scheme's colour inside a nested one.",
     '- **Who changes them:** pages and apps. Brands and themes change primitives, and the recipes follow. To override ' +
       'one component only, set its component token.',
     '',
     ...recipes.flatMap((recipe) => {
       const wearers = recipe.wearers.filter((slug) => inScope.has(slug));
       return [
-        `## recipe.${recipe.name}`,
+        `### recipe.${recipe.name}`,
         '',
         ...(recipe.usage ? [recipe.usage, ''] : []),
         `Source: \`tokens-dtcg/${recipe.file}\`. ${recipe.mixins.length} mixins, ${recipe.slotCount} slots. Worn in this ` +
           `system by ${wearers.length ? wearers.map((slug) => `[${slug}](${site.url}/components/${slug})`).join(', ') : 'no component stylesheet directly'}.`,
         '',
         ...recipe.mixins.flatMap((mixin) => [
-          `### \`@include ${mixin.mixin};\`${mixin.generated === false ? ' (NOT generated — run `pnpm tokens:recipes`)' : ''}`,
+          `#### \`@include ${mixin.mixin};\`${mixin.generated === false ? ' (NOT generated — run `pnpm tokens:recipes`)' : ''}`,
           '',
           table(
             ['Slot (assign)', 'Sets', 'Falls back to', 'Value (light / dark)'],
@@ -719,13 +691,20 @@ export function recipesMarkdown(context = DEFAULT_CONTEXT) {
               `\`${slot.cssVar}\``,
               `\`${slot.property}\`${slot.negate ? ' (negated)' : ''}`,
               slot.targets.map((t) => `\`${t.path}\` (\`${t.cssVar}\`)`).join(', then '),
-              slot.targets.map(value).find(Boolean) ?? 'set by an axis',
+              slot.targets.map(slotValue).find(Boolean) ?? 'set by an axis',
             ]),
           ),
           '',
         ]),
       ];
     }),
+    `## Tier 4 — component tokens (${tiers[3].count})`,
+    '',
+    'Generated, never authored: `--al-component-<component>[-<variant>][-<part>]-<property>[-<state>]`, named from the ' +
+      'BEM selector of each declaration that reads a token. No stylesheet sets one, so unset it renders the authored ' +
+      'value exactly. Set one on `:root`, an ancestor or the element to override that one component. Each component ' +
+      'page lists every hook it has ("Component tokens"); a name not listed there does nothing.',
+    '',
   ].join('\n');
 }
 
@@ -1228,7 +1207,7 @@ export function utilitiesMarkdown(context = DEFAULT_CONTEXT) {
     `## Spacing (${gaps.length} gap classes)`,
     '',
     'A gap class goes on the PARENT. It makes that element a flex column and spaces the children, so',
-    'a bare wrapper needs nothing else. Values are resolved through the same token layer Foundations',
+    'a bare wrapper needs nothing else. Values are resolved through the same token layer the Tokens page',
     'reads, so they are what this brand renders rather than what the SCSS literally says.',
     '',
     table(

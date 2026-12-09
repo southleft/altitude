@@ -1,5 +1,5 @@
 /**
- * Foundations data — generated from the library's built token layer
+ * Tokens page data — generated from the library's built token layer
  * (`@southleft/al-web-components/tokens.json`, emitted by Style Dictionary v5 from the
  * DTCG sources in `styles/tokens-dtcg/`).
  *
@@ -129,7 +129,7 @@ export function shadowScale() {
 
 /*
  * THE FIVE SCALES BELOW restore what `.storybook/components/tokens/` used to
- * show. Foundations already rendered colour, typography, spacing, radius and
+ * show. The Tokens page already rendered colour, typography, spacing, radius and
  * shadow; border-width, breakpoints, layout widths, opacity and z-index had
  * their only visual home in Storybook, which was deleted 2026-08-25. The DATA
  * was never lost — every one of these was already in `llms-tokens.txt` — so
@@ -383,7 +383,7 @@ const v3Rows = (rows) => rows.filter((row) => V3_NAME.test(row.name));
  * The reference is the registry's default project, whose stylesheet is the
  * base bundle (its `:root` block declares the same values as `css/main.css`).
  * Comparing a system against it, mode for mode, answers the question the
- * Foundations page asks — "what does this brand move?" — and nothing else.
+ * Tokens page asks — "what does this brand move?" — and nothing else.
  *
  * This used to read the `:host([brand='<id>'])` partials in
  * `styles/dist-v5/scss/host/`, which nothing loads since the brand attribute

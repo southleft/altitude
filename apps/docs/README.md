@@ -87,7 +87,7 @@ Then `pnpm run check:ds-projects` (registry validity) and
 `pnpm run parity:seed -- --project acme` (its parity manifest).
 
 An `id` that collides with a page this site already owns (`components`,
-`foundations`, `llms.txt`, `status.json`, …) is rejected at build time rather
+`tokens`, `llms.txt`, `status.json`, …) is rejected at build time rather
 than silently shadowed — see `RESERVED_SEGMENTS` in `src/lib/projects.mjs`.
 
 ### 2. A design-system stylesheet
@@ -105,7 +105,7 @@ the link 404s and the site renders on `main.css`'s base tokens: a design system
 can ship a docs site before it has a palette, but it then looks like the
 reference system. The whole
 checklist is [`.altitude/BRANDS.md`](../../.altitude/BRANDS.md) § 9, and what a
-brand may override is the rest of that document. Each site's Foundations page
+brand may override is the rest of that document. Each site's Tokens page
 lists the properties its system changes relative to the reference system,
 compared mode for mode.
 

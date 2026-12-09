@@ -36,8 +36,7 @@ import { patternsFor } from './patterns.mjs';
 import { REACT_PACKAGE } from './registration.mjs';
 import {
   overviewMarkdown,
-  foundationsMarkdown,
-  recipesMarkdown,
+  tokensMarkdown,
   motionMarkdown,
   iconsMarkdown,
   utilitiesMarkdown,
@@ -329,8 +328,7 @@ ${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at 
 
 - [Overview](${url}/): what this design system is, in numbers
 - [Get started](${url}/get-started): install, the two stylesheets, the three registration paths, the theme host — and the full registration model
-- [Foundations](${url}/foundations): the token layer in four tiers — primitive ramps (never read), semantic tokens by family with the \`@\` default, recipes, component tokens — plus what this system changes from the reference one
-- [Recipes](${url}/recipes): token tier 3 — every recipe, the mixin that wears it, and each slot with the semantic token it falls back to
+- [Tokens](${url}/tokens): the token layer in four tiers — primitive ramps (never read), semantic tokens by family with the \`@\` default, recipes (each with the mixin that wears it and every slot with its semantic fallback), component tokens — plus what this system changes from the reference one
 - [Motion](${url}/motion): the ${MOTION_TOKEN_COUNT} motion tokens, the \`<al-theme motion>\` axis matrix, and the ${CHOREOGRAPHY_COUNT} choreography tokens over ${PRESET_COUNT} keyframe presets
 - [Icons](${url}/icons): the ${ICON_COUNT} glyph names \`<al-icon name>\` accepts — a closed set, and the payload of one component rather than components of their own
 - [Utilities](${url}/utilities): the ${utilityCount()} CSS utility classes for light-DOM markup — the grid, the gap scale, the type ramp
@@ -473,7 +471,7 @@ export function llmsTokens(context, { rules = true } = {}) {
     '',
     'Components wear a recipe through its generated SCSS mixin. A page restyles every wearer by assigning a slot on',
     '`:root` or a subtree (`.my-form { --al-recipe-form-control-border-radius: 0; }`). Unassigned, each wearer falls',
-    `back to the semantic token listed. Full detail: ${url}/recipes.md`,
+    `back to the semantic token listed. Full detail: ${url}/tokens.md`,
     '',
     '| Slot | Sets | Mixin | Falls back to |',
     '| --- | --- | --- | --- |',
@@ -654,8 +652,7 @@ export async function llmsFull(context, guidanceEntries = []) {
     await patternsIndexMarkdown(context),
     ...patterns.map((pattern) => patternMarkdown(pattern, context)),
     overviewMarkdown(context),
-    foundationsMarkdown(context),
-    recipesMarkdown(context),
+    tokensMarkdown(context),
     motionMarkdown(context),
     // Maturity and the migration guide sit ahead of the two lookup lists
     // because both change what an agent WRITES rather than what it looks up:

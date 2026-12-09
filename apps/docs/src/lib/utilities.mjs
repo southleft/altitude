@@ -15,7 +15,7 @@
  * name promised. A hand-written table hides both. A parsed one shows the first
  * for free and flagged the second (`mismatch` below), because the token each
  * class actually reads is resolved against the same built token layer
- * Foundations reads.
+ * the Tokens page reads.
  *
  * That second one is now FIXED at `styles/core/utilities/spacing.scss` (it had
  * zero call sites, so correcting it changed no rendered page), and the flag it

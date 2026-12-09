@@ -2,7 +2,7 @@
 /**
  * Motion — the third INDEX screen, rendered for ONE design system.
  *
- * Foundations documents the token layer that DESCRIBES the system; this
+ * The Tokens page documents the token layer that DESCRIBES the system; this
  * documents the layer that MOVES it. Same rule applies: nothing here is typed.
  * The durations, curves and travel distances are read from the built token
  * layer, the `<al-theme motion>` matrix is read from the generated axis manifest
@@ -1190,7 +1190,8 @@ const TIERS = [
     position: absolute;
     inset: 0;
     display: block;
-    background: rgb(0 0 0 / 34%);
+    /* The scrim real dialogs draw (al-recipe-surface-overlay-backdrop). */
+    background: var(--al-semantic-color-transparent-backdrop);
   }
 
   .choreo-modal {

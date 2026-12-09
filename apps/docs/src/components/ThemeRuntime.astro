@@ -5,7 +5,7 @@
  * WHY THIS EXISTS SEPARATELY FROM `LiveRuntime.astro`. That module imports the
  * whole element registry and is rendered only where a page mounts live
  * components, which is component detail pages and nothing else. Everywhere
- * else — every project's overview, foundations and component index — the
+ * else — every project's overview, tokens and component index — the
  * `<al-theme>` that Shell.astro wraps the shell in was never upgraded at all.
  *
  * The chrome's colours no longer depend on it (they are stylesheet tokens),
