@@ -5,6 +5,7 @@ summary: Altitude's token tree mirrors Mortar's (withmortar/design-system) layou
 code: [libs/al-web-components/styles/tokens-dtcg/]
 supersedes: [decision/extend-token-pipeline]
 related: [feature/token-architecture-v3, concept/recipe, decision/brands-restate-tier-1, decision/axes-are-data-attributes]
+verified: 2026-12-09T12:55
 ---
 
 ## Context
@@ -35,3 +36,4 @@ Altitude keeps what Mortar has no equivalent for: data-viz colours, breakpoints 
 - This supersedes [[decision/extend-token-pipeline]]'s premise that Altitude's structure stands apart. The Style Dictionary config stays as the build for now and learns the Mortar layout.
 - [[decision/brands-restate-tier-1]] keeps its substance, but the file is now a theme.
 - Each phase has to pass `check:token-equivalence`, which measures every `--al-*` custom property in Chromium. Layout moves must be zero visual change.
+- Phase 5 (2026-12-09) added Mortar's remaining Tier 1–3 families and recipes on Altitude's conventions: primitives stay value-keyed (negative keys `neg-N`), shared semantic names keep Altitude's values, and Mortar's step-keyed primitive names are not copied. Recipe slots stay undeclared except a recipe axis's non-default modes ([[decision/recipe-axis-modes-declare-slots]]). The `scale.*` levers were left for the owner (lore/log/2026-12-08-rebaseline-on-mortar.md).

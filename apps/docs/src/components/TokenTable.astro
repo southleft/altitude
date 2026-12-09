@@ -197,6 +197,16 @@ const dotted = (text: string) => text.split('.');
                   {!row.style && kind === 'shadow-blur' && (
                     <span class="ex-shadow" {...attr} style={`box-shadow:0 0 ${live} 0 var(--al-semantic-color-content-weak)`} />
                   )}
+                  {!row.style && kind === 'backdrop-blur' && (
+                    <span class="ex-backdrop" {...attr}><span style={`backdrop-filter:blur(${live});-webkit-backdrop-filter:blur(${live})`} /></span>
+                  )}
+                  {!row.style && kind === 'angle' && <span class="ex-angle" {...attr} style={`rotate:${live}`} />}
+                  {!row.style && kind === 'skew' && <span class="ex-radius ex-transform" {...attr} style={`transform:skewX(${live})`} />}
+                  {!row.style && kind === 'scale' && <span class="ex-radius ex-transform" {...attr} style={`scale:${live}`} />}
+                  {!row.style && kind === 'translate' && <span class="ex-radius ex-transform" {...attr} style={`translate:0 ${live}`} />}
+                  {!row.style && kind === 'position' && <span class="ex-position" {...attr} style={`--p:${live}`} />}
+                  {!row.style && kind === 'gradient' && <span class="ex-chip" {...attr} style={`background-image:${live}`} />}
+                  {!row.style && kind === 'keyword' && <span class="ex-keyword">{value}</span>}
                   {!row.style && kind === 'outline-offset' && <span class="ex-outline" {...attr} style={`outline-offset:${live}`} />}
                   {!row.style && kind === 'opacity' && <span class="ex-opacity" {...attr} style={`opacity:${live}`} />}
                   {!row.style && kind === 'z-index' && (
@@ -508,6 +518,54 @@ const dotted = (text: string) => text.split('.');
     inline-size: 24px;
     margin-block-start: 11px;
     border-top: 2px solid var(--al-semantic-color-border-strong);
+  }
+
+  /* A striped ground with a frosted pane over half of it: the blur is visible. */
+  .ex-backdrop {
+    display: block;
+    position: relative;
+    inline-size: 24px;
+    block-size: 24px;
+    background: repeating-linear-gradient(90deg, var(--al-semantic-color-content) 0 2px, transparent 2px 5px);
+  }
+  .ex-backdrop > span {
+    position: absolute;
+    inset: 0 0 0 50%;
+  }
+  /* A hand from the centre, turned by the angle (0 points up). */
+  .ex-angle {
+    display: block;
+    inline-size: 2px;
+    block-size: 12px;
+    margin: 0 11px 12px;
+    background: var(--al-semantic-color-content);
+    transform-origin: 50% 100%;
+  }
+  .ex-transform {
+    background: var(--al-semantic-color-background-weak);
+  }
+  /* A dot placed along a track at the position. */
+  .ex-position {
+    display: block;
+    position: relative;
+    inline-size: 24px;
+    block-size: 2px;
+    margin-block: 11px;
+    background: var(--al-semantic-color-border);
+  }
+  .ex-position::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-start: calc(var(--p) - 4px);
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--al-semantic-color-content);
+  }
+  .ex-keyword {
+    font-family: var(--al-semantic-typography-font-family-mono, monospace);
+    font-size: 11px;
   }
 
   .ex-shadow {

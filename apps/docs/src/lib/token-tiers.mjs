@@ -30,14 +30,13 @@ import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
 import { tokenValuesFor } from './tokens.mjs';
 import { recipeSlots } from '../../../../libs/al-web-components/styles/recipe-model.mjs';
-import { axes as layoutAxes, schemes as layoutSchemes, axisFile, schemeFile } from '../../../../libs/al-web-components/styles/token-layout.mjs';
+import { axes as layoutAxes, schemes as layoutSchemes, axisFile, schemeFile, axisOfFile, recipeAxes, recipeAxisFile, recipeFiles } from '../../../../libs/al-web-components/styles/token-layout.mjs';
 
 const REPO_ROOT = repoRoot();
 const LIB = path.join(REPO_ROOT, 'libs', 'al-web-components');
 const DTCG = path.join(LIB, 'styles', 'tokens-dtcg');
 const PRIMITIVE_DIR = path.join(DTCG, 'tier-01-primitive');
 const SEMANTIC_DIR = path.join(DTCG, 'tier-02-semantic');
-const RECIPE_DIR = path.join(DTCG, 'tier-03-recipe');
 const RECIPE_SCSS = path.join(LIB, 'styles', 'core', 'mixins', '_recipes.scss');
 const MIXIN_DIR = path.join(LIB, 'styles', 'core', 'mixins');
 const COMPONENTS_DIR = path.join(LIB, 'components');
@@ -200,6 +199,14 @@ export function primitiveTiers(project) {
         emitted: Boolean(row),
       });
     }
+  }
+  // A value-keyed ramp with negative rungs (`neg-8`, written so because the CSS
+  // name drops a minus) reads in value order: JSON puts integer keys first.
+  const keyValue = (k) => (/^neg-\d+(\.\d+)?$/.test(k) ? -Number(k.slice(4)) : /^-?\d+(\.\d+)?$/.test(k) ? Number(k) : null);
+  for (const ramp of ramps.values()) {
+    if (!ramp.steps.some((st) => String(st.step).startsWith('neg-'))) continue;
+    const numeric = ramp.steps.filter((st) => keyValue(String(st.step)) !== null).sort((a, b) => keyValue(String(a.step)) - keyValue(String(b.step)));
+    ramp.steps = [...numeric, ...ramp.steps.filter((st) => keyValue(String(st.step)) === null)];
   }
   const families = new Map();
   for (const ramp of ramps.values()) {
@@ -483,10 +490,33 @@ export function recipeTiers(project) {
   const recipes = [];
   // One recipe per file, as Mortar names them (forms, focus, surface-overlay…),
   // and one mixin per unit with its states nested (styles/recipe-model.mjs).
-  for (const file of jsonFiles(RECIPE_DIR)) {
-    const json = readJson(path.join(RECIPE_DIR, file));
+  // Every recipe, a recipe axis (appearance) by its default mode, which is the
+  // recipe itself; the axis's modes ride along as `axis` (one column each).
+  for (const rel of recipeFiles(DTCG)) {
+    const json = readJson(path.join(DTCG, rel));
+    const file = rel.replace(/^tier-03-recipe\//, '');
+    const ax = axisOfFile(rel);
     const { slots, units } = recipeSlots({ [file]: json });
     if (!slots.length) continue;
+    const target = (dotted) => {
+      const cssVar = cssVarOf(dotted);
+      const row = values.row(cssVar);
+      return { path: dotted, cssVar, light: row?.light.value ?? null, dark: row?.dark.value ?? null };
+    };
+    let axis = null;
+    if (ax) {
+      const spec = recipeAxes(DTCG)[ax.axis];
+      const ordered = [spec.default, ...spec.modes.filter((m) => m !== spec.default)];
+      axis = {
+        name: ax.axis,
+        default: spec.default,
+        modes: ordered.map((mode) => {
+          const doc = readJson(recipeAxisFile(ax.axis, mode, DTCG));
+          const bySlot = Object.fromEntries(recipeSlots({ [mode]: doc }).slots.map((s) => [s.path, s.targets.map(target)]));
+          return { mode, label: doc?.$extensions?.['com.figma.modeName'] ?? mode, bySlot };
+        }),
+      };
+    }
     const byMixin = new Map(units.map((u) => [u.mixin, []]));
     let usage = null;
     for (const slot of slots) {
@@ -516,8 +546,9 @@ export function recipeTiers(project) {
         slots: byMixin.get(u.mixin),
       }));
     recipes.push({
-      name: file.replace(/\.json$/, ''),
-      file: `tier-03-recipe/${file}`,
+      name: ax ? ax.axis : file.replace(/\.json$/, ''),
+      file: ax ? `tier-03-recipe/${ax.axis}/` : `tier-03-recipe/${file}`,
+      axis,
       usage,
       slotCount: slots.length,
       wearers: [...new Set(mixins.flatMap((m) => m.wearers))].sort(),
@@ -637,7 +668,14 @@ export function exampleKind(dotted) {
   if (family === 'typography') return segs.find((s) => TYPE_KINDS.includes(s)) ?? null;
   if (family === 'space' || family === 'size') return 'length';
   if (family === 'border') return { radius: 'radius', width: 'width', style: 'style' }[group] ?? null;
-  if (family === 'effect') return group === 'box-shadow' ? 'shadow' : group === 'shadow' ? SHADOW_PARTS[segs[3]] ?? null : null;
+  if (family === 'effect') {
+    if (group === 'box-shadow') return 'shadow';
+    if (group === 'shadow') return SHADOW_PARTS[segs.at(-1)] ?? SHADOW_PARTS[segs[3]] ?? null;
+    if (group === 'background') return 'backdrop-blur';
+    if (group === 'gradient') return segs[3] === 'angle' ? 'angle' : segs[3] === 'position' ? 'position' : 'keyword';
+    return null;
+  }
+  if (family === 'transform') return { scale: 'scale', translate: 'translate', rotate: 'angle', skew: 'skew' }[group] ?? null;
   if (family === 'opacity') return 'opacity';
   if (family === 'z-index') return 'z-index';
   if (family === 'animation') return { duration: 'duration', easing: 'easing', transition: 'transition', distance: 'length' }[group] ?? null;
@@ -658,6 +696,10 @@ export function exampleKindOfProperty(property) {
   if (/duration$/.test(property)) return 'duration';
   if (/timing-function$/.test(property)) return 'easing';
   if (property === 'transition') return 'transition';
+  if (property === 'backdrop-filter') return 'backdrop-blur';
+  if (property === 'translate') return 'translate';
+  if (property === 'scale') return 'scale';
+  if (property === 'background-image') return 'gradient';
   if (/^(padding|margin|gap|inset|top|right|bottom|left)|^(row|column)-gap$/.test(property)) return 'length';
   if (/^(min-|max-)?(width|height|inline-size|block-size)$/.test(property)) return 'length';
   return null;

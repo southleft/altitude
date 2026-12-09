@@ -444,7 +444,49 @@ const tier2: Family[] = [
 
 /* Tier 3 */
 
-const tier3: Family[] = recipes.map((recipe: any) => ({
+/**
+ * A recipe axis (the appearance axis, `tier-03-recipe/appearance/`) is its own
+ * collection with one column per mode, as Figma's Tier 3 | Appearance: each
+ * cell is the slot's target in that mode, drawn live under
+ * `data-al-appearance="<mode>"` (the default column reads the slot's fallback).
+ * A part (gradient stop, inset shadow) sets no property of its own; its row
+ * says which composed value reads it.
+ */
+const recipeAxisColumns = (recipe: any): Column[] =>
+  recipe.axis.modes.map((m: any) => ({ key: m.mode, label: m.label, axis: recipe.axis.name, mode: m.mode }));
+const recipeAxisRows = (recipe: any, mixin: any): Row[] =>
+  mixin.slots.map((slot: any) => {
+    const cells: Record<string, Cell> = {};
+    for (const m of recipe.axis.modes) {
+      const targets = m.bySlot[slot.path] ?? [];
+      const t = targets.find((x: any) => x.light) ?? targets[0];
+      if (!t) continue;
+      const value = t.light ?? t.dark ?? '—';
+      cells[m.mode] = { value, alias: t.path, live: liveOf(slot.cssVar, `var(${t.cssVar}, ${value})`) };
+    }
+    return {
+      name: slot.cssVar,
+      path: slot.property ? `sets ${slot.property}` : /gradient/.test(slot.path) ? 'part of the derived background-image' : 'part of a composed value (box-shadow)',
+      cells,
+      notes: [],
+      kind: slot.property ? exampleKindOfProperty(slot.property) : exampleKind(recipe.axis.modes[0].bySlot[slot.path]?.[0]?.path ?? ''),
+    };
+  });
+
+const tier3: Family[] = recipes.map((recipe: any) => recipe.axis ? ({
+  id: `recipe-${recipe.name}`,
+  label: title(recipe.name),
+  kicker: 'Collections with modes',
+  meta: `${recipe.axis.modes.map((m: any) => m.mode).join(' · ')} · data-al-${recipe.axis.name}`,
+  note: `Set data-al-${recipe.axis.name} on any element; every surface inside wears that mode (default is the recipe itself, and resets a region). Worn by ${plural(recipe.wearers.filter((slug: string) => inScope.has(slug)).length, 'component')}.`,
+  columns: recipeAxisColumns(recipe),
+  groups: recipe.mixins.map((mixin: any) => ({
+    id: `recipe-${recipe.name}-${mixin.mixin}`,
+    label: `@include ${mixin.mixin}`,
+    short: mixin.mixin.replace(/^al-recipe-/, ''),
+    tables: [{ rows: recipeAxisRows(recipe, mixin) }],
+  })),
+}) : ({
   id: `recipe-${recipe.name}`,
   label: recipe.name,
   meta: `worn by ${plural(recipe.wearers.filter((slug: string) => inScope.has(slug)).length, 'component')}`,
@@ -460,6 +502,10 @@ const tier3: Family[] = recipes.map((recipe: any) => ({
     tables: [{ rows: slotRows(mixin) }],
   })),
 }));
+// Collections with modes first, as Tier 2 lists them; the fixed recipes after.
+tier3.sort((a, b) => Number(Boolean(b.kicker)) - Number(Boolean(a.kicker)));
+const firstFixed = tier3.find((f) => !f.kicker);
+if (firstFixed && tier3[0] !== firstFixed) firstFixed.kicker = 'Recipes';
 
 /* Tier 4: each component's hooks, grouped by the element they style (root first), as the Studio groups them */
 
@@ -491,7 +537,10 @@ const tierViews = [
   { id: 'tier-3', label: 'Hypertokens', count: tiers[2].count, families: tier3, nested: true },
   { id: 'tier-4', label: 'Component hooks', count: hooks.total, families: tier4, nested: false },
 ];
-const axisDefaults = JSON.stringify(Object.fromEntries(Object.entries(AXES).map(([axis, a]) => [axis, a.default])));
+const axisDefaults = JSON.stringify({
+  ...Object.fromEntries(Object.entries(AXES).map(([axis, a]) => [axis, a.default])),
+  ...Object.fromEntries(recipes.filter((r: any) => r.axis).map((r: any) => [r.axis.name, r.axis.default])),
+});
 ---
 
 <Shell

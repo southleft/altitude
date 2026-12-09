@@ -6,7 +6,7 @@ aliases: []
 code: [libs/al-web-components/components, libs/al-web-components/styles/core/mixins, libs/sl-web-components/components, libs/al-web-components/motion, libs/al-web-components/controllers, libs/al-web-components/story-fixture, libs/al-web-components/schemas, libs/al-web-components/custom-elements.json, libs/al-web-components/fixtures, libs/sl-web-components, libs/al-web-components/vite.config.mjs, libs/al-web-components/cem-plugins, libs/al-web-components/plop]
 depends_on: []
 related: []
-verified: 2026-12-09T11:24
+verified: 2026-12-09T12:55
 ---
 
 # Component library styles
