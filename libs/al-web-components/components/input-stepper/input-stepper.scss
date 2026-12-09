@@ -51,8 +51,10 @@
      * fill, radius and height. The text inset belongs to the middle segment.
      *
      * The body reflects `data-invalid` and `data-disabled` (input-stepper.ts),
-     * so those states take the recipe's standard selectors and its order:
-     * hover, invalid, disabled, focus, focus last so the ring owns the edge.
+     * so those states take the recipe's standard selectors and the one
+     * order every wearer gets (hover < focus < invalid < disabled; owner
+     * decision 2026-12-09): a focused stepper in error keeps the danger edge
+     * (the ring below still shows), and a disabled one is disabled.
      * Hover keeps its own guard: not while focused (the focus ring owns the
      * edge), in error (the danger edge must stay) or disabled (not
      * interactive). Error and disabled are excluded rather than left to lose

@@ -13,8 +13,8 @@
 // data-disabled, data-checked, …) on the element it styles, so a state
 // takes its standard selector ($-al-recipe-states). `$states` is only for
 // what an attribute cannot say: a pseudo-class guard of the wearer's own,
-// `null` to leave a state out, or an order (`true` keeps the standard
-// selector at that position). `$hooks` puts a component's own v2 hook in
+// `null` to leave a state out (`true`: the standard selector). It never
+// orders. `$hooks` puts a component's own v2 hook in
 // front of a base declaration: (background-color: --al-input-background).
 
 @use 'sass:list';
@@ -39,16 +39,11 @@ $-al-recipe-states: (
   @return $value;
 }
 
-// The order states are written in: the wearer's `$states` keys first, in its
-// order (a later state wins at equal specificity), then the recipe's own.
+// The order states are written in is the recipe model's STATE_ORDER, the same
+// for every wearer (a later state wins at equal specificity). `$states` never
+// reorders: it only gives a state a selector of the wearer's own, or `null`.
 @function -al-recipe-order($states, $defaults) {
-  $order: map.keys($states);
-  @each $state in $defaults {
-    @if not list.index($order, $state) {
-      $order: list.append($order, $state, comma);
-    }
-  }
-  @return $order;
+  @return $defaults;
 }
 
 @function -al-recipe-state($states, $state) {
@@ -77,11 +72,15 @@ $-al-recipe-states: (
   border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-form-control-border-style, var(--al-semantic-border-style)));
   border-radius: -al-recipe-hook($hooks, border-radius, var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))));
   min-height: -al-recipe-hook($hooks, min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))));
-  @each $state in -al-recipe-order($states, (hover, invalid, disabled, focus, placeholder)) {
+  @each $state in -al-recipe-order($states, (hover, focus, invalid, disabled, placeholder)) {
     $selector: -al-recipe-state($states, $state);
     @if $selector and $state == hover {
       #{$selector} {
         border-color: var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-stronger));
+      }
+    } @else if $selector and $state == focus {
+      #{$selector} {
+        border-color: var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary));
       }
     } @else if $selector and $state == invalid {
       #{$selector} {
@@ -91,10 +90,6 @@ $-al-recipe-states: (
       #{$selector} {
         opacity: var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled));
         border-color: var(--al-recipe-form-control-state-disabled-border-color, var(--al-semantic-color-border-strong));
-      }
-    } @else if $selector and $state == focus {
-      #{$selector} {
-        border-color: var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary));
       }
     } @else if $selector and $state == placeholder {
       #{$selector} {

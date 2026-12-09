@@ -101,17 +101,21 @@ selector; what `$states` still holds is a guard or a `null`:
   attribute as it was from the class: `[data-invalid]` is `error`, like
   `.al-is-error` (`ATTRIBUTE_STATES` in `scripts/tokens/lib/component-tokens.mjs`).
   Checkbox and radio keep their selected and disabled states on the native
-  input's selectors (`:checked + &`): those selectors named no state, so the
-  attribute would rename their hooks, an owner call.
+  input's selectors (`:checked + &`, `:disabled`), with no `data-*` move and no
+  hook renames: an owner decision (2026-12-09).
+- **One state order, for every recipe and every wearer:** `STATE_ORDER` in
+  `styles/recipe-model.mjs`, rest < hover < (highlighted, selected,
+  selected-hover) < focus < invalid < readonly < disabled < placeholder (owner
+  decision 2026-12-09). A later state wins at equal specificity, so disabled
+  beats everything and an invalid field keeps its danger edge while focused or
+  hovered; the focus ring is the separate focus recipe, so it still shows. A
+  recipe state the order does not place is a generator finding.
 - **`$states` is only for what an attribute cannot say:** a pseudo-class guard
-  of the component's own (`hover` above), `null` to leave a state out (also
+  of the component's own (`hover` above), or `null` to leave a state out (also
   for a state the element never has, so no inert rule or Tier 4 hook is
-  emitted), or an order. Listed states are written first, in the map's order, then the
-  recipe's own; `true` keeps a state's standard selector at that position. A
-  later state wins at equal specificity, so the order is the component's call:
-  `al-input` writes `invalid` last (a focused or disabled field in error keeps
-  the danger edge), and input-stepper keeps the recipe's order, which ends on
-  `focus`.
+  emitted); `true` is the standard selector. It never orders. A guard can still
+  be needed for specificity: `al-input`'s hover is (0,3,0) and would beat
+  `[data-invalid]`, so its `invalid` restates the danger edge under the pointer.
 - Each declaration reads its slot, then its former name, then the semantic token.
 
 A component never writes `var(--al-recipe-…)` by hand (`altitude/recipe-ref`

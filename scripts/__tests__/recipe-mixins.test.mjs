@@ -67,9 +67,26 @@ console.log('\nstate selectors and order');
   const sass = await import('sass');
   const css = (states) => sass.compileString(`${text}\n.x { @include al-recipe-unit((), ${states}); }`).css.replace(/\s+/g, ' ');
   const plain = css('()');
-  ok(plain.indexOf('.x[data-invalid], .x[aria-invalid=true]') > -1 && plain.indexOf('.x:disabled, .x[data-disabled]') > plain.indexOf('.x[data-invalid]'), 'with no $states every state takes its standard attribute selector, in the recipe\'s order');
+  ok(plain.indexOf('.x[data-invalid], .x[aria-invalid=true]') > -1 && plain.indexOf('.x:disabled, .x[data-disabled]') > plain.indexOf('.x[data-invalid]'), 'with no $states every state takes its standard attribute selector, in STATE_ORDER');
   const ordered = css('(hover: null, disabled: true, invalid: true)');
-  ok(!ordered.includes(':hover') && ordered.indexOf('.x[data-invalid]') > ordered.indexOf('.x[data-disabled]'), '`null` leaves a state out; `true` keeps the standard selector at the listed position');
+  ok(!ordered.includes(':hover') && ordered.indexOf('.x[data-invalid]') < ordered.indexOf('.x[data-disabled]'), '`null` leaves a state out; `true` is the standard selector, and listing a state never reorders it (STATE_ORDER: invalid < disabled)');
+}
+
+console.log('\none state order for every recipe');
+{
+  const { text } = run({
+    unit: {
+      color: slot('{semantic.color.content.@}'),
+      state: {
+        disabled: { opacity: slot('{semantic.opacity.disabled}', { property: 'opacity' }) },
+        focus: { color: slot('{semantic.color.content.primary}') },
+        invalid: { color: slot('{semantic.color.content.danger}') },
+        hover: { color: slot('{semantic.color.content.strong}') },
+      },
+    },
+  });
+  ok(text.includes('-al-recipe-order($states, (hover, focus, invalid, disabled))'), 'states are written in STATE_ORDER whatever order the recipe authors them in');
+  ok(run({ u: { state: { wiggle: { color: slot('{semantic.color.content.@}') } } } }).findings.some((f) => /STATE_ORDER/.test(f.message)), 'a state STATE_ORDER does not place is refused');
 }
 
 console.log('\ninvalid slots');
