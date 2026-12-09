@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: [feature/token-architecture-v3, concept/component-token]
 code: [scripts/tokens/lib/component-tokens.mjs, libs/al-web-components/styles/component-tokens.json, .altitude/COMPONENT-TOKENS.md]
-verified: 2026-12-03T13:20
+verified: 2026-12-09T11:06
 ---
 
 # Component token names from BEM
@@ -17,7 +17,7 @@ Tier 4 needs a hook per themeable declaration across 77 components (TOK-20, #107
 
 ## Decision
 
-(TOK-20, 2026-12-03, unattended) `--al-component-<component>[-<variant>…][-<part>]-<property>[-<state>…]` is computed from each declaration's selector after Sass (`scripts/tokens/lib/component-tokens.mjs`). Only token-valued declarations on vocabulary properties are wrapped, so every hook falls back to a token. A selector list with different states takes the majority name (`:active, :focus, :focus-visible` → focus). `libs/al-web-components/styles/component-tokens.json` lists enabled components and renames parts/states (input's `input` part is `field`); it sits beside the styles, not in `tokens-dtcg/`, because it is not a token file.
+(TOK-20, 2026-12-03, unattended) `--al-component-<component>[-<variant>…][-<part>]-<property>[-<state>…]` is computed from each declaration's selector after Sass (`scripts/tokens/lib/component-tokens.mjs`). Only token-valued declarations on vocabulary properties are wrapped, so every hook falls back to a token. A selector list with different states takes the majority name (`:active, :focus, :focus-visible` → focus; a tie goes to the first arm). States come from pseudo-classes on the subject, `.al-is-*` classes anywhere, and the standard state attributes on the subject (`ATTRIBUTE_STATES`; `[data-invalid]` and `[aria-invalid]` are `error`, as `.al-is-error` is), so a recipe wearer that moves from classes to `data-*` keeps its hook names (2026-12-09). `libs/al-web-components/styles/component-tokens.json` lists enabled components and renames parts/states (input's `input` part is `field`); it sits beside the styles, not in `tokens-dtcg/`, because it is not a token file.
 
 Checked against the references (owner confirmed, 2026-12-03): Mortar, Figma and Workiva unify_ui all order component, variant/part, property, then state, omit the rest state, and use CSS property words (`background`, `border-radius`, `shadow`). Altitude matches; `radius` was renamed `border-radius` to match.
 

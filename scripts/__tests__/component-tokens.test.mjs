@@ -57,6 +57,21 @@ console.log('\nselector lists and overrides');
   ok(names(o).includes('--al-component-chip-field-color') && names(o).includes('--al-component-chip-color-invalid'), 'overrides rename a part and a state');
 }
 
+console.log('\nstate attributes');
+{
+  const r = run(`
+    .al-c-chip[data-invalid] { border-color: var(--al-semantic-color-border-danger); }
+    .al-c-chip[aria-invalid=true] { color: var(--al-semantic-color-content-danger); }
+    .al-c-chip__label[data-selected]:hover:not(:active, [data-disabled]) { color: var(--al-semantic-color-content); }
+    .al-c-chip:hover:not([data-highlighted]) { background-color: var(--al-semantic-color-background); }
+  `);
+  ok(names(r).includes('--al-component-chip-border-color-error') && names(r).includes('--al-component-chip-color-error'), 'data-invalid and aria-invalid name the error state, as .al-is-error does, so a wearer keeps its hook names');
+  ok(names(r).includes('--al-component-chip-label-color-hover-selected'), 'an attribute state follows the pseudo-class states, as a class state does');
+  ok(names(r).includes('--al-component-chip-background-hover'), 'an attribute inside :not() is a condition, not a state');
+  const o = run(`.al-c-chip[data-highlighted] { color: var(--al-semantic-color-content); }`, { states: { highlighted: 'active' } });
+  ok(names(o).includes('--al-component-chip-color-active'), 'overrides rename an attribute state too');
+}
+
 console.log('\nfindings');
 {
   let r = run(`.al-c-chip { color: var(--al-component-chip-color, red); }`);

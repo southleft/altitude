@@ -9,19 +9,22 @@
 //
 //   @include al-recipe-form-control($hooks, $states);
 //
-// `$states` maps a state to the selector the component marks it with;
-// a state left out gets the standard selector ($-al-recipe-states), and
-// `null` leaves it out. `$hooks` puts a component's own v2 hook in front of
-// a base declaration: (background-color: --al-input-background).
+// The wearer reflects the standard state attributes (data-invalid,
+// data-disabled, data-checked, …) on the element it styles, so a state
+// takes its standard selector ($-al-recipe-states). `$states` is only for
+// what an attribute cannot say: a pseudo-class guard of the wearer's own,
+// `null` to leave a state out, or an order (`true` keeps the standard
+// selector at that position). `$hooks` puts a component's own v2 hook in
+// front of a base declaration: (background-color: --al-input-background).
 
 @use 'sass:list';
 @use 'sass:map';
 
 $-al-recipe-states: (
-  hover: '&:hover:not(:disabled, [data-disabled], [data-readonly], [readonly])',
+  hover: '&:hover:not(:active, :disabled, [data-disabled], [data-readonly], [readonly], [data-selected])',
   highlighted: '&[data-highlighted]',
-  selected: '&[data-checked], &[data-indeterminate], &[data-selected]',
-  selected-hover: '&[data-selected]:hover',
+  selected: '&[data-selected], &[data-checked], &[data-indeterminate]',
+  selected-hover: '&[data-selected]:hover:not(:active, [data-disabled])',
   readonly: '&[data-readonly], &[readonly]',
   invalid: '&[data-invalid], &[aria-invalid="true"]',
   disabled: '&:disabled, &[data-disabled]',
@@ -49,7 +52,7 @@ $-al-recipe-states: (
 }
 
 @function -al-recipe-state($states, $state) {
-  @if map.has-key($states, $state) {
+  @if map.has-key($states, $state) and map.get($states, $state) != true {
     @return map.get($states, $state);
   }
   @return map.get($-al-recipe-states, $state);

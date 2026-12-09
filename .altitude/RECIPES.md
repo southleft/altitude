@@ -78,32 +78,40 @@ Mortar's paths (`background.color`, `border.radius`) are never units.
 | `recipe.surface-overlay-panel.item` | `al-recipe-surface-overlay-panel-item` | hover, highlighted, selected, selected-hover, disabled |
 | `recipe.focus-ring.inset` | `al-recipe-focus-ring-inset` | (wears `al-recipe-focus-ring`) |
 
-A component wears one include per element it styles:
+A component wears one include per element it styles, and reflects its states
+on that element as the standard attributes (`data-invalid`, `data-disabled`,
+`data-checked`, `data-indeterminate`, `data-selected`, `data-highlighted`,
+`data-readonly`: Mortar's and Base UI's). The include then names no state
+selector; what `$states` still holds is a guard or a `null`:
 
 ```scss
-.al-c-input-stepper__body {
+.al-c-input-stepper__body {                            // input-stepper.ts reflects data-invalid, data-disabled
   @include al-recipe-form-control(
-    (min-height: --al-input-stepper-block-size),   // $hooks: a v2 hook in front of a base slot
-    (                                              // $states: where this component marks each state
-      hover: '.al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within)',
-      invalid: '.al-is-error &',
-      disabled: '.al-is-disabled &',
-      focus: '&:focus-within',
-      placeholder: null,                           // null: leave the state out
-    )
+    (min-height: --al-input-stepper-block-size),       // $hooks: a v2 hook in front of a base slot
+    (hover: '&:hover:not(:focus-within, [data-invalid], [data-disabled])', placeholder: null)
   );
 }
 ```
 
-- **`$states` is optional.** A state left out gets the standard selector:
-  `[data-invalid]`, `:disabled` / `[data-disabled]`, `[data-checked]`,
-  `[data-highlighted]` and so on, Mortar's and Base UI's attributes. Phase 4 of
-  the Mortar rebaseline moves components onto those attributes, after which
-  most `$states` maps go away.
-- **States are written in the order `$states` lists them, then the recipe's
-  own.** A later state wins at equal specificity, so the order is the
-  component's call: `al-input` puts `invalid` last (a focused field in error
-  keeps the danger edge), and input-stepper puts `focus` last.
+- **Every state gets its standard selector** (`STATE_SELECTORS` in
+  `styles/recipe-model.mjs`): `&[data-invalid]`, `&:disabled, &[data-disabled]`,
+  `&[data-selected], &[data-checked], &[data-indeterminate]` and so on. The
+  standard hover is not while pressed, disabled, read-only or selected.
+- **Tier 4 hooks keep their names.** A hook's state is read from the
+  attribute as it was from the class: `[data-invalid]` is `error`, like
+  `.al-is-error` (`ATTRIBUTE_STATES` in `scripts/tokens/lib/component-tokens.mjs`).
+  Checkbox and radio keep their selected and disabled states on the native
+  input's selectors (`:checked + &`): those selectors named no state, so the
+  attribute would rename their hooks, an owner call.
+- **`$states` is only for what an attribute cannot say:** a pseudo-class guard
+  of the component's own (`hover` above), `null` to leave a state out (also
+  for a state the element never has, so no inert rule or Tier 4 hook is
+  emitted), or an order. Listed states are written first, in the map's order, then the
+  recipe's own; `true` keeps a state's standard selector at that position. A
+  later state wins at equal specificity, so the order is the component's call:
+  `al-input` writes `invalid` last (a focused or disabled field in error keeps
+  the danger edge), and input-stepper keeps the recipe's order, which ends on
+  `focus`.
 - Each declaration reads its slot, then its former name, then the semantic token.
 
 A component never writes `var(--al-recipe-…)` by hand (`altitude/recipe-ref`

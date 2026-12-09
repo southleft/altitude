@@ -83,6 +83,24 @@ export const STATES = {
   invalid: 'invalid',
 };
 
+/**
+ * The standard state attributes a recipe wearer reflects (lore log
+ * 2026-12-08-rebaseline-on-mortar, phase 4) -> state. Each names the state the
+ * library's class did, so a wearer moving from `.al-is-error &` to
+ * `&[data-invalid]` keeps its hook names: invalid is `error`, as `al-is-error`.
+ * Read on the subject only, outside :not(); `overrides.states` renames them too.
+ */
+export const ATTRIBUTE_STATES = {
+  'data-invalid': 'error',
+  'aria-invalid': 'error',
+  'data-disabled': 'disabled',
+  'data-readonly': 'readonly',
+  'data-checked': 'checked',
+  'data-indeterminate': 'indeterminate',
+  'data-selected': 'selected',
+  'data-highlighted': 'highlighted',
+};
+
 /** Engine-specific pseudo-elements that style the same thing share one part name. */
 const VENDOR_PSEUDO = {
   '-webkit-slider-thumb': 'thumb',
@@ -164,9 +182,14 @@ export function analyseSelector(selector, component, overrides = {}) {
     const st = STATES[m[1]];
     if (st && !states.includes(st)) states.push(st);
   }
+  const attributeStates = [...stripFunctionalArgs(subject).matchAll(/\[([a-z-]+)(?:="?true"?)?\]/g)].map((m) => ATTRIBUTE_STATES[m[1]]).filter(Boolean);
   for (const c of all) {
     if (!c.startsWith('al-is-')) continue;
     let st = c.slice('al-is-'.length);
+    st = overrides.states?.[st] ?? st;
+    if (!states.includes(st)) states.push(st);
+  }
+  for (let st of attributeStates) {
     st = overrides.states?.[st] ?? st;
     if (!states.includes(st)) states.push(st);
   }

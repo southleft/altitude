@@ -31,12 +31,18 @@
  *
  *   @include al-recipe-form-control($hooks, $states);
  *
- * `$states` maps a state to the selector the component marks it with, in the
- * order the states are written (a later one wins at equal specificity); a state
- * it leaves out gets the standard one, after the listed ones, (STATE_SELECTORS: `[data-invalid]`,
- * `:disabled`, …, Mortar's and Base UI's attributes), and `null` leaves the
- * state out. `$hooks` (property -> a component's own hook name) puts that hook
- * in front of a base declaration.
+ * A wearer reflects the standard state attributes (`data-invalid`,
+ * `data-disabled`, `data-checked`, `data-indeterminate`, `data-selected`,
+ * `data-highlighted`, `data-readonly`; Mortar's and Base UI's) on the element
+ * it styles, so most includes take no `$states` at all: every state gets its
+ * STATE_SELECTORS selector, in the recipe's order.
+ *
+ * `$states` is for what an attribute cannot say: a wearer's own pseudo-class
+ * guard (`hover: '&:hover:not(:focus-within)'`), `null` to leave a state out,
+ * or a different order. Listed states are written first, in the map's order
+ * (a later one wins at equal specificity), then the rest; `true` keeps a
+ * state's standard selector at that position. `$hooks` (property -> a
+ * component's own hook name) puts that hook in front of a base declaration.
  *
  * A group whose `$extensions["org.altitude.recipe"].extends` names another
  * unit wears it first (Mortar's -checkbox / -radio carry the selection recipe).
@@ -54,10 +60,13 @@ export const cssVar = (path) => `--al-${path.split('.').filter((s) => s !== '@')
 
 /** The selector a state gets when the wearer names none: standard attributes and pseudo-classes. */
 export const STATE_SELECTORS = {
-  hover: '&:hover:not(:disabled, [data-disabled], [data-readonly], [readonly])',
+  // Not while pressed, disabled, read-only or selected (a selected item has its
+  // own hover, `selected-hover`).
+  hover: '&:hover:not(:active, :disabled, [data-disabled], [data-readonly], [readonly], [data-selected])',
   highlighted: '&[data-highlighted]',
-  selected: '&[data-checked], &[data-indeterminate], &[data-selected]',
-  'selected-hover': '&[data-selected]:hover',
+  // The state's own attribute first: a Tier 4 hook takes the first arm's name on a tie.
+  selected: '&[data-selected], &[data-checked], &[data-indeterminate]',
+  'selected-hover': '&[data-selected]:hover:not(:active, [data-disabled])',
   readonly: '&[data-readonly], &[readonly]',
   invalid: '&[data-invalid], &[aria-invalid="true"]',
   disabled: '&:disabled, &[data-disabled]',
@@ -149,10 +158,13 @@ export function renderRecipeMixins(files) {
     '//',
     '//   @include al-recipe-form-control($hooks, $states);',
     '//',
-    '// `$states` maps a state to the selector the component marks it with;',
-    '// a state left out gets the standard selector ($-al-recipe-states), and',
-    '// `null` leaves it out. `$hooks` puts a component\'s own v2 hook in front of',
-    '// a base declaration: (background-color: --al-input-background).',
+    '// The wearer reflects the standard state attributes (data-invalid,',
+    '// data-disabled, data-checked, …) on the element it styles, so a state',
+    '// takes its standard selector ($-al-recipe-states). `$states` is only for',
+    '// what an attribute cannot say: a pseudo-class guard of the wearer\'s own,',
+    '// `null` to leave a state out, or an order (`true` keeps the standard',
+    '// selector at that position). `$hooks` puts a component\'s own v2 hook in',
+    '// front of a base declaration: (background-color: --al-input-background).',
     '',
     "@use 'sass:list';",
     "@use 'sass:map';",
@@ -181,7 +193,7 @@ export function renderRecipeMixins(files) {
     '}',
     '',
     '@function -al-recipe-state($states, $state) {',
-    '  @if map.has-key($states, $state) {',
+    '  @if map.has-key($states, $state) and map.get($states, $state) != true {',
     '    @return map.get($states, $state);',
     '  }',
     '  @return map.get($-al-recipe-states, $state);',

@@ -52,6 +52,26 @@ console.log('\nMortar paths, variants and renamed slots');
   ok(!text.includes('@mixin al-recipe-form-control-selection-background'), 'a property group (background.color) is never a unit');
 }
 
+console.log('\nstate selectors and order');
+{
+  const { text } = run({
+    unit: {
+      color: slot('{semantic.color.content.@}'),
+      state: {
+        hover: { color: slot('{semantic.color.content.strong}') },
+        invalid: { color: slot('{semantic.color.content.danger}') },
+        disabled: { opacity: slot('{semantic.opacity.disabled}', { property: 'opacity' }) },
+      },
+    },
+  });
+  const sass = await import('sass');
+  const css = (states) => sass.compileString(`${text}\n.x { @include al-recipe-unit((), ${states}); }`).css.replace(/\s+/g, ' ');
+  const plain = css('()');
+  ok(plain.indexOf('.x[data-invalid], .x[aria-invalid=true]') > -1 && plain.indexOf('.x:disabled, .x[data-disabled]') > plain.indexOf('.x[data-invalid]'), 'with no $states every state takes its standard attribute selector, in the recipe\'s order');
+  const ordered = css('(hover: null, disabled: true, invalid: true)');
+  ok(!ordered.includes(':hover') && ordered.indexOf('.x[data-invalid]') > ordered.indexOf('.x[data-disabled]'), '`null` leaves a state out; `true` keeps the standard selector at the listed position');
+}
+
 console.log('\ninvalid slots');
 ok(run({ r: { color: slot('{primitive.color.brand.primary.500}') } }).findings.some((f) => /aliases a semantic/.test(f.message)), 'a slot that aliases a primitive is refused');
 ok(run({ r: { color: slot('#ff0000') } }).findings.some((f) => /single alias/.test(f.message)), 'a raw value is refused');
