@@ -29,7 +29,7 @@ import SectionHeader from './SectionHeader.astro';
 
     <div class="sl-pg-grid">
       <!-- Controls: the "token editor" -->
-      <form class="sl-terminal sl-pg-editor" id="pg-editor" aria-label="Design token controls">
+      <form class="sl-terminal sl-pg-editor" id="pg-editor" data-al-mode="dark" aria-label="Design token controls">
         <div class="sl-terminal__bar" aria-hidden="true">
           <span class="sl-terminal__dot sl-terminal__dot--1"></span>
           <span class="sl-terminal__dot sl-terminal__dot--2"></span>
@@ -40,19 +40,19 @@ import SectionHeader from './SectionHeader.astro';
           <fieldset class="sl-pg-fieldset">
             <legend class="sl-pg-legend">--sl-accent</legend>
             <div class="sl-pg-options">
-              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-utility-danger-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--sl-art-red)">
                 <input type="radio" name="pg-accent" value="red" checked />
                 <span class="al-u-is-vishidden">Brand red</span>
               </label>
-              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-brand-primary-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--al-semantic-color-background-primary)">
                 <input type="radio" name="pg-accent" value="blue" />
                 <span class="al-u-is-vishidden">Brand blue</span>
               </label>
-              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-utility-success-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--sl-art-green)">
                 <input type="radio" name="pg-accent" value="green" />
                 <span class="al-u-is-vishidden">Success green</span>
               </label>
-              <label class="sl-pg-swatch" style="--sw: var(--al-primitive-color-neutral-light-500)">
+              <label class="sl-pg-swatch" style="--sw: var(--sl-art-sand)">
                 <input type="radio" name="pg-accent" value="sand" />
                 <span class="al-u-is-vishidden">Brand sand</span>
               </label>
@@ -96,14 +96,14 @@ import SectionHeader from './SectionHeader.astro';
           <button type="button" id="pg-reset" class="sl-pg-reset al-u-theme-typography-body-xs">↺ reset to system defaults</button>
 
           <div class="sl-pg-apply">
-            <button type="button" id="pg-apply" class="sl-pg-apply-btn al-u-theme-typography-body-sm">⚡ apply to the whole site</button>
+            <button data-al-mode="light" type="button" id="pg-apply" class="sl-pg-apply-btn al-u-theme-typography-body-sm">⚡ apply to the whole site</button>
             <p class="al-u-theme-typography-body-xs">Yes, really — accent, radius, space, and mode write straight onto this page's live theme scope. Your changes stick until you reset them.</p>
           </div>
         </div>
       </form>
 
       <!-- Preview: the "product" -->
-      <div class="sl-pg-stage" id="pg-stage" data-pg-mode="dark">
+      <div class="sl-pg-stage" id="pg-stage" data-pg-mode="dark" data-al-mode="dark">
         <div class="sl-pg-app">
           <div class="sl-pg-app-bar">
             <span class="sl-pg-dot" aria-hidden="true"></span>
@@ -166,7 +166,7 @@ import SectionHeader from './SectionHeader.astro';
               placeholder="neon tokyo rain"
               class="sl-pg-act2-input"
             />
-            <button type="submit" class="sl-pg-apply-btn al-u-theme-typography-body-sm">derive ↵</button>
+            <button data-al-mode="light" type="submit" class="sl-pg-apply-btn al-u-theme-typography-body-sm">derive ↵</button>
           </div>
           <div class="sl-pg-act2-chips" id="acttwo-chips">
             {
@@ -204,11 +204,12 @@ import SectionHeader from './SectionHeader.astro';
     const readout = document.getElementById('pg-readout');
     const wdthOut = document.getElementById('pg-wdth-out');
 
+    // The art palette (layout.css `--sl-art-*`, #115); "blue" is the brand primary.
     const ACCENT_VARS: Record<string, string> = {
-      red: '--al-primitive-color-utility-danger-500',
-      blue: '--al-primitive-color-brand-primary-500',
-      green: '--al-primitive-color-utility-success-500',
-      sand: '--al-primitive-color-neutral-light-500',
+      red: '--sl-art-red',
+      blue: '--al-semantic-color-background-primary',
+      green: '--sl-art-green',
+      sand: '--sl-art-sand',
     };
 
     if (editor && stage && readout) {
@@ -239,6 +240,8 @@ import SectionHeader from './SectionHeader.astro';
         stage.style.setProperty('--pg-space', spaceFactor);
         stage.style.setProperty('--pg-wdth', wdth);
         stage.setAttribute('data-pg-mode', mode);
+        // The preview renders in its own scheme: --pg-* read semantic tokens.
+        stage.setAttribute('data-al-mode', mode);
         if (wdthOut) wdthOut.textContent = wdth;
 
         readout.textContent = `// --sl-accent: ${accentKey} · radius: ${radius} · space: ${spaceKey} · mode: ${mode === 'dark' ? 'ink' : 'paper'} · wdth: ${wdth}`;
@@ -274,9 +277,12 @@ import SectionHeader from './SectionHeader.astro';
         const mode = String(data.get('pg-mode') ?? DEFAULTS['pg-mode']);
 
         const accentVarName = ACCENT_VARS[accentKey] ?? ACCENT_VARS.red;
-        themeHost.style.setProperty('--al-semantic-color-content-primary', `var(${accentVarName})`);
-        themeHost.style.setProperty('--al-semantic-color-content-primary-strong', `var(${accentVarName})`);
-        themeHost.style.setProperty('--al-semantic-color-background-primary', `var(${accentVarName})`);
+        // Written as the resolved colour: "blue" IS --al-semantic-color-background-primary,
+        // and var() of the property being set would be a cycle (invalid).
+        const accent = getComputedStyle(editor).getPropertyValue(accentVarName).trim();
+        themeHost.style.setProperty('--al-semantic-color-content-primary', accent);
+        themeHost.style.setProperty('--al-semantic-color-content-primary-strong', accent);
+        themeHost.style.setProperty('--al-semantic-color-background-primary', accent);
 
         const radiusScale: Record<string, [string, string, string]> =
           radius === '0px' ? ['0px', '0px', '0px'] : radius === '16px' ? ['8px', '12px', '20px'] : null as unknown as [string, string, string];

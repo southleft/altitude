@@ -6,7 +6,7 @@ aliases: []
 code: [apps]
 depends_on: []
 related: []
-verified: 2026-12-09T12:55
+verified: 2026-12-09T16:20
 ---
 
 # Example and site apps
@@ -28,7 +28,7 @@ Component styles: [[component/component-library-styles]]. Tokens: [[component/to
 
 ## Gotchas
 - The docs read token data from the token build's own output (`libs/al-web-components/styles/dist/`, refreshed by `build:tokens`), not the package `dist/css/` copy (full library build only). In dev, the `al-docs-tokens` Vite plugin (astro.config.mjs) serves `/docs/project/<id>.css` from `styles/dist-v5/`, and re-runs `build:tokens` + reloads on any token JSON save. `public/project/*.css` is only the production build's copy (2026-12-07: a stale copy there was why the dev site disagreed with the JSON). Editing `astro.config.mjs` needs a dev-server restart.
-- The Southleft site reads colour primitives on purpose (fixed art palette) under one reasoned stylelint disable; moving it to scheme-scoped semantics is #115.
+- The Southleft site reads semantic tokens everywhere except its art palette ([[decision/southleft-art-palette-is-named]]): `--sl-art-red/blue/green/sand` in `layout.css`'s art block, the only primitive reads. Always-dark regions (both terminals, the playground editor) carry `data-al-mode="dark"`; the stage's `data-al-mode` follows its ink/paper toggle (`TrySystem.astro`); the inverted apply buttons carry `data-al-mode="light"`. The site sets mode on `<al-theme>` only, never `<html>`, so script reads of semantic tokens go through an element in the right scheme (GenerativeCanvas's probe), never `document.documentElement`. The paper-mode `content-primary` override on `<al-theme>` is undone inside `[data-al-mode='dark']`. `check:altitude-only` reads `#115`-style issue refs in comments as hex colours: write "issue 115".
 - Build with the `.nvmrc` Node (22.22.3). The root `node_modules` was reinstalled clean on 2026-12-04; stale npm-era packages there had broken the docs prerender.
 - `apps/enhance` (retired) and `apps/open-pencil` (separate Bun workspace) are skipped by the token codemod.
 - `apps/enhance` and `apps/knapsack` are retired: only local leftovers remain, gitignored and ESLint-ignored (2026-12-07). The lore setup commit had swept Enhance's built `index.mjs` into git, and it carried every one of the branch's 272 lint errors.

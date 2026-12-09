@@ -18,16 +18,15 @@
  *
  *  2. PALETTE. `scripts/check-altitude-only.mjs` fails the build on any
  *     hardcoded hex, so every one of v5's eight palette primitives is read
- *     at runtime out of a CSS custom property. All eight have an exact
- *     equivalent on the ROLE ramps, which the southleft brand now overrides
- *     directly (2026-09-03) rather than through a parallel
- *     `color.southleft.*` namespace, so the mapping is literal:
+ *     at runtime out of a CSS custom property. The neutrals and the blue
+ *     are SEMANTIC tokens read in the current scheme (#115; each equals the
+ *     v5 value in that scheme, measured); the accent and sand are the art
+ *     palette, `--sl-art-red` / `--sl-art-sand` in src/styles/layout.css:
  *
- *       --sl-color-ink-700/800/900     → --al-primitive-color-neutral-light-800/900/950
- *       --sl-color-paper-0/50/100/200  → --al-primitive-color-neutral-light-0/0/100/200
- *       --sl-color-paper-400           → --al-primitive-color-neutral-light-500
- *       --sl-color-blue-400/600        → --al-primitive-color-brand-primary-400/600
- *       --sl-accent                    → --al-primitive-color-utility-danger-500
+ *       dark  bg/surfaces/inks  → background-weak, background, background-strong, content, content-weak
+ *       light bg/surfaces/inks  → background, background-strong, background-weaker, content, --sl-art-sand-deep
+ *       --sl-color-blue-400/600 → background-accent (400 in dark, 600 in light)
+ *       --sl-accent             → --sl-art-red
  *
  *     Two exceptions are PAGE ART rather than roles and are declared locally
  *     in src/styles/layout.css: --sl-art-sand-deep and --sl-art-ink-deepest
@@ -208,12 +207,16 @@
     // brand primitives live on `:root` (@southleft/al-web-components/css/main.css);
     // the resolved text color of the canvas itself is the last-ditch
     // fallback so a missing token can never produce an invalid fillStyle.
-    const cssVar = (name: string) =>
-      getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    // Semantic tokens resolve per scheme, so they are read from a probe that
+    // carries the current mode (#115): `<al-theme>` mirrors its `mode` onto
+    // `data-al-mode` asynchronously, and the page root stays in the default.
+    const probe = document.createElement('span');
+    probe.hidden = true;
+    (themeHost ?? document.body).append(probe);
 
     const token = (...names: string[]) => {
       for (const name of names) {
-        const value = cssVar(name);
+        const value = getComputedStyle(probe).getPropertyValue(name).trim();
         if (value) return value;
       }
       return getComputedStyle(canvas).color;
@@ -223,19 +226,20 @@
       // v5 read `documentElement.dataset.theme`; this app's theme is scoped
       // to `<al-theme mode>`. Absent host ⇒ dark, matching v5's default.
       const dark = themeHost?.getAttribute('mode') !== 'light';
+      probe.setAttribute('data-al-mode', dark ? 'dark' : 'light');
       return {
-        bg: token(dark ? '--al-primitive-color-neutral-light-950' : '--al-primitive-color-neutral-light-100'),
+        bg: token(dark ? '--al-semantic-color-background-weak' : '--al-semantic-color-background'),
         surfaces: dark
-          ? [token('--al-primitive-color-neutral-light-900'), token('--al-primitive-color-neutral-light-800')]
-          : [token('--al-primitive-color-neutral-light-200'), token('--al-primitive-color-neutral-light-0')],
-        inks: dark
-          ? [token('--al-primitive-color-neutral-light-0'), token('--al-primitive-color-neutral-light-500')]
-          : [token('--al-primitive-color-neutral-light-950'), token('--sl-art-sand-deep')],
-        // v5's `--sl-accent`. NOT the semantic content-primary token —
-        // layout.css re-points that to near-black in light mode.
-        accent: token('--al-primitive-color-utility-danger-500', '--al-semantic-color-background-primary'),
-        blue: token(dark ? '--al-primitive-color-brand-primary-400' : '--al-primitive-color-brand-primary-600'),
-        sand: token('--al-primitive-color-neutral-light-500'),
+          ? [token('--al-semantic-color-background'), token('--al-semantic-color-background-strong')]
+          : [token('--al-semantic-color-background-strong'), token('--al-semantic-color-background-weaker')],
+        inks: [token('--al-semantic-color-content'), token(dark ? '--al-semantic-color-content-weak' : '--sl-art-sand-deep')],
+        // v5's `--sl-accent`, from the art palette (layout.css). NOT the
+        // semantic content-primary token: layout.css re-points that to
+        // near-black in light mode.
+        accent: token('--sl-art-red', '--al-semantic-color-background-primary'),
+        // primary-400 in dark, primary-600 in light: the accent fill's own rungs.
+        blue: token('--al-semantic-color-background-accent'),
+        sand: token('--sl-art-sand'),
       };
     };
 

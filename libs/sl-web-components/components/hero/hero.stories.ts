@@ -49,7 +49,7 @@ const chips = html`
  * balance; the component's contract is the `aside` slot, not this markup.
  */
 const terminal = html`
-  <div class="term">
+  <div class="term" data-al-mode="dark">
     <div class="term__bar" aria-hidden="true">
       <span class="term__dot term__dot--1"></span><span class="term__dot term__dot--2"></span><span
         class="term__dot term__dot--3"
@@ -116,10 +116,17 @@ const fixtureStyles = html`
       --sl-art-ink-deepest: #100f0d;
       --sl-art-sand-deep: #857a63;
     }
+    /* The art palette (apps/southleft/src/styles/layout.css, #115): hues no
+     * role carries. The rest reads the DARK scheme: the mock carries
+     * data-al-mode="dark", as the site's terminal does. */
+    .term {
+      --sl-art-red: var(--al-primitive-color-utility-danger-500);
+      --sl-art-green: var(--al-primitive-color-utility-success-500);
+    }
     .term {
       background: var(--sl-art-ink-deepest);
-      color: var(--al-primitive-color-neutral-light-100);
-      border: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-700);
+      color: var(--al-semantic-color-content);
+      border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
       border-radius: var(--al-semantic-border-radius-md);
       font-family: var(--sl-font-mono, 'IBM Plex Mono', monospace);
       line-height: 1.7;
@@ -130,8 +137,8 @@ const fixtureStyles = html`
       align-items: center;
       gap: var(--al-semantic-space-xs);
       padding: var(--al-semantic-space-sm) var(--al-semantic-space);
-      border-block-end: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-800);
-      background: var(--al-primitive-color-neutral-light-950);
+      border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weaker);
+      background: var(--al-semantic-color-background-weak);
     }
     .term__dot {
       inline-size: 0.625rem;
@@ -139,13 +146,13 @@ const fixtureStyles = html`
       border-radius: var(--al-semantic-border-radius-action);
     }
     .term__dot--1 {
-      background: var(--al-primitive-color-utility-danger-500);
+      background: var(--sl-art-red);
     }
     .term__dot--2 {
-      background: var(--al-primitive-color-neutral-light-500);
+      background: var(--al-semantic-color-background-secondary-stronger);
     }
     .term__dot--3 {
-      background: var(--al-primitive-color-brand-primary-400);
+      background: var(--al-semantic-color-background-primary-strong);
     }
     .term__title {
       margin-inline-start: auto;
@@ -160,19 +167,19 @@ const fixtureStyles = html`
       white-space: pre-wrap;
     }
     .term__prompt {
-      color: var(--al-primitive-color-utility-danger-500);
+      color: var(--sl-art-red);
     }
     .term__cmd {
-      color: var(--al-primitive-color-neutral-light-0);
+      color: var(--al-semantic-color-content);
     }
     .term__out {
-      color: var(--al-primitive-color-neutral-light-500);
+      color: var(--al-semantic-color-content-weak);
     }
     .term__ok {
-      color: var(--al-primitive-color-utility-success-500);
+      color: var(--sl-art-green);
     }
     .term__key {
-      color: var(--al-primitive-color-brand-primary-400);
+      color: var(--al-semantic-color-content-primary-strong);
     }
   </style>
 `;

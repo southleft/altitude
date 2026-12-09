@@ -1,4 +1,3 @@
-/* stylelint-disable altitude/primitive-ref -- fixed art palette (always-dark terminal and playground panels, swatches) that no semantic token keeps in both schemes; moving it to scheme-scoped semantics is #115 */
 /* App-layout CSS — spec 2026-08-20-southleft-example-app, T1.
  *
  * ALTITUDE-ONLY RULE: this file may only declare GRID / POSITIONING rules
@@ -29,6 +28,18 @@
   --sl-art-sand-mid: #948a70;
   --sl-art-sand-deep: #857a63;
   --sl-art-ink-deepest: #100f0d;
+
+  /* The art palette (issue 115, owner 2026-12-09): the literal hues of the
+   * playground swatches, the terminal and the generative canvas. They are
+   * picture colours, not roles: no semantic token holds them in both schemes
+   * (Southleft maps `info` to its brand red, and nothing is its blue). Named
+   * once here; everything else on this site reads semantic tokens. */
+  /* stylelint-disable altitude/primitive-ref -- the art palette above (issue 115) */
+  --sl-art-red: var(--al-primitive-color-utility-danger-500);
+  --sl-art-blue: var(--al-primitive-color-utility-info-500);
+  --sl-art-green: var(--al-primitive-color-utility-success-500);
+  --sl-art-sand: var(--al-primitive-color-neutral-light-500);
+  /* stylelint-enable altitude/primitive-ref */
 }
 
 /* Altitude's `core/reset.scss` (the `box-sizing: border-box` reset) is pulled
@@ -180,7 +191,7 @@ body {
 }
 
 al-theme[mode='light'] .sl-announcement {
-  background: var(--al-primitive-color-neutral-light-200);
+  background: var(--al-semantic-color-background-strong);
 }
 
 .sl-announcement:hover {
@@ -482,6 +493,15 @@ al-theme[mode='light'] {
   --al-semantic-color-content-primary-strong: var(--al-semantic-color-content-weak);
 }
 
+/* A region pinned dark inside paper mode (the terminals, the playground; issue 115)
+ * inherits the override above, which is a light-scheme fix. Give it the dark
+ * scheme's primary ink back: in dark, content-primary equals background-primary
+ * and content-primary-strong equals background-primary-strong (measured). */
+al-theme[mode='light'] [data-al-mode='dark'] {
+  --al-semantic-color-content-primary: var(--al-semantic-color-background-primary);
+  --al-semantic-color-content-primary-strong: var(--al-semantic-color-background-primary-strong);
+}
+
 /* `al-text-block`'s `::slotted(a)` / `::slotted(code)` styling (its
  * shadow root's link color + code treatment) only ever matches DIRECT
  * slotted children — a fundamental `::slotted()` limitation, not
@@ -693,7 +713,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   display: block;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
-  color: var(--al-primitive-color-neutral-light-500);
+  color: var(--al-semantic-color-content-weak);
   margin-block-end: var(--al-semantic-space-xs);
 }
 
@@ -743,7 +763,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-swatch:has(input:checked) {
-  border-color: var(--al-primitive-color-neutral-light-0);
+  border-color: var(--al-semantic-color-content);
   outline: 2px solid var(--sl-art-ink-deepest);
   outline-offset: 2px;
 }
@@ -757,8 +777,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
   display: inline-block;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
-  color: var(--al-primitive-color-neutral-light-500);
-  border: 1px solid var(--al-primitive-color-neutral-light-700);
+  color: var(--al-semantic-color-content-weak);
+  border: 1px solid var(--al-semantic-color-border);
   border-radius: var(--al-semantic-border-radius-action);
   padding: 0.35rem 0.8rem;
   transition:
@@ -768,13 +788,14 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-pill:hover span {
-  color: var(--al-primitive-color-neutral-light-0);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-pg-pill:has(input:checked) span {
   color: var(--sl-art-ink-deepest);
-  background: var(--al-primitive-color-neutral-light-0);
-  border-color: var(--al-primitive-color-neutral-light-0);
+  /* The selected pill is inked: the panel's content colour as its fill. */
+  background: var(--al-semantic-color-content);
+  border-color: var(--al-semantic-color-content);
 }
 
 .sl-pg-pill:has(input:focus-visible) span {
@@ -784,7 +805,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 
 .sl-pg-slider input[type='range'] {
   width: 100%;
-  accent-color: var(--al-primitive-color-brand-primary-500);
+  accent-color: var(--al-semantic-color-background-primary);
 }
 
 .sl-pg-note {
@@ -805,11 +826,11 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-reset:hover {
-  color: var(--al-primitive-color-neutral-light-0);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-pg-apply {
-  border-block-start: 1px solid var(--al-primitive-color-neutral-light-800);
+  border-block-start: 1px solid var(--al-semantic-color-border-weaker);
   padding-block-start: var(--al-semantic-space);
   display: flex;
   flex-direction: column;
@@ -827,7 +848,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
   font-family: var(--sl-font-mono);
   font-weight: 500;
   color: var(--sl-art-ink-deepest);
-  background: var(--al-primitive-color-neutral-light-0);
+  /* Light on the dark panel: the button carries data-al-mode="light". */
+  background: var(--al-semantic-color-background-weaker);
   border: 0;
   border-radius: var(--al-semantic-border-radius-action);
   padding: 0.55rem 1.2rem;
@@ -836,20 +858,22 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-apply-btn:hover {
-  background: var(--al-primitive-color-neutral-light-200);
+  background: var(--al-semantic-color-background-strong);
 }
 
 /* ---- Stage (local preview) ---- */
 .sl-pg-stage {
-  --pg-accent: var(--al-primitive-color-brand-primary-500);
+  --pg-accent: var(--al-semantic-color-background-primary);
   --pg-radius: 4px;
   --pg-space: 1;
   --pg-wdth: 125;
   --pg-bg: var(--sl-art-ink-deepest);
-  --pg-surface: var(--al-primitive-color-neutral-light-900);
-  --pg-fg: var(--al-primitive-color-neutral-light-0);
-  --pg-fg-muted: var(--al-primitive-color-neutral-light-500);
-  --pg-border: var(--al-primitive-color-neutral-light-700);
+  /* The stage carries data-al-mode = its data-pg-mode, so these resolve in
+   * the previewed scheme. */
+  --pg-surface: var(--al-semantic-color-background);
+  --pg-fg: var(--al-semantic-color-content);
+  --pg-fg-muted: var(--al-semantic-color-content-weak);
+  --pg-border: var(--al-semantic-color-border);
 
   display: flex;
   flex-direction: column;
@@ -866,11 +890,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-stage[data-pg-mode='light'] {
-  --pg-bg: var(--al-primitive-color-neutral-light-100);
-  --pg-surface: var(--al-primitive-color-neutral-light-0);
-  --pg-fg: var(--al-primitive-color-neutral-light-950);
-  --pg-fg-muted: var(--al-primitive-color-neutral-light-600);
-  --pg-border: var(--al-primitive-color-neutral-light-400);
+  --pg-bg: var(--al-semantic-color-background);
+  --pg-surface: var(--al-semantic-color-background-weaker);
 }
 
 .sl-pg-app {
@@ -1050,7 +1071,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 al-theme[mode='light'] .sl-pg-readout {
-  color: var(--al-primitive-color-neutral-light-600);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-pg-act2 {
@@ -1190,7 +1211,7 @@ al-theme[mode='light'] .sl-pg-readout {
 }
 
 al-theme[mode='light'] .sl-quote-card__attribution {
-  color: var(--al-primitive-color-neutral-light-600);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-quote-card__name {
@@ -1230,7 +1251,7 @@ al-theme[mode='light'] .sl-quote-card__attribution {
 }
 
 al-theme[mode='light'] .sl-section-rule {
-  color: var(--al-primitive-color-neutral-light-600);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-section-rule::before,
@@ -1486,20 +1507,16 @@ al-theme[mode='light'] .sl-section-rule {
 
 /* ------------------------------------------------------------------------
  * Terminal panel — spec 2026-08-20-southleft-example-app, T12 (round 4).
- * Transcribed from v5's Terminal.astro + global.css `.terminal*`. v5 colors
- * this with the raw ink/paper PRIMITIVES (not the mode-aware semantic
- * tokens) — the terminal always renders as a dark panel regardless of
- * ink/paper site mode, by design (global.css: `.terminal { background:
- * var(--sl-color-ink-950); ... }`) — so this reaches for the same brand
- * PRIMITIVE custom properties (`--al-color-*` ramp stops, plus the app-local
- * `--sl-art-*` tones for the three shades the ramp does not carry), which
- * resolve to the identical value in both modes, rather than the semantic
- * `--al-theme-color-*` tokens used everywhere else in this file.
+ * Transcribed from v5's Terminal.astro + global.css `.terminal*`. The
+ * terminal is a dark panel in both site modes, by design, so its markup
+ * carries `data-al-mode="dark"` and it reads the DARK scheme's semantic
+ * tokens (issue 115; decision/no-inverse-tokens), plus the `--sl-art-*` tones
+ * no role carries (the panel ink, the title sand, the art green and blue).
  * -------------------------------------------------------------------- */
 .sl-terminal {
   background: var(--sl-art-ink-deepest);
-  color: var(--al-primitive-color-neutral-light-100);
-  border: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-700);
+  color: var(--al-semantic-color-content);
+  border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
   border-radius: var(--al-semantic-border-radius-md);
   font-family: var(--sl-font-mono);
   line-height: 1.7;
@@ -1511,8 +1528,8 @@ al-theme[mode='light'] .sl-section-rule {
   align-items: center;
   gap: var(--al-semantic-space-xs);
   padding: var(--al-semantic-space-sm) var(--al-semantic-space);
-  border-block-end: var(--al-semantic-border-width) solid var(--al-primitive-color-neutral-light-800);
-  background: var(--al-primitive-color-neutral-light-950);
+  border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weaker);
+  background: var(--al-semantic-color-background-weak);
 }
 
 .sl-terminal__dot {
@@ -1522,15 +1539,15 @@ al-theme[mode='light'] .sl-section-rule {
 }
 
 .sl-terminal__dot--1 {
-  background: var(--al-primitive-color-brand-primary-500);
+  background: var(--al-semantic-color-background-primary);
 }
 
 .sl-terminal__dot--2 {
-  background: var(--al-primitive-color-neutral-light-500);
+  background: var(--al-semantic-color-background-secondary-stronger);
 }
 
 .sl-terminal__dot--3 {
-  background: var(--al-primitive-color-utility-info-500);
+  background: var(--sl-art-blue);
 }
 
 .sl-terminal__title {
@@ -1546,23 +1563,23 @@ al-theme[mode='light'] .sl-section-rule {
 }
 
 .sl-terminal__prompt {
-  color: var(--al-primitive-color-brand-primary-500);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .sl-terminal__cmd {
-  color: var(--al-primitive-color-neutral-light-0);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-terminal__out {
-  color: var(--al-primitive-color-neutral-light-500);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-terminal__ok {
-  color: var(--al-primitive-color-utility-success-500);
+  color: var(--sl-art-green);
 }
 
 .sl-terminal__key {
-  color: var(--al-primitive-color-utility-info-500);
+  color: var(--sl-art-blue);
 }
 
 /* Logo wall — matches v5's `.logo-wall-img` treatment exactly (global.css

@@ -213,7 +213,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
   }
 
   :global(al-theme[mode='light']) .sl-footer {
-    --al-footer-background: var(--al-primitive-color-neutral-light-200);
+    --al-footer-background: var(--al-semantic-color-background-strong);
   }
 
   @media (min-width: 48rem) {
@@ -299,8 +299,8 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
 
   .sl-token-chip__dot--blue {
     /* Labelled `--sl-color-blue-500`; the southleft brand ships no blue ramp of
-     * its own, so this is the shared brand primitive. */
-    background: var(--al-primitive-color-brand-primary-500);
+     * its own, so this is the brand primary. */
+    background: var(--al-semantic-color-background-primary);
   }
 
   .sl-footer__chip-link {

@@ -7,6 +7,11 @@
 @layer al.component {
   :host {
     display: block;
+    /* The art palette's red (apps/southleft/src/styles/layout.css, #115): the
+     * accent the background canvas draws in, a hue no role carries. hero.ts
+     * reads it from the host. */
+    /* stylelint-disable-next-line altitude/primitive-ref -- the art palette (#115) */
+    --sl-art-red: var(--al-primitive-color-utility-danger-500);
   }
 
   /**
