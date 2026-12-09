@@ -42,7 +42,13 @@ function generatedHooks() {
   if (hooks) return hooks;
   const file = path.join(ROOT, '.altitude/component-tokens.json');
   hooks = new Set();
-  if (fs.existsSync(file)) for (const c of Object.values(JSON.parse(fs.readFileSync(file, 'utf8')).components)) for (const h of c.hooks) hooks.add(h.name);
+  if (fs.existsSync(file)) {
+    const m = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // The base library's hooks and every brand layer's (same tags, own parts).
+    for (const set of [m.components, ...Object.values(m.brandLayers ?? {}).map((b) => b.components)]) {
+      for (const c of Object.values(set)) for (const h of c.hooks) hooks.add(h.name);
+    }
+  }
   return hooks;
 }
 

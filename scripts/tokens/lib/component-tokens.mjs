@@ -154,14 +154,20 @@ function stripFunctionalArgs(compound) {
  * null when its subject is not this component's BEM block (slotted content,
  * another component's class, an element selector).
  */
+/** BEM block prefixes: the base library's, then the brand layer's. */
+const BLOCK_PREFIXES = ['al-c-', 'sl-c-'];
+
 export function analyseSelector(selector, component, overrides = {}) {
   const compounds = splitTop(selector, /[\s>+~]/);
   if (!compounds.length) return null;
   const subject = compounds.at(-1);
-  const block = `al-c-${component}`;
   const classesIn = (s) => [...stripFunctionalArgs(s).matchAll(/\.([a-zA-Z0-9_-]+)/g)].map((m) => m[1]);
   const all = compounds.flatMap(classesIn);
   const subjectClasses = classesIn(subject);
+  // The block is the component's, in either library's namespace: the brand
+  // layer writes `.sl-c-hero` for the same `al-hero` element (it registers
+  // the base tag), so both name the same hooks.
+  const block = BLOCK_PREFIXES.map((p) => `${p}${component}`).find((b) => all.some((c) => c === b || c.startsWith(`${b}__`) || c.startsWith(`${b}--`))) ?? `al-c-${component}`;
   const host = /^:host\b/.test(subject);
   const own = subjectClasses.filter((c) => c === block || c.startsWith(`${block}__`) || c.startsWith(`${block}--`));
   if (!host && !own.length) return null;
@@ -250,9 +256,10 @@ export function transformCss(css, { component, overrides = {} }) {
 
 /** The component a compiled stylesheet belongs to, from its source path; null for anything else. */
 export function componentOfPath(file) {
-  // This library only: the brand layer (libs/sl-web-components) reuses folder
-  // names (card, header, footer) and is rolled out separately.
-  const m = /[\\/]al-web-components[\\/]components[\\/]([a-z0-9-]+)[\\/]\1\.scss(\?.*)?$/.exec(file ?? '');
+  // The base library and the brand layer (libs/sl-web-components). A brand
+  // component registers the base tag (`static el = 'al-hero'`), and one design
+  // system is loaded per page, so its hooks take the base names.
+  const m = /[\\/](?:al|sl)-web-components[\\/]components[\\/]([a-z0-9-]+)[\\/]\1\.scss(\?.*)?$/.exec(file ?? '');
   return m ? m[1] : null;
 }
 

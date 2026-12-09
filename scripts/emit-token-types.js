@@ -50,7 +50,13 @@ async function main() {
   for (const f of recipeFiles(dtcgDir)) walk(JSON.parse(fs.readFileSync(path.join(dtcgDir, f), 'utf8')), []);
   const manifestFile = path.join(REPO, '.altitude/component-tokens.json');
   const hooks = fs.existsSync(manifestFile)
-    ? Object.values(JSON.parse(fs.readFileSync(manifestFile, 'utf8')).components).flatMap((c) => c.hooks.map((h) => h.name.slice(2)))
+    ? (() => {
+        const m = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+        // Base hooks plus each brand layer's (they register the same tags).
+        return [m.components, ...Object.values(m.brandLayers ?? {}).map((b) => b.components)]
+          .flatMap((set) => Object.values(set))
+          .flatMap((c) => c.hooks.map((h) => h.name.slice(2)));
+      })()
     : [];
   const union = (type, list, doc) => [
     ...(doc ? [`/** ${doc} */`] : []),

@@ -43,7 +43,7 @@ const COMPONENTS_DIR = path.join(LIB, 'components');
 const COMPONENT_TOKENS = path.join(REPO_ROOT, '.altitude', 'component-tokens.json');
 const RENAME_MAP = path.join(REPO_ROOT, '.altitude', 'token-rename-map.json');
 
-/** The workspace whose components the Tier 4 manifest covers (the brand layer rolls out separately). */
+/** The workspace whose components the manifest's `components` covers; brand layers sit under `brandLayers`, keyed by project, each naming its workspace. */
 const HOOKED_WORKSPACE = '@southleft/al-web-components';
 
 /* ------------------------------------------------------------------ reading */
@@ -562,16 +562,23 @@ export function recipeTiers(project) {
 
 const MANIFEST = readJson(COMPONENT_TOKENS);
 
+/** The manifest entry set and source root for a component's workspace: the base library or a brand layer. */
+function hookSource(component) {
+  if (!MANIFEST) return null;
+  if (component.libraryWorkspace === HOOKED_WORKSPACE) return { set: MANIFEST.components, dir: COMPONENTS_DIR };
+  const layer = Object.values(MANIFEST.brandLayers ?? {}).find((b) => b.workspace === component.libraryWorkspace);
+  return layer ? { set: layer.components, dir: path.join(REPO_ROOT, layer.root, 'components') } : null;
+}
+
 /**
- * Tier 4 hooks of ONE component, from the generated manifest. Empty for a
- * component the manifest does not cover (the brand layer, for now).
+ * Tier 4 hooks of ONE component, from the generated manifest: the base
+ * library's, or the brand layer's own implementation of that tag.
  *
  * @returns {{ name: string, property: string, part: string|null, variants: string[],
  *   states: string[], fallbackKind: string, fallbacks: string[], legacyHooks: string[] }[]}
  */
 export function componentTokensFor(component) {
-  if (!MANIFEST || component.libraryWorkspace !== HOOKED_WORKSPACE) return [];
-  const entry = MANIFEST.components?.[component.slug];
+  const entry = hookSource(component)?.set?.[component.slug];
   return (entry?.hooks ?? []).map((hook) => ({
     name: hook.name,
     property: hook.property,
@@ -594,7 +601,7 @@ export function componentTokensFor(component) {
  */
 export function componentLocals(component) {
   const out = new Map();
-  const dir = path.join(COMPONENTS_DIR, component.slug);
+  const dir = path.join(hookSource(component)?.dir ?? COMPONENTS_DIR, component.slug);
   if (!fs.existsSync(dir)) return out;
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.scss'))) {
     const source = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');

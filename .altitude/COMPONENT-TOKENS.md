@@ -84,9 +84,18 @@ engine pseudo-elements share a part (`::-webkit-slider-thumb` and
 `::-moz-range-thumb` are both `thumb`). The CEM lists every hook as a
 `cssProperties` entry (`cem-plugins/al-component-tokens.mjs`).
 
-Not yet: the brand layer (`libs/sl-web-components`) is excluded; its folders
-reuse names (card, header, footer) and it rolls out separately. The v2
-hand-written hooks stay in source, inside the generated chain, until v4.
+The brand layer (`libs/sl-web-components`, Southleft) is hooked too. Its
+components register the base tags (`static el = 'al-hero'`) and a page loads
+one design system, so its hooks take the base names: `--al-component-header-*`
+is Southleft's header on a Southleft page. Its blocks are `.sl-c-<component>`
+(or the base `.al-c-card`, which its card restates); both name the same hooks.
+The manifest records them under `brandLayers.southleft`, because the same tag
+carries different parts in each layer; the brand CEM lists them through
+`al-component-tokens.mjs` with `{ brandLayer: 'southleft' }`. The story-fixture
+proof covers the base library only; the brand layer is proven by building it
+with and without hooks and requiring the output to be identical once each
+`var(--al-component-…, X)` is unwrapped to `X`. The v2 hand-written hooks stay
+in source, inside the generated chain, until v4.
 
 ## Checks
 
