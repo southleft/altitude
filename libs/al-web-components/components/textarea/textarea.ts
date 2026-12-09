@@ -429,6 +429,9 @@ export class ALTextarea extends ALElement {
             ?readonly="${this.isReadonly}"
             ?required="${this.isRequired}"
             ?disabled="${this.isDisabled}"
+            ?data-disabled=${this.isDisabled}
+            ?data-readonly=${this.isReadonly}
+            ?data-invalid=${this.isError}
             aria-describedby="${ifDefined(this.describedBy)}"
             placeholder="${ifDefined(this.placeholder)}"
             maxlength="${ifDefined(this.maxLength)}"

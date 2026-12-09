@@ -147,17 +147,13 @@
     gap: var(--al-semantic-space-sm);
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
     @include al-theme-typography-body-sm;
-    /* The shared menu item treatment; the keyboard-active option is the
-     * highlighted item. */
+    /* The shared menu item treatment; the active option reflects
+     * `data-highlighted` (command-palette.ts), the standard selector. Hover is
+     * left out: the pointer moves the highlight instead (mouseenter), so one
+     * option is lit at a time. An option is never selected or disabled. */
     @include al-recipe-surface-overlay-panel-item(
       (),
-      (
-        hover: null,
-        highlighted: '&.al-is-active',
-        selected: null,
-        selected-hover: null,
-        disabled: null,
-      )
+      (hover: null, selected: null, selected-hover: null, disabled: null)
     );
     cursor: pointer;
   }

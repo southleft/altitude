@@ -264,17 +264,10 @@
     width: var(--al-semantic-size-height);
     border-radius: 0;
     line-height: 1;
-    /* The shared menu item treatment and its states. */
-    @include al-recipe-surface-overlay-panel-item(
-      (),
-      (
-        hover: '&:hover:not(:active, :disabled)',
-        highlighted: null,
-        selected: '&.al-is-selected',
-        selected-hover: '&.al-is-selected:hover:not(:active, .al-is-disabled)',
-        disabled: null,
-      )
-    );
+    /* The shared menu item treatment and its states. <al-menu-item> reflects
+     * `data-selected` here, so the states take the recipe's standard
+     * selectors. Disabled stays out: the button dims itself (`&:disabled`). */
+    @include al-recipe-surface-overlay-panel-item((), (highlighted: null, disabled: null));
     color: var(--al-semantic-color-content-weak);
 
     /**

@@ -50,24 +50,20 @@
     /* The form-control recipe, frame and states: boundary (3:1, WCAG 1.4.11),
      * fill, radius and height. The text inset belongs to the middle segment.
      *
-     * Hover: not while focused (the focus ring owns the edge), in error (the
-     * danger edge must stay) or disabled (not interactive). Error and disabled
-     * are excluded on the ROOT rather than left to lose on specificity: this
-     * selector is (0,5,0) and would otherwise beat `.al-is-error &` (0,2,0).
-     * Decision 2026-11-29 #8.
+     * The body reflects `data-invalid` and `data-disabled` (input-stepper.ts),
+     * so those states take the recipe's standard selectors and its order:
+     * hover, invalid, disabled, focus, focus last so the ring owns the edge.
+     * Hover keeps its own guard: not while focused (the focus ring owns the
+     * edge), in error (the danger edge must stay) or disabled (not
+     * interactive). Error and disabled are excluded rather than left to lose
+     * on specificity. Decision 2026-11-29 #8.
      *
      * Focus lands on the inner input, but the ring belongs to the whole
      * segmented box: a ring around the middle segment alone would read as a
      * separate control from the two buttons flanking it. */
     @include al-recipe-form-control(
       (min-height: --al-input-stepper-block-size),
-      (
-        hover: '.al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within)',
-        invalid: '.al-is-error &',
-        disabled: '.al-is-disabled &',
-        focus: '&:focus-within',
-        placeholder: null,
-      )
+      (hover: '&:hover:not(:focus-within, [data-invalid], [data-disabled])', placeholder: null)
     );
     block-size: var(--al-input-stepper-block-size, var(--al-semantic-size-height));
     overflow: hidden;

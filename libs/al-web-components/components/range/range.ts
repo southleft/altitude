@@ -841,6 +841,8 @@ export class ALRange extends ALElement {
                   aria-label=${this.label ? `${this.label} minimum value` : 'Minimum value'}
                   @input=${this.syncOutFieldToLowerRange}
                   ?disabled="${this.isDisabled}"
+                  ?data-disabled=${this.isDisabled}
+                  ?data-invalid=${this.isError}
                 />
                 <div class="al-c-range__output-range-one-text">Min</div>
               </div>
@@ -859,6 +861,8 @@ export class ALRange extends ALElement {
                   aria-label=${this.label ? `${this.label} maximum value` : 'Maximum value'}
                   @input=${this.syncOutFieldToUpperRange}
                   ?disabled="${this.isDisabled}"
+                  ?data-disabled=${this.isDisabled}
+                  ?data-invalid=${this.isError}
                 />
                 <div class="al-c-range__output-range-two-text">Max</div>
               </div>
@@ -940,6 +944,8 @@ export class ALRange extends ALElement {
                         class="al-c-range__output"
                         aria-label=${this.label ? `${this.label} value` : 'Value'}
                         ?disabled="${this.isDisabled}"
+                        ?data-disabled=${this.isDisabled}
+                        ?data-invalid=${this.isError}
                       />
                     `
                   : ''}

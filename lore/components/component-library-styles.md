@@ -6,7 +6,7 @@ aliases: []
 code: [libs/al-web-components/components, libs/al-web-components/styles/core/mixins, libs/sl-web-components/components, libs/al-web-components/motion, libs/al-web-components/controllers, libs/al-web-components/story-fixture, libs/al-web-components/schemas, libs/al-web-components/custom-elements.json, libs/al-web-components/fixtures, libs/sl-web-components, libs/al-web-components/vite.config.mjs, libs/al-web-components/cem-plugins, libs/al-web-components/plop]
 depends_on: []
 related: []
-verified: 2026-12-07T11:54
+verified: 2026-12-09T11:06
 ---
 
 # Component library styles
@@ -25,6 +25,10 @@ Token values and tiers: [[component/token-architecture-tooling]]. Apps that cons
 - The CEM lists every generated hook as a `cssProperties` entry (`cem-plugins/al-component-tokens.mjs`, reading `.altitude/component-tokens.json`); the plop template no longer suggests hand-written `@cssproperty` hooks.
 
 ## Gotchas
+
+- A recipe wearer reflects its states as `data-*` attributes on the element the recipe styles (checkbox and radio on the drawn box, though only invalid is styled from it yet; input-stepper on `__body`, `<al-menu-item>` on the inner link or button), beside the existing classes and ARIA, which stay. A state that only lived in an ancestor class (`.al-is-error &`) or a sibling input (`:checked + &`) has no recipe styling until the element carries the attribute. `components/input/recipe-state-attributes.test.ts` holds the reflection.
+- Tier 4 hook names are read from the attributes as from the classes (`[data-invalid]` is `error`), so moving a wearer keeps every hook name; check `.altitude/component-tokens.json` for renames after any selector change. Checkbox and radio keep selected and disabled on the native input's selectors because the attribute would rename their hooks (owner call, phase 4 of the rebaseline log).
+- Wearers that still pass `$states` say why in a comment: `al-input` (hover/focus guards, invalid last with a hover arm), input-stepper (hover guard), button and link (they dim themselves, so disabled is null), command-palette (the pointer moves the highlight, so hover is null) and time-selector-list (an active time keeps its fill, so selected-hover is null).
 
 - A container that should shrink below its content's min-content width needs `minmax(0, 1fr)`, not `1fr`: `al-accordion-panel`'s body grid uses it so a wide `al-table` inside wraps instead of overflowing. `al-table` sizes to `min-content` (not `max-content`) and wraps only the columns marked `isWrapping`; `overflow-wrap: anywhere` crushed narrow columns, so wrapping cells use `break-word`.
 - stylelint fails any read of a primitive, a recipe slot or a v2 token name (`scripts/stylelint/altitude-tiers.mjs`).

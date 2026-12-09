@@ -293,7 +293,7 @@ export class ALMenuItem extends ALElement {
    * Set the appropriate classes for link
    * 1. Add classes once the element loads
    * 2. Add class if the menu item is a header
-   * 3. Toggle selected class based on isSelected property
+   * 3. Toggle the selected class and `data-selected` based on isSelected property
    * @internal
    */
   setLinkClasses() {
@@ -324,13 +324,15 @@ export class ALMenuItem extends ALElement {
       } else {
         this.menuItemLinkEl.classList.remove('al-is-selected');
       }
+      /* The menu item recipe's selected state (link.scss); the class stays for focus-trap. */
+      this.menuItemLinkEl.toggleAttribute('data-selected', this.isSelected === true);
     }
   }
 
   /**
    * Set the appropriate classes for the control button
    * 1. Add classes once the element loads
-   * 2. Toggle selected class based on isSelected property
+   * 2. Toggle the selected class and `data-selected` based on isSelected property
    * @internal
    */
   setControlClasses() {
@@ -343,6 +345,8 @@ export class ALMenuItem extends ALElement {
       } else {
         this.menuItemControlEl.classList.remove('al-is-selected');
       }
+      /* The menu item recipe's selected state (button.scss); the class stays for focus-trap. */
+      this.menuItemControlEl.toggleAttribute('data-selected', this.isSelected === true);
     }
   }
 

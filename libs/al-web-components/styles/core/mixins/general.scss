@@ -88,17 +88,24 @@
    * textarea.scss `--al-input-label-background`), so the two must name the
    * same token or the patch shows as a seam across the top border.
    *
-   * The recipe's states are written in the order below: invalid last, so a
-   * focused field in error keeps the danger edge.
+   * The wearer reflects `data-invalid` and `data-disabled` on the field
+   * (input.ts, textarea.ts, range.ts), so those states take the recipe's
+   * standard selectors. `$states` keeps only what an attribute cannot say:
+   * - hover and focus are this field's own pseudo-class guards (hover not
+   *   while pressed or focused; `:active` counts as focus);
+   * - the order: invalid last, so a focused or disabled field in error keeps
+   *   the danger edge (input-stepper wants focus last; an owner call to unify);
+   * - invalid's hover arm: hover is (0,3,0) and would beat `[data-invalid]`
+   *   (0,2,0), so the error edge is restated under the pointer, except on a
+   *   read-only field, which keeps the hover edge as it always has.
    */
   @include al-recipe-form-control(
     (min-height: --al-input-min-height, background-color: --al-input-background),
     (
       hover: '&:hover:not(:active, :focus, :focus-visible, :disabled)',
       focus: '&:active, &:focus, &:focus-visible',
-      disabled: '&:disabled',
-      placeholder: '&::placeholder',
-      invalid: '.al-is-error &, .al-is-error &:hover:not(:active, :focus, :focus-visible, :disabled, :read-only)',
+      disabled: true,
+      invalid: '&[data-invalid], &[data-invalid]:hover:not(:active, :focus, :focus-visible, :disabled, :read-only)',
     )
   );
   @include al-recipe-form-control-text;

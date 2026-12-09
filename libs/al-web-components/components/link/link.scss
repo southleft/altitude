@@ -123,17 +123,11 @@
     padding-block: var(--al-semantic-space-xs);
     padding-inline-end: var(--al-semantic-space);
     padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-semantic-space)});
-    /* The shared menu item treatment and its states. */
-    @include al-recipe-surface-overlay-panel-item(
-      (),
-      (
-        hover: '&:hover:not(:active, .al-is-disabled)',
-        highlighted: null,
-        selected: '&.al-is-selected',
-        selected-hover: '&.al-is-selected:hover:not(:active, .al-is-disabled)',
-        disabled: null,
-      )
-    );
+    /* The shared menu item treatment and its states. <al-menu-item> reflects
+     * `data-selected` here and the link reflects `data-disabled`, so the
+     * states take the recipe's standard selectors. Disabled stays out: the
+     * link dims itself (`&.al-is-disabled` above). */
+    @include al-recipe-surface-overlay-panel-item((), (highlighted: null, disabled: null));
 
     /**
      * Menu item link focus outline with rounded borders

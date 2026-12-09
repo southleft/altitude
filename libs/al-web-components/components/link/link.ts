@@ -144,6 +144,7 @@ export class ALLink extends ALElement {
           href=${ifDefined(this.isDisabled ? undefined : this.href)}
           role=${this.isDisabled ? 'link' : nothing}
           aria-disabled=${this.isDisabled ? 'true' : nothing}
+          ?data-disabled=${this.isDisabled}
           target=${ifDefined(this.isDisabled ? undefined : this.target)}
           aria-label=${ifDefined(this.label)}
           aria-labelledby=${ifDefined(this.ariaLabelledBy)}
@@ -160,6 +161,7 @@ export class ALLink extends ALElement {
         aria-labelledby=${ifDefined(this.ariaLabelledBy)}
         title=${ifDefined(this.linkTitle)}
         aria-disabled=${this.isDisabled ? 'true' : nothing}
+        ?data-disabled=${this.isDisabled}
         @click=${this.handleClick}
       ><slot></slot>${after}</button>`;
   }

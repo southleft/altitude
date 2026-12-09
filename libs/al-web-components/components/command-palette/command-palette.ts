@@ -439,6 +439,7 @@ export class ALCommandPalette extends ALElement {
           role="option"
           aria-selected=${index === this.activeIndex}
           class=${classMap({ 'al-c-command-palette__option': true, 'al-is-active': index === this.activeIndex })}
+          ?data-highlighted=${index === this.activeIndex}
           @mouseenter=${() => (this.activeIndex = index)}
           @click=${() => this.chooseAction(action)}
         >

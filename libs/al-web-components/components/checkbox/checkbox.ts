@@ -269,7 +269,13 @@ export class ALCheckbox extends ALElement {
               aria-checked=${ifDefined(this.isIndeterminate === true ? 'mixed' : undefined)}
               tabindex="0"
             />
-            <span class="al-c-checkbox__custom-check"></span>
+            <span
+              class="al-c-checkbox__custom-check"
+              ?data-checked=${this.isChecked === true}
+              ?data-indeterminate=${this.isIndeterminate === true}
+              ?data-invalid=${this.isError === true}
+              ?data-disabled=${this.isDisabled === true}
+            ></span>
             <span class="al-c-checkbox__ripple"></span>
           </div>
           <label class="al-c-checkbox__label" for="${this.fieldId}">

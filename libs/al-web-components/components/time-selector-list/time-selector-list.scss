@@ -91,17 +91,10 @@
     @include al-theme-typography-body-sm;
     text-transform: uppercase;
     /* The shared menu item treatment and its states: an active time is the
-     * selected item. */
-    @include al-recipe-surface-overlay-panel-item(
-      (),
-      (
-        hover: '&:hover:not(:active, :disabled, &.al-is-active)',
-        highlighted: null,
-        selected: '&.al-is-active',
-        selected-hover: null,
-        disabled: '&:disabled',
-      )
-    );
+     * selected item and reflects `data-selected` (time-selector-list.ts), so
+     * the states take the recipe's standard selectors. Selected-hover is left
+     * out: an active time keeps its fill under the pointer. */
+    @include al-recipe-surface-overlay-panel-item((), (highlighted: null, selected-hover: null));
     border-radius: 40px;
     border: none;
     padding: var(--al-semantic-space-xs);
