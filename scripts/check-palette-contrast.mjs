@@ -185,7 +185,7 @@ const PAIRS = [
  * not failed — and it fails again the moment any source reads the fill.
  */
 const KNOWN_GAPS = {
-  'content-on-warning|background-warning-strong': 'southleft/altitude#116 (light: 3.26:1; no component reads background.warning.strong)',
+  'content-on-warning|background-warning-strong': 'southleft/altitude#116 (light: 3.26:1; no component reads background.warning.strong; owner 2026-12-09: a known gap until one does)',
 };
 
 /**

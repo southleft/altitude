@@ -23,6 +23,7 @@ graph LR
     decision_neutral_ramp_per_colour_scheme["decision/neutral-ramp-per-colour-scheme"]:::draft
     decision_no_alpha_primitives["decision/no-alpha-primitives"]:::draft
     decision_no_inverse_tokens["decision/no-inverse-tokens"]:::draft
+    decision_no_scale_levers["decision/no-scale-levers"]:::draft
     decision_percent_tracking_is_a_number["decision/percent-tracking-is-a-number"]:::draft
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
     decision_recipe_axis_modes_declare_slots["decision/recipe-axis-modes-declare-slots"]:::draft
@@ -69,6 +70,7 @@ graph LR
   decision_no_alpha_primitives --- feature_token_architecture_v3
   decision_no_alpha_primitives --- decision_interaction_states_are_overlay_films
   decision_no_inverse_tokens --- feature_token_architecture_v3
+  decision_no_scale_levers --- decision_tokens_mirror_mortar
   decision_primitives_are_private --- feature_token_architecture_v3
   decision_recipe_axis_modes_declare_slots --> decision_recipe_slots_are_never_declared
   decision_recipe_axis_modes_declare_slots --> decision_axes_are_data_attributes
@@ -102,6 +104,7 @@ graph LR
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
   decision_foundations_tokens_by_collection_and_mode -. applies to .-> component_example_and_site_apps
+  decision_no_scale_levers -. applies to .-> component_token_architecture_tooling
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
   decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles

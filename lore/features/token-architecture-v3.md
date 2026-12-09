@@ -57,8 +57,8 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 
 ## Next (handoff)
 - CI on PR #114 after ffa76477: only #111's rebaselines stay red (token snapshot, bundle snapshot, bundle budget: axes.json 17 → 115 KB). VRT is green (101/101), so the 3 VRT diffs noted earlier no longer show.
-- Owner calls from phase 5 (lore/log/2026-12-08-rebaseline-on-mortar.md): the `scale.*` levers (they rewrite every ladder's emitted text), Mortar's missing typography styles, which components wear surface/canvas/motion (each a visible change), Southleft's layered shadow geometry.
-- #116 warning hover contrast: owner chose "darker warning.strong", but light `content.on.warning` is DARK ink (neutral.light.800), so no darker rung passes (500: 2.87:1); Mortar has no warning.strong at all. Re-ask the owner.
+- Owner decided 2026-12-09: `scale.*` levers dropped (decision/no-scale-levers); #116 stays a known gap until a component reads `background.warning.strong`; #113's live Figma dry run waits until the owner has verified the tokens.
+- Owner calls left from phase 5 (lore/log/2026-12-08-rebaseline-on-mortar.md): Mortar's missing typography styles, which components wear surface/canvas/motion (each a visible change), Southleft's layered shadow geometry.
 - #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (move the file to the plan's `targetLayout`: Mortar's collections, including "Tier 3 | Recipe" and "Tier 3 | Appearance").
 - Local builds: use the `.nvmrc` Node (22.22.3). A clean `node_modules` (2026-12-04) exposed an undeclared `postcss` dependency, now declared; `build:all` passes.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
