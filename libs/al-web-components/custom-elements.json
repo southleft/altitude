@@ -8282,7 +8282,7 @@
             },
             {
               "name": "--al-component-checkbox-custom-check-background",
-              "description": "Generated hook: background-color of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none))."
+              "description": "Generated hook: background-color of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-background-color, var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none)))."
             },
             {
               "name": "--al-component-checkbox-custom-check-before-background",
@@ -8290,7 +8290,7 @@
             },
             {
               "name": "--al-component-checkbox-custom-check-border-color",
-              "description": "Generated hook: border-color of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong))."
+              "description": "Generated hook: border-color of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-border-color, var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong)))."
             },
             {
               "name": "--al-component-checkbox-custom-check-border-color-error",
@@ -8302,11 +8302,11 @@
             },
             {
               "name": "--al-component-checkbox-custom-check-border-style",
-              "description": "Generated hook: border-style of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-border-style, var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style)))."
             },
             {
               "name": "--al-component-checkbox-custom-check-border-width",
-              "description": "Generated hook: border-width of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md))."
+              "description": "Generated hook: border-width of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)))."
             },
             {
               "name": "--al-component-checkbox-custom-check-opacity",
@@ -9520,15 +9520,15 @@
             },
             {
               "name": "--al-component-command-palette-after-background-active",
-              "description": "Generated hook: background-color of the after part when active. Unset, it renders var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))."
+              "description": "Generated hook: background-color of the after part when active. Unset, it renders var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))."
             },
             {
               "name": "--al-component-command-palette-container-background",
-              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))."
+              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))."
             },
             {
               "name": "--al-component-command-palette-container-border-radius",
-              "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)))."
+              "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-recipe-surface-overlay-rounded-border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))))."
             },
             {
               "name": "--al-component-command-palette-container-max-width",
@@ -9536,7 +9536,7 @@
             },
             {
               "name": "--al-component-command-palette-container-shadow",
-              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))."
+              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))."
             },
             {
               "name": "--al-component-command-palette-empty-color",
@@ -9660,15 +9660,15 @@
             },
             {
               "name": "--al-component-command-palette-option-background",
-              "description": "Generated hook: background-color of the option part. Unset, it renders var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none))."
+              "description": "Generated hook: background-color of the option part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-background-color, var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none)))."
             },
             {
               "name": "--al-component-command-palette-option-background-active",
-              "description": "Generated hook: background-color of the option part when active. Unset, it renders var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong))."
+              "description": "Generated hook: background-color of the option part when active. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-highlighted-background-color, var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong)))."
             },
             {
               "name": "--al-component-command-palette-option-color",
-              "description": "Generated hook: color of the option part. Unset, it renders var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content))."
+              "description": "Generated hook: color of the option part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-content-color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)))."
             },
             {
               "name": "--al-component-command-palette-option-font-family",
@@ -11907,7 +11907,7 @@
             },
             {
               "name": "--al-component-dialog-after-background-active",
-              "description": "Generated hook: background-color of the after part when active. Unset, it renders var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))."
+              "description": "Generated hook: background-color of the after part when active. Unset, it renders var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))."
             },
             {
               "name": "--al-component-dialog-body-gap",
@@ -11919,11 +11919,11 @@
             },
             {
               "name": "--al-component-dialog-container-background",
-              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))."
+              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))."
             },
             {
               "name": "--al-component-dialog-container-border-radius",
-              "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg)))."
+              "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-recipe-surface-overlay-rounded-border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))))."
             },
             {
               "name": "--al-component-dialog-container-color",
@@ -11943,7 +11943,7 @@
             },
             {
               "name": "--al-component-dialog-container-shadow",
-              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))."
+              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))."
             },
             {
               "name": "--al-component-dialog-container-width",
@@ -12464,7 +12464,7 @@
             },
             {
               "name": "--al-component-drawer-backdrop-after-background-active",
-              "description": "Generated hook: background-color of the after part (backdrop) when active. Unset, it renders var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop))."
+              "description": "Generated hook: background-color of the after part (backdrop) when active. Unset, it renders var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))."
             },
             {
               "name": "--al-component-drawer-body-padding",
@@ -12472,11 +12472,11 @@
             },
             {
               "name": "--al-component-drawer-container-background",
-              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))."
+              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))."
             },
             {
               "name": "--al-component-drawer-container-shadow",
-              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))."
+              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))."
             },
             {
               "name": "--al-component-drawer-container-width",
@@ -12888,7 +12888,7 @@
             },
             {
               "name": "--al-component-dropdown-panel-background",
-              "description": "Generated hook: background-color of the component. Unset, it renders var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))."
+              "description": "Generated hook: background-color of the component. Unset, it renders var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)))."
             },
             {
               "name": "--al-component-dropdown-panel-body-border-radius",
@@ -12912,7 +12912,7 @@
             },
             {
               "name": "--al-component-dropdown-panel-shadow",
-              "description": "Generated hook: box-shadow of the component. Unset, it renders var(--al-panel-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))."
+              "description": "Generated hook: box-shadow of the component. Unset, it renders var(--al-panel-box-shadow, var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))))."
             }
           ],
           "slots": [
@@ -21064,7 +21064,7 @@
             },
             {
               "name": "--al-component-input-stepper-body-border-style",
-              "description": "Generated hook: border-style of the body part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the body part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
             },
             {
               "name": "--al-component-input-stepper-body-border-width",
@@ -21072,7 +21072,7 @@
             },
             {
               "name": "--al-component-input-stepper-body-min-height",
-              "description": "Generated hook: min-height of the body part. Unset, it renders var(--al-input-stepper-block-size, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))."
+              "description": "Generated hook: min-height of the body part. Unset, it renders var(--al-input-stepper-block-size, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
               "name": "--al-component-input-stepper-body-opacity-disabled",
@@ -21849,7 +21849,7 @@
             },
             {
               "name": "--al-component-input-field-border-style",
-              "description": "Generated hook: border-style of the field part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the field part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
             },
             {
               "name": "--al-component-input-field-border-width",
@@ -21857,7 +21857,7 @@
             },
             {
               "name": "--al-component-input-field-color",
-              "description": "Generated hook: color of the field part. Unset, it renders var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))."
+              "description": "Generated hook: color of the field part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
             },
             {
               "name": "--al-component-input-field-font-family",
@@ -21881,7 +21881,7 @@
             },
             {
               "name": "--al-component-input-field-min-height",
-              "description": "Generated hook: min-height of the field part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))."
+              "description": "Generated hook: min-height of the field part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
               "name": "--al-component-input-field-notes-gap",
@@ -21913,7 +21913,7 @@
             },
             {
               "name": "--al-component-input-field-placeholder-color",
-              "description": "Generated hook: color of the field-placeholder part. Unset, it renders var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))."
+              "description": "Generated hook: color of the field-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
             },
             {
               "name": "--al-component-input-field-shadow-error",
@@ -26800,7 +26800,7 @@
             },
             {
               "name": "--al-component-popover-container-background",
-              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))."
+              "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)))."
             },
             {
               "name": "--al-component-popover-container-border-radius",
@@ -26824,7 +26824,7 @@
             },
             {
               "name": "--al-component-popover-container-shadow",
-              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))."
+              "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))."
             },
             {
               "name": "--al-component-popover-container-width",
@@ -26840,7 +26840,7 @@
             },
             {
               "name": "--al-component-popover-menu-container-background",
-              "description": "Generated hook: background-color of the container part (menu). Unset, it renders var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))."
+              "description": "Generated hook: background-color of the container part (menu). Unset, it renders var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background)))."
             },
             {
               "name": "--al-component-popover-menu-container-border-radius",
@@ -26848,7 +26848,7 @@
             },
             {
               "name": "--al-component-popover-menu-container-shadow",
-              "description": "Generated hook: box-shadow of the container part (menu). Unset, it renders var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))."
+              "description": "Generated hook: box-shadow of the container part (menu). Unset, it renders var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg)))."
             },
             {
               "name": "--al-component-popover-title-gap",
@@ -28064,7 +28064,7 @@
             },
             {
               "name": "--al-component-radio-custom-radio-background",
-              "description": "Generated hook: background-color of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none))."
+              "description": "Generated hook: background-color of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-background-color, var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none)))."
             },
             {
               "name": "--al-component-radio-custom-radio-before-background",
@@ -28072,7 +28072,7 @@
             },
             {
               "name": "--al-component-radio-custom-radio-border-color",
-              "description": "Generated hook: border-color of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong))."
+              "description": "Generated hook: border-color of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-border-color, var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong)))."
             },
             {
               "name": "--al-component-radio-custom-radio-border-color-error",
@@ -28084,11 +28084,11 @@
             },
             {
               "name": "--al-component-radio-custom-radio-border-style",
-              "description": "Generated hook: border-style of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-border-style, var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style)))."
             },
             {
               "name": "--al-component-radio-custom-radio-border-width",
-              "description": "Generated hook: border-width of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md))."
+              "description": "Generated hook: border-width of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)))."
             },
             {
               "name": "--al-component-radio-custom-radio-opacity",
@@ -28422,7 +28422,7 @@
             },
             {
               "name": "--al-component-range-output-border-style",
-              "description": "Generated hook: border-style of the output part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the output part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
             },
             {
               "name": "--al-component-range-output-border-width",
@@ -28430,7 +28430,7 @@
             },
             {
               "name": "--al-component-range-output-color",
-              "description": "Generated hook: color of the output part. Unset, it renders var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))."
+              "description": "Generated hook: color of the output part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
             },
             {
               "name": "--al-component-range-output-container-gap",
@@ -28458,7 +28458,7 @@
             },
             {
               "name": "--al-component-range-output-min-height",
-              "description": "Generated hook: min-height of the output part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))."
+              "description": "Generated hook: min-height of the output part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
               "name": "--al-component-range-output-opacity-disabled",
@@ -28470,7 +28470,7 @@
             },
             {
               "name": "--al-component-range-output-placeholder-color",
-              "description": "Generated hook: color of the output-placeholder part. Unset, it renders var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))."
+              "description": "Generated hook: color of the output-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
             },
             {
               "name": "--al-component-range-output-range-one-background",
@@ -28502,7 +28502,7 @@
             },
             {
               "name": "--al-component-range-output-range-one-border-style",
-              "description": "Generated hook: border-style of the output-range-one part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the output-range-one part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
             },
             {
               "name": "--al-component-range-output-range-one-border-width",
@@ -28510,7 +28510,7 @@
             },
             {
               "name": "--al-component-range-output-range-one-color",
-              "description": "Generated hook: color of the output-range-one part. Unset, it renders var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))."
+              "description": "Generated hook: color of the output-range-one part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
             },
             {
               "name": "--al-component-range-output-range-one-font-family",
@@ -28534,7 +28534,7 @@
             },
             {
               "name": "--al-component-range-output-range-one-min-height",
-              "description": "Generated hook: min-height of the output-range-one part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))."
+              "description": "Generated hook: min-height of the output-range-one part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
               "name": "--al-component-range-output-range-one-opacity-disabled",
@@ -28546,7 +28546,7 @@
             },
             {
               "name": "--al-component-range-output-range-one-placeholder-color",
-              "description": "Generated hook: color of the output-range-one-placeholder part. Unset, it renders var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))."
+              "description": "Generated hook: color of the output-range-one-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
             },
             {
               "name": "--al-component-range-output-range-one-shadow-error",
@@ -34053,7 +34053,7 @@
             },
             {
               "name": "--al-component-table-header-cell-letter-spacing",
-              "description": "Generated hook: letter-spacing of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-wider))."
+              "description": "Generated hook: letter-spacing of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest))."
             },
             {
               "name": "--al-component-table-header-cell-line-height",
@@ -35437,7 +35437,7 @@
             },
             {
               "name": "--al-component-textarea-input-border-style",
-              "description": "Generated hook: border-style of the input part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style-solid))."
+              "description": "Generated hook: border-style of the input part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
             },
             {
               "name": "--al-component-textarea-input-border-width",
@@ -35445,7 +35445,7 @@
             },
             {
               "name": "--al-component-textarea-input-color",
-              "description": "Generated hook: color of the input part. Unset, it renders var(--al-recipe-form-control-text-color, var(--al-semantic-color-content))."
+              "description": "Generated hook: color of the input part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
             },
             {
               "name": "--al-component-textarea-input-font-family",
@@ -35469,7 +35469,7 @@
             },
             {
               "name": "--al-component-textarea-input-min-height",
-              "description": "Generated hook: min-height of the input part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height)))."
+              "description": "Generated hook: min-height of the input part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
               "name": "--al-component-textarea-input-opacity-disabled",
@@ -35493,7 +35493,7 @@
             },
             {
               "name": "--al-component-textarea-input-placeholder-color",
-              "description": "Generated hook: color of the input-placeholder part. Unset, it renders var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak))."
+              "description": "Generated hook: color of the input-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
             },
             {
               "name": "--al-component-textarea-input-shadow-error",
@@ -36591,23 +36591,23 @@
           "cssProperties": [
             {
               "name": "--al-component-time-selector-list-button-background",
-              "description": "Generated hook: background-color of the button part. Unset, it renders var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none))."
+              "description": "Generated hook: background-color of the button part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-background-color, var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none)))."
             },
             {
               "name": "--al-component-time-selector-list-button-background-active",
-              "description": "Generated hook: background-color of the button part when active. Unset, it renders var(--al-recipe-dropdown-panel-item-state-selected-background-color, var(--al-semantic-color-background-primary))."
+              "description": "Generated hook: background-color of the button part when active. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-selected-background-color, var(--al-recipe-dropdown-panel-item-state-selected-background-color, var(--al-semantic-color-background-primary)))."
             },
             {
               "name": "--al-component-time-selector-list-button-background-hover",
-              "description": "Generated hook: background-color of the button part when hover. Unset, it renders var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong))."
+              "description": "Generated hook: background-color of the button part when hover. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-hover-background-color, var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong)))."
             },
             {
               "name": "--al-component-time-selector-list-button-color",
-              "description": "Generated hook: color of the button part. Unset, it renders var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content))."
+              "description": "Generated hook: color of the button part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-content-color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)))."
             },
             {
               "name": "--al-component-time-selector-list-button-color-active",
-              "description": "Generated hook: color of the button part when active. Unset, it renders var(--al-recipe-dropdown-panel-item-state-selected-color, var(--al-semantic-color-content-on-primary))."
+              "description": "Generated hook: color of the button part when active. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-selected-content-color, var(--al-recipe-dropdown-panel-item-state-selected-color, var(--al-semantic-color-content-on-primary)))."
             },
             {
               "name": "--al-component-time-selector-list-button-font-family",
@@ -36631,7 +36631,7 @@
             },
             {
               "name": "--al-component-time-selector-list-button-opacity-disabled",
-              "description": "Generated hook: opacity of the button part when disabled. Unset, it renders var(--al-recipe-dropdown-panel-item-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+              "description": "Generated hook: opacity of the button part when disabled. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-disabled-opacity, var(--al-recipe-dropdown-panel-item-state-disabled-opacity, var(--al-semantic-opacity-disabled)))."
             },
             {
               "name": "--al-component-time-selector-list-button-padding",
