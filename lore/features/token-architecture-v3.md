@@ -47,9 +47,12 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - 2026-12-07: owner asked for one axis model and proper DTCG 2025.10 with resolvers (lore log 2026-12-07-dtcg-2025-10-and-one-axis-model). Built: every axis a `data-al-*` attribute (#117); the v3 source in 2025.10 value syntax through one shared reader (build output byte-identical); generated per-project resolvers proven equal to the CSS (check:dtcg, check:resolver).
 
 - 2026-12-08: owner compared v3 against Figma OSDS and Mortar and chose to rebaseline the tree on Mortar's (decision/tokens-mirror-mortar; plan and audit in lore/log/2026-12-08-rebaseline-on-mortar.md). Phase 1 (layout, zero visual change) done.
+- 2026-12-08: rebaseline phases 2 (Tier 2 vocabulary) and 3 (recipes on Mortar's set, one include per element) done.
+- 2026-12-09: rebaseline phase 4 done: recipe wearers reflect `data-*` state attributes and wear the standard selectors; zero computed change (968 measured cases) and every Tier 4 hook name kept. Checkbox/radio selected and disabled wait on an owner call (it renames their hooks).
 
 ## Next (handoff)
-- Rebaseline on Mortar, phases 2–6 (lore/log/2026-12-08-rebaseline-on-mortar.md): Tier 2 vocabulary, recipes as Mortar's set worn with one include, component state attributes, appearance + Figma collections, then the build decision.
+- Rebaseline on Mortar, phases 5–6 (lore/log/2026-12-08-rebaseline-on-mortar.md): appearance + Figma collections, then the build decision.
+- Owner calls from phase 4: rename the checkbox/radio hooks so their selected and disabled states move to `data-*`; one form-control state order for al-input and input-stepper.
 - Owner review of the 3 VRT diffs, then fix or rebaseline; then the phantom-token and audit gates.
 - Tier 4 for `libs/sl-web-components` (brand layer; folder names collide with the base library). #116 warning hover contrast (owner colour call).
 - #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (create the "Tier 3 | Recipes" collection), #115 Southleft site fixed palette.
