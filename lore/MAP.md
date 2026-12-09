@@ -19,6 +19,7 @@ graph LR
     decision_extend_token_pipeline["decision/extend-token-pipeline"]:::superseded
     decision_foundations_tokens_by_collection_and_mode["decision/foundations-tokens-by-collection-and-mode"]:::draft
     decision_interaction_states_are_overlay_films["decision/interaction-states-are-overlay-films"]:::draft
+    decision_keep_style_dictionary_through_v3["decision/keep-style-dictionary-through-v3"]:::draft
     decision_neutral_ramp_per_colour_scheme["decision/neutral-ramp-per-colour-scheme"]:::draft
     decision_no_alpha_primitives["decision/no-alpha-primitives"]:::draft
     decision_no_inverse_tokens["decision/no-inverse-tokens"]:::draft
@@ -27,6 +28,7 @@ graph LR
     decision_recipe_axis_modes_declare_slots["decision/recipe-axis-modes-declare-slots"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
+    decision_southleft_art_palette_is_named["decision/southleft-art-palette-is-named"]:::draft
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
@@ -58,6 +60,10 @@ graph LR
   decision_foundations_tokens_by_collection_and_mode --- feature_token_architecture_v3
   decision_interaction_states_are_overlay_films --- feature_token_architecture_v3
   decision_interaction_states_are_overlay_films --- decision_semantic_colour_vocabulary
+  decision_keep_style_dictionary_through_v3 --> component_token_architecture_tooling
+  decision_keep_style_dictionary_through_v3 --- decision_tokens_mirror_mortar
+  decision_keep_style_dictionary_through_v3 --- decision_dtcg_resolver_is_generated
+  decision_keep_style_dictionary_through_v3 --- decision_token_names_renamed_with_compat
   decision_neutral_ramp_per_colour_scheme --- feature_token_architecture_v3
   decision_neutral_ramp_per_colour_scheme --- decision_brands_restate_tier_1
   decision_no_alpha_primitives --- feature_token_architecture_v3
@@ -73,6 +79,9 @@ graph LR
   decision_recipe_slots_are_never_declared --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- decision_token_conventions_follow_workiva
+  decision_southleft_art_palette_is_named --> component_example_and_site_apps
+  decision_southleft_art_palette_is_named --- decision_primitives_are_private
+  decision_southleft_art_palette_is_named --- decision_no_inverse_tokens
   decision_theme_axes_follow_mortar --> decision_neutral_ramp_per_colour_scheme
   decision_theme_axes_follow_mortar --- decision_token_conventions_follow_workiva
   decision_theme_axes_follow_mortar --- component_token_architecture_tooling
@@ -97,6 +106,7 @@ graph LR
   decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
+  decision_southleft_art_palette_is_named -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
   decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
