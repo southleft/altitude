@@ -202,7 +202,14 @@ function companionsFor(token, primaryName, referenceName) {
   return pairs;
 }
 
-const isTypeSize = (token) => token.path[0] === 'primitive' && token.path[1] === 'typography' && (token.path[2] === 'font-size' || token.path[2] === 'line-height');
+// Space and type sizes are written in rem so they follow the reader's root font
+// size (TOK-19); everything else (sizes, radii, borders, shadows) stays px.
+// Chosen by the authored CSS surface (`org.altitude.token.cssType`), never by
+// the name: a ladder named without `space` is still spacing, and a token
+// whose name happens to contain it is not.
+const REM_CSS_TYPES = new Set(['spacing', 'fontSizes', 'lineHeights']);
+const writesRem = (token) =>
+  REM_CSS_TYPES.has(token.$extensions?.['org.altitude.token']?.cssType) && /^-?[\d.]+(px)?$/.test(String(tokenValue(token)).trim());
 
 function formatSpaceValue(value) {
   return `${parseFloat(value) / themeSpaceBaseSize}rem`;
@@ -480,15 +487,9 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
   return live.flatMap((token) => {
     const [name, formatted] = formatToken(token);
     let value = formatted;
-    if (spaceToRem && !token.name.includes('base') && token.name.includes('space') && typeof tokenValue(token) === 'string') {
-      value = formatSpaceValue(tokenValue(token));
-    }
-    // v3 type sizes are rem like the v2 presets' `font` shorthand, so type
-    // follows the reader's root font size (TOK-19). Their legacy names
-    // (--al-font-size-*, --al-line-height-*) keep the px the v2 build wrote.
-    if (spaceToRem && isTypeSize(token) && /^-?[\d.]+px$/.test(String(tokenValue(token)).trim())) {
-      value = formatSpaceValue(tokenValue(token));
-    }
+    // Legacy type names (--al-font-size-*, --al-line-height-*) keep the px the
+    // v2 build wrote (legacyFor, above).
+    if (spaceToRem && writesRem(token)) value = formatSpaceValue(tokenValue(token));
 
     if (isPrimitive(token)) {
       return [[`--${themePrefix}-${name}`, value], ...legacyFor(legacyByPrimitive.get(token.path.join('.')), token, value)];

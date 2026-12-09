@@ -873,6 +873,8 @@ jobs:
         run: pnpm run check:dataviz-palette
       - name: Token source and resolvers are DTCG 2025.10-valid
         run: pnpm run check:dtcg
+      - name: Box-shadow composites match their geometry
+        run: pnpm run check:shadow-composites
       - name: No phantom tokens (read via var(), never emitted)
         run: pnpm run gate:token-usage
       # generate:token-metadata MUTATES the tracked DTCG source, writing a

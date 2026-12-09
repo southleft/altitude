@@ -946,6 +946,22 @@
       "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
+      "id": "check:shadow-composites",
+      "npmScript": "check:shadow-composites",
+      "command": "pnpm run check:shadow-composites",
+      "purpose": "The box-shadow composites in tier-02-semantic/effects.json must equal what gen-shadow-composites.mjs generates from the shadow geometry beside them.",
+      "purposeSource": "script-header",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Regenerate with pnpm tokens:shadows."
+    },
+    {
       "id": "check:component-tokens",
       "npmScript": "check:component-tokens",
       "command": "pnpm run check:component-tokens",
