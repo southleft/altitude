@@ -706,7 +706,7 @@ Done:
 - `styles/tokens-config.js` deleted (T6.2).
 - `scripts/check-tokens-parity.js` and `build:tokens:parallel` retired
   (`verify-token-gate-strategy`).
-- **Tokens Studio removed (2026-08-25).** `libs/al-web-components/styles/tokens/`
+- **Tokens Studio removed (2026-08-25).** The Tokens Studio tree (`styles/tokens/`)
   deleted; `tokens-dtcg/` promoted to the tracked, hand-authored, editable
   source and published as `./tokens-dtcg/*`;
   `scripts/convert-tokens-to-dtcg.js` and `scripts/ingest-tokens-from-studio.js`
