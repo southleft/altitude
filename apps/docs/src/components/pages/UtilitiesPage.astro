@@ -390,13 +390,13 @@ const fullLayout = [
 <style>
   .util-lede {
     margin: 0 0 var(--al-semantic-space-lg);
-    max-width: 620px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .util-foot {
     margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space-4xl);
     color: var(--al-semantic-color-content-weak);
-    max-width: 620px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .util-h2 {
@@ -411,7 +411,7 @@ const fullLayout = [
   }
 
   .util-bps {
-    --al-layout-gap: 2px;
+    --al-layout-gap: var(--al-semantic-space-3xs);
   }
 
   .util-bp {
@@ -437,7 +437,7 @@ const fullLayout = [
 
   /* Arrangement lives on <al-layout> (R4); 18px is off al-layout's gap scale. */
   .util-demo--pair {
-    --al-layout-gap: 18px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .util-po {

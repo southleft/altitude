@@ -88,18 +88,20 @@ const { registry, site, href } = context;
             <al-layout variant="grid" noCollapse class="grid-tiles">
               {tier.components.map((component) => (
                 <a
-                  class="tile"
+                  class="card-link tile"
                   data-card
                   data-name={component.name.toLowerCase()}
                   data-tag={component.tag}
                   data-status={component.status ?? 'undeclared'}
                   href={href(`/components/${component.slug}`)}
                 >
-                  <div class="tile__kicker">{tier.label.replace(/S$/, '')}</div>
-                  <div class="tile__name">{component.name}</div>
-                  <div class="tile__meta">
-                    {component.tag} · {component.status ?? 'undeclared'}
-                  </div>
+                  <al-card>
+                    <div class="tile__kicker">{tier.label.replace(/S$/, '')}</div>
+                    <div class="tile__name">{component.name}</div>
+                    <div class="tile__meta">
+                      {component.tag} · {component.status ?? 'undeclared'}
+                    </div>
+                  </al-card>
                 </a>
               ))}
             </al-layout>
@@ -118,7 +120,7 @@ const { registry, site, href } = context;
   /* Arrangement lives on <al-layout> (R4); 20px is off al-layout's gap
    * scale (none/xs/sm/md/lg/xl), so it's set via the documented hook. */
   .components-head {
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .components-head .micro {
@@ -127,7 +129,7 @@ const { registry, site, href } = context;
 
   .components-lede {
     margin: 0 0 var(--al-semantic-space-2xl);
-    max-width: 560px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /* The field is <al-input>; the page only spaces it. */

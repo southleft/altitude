@@ -367,7 +367,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
    */
   .status-grid {
     --al-layout-template: repeat(auto-fit, minmax(260px, 1fr));
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .status-card {
@@ -418,7 +418,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .hero__grid {
     --al-layout-template: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    --al-layout-gap: 56px;
+    --al-layout-gap: var(--al-semantic-space-4xl);
   }
 
   .hero__lede {
@@ -433,7 +433,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .hero__actions-row {
-    --al-layout-gap: 12px;
+    --al-layout-gap: var(--al-semantic-space-sm);
   }
 
   .hero__plate {
@@ -496,7 +496,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .sect-title {
     margin-bottom: var(--al-semantic-space-sm);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .sect-title--roomy {
@@ -505,7 +505,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .sect-lede {
     margin: 0;
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .sect-lede--roomy {
@@ -514,7 +514,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .tier-cards {
     --al-layout-template: repeat(auto-fit, minmax(240px, 1fr));
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .tier-cards__copy {
@@ -577,7 +577,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     padding: var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);
     color: inherit;
     display: block;
-    transition: background 0.15s;
+    transition: background var(--al-semantic-animation-duration-fast);
   }
 
   .split__cell:hover {

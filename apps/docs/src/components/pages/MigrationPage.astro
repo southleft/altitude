@@ -124,7 +124,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
 <style>
   .mig-provenance {
     margin: 0 0 var(--al-semantic-space-xl);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -166,7 +166,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   .mig-foot {
     margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-4xl);
     color: var(--al-semantic-color-content-weak);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /*
@@ -177,7 +177,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
    * own markup.
    */
   .mig-body {
-    max-width: 780px;
+    max-width: var(--al-semantic-size-max-width-md);
   }
 
   .mig-body :global(h1) {
@@ -278,7 +278,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   .mig-body :global(blockquote) {
     margin: 0 0 var(--al-semantic-space-md);
     padding-left: var(--al-semantic-space);
-    border-left: 2px solid var(--al-semantic-color-border-strong);
+    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
     color: var(--al-semantic-color-content-weak);
   }
 

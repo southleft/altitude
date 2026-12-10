@@ -227,13 +227,13 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 <style>
   .mat-lede {
     margin: 0 0 var(--al-semantic-space-lg);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .mat-foot {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
     color: var(--al-semantic-color-content-weak);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
@@ -242,7 +242,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   }
 
   .mat-phases {
-    --al-layout-gap: 2px;
+    --al-layout-gap: var(--al-semantic-space-3xs);
   }
 
   /* The tile is an <al-card> inside the link; the count sits over its label. */
@@ -261,77 +261,5 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   .mat-phase__count {
     font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
     letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
-  }
-
-  /*
-   * The matrix is a grid and not a <table> for the same reason `.spec-table` is:
-   * the rest of this site's tabular surfaces are grids, and mixing the two
-   * gives two different sets of rules to keep aligned. The flag columns are
-   * counted into the track list from `--mat-flags`, so a capability added to
-   * the manifest schema widens the grid without a stylesheet edit.
-   */
-  .mat-table {
-    border-top: 1px solid var(--al-semantic-color-border-strong);
-    margin-bottom: var(--al-semantic-space-3xl);
-    overflow-x: auto;
-  }
-
-  .mat-table__head,
-  .mat-table__row {
-    display: grid;
-    grid-template-columns:
-      minmax(180px, 2fr) 92px 110px 132px
-      repeat(var(--mat-flags), 68px) minmax(130px, 1fr);
-    gap: var(--al-semantic-space-sm);
-    align-items: center;
-    padding: var(--al-semantic-space-sm) 0;
-    border-bottom: 1px solid var(--al-semantic-color-border-weak);
-    min-width: 900px;
-  }
-
-  .mat-table__head {
-    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
-    text-transform: uppercase;
-    color: var(--al-semantic-color-content-weak);
-    padding: var(--al-semantic-space-sm) 0;
-  }
-
-  .mat-table__name {
-    display: flex;
-    flex-direction: column;
-    gap: var(--al-semantic-space-2xs);
-    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-sm)/1.3 var(--al-semantic-typography-font-family-primary);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .mat-table__name:hover {
-    color: var(--al-semantic-color-content-primary);
-  }
-
-  .mat-table__tag {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  .mat-table__cell {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.4 var(--al-semantic-typography-font-family-mono);
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  /*
-   * The glyph carries no meaning on its own, so every flag cell also emits the
-   * capability name and the word — `react19: yes` — for anyone not reading the
-   * column header three rows up, screen reader or not.
-   */
-  .mat-flag {
-    font-size: var(--al-semantic-typography-font-size-sm);
-    color: var(--al-semantic-color-border-strong);
-    text-align: center;
-  }
-
-  .mat-flag.is-yes {
-    color: var(--al-semantic-color-content-primary);
   }
 </style>

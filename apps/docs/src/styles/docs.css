@@ -148,13 +148,13 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--al-semantic-color-content-primary);
-  outline-offset: 2px;
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: var(--al-semantic-border-width-md);
 }
 
 input:focus {
-  outline: 2px solid var(--al-semantic-color-content-primary);
-  outline-offset: -2px;
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: calc(var(--al-semantic-border-width-md) * -1);
 }
 
 /* --------------------------------------------------------------- type ramp
@@ -199,39 +199,39 @@ al-heading {
 
 .t-display-lg {
   /* display-lg = preset-48 (heading.scss's own mapping). */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-lg-font-size, 16px)/var(--al-semantic-typography-display-lg-line-height, normal) var(--al-semantic-typography-display-lg-font-family, var(--al-semantic-typography-font-family-primary));
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-lg-font-size)/var(--al-semantic-typography-display-lg-line-height) var(--al-semantic-typography-display-lg-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: clamp(44px, 6.2vw, 74px);
   line-height: 0.98;
-  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   text-wrap: balance;
   margin: 0;
 }
 
 .t-page-title {
   /* display-md = preset-44. */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-display-md-font-size, 16px)/var(--al-semantic-typography-display-md-line-height, normal) var(--al-semantic-typography-display-md-font-family, var(--al-semantic-typography-font-family-primary));
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-md-font-size)/var(--al-semantic-typography-display-md-line-height) var(--al-semantic-typography-display-md-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: var(--al-semantic-typography-font-size-4xl);
   line-height: 1.05;
-  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
 }
 
 .t-display-md {
   /* heading-lg = preset-36. */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-lg-font-size, 16px)/var(--al-semantic-typography-heading-lg-line-height, normal) var(--al-semantic-typography-heading-lg-font-family, var(--al-semantic-typography-font-family-primary));
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-heading-lg-font-size)/var(--al-semantic-typography-heading-lg-line-height) var(--al-semantic-typography-heading-lg-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: var(--al-semantic-typography-font-size-3xl);
   line-height: 1.15;
-  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   text-wrap: balance;
   margin: 0;
 }
 
 .t-heading-sm {
   /* heading-sm = preset-20. */
-  font: var(--al-semantic-typography-font-weight-bold, 600) var(--al-semantic-typography-heading-sm-font-size, 16px)/var(--al-semantic-typography-heading-sm-line-height, normal) var(--al-semantic-typography-heading-sm-font-family, var(--al-semantic-typography-font-family-primary));
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-heading-sm-font-size)/var(--al-semantic-typography-heading-sm-line-height) var(--al-semantic-typography-heading-sm-font-family, var(--al-semantic-typography-font-family-primary));
   font-size: var(--al-semantic-typography-font-size-md);
   line-height: var(--al-semantic-typography-line-height);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-loose, 0.01em);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   margin: 0;
 }
 
@@ -344,11 +344,11 @@ al-heading {
    * this file — a filter would otherwise become their containing block and
    * move them for the duration of the boot.
    */
-  transition: filter 0.32s var(--al-semantic-animation-easing);
+  transition: filter var(--al-semantic-animation-duration-long) var(--al-semantic-animation-easing);
 }
 
 html[data-booting] .shell {
-  filter: blur(14px);
+  filter: blur(var(--al-semantic-effect-background-blur-lg));
 }
 
 /*
@@ -370,7 +370,7 @@ html[data-booting] .shell {
 
 .page {
   padding: var(--al-semantic-space-3xl) var(--al-semantic-space-4xl);
-  max-width: 1440px;
+  max-width: var(--al-semantic-size-max-width-2xl);
 }
 
 /* --------------------------------------------------------------- sidebar */
@@ -594,6 +594,14 @@ summary.sidebar__group:hover {
   gap: var(--al-semantic-space-2xs);
 }
 
+/* Its size before <al-icon> upgrades too, or every group header grows 2px when
+   it does and the sidebar's restored scroll position drifts by that much. */
+.sidebar__group-caret:not(:defined) {
+  display: inline-block;
+  inline-size: 1.2em;
+  block-size: 1.2em;
+}
+
 .sidebar__group-caret {
   --al-icon-width: 1.2em;
   --al-icon-height: 1.2em;
@@ -637,7 +645,7 @@ summary.sidebar__group:hover {
 .sidebar__agents a {
   color: var(--al-semantic-color-content-primary);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: var(--al-semantic-space-3xs);
 }
 
 /* ------------------------------------------------------------- blueprint */
@@ -702,7 +710,7 @@ summary.sidebar__group:hover {
   display: block;
   color: inherit;
   text-decoration: none;
-  transition: transform var(--al-semantic-animation-duration-short, 0.15s) var(--al-semantic-animation-easing);
+  transition: transform var(--al-semantic-animation-duration-short) var(--al-semantic-animation-easing);
 }
 
 .card-link > al-card {
@@ -711,7 +719,7 @@ summary.sidebar__group:hover {
 
 .card-link:hover,
 .card-link:focus-visible {
-  transform: translate(-2px, -2px);
+  transform: translate(calc(var(--al-semantic-space-3xs) * -1), calc(var(--al-semantic-space-3xs) * -1));
   color: inherit;
 }
 
@@ -723,17 +731,10 @@ summary.sidebar__group:hover {
   --al-component-card-shadow: 6px 6px 0 var(--al-semantic-color-content-primary);
 }
 
-.tile {
-  border: 1px solid var(--al-semantic-color-border-weak);
-  padding: var(--al-semantic-space) var(--al-semantic-space-sm);
-  transition: border-color 0.15s;
-  color: inherit;
-  display: block;
-}
-
-.tile:hover {
-  border-color: var(--al-semantic-color-content);
-  color: inherit;
+/* A component tile is a .card-link around an <al-card>; only its text is styled here.
+   A grid, so the card stretches to the row's height like the other tiles in it. */
+.card-link.tile {
+  display: grid;
 }
 
 .tile__kicker {
@@ -759,7 +760,7 @@ summary.sidebar__group:hover {
  * al-layout's :host is `display: contents` and cannot carry it. */
 .grid-tiles {
   --al-layout-template: repeat(auto-fill, minmax(168px, 1fr));
-  --al-layout-gap: 10px;
+  --al-layout-gap: var(--al-semantic-space-sm);
 }
 
 .grid-tiles-wrap {
@@ -926,7 +927,7 @@ summary.sidebar__group:hover {
   justify-content: center;
   padding: var(--al-semantic-space-sm) var(--al-semantic-space);
   border: 1px dashed var(--al-semantic-color-border-strong);
-  border-radius: var(--al-semantic-border-radius-xs, 2px);
+  border-radius: var(--al-semantic-border-radius-xs);
   font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
@@ -994,10 +995,10 @@ summary.sidebar__group:hover {
 .pg__loading-spinner {
   width: 22px;
   height: 22px;
-  border: 2px solid var(--al-semantic-color-border-weak);
+  border: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
   border-top-color: var(--al-semantic-color-content-primary);
   border-radius: 50%;
-  animation: pg-spin 0.7s linear infinite;
+  animation: pg-spin var(--al-semantic-animation-duration-loop) linear infinite;
 }
 
 .pg__loading-label {
@@ -1020,7 +1021,7 @@ summary.sidebar__group:hover {
  */
 @media (prefers-reduced-motion: reduce) {
   .pg__loading-spinner {
-    animation: pg-pulse 1.6s ease-in-out infinite;
+    animation: pg-pulse var(--al-semantic-animation-duration-cinematic) ease-in-out infinite;
     border-top-color: var(--al-semantic-color-border-weak);
     background: var(--al-semantic-color-content-primary);
   }
@@ -1113,27 +1114,18 @@ summary.sidebar__group:hover {
   user-select: none;
 }
 
-.pg__code-summary::-webkit-details-marker {
-  display: none;
-}
-
 .pg__code-summary:hover {
   color: var(--al-semantic-color-content-primary);
 }
 
 .pg__code-summary:focus-visible {
-  outline: 2px solid var(--al-semantic-color-content-primary);
-  outline-offset: -2px;
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: calc(var(--al-semantic-border-width-md) * -1);
 }
 
-.pg__code[open] > .pg__code-summary {
-  border-bottom: 1px solid var(--al-semantic-color-border-strong);
-}
-
+/* The box that carries the rule under the code toolbar; the al-layout inside arranges it. */
 .pg__tabs {
-  display: flex;
-  align-items: stretch;
-  border-bottom: 1px solid var(--al-semantic-color-border-strong);
+  border-bottom: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong);
 }
 
 /* ------------------------------------------------------------ data tables */
@@ -1201,54 +1193,6 @@ summary.sidebar__group:hover {
   color: var(--al-semantic-color-content-weak);
   padding: var(--al-semantic-space) 0 var(--al-semantic-space-2xl);
   border-top: 1px solid var(--al-semantic-color-border-weak);
-}
-
-/* ----------------------------------------------------------------- badges */
-
-.status {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
-  text-transform: uppercase;
-  border: 1px solid var(--al-semantic-color-border);
-  color: var(--al-semantic-color-content-weak);
-  padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
-}
-
-.status--beta {
-  border-color: var(--al-semantic-color-content-primary);
-  color: var(--al-semantic-color-content-primary);
-}
-
-.status--deprecated {
-  border-color: var(--al-semantic-color-content-danger);
-  color: var(--al-semantic-color-content-danger);
-}
-
-/*
- * Status-panel tones. Four, not seven: the parity vocabulary has seven statuses
- * and the accessibility rows have five states, but a reader only needs to know
- * whether a thing is settled (ok), moving (warn), absent (gap) or deliberately
- * out of scope / unrecorded (mute). The mapping from status to tone lives in
- * src/lib/parity.mjs and ChecksPanel.astro, never in the colour itself.
- */
-.status--parity-ok {
-  border-color: var(--al-semantic-color-content-success);
-  color: var(--al-semantic-color-content-success);
-}
-
-.status--parity-warn {
-  border-color: var(--al-semantic-color-content-warning);
-  color: var(--al-semantic-color-content-warning);
-}
-
-.status--parity-gap {
-  border-color: var(--al-semantic-color-content-danger);
-  color: var(--al-semantic-color-content-danger);
-}
-
-.status--parity-mute {
-  border-color: var(--al-semantic-color-border-weak);
-  color: var(--al-semantic-color-content-weak);
 }
 
 /* ------------------------------------------------------------------ misc */

@@ -404,7 +404,7 @@ const dotted = (text: string) => text.split('.');
 
   .tt-name:focus-visible {
     outline: 2px solid var(--al-semantic-color-border-focus-ring);
-    outline-offset: 2px;
+    outline-offset: var(--al-semantic-border-width-md);
   }
 
   .tt-name[data-copied]::after {
@@ -517,7 +517,7 @@ const dotted = (text: string) => text.split('.');
     display: block;
     inline-size: 24px;
     margin-block-start: 11px;
-    border-top: 2px solid var(--al-semantic-color-border-strong);
+    border-top: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
   }
 
   /* A striped ground with a frosted pane over half of it: the blur is visible. */

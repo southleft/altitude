@@ -108,7 +108,7 @@ const start = quickStart(context);
 <style>
   .gs-lede {
     margin: 0 0 var(--al-semantic-space-3xl);
-    max-width: 680px;
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .gs-steps {
@@ -122,7 +122,7 @@ const start = quickStart(context);
   }
 
   .gs-body {
-    max-width: 720px;
+    max-width: var(--al-semantic-size-max-width-prose);
     margin: 0 0 var(--al-semantic-space-sm);
   }
 
@@ -143,14 +143,14 @@ const start = quickStart(context);
 
   .gs-foot {
     margin: var(--al-semantic-space) 0 var(--al-semantic-space-3xl);
-    max-width: 680px;
+    max-width: var(--al-semantic-size-max-width-prose);
     color: var(--al-semantic-color-content-weak);
   }
 
   /* The guide is HTML from the markdown pipeline, so Astro's scoping attribute
      never reaches it — :global() under one wrapper, as on the Migration page. */
   .gs-guide {
-    max-width: 780px;
+    max-width: var(--al-semantic-size-max-width-md);
     margin-bottom: var(--al-semantic-space-4xl);
   }
 
@@ -186,7 +186,7 @@ const start = quickStart(context);
   .gs-guide :global(blockquote) {
     margin: 0 0 var(--al-semantic-space);
     padding-left: var(--al-semantic-space);
-    border-left: 2px solid var(--al-semantic-color-border-strong);
+    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
     color: var(--al-semantic-color-content-weak);
   }
 

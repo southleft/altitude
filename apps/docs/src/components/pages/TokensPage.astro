@@ -768,13 +768,13 @@ const axisDefaults = JSON.stringify({
 <style>
   .foundations-note {
     margin: 0 0 var(--al-semantic-space-sm);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
     color: var(--al-semantic-color-content-weak);
   }
 
   .foundations-lede {
     margin: 0 0 var(--al-semantic-space-2xl);
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /* ---- the sticky toolbar: tier switch + filter ---- */
@@ -846,7 +846,7 @@ const axisDefaults = JSON.stringify({
     justify-content: space-between;
     gap: var(--al-semantic-space-xs);
     padding: 2px var(--al-semantic-space-xs);
-    border-inline-start: 2px solid transparent;
+    border-inline-start: var(--al-semantic-border-width-md) solid transparent;
     color: var(--al-semantic-color-content);
     font-size: var(--al-semantic-typography-font-size-sm);
     line-height: 1.35;

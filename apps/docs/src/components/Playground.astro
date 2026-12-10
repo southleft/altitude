@@ -445,15 +445,17 @@ const config = {
   <al-accordion class="pg__code" data-pg-code-disclosure>
     <al-accordion-panel>
       <span slot="header" class="pg__code-summary">CODE — {component.react ? 'HTML / REACT' : 'HTML'}</span>
-      <al-layout direction="row" align="center" justify="between" class="pg__tabs">
-        <al-toggle-button-group label="Framework" value="html" data-tabs>
-          <al-layout direction="row" gap="xs">
-            <al-toggle-button variant="background" isSmall value="html">HTML</al-toggle-button>
-            {component.react && <al-toggle-button variant="background" isSmall value="react">REACT</al-toggle-button>}
-          </al-layout>
-        </al-toggle-button-group>
-        <al-button variant="tertiary" size="sm" data-pg-copy>Copy</al-button>
-      </al-layout>
+      <div class="pg__tabs">
+        <al-layout direction="row" align="center" justify="between">
+          <al-toggle-button-group label="Framework" value="html" data-tabs>
+            <al-layout direction="row" gap="xs">
+              <al-toggle-button variant="background" isSmall value="html">HTML</al-toggle-button>
+              {component.react && <al-toggle-button variant="background" isSmall value="react">REACT</al-toggle-button>}
+            </al-layout>
+          </al-toggle-button-group>
+          <al-button variant="tertiary" size="sm" data-pg-copy>Copy</al-button>
+        </al-layout>
+      </div>
       <pre data-al-color-scheme="dark" class="code" data-pg-code></pre>
     </al-accordion-panel>
   </al-accordion>
@@ -637,7 +639,7 @@ const config = {
       // rule) by hand: a bare `<svg>` outside `<al-icon>`'s shadow root
       // never sees that stylesheet, so without this it paints at the
       // browser's intrinsic default (300×150) instead of an icon-sized box.
-      template.innerHTML = `<svg slot="${side}" viewBox="${art.viewBox}" aria-hidden="true" style="display:inline-flex;flex:none;width:var(--al-semantic-size-icon,20px);height:var(--al-semantic-size-icon,20px);fill:currentColor;">${art.body}</svg>`;
+      template.innerHTML = `<svg slot="${side}" viewBox="${art.viewBox}" aria-hidden="true" style="display:inline-flex;flex:none;width:var(--al-semantic-size-icon);height:var(--al-semantic-size-icon);fill:currentColor;">${art.body}</svg>`;
       const node = template.content.firstElementChild;
       if (!node) return;
       if (side === 'before') root.insertBefore(node, root.firstChild);

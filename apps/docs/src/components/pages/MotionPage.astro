@@ -775,12 +775,12 @@ const TIERS = [
 <style>
   .motion-lede {
     margin: 0 0 var(--al-semantic-space-lg);
-    max-width: 660px;
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .motion-note {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-3xl);
-    max-width: 720px;
+    max-width: var(--al-semantic-size-max-width-prose);
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -853,7 +853,7 @@ const TIERS = [
   /* Arrangement lives on <al-layout> (R4); hooks-only. */
   .probe__grid {
     --al-layout-template: repeat(auto-fit, minmax(180px, 1fr));
-    --al-layout-gap: 14px;
+    --al-layout-gap: var(--al-semantic-space);
   }
 
   .probe__cell {
@@ -929,7 +929,7 @@ const TIERS = [
   }
 
   .scale-list {
-    --al-layout-gap: 10px;
+    --al-layout-gap: var(--al-semantic-space-sm);
   }
 
   /* EXEMPT: TABULAR row (name/value/track/token), not section arrangement. */
@@ -1056,11 +1056,11 @@ const TIERS = [
     background: var(--al-semantic-color-content-primary);
     transition:
       transform
-        var(--al-semantic-animation-duration, 0.2s)
-        var(--al-semantic-animation-easing, ease),
+        var(--al-semantic-animation-duration)
+        var(--al-semantic-animation-easing),
       border-radius
-        var(--al-semantic-animation-duration, 0.2s)
-        var(--al-semantic-animation-easing, ease);
+        var(--al-semantic-animation-duration)
+        var(--al-semantic-animation-easing);
   }
 
   .css-demo.is-on .css-demo__box {
@@ -1225,7 +1225,7 @@ const TIERS = [
 
   .preset-grid {
     --al-layout-template: repeat(auto-fill, minmax(150px, 1fr));
-    --al-layout-gap: 12px;
+    --al-layout-gap: var(--al-semantic-space-sm);
   }
 
   .preset-tile {

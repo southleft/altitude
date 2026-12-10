@@ -94,10 +94,12 @@ const { href, project } = context;
                   ))}
                 </ul>
               )}
-              <details class="pat-code">
-                <summary class="micro">MARKUP</summary>
-                <pre data-al-color-scheme="dark" class="code">{story.html}</pre>
-              </details>
+              <al-accordion class="pat-code">
+                <al-accordion-panel>
+                  <span slot="header" class="micro">MARKUP</span>
+                  <pre data-al-color-scheme="dark" class="code">{story.html}</pre>
+                </al-accordion-panel>
+              </al-accordion>
             </>
           ) : (
             <p class="empty-note" data-pattern-unrendered>{story.reason}</p>
@@ -124,12 +126,12 @@ const { href, project } = context;
 
   .pat-lede {
     margin: 0 0 var(--al-semantic-space);
-    max-width: 680px;
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .pat-uses {
     margin: 0 0 var(--al-semantic-space-3xl);
-    max-width: 780px;
+    max-width: var(--al-semantic-size-max-width-md);
   }
 
   .pat-story {
@@ -137,7 +139,7 @@ const { href, project } = context;
   }
 
   .pat-story__lede {
-    max-width: 680px;
+    max-width: var(--al-semantic-size-max-width-prose);
     margin: 0 0 var(--al-semantic-space);
   }
 
@@ -155,10 +157,11 @@ const { href, project } = context;
 
   .pat-problems__error {
     color: var(--al-semantic-color-content);
-    font-weight: 600;
+    font-weight: var(--al-semantic-typography-font-weight-semibold);
   }
 
   .pat-code {
+    display: block;
     margin: var(--al-semantic-space) 0 0;
   }
 

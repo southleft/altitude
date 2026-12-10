@@ -50,7 +50,13 @@ graph LR
   end
   style concepts fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph features["Features"]
+    feature_callout_component["feature/callout-component"]:::draft
+    feature_card_link_and_header["feature/card-link-and-header"]:::draft
+    feature_divider_label["feature/divider-label"]:::draft
+    feature_layout_outer_spacing["feature/layout-outer-spacing"]:::draft
+    feature_stat_unboxed_variant["feature/stat-unboxed-variant"]:::draft
     feature_token_architecture_v3["feature/token-architecture-v3"]:::draft
+    feature_typography_roles_for_chrome["feature/typography-roles-for-chrome"]:::draft
   end
   style features fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   component_figma_generation_scripts --- component_token_architecture_tooling
@@ -110,6 +116,7 @@ graph LR
   decision_theme_switcher_is_a_settings_drawer --> decision_scheme_and_theme_attributes
   decision_theme_switcher_is_a_settings_drawer --> decision_axes_are_data_attributes
   decision_theme_switcher_is_a_settings_drawer --- component_example_and_site_apps
+  decision_toggle_button_group_owns_selection --- component_example_and_site_apps
   decision_token_conventions_follow_workiva --- feature_token_architecture_v3
   decision_token_names_renamed_with_compat --- feature_token_architecture_v3
   decision_tokens_mirror_mortar -. supersedes .-> decision_extend_token_pipeline
@@ -120,6 +127,14 @@ graph LR
   concept_component_token --- feature_token_architecture_v3
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
+  feature_callout_component --- component_example_and_site_apps
+  feature_card_link_and_header --- component_example_and_site_apps
+  feature_divider_label --- component_example_and_site_apps
+  feature_layout_outer_spacing --- component_example_and_site_apps
+  feature_stat_unboxed_variant --- component_example_and_site_apps
+  feature_typography_roles_for_chrome --- component_example_and_site_apps
+  feature_typography_roles_for_chrome --- decision_typography_lives_in_the_recipe_tier
+  feature_typography_roles_for_chrome --- feature_token_architecture_v3
   decision_axes_are_data_attributes -. applies to .-> component_component_library_styles
   decision_axes_are_data_attributes -. applies to .-> component_token_architecture_tooling
   decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
@@ -145,6 +160,7 @@ graph LR
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_component_library_styles
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_example_and_site_apps
   decision_toggle_button_group_owns_selection -. applies to .-> component_component_library_styles
+  decision_toggle_button_group_owns_selection -. applies to .-> component_example_and_site_apps
   decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
   decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
