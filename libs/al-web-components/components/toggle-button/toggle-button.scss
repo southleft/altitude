@@ -14,10 +14,7 @@
      * semibold, on the 6px action radius. It was a 12px-radius, 14px-regular
      * control, which read as a small card rather than as one segment of a row.
      */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-semantic-typography-font-size-xs);
-    font-weight: var(--al-semantic-typography-font-weight-bold);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-bold;
     box-sizing: border-box;
     min-height: var(--al-toggle-button-height, var(--al-semantic-size-height-sm));
     display: flex;
@@ -29,7 +26,7 @@
     border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
     text-decoration: none;
     cursor: pointer;
-    &:focus-visible { @include al-focus; }
+    &:focus-visible { @include al-recipe-focus-ring; }
   }
 
   /**

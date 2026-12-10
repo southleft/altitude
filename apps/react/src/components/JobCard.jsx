@@ -35,7 +35,7 @@ export default function JobCard({ title, location, chips, posted }) {
       </ALLayout>
 
       <ALButton slot="actions-start">Apply</ALButton>
-      <div slot="actions-end" className="al-u-theme-typography-body-xs">{posted}</div>
+      <div slot="actions-end" className="al-u-recipe-typography-body-xs">{posted}</div>
     </ALCard>
   );
 }

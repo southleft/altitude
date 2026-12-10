@@ -1,181 +1,102 @@
 /* ------------------------------------*\
-  #TYPOGRAPHY TIER-1 UTILITIES
+  #TYPOGRAPHY RECIPE UTILITIES
 \*------------------------------------ */
 
-@use '../mixins/typography' as *;
+/**
+ * One class per type preset, each the typography recipe's own mixin:
+ * `.al-u-recipe-typography-<preset>` wears `al-recipe-typography-<preset>`.
+ */
 
-.al-typography-preset-body-xs {
-  @include al-typography-preset-body-xs();
-}
-
-.al-typography-preset-body-xs-bold {
-  @include al-typography-preset-body-xs-bold;
-}
-
-.al-typography-preset-body-sm {
-  @include al-typography-preset-body-sm();
-}
-
-.al-typography-preset-body-sm-bold {
-  @include al-typography-preset-body-sm-bold;
-}
-
-.al-typography-preset-body-md {
-  @include al-typography-preset-body-md();
-}
-
-.al-typography-preset-body-md-bold {
-  @include al-typography-preset-body-md-bold;
-}
-
-.al-typography-preset-body-lg {
-  @include al-typography-preset-body-lg();
-}
-
-.al-typography-preset-body-lg-bold {
-  @include al-typography-preset-body-lg-bold;
-}
-
-.al-typography-preset-heading-sm {
-  @include al-typography-preset-heading-sm();
-}
-
-.al-typography-preset-heading-sm-bold {
-  @include al-typography-preset-heading-sm-bold;
-}
-
-.al-typography-preset-heading-md {
-  @include al-typography-preset-heading-md();
-}
-
-.al-typography-preset-heading-md-bold {
-  @include al-typography-preset-heading-md-bold;
-}
-
-.al-typography-preset-heading-lg {
-  @include al-typography-preset-heading-lg;
-}
-
-.al-typography-preset-heading-lg-bold {
-  @include al-typography-preset-heading-lg-bold;
-}
-
-.al-typography-preset-display-sm {
-  @include al-typography-preset-display-sm();
-}
-
-.al-typography-preset-display-sm-bold {
-  @include al-typography-preset-display-sm-bold;
-}
-
-.al-typography-preset-display-md {
-  @include al-typography-preset-display-md();
-}
-
-.al-typography-preset-display-md-bold {
-  @include al-typography-preset-display-md-bold;
-}
-
-.al-typography-preset-display-lg {
-  @include al-typography-preset-display-lg();
-}
-
-.al-typography-preset-display-lg-bold {
-  @include al-typography-preset-display-lg-bold;
-}
-
-/* ------------------------------------*\
-  #TYPOGRAPHY TIER-2 UTILITIES
-\*------------------------------------ */
+@use '../mixins/recipes' as *;
 
 /**
  * Body
  */
 
-.al-u-theme-typography-body-xs {
-  @include al-theme-typography-body-xs;
+.al-u-recipe-typography-body-xs {
+  @include al-recipe-typography-body-xs;
 }
 
-.al-u-theme-typography-body-xs-bold {
-  @include al-theme-typography-body-xs-bold;
+.al-u-recipe-typography-body-xs-bold {
+  @include al-recipe-typography-body-xs-bold;
 }
 
-.al-u-theme-typography-body-sm {
-  @include al-theme-typography-body-sm;
+.al-u-recipe-typography-body-sm {
+  @include al-recipe-typography-body-sm;
 }
 
-.al-u-theme-typography-body-sm-bold {
-  @include al-theme-typography-body-sm-bold;
+.al-u-recipe-typography-body-sm-bold {
+  @include al-recipe-typography-body-sm-bold;
 }
 
-.al-u-theme-typography-body-md {
-  @include al-theme-typography-body-md;
+.al-u-recipe-typography-body-md {
+  @include al-recipe-typography-body-md;
 }
 
-.al-u-theme-typography-body-md-bold {
-  @include al-theme-typography-body-md-bold;
+.al-u-recipe-typography-body-md-bold {
+  @include al-recipe-typography-body-md-bold;
 }
 
-.al-u-theme-typography-body-lg {
-  @include al-theme-typography-body-lg;
+.al-u-recipe-typography-body-lg {
+  @include al-recipe-typography-body-lg;
 }
 
-.al-u-theme-typography-body-lg-bold {
-  @include al-theme-typography-body-lg-bold;
+.al-u-recipe-typography-body-lg-bold {
+  @include al-recipe-typography-body-lg-bold;
 }
 
 /**
  * Heading
  */
 
-.al-u-theme-typography-heading-sm {
-  @include al-theme-typography-heading-sm;
+.al-u-recipe-typography-heading-sm {
+  @include al-recipe-typography-heading-sm;
 }
 
-.al-u-theme-typography-heading-sm-bold {
-  @include al-theme-typography-heading-sm-bold;
+.al-u-recipe-typography-heading-sm-bold {
+  @include al-recipe-typography-heading-sm-bold;
 }
 
-.al-u-theme-typography-heading-md {
-  @include al-theme-typography-heading-md;
+.al-u-recipe-typography-heading-md {
+  @include al-recipe-typography-heading-md;
 }
 
-.al-u-theme-typography-heading-md-bold {
-  @include al-theme-typography-heading-md-bold;
+.al-u-recipe-typography-heading-md-bold {
+  @include al-recipe-typography-heading-md-bold;
 }
 
-.al-u-theme-typography-heading-lg {
-  @include al-theme-typography-heading-lg;
+.al-u-recipe-typography-heading-lg {
+  @include al-recipe-typography-heading-lg;
 }
 
-.al-u-theme-typography-heading-lg-bold {
-  @include al-theme-typography-heading-lg-bold;
+.al-u-recipe-typography-heading-lg-bold {
+  @include al-recipe-typography-heading-lg-bold;
 }
 
 /**
  * Display
  */
 
-.al-u-theme-typography-display-sm {
-  @include al-theme-typography-display-sm;
+.al-u-recipe-typography-display-sm {
+  @include al-recipe-typography-display-sm;
 }
 
-.al-u-theme-typography-display-sm-bold {
-  @include al-theme-typography-display-sm-bold;
+.al-u-recipe-typography-display-sm-bold {
+  @include al-recipe-typography-display-sm-bold;
 }
 
-.al-u-theme-typography-display-md {
-  @include al-theme-typography-display-md;
+.al-u-recipe-typography-display-md {
+  @include al-recipe-typography-display-md;
 }
 
-.al-u-theme-typography-display-md-bold {
-  @include al-theme-typography-display-md-bold;
+.al-u-recipe-typography-display-md-bold {
+  @include al-recipe-typography-display-md-bold;
 }
 
-.al-u-theme-typography-display-lg {
-  @include al-theme-typography-display-lg;
+.al-u-recipe-typography-display-lg {
+  @include al-recipe-typography-display-lg;
 }
 
-.al-u-theme-typography-display-lg-bold {
-  @include al-theme-typography-display-lg-bold;
+.al-u-recipe-typography-display-lg-bold {
+  @include al-recipe-typography-display-lg-bold;
 }

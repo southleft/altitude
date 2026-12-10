@@ -10,7 +10,7 @@ section {
 }
 
 h1 {
-  @include al-theme-typography-heading-lg-bold;
+  @include al-recipe-typography-heading-lg-bold;
   margin-bottom: var(--al-semantic-space);
   padding-bottom: var(--al-semantic-space);
   /* Same reasoning as the table rules below: the content-border token is far
@@ -19,11 +19,11 @@ h1 {
 }
 
 h2 {
-  @include al-theme-typography-heading-md-bold;
+  @include al-recipe-typography-heading-md-bold;
 }
 
 h3 {
-  @include al-theme-typography-body-lg-bold;
+  @include al-recipe-typography-body-lg-bold;
   margin-top: var(--al-semantic-space);
 }
 
@@ -79,7 +79,7 @@ table {
 }
 
 th {
-  @include al-theme-typography-body-lg-bold;
+  @include al-recipe-typography-body-lg-bold;
   text-align: left;
   vertical-align: middle;
   padding: var(--al-semantic-space);

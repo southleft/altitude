@@ -36,7 +36,7 @@
    */
   .al-c-side-nav-item__control {
     @include al-reset-button;
-    @include al-theme-typography-body-sm-medium;
+    @include al-recipe-typography-body-sm-medium;
     @include al-motion-transition(background-color color, hover);
     position: relative; /* 2 */
     display: flex;
@@ -59,7 +59,7 @@
     }
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
@@ -71,7 +71,7 @@
    *    (WCAG 1.4.1).
    */
   .al-is-current .al-c-side-nav-item__control {
-    @include al-theme-typography-body-sm-semibold; /* 2 */
+    @include al-recipe-typography-body-sm-semibold; /* 2 */
     color: var(--al-semantic-color-content-on-primary); /* 1 */
     background-color: var(--al-semantic-color-background-primary); /* 1 */
 
@@ -172,7 +172,7 @@
    * The visible chip — the same surface as al-tooltip.
    */
   .al-c-side-nav-item__tooltip-chip {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     display: block;
     padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));

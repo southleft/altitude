@@ -251,7 +251,7 @@
    * 3. `min-width: 0` stops long content or flex children blowing out the track.
    */
   .al-c-layout--constrained {
-    --al-layout-gutter: clamp(1.25rem, 5vw, 3.75rem); /* 1 */
+    --al-layout-gutter: clamp(var(--al-semantic-space-md), 5vw, var(--al-semantic-space-4xl)); /* 1 */
 
     display: grid;
     inline-size: 100%;

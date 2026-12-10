@@ -10,8 +10,8 @@
 
 @layer al.component {
   :host {
-    --al-toggle-width: 40px;
-    --al-toggle-height: 22px;
+    --al-toggle-width: var(--al-semantic-size-icon-3xl);
+    --al-toggle-height: var(--al-semantic-size-icon-lg);
   }
 
   /**
@@ -105,7 +105,7 @@
      * The focus visible state when a user tabs to the toggle
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 

@@ -72,7 +72,7 @@
    * Link extra small
    */
   .al-c-link--xs {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     --al-icon-height: #{var(--al-semantic-size-icon)};
     --al-icon-width: #{var(--al-semantic-size-icon)};
   }
@@ -81,7 +81,7 @@
    * Link small
    */
   .al-c-link--sm {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     --al-icon-height: #{var(--al-semantic-size-icon)};
     --al-icon-width: #{var(--al-semantic-size-icon)};
   }
@@ -90,7 +90,7 @@
    * Link large
    */
   .al-c-link--lg {
-    @include al-theme-typography-body-lg;
+    @include al-recipe-typography-body-lg;
     --al-icon-height: #{var(--al-semantic-size-icon-lg)};
     --al-icon-width: #{var(--al-semantic-size-icon-lg)};
   }
@@ -110,10 +110,7 @@
      * same component, which meant a menu looked different depending on whether
      * its items happened to carry an href.
      */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-semantic-typography-font-size-xs);
-    font-weight: var(--al-semantic-typography-font-weight-medium);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-medium;
     position: relative;
     display: flex;
     justify-content: flex-start;
@@ -133,7 +130,7 @@
      * Menu item link focus outline with rounded borders
      */
     &::before {
-      @include al-focus;
+      @include al-recipe-focus-ring;
       display: block;
       position: absolute;
       content: '';
@@ -176,6 +173,6 @@
    * Menu item link header
    */
   .al-c-menu-item-header-link {
-    @include al-theme-typography-body-md-semibold;
+    @include al-recipe-typography-body-md-semibold;
   }
 }

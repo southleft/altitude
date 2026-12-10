@@ -356,7 +356,7 @@ const digest = {
       'v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.',
     fontSizeNamingScheme:
       `t-shirt — --al-semantic-typography-font-size[-{${fontSizeStops.filter((r) => r !== '@').join(',')}}] ` +
-      `(the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>)`,
+      `(the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-recipe-typography-<role>-<size>)`,
     fontSizeStops,
     fontWeights:
       `--al-semantic-typography-font-weight-{${fontWeightNames.join(',')}} ONLY` +

@@ -26,7 +26,7 @@
    * Label row: what is measured at the start, the value as read at the end.
    */
   .al-c-meter__header {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -35,7 +35,7 @@
     color: var(--al-semantic-color-content);
 
     .al-c-meter--sm & {
-      @include al-theme-typography-body-xs;
+      @include al-recipe-typography-body-xs;
     }
 
     .al-c-meter--label-hidden & {

@@ -421,8 +421,8 @@ const includesIn = (text) => new Set([...text.matchAll(INCLUDE)].map((m) => m[1]
 
 /**
  * Who wears each mixin: the components whose own SCSS includes it, directly or
- * through a shared wrapper mixin in `styles/core/mixins/` (`al-focus` wraps
- * `al-recipe-focus-ring`; `al-theme-typography-*` wrap the type recipes).
+ * through a shared wrapper mixin in `styles/core/mixins/` (`al-recipe-focus-ring` wraps
+ * `al-recipe-focus-ring`; `al-recipe-typography-*` wrap the type recipes).
  * Read from source, so a new wearer appears with no edit here. A component
  * that wears a recipe through ANOTHER component (select through its inner
  * input) is not counted — that is composition, not a stylesheet include.

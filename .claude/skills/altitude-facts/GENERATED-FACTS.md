@@ -601,7 +601,7 @@ record in the CEM digest, cited back to its source.
 
 ## Token conventions
 
-From .altitude/ai-readiness/tokens-digest.json: 1500 tokens across 357 families.
+From .altitude/ai-readiness/tokens-digest.json: 1502 tokens across 357 families.
 
 - CSS variable prefix: `--al-`
 - Primitive: --al-primitive-* — raw values in complete ramps; emitted so a theme can write them, never read by component or app CSS (stylelint altitude/primitive-ref)
@@ -610,7 +610,7 @@ From .altitude/ai-readiness/tokens-digest.json: 1500 tokens across 357 families.
 - Component: --al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component
 - Legacy: v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.
 - Colour emphasis: weakest → weaker → weak → @ (the default, no suffix) → strong → stronger → strongest
-- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>)
+- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-recipe-typography-<role>-<size>)
 - Font weights: --al-semantic-typography-font-weight-{black,bold,extrabold,extralight,light,medium,regular,semibold,thin} ONLY (no -heavy)
 
 ### Families (357)

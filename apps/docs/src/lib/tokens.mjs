@@ -166,16 +166,6 @@ export function zIndexScale() {
   return group('al-z-index').sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
 }
 
-/** The type ramp — one row per `al-typography-preset-*`. */
-export function typeScale() {
-  return group('al-typography-preset')
-    .map((token) => {
-      const size = /(\d+(?:\.\d+)?)rem/.exec(token.value);
-      return { ...token, px: size ? parseFloat(size[1]) * 16 : 0 };
-    })
-    .sort((a, b) => b.px - a.px || a.name.localeCompare(b.name));
-}
-
 /* --------------------------------------------- per-project values, by mode */
 
 /**

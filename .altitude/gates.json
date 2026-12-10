@@ -962,6 +962,22 @@
       "note": "Reads the tracked DTCG source only. Regenerate with pnpm tokens:shadows."
     },
     {
+      "id": "check:design-literals",
+      "npmScript": "check:design-literals",
+      "command": "pnpm run check:design-literals",
+      "purpose": "No hard-coded design value (length, duration, colour, type literal) may be added to base or brand component styles; the baseline of those left only goes down.",
+      "purposeSource": "script-header",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the SCSS source only. Lower the baseline with node scripts/check-design-literals.mjs --update after removing literals."
+    },
+    {
       "id": "check:component-tokens",
       "npmScript": "check:component-tokens",
       "command": "pnpm run check:component-tokens",

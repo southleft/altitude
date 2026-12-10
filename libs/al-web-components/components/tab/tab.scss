@@ -12,8 +12,7 @@
    * Tab
    */
   .al-c-tab {
-    @include al-theme-typography-body-sm;
-    font-weight: var(--al-semantic-typography-font-weight-medium);
+    @include al-recipe-typography-body-sm-medium;
     margin: 0;
     padding: var(--al-semantic-space-xs) var(--al-semantic-space);
     background-color: var(--al-semantic-color-transparent-none);
@@ -49,7 +48,7 @@
      * Tab with focus visible state
      */
     &:focus-visible {
-      @include al-focus-inset;
+      @include al-recipe-focus-ring-inset;
     }
 
     /**
@@ -64,7 +63,7 @@
      * Tab with active state
      */
     &.al-is-active {
-      @include al-theme-typography-body-sm-semibold;
+      @include al-recipe-typography-body-sm-semibold;
       color: var(--al-semantic-color-content);
       border-bottom-color: var(--al-semantic-color-border-primary);
     }

@@ -185,7 +185,7 @@ export const Default = {
             <al-layout direction="row" justify="between" align="center" wrap gap="sm">
               <al-layout direction="row" align="center" gap="sm">
                 <al-badge variant="success">${SESSION.status}</al-badge>
-                <span class="al-u-theme-typography-body-xs">${SESSION.closes}</span>
+                <span class="al-u-recipe-typography-body-xs">${SESSION.closes}</span>
               </al-layout>
               <al-layout direction="row" align="center" gap="xs">
                 <!-- Cmd/Ctrl+K or the trigger opens it; the page acts on onCommandPaletteAction -->
@@ -210,7 +210,7 @@ export const Default = {
                       (alert) => html`
                         <al-layout gap="xs" role="listitem">
                           <al-link href=${alert.href} variant="sm">${alert.text}</al-link>
-                          <span class="al-u-theme-typography-body-xs">${alert.at}</span>
+                          <span class="al-u-recipe-typography-body-xs">${alert.at}</span>
                         </al-layout>
                       `
                     )}
@@ -236,14 +236,14 @@ export const Default = {
               <al-layout direction="row" justify="between" align="end" wrap gap="md">
                 <al-layout gap="xs">
                   <al-heading tagName="h1" variant="md">Dashboard</al-heading>
-                  <span class="al-u-theme-typography-body-sm">${SESSION.date} · Quotes as of ${SESSION.asOf}</span>
+                  <span class="al-u-recipe-typography-body-sm">${SESSION.date} · Quotes as of ${SESSION.asOf}</span>
                 </al-layout>
                 <al-layout direction="row" align="center" wrap gap="md" role="group" aria-label="Market indices">
                   ${INDICES.map(
                     (index) => html`
                       <al-layout direction="row" align="center" gap="xs">
-                        <span class="al-u-theme-typography-body-sm-bold">${index.name}</span>
-                        <span class="al-u-theme-typography-body-sm al-u-tabular-nums">${index.value}</span>
+                        <span class="al-u-recipe-typography-body-sm-bold">${index.name}</span>
+                        <span class="al-u-recipe-typography-body-sm al-u-tabular-nums">${index.value}</span>
                         <al-delta size="sm" value=${index.change} trend=${index.trend}></al-delta>
                       </al-layout>
                     `
@@ -307,7 +307,7 @@ export const Default = {
                   <al-layout slot="header" direction="row" justify="between" align="center" wrap gap="sm" grow>
                     <al-heading tagName="h2" variant="sm">${QUOTE.title}</al-heading>
                     <al-layout direction="row" align="center" gap="sm">
-                      <span class="al-u-theme-typography-heading-sm-bold al-u-tabular-nums">${QUOTE.last}</span>
+                      <span class="al-u-recipe-typography-heading-sm-bold al-u-tabular-nums">${QUOTE.last}</span>
                       <al-delta value=${QUOTE.change} trend=${QUOTE.trend}></al-delta>
                     </al-layout>
                   </al-layout>
@@ -341,8 +341,8 @@ export const Default = {
                       ${QUOTE.details.map(
                         (detail) => html`
                           <al-layout gap="xs">
-                            <span class="al-u-theme-typography-body-xs">${detail.label}</span>
-                            <span class="al-u-theme-typography-body-sm-bold al-u-tabular-nums">${detail.value}</span>
+                            <span class="al-u-recipe-typography-body-xs">${detail.label}</span>
+                            <span class="al-u-recipe-typography-body-sm-bold al-u-tabular-nums">${detail.value}</span>
                           </al-layout>
                         `
                       )}
@@ -383,8 +383,8 @@ export const Default = {
                       ${TICKET.summary.map(
                         (row) => html`
                           <al-layout direction="row" justify="between" gap="sm">
-                            <span class="al-u-theme-typography-body-sm">${row.label}</span>
-                            <span class="al-u-theme-typography-body-sm-bold al-u-tabular-nums">${row.value}</span>
+                            <span class="al-u-recipe-typography-body-sm">${row.label}</span>
+                            <span class="al-u-recipe-typography-body-sm-bold al-u-tabular-nums">${row.value}</span>
                           </al-layout>
                         `
                       )}
@@ -517,7 +517,7 @@ export const Default = {
                             <al-link href=${item.href} variant="sm">${item.headline}</al-link>
                             <al-layout direction="row" align="center" gap="sm">
                               <al-badge>${item.symbol}</al-badge>
-                              <time class="al-u-theme-typography-body-xs" datetime=${item.datetime}>${item.ago}</time>
+                              <time class="al-u-recipe-typography-body-xs" datetime=${item.datetime}>${item.ago}</time>
                             </al-layout>
                           </al-layout>
                         `
@@ -532,7 +532,7 @@ export const Default = {
           <al-footer>
             <al-layout variant="constrained" size="full" gutter="sm">
               <al-layout direction="row" justify="between" align="center" wrap gap="sm">
-                <span class="al-u-theme-typography-body-xs">Sample data for a design-system pattern, not market data or investment advice.</span>
+                <span class="al-u-recipe-typography-body-xs">Sample data for a design-system pattern, not market data or investment advice.</span>
                 <al-layout direction="row" align="center" wrap gap="md">
                   <al-link href="/disclosures" variant="xs">Disclosures</al-link>
                   <al-link href="/market-data" variant="xs">Market data terms</al-link>

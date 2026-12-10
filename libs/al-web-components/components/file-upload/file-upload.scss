@@ -33,7 +33,7 @@
    * Content inside of file upload area
    */
   .al-c-file-upload__body {
-    @include al-theme-typography-body-md;
+    @include al-recipe-typography-body-md;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -65,7 +65,7 @@
    * (WCAG 2.4.7 Focus Visible).
    */
   .al-c-file-upload__body:has(.al-c-file-upload__input:focus-visible) {
-    @include al-focus;
+    @include al-recipe-focus-ring;
   }
 
   /**
@@ -111,7 +111,7 @@
    * Uploaded list item body
    */
   .al-c-file-upload__item-body {
-    @include al-theme-typography-body-md;
+    @include al-recipe-typography-body-md;
     display: flex;
     align-items: center;
     justify-content: space-between;

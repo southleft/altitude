@@ -49,7 +49,7 @@
     width: max-content;
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
@@ -115,7 +115,7 @@
     all: unset;
     box-sizing: border-box;
     flex: 1;
-    @include al-theme-typography-body-md;
+    @include al-recipe-typography-body-md;
     color: var(--al-semantic-color-content);
 
     &::placeholder {
@@ -135,7 +135,7 @@
   }
 
   .al-c-command-palette__group {
-    @include al-theme-typography-body-xs-semibold;
+    @include al-recipe-typography-body-xs-semibold;
     padding: var(--al-semantic-space-xs) var(--al-semantic-space-md);
     color: var(--al-semantic-color-content-weak);
     text-transform: uppercase;
@@ -146,7 +146,7 @@
     align-items: center;
     gap: var(--al-semantic-space-sm);
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     /* The shared menu item treatment; the active option reflects
      * `data-highlighted` (command-palette.ts), the standard selector. Hover is
      * left out: the pointer moves the highlight instead (mouseenter), so one
@@ -164,7 +164,7 @@
   }
 
   .al-c-command-palette__empty {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     padding: var(--al-semantic-space-md);
     color: var(--al-semantic-color-content-weak);
     text-align: center;
@@ -179,7 +179,7 @@
     gap: var(--al-semantic-space-md);
     padding: var(--al-semantic-space-xs) var(--al-semantic-space-md);
     border-block-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     color: var(--al-semantic-color-content-weak);
 
     kbd {

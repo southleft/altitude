@@ -3,7 +3,7 @@
 \* ------------------------------------ */
 
 @use './mixins/general' as *;
-@use './mixins/typography' as *;
+@use './mixins/recipes' as *;
 
 /**
  * RTL support for values logical properties can't automatically adjust for
@@ -25,7 +25,7 @@ html {
    * Figma has no counterpart and the value is the rem basis, not a design
    * choice anything restates. Behaviour is byte-identical.
    */
-  font-size: 16px;
+  font-size: 16px; /* literal-ok: the rem basis, not a type step */
 }
 
 /**
@@ -65,7 +65,7 @@ body {
   flex-direction: column;
   color: var(--al-semantic-color-content);
   background: var(--al-semantic-color-background-weak);
-  @include al-theme-typography-body-md(false);
+  @include al-recipe-typography-body-md;
 }
 
 strong {
@@ -73,5 +73,5 @@ strong {
 }
 
 :focus-visible {
-  @include al-focus;
+  @include al-recipe-focus-ring;
 }

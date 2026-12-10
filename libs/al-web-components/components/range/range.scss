@@ -11,7 +11,7 @@
    :host {
     /* 16px: the 24px knob read as oversized against the 4px track. */
     --al-range-thumb-size: #{var(--al-semantic-space)};
-    --al-range-track-height: 0.25rem;
+    --al-range-track-height: var(--al-semantic-border-width-lg);
   }
 
   .al-c-range {
@@ -42,7 +42,7 @@
     height: var(--al-range-track-height);
     width: 100%;
     outline: none;
-    transition: background 450ms ease-in;
+    transition: background var(--al-semantic-animation-duration-long) ease-in;
     appearance: none;
 
     /**
@@ -112,14 +112,14 @@
      * Active state on handle
      */
     &:active::-webkit-slider-thumb {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
      * Focus state on handle
      */
     &:enabled:focus-visible::-webkit-slider-thumb {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -189,14 +189,14 @@
      * Active state to the handle
      */
     &:active::-moz-range-thumb {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
      * Applies focus state to the handle on the input range
      */
     &:enabled:focus-visible::-moz-range-thumb {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -228,8 +228,11 @@
 
   .al-c-range__output-range-one,
   .al-c-range__output-range-two {
-    @include al-input;
-    min-width: 56px;
+    @include al-recipe-typography-body-sm;
+    @include al-recipe-form-control($al-field-hooks, $al-field-states);
+    @include al-recipe-form-control-text;
+    @include al-field;
+    min-width: var(--al-semantic-size-height-xl);
     width: max-content;
   }
 
@@ -256,7 +259,7 @@
     transform: translateX(var(--rtlTranslateX, -50%));
     text-align: start;
     overflow: visible;
-    min-width: 30px;
+    min-width: var(--al-semantic-size-icon-xl);
     width: max-content;
     z-index: var(--al-semantic-z-index-raised-strong);
     background-color: var(--al-semantic-color-background-strong);
@@ -265,31 +268,29 @@
     box-shadow: var(--al-semantic-effect-box-shadow);
     margin-block-end: var(--al-semantic-space-xs);
     /*
-     * The value is TEXT, so its size comes from the typography role, never
-     * from a spacing token. It read `font-size: var(--al-semantic-space-sm)` and
-     * `line-height: var(--al-semantic-space)`; space-sm is DENSITY-owned, so the
-     * number rendered at 4px under density="compact" and 8px under the old "cozy"
-     * (measured). body-xs is the role's 12px face at every density.
+     * The value is TEXT, so its size comes from a type preset, never from a
+     * spacing token (space-sm is DENSITY-owned: the number once rendered at 4px
+     * under density="compact").
      *
-     * The line box stays 16px, not the role's 20px: the bubble is anchored by
-     * its bottom edge, so a taller line grows it upward into the label, which
-     * the label padding below (40px at the default density) leaves only 4px (single) / 2px (dual) of
-     * room for. There is no tier-2 line-height alias, so the tier-1 step is
-     * read directly, as al-textarea does for its 20px line.
+     * The code-xs preset: its line box is 16px, not body-xs's 20px. The bubble
+     * is anchored by its bottom edge, so a taller line grows it upward into the
+     * label, which the label padding below (40px at the default density)
+     * leaves only 4px (single) / 2px (dual) of room for. Its mono face also
+     * keeps the number from jumping sideways while the thumb is dragged, as in
+     * al-input-stepper.
      */
-    @include al-theme-typography-body-xs;
-    line-height: var(--al-semantic-typography-line-height-xs);
+    @include al-recipe-typography-code-xs;
 
     &:after {
       content: '';
       display: block;
       position: absolute;
-      inset-block-end: calc(-1 * 10px / 2);
-      inset-inline-start: calc(50% - 10px / 2);
+      inset-block-end: calc(-1 * var(--al-semantic-size-icon-sm) / 2);
+      inset-inline-start: calc(50% - var(--al-semantic-size-icon-sm) / 2);
       background-color: var(--al-semantic-color-background-strong);
       transform: rotate(45deg);
-      width: 10px;
-      height: 10px;
+      width: var(--al-semantic-size-icon-sm);
+      height: var(--al-semantic-size-icon-sm);
       box-shadow: var(--al-semantic-effect-box-shadow);
     }
   }
@@ -313,7 +314,7 @@
 
   .al-c-range__output-range-one-text,
   .al-c-range__output-range-two-text {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     margin-block-start: var(--al-semantic-space-2xs);
   }
 
@@ -386,14 +387,14 @@
        */
       &:active::-webkit-slider-thumb {
         z-index: var(--al-semantic-z-index-raised-strong);
-        @include al-focus;
+        @include al-recipe-focus-ring;
       }
 
       /**
        * Thumb styling on focus state
        */
       &:enabled:focus-visible::-webkit-slider-thumb {
-        @include al-focus;
+        @include al-recipe-focus-ring;
 
         background-color: var(--al-semantic-color-content);
       }
@@ -431,14 +432,14 @@
        * Active state for thumb on firefox
        */
       &:active::-moz-range-thumb {
-        @include al-focus;
+        @include al-recipe-focus-ring;
       }
 
       /**
        * Thumb styling on focus state for firefox
        */
       &:enabled:focus-visible::-moz-range-thumb {
-        @include al-focus;
+        @include al-recipe-focus-ring;
       }
 
       /**
@@ -490,7 +491,7 @@
     display: block;
     z-index: var(--al-semantic-z-index-raised);
     width: 100%;
-    height: 0.25rem;
+    height: var(--al-semantic-border-width-lg);
     background-color: var(--al-semantic-color-background-primary);
     border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
   }
@@ -499,8 +500,11 @@
    * Apply input styles to output variant input
    */
   .al-c-range__output {
-    @include al-input;
-    min-width: 56px;
+    @include al-recipe-typography-body-sm;
+    @include al-recipe-form-control($al-field-hooks, $al-field-states);
+    @include al-recipe-form-control-text;
+    @include al-field;
+    min-width: var(--al-semantic-size-height-xl);
     width: max-content;
   }
 

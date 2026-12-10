@@ -10,7 +10,7 @@
 @layer al.component {
   .al-c-calendar {
     width: 100%;
-    min-width: 360px;
+    min-width: var(--al-semantic-size-max-width-xs);
     margin-block-start: 0;
     background-color: var(--al-calendar-background-color, var(--al-semantic-color-background));
     /*
@@ -45,7 +45,7 @@
    * Displayed Month and Year above calendar dates
    */
   .al-c-calendar__month-selector-button {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     display: inline-flex;
     align-items: center;
     gap: var(--al-semantic-space-xs);
@@ -101,7 +101,7 @@
    * Grid header row spacing
    */
   .al-c-calendar__header-cell {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);
     padding-block-end: var(--al-semantic-space);
@@ -112,10 +112,10 @@
    */
   .al-c-calendar__item {
     background: none;
-    border: 1px solid transparent;
+    border: var(--al-semantic-border-width) solid transparent;
     border-radius: 50%;
-    height: 2.25rem;
-    width: 2.25rem;
+    height: var(--al-semantic-size-icon-2xl);
+    width: var(--al-semantic-size-icon-2xl);
     padding: 0;
     margin-block-end: var(--al-semantic-space-xs);
     position: relative;
@@ -135,7 +135,7 @@
      * Focus states for dates
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -150,7 +150,7 @@
         background: var(--al-semantic-color-background-primary);
         border-radius: 50%;
         position: absolute;
-        inset-block-end: 1px;
+        inset-block-end: var(--al-semantic-border-width);
         inset-inline-start: calc(50% - var(--al-semantic-space-2xs));
       }
     }
@@ -159,7 +159,7 @@
      * When day is available to be selected
      */
     &.al-is-available {
-      @include al-theme-typography-body-sm;
+      @include al-recipe-typography-body-sm;
 
       color: var(--al-semantic-color-content);
     }
@@ -221,7 +221,7 @@
   }
 
   .al-c-month-selector__item {
-    border-block-end: 1px solid var(--al-semantic-color-border);
+    border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
     padding: var(--al-semantic-space) 0;
     display: grid;
     grid-template-columns: min-content 1fr;
@@ -242,19 +242,19 @@
   }
 
   .al-c-month-selector__year-heading {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     color: var(--al-semantic-color-content-weak);
     margin: var(--al-semantic-space-xs) 0 0;
   }
 
   .al-c-month-selector__button {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     text-transform: uppercase;
     background: none;
-    border: 1px solid transparent;
+    border: var(--al-semantic-border-width) solid transparent;
     border-radius: 50%;
-    height: 2.25rem;
-    width: 2.25rem;
+    height: var(--al-semantic-size-icon-2xl);
+    width: var(--al-semantic-size-icon-2xl);
     padding: 0;
     position: relative;
     cursor: pointer;
@@ -280,7 +280,7 @@
      * Focus states for dates
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -307,8 +307,8 @@
         background: var(--al-semantic-color-background-primary);
         border-radius: 50%;
         position: absolute;
-        inset-block-end: -2px;
-        inset-inline-start: calc(50% - 4px);
+        inset-block-end: calc(-1 * var(--al-semantic-border-width-md));
+        inset-inline-start: calc(50% - var(--al-semantic-space-2xs));
       }
     }
 

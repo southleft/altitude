@@ -8,12 +8,14 @@ graph LR
     component_component_library_styles["component/component-library-styles"]:::draft
     component_example_and_site_apps["component/example-and-site-apps"]:::draft
     component_figma_generation_scripts["component/figma-generation-scripts"]:::draft
+    component_figma_generation["component/figma-generation"]:::draft
     component_token_architecture_tooling["component/token-architecture-tooling"]:::draft
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph decisions["Decisions"]
     decision_axes_are_data_attributes["decision/axes-are-data-attributes"]:::draft
     decision_brands_restate_tier_1["decision/brands-restate-tier-1"]:::draft
+    decision_component_literals_snap_to_tokens["decision/component-literals-snap-to-tokens"]:::draft
     decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
     decision_drop_tertiary_colour_role["decision/drop-tertiary-colour-role"]:::draft
     decision_dtcg_resolver_is_generated["decision/dtcg-resolver-is-generated"]:::draft
@@ -28,6 +30,7 @@ graph LR
     decision_percent_tracking_is_a_number["decision/percent-tracking-is-a-number"]:::draft
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
     decision_recipe_axis_modes_declare_slots["decision/recipe-axis-modes-declare-slots"]:::draft
+    decision_recipe_mixins_are_named_for_the_recipe["decision/recipe-mixins-are-named-for-the-recipe"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_scheme_and_theme_attributes["decision/scheme-and-theme-attributes"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
@@ -56,6 +59,9 @@ graph LR
   decision_axes_are_data_attributes --- decision_scheme_and_theme_attributes
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
+  decision_component_literals_snap_to_tokens --> decision_primitives_are_private
+  decision_component_literals_snap_to_tokens --- decision_recipe_mixins_are_named_for_the_recipe
+  decision_component_literals_snap_to_tokens --- component_token_architecture_tooling
   decision_component_token_names_from_bem --- feature_token_architecture_v3
   decision_component_token_names_from_bem --- concept_component_token
   decision_drop_tertiary_colour_role --- feature_token_architecture_v3
@@ -82,6 +88,10 @@ graph LR
   decision_recipe_axis_modes_declare_slots --> decision_axes_are_data_attributes
   decision_recipe_axis_modes_declare_slots --- concept_recipe
   decision_recipe_axis_modes_declare_slots --- decision_tokens_mirror_mortar
+  decision_recipe_mixins_are_named_for_the_recipe --> decision_typography_lives_in_the_recipe_tier
+  decision_recipe_mixins_are_named_for_the_recipe --> decision_recipe_slots_are_never_declared
+  decision_recipe_mixins_are_named_for_the_recipe --- concept_recipe
+  decision_recipe_mixins_are_named_for_the_recipe --- component_component_library_styles
   decision_recipe_slots_are_never_declared --- concept_recipe
   decision_recipe_slots_are_never_declared --- decision_primitives_are_private
   decision_recipe_slots_are_never_declared --- feature_token_architecture_v3
@@ -112,6 +122,8 @@ graph LR
   decision_axes_are_data_attributes -. applies to .-> component_component_library_styles
   decision_axes_are_data_attributes -. applies to .-> component_token_architecture_tooling
   decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
+  decision_component_literals_snap_to_tokens -. applies to .-> component_component_library_styles
+  decision_component_literals_snap_to_tokens -. applies to .-> component_token_architecture_tooling
   decision_component_token_names_from_bem -. applies to .-> component_token_architecture_tooling
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
@@ -119,6 +131,8 @@ graph LR
   decision_no_scale_levers -. applies to .-> component_token_architecture_tooling
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
   decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling
+  decision_recipe_mixins_are_named_for_the_recipe -. applies to .-> component_component_library_styles
+  decision_recipe_mixins_are_named_for_the_recipe -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_scheme_and_theme_attributes -. applies to .-> component_component_library_styles

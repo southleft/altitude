@@ -85,7 +85,7 @@ const stack = ['Figma', 'Claude', 'TypeScript', 'React', 'Storybook', 'Web Compo
             <div slot="header">
               {s.flagship && <al-chip variant="secondary">main practice</al-chip>}
               <al-heading tagName="h3" variant="md" isBold={true}><a href={withBase(s.href)}>{s.name}</a></al-heading>
-              <p class="al-u-theme-typography-body-sm">{s.oneLiner}</p>
+              <p class="al-u-recipe-typography-body-sm">{s.oneLiner}</p>
             </div>
             <al-text-block>{s.body}</al-text-block>
             <al-list>
@@ -104,7 +104,7 @@ const stack = ['Figma', 'Claude', 'TypeScript', 'React', 'Storybook', 'Web Compo
         <div class="al-u-grid__item col:12 col:4@md">
           <al-card style="height:100%; box-sizing:border-box;">
             <div slot="header">
-              <p class="al-u-theme-typography-body-xs">step {String(i + 1).padStart(2, '0')}</p>
+              <p class="al-u-recipe-typography-body-xs">step {String(i + 1).padStart(2, '0')}</p>
               <al-heading tagName="h3" variant="sm" isBold={true}>{e.step}</al-heading>
             </div>
             <al-text-block>{e.body}</al-text-block>

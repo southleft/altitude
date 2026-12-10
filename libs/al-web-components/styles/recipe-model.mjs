@@ -112,6 +112,30 @@ export const STATE_ORDER = ['hover', 'interactive', 'pressed', 'highlighted', 's
 /** Mortar path groups that spell a CSS property (`background.color`), never a part. */
 const PROPERTY_GROUPS = new Set(['background', 'border', 'content', 'effect', 'padding', 'margin', 'shadow', 'multiline', 'transform']);
 
+/**
+ * TYPE PRESETS. A typography unit `recipe.typography.<role>.<size>` holds the
+ * scale (family, size, line-height) and each `.<weight>` beneath it a weight
+ * and tracking. Their mixins are the whole preset, so a wearer includes one:
+ *
+ *   al-recipe-typography-<role>-<size>           reset, scale, default weight
+ *   al-recipe-typography-<role>-<size>-<weight>  that, then the weight
+ *
+ * The default weight is `regular`, or the size's only weight (the overline's
+ * semibold). The reset is what the v2 `font` shorthand cleared besides the
+ * recipe properties, so a preset still clears an inherited italic. Each preset
+ * on the `stepDown` ladder above its first rung takes the rung below's scale
+ * under the md breakpoint, swapping only the scale, so a weight keeps its
+ * weight and tracking there.
+ */
+export const TYPE_PRESET = {
+  unit: /^recipe\.typography\.([a-z]+)\.([a-z0-9]+)$/,
+  reset: { 'font-style': 'normal', 'font-variant': 'normal', 'font-stretch': 'normal' },
+  defaultWeight: 'regular',
+  stepDown: ['body.lg', 'heading.sm', 'heading.md', 'heading.lg', 'display.sm', 'display.md', 'display.lg'],
+  breakpoint: '$al-breakpoint-md',
+  declarations: { 'overline.sm': { 'text-transform': 'uppercase' } },
+};
+
 const mixinOf = (unitSegs) => `al-recipe-${unitSegs.filter((s, i) => !(i === 0 && s === 'recipe') && s !== '@').join('-')}`;
 
 /**
@@ -242,6 +266,8 @@ export function renderRecipeMixins(files) {
     '',
     "@use 'sass:list';",
     "@use 'sass:map';",
+    // The type presets' step-down reads the breakpoint (TYPE_PRESET).
+    ...(units.some((u) => TYPE_PRESET.stepDown.slice(1).some((k) => u.path === `recipe.typography.${k}`)) ? ["@use '../variables' as *;"] : []),
     '',
     '$-al-recipe-states: (',
     ...Object.entries(STATE_SELECTORS).map(([k, v]) => `  ${k}: '${v}',`),
@@ -278,12 +304,55 @@ export function renderRecipeMixins(files) {
       if (!block) nested.push((block = { key, state: s.state, selector: s.selector, slots: [] }));
       block.slots.push(s);
     }
-    out.push('', `@mixin ${u.mixin}($hooks: (), $states: ()) {`);
+    const preset = TYPE_PRESET.unit.exec(u.path);
+    const presetOf = !preset && units.find((p) => TYPE_PRESET.unit.test(p.path) && u.path.startsWith(`${p.path}.`));
+    // A type preset takes `$responsive: false` to keep its scale at every width,
+    // and `$font: <v2 hook>` to set the scale as one `font` shorthand that hook
+    // can replace (text-block's `--al-text-block-font`).
+    out.push('', `@mixin ${u.mixin}($hooks: (), $states: ()${preset ? ', $responsive: true, $font: null' : presetOf ? ', $responsive: true' : ''}) {`);
     if (u.extends) out.push(`  @include ${u.extends}($hooks, $states);`);
     const byPath = new Map(list.map((s) => [s.path, s]));
+    const hooked = (s) => `  ${s.property}: -al-recipe-hook($hooks, ${s.property}, ${s.template ? `(${value(s, byPath)})` : value(s, byPath)});`;
+    const weightOf = units.find((w) => w.path.startsWith(`${u.path}.`) && w.path.endsWith(`.${TYPE_PRESET.defaultWeight}`))
+      ?? units.find((w) => w.path.startsWith(`${u.path}.`));
+    // A weight wears its whole preset first (TYPE_PRESET).
+    if (presetOf) out.push(`  @include ${presetOf.mixin}($hooks, $states, $responsive);`);
+    const weightSlots = preset && weightOf ? byMixin.get(weightOf.mixin).filter((x) => x.property) : [];
+    let shorthandOpen = false;
+    if (preset) {
+      // The shorthand resets style, variant and stretch itself.
+      const at = (list, property) => list.find((x) => x.property === property);
+      const shorthand = [at(weightSlots, 'font-weight'), at(base, 'font-size'), at(base, 'line-height'), at(base, 'font-family')];
+      if (shorthand.every(Boolean)) {
+        const [w, size, lh, family] = shorthand.map((x) => chain(x));
+        out.push('  @if $font {', `    font: var(#{$font}, ${w} ${size}/${lh} ${family});`, '  } @else {');
+        shorthandOpen = out.length;
+      }
+      for (const [p, v] of Object.entries(TYPE_PRESET.reset)) out.push(`  ${p}: ${v};`);
+    }
     // A templated value may hold a top-level comma (two shadows): parenthesised,
     // it is one Sass argument and prints unchanged.
-    for (const s of base) if (s.property) out.push(`  ${s.property}: -al-recipe-hook($hooks, ${s.property}, ${s.template ? `(${value(s, byPath)})` : value(s, byPath)});`);
+    for (const s of base) if (s.property) out.push(hooked(s));
+    if (preset) {
+      const key = `${preset[1]}.${preset[2]}`;
+      for (const s of weightSlots) if (s.property === 'font-weight') out.push(hooked(s));
+      if (shorthandOpen) {
+        for (let i = shorthandOpen; i < out.length; i++) out[i] = `  ${out[i]}`;
+        out.push('  }');
+      }
+      for (const s of weightSlots) if (s.property !== 'font-weight') out.push(hooked(s));
+      for (const [p, v] of Object.entries(TYPE_PRESET.declarations[key] ?? {})) out.push(`  ${p}: ${v};`);
+      const rung = TYPE_PRESET.stepDown.indexOf(key);
+      if (rung > 0) {
+        const below = units.find((b) => b.path === `recipe.typography.${TYPE_PRESET.stepDown[rung - 1]}`);
+        if (!below) findings.push({ file: '', path: u.path, message: `steps down to ${TYPE_PRESET.stepDown[rung - 1]}, which is no typography unit` });
+        else {
+          out.push('  @if $responsive {', `    @media all and (max-width: ${TYPE_PRESET.breakpoint}) {`);
+          for (const s of byMixin.get(below.mixin)) if (s.property && !s.state && !s.selector) out.push(`      ${s.property}: ${value(s, byPath)};`);
+          out.push('    }', '  }');
+        }
+      }
+    }
     const image = gradientImage(base);
     if (image) out.push(`  background-image: -al-recipe-hook($hooks, background-image, var(${imageSlotOf(u.path)}, ${image}));`);
     const stateBlocks = nested.filter((b) => b.state).sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state));

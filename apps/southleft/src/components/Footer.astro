@@ -90,7 +90,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
           class="sl-footer__logo"
           aria-label="Southleft home"></al-logo>
 
-        <p class="sl-footer__blurb al-u-theme-typography-body-sm">
+        <p class="sl-footer__blurb al-u-recipe-typography-body-sm">
           Design systems consulting, engineering, and AI integration — from the team behind Figma
           Console MCP and Story UI. Founded in 2012 · rooted in New Orleans.
         </p>
@@ -104,9 +104,9 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
              same split `.sl-header__bar` and PageHero.astro document. -->
         <div class="sl-footer__chips">
           <al-layout direction="row" wrap gap="sm">
-            <span class="sl-token-chip al-u-theme-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot"></span>--sl-color-red-500</span>
-            <span class="sl-token-chip al-u-theme-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot sl-token-chip__dot--blue"></span>--sl-color-blue-500</span>
-            <a href={withBase('/tokens.json')} class="sl-token-chip sl-footer__chip-link al-u-theme-typography-body-xs">tokens.json ↗</a>
+            <span class="sl-token-chip al-u-recipe-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot"></span>--sl-color-red-500</span>
+            <span class="sl-token-chip al-u-recipe-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot sl-token-chip__dot--blue"></span>--sl-color-blue-500</span>
+            <a href={withBase('/tokens.json')} class="sl-token-chip sl-footer__chip-link al-u-recipe-typography-body-xs">tokens.json ↗</a>
           </al-layout>
         </div>
 
@@ -114,7 +114,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
           <al-layout direction="row" wrap gap="sm">
             {
               STATE_CHIPS.map((chip) => (
-                <span class="sl-token-chip al-u-theme-typography-body-xs">
+                <span class="sl-token-chip al-u-recipe-typography-body-xs">
                   {chip.label} {chip.value} {chip.key && <kbd class="sl-footer__kbd">{chip.key}</kbd>}
                 </span>
               ))
@@ -122,7 +122,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
           </al-layout>
         </div>
 
-        <p class="sl-footer__note al-u-theme-typography-body-xs">
+        <p class="sl-footer__note al-u-recipe-typography-body-xs">
           // this site annotates itself — try inspect mode, or derive your own theme
         </p>
       </div>
@@ -130,7 +130,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
       <!-- Column B — sitemap -->
   <nav slot="columns" class="sl-footer__col" aria-label="Footer">
         <h2 class="sl-kicker">&lt;sitemap&gt;</h2>
-        <ul class="sl-footer__links al-u-theme-typography-body-sm">
+        <ul class="sl-footer__links al-u-recipe-typography-body-sm">
           {
             SITEMAP.map((item) => (
               <li>
@@ -146,7 +146,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
       <!-- Column C — elsewhere + legacy -->
   <div slot="columns" class="sl-footer__col">
         <h2 class="sl-kicker">&lt;elsewhere&gt;</h2>
-        <ul class="sl-footer__links al-u-theme-typography-body-sm">
+        <ul class="sl-footer__links al-u-recipe-typography-body-sm">
           {
             ELSEWHERE.map((item) => (
               <li>
@@ -162,7 +162,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
         </ul>
 
         <h2 class="sl-kicker sl-footer__kicker--legacy">&lt;legacy&gt;</h2>
-        <ul class="sl-footer__links al-u-theme-typography-body-sm">
+        <ul class="sl-footer__links al-u-recipe-typography-body-sm">
           <li>
             <a href={withBase('/northright')} class="sl-footer__link">Northright websites</a>
           </li>

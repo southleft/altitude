@@ -9,7 +9,7 @@
  *   v2  font: var(--al-theme-typography-<preset>) + the weight and the tracking
  *       companion, which is what the v2 mixins wrote (the names are still
  *       emitted through v3);
- *   v3  @include al-theme-typography-<preset>[-<weight>], now the recipe.
+ *   v3  @include al-recipe-typography-<preset>[-<weight>], now the recipe.
  * Plus the responsive step-down below the md breakpoint for every heading and
  * display weight, and a 125% root font size (both must scale as rem). Needs build:tokens (dist-v5). Runs in `pnpm test:recipes`.
  */
@@ -34,7 +34,7 @@ const v2 = (preset, weight, scaleFrom = preset) => {
   const ls = weight === 'regular' ? `--al-theme-typography-${preset}-letter-spacing` : `--al-theme-typography-${preset}-${weight}-letter-spacing`;
   return `font: var(--al-theme-typography-${scaleFrom});${weight === 'regular' ? '' : ` font-weight: var(--al-semantic-typography-font-weight-${weight});`} letter-spacing: var(${ls});`;
 };
-const mixin = (preset, weight, responsive) => (weight === 'regular' ? `al-theme-typography-${preset}(${responsive})` : `al-theme-typography-${preset}-${weight}`);
+const mixin = (preset, weight, responsive) => (weight === 'regular' ? `al-recipe-typography-${preset}(${responsive})` : `al-recipe-typography-${preset}-${weight}`);
 
 let scss = `@use 'typography' as *;\n`;
 let plain = '';
@@ -48,7 +48,7 @@ for (const p of PRESETS) {
       // The step-down: below md the scale is the smaller preset's, the weight
       // and tracking stay this preset's (what the v2 !important kept).
       cases.push({ id: `${p}-${w}-r`, narrow: true });
-      scss += `.v3-${p}-${w}-r { @include ${w === 'regular' ? `al-theme-typography-${p}(true)` : `al-theme-typography-${p}-${w}`}; }\n`;
+      scss += `.v3-${p}-${w}-r { @include ${w === 'regular' ? `al-recipe-typography-${p}(true)` : `al-recipe-typography-${p}-${w}`}; }\n`;
       plain += `.v2-${p}-${w}-r { ${v2(p, w)} }\n@media (max-width: 768px) { .v2-${p}-${w}-r { ${v2(p, w, DOWN[p])} } }\n`;
     }
   }

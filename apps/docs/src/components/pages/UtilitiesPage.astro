@@ -61,8 +61,6 @@ const visibility = visibilityClasses();
 const numeric = numericClasses();
 const total = utilityCount();
 
-const tier1 = typography.filter((row) => row.tier === 1);
-const tier2 = typography.filter((row) => row.tier === 2);
 
 /** `align-items: center` — the rule body, flattened onto one line. */
 const declarations = (row: { declarations: { property: string; value: string }[] }) =>
@@ -319,29 +317,18 @@ const fullLayout = [
 
     <div class="section-rule">
       <span>TYPOGRAPHY — {typography.length} CLASSES</span>
-      <span>{tier2.length} ROLE · {tier1.length} LITERAL</span>
+      <span>ONE PER TYPE PRESET</span>
     </div>
     <p class="t-body-md util-lede">
-      Two tiers, and the difference matters. A tier-2 class names a ROLE, which a brand, a density
-      or a contrast setting is allowed to repoint; a tier-1 class pins a literal step of the ramp
-      and follows nothing. Prefer tier 2 unless you have a reason not to.
+      Each class is a type preset of the typography recipe, the same one a component wears through
+      the mixin of the same name: <code class="mono">.al-u-recipe-typography-body-md</code> is
+      <code class="mono">@include al-recipe-typography-body-md</code>. A preset names a ROLE, which a
+      brand, a text size or a density setting is allowed to repoint.
     </p>
     <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>TIER 2 — ROLE</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
+      <div class="spec-table__head"><span>CLASS</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
       {
-        tier2.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class={row.className}>Design at {site.name.toLowerCase()}</span>
-            <span class="spec-table__default">{row.value}</span>
-          </div>
-        ))
-      }
-    </div>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>TIER 1 — LITERAL</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
-      {
-        tier1.map((row) => (
+        typography.map((row) => (
           <div class="spec-table__row">
             <span class="spec-table__name">.{row.className}</span>
             <span class={row.className}>Design at {site.name.toLowerCase()}</span>
@@ -373,8 +360,8 @@ const fullLayout = [
     <p class="t-body-sm util-foot">
       Every digit gets the same width, so a column of prices or a ticking counter lines up on its
       decimal places. Put the class on the element that holds the digits, next to its type class
-      (<code class="mono">al-u-theme-typography-body-sm al-u-tabular-nums</code>): the type classes set
-      the <code class="mono">font</code> shorthand, which resets this, so a descendant with its own
+      (<code class="mono">al-u-recipe-typography-body-sm al-u-tabular-nums</code>): the type classes reset
+      <code class="mono">font-variant</code>, which resets this, so a descendant with its own
       type class goes back to proportional figures. Leave a lone hero figure proportional. Component
       styles use the mixin.
     </p>

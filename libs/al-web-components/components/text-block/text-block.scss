@@ -21,12 +21,10 @@
      * so lead copy — a hero's opening paragraph, a section intro — has to
      * abandon the component and use a bare `<p>`.
      *
-     * Takes a full `font` shorthand. The default is built from the body-md
-     * ROLE (semantic.typography.body.md.*, which a brand rebinds), with the
-     * same weight and tracking the body-md preset wears.
+     * The body-md preset. `--al-text-block-font` (v2) still takes a full
+     * `font` shorthand; unset, the shorthand is the same preset's slots.
      */
-    font: var(--al-text-block-font, var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family));
-    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    @include al-recipe-typography-body-md($font: --al-text-block-font);
 
     /**
      * Reset paragraph margins
@@ -52,42 +50,42 @@
      * Generic ::slotted(h1) within text passage
      */
     ::slotted(h1) {
-      @include al-theme-typography-display-lg-semibold;
+      @include al-recipe-typography-display-lg-semibold;
     }
 
     /**
      * Generic ::slotted(h2) within text passage
      */
     ::slotted(h2) {
-      @include al-theme-typography-display-md-semibold;
+      @include al-recipe-typography-display-md-semibold;
     }
 
     /**
      * Generic ::slotted(h3) within text passage
      */
     ::slotted(h3) {
-      @include al-theme-typography-display-sm-semibold;
+      @include al-recipe-typography-display-sm-semibold;
     }
 
     /**
      * Generic ::slotted(h4) within text passage
      */
     ::slotted(h4) {
-      @include al-theme-typography-heading-lg-semibold;
+      @include al-recipe-typography-heading-lg-semibold;
     }
 
     /**
      * Generic ::slotted(h5) within text passage
      */
     ::slotted(h5) {
-      @include al-theme-typography-heading-md-semibold;
+      @include al-recipe-typography-heading-md-semibold;
     }
 
     /**
      * Generic ::slotted(h6) within text passage
      */
     ::slotted(h6) {
-      @include al-theme-typography-heading-sm-semibold;
+      @include al-recipe-typography-heading-sm-semibold;
     }
 
     /**

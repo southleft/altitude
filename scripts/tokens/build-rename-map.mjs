@@ -134,7 +134,7 @@ function typography(rest, name) {
   const p = `recipe.typography.${role}.${size}`;
   // The preset mixin wears the recipe's scale and weight parts together; in
   // plain CSS the role tokens semantic.typography.<role>.<size>.* stand in.
-  const mixin = `al-theme-typography-${role}-${size}` + (weight === 'regular' ? '' : `-${weight}`);
+  const mixin = `al-recipe-typography-${role}-${size}` + (weight === 'regular' ? '' : `-${weight}`);
   return restructured(
     p,
     ls

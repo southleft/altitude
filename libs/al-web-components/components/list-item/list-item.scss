@@ -17,7 +17,7 @@
    */
   .al-c-list-item {
     list-style: none;
-    margin-block-end: 1px;
+    margin-block-end: var(--al-semantic-border-width);
 
     :host(:last-child) & {
       margin-block-end: 0;
@@ -32,7 +32,7 @@
    * Link styling for list items
    */
   .al-c-list-item__link {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     width: var(--al-list-item-link-width, calc(100% - #{var(--al-semantic-space-2xs)}));
     /*
      * The hook was published misspelled (`marign`) and drove BOTH margins. The correctly spelled,
@@ -69,7 +69,7 @@
      * Focus visible state of the list item link
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -134,7 +134,7 @@
   .al-c-list-item:not(.al-c-list-item--flyout) {
     ::slotted(al-list) {
       display: block; /* 1 */
-      margin-block-start: 1px; /* 1 */
+      margin-block-start: var(--al-semantic-border-width); /* 1 */
     }
   }
 
@@ -241,9 +241,9 @@
    */
   .al-c-list-item__dropdown-panel {
     position: absolute;
-    inset-block-start: -5px;
+    inset-block-start: calc(-1 * var(--al-semantic-space-2xs));
     inset-inline-start: 100%; /* 1 */
-    min-width: 180px;
+    min-width: var(--al-semantic-size-max-width-3xs);
 
     /**
      * List item dropdown panel within flyout position left

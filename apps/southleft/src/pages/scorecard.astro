@@ -110,7 +110,7 @@ const BANDS = [
       {SCALE.map((s) => (
         <div class="al-u-grid__item col:12 col:6@md col:3@lg">
           <al-card style="height:100%; box-sizing:border-box;">
-            <p class="al-u-theme-typography-heading-sm-bold">{s.score}</p>
+            <p class="al-u-recipe-typography-heading-sm-bold">{s.score}</p>
             <al-text-block>{s.meaning}</al-text-block>
           </al-card>
         </div>
@@ -147,7 +147,7 @@ const BANDS = [
         ))}
       </al-layout>
     </form>
-    <p class="al-u-theme-typography-body-xs" id="sc-progress" style="margin-top: var(--al-semantic-space-lg);">0 of 6 dimensions scored</p>
+    <p class="al-u-recipe-typography-body-xs" id="sc-progress" style="margin-top: var(--al-semantic-space-lg);">0 of 6 dimensions scored</p>
   </div>
 
   <div class="sl-container sl-section" id="sc-results-section">
@@ -165,8 +165,8 @@ const BANDS = [
         <div class="al-u-grid__item col:12 col:5@md">
           <al-card style="height:100%; box-sizing:border-box;">
             <al-chip variant="secondary">total</al-chip>
-            <p class="al-u-theme-typography-display-sm-bold" style="margin-top: var(--al-semantic-space-sm);"><span id="sc-total">0</span> / 30</p>
-            <p class="al-u-theme-typography-body-xs" id="sc-band-label"></p>
+            <p class="al-u-recipe-typography-display-sm-bold" style="margin-top: var(--al-semantic-space-sm);"><span id="sc-total">0</span> / 30</p>
+            <p class="al-u-recipe-typography-body-xs" id="sc-band-label"></p>
           </al-card>
         </div>
         <div class="al-u-grid__item col:12 col:7@md">
@@ -289,10 +289,10 @@ const BANDS = [
         wrap.className = 'al-u-grid__item col:12 col:6@md';
         const card = document.createElement('al-card');
         const h = document.createElement('p');
-        h.className = 'al-u-theme-typography-body-sm';
+        h.className = 'al-u-recipe-typography-body-sm';
         h.textContent = `${DIMENSIONS[g.i].name} — ${g.s}/5`;
         const p = document.createElement('p');
-        p.className = 'al-u-theme-typography-body-sm';
+        p.className = 'al-u-recipe-typography-body-sm';
         p.textContent = DIMENSIONS[g.i].lowAdvice;
         card.append(h, p);
         wrap.append(card);

@@ -639,7 +639,7 @@ What to change:
    (`altitude/primitive-ref`) fails a `var()` read of `--al-primitive-*`.
 3. **A `font` shorthand** (`--al-theme-typography-*`,
    `--al-typography-preset-*`): wear the typography recipe
-   (`@include al-theme-typography-body-md;`), or in plain CSS build the
+   (`@include al-recipe-typography-body-md;`), or in plain CSS build the
    shorthand from `--al-semantic-typography-<role>-<size>-{font-family,font-size,line-height}`.
 4. **A removed name**: the table gives the reason and the replacement.
 5. **A brand token set**: it moved from `tier-2/brand/<brand>/` to one
@@ -1103,166 +1103,166 @@ A v2 `font` shorthand has no single successor. Wear the typography recipe mixin 
 
 | v2 name | Use instead |
 |---|---|
-| `--al-theme-typography-body-lg` | @include al-theme-typography-body-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-theme-typography-body-lg-bold` | @include al-theme-typography-body-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-theme-typography-body-lg-bold-letter-spacing` | @include al-theme-typography-body-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-lg-letter-spacing` | @include al-theme-typography-body-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-lg-medium` | @include al-theme-typography-body-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-theme-typography-body-lg-medium-letter-spacing` | @include al-theme-typography-body-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-lg-semibold` | @include al-theme-typography-body-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-theme-typography-body-lg-semibold-letter-spacing` | @include al-theme-typography-body-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-md` | @include al-theme-typography-body-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-theme-typography-body-md-bold` | @include al-theme-typography-body-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-theme-typography-body-md-bold-letter-spacing` | @include al-theme-typography-body-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-md-letter-spacing` | @include al-theme-typography-body-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-md-medium` | @include al-theme-typography-body-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-theme-typography-body-md-medium-letter-spacing` | @include al-theme-typography-body-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-md-semibold` | @include al-theme-typography-body-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-theme-typography-body-md-semibold-letter-spacing` | @include al-theme-typography-body-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-sm` | @include al-theme-typography-body-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-theme-typography-body-sm-bold` | @include al-theme-typography-body-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-theme-typography-body-sm-bold-letter-spacing` | @include al-theme-typography-body-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-sm-letter-spacing` | @include al-theme-typography-body-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-sm-medium` | @include al-theme-typography-body-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-theme-typography-body-sm-medium-letter-spacing` | @include al-theme-typography-body-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-sm-semibold` | @include al-theme-typography-body-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-theme-typography-body-sm-semibold-letter-spacing` | @include al-theme-typography-body-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-xs` | @include al-theme-typography-body-xs; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-theme-typography-body-xs-bold` | @include al-theme-typography-body-xs-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-theme-typography-body-xs-bold-letter-spacing` | @include al-theme-typography-body-xs-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-body-xs-letter-spacing` | @include al-theme-typography-body-xs; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-xs-medium` | @include al-theme-typography-body-xs-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-theme-typography-body-xs-medium-letter-spacing` | @include al-theme-typography-body-xs-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-body-xs-semibold` | @include al-theme-typography-body-xs-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-theme-typography-body-xs-semibold-letter-spacing` | @include al-theme-typography-body-xs-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-display-lg` | @include al-theme-typography-display-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-theme-typography-display-lg-bold` | @include al-theme-typography-display-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-theme-typography-display-lg-bold-letter-spacing` | @include al-theme-typography-display-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-display-lg-letter-spacing` | @include al-theme-typography-display-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-display-lg-medium` | @include al-theme-typography-display-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-theme-typography-display-lg-medium-letter-spacing` | @include al-theme-typography-display-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-display-lg-semibold` | @include al-theme-typography-display-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-theme-typography-display-lg-semibold-letter-spacing` | @include al-theme-typography-display-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-display-md` | @include al-theme-typography-display-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-theme-typography-display-md-bold` | @include al-theme-typography-display-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-theme-typography-display-md-bold-letter-spacing` | @include al-theme-typography-display-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-display-md-letter-spacing` | @include al-theme-typography-display-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-display-md-medium` | @include al-theme-typography-display-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-theme-typography-display-md-medium-letter-spacing` | @include al-theme-typography-display-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-display-md-semibold` | @include al-theme-typography-display-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-theme-typography-display-md-semibold-letter-spacing` | @include al-theme-typography-display-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-display-sm` | @include al-theme-typography-display-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-theme-typography-display-sm-bold` | @include al-theme-typography-display-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-theme-typography-display-sm-bold-letter-spacing` | @include al-theme-typography-display-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-display-sm-letter-spacing` | @include al-theme-typography-display-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-display-sm-medium` | @include al-theme-typography-display-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-theme-typography-display-sm-medium-letter-spacing` | @include al-theme-typography-display-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-display-sm-semibold` | @include al-theme-typography-display-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-theme-typography-display-sm-semibold-letter-spacing` | @include al-theme-typography-display-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-heading-lg` | @include al-theme-typography-heading-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-theme-typography-heading-lg-bold` | @include al-theme-typography-heading-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-theme-typography-heading-lg-bold-letter-spacing` | @include al-theme-typography-heading-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-heading-lg-letter-spacing` | @include al-theme-typography-heading-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-heading-lg-medium` | @include al-theme-typography-heading-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-theme-typography-heading-lg-medium-letter-spacing` | @include al-theme-typography-heading-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-heading-lg-semibold` | @include al-theme-typography-heading-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-theme-typography-heading-lg-semibold-letter-spacing` | @include al-theme-typography-heading-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-heading-md` | @include al-theme-typography-heading-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-theme-typography-heading-md-bold` | @include al-theme-typography-heading-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-theme-typography-heading-md-bold-letter-spacing` | @include al-theme-typography-heading-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-heading-md-letter-spacing` | @include al-theme-typography-heading-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-heading-md-medium` | @include al-theme-typography-heading-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-theme-typography-heading-md-medium-letter-spacing` | @include al-theme-typography-heading-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-heading-md-semibold` | @include al-theme-typography-heading-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-theme-typography-heading-md-semibold-letter-spacing` | @include al-theme-typography-heading-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-heading-sm` | @include al-theme-typography-heading-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-theme-typography-heading-sm-bold` | @include al-theme-typography-heading-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-theme-typography-heading-sm-bold-letter-spacing` | @include al-theme-typography-heading-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-theme-typography-heading-sm-letter-spacing` | @include al-theme-typography-heading-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-heading-sm-medium` | @include al-theme-typography-heading-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-theme-typography-heading-sm-medium-letter-spacing` | @include al-theme-typography-heading-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-theme-typography-heading-sm-semibold` | @include al-theme-typography-heading-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-theme-typography-heading-sm-semibold-letter-spacing` | @include al-theme-typography-heading-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-lg` | @include al-theme-typography-body-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-typography-preset-body-lg-bold` | @include al-theme-typography-body-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-typography-preset-body-lg-bold-letter-spacing` | @include al-theme-typography-body-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-lg-letter-spacing` | @include al-theme-typography-body-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-lg-medium` | @include al-theme-typography-body-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-typography-preset-body-lg-medium-letter-spacing` | @include al-theme-typography-body-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-lg-semibold` | @include al-theme-typography-body-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
-| `--al-typography-preset-body-lg-semibold-letter-spacing` | @include al-theme-typography-body-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-md` | @include al-theme-typography-body-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-typography-preset-body-md-bold` | @include al-theme-typography-body-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-typography-preset-body-md-bold-letter-spacing` | @include al-theme-typography-body-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-md-letter-spacing` | @include al-theme-typography-body-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-md-medium` | @include al-theme-typography-body-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-typography-preset-body-md-medium-letter-spacing` | @include al-theme-typography-body-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-md-semibold` | @include al-theme-typography-body-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
-| `--al-typography-preset-body-md-semibold-letter-spacing` | @include al-theme-typography-body-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-sm` | @include al-theme-typography-body-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-typography-preset-body-sm-bold` | @include al-theme-typography-body-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-typography-preset-body-sm-bold-letter-spacing` | @include al-theme-typography-body-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-sm-letter-spacing` | @include al-theme-typography-body-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-sm-medium` | @include al-theme-typography-body-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-typography-preset-body-sm-medium-letter-spacing` | @include al-theme-typography-body-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-sm-semibold` | @include al-theme-typography-body-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
-| `--al-typography-preset-body-sm-semibold-letter-spacing` | @include al-theme-typography-body-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-xs` | @include al-theme-typography-body-xs; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-typography-preset-body-xs-bold` | @include al-theme-typography-body-xs-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-typography-preset-body-xs-bold-letter-spacing` | @include al-theme-typography-body-xs-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-body-xs-letter-spacing` | @include al-theme-typography-body-xs; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-xs-medium` | @include al-theme-typography-body-xs-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-typography-preset-body-xs-medium-letter-spacing` | @include al-theme-typography-body-xs-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-body-xs-semibold` | @include al-theme-typography-body-xs-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
-| `--al-typography-preset-body-xs-semibold-letter-spacing` | @include al-theme-typography-body-xs-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-display-lg` | @include al-theme-typography-display-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-typography-preset-display-lg-bold` | @include al-theme-typography-display-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-typography-preset-display-lg-bold-letter-spacing` | @include al-theme-typography-display-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-display-lg-letter-spacing` | @include al-theme-typography-display-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-display-lg-medium` | @include al-theme-typography-display-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-typography-preset-display-lg-medium-letter-spacing` | @include al-theme-typography-display-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-display-lg-semibold` | @include al-theme-typography-display-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
-| `--al-typography-preset-display-lg-semibold-letter-spacing` | @include al-theme-typography-display-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-display-md` | @include al-theme-typography-display-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-typography-preset-display-md-bold` | @include al-theme-typography-display-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-typography-preset-display-md-bold-letter-spacing` | @include al-theme-typography-display-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-display-md-letter-spacing` | @include al-theme-typography-display-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-display-md-medium` | @include al-theme-typography-display-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-typography-preset-display-md-medium-letter-spacing` | @include al-theme-typography-display-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-display-md-semibold` | @include al-theme-typography-display-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
-| `--al-typography-preset-display-md-semibold-letter-spacing` | @include al-theme-typography-display-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-display-sm` | @include al-theme-typography-display-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-typography-preset-display-sm-bold` | @include al-theme-typography-display-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-typography-preset-display-sm-bold-letter-spacing` | @include al-theme-typography-display-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-display-sm-letter-spacing` | @include al-theme-typography-display-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-display-sm-medium` | @include al-theme-typography-display-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-typography-preset-display-sm-medium-letter-spacing` | @include al-theme-typography-display-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-display-sm-semibold` | @include al-theme-typography-display-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
-| `--al-typography-preset-display-sm-semibold-letter-spacing` | @include al-theme-typography-display-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-heading-lg` | @include al-theme-typography-heading-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-typography-preset-heading-lg-bold` | @include al-theme-typography-heading-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-typography-preset-heading-lg-bold-letter-spacing` | @include al-theme-typography-heading-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-heading-lg-letter-spacing` | @include al-theme-typography-heading-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-heading-lg-medium` | @include al-theme-typography-heading-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-typography-preset-heading-lg-medium-letter-spacing` | @include al-theme-typography-heading-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-heading-lg-semibold` | @include al-theme-typography-heading-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
-| `--al-typography-preset-heading-lg-semibold-letter-spacing` | @include al-theme-typography-heading-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-heading-md` | @include al-theme-typography-heading-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-typography-preset-heading-md-bold` | @include al-theme-typography-heading-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-typography-preset-heading-md-bold-letter-spacing` | @include al-theme-typography-heading-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-heading-md-letter-spacing` | @include al-theme-typography-heading-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-heading-md-medium` | @include al-theme-typography-heading-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-typography-preset-heading-md-medium-letter-spacing` | @include al-theme-typography-heading-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-heading-md-semibold` | @include al-theme-typography-heading-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
-| `--al-typography-preset-heading-md-semibold-letter-spacing` | @include al-theme-typography-heading-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-heading-sm` | @include al-theme-typography-heading-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-typography-preset-heading-sm-bold` | @include al-theme-typography-heading-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-typography-preset-heading-sm-bold-letter-spacing` | @include al-theme-typography-heading-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
-| `--al-typography-preset-heading-sm-letter-spacing` | @include al-theme-typography-heading-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-heading-sm-medium` | @include al-theme-typography-heading-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-typography-preset-heading-sm-medium-letter-spacing` | @include al-theme-typography-heading-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
-| `--al-typography-preset-heading-sm-semibold` | @include al-theme-typography-heading-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
-| `--al-typography-preset-heading-sm-semibold-letter-spacing` | @include al-theme-typography-heading-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-lg` | @include al-recipe-typography-body-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-theme-typography-body-lg-bold` | @include al-recipe-typography-body-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-theme-typography-body-lg-bold-letter-spacing` | @include al-recipe-typography-body-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-lg-letter-spacing` | @include al-recipe-typography-body-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-lg-medium` | @include al-recipe-typography-body-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-theme-typography-body-lg-medium-letter-spacing` | @include al-recipe-typography-body-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-lg-semibold` | @include al-recipe-typography-body-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-theme-typography-body-lg-semibold-letter-spacing` | @include al-recipe-typography-body-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-md` | @include al-recipe-typography-body-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-theme-typography-body-md-bold` | @include al-recipe-typography-body-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-theme-typography-body-md-bold-letter-spacing` | @include al-recipe-typography-body-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-md-letter-spacing` | @include al-recipe-typography-body-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-md-medium` | @include al-recipe-typography-body-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-theme-typography-body-md-medium-letter-spacing` | @include al-recipe-typography-body-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-md-semibold` | @include al-recipe-typography-body-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-theme-typography-body-md-semibold-letter-spacing` | @include al-recipe-typography-body-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-sm` | @include al-recipe-typography-body-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-theme-typography-body-sm-bold` | @include al-recipe-typography-body-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-theme-typography-body-sm-bold-letter-spacing` | @include al-recipe-typography-body-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-sm-letter-spacing` | @include al-recipe-typography-body-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-sm-medium` | @include al-recipe-typography-body-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-theme-typography-body-sm-medium-letter-spacing` | @include al-recipe-typography-body-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-sm-semibold` | @include al-recipe-typography-body-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-theme-typography-body-sm-semibold-letter-spacing` | @include al-recipe-typography-body-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-xs` | @include al-recipe-typography-body-xs; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-theme-typography-body-xs-bold` | @include al-recipe-typography-body-xs-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-theme-typography-body-xs-bold-letter-spacing` | @include al-recipe-typography-body-xs-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-body-xs-letter-spacing` | @include al-recipe-typography-body-xs; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-xs-medium` | @include al-recipe-typography-body-xs-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-theme-typography-body-xs-medium-letter-spacing` | @include al-recipe-typography-body-xs-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-body-xs-semibold` | @include al-recipe-typography-body-xs-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-theme-typography-body-xs-semibold-letter-spacing` | @include al-recipe-typography-body-xs-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-display-lg` | @include al-recipe-typography-display-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-theme-typography-display-lg-bold` | @include al-recipe-typography-display-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-theme-typography-display-lg-bold-letter-spacing` | @include al-recipe-typography-display-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-display-lg-letter-spacing` | @include al-recipe-typography-display-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-display-lg-medium` | @include al-recipe-typography-display-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-theme-typography-display-lg-medium-letter-spacing` | @include al-recipe-typography-display-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-display-lg-semibold` | @include al-recipe-typography-display-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-theme-typography-display-lg-semibold-letter-spacing` | @include al-recipe-typography-display-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-display-md` | @include al-recipe-typography-display-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-theme-typography-display-md-bold` | @include al-recipe-typography-display-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-theme-typography-display-md-bold-letter-spacing` | @include al-recipe-typography-display-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-display-md-letter-spacing` | @include al-recipe-typography-display-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-display-md-medium` | @include al-recipe-typography-display-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-theme-typography-display-md-medium-letter-spacing` | @include al-recipe-typography-display-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-display-md-semibold` | @include al-recipe-typography-display-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-theme-typography-display-md-semibold-letter-spacing` | @include al-recipe-typography-display-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-display-sm` | @include al-recipe-typography-display-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-theme-typography-display-sm-bold` | @include al-recipe-typography-display-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-theme-typography-display-sm-bold-letter-spacing` | @include al-recipe-typography-display-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-display-sm-letter-spacing` | @include al-recipe-typography-display-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-display-sm-medium` | @include al-recipe-typography-display-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-theme-typography-display-sm-medium-letter-spacing` | @include al-recipe-typography-display-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-display-sm-semibold` | @include al-recipe-typography-display-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-theme-typography-display-sm-semibold-letter-spacing` | @include al-recipe-typography-display-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-heading-lg` | @include al-recipe-typography-heading-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-theme-typography-heading-lg-bold` | @include al-recipe-typography-heading-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-theme-typography-heading-lg-bold-letter-spacing` | @include al-recipe-typography-heading-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-heading-lg-letter-spacing` | @include al-recipe-typography-heading-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-heading-lg-medium` | @include al-recipe-typography-heading-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-theme-typography-heading-lg-medium-letter-spacing` | @include al-recipe-typography-heading-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-heading-lg-semibold` | @include al-recipe-typography-heading-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-theme-typography-heading-lg-semibold-letter-spacing` | @include al-recipe-typography-heading-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-heading-md` | @include al-recipe-typography-heading-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-theme-typography-heading-md-bold` | @include al-recipe-typography-heading-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-theme-typography-heading-md-bold-letter-spacing` | @include al-recipe-typography-heading-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-heading-md-letter-spacing` | @include al-recipe-typography-heading-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-heading-md-medium` | @include al-recipe-typography-heading-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-theme-typography-heading-md-medium-letter-spacing` | @include al-recipe-typography-heading-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-heading-md-semibold` | @include al-recipe-typography-heading-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-theme-typography-heading-md-semibold-letter-spacing` | @include al-recipe-typography-heading-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-heading-sm` | @include al-recipe-typography-heading-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-theme-typography-heading-sm-bold` | @include al-recipe-typography-heading-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-theme-typography-heading-sm-bold-letter-spacing` | @include al-recipe-typography-heading-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-theme-typography-heading-sm-letter-spacing` | @include al-recipe-typography-heading-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-heading-sm-medium` | @include al-recipe-typography-heading-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-theme-typography-heading-sm-medium-letter-spacing` | @include al-recipe-typography-heading-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-theme-typography-heading-sm-semibold` | @include al-recipe-typography-heading-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-theme-typography-heading-sm-semibold-letter-spacing` | @include al-recipe-typography-heading-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-lg` | @include al-recipe-typography-body-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-typography-preset-body-lg-bold` | @include al-recipe-typography-body-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-typography-preset-body-lg-bold-letter-spacing` | @include al-recipe-typography-body-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-lg-letter-spacing` | @include al-recipe-typography-body-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-lg-medium` | @include al-recipe-typography-body-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-typography-preset-body-lg-medium-letter-spacing` | @include al-recipe-typography-body-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-lg-semibold` | @include al-recipe-typography-body-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.lg.\*) |
+| `--al-typography-preset-body-lg-semibold-letter-spacing` | @include al-recipe-typography-body-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-md` | @include al-recipe-typography-body-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-typography-preset-body-md-bold` | @include al-recipe-typography-body-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-typography-preset-body-md-bold-letter-spacing` | @include al-recipe-typography-body-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-md-letter-spacing` | @include al-recipe-typography-body-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-md-medium` | @include al-recipe-typography-body-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-typography-preset-body-md-medium-letter-spacing` | @include al-recipe-typography-body-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-md-semibold` | @include al-recipe-typography-body-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.md.\*) |
+| `--al-typography-preset-body-md-semibold-letter-spacing` | @include al-recipe-typography-body-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-sm` | @include al-recipe-typography-body-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-typography-preset-body-sm-bold` | @include al-recipe-typography-body-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-typography-preset-body-sm-bold-letter-spacing` | @include al-recipe-typography-body-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-sm-letter-spacing` | @include al-recipe-typography-body-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-sm-medium` | @include al-recipe-typography-body-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-typography-preset-body-sm-medium-letter-spacing` | @include al-recipe-typography-body-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-sm-semibold` | @include al-recipe-typography-body-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.sm.\*) |
+| `--al-typography-preset-body-sm-semibold-letter-spacing` | @include al-recipe-typography-body-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-xs` | @include al-recipe-typography-body-xs; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-typography-preset-body-xs-bold` | @include al-recipe-typography-body-xs-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-typography-preset-body-xs-bold-letter-spacing` | @include al-recipe-typography-body-xs-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-body-xs-letter-spacing` | @include al-recipe-typography-body-xs; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-xs-medium` | @include al-recipe-typography-body-xs-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-typography-preset-body-xs-medium-letter-spacing` | @include al-recipe-typography-body-xs-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-body-xs-semibold` | @include al-recipe-typography-body-xs-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.body.xs.\*) |
+| `--al-typography-preset-body-xs-semibold-letter-spacing` | @include al-recipe-typography-body-xs-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-display-lg` | @include al-recipe-typography-display-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-typography-preset-display-lg-bold` | @include al-recipe-typography-display-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-typography-preset-display-lg-bold-letter-spacing` | @include al-recipe-typography-display-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-display-lg-letter-spacing` | @include al-recipe-typography-display-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-display-lg-medium` | @include al-recipe-typography-display-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-typography-preset-display-lg-medium-letter-spacing` | @include al-recipe-typography-display-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-display-lg-semibold` | @include al-recipe-typography-display-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.lg.\*) |
+| `--al-typography-preset-display-lg-semibold-letter-spacing` | @include al-recipe-typography-display-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-display-md` | @include al-recipe-typography-display-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-typography-preset-display-md-bold` | @include al-recipe-typography-display-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-typography-preset-display-md-bold-letter-spacing` | @include al-recipe-typography-display-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-display-md-letter-spacing` | @include al-recipe-typography-display-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-display-md-medium` | @include al-recipe-typography-display-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-typography-preset-display-md-medium-letter-spacing` | @include al-recipe-typography-display-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-display-md-semibold` | @include al-recipe-typography-display-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.md.\*) |
+| `--al-typography-preset-display-md-semibold-letter-spacing` | @include al-recipe-typography-display-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-display-sm` | @include al-recipe-typography-display-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-typography-preset-display-sm-bold` | @include al-recipe-typography-display-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-typography-preset-display-sm-bold-letter-spacing` | @include al-recipe-typography-display-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-display-sm-letter-spacing` | @include al-recipe-typography-display-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-display-sm-medium` | @include al-recipe-typography-display-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-typography-preset-display-sm-medium-letter-spacing` | @include al-recipe-typography-display-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-display-sm-semibold` | @include al-recipe-typography-display-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.display.sm.\*) |
+| `--al-typography-preset-display-sm-semibold-letter-spacing` | @include al-recipe-typography-display-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-heading-lg` | @include al-recipe-typography-heading-lg; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-typography-preset-heading-lg-bold` | @include al-recipe-typography-heading-lg-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-typography-preset-heading-lg-bold-letter-spacing` | @include al-recipe-typography-heading-lg-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-heading-lg-letter-spacing` | @include al-recipe-typography-heading-lg; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-heading-lg-medium` | @include al-recipe-typography-heading-lg-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-typography-preset-heading-lg-medium-letter-spacing` | @include al-recipe-typography-heading-lg-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-heading-lg-semibold` | @include al-recipe-typography-heading-lg-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.lg.\*) |
+| `--al-typography-preset-heading-lg-semibold-letter-spacing` | @include al-recipe-typography-heading-lg-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-heading-md` | @include al-recipe-typography-heading-md; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-typography-preset-heading-md-bold` | @include al-recipe-typography-heading-md-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-typography-preset-heading-md-bold-letter-spacing` | @include al-recipe-typography-heading-md-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-heading-md-letter-spacing` | @include al-recipe-typography-heading-md; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-heading-md-medium` | @include al-recipe-typography-heading-md-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-typography-preset-heading-md-medium-letter-spacing` | @include al-recipe-typography-heading-md-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-heading-md-semibold` | @include al-recipe-typography-heading-md-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.md.\*) |
+| `--al-typography-preset-heading-md-semibold-letter-spacing` | @include al-recipe-typography-heading-md-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-heading-sm` | @include al-recipe-typography-heading-sm; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-typography-preset-heading-sm-bold` | @include al-recipe-typography-heading-sm-bold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-typography-preset-heading-sm-bold-letter-spacing` | @include al-recipe-typography-heading-sm-bold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
+| `--al-typography-preset-heading-sm-letter-spacing` | @include al-recipe-typography-heading-sm; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-heading-sm-medium` | @include al-recipe-typography-heading-sm-medium; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-typography-preset-heading-sm-medium-letter-spacing` | @include al-recipe-typography-heading-sm-medium; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-normal)) |
+| `--al-typography-preset-heading-sm-semibold` | @include al-recipe-typography-heading-sm-semibold; (the recipe, as longhands; in CSS, build the shorthand from semantic.typography.heading.sm.\*) |
+| `--al-typography-preset-heading-sm-semibold-letter-spacing` | @include al-recipe-typography-heading-sm-semibold; (tracking is the recipe's letter-spacing slot; in CSS, var(--al-semantic-typography-letter-spacing-wide)) |
 
 #### Removed (124)
 

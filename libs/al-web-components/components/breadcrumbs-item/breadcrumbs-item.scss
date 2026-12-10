@@ -12,7 +12,7 @@
    * Breadcrumb Item
    */
   .al-c-breadcrumbs-item {
-    @include al-theme-typography-body-lg;
+    @include al-recipe-typography-body-lg;
     list-style-type: none;
     display: flex;
     align-items: center;
@@ -25,7 +25,7 @@
    * Breadcrumb Item Label
    */
   .al-c-breadcrumbs-item__label {
-    @include al-theme-typography-body-lg;
+    @include al-recipe-typography-body-lg;
     display: flex;
     align-items: center;
     gap: var(--al-semantic-space-xs);
@@ -39,7 +39,7 @@
     transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transition-property: color, background-color;
     cursor: pointer;
-    &:focus-visible { @include al-focus; }
+    &:focus-visible { @include al-recipe-focus-ring; }
 
     /**
      * Label - Current state

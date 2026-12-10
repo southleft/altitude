@@ -2,7 +2,6 @@
   #GENERAL MIXINS
 \*------------------------------------ */
 
-@use './typography' as *;
 @use './recipes' as *;
 
 /* ------------------------------------*\
@@ -10,17 +9,20 @@
 \*------------------------------------ */
 
 /**
- * Visually hidden from display
+ * Visually hidden from display, still read by assistive technology: a 1px
+ * clipped box, so it neither shows nor adds to the page's scrollable overflow.
+ * The 1px is the idiom, not a design step (some screen readers skip a 0px box).
  */
 @mixin al-visually-hidden {
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
   position: absolute;
-  width: 1px;
+  inline-size: 1px; /* literal-ok: the visually-hidden idiom */
+  block-size: 1px; /* literal-ok: the visually-hidden idiom */
+  margin: -1px; /* literal-ok: the visually-hidden idiom */
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ------------------------------------*\
@@ -31,7 +33,7 @@
  * Label
  */
 @mixin al-label() {
-  @include al-theme-typography-body-md;
+  @include al-recipe-typography-body-md;
   color: var(--al-semantic-color-content);
   display: block;
   transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
@@ -54,61 +56,57 @@
 }
 
 /**
- * Input
+ * Field
+ *
+ * A text field wears three recipes, included beside this mixin, in this order:
+ *
+ *   @include al-recipe-typography-body-sm;
+ *   @include al-recipe-form-control($al-field-hooks, $al-field-states);
+ *   @include al-recipe-form-control-text;
+ *   @include al-field;
+ *
+ * The form-control recipe (tokens-dtcg/tier-03-recipe/forms.json;
+ * .altitude/RECIPES.md) is the field's fill, boundary, radius (the shape
+ * axis's `control` role), height, ink and inset; this mixin is only the
+ * structure no token states, and the focus halo.
+ *
+ * The height comes from the CONTROL SCALE (the recipe's min-height), never
+ * from padding plus the body line-height: deriving it from the type scale is
+ * what once made every field 48px against the canvas's 40px.
+ *
+ * Control boundary: WCAG 1.4.11 needs 3:1 against the surface, and the field
+ * fill sits ~1.1:1 on the page, so the border-strong edge is what identifies
+ * the control. The fill is a SURFACE, not a hole: it is also what the
+ * floating label's background patch matches against (input.scss /
+ * textarea.scss `--al-input-label-background`), so the two must name the
+ * same token or the patch shows as a seam across the top border.
  */
-@mixin al-input() {
-  /*
-   * v2 canvas: a field is 40px tall with 14px/1 text and a 12px inset — and it
-   * takes that height from the CONTROL SCALE, not from padding plus the body
-   * line-height. Deriving it from the type scale is what made every field in
-   * the library 48px against the canvas's 40px, and it coupled control height
-   * to a typographic decision: a body-size change silently resized every
-   * input, select, search and textarea in the system.
-   *
-   * This mixin backs the whole form family, so the fix belongs here rather
-   * than in each component.
-   */
-  @include al-theme-typography-body-sm;
-  line-height: 1;
+
+// The v2 hooks stay in front of their slots.
+$al-field-hooks: (min-height: --al-input-min-height, background-color: --al-input-background);
+
+// The wearer reflects `data-invalid` and `data-disabled` on the field
+// (input.ts, textarea.ts, range.ts), so those states take the recipe's
+// standard selectors, in the recipe model's one order (STATE_ORDER: hover <
+// focus < invalid < readonly < disabled; owner decision 2026-12-09). This keeps
+// only what an attribute cannot say:
+// - hover and focus are the field's own pseudo-class guards (hover not while
+//   pressed or focused; `:active` counts as focus);
+// - invalid's hover arm: hover is (0,3,0) and would beat `[data-invalid]`
+//   (0,2,0), so the error edge is restated under the pointer, except on a
+//   read-only field, which keeps the hover edge as it always has.
+$al-field-states: (
+  hover: '&:hover:not(:active, :focus, :focus-visible, :disabled)',
+  focus: '&:active, &:focus, &:focus-visible',
+  invalid: '&[data-invalid], &[data-invalid]:hover:not(:active, :focus, :focus-visible, :disabled, :read-only)',
+);
+
+@mixin al-field() {
   box-sizing: border-box;
   width: 100%;
   appearance: none;
   outline: none;
   padding-block: 0;
-  /*
-   * The field itself is the form-control recipe (tokens-dtcg/tier-03-recipe/
-   * form-control.json; .altitude/RECIPES.md): fill, boundary, radius (the
-   * shape axis's `control` role), height, ink and inset. The v2 hooks stay in
-   * front of their slots.
-   *
-   * Control boundary: WCAG 1.4.11 needs 3:1 against the surface, and the field
-   * fill sits ~1.1:1 on the page, so the border-strong edge is what identifies
-   * the control. The fill is a SURFACE, not a hole: it is also what the
-   * floating label's background patch matches against (input.scss /
-   * textarea.scss `--al-input-label-background`), so the two must name the
-   * same token or the patch shows as a seam across the top border.
-   *
-   * The wearer reflects `data-invalid` and `data-disabled` on the field
-   * (input.ts, textarea.ts, range.ts), so those states take the recipe's
-   * standard selectors, in the recipe model's one order (STATE_ORDER: hover <
-   * focus < invalid < readonly < disabled; owner decision 2026-12-09), so a
-   * focused field in error keeps the danger edge and a disabled one is
-   * disabled. `$states` keeps only what an attribute cannot say:
-   * - hover and focus are this field's own pseudo-class guards (hover not
-   *   while pressed or focused; `:active` counts as focus);
-   * - invalid's hover arm: hover is (0,3,0) and would beat `[data-invalid]`
-   *   (0,2,0), so the error edge is restated under the pointer, except on a
-   *   read-only field, which keeps the hover edge as it always has.
-   */
-  @include al-recipe-form-control(
-    (min-height: --al-input-min-height, background-color: --al-input-background),
-    (
-      hover: '&:hover:not(:active, :focus, :focus-visible, :disabled)',
-      focus: '&:active, &:focus, &:focus-visible',
-      invalid: '&[data-invalid], &[data-invalid]:hover:not(:active, :focus, :focus-visible, :disabled, :read-only)',
-    )
-  );
-  @include al-recipe-form-control-text;
   transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), box-shadow var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 
   ~ *  {
@@ -121,37 +119,26 @@
   }
 
   /**
-   * Hover state
-   * - Prevents hover while others states are present
-   */
-  /**
    * Active, focus, and focus-visible states
-   * - Uses box-shadow to make the border thicker to prevent shifting of content
-   * - Prevents any of the state styles while read-only is applied
+   *
+   * v2 focus: a 1px primary edge plus a soft halo (border-width-md) of the same hue. The
+   * halo is decoration: the solid 1px edge is the indicator that carries the
+   * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not. The halo is
+   * a box-shadow ring, which no single token slot can state.
    */
   &:active,
   &:focus,
   &:focus-visible {
-    /**
-     * v2 focus: a 1px primary edge plus a 3px soft halo of the same hue. The
-     * halo is decoration — the solid 1px edge is the indicator that carries the
-     * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not. The halo is
-     * a box-shadow ring, which no single token slot can state.
-     */
-    box-shadow: 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak);
+    box-shadow: 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak);
     outline: none;
   }
 
   /**
    * Disabled state
    *
-   * The edge is the RESTING control boundary (border-strong), dimmed by the
-   * disabled opacity like the rest of the field. A control edge takes a border
-   * token, never a content (text) token: the text colour here drew the
-   * disabled edge almost as bright as an ENABLED edge in dark mode, so a
-   * disabled field's outline did not read as disabled. Decision 2026-11-29
-   * #14; ADJUDICATION 2026-11-25 §1. Stated explicitly rather than inherited
-   * from the resting rule, so `:active` cannot repaint it.
+   * The edge is the RESTING control boundary (border-strong, the recipe's
+   * disabled border), dimmed by the disabled opacity like the rest of the
+   * field. Decision 2026-11-29 #14; ADJUDICATION 2026-11-25 §1.
    */
   &:disabled {
     cursor: not-allowed;
@@ -167,7 +154,7 @@
    */
   .al-is-error &,
   .al-is-error &:hover:not(:active, :focus, :focus-visible, :disabled, :read-only) {
-    box-shadow: 0px 0px 0px 1px var(--al-semantic-color-border-danger);
+    box-shadow: 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger);
   }
 }
 
@@ -191,7 +178,7 @@
  */
 @mixin al-link() {
   @include al-reset-button;
-  @include al-theme-typography-body-md;
+  @include al-recipe-typography-body-md;
   transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing), background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   color: var(--al-semantic-color-content-primary);
   display: inline-flex;
@@ -213,7 +200,7 @@
    * Focus visible state
    */
   &:focus-visible {
-    @include al-focus;
+    @include al-recipe-focus-ring;
   }
 
   /**
@@ -223,24 +210,4 @@
     cursor: not-allowed;
     opacity: var(--al-semantic-opacity-disabled);
   }
-}
-
-/* ------------------------------------*\
-  #FOCUS
-\*------------------------------------ */
-
-/**
- * Visible focus outline: the focus-ring recipe (tokens-dtcg/tier-03-recipe/
- * focus-ring.json; .altitude/RECIPES.md). A page restyles every focus ring by
- * assigning a slot, e.g. `--al-recipe-focus-ring-width: 3px`. A component that
- * draws the ring inside its edge uses `al-focus-inset`, or assigns
- * `--al-recipe-focus-ring-offset` on itself when the ring is drawn by a part
- * that wears `al-focus`.
- */
-@mixin al-focus() {
-  @include al-recipe-focus-ring;
-}
-
-@mixin al-focus-inset() {
-  @include al-recipe-focus-ring-inset;
 }

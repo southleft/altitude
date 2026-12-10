@@ -25,10 +25,7 @@
      * it takes the small step of the control scale rather than growing to match
      * the body size.
      */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-semantic-typography-font-size-xs);
-    font-weight: var(--al-semantic-typography-font-weight-medium, 500);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-medium((font-family: --al-chip-font-family));
     box-sizing: border-box;
     min-height: var(--al-chip-height, var(--al-semantic-size-height-sm));
     display: inline-flex;
@@ -48,14 +45,13 @@
     border-radius: var(--al-chip-border-radius, var(--al-semantic-border-radius-pill));
     background: var(--al-chip-background, var(--al-semantic-color-transparent-none));
     color: var(--al-chip-color, var(--al-semantic-color-content));
-    font-family: var(--al-chip-font-family, inherit);
 
     /**
      * Focus state
      */
     &:focus-visible {
-      --al-recipe-focus-ring-offset: 2px;
-      @include al-focus;
+      --al-recipe-focus-ring-offset: var(--al-semantic-border-width-md);
+      @include al-recipe-focus-ring;
     }
 
     /**

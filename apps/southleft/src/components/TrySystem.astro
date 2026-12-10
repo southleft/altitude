@@ -34,7 +34,7 @@ import SectionHeader from './SectionHeader.astro';
           <span class="sl-terminal__dot sl-terminal__dot--1"></span>
           <span class="sl-terminal__dot sl-terminal__dot--2"></span>
           <span class="sl-terminal__dot sl-terminal__dot--3"></span>
-          <span class="sl-terminal__title al-u-theme-typography-body-xs">tokens.css — editing</span>
+          <span class="sl-terminal__title al-u-recipe-typography-body-xs">tokens.css — editing</span>
         </div>
         <div class="sl-pg-fields">
           <fieldset class="sl-pg-fieldset">
@@ -89,15 +89,15 @@ import SectionHeader from './SectionHeader.astro';
             <legend class="sl-pg-legend">--sl-display-wdth <span id="pg-wdth-out">125</span></legend>
             <input type="range" name="pg-wdth" min="100" max="200" value="125" step="5" aria-label="Display font width axis" />
           </fieldset>
-          <p class="sl-pg-note al-u-theme-typography-body-xs">
+          <p class="sl-pg-note al-u-recipe-typography-body-xs">
             // local preview only — al-heading has no site-wide font-variation hook to apply this to yet.
           </p>
 
-          <button type="button" id="pg-reset" class="sl-pg-reset al-u-theme-typography-body-xs">↺ reset to system defaults</button>
+          <button type="button" id="pg-reset" class="sl-pg-reset al-u-recipe-typography-body-xs">↺ reset to system defaults</button>
 
           <div class="sl-pg-apply">
-            <button data-al-color-scheme="light" type="button" id="pg-apply" class="sl-pg-apply-btn al-u-theme-typography-body-sm">⚡ apply to the whole site</button>
-            <p class="al-u-theme-typography-body-xs">Yes, really — accent, radius, space, and mode write straight onto this page's live theme scope. Your changes stick until you reset them.</p>
+            <button data-al-color-scheme="light" type="button" id="pg-apply" class="sl-pg-apply-btn al-u-recipe-typography-body-sm">⚡ apply to the whole site</button>
+            <p class="al-u-recipe-typography-body-xs">Yes, really — accent, radius, space, and mode write straight onto this page's live theme scope. Your changes stick until you reset them.</p>
           </div>
         </div>
       </form>
@@ -133,7 +133,7 @@ import SectionHeader from './SectionHeader.astro';
             </div>
           </div>
         </div>
-        <p class="sl-pg-readout al-u-theme-typography-body-xs" id="pg-readout" aria-live="off">
+        <p class="sl-pg-readout al-u-recipe-typography-body-xs" id="pg-readout" aria-live="off">
           // --sl-accent: red · radius: 4px · space: system · mode: ink · wdth: 125
         </p>
       </div>
@@ -150,7 +150,7 @@ import SectionHeader from './SectionHeader.astro';
             and our contrast solver keeps every combination WCAG AA. The entire site re-derives from a sentence.
             That's what a real token architecture buys you.
           </p>
-          <p class="sl-pg-note al-u-theme-typography-body-xs">
+          <p class="sl-pg-note al-u-recipe-typography-body-xs">
             // your theme sticks until you reset it. yes, even the fonts.
           </p>
         </div>
@@ -166,7 +166,7 @@ import SectionHeader from './SectionHeader.astro';
               placeholder="neon tokyo rain"
               class="sl-pg-act2-input"
             />
-            <button data-al-color-scheme="light" type="submit" class="sl-pg-apply-btn al-u-theme-typography-body-sm">derive ↵</button>
+            <button data-al-color-scheme="light" type="submit" class="sl-pg-apply-btn al-u-recipe-typography-body-sm">derive ↵</button>
           </div>
           <div class="sl-pg-act2-chips" id="acttwo-chips">
             {
@@ -183,12 +183,12 @@ import SectionHeader from './SectionHeader.astro';
               ))
             }
           </div>
-          <p id="acttwo-status" class="sl-pg-note al-u-theme-typography-body-xs" role="status" aria-live="polite"></p>
+          <p id="acttwo-status" class="sl-pg-note al-u-recipe-typography-body-xs" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>
 
-    <p class="sl-pg-closing al-u-theme-typography-body-sm">
+    <p class="sl-pg-closing al-u-recipe-typography-body-sm">
       Now hand those same tokens to an AI agent over MCP and it ships UI that matches your product on the first pass
       — no rogue styles, no drift. Making that work inside real organizations is
       <a href="/ai-design-systems" class="sl-mono-link">the work we do</a>. Already fluent?

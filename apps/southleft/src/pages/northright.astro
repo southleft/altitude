@@ -66,8 +66,8 @@ const contactMailto = `mailto:${SITE.email}?subject=${encodeURIComponent('Northr
           <al-card style="height:100%; box-sizing:border-box;">
             <div slot="header">
               <al-chip variant="secondary">{tier.name}</al-chip>
-              <p class="al-u-theme-typography-heading-md-bold" style="margin-top: var(--al-semantic-space-xs);">{tier.price}</p>
-              <p class="al-u-theme-typography-body-xs">{tier.priceNote}</p>
+              <p class="al-u-recipe-typography-heading-md-bold" style="margin-top: var(--al-semantic-space-xs);">{tier.price}</p>
+              <p class="al-u-recipe-typography-body-xs">{tier.priceNote}</p>
             </div>
             <al-text-block><strong>{tier.pages}</strong></al-text-block>
             <al-text-block>{tier.who}</al-text-block>
@@ -76,7 +76,7 @@ const contactMailto = `mailto:${SITE.email}?subject=${encodeURIComponent('Northr
       ))}
     </al-layout></div>
     <al-card style="margin-top: var(--al-semantic-space-lg);">
-      <p class="al-u-theme-typography-body-xs">All tiers include</p>
+      <p class="al-u-recipe-typography-body-xs">All tiers include</p>
       <al-list>
         {allTiers.map((item) => <al-list-item>{item}</al-list-item>)}
       </al-list>

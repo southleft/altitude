@@ -62,7 +62,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
         href={withBase(item.href)}
         aria-current={isActive(item.href) ? 'page' : undefined}
         class:list={[
-          'sl-header__nav-link al-u-theme-typography-body-sm',
+          'sl-header__nav-link al-u-recipe-typography-body-sm',
           isActive(item.href) && 'sl-header__nav-link--active',
         ]}
       >
@@ -122,9 +122,9 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
 
   {
     NAV.map((item, i) => (
-      <a slot="mobile" href={withBase(item.href)} class="sl-header__mobile-nav-link al-u-theme-typography-body-md">
+      <a slot="mobile" href={withBase(item.href)} class="sl-header__mobile-nav-link al-u-recipe-typography-body-md">
         <span>{item.label}</span>
-        <span class="sl-header__mobile-nav-index al-u-theme-typography-body-xs">0{i + 1}</span>
+        <span class="sl-header__mobile-nav-index al-u-recipe-typography-body-xs">0{i + 1}</span>
       </a>
     ))
   }

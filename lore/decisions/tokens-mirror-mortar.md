@@ -5,7 +5,7 @@ summary: Altitude's token tree mirrors Mortar's (withmortar/design-system) layou
 code: [libs/al-web-components/styles/tokens-dtcg/]
 supersedes: [decision/extend-token-pipeline]
 related: [feature/token-architecture-v3, concept/recipe, decision/brands-restate-tier-1, decision/axes-are-data-attributes]
-verified: 2026-12-09T12:55
+verified: 2026-12-10T13:50
 ---
 
 ## Context

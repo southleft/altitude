@@ -9,7 +9,7 @@
 
 @layer al.component {
   .al-c-pagination-item {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     list-style: none;
   }
 
@@ -49,7 +49,7 @@
      * state; this is what makes that declaration true.
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**

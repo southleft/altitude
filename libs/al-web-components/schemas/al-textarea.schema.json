@@ -41,7 +41,7 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Line height of the entered text. Defaults to `--al-semantic-typography-line-height-sm`.",
+        "description": "Line height of the entered text. Defaults to the body-sm typography recipe's line height.",
         "name": "--al-textarea-line-height"
       },
       {
@@ -126,7 +126,7 @@
       },
       {
         "name": "--al-component-textarea-input-line-height",
-        "description": "Generated hook: line-height of the input part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+        "description": "Generated hook: line-height of the input part. Unset, it renders var(--al-textarea-line-height, var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height)))."
       },
       {
         "name": "--al-component-textarea-input-min-height",
@@ -158,11 +158,11 @@
       },
       {
         "name": "--al-component-textarea-input-shadow-error",
-        "description": "Generated hook: box-shadow of the input part when error. Unset, it renders 0px 0px 0px 1px var(--al-semantic-color-border-danger)."
+        "description": "Generated hook: box-shadow of the input part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
       },
       {
         "name": "--al-component-textarea-input-shadow-focus",
-        "description": "Generated hook: box-shadow of the input part when focus. Unset, it renders 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)."
+        "description": "Generated hook: box-shadow of the input part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
       },
       {
         "name": "--al-component-textarea-label-color",

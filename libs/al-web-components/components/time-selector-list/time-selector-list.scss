@@ -10,7 +10,7 @@
 
 @layer al.component {
   .al-c-time-selector-list {
-    max-width: 6.3rem;
+    max-width: var(--al-semantic-size-icon-8xl);
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -23,7 +23,7 @@
   .al-c-time-selector-list__inner {
     flex: 1 0 0;
     overflow: auto;
-    min-height: 281px;
+    min-height: var(--al-semantic-size-height-7xl);
     height: 100%;
 
     .al-c-time-selector-list--row & {
@@ -47,7 +47,7 @@
    * - Heading appearing before list of times
    */
   .al-c-time-selector-list__heading {
-    @include al-theme-typography-body-md-semibold;
+    @include al-recipe-typography-body-md-semibold;
     color: var(--al-semantic-color-content);
     background: var(--al-semantic-color-background-stronger);
     box-shadow: var(--al-semantic-effect-box-shadow-lg);
@@ -88,21 +88,21 @@
    * - Individual time button
    */
   .al-c-time-selector-list__button {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     text-transform: uppercase;
     /* The shared menu item treatment and its states: an active time is the
      * selected item and reflects `data-selected` (time-selector-list.ts), so
      * the states take the recipe's standard selectors. Selected-hover is left
      * out: an active time keeps its fill under the pointer. */
     @include al-recipe-surface-overlay-panel-item((), (highlighted: null, selected-hover: null));
-    border-radius: 40px;
+    border-radius: var(--al-semantic-border-radius-pill);
     border: none;
     padding: var(--al-semantic-space-xs);
     position: relative;
     cursor: pointer;
     white-space: nowrap;
     width: 100%;
-    min-width: 5.5rem;
+    min-width: var(--al-semantic-size-icon-7xl);
     transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**

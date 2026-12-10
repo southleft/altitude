@@ -114,7 +114,7 @@ const testimonials = [
        bespoke full-width centered mono link, not `al-banner` (which forces
        an icon + left alignment + underlined link — round 5, T12). See
        src/styles/layout.css `.sl-announcement` for the token treatment. -->
-  <a href={withBase('/insights/business/better-together-southleft-x-baseline-and-a-new-ceo')} class="sl-announcement al-u-theme-typography-body-xs">
+  <a href={withBase('/insights/business/better-together-southleft-x-baseline-and-a-new-ceo')} class="sl-announcement al-u-recipe-typography-body-xs">
     <span class="sl-announcement__new">new →</span> Better together: Southleft × Baseline, and a new CEO
   </a>
 
@@ -137,7 +137,7 @@ const testimonials = [
          this section. -->
     <al-layout variant="constrained" class="sl-measure sl-hero__inner">
       <al-layout gap="none" class="sl-hero__stack">
-        <p class="sl-kicker sl-kicker--accent al-u-theme-typography-body-xs">&lt;southleft&gt;</p>
+        <p class="sl-kicker sl-kicker--accent al-u-recipe-typography-body-xs">&lt;southleft&gt;</p>
         <al-heading tagName="h1" variant="display-lg" isBold={true} class="sl-hero__heading">
           AI-powered design systems. Built by the people building the tools.
         </al-heading>
@@ -163,7 +163,7 @@ const testimonials = [
                 <al-chip class="sl-token-chip">--sl-font-display: Agrandir</al-chip>
                 <al-chip class="sl-token-chip">--sl-ease-out: cubic-bezier(.22,1,.36,1)</al-chip>
               </al-layout>
-              <p class="sl-hero__chip-note al-u-theme-typography-body-xs">// loose tokens — drag them around</p>
+              <p class="sl-hero__chip-note al-u-recipe-typography-body-xs">// loose tokens — drag them around</p>
             </al-layout>
           </al-layout>
           <div class="al-u-grid__item sl-hero__terminal">
@@ -172,9 +172,9 @@ const testimonials = [
               <span class="sl-terminal__dot sl-terminal__dot--1"></span>
               <span class="sl-terminal__dot sl-terminal__dot--2"></span>
               <span class="sl-terminal__dot sl-terminal__dot--3"></span>
-              <span class="sl-terminal__title al-u-theme-typography-body-xs">southleft — mcp</span>
+              <span class="sl-terminal__title al-u-recipe-typography-body-xs">southleft — mcp</span>
             </div>
-            <pre class="sl-terminal__body al-u-theme-typography-body-sm"><span class="sl-terminal__prompt">$</span> <span class="sl-terminal__cmd">npx story-ui init</span>
+            <pre class="sl-terminal__body al-u-recipe-typography-body-sm"><span class="sl-terminal__prompt">$</span> <span class="sl-terminal__cmd">npx story-ui init</span>
 <span class="sl-terminal__ok">✓</span> <span class="sl-terminal__out">design system detected</span>
 <span class="sl-terminal__ok">✓</span> <span class="sl-terminal__out">tokens parsed · 214 components indexed</span>
 <span class="sl-terminal__ok">✓</span> <span class="sl-terminal__out">MCP server connected</span>
@@ -198,7 +198,7 @@ const testimonials = [
   <!-- 01 / Proof strip -->
   <section class="sl-container sl-section" data-section-id="logos">
     <al-section-header index="01" label="trusted-by" kicker=""></al-section-header>
-    <p class="sl-measure-md al-u-theme-typography-body-sm" style="margin-top: 2rem; color: var(--al-semantic-color-content-weak);">Trusted since 2012 by teams who care what's under the hood.</p>
+    <p class="sl-measure-md al-u-recipe-typography-body-sm" style="margin-top: 2rem; color: var(--al-semantic-color-content-weak);">Trusted since 2012 by teams who care what's under the hood.</p>
     <al-logo-wall class="sl-logo-wall" style="margin-top: 3rem;">
       {logos.map((logo) => <img src={withBase(`/logos/${logo.file}`)} alt={logo.name} loading="lazy" />)}
     </al-logo-wall>

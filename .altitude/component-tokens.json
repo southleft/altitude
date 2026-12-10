@@ -330,8 +330,7 @@
           "property": "line-height",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))",
-            "var(--al-semantic-size-icon-3xl)"
+            "var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))"
           ],
           "legacyHooks": []
         },
@@ -405,8 +404,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))",
-            "var(--al-semantic-size-icon-xl)"
+            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))"
           ],
           "legacyHooks": []
         },
@@ -550,6 +548,15 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-badge-min-height",
+          "property": "min-height",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-badge-min-height-dot",
           "property": "min-height",
           "states": [
@@ -559,6 +566,15 @@
           "fallbacks": [
             "var(--al-semantic-space-xs)",
             "var(--al-semantic-space-sm)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-badge-min-width",
+          "property": "min-width",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
           ],
           "legacyHooks": []
         },
@@ -1201,14 +1217,64 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-button-lg-font-family",
+          "property": "font-family",
+          "variants": [
+            "lg"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-button-lg-font-size",
           "property": "font-size",
           "variants": [
             "lg"
           ],
-          "fallbackKind": "semantic",
+          "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-semantic-typography-font-size)"
+            "var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-lg-font-weight",
+          "property": "font-weight",
+          "variants": [
+            "lg"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-md-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-lg-letter-spacing",
+          "property": "letter-spacing",
+          "variants": [
+            "lg"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-md-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loose))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-lg-line-height",
+          "property": "line-height",
+          "variants": [
+            "lg"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))"
           ],
           "legacyHooks": []
         },
@@ -1250,14 +1316,64 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-button-md-font-family",
+          "property": "font-family",
+          "variants": [
+            "md"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-button-md-font-size",
           "property": "font-size",
           "variants": [
             "md"
           ],
-          "fallbackKind": "semantic",
+          "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-semantic-typography-font-size-sm)"
+            "var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-md-font-weight",
+          "property": "font-weight",
+          "variants": [
+            "md"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-md-letter-spacing",
+          "property": "letter-spacing",
+          "variants": [
+            "md"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loose))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-md-line-height",
+          "property": "line-height",
+          "variants": [
+            "md"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
           ],
           "legacyHooks": []
         },
@@ -1479,14 +1595,64 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-button-sm-font-family",
+          "property": "font-family",
+          "variants": [
+            "sm"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-button-sm-font-size",
           "property": "font-size",
           "variants": [
             "sm"
           ],
-          "fallbackKind": "semantic",
+          "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-semantic-typography-font-size-xs)"
+            "var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-sm-font-weight",
+          "property": "font-weight",
+          "variants": [
+            "sm"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-sm-letter-spacing",
+          "property": "letter-spacing",
+          "variants": [
+            "sm"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loose))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-button-sm-line-height",
+          "property": "line-height",
+          "variants": [
+            "sm"
+          ],
+          "fallbackKind": "recipe",
+          "fallbacks": [
+            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))"
           ],
           "legacyHooks": []
         },
@@ -1834,6 +2000,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-calendar-item-height",
+          "property": "height",
+          "part": "item",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-2xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-calendar-item-height-today",
           "property": "height",
           "part": "item",
@@ -1925,6 +2101,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-calendar-item-width",
+          "property": "width",
+          "part": "item",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-2xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-calendar-item-width-today",
           "property": "width",
           "part": "item",
@@ -1934,6 +2120,15 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-calendar-min-width",
+          "property": "min-width",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-xs)"
           ],
           "legacyHooks": []
         },
@@ -2347,12 +2542,32 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-checkbox-custom-check-height",
+          "property": "height",
+          "part": "custom-check",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-checkbox-custom-check-opacity",
           "property": "opacity",
           "part": "custom-check",
           "fallbackKind": "recipe",
           "fallbacks": [
             "var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-checkbox-custom-check-width",
+          "property": "width",
+          "part": "custom-check",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
           ],
           "legacyHooks": []
         },
@@ -2670,8 +2885,7 @@
           "property": "font-family",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))",
-            "var(--al-chip-font-family, inherit)"
+            "var(--al-chip-font-family, var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family)))"
           ],
           "legacyHooks": [
             "--al-chip-font-family"
@@ -2682,8 +2896,7 @@
           "property": "font-size",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))",
-            "var(--al-semantic-typography-font-size-xs)"
+            "var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))"
           ],
           "legacyHooks": []
         },
@@ -2692,8 +2905,8 @@
           "property": "font-weight",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
-            "var(--al-semantic-typography-font-weight-medium, 500)"
+            "var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-xs-medium-font-weight, var(--al-semantic-typography-font-weight-medium))"
           ],
           "legacyHooks": []
         },
@@ -2713,7 +2926,8 @@
           "property": "letter-spacing",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-xs-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -2722,7 +2936,7 @@
           "property": "line-height",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
+            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))"
           ],
           "legacyHooks": []
         },
@@ -6128,7 +6342,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 1px var(--al-semantic-color-border-danger)"
+            "0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)"
           ],
           "legacyHooks": []
         },
@@ -6141,7 +6355,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -6468,7 +6682,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0 0 0 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -6509,8 +6723,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))",
-            "var(--al-semantic-typography-font-family-mono)"
+            "var(--al-recipe-typography-code-sm-font-family, var(--al-semantic-typography-font-family-mono))"
           ],
           "legacyHooks": []
         },
@@ -6520,7 +6733,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))"
+            "var(--al-recipe-typography-code-sm-font-size, var(--al-semantic-typography-font-size-sm))"
           ],
           "legacyHooks": []
         },
@@ -6530,7 +6743,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))"
+            "var(--al-recipe-typography-code-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))"
           ],
           "legacyHooks": []
         },
@@ -6552,7 +6765,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-code-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -6562,7 +6775,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
+            "var(--al-recipe-typography-code-sm-line-height, var(--al-semantic-typography-line-height-sm))"
           ],
           "legacyHooks": []
         },
@@ -7335,6 +7548,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-list-item-dropdown-panel-min-width",
+          "property": "min-width",
+          "part": "dropdown-panel",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-3xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-list-item-icon-gap",
           "property": "gap",
           "part": "icon",
@@ -7754,7 +7977,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))"
+            "var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))"
           ],
           "legacyHooks": []
         },
@@ -7766,8 +7989,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))",
-            "var(--al-semantic-typography-font-size-xs)"
+            "var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))"
           ],
           "legacyHooks": []
         },
@@ -7779,8 +8001,8 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
-            "var(--al-semantic-typography-font-weight-medium)"
+            "var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-xs-medium-font-weight, var(--al-semantic-typography-font-weight-medium))"
           ],
           "legacyHooks": []
         },
@@ -7818,7 +8040,8 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-xs-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -7830,7 +8053,7 @@
           ],
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
+            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))"
           ],
           "legacyHooks": []
         },
@@ -8278,6 +8501,16 @@
           ]
         },
         {
+          "name": "--al-component-popover-container-max-width",
+          "property": "max-width",
+          "part": "container",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-sm)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-popover-container-padding",
           "property": "padding",
           "part": "container",
@@ -8431,6 +8664,32 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-progress-circle-fill-height",
+          "property": "height",
+          "part": "fill",
+          "variants": [
+            "circle"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-fill-width",
+          "property": "width",
+          "part": "fill",
+          "variants": [
+            "circle"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-progress-circle-track-border-radius",
           "property": "border-radius",
           "part": "track",
@@ -8472,6 +8731,150 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-3xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-border-width-circle-xl",
+          "property": "border-width",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-xl"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-width-lg)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-height-circle-lg",
+          "property": "height",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-lg"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-height-circle-md",
+          "property": "height",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-md"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-lg)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-height-circle-sm",
+          "property": "height",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-sm"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-height-circle-xl",
+          "property": "height",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-xl"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-3xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-width-circle-lg",
+          "property": "width",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-lg"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-width-circle-md",
+          "property": "width",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-md"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-lg)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-width-circle-sm",
+          "property": "width",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-sm"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-width-circle-xl",
+          "property": "width",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-xl"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-3xl)"
           ],
           "legacyHooks": []
         },
@@ -8687,12 +9090,32 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-radio-custom-radio-height",
+          "property": "height",
+          "part": "custom-radio",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-radio-custom-radio-opacity",
           "property": "opacity",
           "part": "custom-radio",
           "fallbackKind": "recipe",
           "fallbacks": [
             "var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-radio-custom-radio-width",
+          "property": "width",
+          "part": "custom-radio",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
           ],
           "legacyHooks": []
         },
@@ -8975,6 +9398,16 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-range-input-color-height",
+          "property": "height",
+          "part": "input-color",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-width-lg)"
           ],
           "legacyHooks": []
         },
@@ -9682,6 +10115,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-range-output-min-width",
+          "property": "min-width",
+          "part": "output",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-height-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-range-output-opacity-disabled",
           "property": "opacity",
           "part": "output",
@@ -9887,6 +10330,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-range-output-range-one-min-width",
+          "property": "min-width",
+          "part": "output-range-one",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-height-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-range-output-range-one-opacity-disabled",
           "property": "opacity",
           "part": "output-range-one",
@@ -9928,7 +10381,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 1px var(--al-semantic-color-border-danger)"
+            "0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)"
           ],
           "legacyHooks": []
         },
@@ -9941,7 +10394,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -10004,7 +10457,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 1px var(--al-semantic-color-border-danger)"
+            "0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)"
           ],
           "legacyHooks": []
         },
@@ -10017,7 +10470,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -10101,7 +10554,7 @@
           "part": "tooltip-wrapper",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))"
+            "var(--al-recipe-typography-code-xs-font-family, var(--al-semantic-typography-font-family-mono))"
           ],
           "legacyHooks": []
         },
@@ -10111,7 +10564,7 @@
           "part": "tooltip-wrapper",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))"
+            "var(--al-recipe-typography-code-xs-font-size, var(--al-semantic-typography-font-size-xs))"
           ],
           "legacyHooks": []
         },
@@ -10121,7 +10574,17 @@
           "part": "tooltip-wrapper",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))"
+            "var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-range-tooltip-wrapper-height",
+          "property": "height",
+          "part": "tooltip-wrapper",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-sm)"
           ],
           "legacyHooks": []
         },
@@ -10131,7 +10594,7 @@
           "part": "tooltip-wrapper",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -10141,8 +10604,17 @@
           "part": "tooltip-wrapper",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))",
-            "var(--al-semantic-typography-line-height-xs)"
+            "var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-range-tooltip-wrapper-min-width",
+          "property": "min-width",
+          "part": "tooltip-wrapper",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
           ],
           "legacyHooks": []
         },
@@ -10153,6 +10625,16 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-effect-box-shadow)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-range-tooltip-wrapper-width",
+          "property": "width",
+          "part": "tooltip-wrapper",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-sm)"
           ],
           "legacyHooks": []
         }
@@ -11629,6 +12111,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-stepper-item-content-max-width",
+          "property": "max-width",
+          "part": "content",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-3xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-stepper-item-counter-background",
           "property": "background-color",
           "part": "counter",
@@ -11733,6 +12225,36 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-color-content-on-secondary)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-counter-height",
+          "property": "height",
+          "part": "counter",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-counter-max-width",
+          "property": "max-width",
+          "part": "counter",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-counter-min-width",
+          "property": "min-width",
+          "part": "counter",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
           ],
           "legacyHooks": []
         },
@@ -11857,6 +12379,26 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-stepper-item-hr-height",
+          "property": "height",
+          "part": "hr",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-width)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-hr-width",
+          "property": "width",
+          "part": "hr",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-8xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-stepper-item-icon-gap",
           "property": "gap",
           "part": "icon",
@@ -11905,6 +12447,32 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-vertical-hr-height",
+          "property": "height",
+          "part": "hr",
+          "variants": [
+            "vertical"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-2xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-vertical-hr-width",
+          "property": "width",
+          "part": "hr",
+          "variants": [
+            "vertical"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-width)"
           ],
           "legacyHooks": []
         }
@@ -12014,7 +12582,7 @@
           "fallbackKind": "recipe",
           "fallbacks": [
             "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
-            "var(--al-semantic-typography-font-weight-medium)"
+            "var(--al-recipe-typography-body-sm-medium-font-weight, var(--al-semantic-typography-font-weight-medium))"
           ],
           "legacyHooks": []
         },
@@ -12045,7 +12613,8 @@
           "property": "letter-spacing",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-sm-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -12576,6 +13145,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-table-select-cell-width",
+          "property": "width",
+          "part": "select-cell",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-height)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-table-sort-button-color-hover",
           "property": "color",
           "part": "sort-button",
@@ -12674,6 +13253,32 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-border-width)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-tabs-header-after-width-scrollable",
+          "property": "width",
+          "part": "header-after",
+          "states": [
+            "scrollable"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(100% + 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-tabs-header-width-scrollable",
+          "property": "width",
+          "part": "header",
+          "states": [
+            "scrollable"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(100% - 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)))"
           ],
           "legacyHooks": []
         }
@@ -12910,9 +13515,9 @@
         {
           "name": "--al-component-text-block-letter-spacing",
           "property": "letter-spacing",
-          "fallbackKind": "semantic",
+          "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-semantic-typography-letter-spacing-normal)"
+            "var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -13139,8 +13744,7 @@
           "part": "input",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))",
-            "var(--al-textarea-line-height, var(--al-semantic-typography-line-height-sm))"
+            "var(--al-textarea-line-height, var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height)))"
           ],
           "legacyHooks": [
             "--al-textarea-line-height"
@@ -13235,7 +13839,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 1px var(--al-semantic-color-border-danger)"
+            "0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)"
           ],
           "legacyHooks": []
         },
@@ -13248,7 +13852,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -13445,6 +14049,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-time-selector-list-button-border-radius",
+          "property": "border-radius",
+          "part": "button",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-radius-pill)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-time-selector-list-button-color",
           "property": "color",
           "part": "button",
@@ -13514,6 +14128,16 @@
           "fallbackKind": "recipe",
           "fallbacks": [
             "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-time-selector-list-button-min-width",
+          "property": "min-width",
+          "part": "button",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-7xl)"
           ],
           "legacyHooks": []
         },
@@ -13623,6 +14247,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-time-selector-list-inner-min-height",
+          "property": "min-height",
+          "part": "inner",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-height-7xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-time-selector-list-list-gap",
           "property": "gap",
           "part": "list",
@@ -13639,6 +14273,15 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs) 0"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-time-selector-list-max-width",
+          "property": "max-width",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-8xl)"
           ],
           "legacyHooks": []
         },
@@ -13775,7 +14418,7 @@
           "property": "font-family",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))"
+            "var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))"
           ],
           "legacyHooks": []
         },
@@ -13784,8 +14427,7 @@
           "property": "font-size",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))",
-            "var(--al-semantic-typography-font-size-xs)"
+            "var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))"
           ],
           "legacyHooks": []
         },
@@ -13794,8 +14436,8 @@
           "property": "font-weight",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
-            "var(--al-semantic-typography-font-weight-medium)"
+            "var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-xs-medium-font-weight, var(--al-semantic-typography-font-weight-medium))"
           ],
           "legacyHooks": []
         },
@@ -13804,7 +14446,8 @@
           "property": "letter-spacing",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-xs-medium-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
           ],
           "legacyHooks": []
         },
@@ -13813,7 +14456,19 @@
           "property": "line-height",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
+            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-toast-padding-inline-end-dismissible",
+          "property": "padding-inline-end",
+          "states": [
+            "dismissible"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(var(--al-semantic-space-2xs) + var(--al-semantic-size-height))"
           ],
           "legacyHooks": []
         },
@@ -14180,7 +14835,7 @@
           "property": "font-family",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))"
+            "var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))"
           ],
           "legacyHooks": []
         },
@@ -14189,8 +14844,7 @@
           "property": "font-size",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))",
-            "var(--al-semantic-typography-font-size-xs)"
+            "var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))"
           ],
           "legacyHooks": []
         },
@@ -14199,8 +14853,8 @@
           "property": "font-weight",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
-            "var(--al-semantic-typography-font-weight-bold)"
+            "var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))",
+            "var(--al-recipe-typography-body-xs-bold-font-weight, var(--al-semantic-typography-font-weight-bold))"
           ],
           "legacyHooks": []
         },
@@ -14209,7 +14863,8 @@
           "property": "letter-spacing",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))"
+            "var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))",
+            "var(--al-recipe-typography-body-xs-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-loose))"
           ],
           "legacyHooks": []
         },
@@ -14218,7 +14873,7 @@
           "property": "line-height",
           "fallbackKind": "recipe",
           "fallbacks": [
-            "var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))"
+            "var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))"
           ],
           "legacyHooks": []
         },
