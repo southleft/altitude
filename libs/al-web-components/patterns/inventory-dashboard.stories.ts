@@ -128,10 +128,10 @@ export const Default = {
     docs: {
       description: {
         story:
-          'Page shell: `<html lang="en" data-al-mode="light">` (the stylesheet\'s `:root` is dark, and `<al-theme>` paints no box, ' +
+          'Page shell: `<html lang="en" data-al-color-scheme="light">` (the stylesheet\'s `:root` is dark, and `<al-theme>` paints no box, ' +
           'so the mode on `<html>` is what paints the page), `css/main.css` then the design system\'s own bundle, `project/<id>.css`, ' +
           '`<script>window.alAutoRegistry = true;</script>` inline in `<head>`, one import per element used, `registerIcons()` for ' +
-          'the glyphs, and `<al-theme mode="light">` around this markup. The shell grid\'s first track is `auto`, so it is as wide as ' +
+          'the glyphs, and `<al-theme color-scheme="light">` around this markup. The shell grid\'s first track is `auto`, so it is as wide as ' +
           'the nav (256px, or the 64px rail); the second is `minmax(0, 1fr)`, so the wide table scrolls inside `main`. ' +
           'Your script owns what markup cannot: re-sort `data` on `onTableSort` (lowest stock first is the initial order), enable the ' +
           'bulk actions and update the live count from `onTableRowSelect` / `onTableSelectAll` (`selectedRowKeys`), re-query on ' +

@@ -6,7 +6,7 @@
  *
  * Built from the library's own components (al-drawer, al-select, al-button),
  * and it changes nothing but the attributes a consumer would set: `mode` and
- * the axes on the shell's `<al-theme data-brand-host>`, `data-al-mode` on
+ * the axes on the shell's `<al-theme data-brand-host>`, `data-al-color-scheme` on
  * <html>. The design system is the stylesheet a page loads, so choosing one
  * navigates to that system's site rather than swapping an attribute.
  *
@@ -140,21 +140,32 @@ const systems = PROJECTS.map((candidate) => ({
     }
   };
 
-  /** Set or remove one axis on the shell host; the unset value removes the attribute. */
+  /**
+   * Set or remove one axis on the shell host; the unset value removes the attribute.
+   * The `data-al-<axis>` mirror is written too: Shell.astro serializes it beside the
+   * prop so the first paint is already themed, and <al-theme> does not clear a mirror
+   * it never set, so removing only the prop on a later page left the server's value
+   * (Density → Default stayed compact after a reload).
+   */
   const applyAxis = (axis: Axis, value: string | null | undefined) => {
     if (!host) return;
     const v = value ?? projectDefaults[axis];
-    if (!v || v === UNSET[axis]) host.removeAttribute(axis);
-    else host.setAttribute(axis, v);
+    if (!v || v === UNSET[axis]) {
+      host.removeAttribute(axis);
+      host.removeAttribute(`data-al-${axis}`);
+    } else {
+      host.setAttribute(axis, v);
+      host.setAttribute(`data-al-${axis}`, v);
+    }
   };
 
   const applyMode = (mode: 'light' | 'dark') => {
-    root.dataset.alMode = mode;
+    root.dataset.alColorScheme = mode;
     if (mode === 'dark') root.dataset.theme = 'dark';
     else delete root.dataset.theme;
     document
       .querySelectorAll<HTMLElement>('[data-brand-host], [data-follow-mode]')
-      .forEach((el) => el.setAttribute('mode', mode));
+      .forEach((el) => el.setAttribute('color-scheme', mode));
     const label = document.querySelector<HTMLElement>('[data-theme-label]');
     if (label) label.textContent = mode.toUpperCase();
     const toggle = document.querySelector<HTMLElement & { isChecked: boolean }>('[data-theme-toggle]');

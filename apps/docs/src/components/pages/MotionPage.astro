@@ -294,7 +294,7 @@ const TIERS = [
 
     `mode` IS SET, AND MUST STAY SET. A bare `<al-theme>` is a full recipe:
     every axis it does not name resets to its default, not to the ancestor's
-    value (`mode` defaults to `light` and is mirrored as `data-al-mode`,
+    value (`mode` defaults to `light` and is mirrored as `data-al-color-scheme`,
     theme.ts `updated()`; the same reset rule is asserted for `contrast` in
     scripts/verify-contrast-axis.mjs). Without this attribute the scope was a
     LIGHT island inside the dark shell: the content colour resolved to light ink (#1d1d1a)
@@ -305,7 +305,7 @@ const TIERS = [
     host; `data-follow-mode` hands it to the theme switch in Shell.astro,
     which re-asserts the visitor's stored preference on both hosts together.
   -->
-  <al-theme data-motion-scope mode={project.defaultMode} data-follow-mode>
+  <al-theme data-motion-scope color-scheme={project.defaultMode} data-follow-mode>
     <div class="page page--continued">
       <div class="probe" data-motion-probe>
         <div class="micro probe__head">RESOLVED AT THIS ELEMENT, RIGHT NOW</div>
@@ -429,8 +429,8 @@ const TIERS = [
             <al-button variant="tertiary" size="sm" class="demo__replay" data-css-toggle>Toggle</al-button>
           </div>
           <div class="demo__code">
-            <pre data-al-mode="dark" class="code">{SCSS_SAMPLE}</pre>
-            <pre data-al-mode="dark" class="code">{CSS_SAMPLE}</pre>
+            <pre data-al-color-scheme="dark" class="code">{SCSS_SAMPLE}</pre>
+            <pre data-al-color-scheme="dark" class="code">{CSS_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
@@ -725,7 +725,7 @@ const TIERS = [
         is <em>not</em> read as "motion is fine", because an unthemed element resolves to the
         un-zeroed <code>:root</code> default whatever the reader asked their OS for.
       </p>
-      <pre data-al-mode="dark" class="code">{REDUCED_SAMPLE}</pre>
+      <pre data-al-color-scheme="dark" class="code">{REDUCED_SAMPLE}</pre>
 
       <div class="section-rule">
         <span>USING IT</span>
@@ -748,7 +748,7 @@ const TIERS = [
               animation rather than a CSS class, so there is no window in which settled content
               flashes before the animation starts — and nothing to un-hide if JS never runs.
             </p>
-            <pre data-al-mode="dark" class="code">{CONTROLLER_SAMPLE}</pre>
+            <pre data-al-color-scheme="dark" class="code">{CONTROLLER_SAMPLE}</pre>
           </div>
           <div>
             <div class="micro usage__head">FROM ANY JAVASCRIPT</div>
@@ -757,7 +757,7 @@ const TIERS = [
               <code>animatePreset()</code> is its single-element complement, using the same timing
               grammar so the axis governs both identically.
             </p>
-            <pre data-al-mode="dark" class="code">{RUN_SAMPLE}</pre>
+            <pre data-al-color-scheme="dark" class="code">{RUN_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
@@ -769,7 +769,7 @@ const TIERS = [
         be separate elements: clipping the mover itself would move the clip region along with it and
         reveal nothing.
       </p>
-      <pre data-al-mode="dark" class="code">{TEXT_REVEAL_SAMPLE}</pre>
+      <pre data-al-color-scheme="dark" class="code">{TEXT_REVEAL_SAMPLE}</pre>
     </div>
   </al-theme>
 </Shell>

@@ -274,7 +274,7 @@ export const TOOLS = [
         'object attribute that is not valid JSON, a boolean attribute written ="false" (which most ' +
         'components read as TRUE), and a deprecated element or attribute. On a whole page ' +
         'it also checks the theming setup: an <al-theme> host, the design-system stylesheet ' +
-        '(project/<id>.css) and data-al-mode on <html>. Pass inline `markup`, or a `path` to a file or ' +
+        '(project/<id>.css) and data-al-color-scheme on <html>. Pass inline `markup`, or a `path` to a file or ' +
         'directory to scan. Each violation carries a stable `code`, a `severity` and a concrete `fix`: ' +
         'repair every ERR_* until `errorCount` is 0, then read the WARN_* entries — not a gate, but most ' +
         'name a defect the browser will show. Run this on anything you generated from an attribute table ' +
@@ -305,7 +305,7 @@ export const TOOLS = [
         'altitude_resolve_token instead: this tool is a substring filter and will not choose between ' +
         'weak, @ (the unsuffixed default), strong and stronger for you. ' +
         'With no filters you get the resolved default build: the altitude system in DARK mode, because ' +
-        'dark is what every design system\'s stylesheet declares on :root (light is the [data-al-mode=' +
+        'dark is what every design system\'s stylesheet declares on :root (light is the [data-al-color-scheme=' +
         '"light"] block). Add `tier` (1 primitive, never read; 2 semantic, what to use; 3 recipe slots, ' +
         'assign never read; 4 generated --al-component-* hooks with component/part/variants/states), `brand` or ' +
         '`mode` to query the source tree instead and see ' +

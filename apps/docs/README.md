@@ -94,7 +94,7 @@ than silently shadowed — see `RESERVED_SEGMENTS` in `src/lib/projects.mjs`.
 
 Every page links `project/<id>.css` — the project's **id**, not its `brand`
 (`src/layouts/Shell.astro`) — and wraps the shell in
-`<al-theme data-al-project="<id>" mode>`. That stylesheet is a build output of
+`<al-theme data-al-theme="<id>" mode>`. That stylesheet is a build output of
 `libs/al-web-components/styles/tokens-config.v5.mjs` (§ 4, "PER-PROJECT
 BUNDLES"), one per entry in its `brands` array and named after the brand, and
 `scripts/copy-brand-assets.mjs` copies every one into `public/project/`. So a new
@@ -109,10 +109,10 @@ brand may override is the rest of that document. Each site's Tokens page
 lists the properties its system changes relative to the reference system,
 compared mode for mode.
 
-Why `data-al-project` sits on the theme host: Astro appends its bundled CSS,
+Why `data-al-theme` sits on the theme host: Astro appends its bundled CSS,
 `main.css` included, after everything in `<head>`, and both files declare their
 tokens on `:root` at the same specificity, so on `:root` main.css would win.
-The bundle also declares them on `[data-al-project='<id>']`, and the nearest
+The bundle also declares them on `[data-al-theme='<id>']`, and the nearest
 declaration wins regardless of source order. The comment above the `<link>` in
 `Shell.astro` has the detail.
 
@@ -166,7 +166,7 @@ coverage gate, so **using a component on the site is what earns it a docs page**
 | --- | --- | --- |
 | `pnpm run gate:docs` | the scope is honest against the product, every component in the manifest has a page, every project's scope resolves, the install line names a real workspace package, every pattern uses only declared elements and attributes, no machine artifact names an element no manifest declares, and status.json accessibility agrees with the panels | no |
 | `pnpm run gate:docs-generalises` | a throwaway third project gets a complete, correctly scoped, correctly branded site — and no project id is typed in this app's source | no |
-| `pnpm run gate:docs-panels` | the built output leaks no Figma decoy keys, internal paths or tool names; every status panel states data or a reason; every rendered status and display state matches the engine, with no "1:1" over zero compared facts and no deep link to a set the file lacks; status.json and llms-a11y.txt re-derive to the panels' facts; every page carries its own `<al-theme data-al-project="<id>">` host; and every in-site link the chrome writes resolves | yes |
+| `pnpm run gate:docs-panels` | the built output leaks no Figma decoy keys, internal paths or tool names; every status panel states data or a reason; every rendered status and display state matches the engine, with no "1:1" over zero compared facts and no deep link to a set the file lacks; status.json and llms-a11y.txt re-derive to the panels' facts; every page carries its own `<al-theme data-al-theme="<id>">` host; and every in-site link the chrome writes resolves | yes |
 | `pnpm run gate:guidance` | every guidance citation still resolves, checked on the built pages | yes |
 
 ## Layout

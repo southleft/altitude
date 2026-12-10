@@ -14035,6 +14035,49 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-toggle-button-background-content-padding-inline",
+          "property": "padding-inline",
+          "part": "content",
+          "variants": [
+            "background"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(var(--al-semantic-space-sm) + var(--al-semantic-space-xs))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-toggle-button-background-small-content-min-width",
+          "property": "min-width",
+          "part": "content",
+          "variants": [
+            "background",
+            "small"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(var(--al-toggle-button-height, var(--al-semantic-size-height-sm)) + 2 * var(--al-semantic-space-sm))"
+          ],
+          "legacyHooks": [
+            "--al-toggle-button-height"
+          ]
+        },
+        {
+          "name": "--al-component-toggle-button-background-small-content-padding-inline",
+          "property": "padding-inline",
+          "part": "content",
+          "variants": [
+            "background",
+            "small"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-space-sm)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-toggle-button-border-radius",
           "property": "border-radius",
           "fallbackKind": "semantic",

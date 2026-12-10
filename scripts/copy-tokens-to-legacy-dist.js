@@ -4,9 +4,10 @@
  *
  * After T6.2 swaps `build:tokens` to run the v5 pipeline, the rest of the
  * webpack/Vite build chain still references `styles/dist/` for the legacy
- * CSS/SCSS paths (theme-switcher.ts imports
- * `../../styles/dist/scss/theme/tokens-dark.scss`). Mirror the v5 dist into
- * the legacy dist so existing import paths keep resolving.
+ * CSS/SCSS paths (theme-switcher.ts imported its legacy token sheets from
+ * there until 2026-12-10; `styles/dist/tokens.json` and `axes.json` are still
+ * read from it). Mirror the v5 dist into the legacy dist so existing import
+ * paths keep resolving.
  *
  * Once T6.1's downstream codemod removes every direct `styles/dist/`
  * import, this script — and the dual dist — can be deleted.

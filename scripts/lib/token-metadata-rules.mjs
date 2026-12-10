@@ -230,7 +230,7 @@ const semanticColourRules = () => {
   const r = {
     'semantic.color.background':
       `Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). ` +
-      'background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-mode at any depth. ' +
+      'background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-color-scheme at any depth. ' +
       'The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar.',
     'semantic.color.content':
       `Tier-2 text and icon colour on the neutral ladder, ${LADDER}. content.@ is body copy, content.weak secondary text.`,
@@ -345,7 +345,7 @@ export const FAMILY_USAGE_RULES = {
   'typography.preset.display-lg': typographyPreset(48),
 
   // ---- v2 inverse colours (tier-2/theme/<scheme>/colors.json), the last v2 colour file ----
-  'theme.color.background': 'LEGACY (v2) inverse fill: inverse-default and inverse-strong only, kept so v2 consumers keep working and removed in the v3 release (#111). v3 has no inverse role (decision no-inverse-tokens): give the region the other colour scheme (data-al-mode) and read semantic.color.background.',
+  'theme.color.background': 'LEGACY (v2) inverse fill: inverse-default and inverse-strong only, kept so v2 consumers keep working and removed in the v3 release (#111). v3 has no inverse role (decision no-inverse-tokens): give the region the other colour scheme (data-al-color-scheme) and read semantic.color.background.',
   'theme.color.border': 'LEGACY (v2) inverse border: inverse-default only, removed in #111. Give the region the other colour scheme and read semantic.color.border.',
   'theme.color.content': 'LEGACY (v2) inverse ink: inverse-default and inverse-strong only, removed in #111. Give the region the other colour scheme and read semantic.color.content.',
 

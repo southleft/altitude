@@ -167,7 +167,7 @@ describe('al-segmented-bar', () => {
     let theme!: HTMLElement;
     const el = await allocation({}, 640, (chart) => {
       theme = document.createElement('al-theme');
-      theme.setAttribute('mode', 'dark');
+      theme.setAttribute('color-scheme', 'dark');
       theme.append(chart);
       return theme;
     });
@@ -178,7 +178,7 @@ describe('al-segmented-bar', () => {
     // to measure again.
     theme.style.setProperty('--al-semantic-color-content', 'var(--al-primitive-color-neutral-light-800)');
     theme.style.setProperty('--al-semantic-color-content-on-secondary', 'var(--al-primitive-color-neutral-light-0)');
-    theme.setAttribute('mode', 'light');
+    theme.setAttribute('color-scheme', 'light');
     await frame();
     await settle(el);
     await frame();

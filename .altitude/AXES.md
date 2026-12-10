@@ -54,7 +54,7 @@ reduced-motion+strong-contrast) without touching a single brand file.
 ## 2. Six axes, all token-driven — and orthogonal, not combinatorial
 
 All six `<al-theme>` axes are now DTCG tokens. `brand` and `mode` were already
-token bundles (the per-project stylesheet, `[data-al-mode]`). Since
+token bundles (the per-project stylesheet, `[data-al-color-scheme]`). Since
 2026-10 the other four — `density`, `contrast`, `motion`, `shape` — are too:
 the literal declarations that used to be hand-written in
 `components/theme/theme.scss` now come from **mode files**, and theme.scss
@@ -93,7 +93,7 @@ against the dark `:root` sources and writes:
 
 | Output | What it is |
 |---|---|
-| `styles/dist-v5/css/project/<id>.css` (each project bundle) | The `[data-al-<axis>='…']` rules for all four axes, after the `[data-al-mode]` blocks. Until 2026-12-07 density, motion and shape were `:host([…])` partials loaded by theme.scss; they worked only on an `<al-theme>` and were serialized into its DSD template. |
+| `styles/dist-v5/css/project/<id>.css` (each project bundle) | The `[data-al-<axis>='…']` rules for all four axes, after the `[data-al-color-scheme]` blocks. Until 2026-12-07 density, motion and shape were `:host([…])` partials loaded by theme.scss; they worked only on an `<al-theme>` and were serialized into its DSD template. |
 | `styles/dist-v5/axes.json` → `styles/dist/axes.json` → published `dist/css/axes.json` (`@southleft/al-web-components/axes.json`) | The manifest: per axis, its modes, the default, every token's resolved value in every mode (CSS name, DTCG path, `$type`, whether it is emitted), and the exact rules emitted. Baselined by `.altitude/baselines/tokens/snapshot.json`. |
 
 What a mode file cannot say — which selector a mode is written under, and in
@@ -103,7 +103,7 @@ load-bearing (§2.2). The table today:
 | Axis | Rules, in source order | Default mode emits |
 |---|---|---|
 | density | `[data-al-density='default']`, `[data-al-density='compact']`, `[data-al-density='comfortable']` | the `:root` ladder, as an explicit reset |
-| contrast | document rules in every project bundle (§2.5): `:where([data-al-contrast='weak'\|'strong']) [data-al-mode]`, `[data-al-contrast='default']`, `[data-al-contrast='weak']`, `[data-al-contrast='strong']` | nothing — the colour scheme is the default; `default` is an explicit reset |
+| contrast | document rules in every project bundle (§2.5): `:where([data-al-contrast='weak'\|'strong']) [data-al-color-scheme]`, `[data-al-contrast='default']`, `[data-al-contrast='weak']`, `[data-al-contrast='strong']` | nothing — the colour scheme is the default; `default` is an explicit reset |
 | motion | `[data-al-motion='default']` (and the deprecated alias `[data-al-motion='full']`), `[data-al-motion='reduced']`, `[data-al-motion='expressive']`, then `@media (prefers-reduced-motion: reduce) :root, [data-al-motion]` (reduced's durations only) | `default` |
 | shape | `[data-al-shape='default']`, `[data-al-shape='sharp']`, `[data-al-shape='pill']` | role tokens back to `initial` (absent, §2.3), or to the project's own value where a brand sets one |
 
@@ -268,7 +268,7 @@ CSS text and it is wrong: a browser resolves an INHERITED custom property's
 `var()` reference ONCE, at the element that declares it — `:root` — and what
 inherits down the tree is the already-resolved VALUE, not a live formula
 that re-evaluates per descendant. Every brand's scope (then
-`<al-theme brand="x">`; today a `[data-al-project="x"]` subtree, which hits the
+`<al-theme brand="x">`; today a `[data-al-theme="x"]` subtree, which hits the
 same rule) would therefore inherit `:root`'s own (altitude) resolution of
 `--al-theme-border-radius`, silently discarding the brand's own override.
 
@@ -328,7 +328,7 @@ borders in `currentColor`; that mode was removed with no replacement (owner
 decision: match Mortar exactly), and disabled content stays at 0.4.
 
 **Emitted into every project bundle,** like every axis since #117. Contrast
-was the first: the rungs it moves are declared by the bundle's `[data-al-mode]`
+was the first: the rungs it moves are declared by the bundle's `[data-al-color-scheme]`
 blocks, and a document rule on an element beats that element's own `:host`
 rules, so a `:host([contrast])` rule would be inert on any theme host carrying a
 mode (measured 2026-11-29 for the old `more` mode). Its rules live in
@@ -341,7 +341,7 @@ Every scheme block therefore also declares `--al-scheme-color-background`,
 `-weak` and `-strong` (the colour scheme's own rungs), and the rules alias
 those. Rule order and selectors, all (0,1,0) so an element's own value wins:
 
-1. `:where([data-al-contrast='weak'|'strong']) [data-al-mode]` re-asserts the
+1. `:where([data-al-contrast='weak'|'strong']) [data-al-color-scheme]` re-asserts the
    window inside a nested scheme region, in that region's values.
 2. `[data-al-contrast='default']` resets to the scheme's own rungs.
 3. `[data-al-contrast='weak']`, `[data-al-contrast='strong']`.

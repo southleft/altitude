@@ -39,6 +39,23 @@ const RENAME_MAP = process.env.AL_TOKENS_RENAME_MAP
   ? path.resolve(process.env.AL_TOKENS_RENAME_MAP)
   : path.join(REPO_ROOT, '.altitude/token-rename-map.json');
 
+/*
+ * The two document attributes that are not axes files: the colour scheme
+ * (`tier-02-semantic/color-scheme/`) and the theme, the design system whose
+ * bundle this is (`tier-01-primitive/theme/`). Renamed 2026-12-10 to match
+ * those folders (lore decision/scheme-and-theme-attributes). Each selector is
+ * emitted under the new name AND the v2 name in one rule, so markup written
+ * with `data-al-mode` / `data-al-project` keeps working through v3 at the
+ * same specificity; the v2 names go in v4, as the --al-theme-* tokens do.
+ */
+const SCHEME_ATTR = 'data-al-color-scheme';
+const THEME_ATTR = 'data-al-theme';
+const LEGACY_SCHEME_ATTR = 'data-al-mode';
+const LEGACY_THEME_ATTR = 'data-al-project';
+const schemeIs = (scheme) => `[${SCHEME_ATTR}='${scheme}'], [${LEGACY_SCHEME_ATTR}='${scheme}']`;
+const anyScheme = `:is([${SCHEME_ATTR}], [${LEGACY_SCHEME_ATTR}])`;
+const themeIs = (id) => `[${THEME_ATTR}='${id}'], [${LEGACY_THEME_ATTR}='${id}']`;
+
 const themePrefix = 'al';
 const themeFontWeightRegular = '400';
 const themeFontWeightMedium = '500';
@@ -416,7 +433,7 @@ function renderRule(pairs, { selector = ':root', layer = null } = {}) {
 //    token has moved keeps being emitted, with the SAME value text as its
 //    successor, beside it in the same block. Same text, not `var(new)`: the
 //    project bundle's mode blocks restate only declarations whose text differs
-//    between modes, so an alias would not flip inside a nested data-al-mode.
+//    between modes, so an alias would not flip inside a nested data-al-color-scheme.
 //    A legacy name is skipped while its v2 token still exists (no duplicates).
 //
 // 3. COMPOSED COLOURS. A colour carrying
@@ -517,7 +534,7 @@ function emitPairs(dictionary, options, { spaceToRem, breakpoints }) {
         // and shadow casts) is written as the TEXT its target is written as,
         // never var(target): the mode blocks restate only declarations whose
         // text differs, and a var() chain declared on :root would resolve
-        // there and not flip inside a nested data-al-mode (the legacy names
+        // there and not flip inside a nested data-al-color-scheme (the legacy names
         // follow the same rule, above). A target that is not itself a whole
         // alias (a composed colour) is written as its resolved value.
         if (token.path[0] === 'semantic' && token.path[1] === 'color') {
@@ -891,7 +908,7 @@ const AXES = [
     // no default mode file.
     //
     // A DOCUMENT axis, not a host one. The rungs it moves are declared by the
-    // bundle's `[data-al-mode]` blocks, and a document rule on an element beats
+    // bundle's `[data-al-color-scheme]` blocks, and a document rule on an element beats
     // that element's own `:host` rules, so a `:host([contrast])` rule would be
     // inert on any theme host that carries a mode. The rules below go into
     // every project bundle instead, AFTER the mode blocks, keyed on
@@ -1174,7 +1191,7 @@ async function buildAxes({ baseSources }) {
       };
     });
 
-    // The window axis also re-asserts each mode on any `[data-al-mode]` element
+    // The window axis also re-asserts each mode on any `[data-al-color-scheme]` element
     // inside the region (the mode block re-declares the owned rungs there) and
     // gives `default` an explicit reset. Re-assertions come FIRST and every
     // selector is (0,1,0), so an element's own data-al-contrast always wins.
@@ -1183,7 +1200,7 @@ async function buildAxes({ baseSources }) {
     const rules = !spec.rebindsWithinColorScheme
       ? hostRules
       : [
-          ...hostRules.map((r) => ({ ...r, selector: `:where(${r.selector}) [data-al-mode]` })),
+          ...hostRules.map((r) => ({ ...r, selector: `:where(${r.selector}) ${anyScheme}` })),
           {
             mode: 'default',
             selector: `[data-al-${spec.axis}='default']`,
@@ -1269,7 +1286,7 @@ async function buildAxes({ baseSources }) {
   // no mode of this axis: the slot then resolves in that island's values.
   // Known limit, as in Mortar: two different modes of this axis nested above
   // one island resolve by source order.
-  const islands = ['[data-al-mode]', ...AXES.map((a) => `[data-al-${a.axis}]`)].join(', ');
+  const islands = [`[${SCHEME_ATTR}]`, `[${LEGACY_SCHEME_ATTR}]`, ...AXES.map((a) => `[data-al-${a.axis}]`)].join(', ');
   for (const [axis, spec] of Object.entries(recipeAxes(DTCG))) {
     const docs = {};
     for (const mode of spec.modes) docs[mode] = JSON.parse(await fs.readFile(recipeAxisFile(axis, mode, DTCG), 'utf8'));
@@ -1650,7 +1667,7 @@ async function build() {
   //     it is made of — the same rule the host partials follow.
   //
   //     Shape, and why:
-  //       :root, [data-al-project='<id>']
+  //       :root, [data-al-theme='<id>']
   //                                the DEFAULT mode in full. Dark at :root,
   //                                because that is what main.css has always
   //                                baked into :root and this must not move the
@@ -1661,12 +1678,12 @@ async function build() {
   //                                brand axis used to provide and which dropping
   //                                it would otherwise have cost. Load both
   //                                bundles and each subtree marked
-  //                                `data-al-project` resolves its own system;
+  //                                `data-al-theme` resolves its own system;
   //                                `:root` belongs to whichever loaded last, so
   //                                a two-system page marks both subtrees
   //                                explicitly rather than relying on order.
-  //       [data-al-mode='light']   only the properties that differ by mode.
-  //       [data-al-mode='dark']    the same delta, re-asserted, so a dark scope
+  //       [data-al-color-scheme='light']   only the properties that differ by mode.
+  //       [data-al-color-scheme='dark']    the same delta, re-asserted, so a dark scope
   //                                nested INSIDE a light one resolves back —
   //                                without it, scoping would only work one way.
   //
@@ -1698,15 +1715,15 @@ async function build() {
     const parts = [
       `/* ${project} — generated by styles/tokens-config.v5.mjs. Do not edit directly.
 ` +
-        `   One design system, both modes. Set data-al-mode on any element to scope a mode,
+        `   One design system, both colour schemes. Set data-al-color-scheme on any element to scope one,
 ` +
         `   and data-al-contrast (weak | default | strong) to slide its surface window. */
 `,
-      renderRule(withCopies([...base]), { selector: `:root, [data-al-project='${project}']` }),
+      renderRule(withCopies([...base]), { selector: `:root, ${themeIs(project)}` }),
     ];
     for (const t of themes) {
       const delta = modeDelta(t);
-      if (delta.length) parts.push(renderRule(withCopies(delta), { selector: `[data-al-mode='${t}']` }));
+      if (delta.length) parts.push(renderRule(withCopies(delta), { selector: schemeIs(t) }));
     }
     for (const axis of documentAxes) {
       for (const rule of axis.rules) {

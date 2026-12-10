@@ -29,7 +29,7 @@ import SectionHeader from './SectionHeader.astro';
 
     <div class="sl-pg-grid">
       <!-- Controls: the "token editor" -->
-      <form class="sl-terminal sl-pg-editor" id="pg-editor" data-al-mode="dark" aria-label="Design token controls">
+      <form class="sl-terminal sl-pg-editor" id="pg-editor" data-al-color-scheme="dark" aria-label="Design token controls">
         <div class="sl-terminal__bar" aria-hidden="true">
           <span class="sl-terminal__dot sl-terminal__dot--1"></span>
           <span class="sl-terminal__dot sl-terminal__dot--2"></span>
@@ -96,14 +96,14 @@ import SectionHeader from './SectionHeader.astro';
           <button type="button" id="pg-reset" class="sl-pg-reset al-u-theme-typography-body-xs">↺ reset to system defaults</button>
 
           <div class="sl-pg-apply">
-            <button data-al-mode="light" type="button" id="pg-apply" class="sl-pg-apply-btn al-u-theme-typography-body-sm">⚡ apply to the whole site</button>
+            <button data-al-color-scheme="light" type="button" id="pg-apply" class="sl-pg-apply-btn al-u-theme-typography-body-sm">⚡ apply to the whole site</button>
             <p class="al-u-theme-typography-body-xs">Yes, really — accent, radius, space, and mode write straight onto this page's live theme scope. Your changes stick until you reset them.</p>
           </div>
         </div>
       </form>
 
       <!-- Preview: the "product" -->
-      <div class="sl-pg-stage" id="pg-stage" data-pg-mode="dark" data-al-mode="dark">
+      <div class="sl-pg-stage" id="pg-stage" data-pg-mode="dark" data-al-color-scheme="dark">
         <div class="sl-pg-app">
           <div class="sl-pg-app-bar">
             <span class="sl-pg-dot" aria-hidden="true"></span>
@@ -166,7 +166,7 @@ import SectionHeader from './SectionHeader.astro';
               placeholder="neon tokyo rain"
               class="sl-pg-act2-input"
             />
-            <button data-al-mode="light" type="submit" class="sl-pg-apply-btn al-u-theme-typography-body-sm">derive ↵</button>
+            <button data-al-color-scheme="light" type="submit" class="sl-pg-apply-btn al-u-theme-typography-body-sm">derive ↵</button>
           </div>
           <div class="sl-pg-act2-chips" id="acttwo-chips">
             {
@@ -241,7 +241,7 @@ import SectionHeader from './SectionHeader.astro';
         stage.style.setProperty('--pg-wdth', wdth);
         stage.setAttribute('data-pg-mode', mode);
         // The preview renders in its own scheme: --pg-* read semantic tokens.
-        stage.setAttribute('data-al-mode', mode);
+        stage.setAttribute('data-al-color-scheme', mode);
         if (wdthOut) wdthOut.textContent = wdth;
 
         readout.textContent = `// --sl-accent: ${accentKey} · radius: ${radius} · space: ${spaceKey} · mode: ${mode === 'dark' ? 'ink' : 'paper'} · wdth: ${wdth}`;
@@ -302,7 +302,7 @@ import SectionHeader from './SectionHeader.astro';
         else if (spaceKey === 'comfy') themeHost.setAttribute('density', 'comfortable');
         else themeHost.removeAttribute('density');
 
-        themeHost.setAttribute('mode', mode);
+        themeHost.setAttribute('color-scheme', mode);
         try {
           localStorage.setItem('sl-mode', mode);
         } catch {

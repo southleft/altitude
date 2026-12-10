@@ -94,7 +94,7 @@ Semantic tokens are the public variable API.
 - **A semantic colour aliases a primitive directly, per scheme.** The bundle's
   mode blocks restate only declarations whose text differs between modes, so a
   token that aliases another semantic token does not flip inside a nested
-  `data-al-mode` subtree (measured; see `TOKENS.md`).
+  `data-al-color-scheme` subtree (measured; see `TOKENS.md`).
 
 ### Translucent colours
 

@@ -39,6 +39,13 @@
     background-color: var(--al-semantic-color-background);
     /* v2: structure from a hairline, not elevation. */
     border: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
+    /*
+     * The inline padding moves onto the content (below), which carries the
+     * hover and selected fills. On the host it sat between the border and the
+     * fill, so a selected segment showed its fill inset by space-sm on each
+     * side but flush top and bottom (measured on the docs site 2026-12-10).
+     */
+    padding: 0;
   }
 
   /**
@@ -70,6 +77,22 @@
      */
     .al-c-toggle-button--small & {
       padding: 0;
+    }
+
+    /**
+     * Background variant: the fill reaches the border, and the text keeps the
+     * inset the host's padding gave it (space-sm, plus the content's own
+     * space-xs unless small), so nothing moves but the extent of the fill.
+     */
+    .al-c-toggle-button--background & {
+      padding-inline: calc(var(--al-semantic-space-sm) + var(--al-semantic-space-xs));
+    }
+
+    .al-c-toggle-button--background.al-c-toggle-button--small & {
+      padding-inline: var(--al-semantic-space-sm);
+      // The minimum width the host's padding used to add around it, so an
+      // icon-only or very short segment keeps its size.
+      min-width: calc(var(--al-toggle-button-height, var(--al-semantic-size-height-sm)) + 2 * var(--al-semantic-space-sm));
     }
 
     /**

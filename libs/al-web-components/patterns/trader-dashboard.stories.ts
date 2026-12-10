@@ -131,7 +131,7 @@ export const Default = {
     docs: {
       description: {
         story:
-          'Page shell: `<html lang="en" data-al-mode="dark">` (or `"light"`), `css/main.css` then the design system\'s own bundle, `project/<id>.css`, ' +
+          'Page shell: `<html lang="en" data-al-color-scheme="dark">` (or `"light"`), `css/main.css` then the design system\'s own bundle, `project/<id>.css`, ' +
           '`<script>window.alAutoRegistry = true;</script>` inline in `<head>`, one import per element used, and `registerIcons()` for ' +
           'the glyphs. The mode is set once, on `<html>`: the `<al-theme>` here sets only `density="compact"` and inherits the mode, ' +
           'so the body (painted from the root), the theme host and every component agree in dark and in light. The shell grid’s tracks ' +
@@ -161,7 +161,7 @@ export const Default = {
         }
       }
     </style>
-    <!-- DENSITY ONLY: the mode comes from <html data-al-mode>, so this host inherits it -->
+    <!-- DENSITY ONLY: the mode comes from <html data-al-color-scheme>, so this host inherits it -->
     <al-theme density="compact">
       <al-layout variant="grid" columns="1" gap="none" class="app-shell">
         <al-side-nav label="Primary" hasCollapseButton>

@@ -218,7 +218,7 @@ describe('al-list-item', () => {
     const failures: string[] = [];
     for (const [project, css] of Object.entries(projects)) {
       // One design system per document, as a page loads it: both bundles
-      // declare unscoped `[data-al-mode]` blocks.
+      // declare unscoped `[data-al-color-scheme]` blocks.
       const sheet = document.createElement('style');
       sheet.textContent = css;
       document.head.append(sheet);
@@ -226,8 +226,8 @@ describe('al-list-item', () => {
         for (const mode of ['light', 'dark']) {
           const wrap = await fixture<HTMLElement>(html`
             <div
-              data-al-project=${project}
-              data-al-mode=${mode}
+              data-al-theme=${project}
+              data-al-color-scheme=${mode}
               style="background-color: var(--al-semantic-color-background); --al-semantic-animation-duration-base: 0s"
             >
               <al-list-item isError>Overdue invoices</al-list-item>

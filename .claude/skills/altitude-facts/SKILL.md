@@ -115,7 +115,7 @@ enforced by real gates, not style preference:
    (both declare tokens on `:root`, so the later file wins), and render
    inside `<al-theme>` — `mode`, `density`, `contrast`, `motion`, `shape`.
    There is NO `brand` attribute (removed 2026-09-10): the design system is
-   the stylesheet the page loads. Set `data-al-mode` on `<html>` too, since
+   the stylesheet the page loads. Set `data-al-color-scheme` on `<html>` too, since
    the stylesheet's `:root` default is dark and `<al-theme>` does not paint
    the page background. One design system per page: a second stylesheet's
    mode blocks override the first system's mode colours.

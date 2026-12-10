@@ -7,11 +7,11 @@
 //
 //   <scheme>-default / -weak / -strong   an <al-theme mode> host with that
 //                                        contrast (the default sets none)
-//   attr-strong        a plain <div data-al-contrast="strong" data-al-mode="light">,
+//   attr-strong        a plain <div data-al-contrast="strong" data-al-color-scheme="light">,
 //                      no component: the axis is a stylesheet rule
 //   nest-inherit       a bare <al-theme> inside contrast="strong": inherits
 //   nest-reset         contrast="default" inside contrast="strong": resets
-//   nest-mode          a data-al-mode="dark" region inside a light
+//   nest-mode          a data-al-color-scheme="dark" region inside a light
 //                      contrast="weak" host: keeps the window, in dark values
 //
 // The other axes (#117) get measure probes: one element per region whose
@@ -46,10 +46,10 @@ root.innerHTML = [
     theme(`mode="${scheme}" contrast="weak"`, swatches(`${scheme}-weak`)),
     theme(`mode="${scheme}" contrast="strong"`, swatches(`${scheme}-strong`)),
   ]),
-  `<div data-al-mode="light" data-al-contrast="strong">${swatches('attr-strong')}</div>`,
+  `<div data-al-color-scheme="light" data-al-contrast="strong">${swatches('attr-strong')}</div>`,
   theme('mode="light" contrast="strong"', theme('', swatches('nest-inherit'))),
   theme('mode="light" contrast="strong"', theme('contrast="default"', swatches('nest-reset'))),
-  theme('mode="light" contrast="weak"', `<div data-al-mode="dark">${swatches('nest-mode')}</div>`),
+  theme('mode="light" contrast="weak"', `<div data-al-color-scheme="dark">${swatches('nest-mode')}</div>`),
 
   theme('mode="light"', measure('density-base', 'density')),
   theme('mode="light" density="compact"', measure('density-host', 'density')),

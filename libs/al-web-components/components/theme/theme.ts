@@ -4,9 +4,11 @@
 //
 // No palette lives in this component. A design system's colours, type and
 // radii are its own stylesheet (`project/<id>.css`: `:root,
-// [data-al-project='<id>']` for the default mode plus `[data-al-mode='…']`
-// deltas, emitted by `styles/tokens-config.v5.mjs`). No axis CSS lives here
-// either: every axis (mode, density, text size, contrast, motion, shape) is a
+// [data-al-theme='<id>']` for the default colour scheme plus
+// `[data-al-color-scheme='…']` deltas, emitted by `styles/tokens-config.v5.mjs`,
+// each also under its v2 name, `data-al-project` / `data-al-mode`, through v3).
+// No axis CSS lives here either: every axis (colour scheme, density, text size,
+// contrast, motion, shape) is a
 // `data-al-<axis>` rule in that same stylesheet, which any element can carry,
 // and this element mirrors each prop onto its host as that attribute (lore
 // decision/axes-are-data-attributes, #117). The axes themselves are DTCG mode
@@ -20,6 +22,18 @@ import { property } from 'lit/decorators.js';
 import { ALElement } from '../ALElement';
 import styles from './theme.scss';
 
+/**
+ * The scheme and theme attributes, and their v2 names (kept through v3; lore
+ * decision/scheme-and-theme-attributes). The project stylesheet selects on both.
+ */
+const SCHEME_ATTR = 'data-al-color-scheme';
+const LEGACY_SCHEME_ATTR = 'data-al-mode';
+const THEME_ATTR = 'data-al-theme';
+const LEGACY_THEME_ATTR = 'data-al-project';
+
+/** Whether an element starts a design-system scope (`data-al-theme`, or its v2 name). */
+const startsThemeScope = (el: Element) => el.hasAttribute(THEME_ATTR) || el.hasAttribute(LEGACY_THEME_ATTR);
+
 /** The parent element in the composed tree: a shadow root's host stands in for the root. */
 const composedParent = (node: Node): Element | null => {
   const parent = node.parentNode instanceof ShadowRoot ? node.parentNode.host : node.parentNode;
@@ -27,31 +41,31 @@ const composedParent = (node: Node): Element | null => {
 };
 
 /**
- * A theming host: wraps a subtree and sets its colour mode and four token axes
+ * A theming host: wraps a subtree and sets its colour scheme and token axes
  * (density, text size, contrast, motion, shape) for every component inside it. It renders
  * nothing of its own (`display: contents`), so it never affects layout.
  *
  * A theme host does not choose the design system. The palette comes from the
  * system's stylesheet, `@southleft/al-web-components/project/<id>.css`, which
  * the page must load (after `main.css`). There is no `brand` attribute. Render
- * one design system per page: the stylesheets' `[data-al-mode]` blocks are not
- * scoped by system, so with two loaded the later one supplies the mode values
- * for every subtree.
+ * one design system per page: the stylesheets' `[data-al-color-scheme]` blocks
+ * are not scoped by system, so with two loaded the later one supplies the
+ * colour-scheme values for every subtree.
  *
- * Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
+ * Wrap the app once at the root, `<al-theme color-scheme="light">…</al-theme>`, and nest
  * another `<al-theme>` only to change an axis for one region (a compact data
  * table, a dark sidebar). A nested host inherits every axis it does not set.
  * Each prop is mirrored onto the host as `data-al-<axis>`, the attribute the
  * design system's stylesheet selects on, so a region can also set an axis with
  * no component: `<section data-al-density="compact">`. The page's own background
- * is not repainted by this element; set `data-al-mode` on `<html>` as well if
- * the body colour must follow the mode.
+ * is not repainted by this element; set `data-al-color-scheme` on `<html>` as
+ * well if the body colour must follow the scheme.
  *
  * Do not use it to style one component (use that component's own props or
  * `--al-<component>-*` hooks), or to switch design systems (load the system's
  * stylesheet).
  *
- * @summary Scoped theme host that sets colour mode, density, text size, contrast, motion and shape for its subtree.
+ * @summary Scoped theme host that sets colour scheme, density, text size, contrast, motion and shape for its subtree.
  *
  * @slot - The content the theme applies to.
  */
@@ -59,21 +73,30 @@ export class ALTheme extends ALElement {
   static el = 'al-theme';
 
   /**
-   * Colour mode of the subtree: `light` or `dark`. Mirrored onto the host as
-   * `data-al-mode`, which the design system's stylesheet
-   * (`project/<id>.css`) selects on; the values themselves live there.
+   * Colour scheme of the subtree: `light` or `dark`. Mirrored onto the host as
+   * `data-al-color-scheme`, which the design system's stylesheet
+   * (`project/<id>.css`) selects on; the values themselves live there, in the
+   * token tree's `color-scheme` collection.
    *
-   * Unset, the host inherits the mode of the nearest ancestor that sets one: an
-   * enclosing `<al-theme>` or any element carrying `data-al-mode` (for
-   * example `<html data-al-mode="dark">`). An outermost host with no such
-   * ancestor renders `light`, as it always has, and so does a host that
-   * carries its own `data-al-project` (it starts a new design-system scope).
+   * Unset, the host inherits the scheme of the nearest ancestor that sets one:
+   * an enclosing `<al-theme>` or any element carrying `data-al-color-scheme`
+   * (for example `<html data-al-color-scheme="dark">`). An outermost host with no
+   * such ancestor renders `light`, as it always has, and so does a host that
+   * carries its own `data-al-theme` (it starts a new design-system scope).
    *
-   * A data attribute rather than `[mode]`: the versioned registry renames the
-   * tag (`al-theme-1-2-3`), so a tag-qualified selector would stop matching,
-   * and a bare `[mode='light']` in a global stylesheet would match unrelated
-   * elements. It also means a page can set a mode on `<html>` or any element
-   * with no component at all.
+   * A data attribute rather than `[color-scheme]`: the versioned registry
+   * renames the tag (`al-theme-1-2-3`), so a tag-qualified selector would stop
+   * matching, and a bare attribute selector in a global stylesheet would match
+   * unrelated elements. It also means a page can set a scheme on `<html>` or
+   * any element with no component at all.
+   */
+  @property({ attribute: 'color-scheme' }) accessor colorScheme: 'light' | 'dark' | undefined;
+
+  /**
+   * The v2 name of `colorScheme`, still honoured when `colorScheme` is unset.
+   * The host also keeps writing the v2 mirror, `data-al-mode`, beside
+   * `data-al-color-scheme`, so stylesheets that select on it keep matching.
+   * @deprecated Use `color-scheme` (`colorScheme`). Removed in v4.
    */
   @property() accessor mode: 'light' | 'dark' | undefined;
 
@@ -135,20 +158,25 @@ export class ALTheme extends ALElement {
   connectedCallback() {
     super.connectedCallback();
     // Re-evaluated on every connect, so a host moved into a different subtree
-    // picks up (or stops inheriting) that subtree's mode.
-    this.syncModeMirror();
+    // picks up (or stops inheriting) that subtree's colour scheme.
+    this.syncSchemeMirror();
+  }
+
+  /** The scheme this host asks for: `colorScheme`, else the deprecated `mode`. */
+  private get scheme(): 'light' | 'dark' | undefined {
+    return this.colorScheme ?? this.mode;
   }
 
   /**
-   * Mirror `mode` onto the host so the project stylesheet's
-   * `[data-al-mode='…']` block matches this element. Custom properties set
-   * there inherit through the shadow boundary into every component below,
+   * Mirror the colour scheme onto the host so the project stylesheet's
+   * `[data-al-color-scheme='…']` block matches this element. Custom properties
+   * set there inherit through the shadow boundary into every component below,
    * which is what makes a SUBTREE themeable without the palette living here.
    */
   updated(changed: Map<string, unknown>) {
     super.updated(changed as never);
-    if (changed.has('mode') || (this.mode && !this.hasAttribute('data-al-mode'))) {
-      this.syncModeMirror();
+    if (changed.has('colorScheme') || changed.has('mode') || (this.scheme && !this.hasAttribute(SCHEME_ATTR))) {
+      this.syncSchemeMirror();
     }
     const axes = { density: 'density', contrast: 'contrast', motion: 'motion', shape: 'shape', textSize: 'text-size' } as const;
     for (const [prop, axis] of Object.entries(axes) as [keyof typeof axes, string][]) {
@@ -160,41 +188,50 @@ export class ALTheme extends ALElement {
     }
   }
 
-  /**
-   * Write `data-al-mode` for the current `mode`.
-   *
-   * Set: mirror it. Unset ("no opinion" — also what a consumer gets by writing
-   * `el.mode = undefined`, which the docs playground does for an empty enum
-   * control): drop the mirror so the host inherits its ancestor's mode, unless
-   * no ancestor sets one, in which case stamp `light`. Mode used to default to
-   * `light` unconditionally, which made every NESTED host (one added only for
-   * `density`, say) silently re-light a dark subtree; the outermost-host
-   * fallback keeps a standalone `<al-theme>` rendering exactly as before.
-   * Changes `data-al-mode` only, never the consumer's `mode` property.
-   */
-  private syncModeMirror() {
-    if (this.mode) {
-      this.setAttribute('data-al-mode', this.mode);
-    } else if (!this.hasAttribute('data-al-project') && this.hasModeAncestor()) {
-      // A host's own `data-al-project` re-declares the stylesheet's default
-      // mode ON this element, so dropping the mirror could not inherit anyway.
-      this.removeAttribute('data-al-mode');
-    } else {
-      this.setAttribute('data-al-mode', 'light');
+  /** Write (or drop) the scheme mirror, under its current name and its v2 name. */
+  private setSchemeMirror(value: 'light' | 'dark' | null) {
+    for (const attr of [SCHEME_ATTR, LEGACY_SCHEME_ATTR]) {
+      if (value) this.setAttribute(attr, value);
+      else this.removeAttribute(attr);
     }
   }
 
   /**
-   * True when an ancestor (crossing shadow roots) decides the mode: another
-   * theme host, or any element carrying `data-al-mode`. A `data-al-project`
-   * element without a mode ends the search — the project block re-declares the
-   * stylesheet's default mode there, so there is nothing to inherit past it.
+   * Write `data-al-color-scheme` (and the v2 `data-al-mode`) for the current scheme.
+   *
+   * Set: mirror it. Unset ("no opinion" — also what a consumer gets by writing
+   * `el.colorScheme = undefined`, which the docs playground does for an empty
+   * enum control): drop the mirror so the host inherits its ancestor's scheme,
+   * unless no ancestor sets one, in which case stamp `light`. The scheme used to
+   * default to `light` unconditionally, which made every NESTED host (one added
+   * only for `density`, say) silently re-light a dark subtree; the
+   * outermost-host fallback keeps a standalone `<al-theme>` rendering exactly
+   * as before. Changes the mirror only, never the consumer's properties.
    */
-  private hasModeAncestor(): boolean {
+  private syncSchemeMirror() {
+    if (this.scheme) {
+      this.setSchemeMirror(this.scheme);
+    } else if (!startsThemeScope(this) && this.hasSchemeAncestor()) {
+      // A host's own `data-al-theme` re-declares the stylesheet's default
+      // scheme ON this element, so dropping the mirror could not inherit anyway.
+      this.setSchemeMirror(null);
+    } else {
+      this.setSchemeMirror('light');
+    }
+  }
+
+  /**
+   * True when an ancestor (crossing shadow roots) decides the scheme: another
+   * theme host, or any element carrying `data-al-color-scheme` (or `data-al-mode`).
+   * A `data-al-theme` element without a scheme ends the search — the theme
+   * block re-declares the stylesheet's default scheme there, so there is
+   * nothing to inherit past it.
+   */
+  private hasSchemeAncestor(): boolean {
     for (let parent = composedParent(this); parent; parent = composedParent(parent)) {
-      if (parent.hasAttribute('data-al-mode')) return true;
+      if (parent.hasAttribute(SCHEME_ATTR) || parent.hasAttribute(LEGACY_SCHEME_ATTR)) return true;
       if (parent instanceof ALTheme || /^al-theme(?:-\d|$)/.test(parent.localName)) return true;
-      if (parent.hasAttribute('data-al-project')) return false;
+      if (startsThemeScope(parent)) return false;
     }
     return false;
   }

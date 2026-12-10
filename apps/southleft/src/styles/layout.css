@@ -497,7 +497,7 @@ al-theme[mode='light'] {
  * inherits the override above, which is a light-scheme fix. Give it the dark
  * scheme's primary ink back: in dark, content-primary equals background-primary
  * and content-primary-strong equals background-primary-strong (measured). */
-al-theme[mode='light'] [data-al-mode='dark'] {
+al-theme[mode='light'] [data-al-color-scheme='dark'] {
   --al-semantic-color-content-primary: var(--al-semantic-color-background-primary);
   --al-semantic-color-content-primary-strong: var(--al-semantic-color-background-primary-strong);
 }
@@ -848,7 +848,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   font-family: var(--sl-font-mono);
   font-weight: 500;
   color: var(--sl-art-ink-deepest);
-  /* Light on the dark panel: the button carries data-al-mode="light". */
+  /* Light on the dark panel: the button carries data-al-color-scheme="light". */
   background: var(--al-semantic-color-background-weaker);
   border: 0;
   border-radius: var(--al-semantic-border-radius-action);
@@ -868,7 +868,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   --pg-space: 1;
   --pg-wdth: 125;
   --pg-bg: var(--sl-art-ink-deepest);
-  /* The stage carries data-al-mode = its data-pg-mode, so these resolve in
+  /* The stage carries data-al-color-scheme = its data-pg-mode, so these resolve in
    * the previewed scheme. */
   --pg-surface: var(--al-semantic-color-background);
   --pg-fg: var(--al-semantic-color-content);
@@ -1509,7 +1509,7 @@ al-theme[mode='light'] .sl-section-rule {
  * Terminal panel — spec 2026-08-20-southleft-example-app, T12 (round 4).
  * Transcribed from v5's Terminal.astro + global.css `.terminal*`. The
  * terminal is a dark panel in both site modes, by design, so its markup
- * carries `data-al-mode="dark"` and it reads the DARK scheme's semantic
+ * carries `data-al-color-scheme="dark"` and it reads the DARK scheme's semantic
  * tokens (issue 115; decision/no-inverse-tokens), plus the `--sl-art-*` tones
  * no role carries (the panel ink, the title sand, the art green and blue).
  * -------------------------------------------------------------------- */

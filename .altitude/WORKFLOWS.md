@@ -128,7 +128,7 @@ brand — the quick start".** Shape of it:
 |---|---|
 | Author the token set | `styles/tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json` — DTCG, references only, every token carrying a `cssType` (§9.1); `mode/<theme>/colors.json` for values that must flip with `mode` (§9.2). No registration step — the directory is globbed. |
 | The one config edit | `styles/tokens-config.v5.mjs` — the hardcoded `brands` array in `build()`: a light AND a dark entry, because the per-project bundle step reads both (§9.3) |
-| Build + sanity check | `build:tokens`, then confirm `dist-v5/css/project/<brand>.css` exists and its `:root, [data-al-project='<brand>']` block carries your values (§9.4). `theme.ts` / `theme.scss` need no edit. |
+| Build + sanity check | `build:tokens`, then confirm `dist-v5/css/project/<brand>.css` exists and its `:root, [data-al-theme='<brand>']` block carries your values (§9.4). `theme.ts` / `theme.scss` need no edit. |
 | Widen the surfaces | `theme-presets.ts` (`PresetBundle` + a new presets array); the MCP `brand` `z.enum` in `libs/altitude-mcp/src/lib/tools.mjs`; a harness HTML + the `BRANDS` list in `build-brand-compare.mjs`; optionally `theme-switcher.ts` (§9.5) |
 | Verify | `test:brands`, `brands:compare`, `check:dataviz-palette`, `gate:token-usage`, **`node scripts/capture-token-baseline.js`** (G8, same PR) (§9.7) |
 | Optional | A `.altitude/ds-projects.json` entry — only for Figma parity + a scoped docs site. A brand does **not** require one (§9.8) |

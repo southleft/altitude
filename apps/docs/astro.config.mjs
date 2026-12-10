@@ -41,7 +41,10 @@ const docsTokens = () => ({
   apply: 'serve',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
-      const m = /^\/docs\/project\/([a-z0-9-]+)\.css(?:\?.*)?$/.exec(req.url ?? '');
+      // The base is optional: Astro 7 strips `/docs` before this middleware
+      // sees the request, and a pattern that required it never matched, so dev
+      // fell through to a stale public/project copy, or 404'd without one.
+      const m = /^(?:\/docs)?\/project\/([a-z0-9-]+)\.css(?:\?.*)?$/.exec(req.url ?? '');
       const file = m && `${LIB}styles/dist-v5/css/project/${m[1]}.css`;
       if (!file || !existsSync(file)) return next();
       res.setHeader('Content-Type', 'text/css');

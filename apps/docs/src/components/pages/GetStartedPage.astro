@@ -70,7 +70,7 @@ const start = quickStart(context);
             {step.code.map((block) => (
               <figure class="gs-code">
                 <figcaption class="micro">{block.label.toUpperCase()}</figcaption>
-                <pre data-al-mode="dark" class="code" data-lang={block.lang}>{block.text}</pre>
+                <pre data-al-color-scheme="dark" class="code" data-lang={block.lang}>{block.text}</pre>
               </figure>
             ))}
           </li>
@@ -82,7 +82,7 @@ const start = quickStart(context);
       <span>THE WHOLE PAGE</span>
       <span>{start.page.label.toUpperCase()}</span>
     </div>
-    <pre data-al-mode="dark" class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
+    <pre data-al-color-scheme="dark" class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
     <p class="t-body-sm gs-foot">
       Then pick components from the <al-link href={href('/components')}>index</al-link> — each page lists every
       attribute, slot and event the manifest declares — and whole compositions from{' '}

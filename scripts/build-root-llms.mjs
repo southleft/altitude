@@ -228,7 +228,7 @@ const failures = [];
 /**
  * THEMING (rule 4). Three facts, each checked here:
  *   - the mode a project bundle declares on `:root` (DEFAULT_MODE in the token
- *     build) — the body of a page with no `data-al-mode` on <html> takes it;
+ *     build) — the body of a page with no `data-al-color-scheme` on <html> takes it;
  *   - every design system ships as its own stylesheet, `project/<id>.css`,
  *     reached through the package export `./project/*`;
  *   - `<al-theme>` has no `brand` attribute (the CEM is the whole API).
@@ -357,7 +357,7 @@ const migrationTeachesBrand = [...readText('MIGRATION.md').matchAll(/```[\s\S]*?
 /* ------------------------------------------------------------- the output */
 
 const PAGE_EXAMPLE = `<!doctype html>
-<html lang="en" data-al-mode="light">
+<html lang="en" data-al-color-scheme="light">
   <head>
     <link rel="stylesheet" href="${WC}/css/main.css" />
     <link rel="stylesheet" href="${WC}/project/${defaultProject.brand}.css" />
@@ -368,7 +368,7 @@ const PAGE_EXAMPLE = `<!doctype html>
     </script>
   </head>
   <body>
-    <al-theme mode="light">
+    <al-theme color-scheme="light">
       <al-button>Continue</al-button>
     </al-theme>
   </body>
@@ -378,10 +378,10 @@ const REACT_EXAMPLE = `import '${WC}/css/main.css';
 import '${WC}/project/${defaultProject.brand}.css';
 import { ALTheme, ALButton } from '${REACT}';
 
-// index.html: <html lang="en" data-al-mode="light">
+// index.html: <html lang="en" data-al-color-scheme="light">
 export function App() {
   return (
-    <ALTheme mode="light">
+    <ALTheme colorScheme="light">
       <ALButton>Continue</ALButton>
     </ALTheme>
   );
@@ -435,7 +435,7 @@ You MUST follow these. Each names a failure mode observed in generated code.
    use the replacement it names.
 4. You must set up theming in this order, on every page:
    1. Set the page's colour mode on the root element first:
-      \`<html data-al-mode="${otherMode}">\` (or \`"${rootMode}"\`). Every design system's
+      \`<html data-al-color-scheme="${otherMode}">\` (or \`"${rootMode}"\`). Every design system's
       stylesheet declares ${rootMode.toUpperCase()} on \`:root\`, and the page body is painted from
       the root, so without it a ${otherMode} page renders on a ${rootMode} body — whatever
       an \`<al-theme mode>\` inside says.
@@ -444,10 +444,10 @@ You MUST follow these. Each names a failure mode observed in generated code.
       order — both declare \`:root\`, and the later one wins. A design system IS
       that stylesheet: there is NO \`brand\` attribute, and no attribute can choose a
       system after the fact.
-   3. Render components inside \`<al-theme mode="${otherMode}">\`. The host sets mode,
+   3. Render components inside \`<al-theme color-scheme="${otherMode}">\`. The host sets mode,
       density, contrast, motion and shape for its subtree; nest another only to
       change an axis for one region (a nested host inherits the mode). One design
-      system per page: the stylesheets' \`[data-al-mode]\` blocks are not scoped by
+      system per page: the stylesheets' \`[data-al-color-scheme]\` blocks are not scoped by
       system, so with two loaded each subtree renders some of the other system's
       mode colours.
 5. You must arrange sibling components with \`<al-layout>\` and its props — not
@@ -505,7 +505,7 @@ ${PAGE_EXAMPLE}
 \`\`\`
 
 The same in React — the stylesheets are imported once in the entry module, and
-\`data-al-mode\` still goes on \`<html>\` in \`index.html\`:
+\`data-al-color-scheme\` still goes on \`<html>\` in \`index.html\`:
 
 \`\`\`jsx
 ${REACT_EXAMPLE}
@@ -593,7 +593,7 @@ ${tiers ? Object.entries(tiers).map(([tier, rule]) => `- ${tier[0].toUpperCase()
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at ${DOCS}/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value
-  changes, through the stylesheet the page loads and \`data-al-mode\`.
+  changes, through the stylesheet the page loads and \`data-al-color-scheme\`.
 
 ## Accessibility
 

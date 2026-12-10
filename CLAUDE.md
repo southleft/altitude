@@ -104,22 +104,27 @@ no longer emits one.
 ### Theming
 - **A design system is a stylesheet, not an attribute.** Each system ships one bundle,
   `@southleft/al-web-components/project/<id>.css` (where it is emitted: `.altitude/BRANDS.md`),
-  carrying the default mode — dark — in full on `:root, [data-al-project='<id>']`, plus
-  `[data-al-mode='light']` / `[data-al-mode='dark']` deltas. `<al-theme>`'s `brand` attribute
+  carrying the default mode — dark — in full on `:root, [data-al-theme='<id>']`, plus
+  `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` deltas. `<al-theme>`'s `brand` attribute
   was removed on 2026-09-10 (#42); the CEM has no `brand` and the validator rejects it.
+- **Attribute names match the token tree** (2026-12-10): `data-al-color-scheme` (was
+  `data-al-mode`, the `color-scheme/` collection) and `data-al-theme` (was `data-al-project`, the
+  `theme/` files). The bundle emits every rule under both names and `<al-theme>` writes both
+  mirrors, so the v2 names work through v3 (removed in v4); `<al-theme color-scheme>` replaces the
+  deprecated `mode` prop. Write the new names (`MIGRATION.md` § 13).
 - A page loads `css/main.css` **first**, then the project bundle: both declare tokens on `:root`
   at the same specificity, so the later file wins (reversed, a Southleft page renders Altitude's
-  type, radii and dark colours — measured 2026-11-29). The page also sets `data-al-mode` on
+  type, radii and dark colours — measured 2026-11-29). The page also sets `data-al-color-scheme` on
   `<html>`, since `<al-theme>` does not repaint the page background.
-- **Every axis is a `data-al-<axis>` attribute** (mode, density, contrast, motion, shape) that
+- **Every axis is a `data-al-<axis>` attribute** (color-scheme, density, text-size, contrast, motion, shape) that
   any element can carry, selected by project-bundle rules generated from
   `tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`. `<al-theme>` (`display: contents`) is
   the typed wrapper: no palette, no axis CSS, it mirrors each prop to `data-al-<axis>` (#117).
   Density moves the whole space ladder and control heights; contrast slides the surface window
   one rung (both as in Mortar). Unset inherits; `default` resets (`.altitude/AXES.md` §2).
-- **One design system per page.** The `[data-al-mode]` blocks are not scoped by project: with two
-  bundles loaded, the later one supplies the mode values for every subtree (measured 2026-11-29).
-  An element carrying `data-al-project` without a mode restarts that system in its default (dark) mode.
+- **One design system per page.** The `[data-al-color-scheme]` blocks are not scoped by project: with two
+  bundles loaded, the later one supplies the colour-scheme values for every subtree (measured 2026-11-29).
+  An element carrying `data-al-theme` without a scheme restarts that system in its default (dark) scheme.
 - Proof: `pnpm test:scoped-theming` (writes `.altitude/visual-compare/brands.scoped.png`);
   cross-system identity: `pnpm test:brands` / `pnpm brands:compare`. Depth: `MIGRATION.md` §1,
   `.altitude/AXES.md`, and `.altitude/BRANDS.md` (what a brand token set may override; adding one).

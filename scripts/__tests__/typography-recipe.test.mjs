@@ -67,7 +67,7 @@ try {
       for (const narrow of [false, true]) {
         const page = await browser.newPage({ viewport: { width: narrow ? 600 : 1400, height: 800 } });
         const ids = cases.filter((c) => c.narrow === narrow).map((c) => c.id);
-        await page.setContent(`<!doctype html><html data-al-mode="${scheme}" style="${root}"><head>
+        await page.setContent(`<!doctype html><html data-al-color-scheme="${scheme}" style="${root}"><head>
           <style>${fs.readFileSync(path.join(BUNDLES, `${project}.css`), 'utf8')}</style><style>${compiled}</style><style>${plain}</style></head>
           <body style="font-style: italic">${ids.map((id) => `<p class="v2-${id}">Ag</p><p class="v3-${id}">Ag</p>`).join('')}</body></html>`);
         const diffs = await page.evaluate(

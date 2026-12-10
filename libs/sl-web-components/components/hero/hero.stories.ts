@@ -49,7 +49,7 @@ const chips = html`
  * balance; the component's contract is the `aside` slot, not this markup.
  */
 const terminal = html`
-  <div class="term" data-al-mode="dark">
+  <div class="term" data-al-color-scheme="dark">
     <div class="term__bar" aria-hidden="true">
       <span class="term__dot term__dot--1"></span><span class="term__dot term__dot--2"></span><span
         class="term__dot term__dot--3"
@@ -118,7 +118,7 @@ const fixtureStyles = html`
     }
     /* The art palette (apps/southleft/src/styles/layout.css, #115): hues no
      * role carries. The rest reads the DARK scheme: the mock carries
-     * data-al-mode="dark", as the site's terminal does. */
+     * data-al-color-scheme="dark", as the site's terminal does. */
     .term {
       --sl-art-red: var(--al-primitive-color-utility-danger-500);
       --sl-art-green: var(--al-primitive-color-utility-success-500);

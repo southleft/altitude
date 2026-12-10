@@ -126,7 +126,7 @@ fails it).
 No stylesheet declares `--al-recipe-*`. A slot is undefined until a page
 assigns it, and until then every wearer gets the semantic fallback, which
 resolves **at the wearer**. That is why the default re-resolves inside a
-nested `data-al-mode` subtree or `<al-theme>` axis without any re-declaration.
+nested `data-al-color-scheme` subtree or `<al-theme>` axis without any re-declaration.
 A declared slot (`--al-recipe-x: var(--al-semantic-y)` on `:root`) would
 resolve on `:root` and inherit as a fixed value, keeping the outer scheme's
 colour inside a nested one.
@@ -159,7 +159,7 @@ Every mode states the same slots (`check:token-tiers` recipe-integrity).
   with the default mode's semantic target as its fallback, like every recipe.
 - Every **other mode is declared** by the build on `[data-al-appearance='<mode>']`
   in each project bundle, and re-declared on any element inside that region that
-  resets another axis (`[data-al-mode]`, `[data-al-density]`, …) without an
+  resets another axis (`[data-al-color-scheme]`, `[data-al-density]`, …) without an
   appearance of its own, so a colour slot resolves in that island's scheme.
   `data-al-appearance="default"` declares the slots `initial`, a reset.
 - Known limit, as in Mortar: two different appearance modes nested above one

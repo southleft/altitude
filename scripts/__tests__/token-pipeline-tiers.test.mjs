@@ -149,12 +149,12 @@ ok(decl(dark, '--al-primitive-fixture-space-12')[0] === '0.75rem' && json['al-pr
 
 console.log('\ncolour schemes');
 ok(decl(light, '--al-semantic-fixture-ink')[0] === 'var(--al-primitive-fixture-color-500)' && decl(dark, '--al-semantic-fixture-ink')[0] === 'var(--al-primitive-fixture-color-100)', 'each theme build reads its own colour-scheme file');
-ok(/\[data-al-mode='light'\] \{[^}]*--al-semantic-fixture-ink: var\(--al-primitive-fixture-color-500\);/.test(altitude), 'the project bundle restates the scheme delta under [data-al-mode=light]');
+ok(/\[data-al-color-scheme='light'\], \[data-al-mode='light'\] \{[^}]*--al-semantic-fixture-ink: var\(--al-primitive-fixture-color-500\);/.test(altitude), 'the project bundle restates the scheme delta under [data-al-color-scheme=light], and its v2 name');
 
 console.log('\nbrands restate primitives');
-ok(/:root, \[data-al-project='southleft'\] \{[^}]*--al-primitive-fixture-color-100: #fafafa;/.test(southleft), 'southleft restates its own ramp (dark rung)');
-ok(/:root, \[data-al-project='southleft'\] \{[^}]*--al-primitive-fixture-color-500: #abcdef;/.test(southleft), 'southleft restates its own ramp (light rung)');
-ok(/:root, \[data-al-project='altitude'\] \{[^}]*--al-primitive-fixture-color-500: #123456;/.test(altitude), 'altitude keeps the base ramp');
+ok(/:root, \[data-al-theme='southleft'\], \[data-al-project='southleft'\] \{[^}]*--al-primitive-fixture-color-100: #fafafa;/.test(southleft), 'southleft restates its own ramp (dark rung)');
+ok(/:root, \[data-al-theme='southleft'\], \[data-al-project='southleft'\] \{[^}]*--al-primitive-fixture-color-500: #abcdef;/.test(southleft), 'southleft restates its own ramp (light rung)');
+ok(/:root, \[data-al-theme='altitude'\], \[data-al-project='altitude'\] \{[^}]*--al-primitive-fixture-color-500: #123456;/.test(altitude), 'altitude keeps the base ramp');
 ok(!altitude.includes('#abcdef') && !dark.includes('#abcdef'), 'the brand ramp does not leak into altitude or the base build');
 
 console.log('\nCOMPOSE_COLOR');
@@ -165,7 +165,7 @@ ok(decl(dark, '--al-semantic-fixture-tint')[0] === 'color-mix(in srgb, var(--al-
 console.log('\nlegacy names');
 ok(decl(dark, '--al-theme-fixture-gap')[0] === 'var(--al-primitive-fixture-space-12)', 'a renamed v2 name is emitted with its successor\'s value');
 ok(decl(dark, '--al-fixture-color-500').length === 1 && decl(light, '--al-fixture-color-500')[0] === '#123456', 'a private v2 primitive keeps its name with the literal');
-ok(/:root, \[data-al-project='southleft'\] \{[^}]*--al-fixture-color-500: #abcdef;/.test(southleft), 'and resolves per brand');
+ok(/:root, \[data-al-theme='southleft'\], \[data-al-project='southleft'\] \{[^}]*--al-fixture-color-500: #abcdef;/.test(southleft), 'and resolves per brand');
 ok(decl(dark, '--al-theme-space').length === 1, 'a legacy name is not emitted again while its v2 token exists');
 ok(json['al-theme-fixture-gap'] === 'var(--al-primitive-fixture-space-12)', 'legacy names are in tokens.json');
 

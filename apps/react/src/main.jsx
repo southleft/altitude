@@ -12,7 +12,7 @@ import '@southleft/al-web-components/css/main.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ALTheme brand="altitude" mode="light">
+    <ALTheme colorScheme="light">
       <BrowserRouter>
         <App />
       </BrowserRouter>

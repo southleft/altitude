@@ -28,7 +28,7 @@ npm install altitude-web-components
 | Specifier | What it is |
 |---|---|
 | `altitude-web-components/css/main.css` | The reset, the cascade layers (`al.reset, al.base, al.theme, al.component, al.override`), base element styles, the `.al-u-*` utility classes and a default token set. |
-| `altitude-web-components/project/<id>.css` | One design system: every token, with its default (dark) values on `:root` and a `[data-al-mode='light']` / `[data-al-mode='dark']` block for each mode. This package ships `altitude` and `southleft`. |
+| `altitude-web-components/project/<id>.css` | One design system: every token, with its default (dark) values on `:root` and a `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` block for each mode. This package ships `altitude` and `southleft`. |
 
 ```js
 import 'altitude-web-components/css/main.css';
@@ -39,7 +39,7 @@ import 'altitude-web-components/project/altitude.css';
 specificity, so the one loaded last wins. If `main.css` loads after the system
 stylesheet, the page renders `main.css`'s default tokens. A Southleft page with
 the order reversed rendered Altitude's type, radii and dark colours, even with
-`data-al-mode="light"` on `<html>`.
+`data-al-color-scheme="light"` on `<html>`.
 
 Without a bundler, link the files inside the package:
 `node_modules/altitude-web-components/dist/css/main.css` and
@@ -104,25 +104,25 @@ as a compact table or a dark sidebar.
 
 | Attribute | Values | When unset |
 |---|---|---|
-| `mode` | `light`, `dark` | Inherits the nearest ancestor `<al-theme>` or element carrying `data-al-mode`. An outermost host with neither renders `light`. |
+| `mode` | `light`, `dark` | Inherits the nearest ancestor `<al-theme>` or element carrying `data-al-color-scheme`. An outermost host with neither renders `light`. |
 | `density` | `compact`, `cozy`, `comfortable` | `comfortable`. `compact` and `cozy` shrink the `--al-theme-space-sm` / `-md` / `-lg` steps. |
 | `contrast` | `normal`, `more` | `normal`. `more` raises `--al-theme-opacity-disabled` to 1, so disabled content clears WCAG AA. A nested host resets to `normal` unless it also sets `more`. |
 | `motion` | `full`, `reduced`, `expressive` | Follows `prefers-reduced-motion`. |
 | `shape` | `default`, `sharp`, `pill` | `default`: each system's own radii. |
 
 The mode lives in the stylesheet: `<al-theme>` mirrors `mode` onto itself as
-`data-al-mode`, which the `[data-al-mode]` blocks select. The stylesheet's
+`data-al-color-scheme`, which the `[data-al-color-scheme]` blocks select. The stylesheet's
 `:root` default is dark, and `<al-theme>` does not repaint the page, so set
-`data-al-mode` on `<html>` as well. Without it, light content sits on a dark page
+`data-al-color-scheme` on `<html>` as well. Without it, light content sits on a dark page
 background.
 
-**One design system per page.** The `[data-al-mode]` blocks are not scoped to a
+**One design system per page.** The `[data-al-color-scheme]` blocks are not scoped to a
 design system. With two system stylesheets in one document, the one loaded last
 supplies the mode values for every subtree, so the other system's
 mode-dependent colours come out wrong (measured 2026-11-29). Also note that an
-element carrying `data-al-project="<id>"` restarts that system at its default
+element carrying `data-al-theme="<id>"` restarts that system at its default
 (dark) mode unless the same element also carries a mode, and that on an
-`<al-theme>` carrying `data-al-project` the system's block beats the host's own
+`<al-theme>` carrying `data-al-theme` the system's block beats the host's own
 axis rules, so `contrast="more"` there does nothing. Put `contrast` on a nested
 `<al-theme>`.
 
@@ -130,7 +130,7 @@ axis rules, so `contrast="more"` there does nothing. Put `contrast` on a nested
 
 ```html
 <!doctype html>
-<html lang="en" data-al-mode="light">
+<html lang="en" data-al-color-scheme="light">
   <head>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="altitude-web-components/css/main.css" />
@@ -144,7 +144,7 @@ axis rules, so `contrast="more"` there does nothing. Put `contrast` on a nested
     </script>
   </head>
   <body>
-    <al-theme mode="light">
+    <al-theme color-scheme="light">
       <al-layout variant="constrained" size="lg" gap="lg">
         <al-heading tagName="h1" variant="lg">Orders</al-heading>
         <al-layout direction="row" gap="sm" justify="end">

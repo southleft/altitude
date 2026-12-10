@@ -37,7 +37,7 @@ that works:
 ## Notes
 
 - Light or dark: add `&mode=light` (or `&mode=dark`, the default) to the URL; the fixture
-  writes it to `<html data-al-mode>` the way a real page does.
+  writes it to `<html data-al-color-scheme>` the way a real page does.
 - The dev server rewrites the two page stylesheets to `/@fs/` paths (`serveParentStylesheets`
   in `story-fixture/vite.config.mjs`); the production build that the accessibility report uses
   is unchanged.

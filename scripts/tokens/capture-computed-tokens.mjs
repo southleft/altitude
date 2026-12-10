@@ -4,14 +4,14 @@
  * Chromium, in every context a page can put it in (TOK-03, #90).
  *
  * WHY A BROWSER. An alias chain is only as correct as the cascade that
- * resolves it: the project bundle's `[data-al-mode]` blocks restate only
+ * resolves it: the project bundle's `[data-al-color-scheme]` blocks restate only
  * declarations whose text differs, so a token can keep the outer scheme's
  * value inside a nested scheme (.altitude/TOKENS.md, "Alias tier-1 primitives,
  * not another tier-2 token"). A static resolver cannot see that. The used
  * value is the ground truth.
  *
  * CONTEXTS, per project in dist-v5/css/project/<id>.css:
- *   scheme   dark | light, set as data-al-mode on <html>
+ *   scheme   dark | light, set as data-al-color-scheme on <html>
  *   nest     root | nested (the OTHER scheme on a descendant)
  *   axis     none, or one mode of density / contrast / motion / shape
  * Axis modes are applied from dist-v5/axes.json: each rule's declarations are
@@ -79,11 +79,11 @@ export async function capture() {
           };
           const acc = {};
           for (const scheme of schemes) {
-            document.documentElement.setAttribute('data-al-mode', scheme);
+            document.documentElement.setAttribute('data-al-color-scheme', scheme);
             withAxes(document.body, `${scheme}|root`, acc);
             const other = schemes.find((s) => s !== scheme);
             const nested = document.createElement('div');
-            nested.setAttribute('data-al-mode', other);
+            nested.setAttribute('data-al-color-scheme', other);
             document.body.appendChild(nested);
             // Keyed by the scheme the nested element ASKS for.
             withAxes(nested, `${other}|nested`, acc);

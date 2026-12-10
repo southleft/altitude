@@ -258,13 +258,17 @@ export function projectBundle(project) {
     const blocks = { base: new Map(), light: new Map(), dark: new Map() };
     for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const selector = match[1].trim();
-      const which = /data-al-mode=['"]?light/.test(selector)
+      // Each rule names the scheme/theme attribute and its v2 alias
+      // (`[data-al-color-scheme='light'], [data-al-mode='light']`); either name
+      // identifies the block.
+      const which = /data-al-(?:color-scheme|mode)=['"]?light/.test(selector)
         ? 'light'
-        : /data-al-mode=['"]?dark/.test(selector)
+        : /data-al-(?:color-scheme|mode)=['"]?dark/.test(selector)
           ? 'dark'
           : // An axis rule names :root too (the reduced-motion block is
             // `:where(:root, [data-al-motion]):not(…)`); it is a mode, not the base.
-            /:root|data-al-project/.test(selector) && !/data-al-(?!project|mode)[a-z]+/.test(selector)
+            /:root|data-al-(?:theme|project)=/.test(selector) &&
+              !/data-al-(?!theme=|project=|color-scheme|mode)[a-z-]+/.test(selector)
             ? 'base'
             : null;
       if (!which) continue;

@@ -7,6 +7,7 @@ graph LR
   subgraph components["Components"]
     component_component_library_styles["component/component-library-styles"]:::draft
     component_example_and_site_apps["component/example-and-site-apps"]:::draft
+    component_figma_generation_scripts["component/figma-generation-scripts"]:::draft
     component_token_architecture_tooling["component/token-architecture-tooling"]:::draft
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
@@ -28,9 +29,11 @@ graph LR
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
     decision_recipe_axis_modes_declare_slots["decision/recipe-axis-modes-declare-slots"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
+    decision_scheme_and_theme_attributes["decision/scheme-and-theme-attributes"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
     decision_southleft_art_palette_is_named["decision/southleft-art-palette-is-named"]:::draft
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
+    decision_theme_switcher_is_a_settings_drawer["decision/theme-switcher-is-a-settings-drawer"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
     decision_tokens_mirror_mortar["decision/tokens-mirror-mortar"]:::draft
@@ -46,8 +49,11 @@ graph LR
     feature_token_architecture_v3["feature/token-architecture-v3"]:::draft
   end
   style features fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
+  component_figma_generation_scripts --- component_token_architecture_tooling
+  component_figma_generation_scripts --- decision_scheme_and_theme_attributes
   component_token_architecture_tooling --- decision_tokens_mirror_mortar
   decision_axes_are_data_attributes --- decision_theme_axes_follow_mortar
+  decision_axes_are_data_attributes --- decision_scheme_and_theme_attributes
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
   decision_component_token_names_from_bem --- feature_token_architecture_v3
@@ -79,6 +85,9 @@ graph LR
   decision_recipe_slots_are_never_declared --- concept_recipe
   decision_recipe_slots_are_never_declared --- decision_primitives_are_private
   decision_recipe_slots_are_never_declared --- feature_token_architecture_v3
+  decision_scheme_and_theme_attributes --> decision_axes_are_data_attributes
+  decision_scheme_and_theme_attributes --- decision_token_names_renamed_with_compat
+  decision_scheme_and_theme_attributes --- decision_theme_switcher_is_a_settings_drawer
   decision_semantic_colour_vocabulary --- feature_token_architecture_v3
   decision_semantic_colour_vocabulary --- decision_token_conventions_follow_workiva
   decision_southleft_art_palette_is_named --> component_example_and_site_apps
@@ -87,6 +96,9 @@ graph LR
   decision_theme_axes_follow_mortar --> decision_neutral_ramp_per_colour_scheme
   decision_theme_axes_follow_mortar --- decision_token_conventions_follow_workiva
   decision_theme_axes_follow_mortar --- component_token_architecture_tooling
+  decision_theme_switcher_is_a_settings_drawer --> decision_scheme_and_theme_attributes
+  decision_theme_switcher_is_a_settings_drawer --> decision_axes_are_data_attributes
+  decision_theme_switcher_is_a_settings_drawer --- component_example_and_site_apps
   decision_token_conventions_follow_workiva --- feature_token_architecture_v3
   decision_token_names_renamed_with_compat --- feature_token_architecture_v3
   decision_tokens_mirror_mortar -. supersedes .-> decision_extend_token_pipeline
@@ -109,9 +121,14 @@ graph LR
   decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
+  decision_scheme_and_theme_attributes -. applies to .-> component_component_library_styles
+  decision_scheme_and_theme_attributes -. applies to .-> component_example_and_site_apps
+  decision_scheme_and_theme_attributes -. applies to .-> component_token_architecture_tooling
   decision_southleft_art_palette_is_named -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
+  decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_component_library_styles
+  decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_example_and_site_apps
   decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
   decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d

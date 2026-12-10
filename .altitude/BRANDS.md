@@ -24,8 +24,8 @@
 A brand in Altitude is **the whole look**, not the accent hue. Since 2026-09-10
 (#42) a brand is not an attribute: it is a design system's token set, built
 into one stylesheet per system, `@southleft/al-web-components/project/<brand>.css`
-(the default mode — dark — in full on `:root, [data-al-project='<brand>']`, plus
-`[data-al-mode='light']` / `[data-al-mode='dark']` deltas). It is emitted by
+(the default mode — dark — in full on `:root, [data-al-theme='<brand>']`, plus
+`[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` deltas). It is emitted by
 § 4 "PER-PROJECT BUNDLES" of `libs/al-web-components/styles/tokens-config.v5.mjs`
 into `styles/dist-v5/css/project/`, and the package serves it from
 `dist/css/css/project/` (the `./project/*` export). A page renders a
@@ -185,7 +185,7 @@ brand's own ramp.
 
 | Axis | Owns | Where |
 |---|---|---|
-| `mode` | every token whose value differs between light and dark (most of `semantic.color.*`) | the `[data-al-mode]` blocks of `project/<brand>.css`, built from `tier-02-semantic/color-scheme/<mode>.json` and the brand's `color-scheme/<mode>.json`; `<al-theme>` mirrors `mode` onto itself as `data-al-mode` |
+| `mode` | every token whose value differs between light and dark (most of `semantic.color.*`) | the `[data-al-color-scheme]` blocks of `project/<brand>.css`, built from `tier-02-semantic/color-scheme/<mode>.json` and the brand's `color-scheme/<mode>.json`; `<al-theme>` mirrors `mode` onto itself as `data-al-color-scheme` |
 | `density` | `semantic.space.{sm,md,lg}` | `tier-02-semantic/density/` |
 | `contrast` | `semantic.color.border.@`, `semantic.opacity.disabled` | `tier-02-semantic/contrast/` |
 | `motion` | `semantic.animation.{duration,easing,transition}.*` | `tier-02-semantic/motion/` |
@@ -486,7 +486,7 @@ The rule above is **motion-only**. Shape's role tokens are a different case:
 `tier-01-primitive/theme/theme.southleft.json` rebinds
 `semantic.border.radius.surface` (4px) and `semantic.border.radius.action`
 (999px), and they emit as real declarations in the `:root,
-[data-al-project='southleft']` block of `project/southleft.css`. So a brand
+[data-al-theme='southleft']` block of `project/southleft.css`. So a brand
 setting shape role radii is shipped, working precedent.
 
 **But it contradicts a stated invariant, and someone should decide which one
@@ -533,11 +533,11 @@ axis — you get the same look with no invariant to argue about.
 
 Every colour rebind lives in `color-scheme/color-scheme.light.json` **and**
 `color-scheme/color-scheme.dark.json`, with the same paths in both (rule 6): a semantic
-colour aliases a primitive per scheme, and the bundle's `[data-al-mode]` blocks
+colour aliases a primitive per scheme, and the bundle's `[data-al-color-scheme]` blocks
 carry what differs. There is no scheme-independent colour file any more; v2's
 top-level `colors.json` plus `mode/<theme>/colors.json` escape hatch is gone.
 The non-colour files (`border.json`, `effect.json`, `typography.json`) are
-scheme-independent and land in the `:root, [data-al-project='<brand>']` block
+scheme-independent and land in the `:root, [data-al-theme='<brand>']` block
 only.
 
 ### 9.3 The one config edit
@@ -576,7 +576,7 @@ pnpm run check:token-tiers
 
 `project/<brand>.css` is what a page loads; the library build publishes it as
 `@southleft/al-web-components/project/<brand>.css`. Open it and check that its
-`:root, [data-al-project='<brand>']` block carries your `--al-primitive-*`
+`:root, [data-al-theme='<brand>']` block carries your `--al-primitive-*`
 ramps and `--al-semantic-*` rebinds — a token you expected to move that still
 reads the base value is a rebind that did not land.
 

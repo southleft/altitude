@@ -65,7 +65,7 @@
  * The docs chrome reads Altitude's semantic tokens directly
  * (`--al-semantic-*`), the same names every consumer uses: there is no docs
  * palette. Shell.astro links `main.css` before the design system's bundle, so
- * `:root` carries that system's tokens, and `data-al-mode` on <html> picks
+ * `:root` carries that system's tokens, and `data-al-color-scheme` on <html> picks
  * the light or dark values. Spacing and type read the semantic ladders too, so
  * the chrome follows <al-theme density>. The sidebar width below is a layout
  * measurement, not a design token.
@@ -411,6 +411,17 @@ html[data-booting] .shell {
 }
 
 /*
+ * The field's height before <al-search> upgrades, so the nav below does not
+ * start 36px higher and drop when it does. The control height token is what
+ * the upgraded field measures at every density, on both systems (2026-12-10).
+ */
+.sidebar__search al-search:not(:defined) {
+  display: block;
+  min-block-size: var(--al-semantic-size-height);
+  overflow: hidden;
+}
+
+/*
  * THE SIDEBAR SCROLLBAR — the last piece of this shell still drawn by the
  * browser, and the one that gave away that the dark theme was paint rather
  * than a theme: a default Chromium scrollbar is a light grey trough, so on a
@@ -523,6 +534,74 @@ html[data-booting] .shell {
   margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
   padding-top: 0;
   border-top: none;
+}
+
+/*
+ * Sidebar rows BEFORE <al-list-item> upgrades, laid out as the upgraded row
+ * is (list-item.scss: body-sm type, space-xs block padding, 1px between rows).
+ * Bare, they are inline text and the nav is about a third of its real height,
+ * so the scroll position Sidebar.astro restores before first paint moved when
+ * the rows upgraded, and the reader watched the list jump. Matching heights
+ * mean nothing moves.
+ */
+.sidebar__nav al-list:not(:defined) {
+  display: block;
+}
+
+.sidebar__nav al-list-item:not(:defined) {
+  display: block;
+  margin: 0 var(--al-semantic-space-3xs) 1px;
+  padding: var(--al-semantic-space-xs);
+  font-family: var(--al-semantic-typography-body-sm-font-family);
+  font-size: var(--al-semantic-typography-body-sm-font-size);
+  line-height: var(--al-semantic-typography-body-sm-line-height);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar__nav al-list-item:not(:defined):last-child {
+  margin-block-end: 0;
+}
+
+/*
+ * The group header is the <summary> of a collapsible <details>
+ * (SidebarSection.astro). `display: flex` already drops Chromium's and
+ * Firefox's disclosure triangle; WebKit draws its own through the pseudo-
+ * element, so that goes too, and the caret below replaces both.
+ */
+summary.sidebar__group {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+summary.sidebar__group::-webkit-details-marker {
+  display: none;
+}
+
+summary.sidebar__group:hover {
+  color: var(--al-semantic-color-content);
+}
+
+/* Collapsed, the next group's top margin alone spaces the headers. */
+.sidebar__section:not([open]) > summary.sidebar__group {
+  margin-bottom: 0;
+}
+
+.sidebar__group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--al-semantic-space-2xs);
+}
+
+.sidebar__group-caret {
+  --al-icon-width: 1.2em;
+  --al-icon-height: 1.2em;
+  transition: transform var(--al-semantic-animation-duration-fast) var(--al-semantic-animation-easing-standard);
+}
+
+.sidebar__section:not([open]) .sidebar__group-caret {
+  transform: rotate(-90deg);
 }
 
 .sidebar__foot {

@@ -10,7 +10,7 @@
  *           is the same in every mode may span the mode columns (`all`).
  *
  * LIVE EXAMPLES. A mode column names its axis and mode (`axis: 'mode', mode:
- * 'dark'`); every example in it carries that attribute (`data-al-mode="dark"`)
+ * 'dark'`); every example in it carries that attribute (`data-al-color-scheme="dark"`)
  * and draws `cell.live` (`var(--al-semantic-…, <value>)`), so what it shows is
  * what the stylesheet gives a page in that mode, through the real cascade.
  * Every axis rule sets custom properties only (measured 2026-12-08), so the
@@ -463,8 +463,8 @@ const dotted = (text: string) => text.split('.');
   }
 
   /* A contrast cell carries both schemes' text; show the page's. */
-  :global(:root:not([data-al-mode='dark'])) .tt-scheme-dark,
-  :global(:root[data-al-mode='dark']) .tt-scheme-light {
+  :global(:root:not([data-al-color-scheme='dark'])) .tt-scheme-dark,
+  :global(:root[data-al-color-scheme='dark']) .tt-scheme-light {
     display: none;
   }
 

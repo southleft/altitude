@@ -23,7 +23,7 @@ axes. Most consumers can migrate in a few edits + a `pnpm upgrade`.
 +   <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
   </head>
   <body>
-+   <al-theme mode="dark">
++   <al-theme color-scheme="dark">
       <al-button>Save</al-button>
 +   </al-theme>
   </body>
@@ -46,12 +46,12 @@ both:
   base: the reset, the cascade layers, the base element styles, the utility
   classes and a default token set. `project/<id>.css` is one design system —
   `altitude` or `southleft` — with every token, its default (dark) mode on
-  `:root` and a `[data-al-mode='light']` / `[data-al-mode='dark']` block per
+  `:root` and a `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` block per
   mode. The design system is the stylesheet the page loads; no attribute
   chooses it.
 - **`<al-theme>` is a scoped host for the mode and four axes** —
   `mode`, `density`, `contrast`, `motion` and `shape`. It carries no palette:
-  it mirrors `mode` onto itself as `data-al-mode`, which the stylesheet's
+  it mirrors `mode` onto itself as `data-al-color-scheme`, which the stylesheet's
   blocks select, so a nested host can switch one region's mode.
 
 **Before** (v1):
@@ -67,13 +67,13 @@ both:
 **After** (v2):
 
 ```html
-<html lang="en" data-al-mode="dark">
+<html lang="en" data-al-color-scheme="dark">
   <head>
     <link rel="stylesheet" href="altitude-web-components/css/main.css" />
     <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
   </head>
   <body>
-    <al-theme mode="dark">
+    <al-theme color-scheme="dark">
       <al-theme-switcher></al-theme-switcher>
       <al-button>Hello</al-button>
     </al-theme>
@@ -86,17 +86,17 @@ both:
 Both stylesheets declare tokens on `:root` at the same specificity, so **the
 one loaded last wins**. Load `main.css` first and the system stylesheet after
 it. Reversed, a Southleft page renders Altitude's type, radii and dark
-colours, even under `data-al-mode="light"` (measured 2026-11-29). A bundler
+colours, even under `data-al-color-scheme="light"` (measured 2026-11-29). A bundler
 that reorders CSS can do the same: the docs site, where Astro appends its own
 bundle last, must link `main.css` itself, ahead of the bundle (the docs site
-does). Each bundle also declares its values on `[data-al-project='<id>']`, for
+does). Each bundle also declares its values on `[data-al-theme='<id>']`, for
 a page that must host two systems; don't put that attribute on an `<al-theme>`
 whose axes you set, because the bundle's rule on that element outranks the
 host's own axis rules.
 
 The stylesheet's `:root` default is dark, and `<al-theme>` renders no box
 (`display: contents`), so it does not repaint the page background. A light page
-sets `data-al-mode="light"` on `<html>` as well as on its outermost
+sets `data-al-color-scheme="light"` on `<html>` as well as on its outermost
 `<al-theme>`; without it, light content sits on a dark page body.
 
 A nested `<al-theme>` inherits every axis it does not set, `mode` and
@@ -105,11 +105,11 @@ A nested `<al-theme>` inherits every axis it does not set, `mode` and
 
 ### One design system per page
 
-The `[data-al-mode]` blocks are not scoped to a design system. With two
+The `[data-al-color-scheme]` blocks are not scoped to a design system. With two
 system stylesheets loaded in one document, the one loaded last supplies the
 mode values for every subtree, so the other system's mode-dependent colours
 come out wrong (measured 2026-11-29). Render one design system per document.
-Note too that an element carrying `data-al-project="<id>"` restarts that
+Note too that an element carrying `data-al-theme="<id>"` restarts that
 system in its default (dark) mode unless the same element carries a mode, as
 `<al-theme mode>` does.
 
@@ -118,43 +118,24 @@ system in its default (dark) mode unless the same element carries a mode, as
 Builds before 2026-09-10 (#42) had a `brand` attribute on `<al-theme>`, and
 the token values lived inside the component as `:host([brand])` /
 `:host([mode])` rules. It was removed before 2.0.0 shipped. Replace
-`<al-theme brand="southleft" mode="dark">` with the system's stylesheet,
-`project/southleft.css`, plus `<al-theme mode="dark">`. Removing the
+`<al-theme brand="southleft" color-scheme="dark">` with the system's stylesheet,
+`project/southleft.css`, plus `<al-theme color-scheme="dark">`. Removing the
 attribute alone renders the default system, because nothing else selects one.
 Both shipped systems now build both modes (Southleft gained its light "paper"
 mode).
 
-### Legacy fallback — DEPRECATED, removal target 3.0.0
+### Legacy fallback — REMOVED 2026-12-10
 
-`<al-theme-switcher>` keeps its v1 behavior — swapping a whole
-`<style id="al-tokens-sheet">` into `document.head` — **only** when it finds no
-`<al-theme>` ancestor. With an ancestor it takes the scoped path
-(`setTheme()` in `theme-switcher.ts`), sets `mode` on that element, and
-never touches the document. It also writes a `brand` attribute there, which
-nothing has read since 2026-09-10, so its "Brand: Southleft" entry only
-switches the subtree to dark; a switcher cannot change the design system,
-which is the stylesheet the page loads. The ancestor lookup matches the plain
-`al-theme` tag only, so under versioned registration (`al-theme-2-0-0`, which
-the React wrappers use) it takes the deprecated global path.
-
-**Status: deprecated as of this release; scheduled for removal in 3.0.0.**
-It is kept rather than deleted because a consumer still needs it today:
-`apps/web-components/index.html` uses the switcher with no `<al-theme>`
-wrapper. (A second consumer — the Storybook `<al-theme-switcher>` stories, which
-opted out of the preset decorator precisely so this path stayed exercised — went
-with Storybook when it was retired on 2026-08-25.) Wrap your content in
-`<al-theme>` and the fallback becomes unreachable at no cost.
-
-To opt out of the legacy path explicitly:
-
-```js
-document.querySelector('al-theme-switcher').scopedOnly = true;
-```
-
-Migration for 3.0.0: wrap in `<al-theme>`, or set `scopedOnly = true` and
-drive `mode` yourself. Once every consumer is wrapped, the precompiled token
-sheets `theme-switcher.ts` imports from `styles/dist/scss/brand/` for the swap,
-and the `styles/dist/` legacy mirror they are the last reason for, can both go.
+`<al-theme-switcher>` used to swap a whole `<style id="al-tokens-sheet">` of
+precompiled v2 tokens into `document.head` when it found no `<al-theme>`
+ancestor. That fallback is gone. The switcher is now a display-settings
+drawer (colour scheme, density, text size, contrast, motion, shape): inside an
+`<al-theme>` (plain or versioned tag) it sets that host, and with none above it
+it sets the `data-al-*` attributes on `<html>`, which the design system's
+stylesheet selects on. `scopedOnly` remains as a no-op property until v4, and
+`setTheme('dark' | 'light' | 'southleft')` still sets the colour scheme
+(`southleft` sets dark; a design system is the stylesheet the page loads). New
+code calls `setAxis('color-scheme', 'dark')`. See § 13.
 
 ## 2. Switch to the explicit registry modes
 
@@ -204,7 +185,7 @@ import 'altitude-web-components/css/main.css';
 import 'altitude-web-components/project/southleft.css';
 import { ALTheme, ALButton } from 'altitude-react';
 
-<ALTheme mode="dark">
+<ALTheme colorScheme="dark">
   <ALButton>Label</ALButton>
 </ALTheme>;
 ```
@@ -365,7 +346,7 @@ See `.altitude/SSR.md` for the matrix.
 - Replace `register({...})` with `registerAltitude({mode:'stable'}, ...)`
   (or the `window.alAutoRegistry` flag for template frameworks, §2).
 - Load `css/main.css`, then your design system's `project/<id>.css`.
-- Wrap your app shell in `<al-theme>`, and set `data-al-mode` on `<html>`.
+- Wrap your app shell in `<al-theme>`, and set `data-al-color-scheme` on `<html>`.
 - Update React (and `@lit/react`) to v19.
 - Run the usage validator that ships in the package over your markup:
   `npx altitude-validate <dir>` (`--json` for one machine-readable envelope).
@@ -685,7 +666,7 @@ What to change:
   `weaker` rung. [`.altitude/AXES.md`](./.altitude/AXES.md) §2.4-2.5.
 - **Every axis is a `data-al-*` attribute.** `data-al-density`,
   `data-al-motion` and `data-al-shape` work on any element, like
-  `data-al-mode` and `data-al-contrast`; `<al-theme>` mirrors its props onto
+  `data-al-color-scheme` and `data-al-contrast`; `<al-theme>` mirrors its props onto
   them. An explicit `default` resets a region. Server-rendered pages serialize
   each mirror beside its prop.
 
@@ -1415,6 +1396,40 @@ Deliberately gone, each with its reason. Where there is a replacement it is in t
 | `--al-theme-prefix` | Sass-only helper ($al-theme-prefix), not a token. |  |
 
 <!-- token-rename-table:end -->
+
+## 13. `data-al-color-scheme` and `data-al-theme` — the attributes match the token tree
+
+The two document attributes that are not axis files were renamed on 2026-12-10
+to match the folders their values come from: the colour scheme is
+`tier-02-semantic/color-scheme/`, the theme (the design system the stylesheet
+belongs to) is `tier-01-primitive/theme/`.
+
+| v2 name (works through v3, removed in v4) | v3 name |
+|---|---|
+| `data-al-mode="light \| dark"` | `data-al-color-scheme="light \| dark"` |
+| `data-al-project="<id>"` | `data-al-theme="<id>"` |
+| `<al-theme mode="dark">` | `<al-theme color-scheme="dark">` |
+| `<ALTheme mode="dark">` | `<ALTheme colorScheme="dark">` |
+| `el.mode = 'dark'` on `<al-theme>` | `el.colorScheme = 'dark'` |
+
+Nothing breaks in v3. Every project stylesheet emits each rule under both
+names in one selector list (`[data-al-color-scheme='dark'], [data-al-mode='dark']`,
+`:root, [data-al-theme='altitude'], [data-al-project='altitude']`), so the
+specificity and source order are unchanged. `<al-theme>` writes both
+`data-al-color-scheme` and `data-al-mode`, so a stylesheet of your own that
+selects on `[data-al-mode]` keeps matching. `mode` is honoured when
+`color-scheme` is unset, and the usage validator warns on it, naming
+`color-scheme`.
+
+To migrate, rename the attributes in your markup and CSS:
+
+```sh
+grep -rlE "data-al-mode|data-al-project" src | xargs sed -i '' \
+  -e 's/data-al-mode/data-al-color-scheme/g' -e 's/data-al-project/data-al-theme/g'
+```
+
+then change `mode=` on `<al-theme>` to `color-scheme=` (`colorScheme` in React)
+and `dataset.alMode` to `dataset.alColorScheme`.
 
 ## Questions
 

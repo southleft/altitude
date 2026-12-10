@@ -17,7 +17,7 @@
  *   2. It works where a `:host` rule could not: on a host that also carries a
  *      mode, and on a plain element with no component.
  *   3. Nesting: a bare inner host inherits the window, `contrast="default"`
- *      resets it, and a nested `data-al-mode` region keeps it in its own
+ *      resets it, and a nested `data-al-color-scheme` region keeps it in its own
  *      scheme's values.
  *   4. Density, shape and motion follow the same model (#117, lore
  *      decision/axes-are-data-attributes): a bare `data-al-<axis>` attribute
@@ -106,7 +106,7 @@ check(same(painted['attr-strong'], shifted(painted['light-default'], 1)), 'data-
 console.log('\n  3. nesting\n');
 check(same(painted['nest-inherit'], painted['light-strong']), 'a bare <al-theme> inside contrast="strong" inherits the window');
 check(same(painted['nest-reset'], painted['light-default']), 'contrast="default" inside contrast="strong" resets to the scheme\'s own ladder');
-check(same(painted['nest-mode'], shifted(painted['dark-default'], -1)), 'a data-al-mode="dark" region inside a light contrast="weak" host keeps the window, in dark values');
+check(same(painted['nest-mode'], shifted(painted['dark-default'], -1)), 'a data-al-color-scheme="dark" region inside a light contrast="weak" host keeps the window, in dark values');
 
 /** { probeId: computed value of the one property its axis token drives } */
 const measured = await page.evaluate(() =>

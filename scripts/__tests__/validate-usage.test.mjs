@@ -499,47 +499,58 @@ console.log('\n==> a removed attribute names what replaced it');
 
 // ── 8g. WARN_ROOT_MODE + WARN_MISSING_PROJECT_STYLESHEET (rule 4) ───────────────────────────
 console.log('\n==> WARN_ROOT_MODE / WARN_MISSING_PROJECT_STYLESHEET (rule 4)');
-const page = ({ html = '<html lang="en">', head = '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />', theme = '<al-theme mode="light">' } = {}) =>
+const page = ({ html = '<html lang="en">', head = '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />', theme = '<al-theme color-scheme="light">' } = {}) =>
   `<!doctype html>\n${html}\n<head>\n${head}\n</head>\n<body>\n  ${theme}<al-button>Go</al-button></al-theme>\n</body>\n</html>\n`;
-pair('WARN_ROOT_MODE', page(), page({ html: '<html lang="en" data-al-mode="light">' }));
+pair('WARN_ROOT_MODE', page(), page({ html: '<html lang="en" data-al-color-scheme="light">' }));
 {
   const unset = run(page({ theme: '<al-theme>' }));
   assert('an outermost <al-theme> with no mode renders light — same miss', has(unset, 'WARN_ROOT_MODE'), seen(unset));
-  const dark = run(page({ theme: '<al-theme mode="dark">' }));
+  const dark = run(page({ theme: '<al-theme color-scheme="dark">' }));
   assert('a dark host on the dark default root does not fire', !has(dark, 'WARN_ROOT_MODE'), seen(dark));
-  const bound = run(page({ theme: '<al-theme mode={mode}>' }).replace('<!doctype html>', '---\nconst mode = "light";\n---\n<!doctype html>'), { ext: 'astro' });
+  const bound = run(page({ theme: '<al-theme color-scheme={mode}>' }).replace('<!doctype html>', '---\nconst mode = "light";\n---\n<!doctype html>'), { ext: 'astro' });
   assert('a bound mode is not knowable — skipped', !has(bound, 'WARN_ROOT_MODE'), seen(bound));
-  const onBody = run(page().replace('<body>', '<body data-al-mode="light">'));
-  assert('data-al-mode on <body> also paints the page', !has(onBody, 'WARN_ROOT_MODE'), seen(onBody));
-  const prose = run(page({ theme: '<al-theme mode="dark">' }).replace('<head>', '<head>\n<!-- `<al-theme mode>` wraps the page -->'));
+  const onBody = run(page().replace('<body>', '<body data-al-color-scheme="light">'));
+  assert('data-al-color-scheme on <body> also paints the page', !has(onBody, 'WARN_ROOT_MODE'), seen(onBody));
+  const prose = run(page({ theme: '<al-theme color-scheme="dark">' }).replace('<head>', '<head>\n<!-- `<al-theme color-scheme>` wraps the page -->'));
   assert('a theme host named in a comment is not the host', !has(prose, 'WARN_ROOT_MODE'), seen(prose));
-  const fragment = run('<al-theme mode="light"><al-button>Go</al-button></al-theme>');
+  // The v2 names still select the stylesheet through v3, so they still count.
+  const legacyRoot = run(page({ html: '<html lang="en" data-al-mode="light">' }));
+  assert('the v2 data-al-mode on <html> still paints the page', !has(legacyRoot, 'WARN_ROOT_MODE'), seen(legacyRoot));
+  const legacyHost = run(page({ theme: '<al-theme mode="dark">' }));
+  assert('the deprecated mode="dark" is still read as dark', !has(legacyHost, 'WARN_ROOT_MODE'), seen(legacyHost));
+  assert('…and warned as deprecated, naming color-scheme', has(legacyHost, 'WARN_DEPRECATED') && /color-scheme/.test(detailFor(legacyHost, 'WARN_DEPRECATED')), seen(legacyHost));
+  // A React wrapper takes the element's property names (@lit/react); HTML does not.
+  const reactProp = run('import { ALTheme, ALButton } from "@southleft/al-react";\nexport const X = () => <ALTheme colorScheme="dark" textSize="large"><ALButton>Go</ALButton></ALTheme>;\n', { ext: 'jsx' });
+  assert('<ALTheme colorScheme> and textSize are valid React props', !has(reactProp, 'ERR_UNKNOWN_ATTRIBUTE'), seen(reactProp));
+  const htmlProp = run('<al-theme colorScheme="dark"><al-button>Go</al-button></al-theme>');
+  assert('…but colorScheme is not an HTML attribute of <al-theme>', has(htmlProp, 'ERR_UNKNOWN_ATTRIBUTE'), seen(htmlProp));
+  const fragment = run('<al-theme color-scheme="light"><al-button>Go</al-button></al-theme>');
   assert('a fragment (no <html>) is never checked', !has(fragment, 'WARN_ROOT_MODE'), seen(fragment));
 }
 pair('WARN_MISSING_PROJECT_STYLESHEET',
-  page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />' }),
-  page({ html: '<html lang="en" data-al-mode="light">' }));
+  page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />' }),
+  page({ html: '<html lang="en" data-al-color-scheme="light">' }));
 {
-  const entry = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<script type="module" src="/src/main.ts"></script>' }));
+  const entry = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<script type="module" src="/src/main.ts"></script>' }));
   assert('a page that loads a bundle entry (<script src>) is not checked', !has(entry, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(entry));
-  const runtime = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href={`${base}/project/${id}.css`} />' }), { ext: 'astro' });
+  const runtime = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<link rel="stylesheet" href={`${base}/project/${id}.css`} />' }), { ext: 'astro' });
   assert('a stylesheet href built at runtime counts as a reference', !has(runtime, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(runtime));
-  const imported = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<script type="module">\nimport "@southleft/al-web-components/project/southleft.css";\n</script>' }));
+  const imported = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<script type="module">\nimport "@southleft/al-web-components/project/southleft.css";\n</script>' }));
   assert('an imported project stylesheet counts', !has(imported, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(imported));
-  const nothing = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<title>Stock</title>' }));
+  const nothing = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<title>Stock</title>' }));
   assert('a page that loads no stylesheet at all fires', has(nothing, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(nothing));
-  const local = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="/styles/app.css" />' }));
+  const local = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<link rel="stylesheet" href="/styles/app.css" />' }));
   assert('a local stylesheet (which may @import it) stands the rule down', !has(local, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(local));
-  const delegated = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<BaseHead title="Stock" />' }), { ext: 'astro' });
+  const delegated = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<BaseHead title="Stock" />' }), { ext: 'astro' });
   assert('a <head> delegated to a framework component stands the rule down', !has(delegated, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(delegated));
-  const unshipped = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/default.css" />' }));
+  const unshipped = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/default.css" />' }));
   assert('a project stylesheet that does not ship (project/default.css) still fires, naming the shipped ones',
     has(unshipped, 'WARN_MISSING_PROJECT_STYLESHEET') && /project\/default\.css.*not a shipped design system.*altitude, southleft/.test(detailFor(unshipped, 'WARN_MISSING_PROJECT_STYLESHEET')), seen(unshipped));
-  const placeholder = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/<id>.css" />' }));
+  const placeholder = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/<id>.css" />' }));
   assert('…so does the hint\'s `<id>` placeholder copied verbatim', has(placeholder, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(placeholder));
-  const southleft = run(page({ html: '<html lang="en" data-al-mode="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/southleft.css" />' }));
+  const southleft = run(page({ html: '<html lang="en" data-al-color-scheme="light">', head: '<link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />\n<link rel="stylesheet" href="@southleft/al-web-components/project/southleft.css" />' }));
   assert('…a shipped one (project/southleft.css) does not', !has(southleft, 'WARN_MISSING_PROJECT_STYLESHEET'), seen(southleft));
-  const clean = run(page({ html: '<html lang="en" data-al-mode="light">' }));
+  const clean = run(page({ html: '<html lang="en" data-al-color-scheme="light">' }));
   assert('the complete page (llms.txt rule 4, in order) is clean', clean.status === 0 && codes(clean).length === 0, seen(clean));
 }
 
@@ -563,15 +574,15 @@ console.log('\n==> versioned tags (registerAltitude mode: versioned) are checked
    * that never upgrades (review 2026-11-30, llms-mfe-rule7-unsatisfiable).
    */
   const recipe = "<script type=\"module\">\nregisterAltitude({ mode: 'versioned', suffix: '2-0-0' }, [[ALButton.el, ALButton]]);\n</script>\n";
-  const ok = run(recipe + '<al-theme-2-0-0 mode="dark"><al-button-2-0-0 variant="secondary">Go</al-button-2-0-0></al-theme-2-0-0>');
+  const ok = run(recipe + '<al-theme-2-0-0 color-scheme="dark"><al-button-2-0-0 variant="secondary">Go</al-button-2-0-0></al-theme-2-0-0>');
   assert('a version-suffixed tag is not ERR_UNKNOWN_COMPONENT', ok.status === 0 && codes(ok).length === 0, seen(ok));
-  const bad = run(recipe + '<al-theme-2-0-0 mode="dark"><al-button-2-0-0 variant="nope">Go</al-button-2-0-0></al-theme-2-0-0>');
+  const bad = run(recipe + '<al-theme-2-0-0 color-scheme="dark"><al-button-2-0-0 variant="nope">Go</al-button-2-0-0></al-theme-2-0-0>');
   assert('…and its attributes are value-checked against the base element', has(bad, 'ERR_INVALID_ENUM') && !has(bad, 'ERR_UNKNOWN_COMPONENT'), seen(bad));
-  const word = run('<al-theme mode="dark"><al-button-primary>Go</al-button-primary></al-theme>');
+  const word = run('<al-theme color-scheme="dark"><al-button-primary>Go</al-button-primary></al-theme>');
   assert('an undeclared word suffix (al-button-primary) is still unknown', has(word, 'ERR_UNKNOWN_COMPONENT'), seen(word));
-  const declared = run("<script type=\"module\">\nconst HOST = 'shell';\nregisterAltitude({ mode: 'versioned', suffix: HOST }, els);\n</script>\n<al-theme-shell mode=\"dark\"><al-button-shell>Go</al-button-shell></al-theme-shell>");
+  const declared = run("<script type=\"module\">\nconst HOST = 'shell';\nregisterAltitude({ mode: 'versioned', suffix: HOST }, els);\n</script>\n<al-theme-shell color-scheme=\"dark\"><al-button-shell>Go</al-button-shell></al-theme-shell>");
   assert('a word suffix declared through a const passed to registerAltitude resolves', declared.status === 0 && codes(declared).length === 0, seen(declared));
-  const flagged = run('<al-theme-shell mode="dark"><al-button-shell>Go</al-button-shell></al-theme-shell>', { args: ['--suffix', 'shell'] });
+  const flagged = run('<al-theme-shell color-scheme="dark"><al-button-shell>Go</al-button-shell></al-theme-shell>', { args: ['--suffix', 'shell'] });
   assert('--suffix declares one registered outside the scanned files', flagged.status === 0 && codes(flagged).length === 0 && flagged.data?.totalUsages === 2, seen(flagged));
   const mfeDir = spawnSync(process.execPath, [CLI, '--json', resolve(REPO, 'apps/mfe')], { encoding: 'utf8' });
   const mv = JSON.parse(mfeDir.stdout.trim()).data;

@@ -1617,10 +1617,9 @@ export const PLAN = [
 export const NOT_COMPONENTS = {
   'al-focus-trap': 'Behavioural wrapper — renders no visual surface of its own.',
   'al-icon': 'An icon LIBRARY (hundreds of glyphs), not one component. Needs its own icon-set pass.',
-  'al-theme-switcher': 'Zero @property accessors and an EMPTY stylesheet (.al-c-theme-switcher {}). '
-    + 'Everything visible about it is an al-button + al-popover + al-menu composition, and all '
-    + 'its substance is behavioural (walk to <al-theme>, set brand/mode, dispatch). A Figma set '
-    + 'would duplicate three existing components and own no pixels. Document it as a composition '
-    + 'example instead.',
+  'al-theme-switcher': 'An EMPTY stylesheet (.al-c-theme-switcher {}): everything visible about it '
+    + 'is an al-button + al-drawer + al-select composition, and its substance is behavioural (walk '
+    + 'to <al-theme>, set the colour scheme and axes, dispatch). A Figma set would duplicate existing '
+    + 'components and own no pixels. Document it as a composition example instead.',
 
 };

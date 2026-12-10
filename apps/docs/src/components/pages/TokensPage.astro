@@ -999,13 +999,13 @@ const axisDefaults = JSON.stringify({
   input?.addEventListener('onInputChange', () => filter((input.value ?? '').trim().toLowerCase()));
 
   /* ---- the current mode's column ---- */
-  // The scheme is `data-al-mode` on <html>; an axis is the shell's
+  // The scheme is `data-al-color-scheme` on <html>; an axis is the shell's
   // <al-theme data-brand-host> attribute, or its default when unset.
   const host = document.querySelector<HTMLElement>('[data-brand-host]');
   const defaults: Record<string, string> = JSON.parse(page?.dataset.axisDefaults ?? '{}');
   const currentOf = (axis: string) =>
     axis === 'mode'
-      ? document.documentElement.dataset.alMode ?? 'light'
+      ? document.documentElement.dataset.alColorScheme ?? 'light'
       : host?.getAttribute(`data-al-${axis}`) ?? host?.getAttribute(axis) ?? defaults[axis] ?? 'default';
   const markCurrent = () => {
     const current: Record<string, string> = {};
@@ -1018,7 +1018,7 @@ const axisDefaults = JSON.stringify({
   };
   markCurrent();
   const watch = new MutationObserver(markCurrent);
-  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-al-mode'] });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-al-color-scheme'] });
   if (host) watch.observe(host, { attributes: true });
 
   /* ---- the index follows the scroll ---- */

@@ -221,7 +221,7 @@ test('the live stage carries no <main> or h1; the copyable markup is unchanged',
   }
   const page = fs.readFileSync(path.join(APP, 'src', 'components', 'pages', 'PatternDetailPage.astro'), 'utf8');
   assert.match(page, /set:html=\{story\.stageHtml/);
-  assert.match(page, /<pre data-al-mode="dark" class="code">\{story\.html\}<\/pre>/);
+  assert.match(page, /<pre data-al-color-scheme="dark" class="code">\{story\.html\}<\/pre>/);
 });
 
 /* --------------------------------------- a11y-totals-include-wip-announcement */

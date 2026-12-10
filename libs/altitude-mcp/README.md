@@ -342,7 +342,7 @@ default root (`WARN_ROOT_MODE`), a page with no design-system stylesheet. Every 
 
 With no `tier`/`brand`/`mode`, queries the flat resolved `dist/css/tokens.json` — the default
 altitude build in **dark** mode, because dark is what every design system's stylesheet declares
-on `:root` (light is its `[data-al-mode='light']` block). Add `tier` (`1`|`2`|`3`), `brand`, or
+on `:root` (light is its `[data-al-color-scheme='light']` block). Add `tier` (`1`|`2`|`3`), `brand`, or
 `mode` to query the DTCG source tree instead — a token's CSS custom-property **name** is stable
 across brand/mode, only its **value** changes, so scoped results carry both the raw
 (possibly-aliased) value and a best-effort resolved value. Each token's derived `description`

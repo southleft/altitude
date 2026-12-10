@@ -300,7 +300,7 @@ describe('al-button', () => {
             for (const variant of ['primary', 'secondary', 'tertiary', 'neutral', 'bare']) {
               for (const state of ['true', 'mixed']) {
                 const wrap = await fixture<HTMLElement>(html`
-                  <div data-al-project=${project} data-al-mode=${mode} style="--al-semantic-animation-duration-base: 0s">
+                  <div data-al-theme=${project} data-al-color-scheme=${mode} style="--al-semantic-animation-duration-base: 0s">
                     <al-button variant=${variant} isPressed=${state}>1M</al-button>
                   </div>
                 `);

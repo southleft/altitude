@@ -1,0 +1,46 @@
+---
+/**
+ * One collapsible group of the sidebar: its eyebrow header (label + count) and
+ * the list below it.
+ *
+ * A native `<details>`/`<summary>`, not script, so the header is a real
+ * disclosure before any JavaScript runs: keyboard-operable, announced as
+ * expanded/collapsed, and every group renders OPEN in the HTML so a page with
+ * no JavaScript still shows every link. Sidebar.astro's inline script closes
+ * the groups the reader collapsed earlier, before first paint.
+ *
+ * `hasCurrent` marks the group holding the page being viewed; that group is
+ * always reopened, so the current page's link is never hidden behind a
+ * collapsed header.
+ */
+interface Props {
+  /** Stable key the collapsed state is remembered under. */
+  id: string;
+  label: string;
+  count: number | string;
+  /** The first group drops the divider rule above it. */
+  first?: boolean;
+  hasCurrent?: boolean;
+  /** A component tier: the sidebar's component filter finds the group and its count by this id. */
+  tierId?: string;
+}
+
+const { id, label, count, first, hasCurrent, tierId } = Astro.props;
+---
+
+<details
+  class="sidebar__section"
+  data-sidebar-section={id}
+  data-has-current={hasCurrent || undefined}
+  data-tier-block={tierId}
+  open
+>
+  <summary class:list={['sidebar__group', { 'sidebar__group--first': first }]}>
+    <span class="sidebar__group-label">
+      <al-icon name="caret-down" class="sidebar__group-caret"></al-icon>
+      {label}
+    </span>
+    <span data-tier-count={tierId}>{count}</span>
+  </summary>
+  <slot />
+</details>

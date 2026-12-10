@@ -40,7 +40,7 @@ You MUST follow these. Each names a failure mode observed in generated code.
    use the replacement it names.
 4. You must set up theming in this order, on every page:
    1. Set the page's colour mode on the root element first:
-      `<html data-al-mode="light">` (or `"dark"`). Every design system's
+      `<html data-al-color-scheme="light">` (or `"dark"`). Every design system's
       stylesheet declares DARK on `:root`, and the page body is painted from
       the root, so without it a light page renders on a dark body — whatever
       an `<al-theme mode>` inside says.
@@ -49,10 +49,10 @@ You MUST follow these. Each names a failure mode observed in generated code.
       order — both declare `:root`, and the later one wins. A design system IS
       that stylesheet: there is NO `brand` attribute, and no attribute can choose a
       system after the fact.
-   3. Render components inside `<al-theme mode="light">`. The host sets mode,
+   3. Render components inside `<al-theme color-scheme="light">`. The host sets mode,
       density, contrast, motion and shape for its subtree; nest another only to
       change an axis for one region (a nested host inherits the mode). One design
-      system per page: the stylesheets' `[data-al-mode]` blocks are not scoped by
+      system per page: the stylesheets' `[data-al-color-scheme]` blocks are not scoped by
       system, so with two loaded each subtree renders some of the other system's
       mode colours.
 5. You must arrange sibling components with `<al-layout>` and its props — not
@@ -109,7 +109,7 @@ without one point them at `node_modules/altitude-web-components/dist/css/main.cs
 
 ```html
 <!doctype html>
-<html lang="en" data-al-mode="light">
+<html lang="en" data-al-color-scheme="light">
   <head>
     <link rel="stylesheet" href="altitude-web-components/css/main.css" />
     <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
@@ -120,7 +120,7 @@ without one point them at `node_modules/altitude-web-components/dist/css/main.cs
     </script>
   </head>
   <body>
-    <al-theme mode="light">
+    <al-theme color-scheme="light">
       <al-button>Continue</al-button>
     </al-theme>
   </body>
@@ -128,17 +128,17 @@ without one point them at `node_modules/altitude-web-components/dist/css/main.cs
 ```
 
 The same in React — the stylesheets are imported once in the entry module, and
-`data-al-mode` still goes on `<html>` in `index.html`:
+`data-al-color-scheme` still goes on `<html>` in `index.html`:
 
 ```jsx
 import 'altitude-web-components/css/main.css';
 import 'altitude-web-components/project/altitude.css';
 import { ALTheme, ALButton } from 'altitude-react';
 
-// index.html: <html lang="en" data-al-mode="light">
+// index.html: <html lang="en" data-al-color-scheme="light">
 export function App() {
   return (
-    <ALTheme mode="light">
+    <ALTheme colorScheme="light">
       <ALButton>Continue</ALButton>
     </ALTheme>
   );
@@ -232,7 +232,7 @@ Measured on rendered pages and asserted against source when this file is built.
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at https://altitude.pages.dev/docs/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value
-  changes, through the stylesheet the page loads and `data-al-mode`.
+  changes, through the stylesheet the page loads and `data-al-color-scheme`.
 
 ## Accessibility
 

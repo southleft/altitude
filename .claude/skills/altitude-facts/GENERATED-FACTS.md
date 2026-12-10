@@ -548,12 +548,12 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - events: onTextareaChange
   - parts: none
 - `al-theme`
-  - attrs: mode, density, text-size, contrast, motion, shape
+  - attrs: color-scheme, mode, density, text-size, contrast, motion, shape
   - slots: (default)
   - events: none
   - parts: none
 - `al-theme-switcher`
-  - attrs: none
+  - attrs: label, resetText, storageKey
   - slots: none
   - events: onThemeSwitcherChange
   - parts: none

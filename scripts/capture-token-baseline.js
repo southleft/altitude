@@ -100,7 +100,7 @@ function main() {
   /*
    * `css/project/*.css` are the per-project bundles (tokens-config.v5.mjs, step 4).
    * They are COMPOSED from the per-brand `:root` files already walked here — the
-   * same declarations, re-emitted under `:root` plus two `[data-al-mode]` blocks —
+   * same declarations, re-emitted under `:root` plus two `[data-al-color-scheme]` blocks —
    * so baselining them restates ~8,700 lines that are already covered and doubles
    * the diff on every token change for no extra signal. Same reasoning the legacy
    * mirror gives for skipping `scss/host`. They still SHIP; they are just not

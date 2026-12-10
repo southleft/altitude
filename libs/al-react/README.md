@@ -28,7 +28,7 @@ import 'altitude-web-components/project/altitude.css';
 import { ALTheme, ALButton } from 'altitude-react';
 
 export const App = () => (
-  <ALTheme mode="light">
+  <ALTheme colorScheme="light">
     <ALButton>Save</ALButton>
   </ALTheme>
 );
@@ -36,7 +36,7 @@ export const App = () => (
 
 Set no `window.alAutoRegistry` flag and call no `registerAltitude`: the wrappers
 register their own elements (`.altitude/REGISTRATION.md`, Path 2). Set
-`data-al-mode` on `<html>` to the same mode, because the stylesheet's `:root`
+`data-al-color-scheme` on `<html>` to the same mode, because the stylesheet's `:root`
 default is dark and `<ALTheme>` does not repaint the page background.
 
 ## Theming
@@ -50,14 +50,14 @@ in the same document overrides the first system's mode colours.
 `<ALTheme>` is the scoped host for the colour mode and four token axes:
 
 ```tsx
-<ALTheme mode="dark" density="compact" contrast="more">
+<ALTheme colorScheme="dark" density="compact" contrast="more">
   <ALButton>Label</ALButton>
 </ALTheme>
 ```
 
 | prop | values | notes |
 |---|---|---|
-| `mode` | `light` `dark` | mirrored onto the host as `data-al-mode`, which the stylesheet's mode blocks select. Unset: inherits an enclosing theme host or `data-al-mode`; an outermost host renders `light` |
+| `mode` | `light` `dark` | mirrored onto the host as `data-al-color-scheme`, which the stylesheet's mode blocks select. Unset: inherits an enclosing theme host or `data-al-color-scheme`; an outermost host renders `light` |
 | `density` | `compact` `cozy` `comfortable` | optional; `comfortable` is the stylesheet's own spacing |
 | `contrast` | `normal` `more` | optional; a nested host resets to `normal` unless it sets `more` |
 | `motion` | `full` `reduced` `expressive` | absent = follow `prefers-reduced-motion` |

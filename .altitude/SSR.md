@@ -60,10 +60,10 @@ about 4 KB of axis rules — measured
 `libs/al-web-components/dist/components/theme/theme.js` (3,888 characters) —
 instead of the 19,641 bytes per element the pre-#42 design paid.
 
-**With JavaScript disabled, the page must carry `data-al-mode` itself.** The
-host writes its `data-al-mode` mirror in a JavaScript lifecycle, so a
+**With JavaScript disabled, the page must carry `data-al-color-scheme` itself.** The
+host writes its `data-al-color-scheme` mirror in a JavaScript lifecycle, so a
 server-rendered page that should render a mode with no JS serializes it beside
-`mode` (`<al-theme mode="dark" data-al-mode="dark">`), and links the system's
+`mode` (`<al-theme color-scheme="dark" data-al-color-scheme="dark">`), and links the system's
 stylesheet in `<head>`. `apps/ssr/scripts/build.mjs` does both for its
 `al-theme` pilot, which renders Southleft because the page links
 `project/southleft.css`, not because of any attribute.

@@ -174,7 +174,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
       // The scheme's own value of each rung (brand overlay last), for the window to alias.
       const own = new Map([...(await fromFiles(schemeFiles)), ...brandScheme].map((e) => [e.path.join('.'), e.node.$value]));
       colorContexts[scheme] = schemeSources;
-      colorAttributes[scheme] = { 'data-al-mode': scheme };
+      colorAttributes[scheme] = { 'data-al-color-scheme': scheme };
       for (const mode of contrast.modes) {
         // A window mode re-points rungs at each other (weak -> weaker); flattened
         // naively that would slide two steps, as `var()` would in CSS. Each slid
@@ -190,7 +190,7 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
           ...schemeSources,
           ...await publish(`generated/color.${scheme}-${mode}.json`, window, `Generated from ${axisFile('contrast', mode)} for colour scheme ${scheme}: each slid rung holds the scheme's own value of the rung it moves to.`),
         ];
-        colorAttributes[`${scheme}-${mode}`] = { 'data-al-mode': scheme, 'data-al-contrast': mode };
+        colorAttributes[`${scheme}-${mode}`] = { 'data-al-color-scheme': scheme, 'data-al-contrast': mode };
       }
     }
 

@@ -405,7 +405,7 @@ story or page template.
 **Page shell (every page, before any recipe below):**
 
 ```html
-<html lang="en" data-al-mode="light">
+<html lang="en" data-al-color-scheme="light">
   <head>
     <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
     <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
@@ -416,7 +416,7 @@ story or page template.
     </script>
   </head>
   <body>
-    <al-theme mode="light">
+    <al-theme color-scheme="light">
       <al-button>Save</al-button>
     </al-theme>
   </body>
@@ -425,7 +425,7 @@ story or page template.
 
 `main.css` loads first, the design system's stylesheet after it (both declare
 tokens on `:root`; the later one wins) — there is no `brand` attribute, the
-system IS the stylesheet. `data-al-mode` on `<html>` makes the page background
+system IS the stylesheet. `data-al-color-scheme` on `<html>` makes the page background
 follow the mode: the stylesheet's `:root` default is dark and `<al-theme>`
 renders no box. One design system per page. The validator warns about both
 omissions (`WARN_MISSING_PROJECT_STYLESHEET`, `WARN_ROOT_MODE`). React and

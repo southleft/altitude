@@ -266,12 +266,16 @@ function loadOneCem(cemPath, components, byClassName) {
     for (const d of mod.declarations ?? []) {
       if (!d.customElement || !d.tagName) continue;
       const attrs = new Map();
+      // A React wrapper (@lit/react) takes the element's PROPERTY names as props: `colorScheme`
+      // and `textSize`, beside the attribute names React 19 passes through. Indexed separately
+      // and read only for a React tag, because in HTML `colorScheme` is a different attribute.
+      const props = new Map();
       const booleans = readBooleanEvidence(mod.path, pkgRoot);
       // HTML attribute names are case-INSENSITIVE, so the lookup index is lower-cased while the
       // entry keeps the canonical (authored) spelling for messages and did-you-mean output.
       for (const a of d.attributes ?? []) {
         const evidence = booleans?.get(a.fieldName ?? a.name) ?? null;
-        attrs.set(String(a.name).toLowerCase(), {
+        const entry = {
           name: a.name,
           type: parseType(a.type?.text),
           typeText: a.type?.text,
@@ -280,7 +284,11 @@ function loadOneCem(cemPath, components, byClassName) {
           // true only when the module PROVES the attribute is a Lit Boolean with no converter of
           // its own — so a present value, "false" included, reads as true.
           falseReadsTrue: Boolean(evidence?.boolean && !evidence.converter),
-        });
+        };
+        attrs.set(String(a.name).toLowerCase(), entry);
+        if (a.fieldName && a.fieldName.toLowerCase() !== String(a.name).toLowerCase()) {
+          props.set(a.fieldName.toLowerCase(), { ...entry, name: a.fieldName });
+        }
       }
       // Declared slots. `""` is the default slot; only NAMED slots can appear in `slot="…"`.
       const documented = (d.slots ?? []).map((s) => s.name).filter((n) => typeof n === 'string' && n);
@@ -290,6 +298,7 @@ function loadOneCem(cemPath, components, byClassName) {
         tag: d.tagName,
         className: d.name,
         attrs,
+        props,
         attrNames: (d.attributes ?? []).map((a) => a.name),
         namedSlots,
         // Only the rendered template is authoritative about what slots EXIST.
@@ -1110,7 +1119,7 @@ function validateSource(filePath, text, ctx, sink) {
       if (isGlobalAttr(name) || BASE_ATTRS_LC.has(lower)) continue;
       // HTML attribute names are case-insensitive: `isDisabled`, `isdisabled` and `ISDISABLED`
       // are the same attribute. Look up case-folded, but always SPEAK the canonical spelling.
-      const attr = spec.attrs.get(lower);
+      const attr = spec.attrs.get(lower) ?? (r.mode === 'react' ? spec.props?.get(lower) : undefined);
       if (!attr) {
         // An attribute the library REMOVED gets its replacement named, not just "remove it":
         // deleting `brand=` off <al-theme> silently renders the default design system instead.
@@ -1359,11 +1368,11 @@ function validateSource(filePath, text, ctx, sink) {
     const themed = /\bal-theme\b/i.test(text) || /\bALTheme\b/.test(text);
     if (rootLike && !themed) {
       pushFree('missing-theme-host', firstAltitudeUsage.tag, firstAltitudeUsage.index,
-        `this document renders <${firstAltitudeUsage.tag}> with no <al-theme> ancestor — the theme host sets its subtree's mode and the density, contrast, motion and shape axes; without one the page renders the stylesheet's default (dark) palette and no axis can be set`);
+        `this document renders <${firstAltitudeUsage.tag}> with no <al-theme> ancestor — the theme host sets its subtree's colour scheme and the density, contrast, motion and shape axes; without one the page renders the stylesheet's default (dark) palette and no axis can be set`);
     }
 
     // MARKUP, not prose: comments, `<style>` bodies and quoted code samples are masked here, so a
-    // JSDoc line reading "`<al-theme data-al-project mode>` wraps the shell" is not the theme host
+    // JSDoc line reading "`<al-theme data-al-theme color-scheme>` wraps the shell" is not the theme host
     // (measured: that line in apps/docs/src/layouts/Shell.astro).
     const structureTags = [...scanTags(structureMasked)];
     const openTags = (name) => structureTags.filter((t) => t.name.toLowerCase() === name);
@@ -1372,33 +1381,36 @@ function validateSource(filePath, text, ctx, sink) {
     const hostTag = structureTags.find((t) => resolve(t.name)?.spec?.tag === 'al-theme');
     const firstThemeHost = hostTag
       ? (() => {
-          const a = attrOf(hostTag, 'mode');
+          // `color-scheme`, or the deprecated v2 `mode` it replaced.
+          const a = attrOf(hostTag, 'color-scheme') ?? attrOf(hostTag, 'colorscheme') ?? attrOf(hostTag, 'mode');
           return { index: hostTag.index, mode: a ? { kind: a.kind, value: a.value, dynamic: classifyAttr(a.rawName).dynamic } : null };
         })()
       : null;
 
     // ── WARN_ROOT_MODE (rule 4) ─────────────────────────────────────────────────────────────
     // A project stylesheet declares its DEFAULT mode on `:root` — dark, for every system today
-    // (styles/tokens-config.v5.mjs, DEFAULT_MODE) — and `<al-theme mode="light">` repaints only
+    // (styles/tokens-config.v5.mjs, DEFAULT_MODE) — and `<al-theme color-scheme="light">` repaints only
     // its own subtree. The page body reads `--al-theme-color-body-background` from the root, so a
-    // light page with no `data-al-mode` on <html> renders on a near-black body (measured: body
-    // rgb(19,19,17) under <al-theme mode="light">, rgb(241,240,234) once <html data-al-mode="light">).
-    // An outermost host with no `mode` renders light too (theme.ts), so it is the same miss. Only a
-    // real <html> is checked, and only when the host's mode is knowable (a bound mode is skipped).
+    // light page with no `data-al-color-scheme` on <html> renders on a near-black body (measured:
+    // body rgb(19,19,17) under <al-theme color-scheme="light">, rgb(241,240,234) once
+    // <html data-al-color-scheme="light">). The v2 `data-al-mode` still selects the stylesheet
+    // through v3, so it counts too. An outermost host with no scheme renders light too (theme.ts),
+    // so it is the same miss. Only a real <html> is checked, and only when the host's scheme is
+    // knowable (a bound one is skipped).
     if (firstThemeHost && paired('html')) {
       const root = [...openTags('html'), ...openTags('body')];
-      const modeOnRoot = root.some((t) => hasAttr(t, 'data-al-mode'));
+      const modeOnRoot = root.some((t) => hasAttr(t, 'data-al-color-scheme') || hasAttr(t, 'data-al-mode'));
       const mode = firstThemeHost.mode;
       const knowable = !mode || mode.kind === 'boolean' || (mode.kind === 'static' && !mode.dynamic);
       const light = knowable && (!mode || mode.kind === 'boolean' || !mode.value || String(mode.value).toLowerCase() === 'light');
       if (!modeOnRoot && light && root.length) {
         pushFree('root-mode', 'al-theme', root[0].index,
-          `<html> carries no data-al-mode, so the page body is painted from :root — the stylesheet's DEFAULT mode, which is dark — while the outermost <al-theme${mode?.value ? ` mode="${mode.value}"` : ''}> renders its subtree light: a light page on a dark body`);
+          `<html> carries no data-al-color-scheme, so the page body is painted from :root — the stylesheet's DEFAULT colour scheme, which is dark — while the outermost <al-theme${mode?.value ? ` color-scheme="${mode.value}"` : ''}> renders its subtree light: a light page on a dark body`);
       }
     }
 
     // ── WARN_MISSING_PROJECT_STYLESHEET (rule 4) ───────────────────────────────────────────────
-    // The palette a page renders — and the [data-al-mode] blocks <al-theme mode> selects — live
+    // The palette a page renders — and the [data-al-color-scheme] blocks <al-theme color-scheme> selects — live
     // only in the design system's stylesheet, `project/<id>.css`. A page that loads none renders
     // the base bundle's built-in :root values, or nothing at all, and no attribute can fix that
     // afterwards (`brand` was removed). Checked only on a SELF-CONTAINED page — no false positive
@@ -1445,7 +1457,7 @@ function validateSource(filePath, text, ctx, sink) {
           `this page renders <${firstAltitudeUsage.tag}> and loads ${unshipped.map((id) => `project/${id}.css`).join(', ')}, which is not a shipped design system (shipped: ${[...projectIds].sort().join(', ')}) — that request 404s, so the page renders the base bundle's built-in :root values`);
       } else if (!referencesProject && !externalEntry && !delegatedHead && onlyBase) {
         pushFree('missing-project-stylesheet', firstAltitudeUsage.tag, firstAltitudeUsage.index,
-          `this page renders <${firstAltitudeUsage.tag}> but loads no design-system stylesheet (project/<id>.css) — the palette and the [data-al-mode] blocks <al-theme mode> selects live only there, so the page renders the base bundle's built-in :root values, or nothing if none is loaded`);
+          `this page renders <${firstAltitudeUsage.tag}> but loads no design-system stylesheet (project/<id>.css) — the palette and the [data-al-color-scheme] blocks <al-theme color-scheme> selects live only there, so the page renders the base bundle's built-in :root values, or nothing if none is loaded`);
       }
     }
   }

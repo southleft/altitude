@@ -123,7 +123,7 @@ background, shadow default) were resolved per scheme.
 - **New:** `semantic.color.interaction.{hover,pressed}.{@,weak}` films
   (Mortar values, composed colours) and `content.on.<role>` (was
   `content.<role>-weak`).
-- **Fixed:** inside a nested `data-al-mode`, `--al-theme-color-focus-ring` and
+- **Fixed:** inside a nested `data-al-color-scheme`, `--al-theme-color-focus-ring` and
   `--al-theme-color-body-background` now flip with the scheme (they kept the
   outer value before). Declared in `.altitude/token-equivalence-allowlist.json`.
 - **Removed:** the tier-2 `inverse.100–900` ramp and `header.background` (no
@@ -489,12 +489,12 @@ the chart's table view. (The script measures the v2
 `--al-theme-color-dataviz-*` names, which carry the same values.)
 
 **Alias tier-1 primitives, not another tier-2 token.** The project bundle's
-`[data-al-mode]` blocks restate only the declarations whose text differs
+`[data-al-color-scheme]` blocks restate only the declarations whose text differs
 between modes, and a custom property inherits its computed value. An alias
 such as `var(--al-semantic-color-content-success)` reads the same in both
-modes, so it is never restated, and a nested `data-al-mode` subtree keeps the
+modes, so it is never restated, and a nested `data-al-color-scheme` subtree keeps the
 outer mode's colour. Measured in Chromium on the v2 tree: inside
-`<div data-al-mode="light">` on a dark root, the primary border flipped to
+`<div data-al-color-scheme="light">` on a dark root, the primary border flipped to
 `#2e5ce6` but the focus ring (then a tier-3 alias) stayed `#8ea6ff`, and the
 body background stayed `#131311`. v3 resolved those aliases per scheme
 (TOK-10, "Fixed" above). The data-viz tokens alias primitives per scheme, so

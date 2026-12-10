@@ -13,8 +13,10 @@ const elementMap = register({
 
 /**
  * React wrapper for `<al-theme>`. A plain `createComponent` call since #117:
- * the element mirrors every axis prop (`mode`, `density`, `textSize`,
- * `contrast`, `motion`, `shape`) onto itself as `data-al-<axis>`, which is what the
+ * the element mirrors every axis prop (`colorScheme`, `density`, `textSize`,
+ * `contrast`, `motion`, `shape`) onto itself as `data-al-<axis>` (the colour
+ * scheme as `data-al-color-scheme`, plus its v2 name `data-al-mode` through
+ * v3; the deprecated `mode` prop still works), which is what the
  * design system's stylesheet selects on, so setting the PROPERTIES (what
  * `@lit/react` does) is enough. Until then density, motion and shape were
  * `:host([density='…'])` rules that needed the plain attribute, and this

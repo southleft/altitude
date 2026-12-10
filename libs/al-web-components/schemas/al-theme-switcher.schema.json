@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-theme-switcher.schema.json",
   "title": "ALThemeSwitcher (al-theme-switcher)",
-  "description": "A \"Settings\" menu (a gear icon button that opens a popover menu) that\nswitches the colour MODE of the page or of the enclosing `<al-theme>`. It\noffers three fixed entries: \"Theme: Dark\", \"Theme: Light\" and\n\"Brand: Southleft\".\n\nWhat a choice does:\n\n- Inside an `<al-theme>` (the scoped path): it sets `mode` on the nearest\n  ancestor whose tag is exactly `al-theme`, and nothing else on the page.\n  It also writes a `brand` attribute there, which nothing reads any more\n  (the brand axis was removed in 2.x), so \"Brand: Southleft\" only switches\n  the subtree to dark. It cannot change the design system: that is the\n  `project/<id>.css` stylesheet the page loads.\n- With no `<al-theme>` ancestor (DEPRECATED, removal target 3.0.0): it\n  replaces a document-level `<style id=\"al-tokens-sheet\">` with a\n  precompiled token sheet for the chosen entry, unless `scopedOnly` is set.\n\nThe ancestor lookup matches the plain `al-theme` tag only. Under versioned\nregistration (`al-theme-2-0-0`, which the React wrappers use), it finds no\nhost and takes the deprecated global path.\n\nUse it for a quick light/dark toggle in a demo, prototype or internal tool.\nDo not use it as a product theme picker: the entries, their English labels\nand the trigger's accessible name (\"Settings\") are fixed. Build that from\n`<al-popover>` + `<al-menu>` and set `mode` on your own `<al-theme>`.",
+  "description": "A display-settings control: a gear button that opens a drawer of selects for\nthe colour scheme and every theme axis (density, text size, contrast, motion,\nshape), with \"Reset to defaults\" at its foot.\n\nWhere a choice lands:\n\n- Inside an `<al-theme>` (plain or versioned tag, found across shadow roots):\n  on the nearest one, as its property (`colorScheme`, `density`, …) and its\n  `data-al-<axis>` mirror, so only that subtree changes.\n- With no theme host above it: as the `data-al-<axis>` attribute on `<html>`,\n  which the design system's stylesheet selects on, so the whole page changes.\n\n\"Default\" removes the axis (the subtree inherits, or the page gets the\nstylesheet's own value). \"Reset to defaults\" puts back what the target\ncarried when the switcher first connected. With `storageKey` set, choices are\nsaved in `localStorage` under that key and restored when the switcher\nconnects; reset clears them.\n\nIt cannot change the design system: that is the stylesheet the page loads\n(`project/<id>.css`), so a system picker belongs to the page.\n\nUse it for the display settings of an app, a docs site, a demo or an internal\ntool. Do not use it for one binary setting (use `al-toggle`), or as the only\nway an app applies its theme (set the props on `<al-theme>`; the switcher\nchanges them).",
   "type": "object",
   "altitude": {
     "tagName": "al-theme-switcher",
@@ -18,7 +18,7 @@
     "events": [
       {
         "name": "onThemeSwitcherChange",
-        "description": "Fired after an entry is applied. `currentTheme` is the entry key, `currentLogo` is `'southleft'` for the Southleft entry and otherwise undefined, and `scoped` is `true` when an ancestor `<al-theme>` was updated, `false` when the deprecated global swap was used (or suppressed by `scopedOnly`)."
+        "description": "Fired after a choice is applied. `axis` is the axis changed (`null` after \"Reset to defaults\"), `value` its new value (`null` when removed), `settings` every axis's value now, and `scoped` is `true` when an `<al-theme>` was changed, `false` when `<html>` was. `currentTheme` is the colour scheme, kept for v2 listeners."
       }
     ],
     "cssParts": [],
@@ -31,7 +31,20 @@
     "attributes": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {}
+      "properties": {
+        "label": {
+          "description": "The trigger's accessible name (it shows only the gear) and the drawer's heading.",
+          "type": "string"
+        },
+        "resetText": {
+          "description": "The text of the button that restores the target's starting values.",
+          "type": "string"
+        },
+        "storageKey": {
+          "description": "A `localStorage` key to save the choices under. Set, choices persist across\npage loads and are restored when the switcher connects; \"Reset to defaults\"\nclears the key. Unset (the default), nothing is stored.",
+          "type": "string"
+        }
+      }
     },
     "children": {
       "type": "array",

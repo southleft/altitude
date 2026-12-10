@@ -536,7 +536,7 @@
         "exceptions": [],
         "shape": "semantic.color.interaction.<hover|pressed>.<@|weak>: `@` darkens (a dark film over light fills), `weak` lightens (a light film over dark or filled surfaces), as in Mortar."
       },
-      "aliasRule": "A semantic colour aliases a primitive directly, per scheme. Aliasing another semantic colour does not re-resolve inside a nested data-al-mode subtree.",
+      "aliasRule": "A semantic colour aliases a primitive directly, per scheme. Aliasing another semantic colour does not re-resolve inside a nested data-al-color-scheme subtree.",
       "composedColor": {
         "rule": "Translucent colours: $value is exactly one colour alias; alpha lives in $extensions['com.figma.expression'] = { function: 'COMPOSE_COLOR', alpha: 0-100, alphaReference: '{semantic.opacity.<name>}' }.",
         "reference": "Workiva unify-tokens-next: tier-02-semantic/color-scheme/light.tokens.json, scripts/style-dictionary.js, scripts/validation.js, scripts/figma-sync-check.mjs"

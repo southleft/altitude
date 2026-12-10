@@ -44,11 +44,11 @@ test.describe('T5.2 — SSR fixture', () => {
 
     // Server-rendered, before a byte of JS runs.
     expect(html).toContain('shadowrootmode="open"');
-    // `data-al-mode` is serialized, not left to `updated()`. The component
-    // mirrors `mode` onto the host in a JavaScript lifecycle; the third test
+    // `data-al-color-scheme` is serialized, not left to `updated()`. The component
+    // mirrors `color-scheme` onto the host in a JavaScript lifecycle; the third test
     // below runs with JavaScript DISABLED, so without this in the markup the
-    // bundle's `[data-al-mode]` block would have nothing to match.
-    expect(html).toMatch(/<al-theme[^>]*data-al-mode="dark"/);
+    // bundle's `[data-al-color-scheme]` block would have nothing to match.
+    expect(html).toMatch(/<al-theme[^>]*data-al-color-scheme="dark"/);
     // And no `brand`: al-theme carries no palette any more. A design system is
     // the stylesheet the page loads, which is the link asserted below.
     expect(html).not.toMatch(/<al-theme[^>]*\sbrand=/);

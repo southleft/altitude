@@ -9,7 +9,7 @@
  *  PORT NOTES (where this differs from v5, and why):
  *
  *  1. THEME SOURCE. v5 reads `document.documentElement.dataset.theme`. This
- *     app scopes its theme to `<al-theme id="sl-theme" mode="…">`
+ *     app scopes its theme to `<al-theme id="sl-theme" color-scheme="…">`
  *     (src/layouts/Base.astro), so dark is detected from that element's
  *     `mode` attribute and re-renders are driven by a MutationObserver on
  *     it. `style`/`brand` are watched alongside `mode` because TrySystem's
@@ -209,7 +209,7 @@
     // fallback so a missing token can never produce an invalid fillStyle.
     // Semantic tokens resolve per scheme, so they are read from a probe that
     // carries the current mode (#115): `<al-theme>` mirrors its `mode` onto
-    // `data-al-mode` asynchronously, and the page root stays in the default.
+    // `data-al-color-scheme` asynchronously, and the page root stays in the default.
     const probe = document.createElement('span');
     probe.hidden = true;
     (themeHost ?? document.body).append(probe);
@@ -226,7 +226,7 @@
       // v5 read `documentElement.dataset.theme`; this app's theme is scoped
       // to `<al-theme mode>`. Absent host ⇒ dark, matching v5's default.
       const dark = themeHost?.getAttribute('mode') !== 'light';
-      probe.setAttribute('data-al-mode', dark ? 'dark' : 'light');
+      probe.setAttribute('data-al-color-scheme', dark ? 'dark' : 'light');
       return {
         bg: token(dark ? '--al-semantic-color-background-weak' : '--al-semantic-color-background'),
         surfaces: dark

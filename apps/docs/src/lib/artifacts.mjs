@@ -151,7 +151,7 @@ code, and each is machine-checkable.
    }. If it is not there, it does not exist.
 4. You must load \`${project.npmPackage}/css/main.css\` and then this system's
    stylesheet, \`${project.npmPackage}/project/${project.id}.css\`, and render
-   components inside \`<al-theme mode="light|dark">\`. There is NO \`brand\`
+   components inside \`<al-theme color-scheme="light|dark">\`. There is NO \`brand\`
    attribute — a design system is the bundle the page loads, one file carrying
    both modes. Without that stylesheet the page falls back to the base bundle,
    and no attribute can correct it afterwards.
@@ -399,10 +399,10 @@ export function llmsTokens(context, { rules = true } = {}) {
     ...(values.available
       ? []
       : [`NOTE: ${values.reason} Both columns therefore show the base bundle's single \`:root\` value.`, '']),
-    `- Light is what a page gets inside \`<al-theme mode="light">\` — and inside an \`<al-theme>\` with no mode set anywhere, which renders light.`,
-    `- Dark is \`<al-theme mode="dark">\` (or \`data-al-mode="dark"\` on any ancestor).${
+    `- Light is what a page gets inside \`<al-theme color-scheme="light">\` — and inside an \`<al-theme>\` with no mode set anywhere, which renders light.`,
+    `- Dark is \`<al-theme color-scheme="dark">\` (or \`data-al-color-scheme="dark"\` on any ancestor).${
       values.rootMode
-        ? ` The stylesheet's own \`:root\` block carries the ${values.rootMode.toUpperCase()} values, so a page with no theme host and no \`data-al-mode\` at all renders ${values.rootMode}.`
+        ? ` The stylesheet's own \`:root\` block carries the ${values.rootMode.toUpperCase()} values, so a page with no theme host and no \`data-al-color-scheme\` at all renders ${values.rootMode}.`
         : ''
     }`,
     '',

@@ -36033,7 +36033,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A \"Settings\" menu (a gear icon button that opens a popover menu) that\nswitches the colour MODE of the page or of the enclosing `<al-theme>`. It\noffers three fixed entries: \"Theme: Dark\", \"Theme: Light\" and\n\"Brand: Southleft\".\n\nWhat a choice does:\n\n- Inside an `<al-theme>` (the scoped path): it sets `mode` on the nearest\n  ancestor whose tag is exactly `al-theme`, and nothing else on the page.\n  It also writes a `brand` attribute there, which nothing reads any more\n  (the brand axis was removed in 2.x), so \"Brand: Southleft\" only switches\n  the subtree to dark. It cannot change the design system: that is the\n  `project/<id>.css` stylesheet the page loads.\n- With no `<al-theme>` ancestor (DEPRECATED, removal target 3.0.0): it\n  replaces a document-level `<style id=\"al-tokens-sheet\">` with a\n  precompiled token sheet for the chosen entry, unless `scopedOnly` is set.\n\nThe ancestor lookup matches the plain `al-theme` tag only. Under versioned\nregistration (`al-theme-2-0-0`, which the React wrappers use), it finds no\nhost and takes the deprecated global path.\n\nUse it for a quick light/dark toggle in a demo, prototype or internal tool.\nDo not use it as a product theme picker: the entries, their English labels\nand the trigger's accessible name (\"Settings\") are fixed. Build that from\n`<al-popover>` + `<al-menu>` and set `mode` on your own `<al-theme>`.",
+          "description": "A display-settings control: a gear button that opens a drawer of selects for\nthe colour scheme and every theme axis (density, text size, contrast, motion,\nshape), with \"Reset to defaults\" at its foot.\n\nWhere a choice lands:\n\n- Inside an `<al-theme>` (plain or versioned tag, found across shadow roots):\n  on the nearest one, as its property (`colorScheme`, `density`, …) and its\n  `data-al-<axis>` mirror, so only that subtree changes.\n- With no theme host above it: as the `data-al-<axis>` attribute on `<html>`,\n  which the design system's stylesheet selects on, so the whole page changes.\n\n\"Default\" removes the axis (the subtree inherits, or the page gets the\nstylesheet's own value). \"Reset to defaults\" puts back what the target\ncarried when the switcher first connected. With `storageKey` set, choices are\nsaved in `localStorage` under that key and restored when the switcher\nconnects; reset clears them.\n\nIt cannot change the design system: that is the stylesheet the page loads\n(`project/<id>.css`), so a system picker belongs to the page.\n\nUse it for the display settings of an app, a docs site, a demo or an internal\ntool. Do not use it for one binary setting (use `al-toggle`), or as the only\nway an app applies its theme (set the props on `<al-theme>`; the switcher\nchanges them).",
           "name": "ALThemeSwitcher",
           "members": [
             {
@@ -36047,22 +36047,7 @@
             },
             {
               "kind": "field",
-              "name": "scopedOnly",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "When true, a choice made with no `<al-theme>` ancestor does nothing to the\npage instead of swapping the deprecated global token sheet (the event\nstill fires, with `scoped: false`). A plain JavaScript property: there is\nno attribute, so set it from script (`el.scopedOnly = true`).",
-              "deprecated": "The swap it disables is itself deprecated (removal target\n3.0.0). Wrapping content in `<al-theme>` makes both this flag and the swap\nirrelevant: the scoped path is taken automatically, and it moves `mode`\n(the `brand` attribute it also writes is no longer read by anything).\nSee MIGRATION.md § \"Legacy fallback\"."
-            },
-            {
-              "kind": "field",
               "name": "elementMap",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "popoverEl",
               "privacy": "private"
             },
             {
@@ -36072,18 +36057,132 @@
             },
             {
               "kind": "field",
-              "name": "menuEl",
+              "name": "drawerEl",
               "privacy": "private"
             },
             {
               "kind": "field",
-              "name": "menuItemEl",
+              "name": "headingEl",
               "privacy": "private"
             },
             {
               "kind": "field",
               "name": "iconSettingsEl",
               "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "layoutEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "listEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "listItemEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "selectEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Display settings'",
+              "description": "The trigger's accessible name (it shows only the gear) and the drawer's heading.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "resetText",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reset to defaults'",
+              "description": "The text of the button that restores the target's starting values.",
+              "attribute": "resetText"
+            },
+            {
+              "kind": "field",
+              "name": "storageKey",
+              "type": {
+                "text": "string"
+              },
+              "description": "A `localStorage` key to save the choices under. Set, choices persist across\npage loads and are restored when the switcher connects; \"Reset to defaults\"\nclears the key. Unset (the default), nothing is stored.",
+              "attribute": "storageKey"
+            },
+            {
+              "kind": "field",
+              "name": "scopedOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Has no effect. It suppressed the v2 document-level stylesheet swap, which\nis gone: with no `<al-theme>` above it, the switcher sets `data-al-*` on `<html>`.",
+              "deprecated": "No effect. Removed in v4."
+            },
+            {
+              "kind": "field",
+              "name": "defaults",
+              "type": {
+                "text": "ThemeSwitcherSettings | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The target's values when the switcher first connected: what reset restores."
+            },
+            {
+              "kind": "field",
+              "name": "settings",
+              "type": {
+                "text": "ThemeSwitcherSettings"
+              },
+              "description": "Every axis's current value on the target: its `data-al-*` attribute, or on an\n`<al-theme>` that has not mirrored yet, the host's own attribute (`density`,\n`color-scheme`, or the v2 `mode`).",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "description": "Open the drawer, showing the target's current values."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "Close the drawer."
+            },
+            {
+              "kind": "method",
+              "name": "setAxis",
+              "parameters": [
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "ThemeSwitcherAxis"
+                  },
+                  "description": "`'color-scheme'`, `'density'`, `'text-size'`, `'contrast'`, `'motion'` or `'shape'`."
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string | null"
+                  },
+                  "description": "One of that axis's values, `\"default\"`, or `null`."
+                }
+              ],
+              "description": "Set one axis on the target, as choosing it in the drawer does, and fire\n`onThemeSwitcherChange`. `null` or `\"default\"` removes it."
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "description": "Put back the target's starting values, clear what `storageKey` saved, and fire `onThemeSwitcherChange` with `axis: null`."
             },
             {
               "kind": "method",
@@ -36094,10 +36193,11 @@
                   "type": {
                     "text": "'dark' | 'light' | 'southleft'"
                   },
-                  "description": "The entry to apply: `'dark'`, `'light'` or `'southleft'`."
+                  "description": "`'dark'`, `'light'` or `'southleft'`."
                 }
               ],
-              "description": "Apply one of the menu's entries, exactly as clicking it does.\n\n  1. If an ancestor `<al-theme>` exists (exact tag), set its `mode`\n     attribute (`dark` for `dark` and `southleft`, `light` for `light`)\n     and its inert `brand` attribute. No global mutation.\n  2. Otherwise, unless `scopedOnly` is set, perform the deprecated\n     `<style id=\"al-tokens-sheet\">` swap (removal target 3.0.0; kept\n     because `apps/web-components/index.html` uses the switcher with no\n     wrapper). See MIGRATION.md § \"Legacy fallback\".\n  3. Dispatch `onThemeSwitcherChange`.\n\nAn unknown key does nothing and fires no event."
+              "description": "Set the colour scheme from a v2 entry key.",
+              "deprecated": "Use `setAxis('color-scheme', 'light' | 'dark')`. `southleft` sets `dark`: a design system is the stylesheet the page loads."
             },
             {
               "kind": "method",
@@ -36108,27 +36208,128 @@
                   "type": {
                     "text": "'dark' | 'light' | 'southleft'"
                   },
-                  "description": "The entry to apply: `'dark'`, `'light'` or `'southleft'`."
+                  "description": "`'dark'`, `'light'` or `'southleft'`."
                 }
               ],
               "description": "Alias of `setTheme`.",
-              "deprecated": "Use `setTheme(key)`."
+              "deprecated": "Use `setAxis('color-scheme', 'light' | 'dark')`."
+            },
+            {
+              "kind": "method",
+              "name": "apply",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "ThemeSwitcherAxis"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string | null"
+                  }
+                }
+              ],
+              "description": "Write one axis on the target: the `<al-theme>` property when there is a host,\nand always the `data-al-*` attribute itself, so the change shows even before\nthe host upgrades and a mirror written into the page's HTML is cleared too."
+            },
+            {
+              "kind": "method",
+              "name": "readStored",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Partial<ThemeSwitcherSettings> | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "store",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "announce",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "ThemeSwitcherAxis | null"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleSelect",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "ThemeSwitcherAxis"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             }
           ],
           "events": [
             {
               "type": {
-                "text": "CustomEvent<{ currentTheme: 'dark' | 'light' | 'southleft'; currentLogo: string | undefined; scoped: boolean }>"
+                "text": "CustomEvent<{ axis: 'color-scheme' | 'density' | 'text-size' | 'contrast' | 'motion' | 'shape' | null; value: string | null; settings: Record<string, string | null>; scoped: boolean; currentTheme: 'light' | 'dark' | null }>"
               },
-              "description": "Fired after an entry is applied. `currentTheme` is the entry key, `currentLogo` is `'southleft'` for the Southleft entry and otherwise undefined, and `scoped` is `true` when an ancestor `<al-theme>` was updated, `false` when the deprecated global swap was used (or suppressed by `scopedOnly`).",
+              "description": "Fired after a choice is applied. `axis` is the axis changed (`null` after \"Reset to defaults\"), `value` its new value (`null` when removed), `settings` every axis's value now, and `scoped` is `true` when an `<al-theme>` was changed, `false` when `<html>` was. `currentTheme` is the colour scheme, kept for v2 listeners.",
               "name": "onThemeSwitcherChange"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Display settings'",
+              "description": "The trigger's accessible name (it shows only the gear) and the drawer's heading.",
+              "fieldName": "label"
+            },
+            {
+              "name": "resetText",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reset to defaults'",
+              "description": "The text of the button that restores the target's starting values.",
+              "fieldName": "resetText"
+            },
+            {
+              "name": "storageKey",
+              "type": {
+                "text": "string"
+              },
+              "description": "A `localStorage` key to save the choices under. Set, choices persist across\npage loads and are restored when the switcher connects; \"Reset to defaults\"\nclears the key. Unset (the default), nothing is stored.",
+              "fieldName": "storageKey"
             }
           ],
           "superclass": {
             "name": "ALElement",
             "module": "/components/ALElement"
           },
-          "summary": "Settings menu that switches the enclosing `<al-theme>` between light and dark mode.",
+          "summary": "Gear button that opens a drawer to set the colour scheme and the density, text size, contrast, motion and shape axes.",
           "tagName": "al-theme-switcher",
           "customElement": true
         }
@@ -36165,7 +36366,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A theming host: wraps a subtree and sets its colour mode and four token axes\n(density, text size, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Render\none design system per page: the stylesheets' `[data-al-mode]` blocks are not\nscoped by system, so with two loaded the later one supplies the mode values\nfor every subtree.\n\nWrap the app once at the root, `<al-theme mode=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set.\nEach prop is mirrored onto the host as `data-al-<axis>`, the attribute the\ndesign system's stylesheet selects on, so a region can also set an axis with\nno component: `<section data-al-density=\"compact\">`. The page's own background\nis not repainted by this element; set `data-al-mode` on `<html>` as well if\nthe body colour must follow the mode.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
+          "description": "A theming host: wraps a subtree and sets its colour scheme and token axes\n(density, text size, contrast, motion, shape) for every component inside it. It renders\nnothing of its own (`display: contents`), so it never affects layout.\n\nA theme host does not choose the design system. The palette comes from the\nsystem's stylesheet, `@southleft/al-web-components/project/<id>.css`, which\nthe page must load (after `main.css`). There is no `brand` attribute. Render\none design system per page: the stylesheets' `[data-al-color-scheme]` blocks\nare not scoped by system, so with two loaded the later one supplies the\ncolour-scheme values for every subtree.\n\nWrap the app once at the root, `<al-theme color-scheme=\"light\">…</al-theme>`, and nest\nanother `<al-theme>` only to change an axis for one region (a compact data\ntable, a dark sidebar). A nested host inherits every axis it does not set.\nEach prop is mirrored onto the host as `data-al-<axis>`, the attribute the\ndesign system's stylesheet selects on, so a region can also set an axis with\nno component: `<section data-al-density=\"compact\">`. The page's own background\nis not repainted by this element; set `data-al-color-scheme` on `<html>` as\nwell if the body colour must follow the scheme.\n\nDo not use it to style one component (use that component's own props or\n`--al-<component>-*` hooks), or to switch design systems (load the system's\nstylesheet).",
           "name": "ALTheme",
           "slots": [
             {
@@ -36185,11 +36386,21 @@
             },
             {
               "kind": "field",
+              "name": "colorScheme",
+              "type": {
+                "text": "'light' | 'dark' | undefined"
+              },
+              "description": "Colour scheme of the subtree: `light` or `dark`. Mirrored onto the host as\n`data-al-color-scheme`, which the design system's stylesheet\n(`project/<id>.css`) selects on; the values themselves live there, in the\ntoken tree's `color-scheme` collection.\n\nUnset, the host inherits the scheme of the nearest ancestor that sets one:\nan enclosing `<al-theme>` or any element carrying `data-al-color-scheme`\n(for example `<html data-al-color-scheme=\"dark\">`). An outermost host with no\nsuch ancestor renders `light`, as it always has, and so does a host that\ncarries its own `data-al-theme` (it starts a new design-system scope).\n\nA data attribute rather than `[color-scheme]`: the versioned registry\nrenames the tag (`al-theme-1-2-3`), so a tag-qualified selector would stop\nmatching, and a bare attribute selector in a global stylesheet would match\nunrelated elements. It also means a page can set a scheme on `<html>` or\nany element with no component at all.",
+              "attribute": "color-scheme"
+            },
+            {
+              "kind": "field",
               "name": "mode",
               "type": {
                 "text": "'light' | 'dark' | undefined"
               },
-              "description": "Colour mode of the subtree: `light` or `dark`. Mirrored onto the host as\n`data-al-mode`, which the design system's stylesheet\n(`project/<id>.css`) selects on; the values themselves live there.\n\nUnset, the host inherits the mode of the nearest ancestor that sets one: an\nenclosing `<al-theme>` or any element carrying `data-al-mode` (for\nexample `<html data-al-mode=\"dark\">`). An outermost host with no such\nancestor renders `light`, as it always has, and so does a host that\ncarries its own `data-al-project` (it starts a new design-system scope).\n\nA data attribute rather than `[mode]`: the versioned registry renames the\ntag (`al-theme-1-2-3`), so a tag-qualified selector would stop matching,\nand a bare `[mode='light']` in a global stylesheet would match unrelated\nelements. It also means a page can set a mode on `<html>` or any element\nwith no component at all.",
+              "description": "The v2 name of `colorScheme`, still honoured when `colorScheme` is unset.\nThe host also keeps writing the v2 mirror, `data-al-mode`, beside\n`data-al-color-scheme`, so stylesheets that select on it keep matching.",
+              "deprecated": "Use `color-scheme` (`colorScheme`). Removed in v4.",
               "attribute": "mode"
             },
             {
@@ -36238,30 +36449,63 @@
               "attribute": "shape"
             },
             {
-              "kind": "method",
-              "name": "syncModeMirror",
+              "kind": "field",
+              "name": "scheme",
+              "type": {
+                "text": "'light' | 'dark' | undefined"
+              },
               "privacy": "private",
-              "description": "Write `data-al-mode` for the current `mode`.\n\nSet: mirror it. Unset (\"no opinion\" — also what a consumer gets by writing\n`el.mode = undefined`, which the docs playground does for an empty enum\ncontrol): drop the mirror so the host inherits its ancestor's mode, unless\nno ancestor sets one, in which case stamp `light`. Mode used to default to\n`light` unconditionally, which made every NESTED host (one added only for\n`density`, say) silently re-light a dark subtree; the outermost-host\nfallback keeps a standalone `<al-theme>` rendering exactly as before.\nChanges `data-al-mode` only, never the consumer's `mode` property."
+              "description": "The scheme this host asks for: `colorScheme`, else the deprecated `mode`.",
+              "readonly": true
             },
             {
               "kind": "method",
-              "name": "hasModeAncestor",
+              "name": "setSchemeMirror",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "'light' | 'dark' | null"
+                  }
+                }
+              ],
+              "description": "Write (or drop) the scheme mirror, under its current name and its v2 name."
+            },
+            {
+              "kind": "method",
+              "name": "syncSchemeMirror",
+              "privacy": "private",
+              "description": "Write `data-al-color-scheme` (and the v2 `data-al-mode`) for the current scheme.\n\nSet: mirror it. Unset (\"no opinion\" — also what a consumer gets by writing\n`el.colorScheme = undefined`, which the docs playground does for an empty\nenum control): drop the mirror so the host inherits its ancestor's scheme,\nunless no ancestor sets one, in which case stamp `light`. The scheme used to\ndefault to `light` unconditionally, which made every NESTED host (one added\nonly for `density`, say) silently re-light a dark subtree; the\noutermost-host fallback keeps a standalone `<al-theme>` rendering exactly\nas before. Changes the mirror only, never the consumer's properties."
+            },
+            {
+              "kind": "method",
+              "name": "hasSchemeAncestor",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "boolean"
                 }
               },
-              "description": "True when an ancestor (crossing shadow roots) decides the mode: another\ntheme host, or any element carrying `data-al-mode`. A `data-al-project`\nelement without a mode ends the search — the project block re-declares the\nstylesheet's default mode there, so there is nothing to inherit past it."
+              "description": "True when an ancestor (crossing shadow roots) decides the scheme: another\ntheme host, or any element carrying `data-al-color-scheme` (or `data-al-mode`).\nA `data-al-theme` element without a scheme ends the search — the theme\nblock re-declares the stylesheet's default scheme there, so there is\nnothing to inherit past it."
             }
           ],
           "attributes": [
+            {
+              "name": "color-scheme",
+              "type": {
+                "text": "'light' | 'dark' | undefined"
+              },
+              "description": "Colour scheme of the subtree: `light` or `dark`. Mirrored onto the host as\n`data-al-color-scheme`, which the design system's stylesheet\n(`project/<id>.css`) selects on; the values themselves live there, in the\ntoken tree's `color-scheme` collection.\n\nUnset, the host inherits the scheme of the nearest ancestor that sets one:\nan enclosing `<al-theme>` or any element carrying `data-al-color-scheme`\n(for example `<html data-al-color-scheme=\"dark\">`). An outermost host with no\nsuch ancestor renders `light`, as it always has, and so does a host that\ncarries its own `data-al-theme` (it starts a new design-system scope).\n\nA data attribute rather than `[color-scheme]`: the versioned registry\nrenames the tag (`al-theme-1-2-3`), so a tag-qualified selector would stop\nmatching, and a bare attribute selector in a global stylesheet would match\nunrelated elements. It also means a page can set a scheme on `<html>` or\nany element with no component at all.",
+              "fieldName": "colorScheme"
+            },
             {
               "name": "mode",
               "type": {
                 "text": "'light' | 'dark' | undefined"
               },
-              "description": "Colour mode of the subtree: `light` or `dark`. Mirrored onto the host as\n`data-al-mode`, which the design system's stylesheet\n(`project/<id>.css`) selects on; the values themselves live there.\n\nUnset, the host inherits the mode of the nearest ancestor that sets one: an\nenclosing `<al-theme>` or any element carrying `data-al-mode` (for\nexample `<html data-al-mode=\"dark\">`). An outermost host with no such\nancestor renders `light`, as it always has, and so does a host that\ncarries its own `data-al-project` (it starts a new design-system scope).\n\nA data attribute rather than `[mode]`: the versioned registry renames the\ntag (`al-theme-1-2-3`), so a tag-qualified selector would stop matching,\nand a bare `[mode='light']` in a global stylesheet would match unrelated\nelements. It also means a page can set a mode on `<html>` or any element\nwith no component at all.",
+              "description": "The v2 name of `colorScheme`, still honoured when `colorScheme` is unset.\nThe host also keeps writing the v2 mirror, `data-al-mode`, beside\n`data-al-color-scheme`, so stylesheets that select on it keep matching.",
+              "deprecated": "Use `color-scheme` (`colorScheme`). Removed in v4.",
               "fieldName": "mode"
             },
             {
@@ -36309,7 +36553,7 @@
             "name": "ALElement",
             "module": "/components/ALElement"
           },
-          "summary": "Scoped theme host that sets colour mode, density, text size, contrast, motion and shape for its subtree.",
+          "summary": "Scoped theme host that sets colour scheme, density, text size, contrast, motion and shape for its subtree.",
           "tagName": "al-theme",
           "customElement": true
         }
@@ -37094,6 +37338,18 @@
             {
               "name": "--al-component-toggle-button-background-background",
               "description": "Generated hook: background-color of the component (background). Unset, it renders var(--al-semantic-color-background)."
+            },
+            {
+              "name": "--al-component-toggle-button-background-content-padding-inline",
+              "description": "Generated hook: padding-inline of the content part (background). Unset, it renders calc(var(--al-semantic-space-sm) + var(--al-semantic-space-xs))."
+            },
+            {
+              "name": "--al-component-toggle-button-background-small-content-min-width",
+              "description": "Generated hook: min-width of the content part (background, small). Unset, it renders calc(var(--al-toggle-button-height, var(--al-semantic-size-height-sm)) + 2 * var(--al-semantic-space-sm))."
+            },
+            {
+              "name": "--al-component-toggle-button-background-small-content-padding-inline",
+              "description": "Generated hook: padding-inline of the content part (background, small). Unset, it renders var(--al-semantic-space-sm)."
             },
             {
               "name": "--al-component-toggle-button-border-radius",

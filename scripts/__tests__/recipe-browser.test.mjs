@@ -5,7 +5,7 @@
  *
  * Compiles a probe that wears the generated focus-ring mixin, then checks:
  *   1. unassigned, the probe gets the semantic value of ITS context, so a
- *      nested data-al-mode subtree flips it (the defect a declared slot has);
+ *      nested data-al-color-scheme subtree flips it (the defect a declared slot has);
  *   2. assigning a slot on a subtree restyles the wearers inside it only;
  *   3. assigning a slot on :root restyles every wearer;
  *   4. the appearance axis: default is the mixin fallback, a mode applies on
@@ -53,10 +53,10 @@ try {
   for (const project of fs.readdirSync(BUNDLES).filter((f) => f.endsWith('.css')).map((f) => path.basename(f, '.css'))) {
     console.log(`\n${project}`);
     const page = await browser.newPage();
-    await page.setContent(`<!doctype html><html data-al-mode="dark"><head>
+    await page.setContent(`<!doctype html><html data-al-color-scheme="dark"><head>
       <style>${fs.readFileSync(path.join(BUNDLES, `${project}.css`), 'utf8')}</style><style>${probe}</style></head><body>
       <i id="root" class="wear"></i><i id="root-want" class="want"></i>
-      <div data-al-mode="light"><i id="nested" class="wear"></i><i id="nested-want" class="want"></i></div>
+      <div data-al-color-scheme="light"><i id="nested" class="wear"></i><i id="nested-want" class="want"></i></div>
       <div style="--al-recipe-focus-ring-color: rgb(255, 0, 0)"><i id="assigned" class="wear"></i></div>
     </body></html>`);
     const read = () =>
@@ -89,11 +89,11 @@ try {
     // default mode is the mixin's fallback; another mode is declared on
     // [data-al-appearance] and re-declared on an island inside its region.
     const surface = await browser.newPage();
-    await surface.setContent(`<!doctype html><html data-al-mode="dark"><head>
+    await surface.setContent(`<!doctype html><html data-al-color-scheme="dark"><head>
       <style>${fs.readFileSync(path.join(BUNDLES, `${project}.css`), 'utf8')}</style><style>${surfaceProbe}</style></head><body>
       <i id="plain" class="surface"></i>
       <div data-al-appearance="elevated"><i id="elevated" class="surface"></i><i id="raised-dark" class="raised"></i>
-        <div data-al-mode="light"><i id="island" class="surface"></i><i id="raised-light" class="raised"></i></div>
+        <div data-al-color-scheme="light"><i id="island" class="surface"></i><i id="raised-light" class="raised"></i></div>
         <div data-al-appearance="default"><i id="reset" class="surface"></i></div>
       </div>
       <div data-al-appearance="glass"><i id="glass" class="surface"></i></div>

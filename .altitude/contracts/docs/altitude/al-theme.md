@@ -4,25 +4,25 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
 
-A theming host: wraps a subtree and sets its colour mode and four token axes
+A theming host: wraps a subtree and sets its colour scheme and token axes
 (density, text size, contrast, motion, shape) for every component inside it. It renders
 nothing of its own (`display: contents`), so it never affects layout.
 
 A theme host does not choose the design system. The palette comes from the
 system's stylesheet, `@southleft/al-web-components/project/<id>.css`, which
 the page must load (after `main.css`). There is no `brand` attribute. Render
-one design system per page: the stylesheets' `[data-al-mode]` blocks are not
-scoped by system, so with two loaded the later one supplies the mode values
-for every subtree.
+one design system per page: the stylesheets' `[data-al-color-scheme]` blocks
+are not scoped by system, so with two loaded the later one supplies the
+colour-scheme values for every subtree.
 
-Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
+Wrap the app once at the root, `<al-theme color-scheme="light">…</al-theme>`, and nest
 another `<al-theme>` only to change an axis for one region (a compact data
 table, a dark sidebar). A nested host inherits every axis it does not set.
 Each prop is mirrored onto the host as `data-al-<axis>`, the attribute the
 design system's stylesheet selects on, so a region can also set an axis with
 no component: `<section data-al-density="compact">`. The page's own background
-is not repainted by this element; set `data-al-mode` on `<html>` as well if
-the body colour must follow the mode.
+is not repainted by this element; set `data-al-color-scheme` on `<html>` as
+well if the body colour must follow the scheme.
 
 Do not use it to style one component (use that component's own props or
 `--al-<component>-*` hooks), or to switch design systems (load the system's
@@ -32,16 +32,36 @@ stylesheet).
 
 No Figma component set is mapped for `al-theme` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (6)
+## Props (7)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
+| `color-scheme` | string | `'light' \| 'dark' \| undefined` | — | — |
 | `contrast` | string | `'default' \| 'weak' \| 'strong' \| undefined` | — | — |
 | `density` | string | `'default' \| 'compact' \| 'comfortable' \| undefined` | — | — |
-| `mode` | string | `'light' \| 'dark' \| undefined` | — | — |
+| `mode` (deprecated) | string | `'light' \| 'dark' \| undefined` | — | — |
 | `motion` | string | `'default' \| 'reduced' \| 'expressive' \| 'full' \| undefined` | — | — |
 | `shape` | string | `'default' \| 'sharp' \| 'pill' \| undefined` | — | — |
 | `text-size` | string | `'default' \| 'small' \| 'large' \| undefined` | — | — |
+
+#### `color-scheme`
+
+Colour scheme of the subtree: `light` or `dark`. Mirrored onto the host as
+`data-al-color-scheme`, which the design system's stylesheet
+(`project/<id>.css`) selects on; the values themselves live there, in the
+token tree's `color-scheme` collection.
+
+Unset, the host inherits the scheme of the nearest ancestor that sets one:
+an enclosing `<al-theme>` or any element carrying `data-al-color-scheme`
+(for example `<html data-al-color-scheme="dark">`). An outermost host with no
+such ancestor renders `light`, as it always has, and so does a host that
+carries its own `data-al-theme` (it starts a new design-system scope).
+
+A data attribute rather than `[color-scheme]`: the versioned registry
+renames the tag (`al-theme-1-2-3`), so a tag-qualified selector would stop
+matching, and a bare attribute selector in a global stylesheet would match
+unrelated elements. It also means a page can set a scheme on `<html>` or
+any element with no component at all.
 
 #### `contrast`
 
@@ -65,21 +85,9 @@ as `data-al-density`. Unset, a nested host inherits its ancestor's density.
 
 #### `mode`
 
-Colour mode of the subtree: `light` or `dark`. Mirrored onto the host as
-`data-al-mode`, which the design system's stylesheet
-(`project/<id>.css`) selects on; the values themselves live there.
-
-Unset, the host inherits the mode of the nearest ancestor that sets one: an
-enclosing `<al-theme>` or any element carrying `data-al-mode` (for
-example `<html data-al-mode="dark">`). An outermost host with no such
-ancestor renders `light`, as it always has, and so does a host that
-carries its own `data-al-project` (it starts a new design-system scope).
-
-A data attribute rather than `[mode]`: the versioned registry renames the
-tag (`al-theme-1-2-3`), so a tag-qualified selector would stop matching,
-and a bare `[mode='light']` in a global stylesheet would match unrelated
-elements. It also means a page can set a mode on `<html>` or any element
-with no component at all.
+The v2 name of `colorScheme`, still honoured when `colorScheme` is unset.
+The host also keeps writing the v2 mirror, `data-al-mode`, beside
+`data-al-color-scheme`, so stylesheets that select on it keep matching.
 
 #### `motion`
 

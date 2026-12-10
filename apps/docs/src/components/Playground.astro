@@ -15,7 +15,7 @@
  * cannot do are this switcher and this copyable, real-markup playground.
  *
  * And it renders it IN THIS SITE'S DESIGN SYSTEM. The whole shell is already
- * inside `<al-theme data-al-project=…>` with that system's bundle linked
+ * inside `<al-theme data-al-theme=…>` with that system's bundle linked
  * (Shell.astro), so the element on the stage inherits its tokens with no
  * per-system markup here. The HTML snippet states BOTH halves explicitly,
  * because a consumer copying it gets the component but not the page it was
@@ -450,7 +450,7 @@ const config = {
         </al-layout>
         <al-button variant="tertiary" size="sm" data-pg-copy>Copy</al-button>
       </al-layout>
-      <pre data-al-mode="dark" class="code" data-pg-code></pre>
+      <pre data-al-color-scheme="dark" class="code" data-pg-code></pre>
     </al-accordion-panel>
   </al-accordion>
 </div>
@@ -805,7 +805,7 @@ ${children}${indent}</${name}>
         ...config.snippetImports.map((path) => `  import '${path}';`),
         closeScript,
         '',
-        '<al-theme mode="light">',
+        '<al-theme color-scheme="light">',
         `  ${element}`,
         '</al-theme>',
       ].join('\n');
