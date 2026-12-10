@@ -134,8 +134,7 @@
   .sl-c-hero__heading {
     display: block;
     margin-block-start: var(--al-semantic-space-md);
-    @include al-theme-typography-display-lg(false); /* 3 */
-    @include al-recipe-typography-display-lg-bold;
+    @include al-recipe-typography-display-lg-bold($responsive: false); /* 3 */
     max-inline-size: var(--al-hero-heading-max-width, 18ch); /* 3 */
     text-wrap: balance; /* 4 */
   }

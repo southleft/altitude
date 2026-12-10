@@ -58,16 +58,16 @@
      * of one.
      */
     .al-is-circle-sm & {
-      height: 16px;
-      width: 16px;
+      height: var(--al-semantic-size-icon);
+      width: var(--al-semantic-size-icon);
     }
 
     /**
      * Medium circular progress track
      */
     .al-is-circle-md & {
-      height: 24px;
-      width: 24px;
+      height: var(--al-semantic-size-icon-lg);
+      width: var(--al-semantic-size-icon-lg);
       border-width: var(--al-semantic-space-3xs);
     }
 
@@ -75,8 +75,8 @@
      * Large circular progress track
      */
     .al-is-circle-lg & {
-      height: 32px;
-      width: 32px;
+      height: var(--al-semantic-size-icon-xl);
+      width: var(--al-semantic-size-icon-xl);
       border-width: var(--al-semantic-border-width-lg);
     }
 
@@ -84,8 +84,8 @@
      * Extra-large circular progress track
      */
     .al-is-circle-xl & {
-      height: 40px;
-      width: 40px;
+      height: var(--al-semantic-size-icon-3xl);
+      width: var(--al-semantic-size-icon-3xl);
       border-width: 4.8px;
     }
   }
@@ -98,8 +98,8 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
-    height: 16px;
-    width: 16px;
+    height: var(--al-semantic-size-icon);
+    width: var(--al-semantic-size-icon);
     background: none;
     border-radius: var(--al-semantic-border-radius-round);
     transform-origin: top left;
@@ -143,7 +143,7 @@
      * below its track. The calc follows the row whatever the label's height.
      */
     .al-has-label.al-is-circle-sm & {
-      inset-block-start: calc(50% - 8px);
+      inset-block-start: calc(50% - var(--al-semantic-size-icon) / 2);
     }
   }
 
@@ -166,7 +166,7 @@
    *    surrounded the bar, which on a default page is body-md (16/24).
    */
   .al-c-progress__label {
-    @include al-theme-typography-body-sm; /* 1 */
+    @include al-recipe-typography-body-sm; /* 1 */
     white-space: nowrap;
     color: var(--al-semantic-color-content);
   }

@@ -31,7 +31,7 @@ import path from 'node:path';
 const ROLES = { body: ['xs', 'sm', 'md', 'lg'], heading: ['sm', 'md', 'lg'], display: ['sm', 'md', 'lg'] };
 export const ROLES_BY_SIZE = ROLES;
 const WEIGHTS = ['regular', 'medium', 'semibold', 'bold'];
-const LEGACY_NOTE = 'LEGACY (v2) typography preset, synthesised from recipe.typography by styles/compat-typography.mjs. Emitted through v3 only; write the recipe (al-theme-typography-* mixins) instead. Removed in v4.';
+const LEGACY_NOTE = 'LEGACY (v2) typography preset, synthesised from recipe.typography by styles/compat-typography.mjs. Emitted through v3 only; write the recipe (al-recipe-typography-* mixins) instead. Removed in v4.';
 
 export function compatTypography({ dtcgDir }) {
   const recipe = JSON.parse(readFileSync(path.join(dtcgDir, 'tier-03-recipe/typography.json'), 'utf8')).recipe.typography;

@@ -242,7 +242,7 @@ Never read a `--al-primitive-*` name: `altitude/primitive-ref` fails it.
 
 | Family | Names |
 |---|---|
-| Font size | `--al-semantic-typography-font-size` (16px), `-2xs` (10) `-xs` (12) `-sm` (14) `-md` (20) `-lg` (24) `-xl` (28) `-2xl` (32) `-3xl` (36) `-4xl` (48). For text, prefer a type role through the typography recipe (`@include al-theme-typography-body-md;`) |
+| Font size | `--al-semantic-typography-font-size` (16px), `-2xs` (10) `-xs` (12) `-sm` (14) `-md` (20) `-lg` (24) `-xl` (28) `-2xl` (32) `-3xl` (36) `-4xl` (48). For text, prefer a type role through the typography recipe (`@include al-recipe-typography-body-md;`) |
 | Font weight | `--al-semantic-typography-font-weight-{regular,medium,semibold,bold}` |
 | Letter spacing | `--al-semantic-typography-letter-spacing-{normal,wide,wider}` |
 | Border width | `--al-semantic-border-width` (1px), `-md`, `-lg` |
@@ -251,7 +251,7 @@ Never read a `--al-primitive-*` name: `altitude/primitive-ref` fails it.
 | Size | `--al-semantic-size-icon[-<rung>]`, `--al-semantic-size-height[-sm\|-lg]` (controls), `--al-semantic-size-max-width[-<rung>]` |
 | Animation | `--al-semantic-animation-duration`, `-long`, `-short`, `-cinematic`; `--al-semantic-animation-easing`, `-entrance`, `-exit`, `-gentle`, `-decelerate`; transitions through the `al-motion-transition()` mixin |
 | Elevation | `--al-semantic-effect-box-shadow[-xs\|-sm\|-md\|-lg\|-xl]` |
-| Focus ring | wear the `focus-ring` recipe (`al-focus` / `al-focus-inset`); its colour is `--al-semantic-color-border-focus-ring` |
+| Focus ring | wear the `focus-ring` recipe (`al-recipe-focus-ring` / `al-recipe-focus-ring-inset`); its colour is `--al-semantic-color-border-focus-ring` |
 
 ## The two types every token carries
 

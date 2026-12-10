@@ -134,7 +134,7 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
           can tell you who we've worked with, but not show you what we built. The case studies
           above are the visible tip.
         </al-text-block>
-        <p class="al-u-theme-typography-body-xs" style="margin-top: var(--al-semantic-space);">The redacted portfolio — ask us about it on a call.</p>
+        <p class="al-u-recipe-typography-body-xs" style="margin-top: var(--al-semantic-space);">The redacted portfolio — ask us about it on a call.</p>
       </div>
       <div class="al-u-grid__item col:12 col:7@lg">
         <al-layout direction="row" wrap gap="xs" align="center" aria-label="Enterprise clients under NDA">
@@ -176,23 +176,23 @@ const ndaClients = ['Caterpillar', 'NASDAQ', 'Novartis', 'Indeed', 'TaxAct', 'Wo
         >
           <a href={withBase(`/projects/${slugOf(p)}`)} class="al-u-grid" style="align-items: center; text-decoration: none;">
             <span class="al-u-grid__item col:1" aria-hidden="true">
-              <span class="al-u-theme-typography-body-xs">{String(i + 1).padStart(2, '0')}</span>
+              <span class="al-u-recipe-typography-body-xs">{String(i + 1).padStart(2, '0')}</span>
             </span>
             <span class="al-u-grid__item col:7@md col:5@lg">
-              <span class="al-u-theme-typography-heading-sm" style="display: block;">{p.data.client}</span>
-              <span class="al-u-theme-typography-body-xs" style="display: block;">{p.data.oneLiner}</span>
+              <span class="al-u-recipe-typography-heading-sm" style="display: block;">{p.data.client}</span>
+              <span class="al-u-recipe-typography-body-xs" style="display: block;">{p.data.oneLiner}</span>
             </span>
             <span class="al-u-grid__item col:12 col:3@lg">
               <al-layout direction="row" wrap gap="xs" align="center">{p.data.capabilities.slice(0, 2).map((c) => <al-chip>{c}</al-chip>)}</al-layout>
             </span>
             <span class="al-u-grid__item col:2@md">
-              <span class="al-u-theme-typography-body-xs">{p.data.date.getFullYear()}</span>
+              <span class="al-u-recipe-typography-body-xs">{p.data.date.getFullYear()}</span>
             </span>
           </a>
         </li>
       ))}
     </ul>
-    <p id="sl-ledger-empty" class="al-u-theme-typography-body-xs" hidden style="margin-top: var(--al-semantic-space);">No projects match this filter.</p>
+    <p id="sl-ledger-empty" class="al-u-recipe-typography-body-xs" hidden style="margin-top: var(--al-semantic-space);">No projects match this filter.</p>
   </div>
 
       <CTABand

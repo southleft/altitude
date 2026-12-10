@@ -9,7 +9,7 @@
 
 @layer al.component {
   .al-c-stepper-item {
-    @include al-theme-typography-body-md-semibold;
+    @include al-recipe-typography-body-md-semibold;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -54,9 +54,9 @@
    * - The container that holds the step number or check icon
    */
   .al-c-stepper-item__counter {
-    min-width: 32px;
-    max-width: 32px;
-    height: 32px;
+    min-width: var(--al-semantic-size-icon-xl);
+    max-width: var(--al-semantic-size-icon-xl);
+    height: var(--al-semantic-size-icon-xl);
     // The indicator radius role (same as al-avatar), falling back to round, so
     // the shape axis can restyle the counter and the measured contract carries
     // a radius fact (a literal 50% left the generated Figma counter square).
@@ -98,7 +98,7 @@
     border: none;
     background-color: var(--al-semantic-color-border);
     margin: auto;
-    height: 1px;
+    height: var(--al-semantic-border-width);
     width: 92px;
 
     /**
@@ -106,7 +106,7 @@
      */
     .al-c-stepper-item--vertical & {
       height: 35px;
-      width: 1px;
+      width: var(--al-semantic-border-width);
     }
 
     /**
@@ -174,7 +174,7 @@
      * Vertical variant
      */
     .al-c-stepper-item--vertical & {
-      margin-block-start: 1px;
+      margin-block-start: var(--al-semantic-border-width);
       align-items: flex-start;
     }
   }
@@ -207,7 +207,7 @@
    * - The text that appears below the title
    */
   .al-c-stepper-item__description {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     color: var(--al-semantic-color-content);
 
     /**

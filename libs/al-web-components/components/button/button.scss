@@ -11,13 +11,13 @@
 @layer al.component {
   .al-c-button {
     /*
-     * v2 canvas: controls are 14px/1 semibold and take their height from the
+     * v2 canvas: controls are 14px semibold and take their height from the
      * control scale, NOT from padding + line-height. Deriving height from the
      * type scale is what let the outline variant render 42px against the 40px
      * of every other variant — its 1px border had nothing to subtract from.
+     * Each size wears its own preset (body-xs / body-sm / body-md semibold).
      */
-    @include al-theme-typography-body-sm-semibold;
-    line-height: 1;
+    @include al-recipe-typography-body-sm-semibold;
     box-sizing: border-box;
     display: inline-flex;
     justify-content: center;
@@ -38,7 +38,7 @@
      * Focus outline for A11y
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -205,19 +205,19 @@
   .al-c-button--md {
     min-height: var(--al-button-height, var(--al-semantic-size-height));
     padding: var(--al-button-padding, 0 #{var(--al-semantic-space)});
-    font-size: var(--al-semantic-typography-font-size-sm);
+    @include al-recipe-typography-body-sm-semibold;
   }
 
   .al-c-button--sm {
     min-height: var(--al-button-height, var(--al-semantic-size-height-sm));
     padding: var(--al-button-padding, 0 #{var(--al-semantic-space-sm)});
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-body-xs-semibold;
   }
 
   .al-c-button--lg {
     min-height: var(--al-button-height, var(--al-semantic-size-height-lg));
     padding: var(--al-button-padding, 0 #{var(--al-semantic-space-md)});
-    font-size: var(--al-semantic-typography-font-size);
+    @include al-recipe-typography-body-md-semibold;
   }
 
   /**
@@ -274,7 +274,7 @@
      * Menu item buton focus outline with rounded borders
      */
     &::before {
-      @include al-focus;
+      @include al-recipe-focus-ring;
       display: block;
       position: absolute;
       content: '';

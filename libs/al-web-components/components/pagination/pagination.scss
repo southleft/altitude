@@ -9,7 +9,7 @@
 
 @layer al.component {
   .al-c-pagination {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -92,7 +92,7 @@
     display: block;
 
     .al-c-contextual-pagination-item-text {
-      padding-inline: 8px;
+      padding-inline: var(--al-semantic-space-xs);
     }
   }
 }

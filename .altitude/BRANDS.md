@@ -114,7 +114,7 @@ all were resolved before v3.)
 Components wear the typography recipe (`RECIPES.md`, #106):
 
 ```
-components/button/button.scss         @include al-theme-typography-body-md-bold;
+components/button/button.scss         @include al-recipe-typography-body-md-bold;
 styles/core/mixins/typography.scss    → al-recipe-typography-body-md + al-recipe-typography-body-md-bold
 styles/core/mixins/_recipes.scss      → font-family / font-size / line-height from
                                         --al-semantic-typography-body-md-{font-family,font-size,line-height},

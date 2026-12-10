@@ -210,7 +210,7 @@ const datavizRamp = (hue) =>
 const typographyRole = (role, size) =>
   `LEGACY (v2) type-scale entry: the "${role}" role at "${size}" size, emitted as the ` +
   `--al-theme-typography-${role}-${size}-* \`font\` shorthands so v2 consumers keep working; removed ` +
-  `in the v3 release (#111). New work wears the typography recipe (al-theme-typography-* mixins, ` +
+  `in the v3 release (#111). New work wears the typography recipe (al-recipe-typography-* mixins, ` +
   `recipe.typography.*), which reads semantic.typography.${role}.${size}.`;
 
 const typographyPreset = (size) =>
@@ -363,19 +363,19 @@ export const FAMILY_USAGE_RULES = {
   'semantic.typography.line-height': 'Line-height ladder, 2xs (14px) to 4xl (52px), @ = 24px body. Legal CSS surface: line-height.',
   'semantic.typography.font-weight': 'Font weight by name: regular, medium, semibold, bold. Legal CSS surface: font-weight.',
   'semantic.border.style': 'Border and outline line style: solid, dashed, dotted. Legal CSS surface: border-style, outline-style.',
-  'semantic.typography.body': 'The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-theme-typography-body-*); in plain CSS, build a font shorthand from them.',
-  'semantic.typography.heading': 'The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-heading-*).',
-  'semantic.typography.display': 'The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-theme-typography-display-*).',
+  'semantic.typography.body': 'The body type scale by size (xs, sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these, never the atoms. Read through the typography recipe (al-recipe-typography-body-*); in plain CSS, build a font shorthand from them.',
+  'semantic.typography.heading': 'The heading type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-recipe-typography-heading-*).',
+  'semantic.typography.display': 'The display type scale by size (sm, md, lg): font-family, font-size and line-height for each. A brand rebinds these. Read through the typography recipe (al-recipe-typography-display-*).',
   'semantic.typography.letter-spacing': 'Tracking: normal (no added spacing), wide (0.01em, worn by semibold and bold type) or wider (0.06em, the overline metadata layer). Legal CSS surface: letter-spacing.',
-  'semantic.typography.overline': 'The overline (metadata) type role: mono, small, read uppercase and tracked wider — table column headers, token names, timestamps. Read through al-theme-typography-overline-sm. A brand rebinds it.',
-  'recipe.focus-ring': 'Tier 3 recipe: the focus ring every interactive component draws (al-focus / al-focus-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md).',
+  'semantic.typography.overline': 'The overline (metadata) type role: mono, small, read uppercase and tracked wider — table column headers, token names, timestamps. Read through al-recipe-typography-overline-sm. A brand rebinds it.',
+  'recipe.focus-ring': 'Tier 3 recipe: the focus ring every interactive component draws (al-recipe-focus-ring / al-recipe-focus-ring-inset). Assign a slot on :root or a subtree to restyle every ring; never read one (.altitude/RECIPES.md).',
   'recipe.form-control': 'Tier 3 recipe: the text-entry field (frame, text, placeholder, states) and, under selection, the checkbox and radio box. Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
   'recipe.overlay': 'Tier 3 recipe: modal surfaces (dialog, drawer, command palette) and their backdrop. Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
   'recipe.dropdown-panel': 'Tier 3 recipe: the fill and lift of anchored panels (dropdown panel, popover). Assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
   'recipe.surface': 'Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar\'s). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md).',
   'recipe.canvas': 'Tier 3 recipe: the page itself, the base layer and its ink (Mortar\'s canvas). Wear it with @include al-recipe-canvas on the page root; assign a slot to restyle it; never read one (.altitude/RECIPES.md).',
   'recipe.motion': 'Tier 3 recipe: Mortar\'s eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md).',
-  'recipe.typography': 'Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-theme-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md).',
+  'recipe.typography': 'Tier 3 recipe: the type presets. Each <role>.<size> holds the scale (family, size, line-height, from semantic.typography.<role>.<size>) and each weight holds weight and tracking. Worn through al-recipe-typography-*; assign a slot to retune a preset (.altitude/RECIPES.md).',
   'semantic.space': 'Semantic spacing scale, 3xs through 4xl plus the unsuffixed default. Every rung is density-owned: <al-theme density="compact"> moves each one primitive step down, "comfortable" one step up, as in Mortar. Legal CSS surface: margin, padding, gap.',
 
   // ---- tier-2 typography roles ----

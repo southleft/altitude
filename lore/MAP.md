@@ -27,6 +27,7 @@ graph LR
     decision_percent_tracking_is_a_number["decision/percent-tracking-is-a-number"]:::draft
     decision_primitives_are_private["decision/primitives-are-private"]:::draft
     decision_recipe_axis_modes_declare_slots["decision/recipe-axis-modes-declare-slots"]:::draft
+    decision_recipe_mixins_are_named_for_the_recipe["decision/recipe-mixins-are-named-for-the-recipe"]:::draft
     decision_recipe_slots_are_never_declared["decision/recipe-slots-are-never-declared"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
     decision_southleft_art_palette_is_named["decision/southleft-art-palette-is-named"]:::draft
@@ -76,6 +77,10 @@ graph LR
   decision_recipe_axis_modes_declare_slots --> decision_axes_are_data_attributes
   decision_recipe_axis_modes_declare_slots --- concept_recipe
   decision_recipe_axis_modes_declare_slots --- decision_tokens_mirror_mortar
+  decision_recipe_mixins_are_named_for_the_recipe --> decision_typography_lives_in_the_recipe_tier
+  decision_recipe_mixins_are_named_for_the_recipe --> decision_recipe_slots_are_never_declared
+  decision_recipe_mixins_are_named_for_the_recipe --- concept_recipe
+  decision_recipe_mixins_are_named_for_the_recipe --- component_component_library_styles
   decision_recipe_slots_are_never_declared --- concept_recipe
   decision_recipe_slots_are_never_declared --- decision_primitives_are_private
   decision_recipe_slots_are_never_declared --- feature_token_architecture_v3
@@ -107,6 +112,8 @@ graph LR
   decision_no_scale_levers -. applies to .-> component_token_architecture_tooling
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
   decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling
+  decision_recipe_mixins_are_named_for_the_recipe -. applies to .-> component_component_library_styles
+  decision_recipe_mixins_are_named_for_the_recipe -. applies to .-> component_token_architecture_tooling
   decision_recipe_slots_are_never_declared -. applies to .-> component_component_library_styles
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_southleft_art_palette_is_named -. applies to .-> component_component_library_styles

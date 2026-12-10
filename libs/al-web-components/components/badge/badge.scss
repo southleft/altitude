@@ -12,15 +12,14 @@
    *  Badges are dots of color with text inside used for messaging
    */
   .al-c-badge {
-    @include al-theme-typography-body-xs-semibold;
-    line-height: 1;
+    @include al-recipe-typography-body-xs-semibold;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0 var(--al-semantic-space-xs);
     border-radius: var(--al-semantic-border-radius-pill);
-    min-width: 20px;
-    min-height: 20px;
+    min-width: var(--al-semantic-size-icon-md);
+    min-height: var(--al-semantic-size-icon-md);
     width: fit-content;
     gap: var(--al-semantic-space-2xs);
 

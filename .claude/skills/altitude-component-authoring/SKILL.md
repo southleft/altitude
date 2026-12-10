@@ -115,7 +115,7 @@ item ships in the SAME PR:
 - `.scss` sibling, rules wrapped in `@layer al.component { … }`.
 - Compose slotted-content arrangement with `<al-layout>` — never a hand-rolled
   `direction`/`gap`/flex-or-grid prop on this component (see §0).
-- `&:focus-visible { @include al-focus; }` on every interactive element —
+- `&:focus-visible { @include al-recipe-focus-ring; }` on every interactive element —
   never a re-authored `outline`.
 - CSF3 stories, one story per visually-meaningful state, each with an
   explicit `render`. Keep `parameters: { status: { type: 'beta' } }` — the

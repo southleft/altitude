@@ -14,10 +14,7 @@
    */
   .al-c-toast {
     /* v2 canvas: 13px medium on the ink surface. */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-semantic-typography-font-size-xs);
-    font-weight: var(--al-semantic-typography-font-weight-medium);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-medium;
     position: relative;
     display: none;
     z-index: var(--al-semantic-z-index-toast);
@@ -34,10 +31,11 @@
     }
 
     /**
-     * Add extra padding to fit the close button
+     * Reserve the close button's footprint: a control-height button at the
+     * space-2xs inset (`__close-button`).
      */
     &.al-is-dismissible {
-      padding-inline-end: 44px;
+      padding-inline-end: calc(var(--al-semantic-space-2xs) + var(--al-semantic-size-height));
     }
 
     /*
@@ -45,13 +43,6 @@
      */
     &.al-has-description {
       align-items: flex-start;
-    }
-
-    /*
-     * Add extra padding to fit the controls
-     */
-    &.al-has-controls {
-      padding-inline-start: 144px;
     }
   }
 
@@ -120,7 +111,7 @@
    * Toast description
    */
   .al-c-toast__description {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     color: var(--al-semantic-color-content-weak);
   }
 

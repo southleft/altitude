@@ -9,7 +9,7 @@
 
 @layer al.component {
   .al-c-heading {
-    @include al-theme-typography-heading-sm;
+    @include al-recipe-typography-heading-sm;
     color: var(--al-semantic-color-content);
     margin: 0;
 
@@ -17,7 +17,7 @@
      * Heading with bold
      */
     &.al-is-bold {
-      @include al-theme-typography-heading-sm-semibold;
+      @include al-recipe-typography-heading-sm-semibold;
     }
 
     /**
@@ -41,13 +41,13 @@
    * Heading medium
    */
   .al-c-heading--md {
-    @include al-theme-typography-heading-md;
+    @include al-recipe-typography-heading-md;
 
     /**
      * Heading medium with bold
      */
     &.al-is-bold {
-      @include al-theme-typography-heading-md-semibold;
+      @include al-recipe-typography-heading-md-semibold;
     }
   }
 
@@ -55,13 +55,13 @@
    * Heading large
    */
   .al-c-heading--lg {
-    @include al-theme-typography-heading-lg;
+    @include al-recipe-typography-heading-lg;
 
     /**
      * Heading large with bold
      */
     &.al-is-bold {
-      @include al-theme-typography-heading-lg-semibold;
+      @include al-recipe-typography-heading-lg-semibold;
     }
   }
 
@@ -69,13 +69,13 @@
    * Heading display small
    */
   .al-c-heading--display-sm {
-    @include al-theme-typography-display-sm;
+    @include al-recipe-typography-display-sm;
 
     /**
      * Heading display small with bold
      */
     &.al-is-bold {
-      @include al-theme-typography-display-sm-semibold;
+      @include al-recipe-typography-display-sm-semibold;
     }
   }
 
@@ -83,13 +83,13 @@
    * Heading display medium
    */
   .al-c-heading--display-md {
-    @include al-theme-typography-display-md;
+    @include al-recipe-typography-display-md;
 
     /**
      * Heading display medium with bold
      */
     &.al-is-bold {
-      @include al-theme-typography-display-md-semibold;
+      @include al-recipe-typography-display-md-semibold;
     }
   }
 
@@ -97,13 +97,13 @@
    * Heading display large
    */
   .al-c-heading--display-lg {
-    @include al-theme-typography-display-lg;
+    @include al-recipe-typography-display-lg;
 
     /**
      * Heading display large with bold
      */
     &.al-is-bold {
-      @include al-theme-typography-display-lg-semibold;
+      @include al-recipe-typography-display-lg-semibold;
     }
   }
 }

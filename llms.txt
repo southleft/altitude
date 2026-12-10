@@ -226,7 +226,7 @@ Measured on rendered pages and asserted against source when this file is built.
 - Recipe: --al-recipe-* — roles several components wear together (.altitude/RECIPES.md); never declared, assign one to restyle every wearer, never read it.
 - Component: --al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component.
 - Legacy: v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.
-- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-theme-typography-<role>-<size>).
+- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-recipe-typography-<role>-<size>).
 - Font weights: --al-semantic-typography-font-weight-{black,bold,extrabold,extralight,light,medium,regular,semibold,thin} ONLY (no -heavy).
 - Colour emphasis: weakest → weaker → weak → @ (the default, no suffix) → strong → stronger → strongest. --al-semantic-color-content-on-<role> is the ink painted on --al-semantic-color-background-<role> (button and badge labels). palette.inkContrast carries the measured ratio for every such pair. (In v2 that ink was the misleadingly named content.<role>-weak.)
 - The colour families are NOT free-form: each role has a fixed suffix set, listed

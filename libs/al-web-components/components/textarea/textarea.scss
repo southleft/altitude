@@ -34,14 +34,15 @@
    * - The actual textarea element of the input
    */
   .al-c-textarea__input {
-    @include al-input;
+    @include al-recipe-typography-body-sm((line-height: --al-textarea-line-height));
+    @include al-recipe-form-control($al-field-hooks, $al-field-states);
+    @include al-recipe-form-control-text;
+    @include al-field;
     /*
-     * al-input sizes a single-line field: line-height 1 and no block padding,
-     * with the 40px height coming from the control scale. A textarea wraps, so
-     * restore the body-sm line height and give the text block padding; the
-     * inline inset matches al-input (space-sm) so stacked fields line up.
+     * A textarea wraps, so its text takes block padding (al-field zeroes it
+     * for a single-line field); the inline inset matches the form-control-text
+     * recipe (space-sm) so stacked fields line up.
      */
-    line-height: var(--al-textarea-line-height, var(--al-semantic-typography-line-height-sm));
     padding-block: var(--al-textarea-padding-block, var(--al-semantic-space-xs));
     padding-inline-start: var(--al-textarea-padding-start, var(--al-semantic-space-sm));
     padding-inline-end: var(--al-textarea-padding-end, var(--al-semantic-space-sm));
@@ -88,7 +89,7 @@
    * - The `(Optional)` text that appears in the label if isOptional is true
    */
   .al-c-textarea__optional {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
   }
 
   /**

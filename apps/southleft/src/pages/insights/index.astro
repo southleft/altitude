@@ -42,7 +42,7 @@ const categories = [...new Map(posts.map((p) => [p.data.category, p.data.categor
   </div>
 
   <div class="sl-container sl-section">
-    <p class="al-u-theme-typography-body-xs">01 / latest</p>
+    <p class="al-u-recipe-typography-body-xs">01 / latest</p>
     <div style="margin-top: var(--al-semantic-space-lg);"><al-layout variant="grid" noCollapse>
       <div class="al-u-grid__item col:12">
         <ArticleCard post={featured} featured />
@@ -51,7 +51,7 @@ const categories = [...new Map(posts.map((p) => [p.data.category, p.data.categor
   </div>
 
   <div class="sl-container sl-section">
-    <p class="al-u-theme-typography-body-xs">02 / the archive</p>
+    <p class="al-u-recipe-typography-body-xs">02 / the archive</p>
     <al-text-block maxWidth="sm" style="margin-top: var(--al-semantic-space-sm);">{rest.length} more posts — newest first.</al-text-block>
     <div style="margin-top: var(--al-semantic-space-lg);"><al-layout variant="grid" noCollapse>
       {rest.map((p) => (

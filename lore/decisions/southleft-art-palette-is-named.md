@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [component/example-and-site-apps]
 related: [decision/primitives-are-private, decision/no-inverse-tokens]
 code: [apps/southleft/src/styles/layout.css, apps/southleft/src/components/TrySystem.astro, apps/southleft/src/components/GenerativeCanvas.astro, libs/sl-web-components/components/hero]
-verified: 2026-12-09T16:20
+verified: 2026-12-10T13:50
 ---
 
 # Southleft art palette is named

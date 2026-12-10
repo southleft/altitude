@@ -32,8 +32,11 @@
    * - The actual input element of the input
    */
   .al-c-input__input {
-    @include al-input;
-    /* v2 canvas: 12px inset, matching the al-input mixin. */
+    @include al-recipe-typography-body-sm;
+    @include al-recipe-form-control($al-field-hooks, $al-field-states);
+    @include al-recipe-form-control-text;
+    @include al-field;
+    /* v2 canvas: 12px inset, matching the form-control-text recipe. */
     padding-inline-start: var(--al-input-padding-start, var(--al-semantic-space-sm));
     padding-inline-end: var(--al-input-padding-end, var(--al-semantic-space-sm));
 
@@ -99,7 +102,7 @@
   .al-has-inset-label {
     /* `.al-c-input__container` is already `position: relative` above. */
     .al-c-input__label {
-      @include al-theme-typography-body-xs;
+      @include al-recipe-typography-body-xs;
       position: absolute;
       inset-block-start: var(--al-semantic-space-2xs);
       /*
@@ -132,7 +135,7 @@
    * - The `(Optional)` text that appears in the label if isOptional is true
    */
   .al-c-input__optional {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
   }
 
   /**

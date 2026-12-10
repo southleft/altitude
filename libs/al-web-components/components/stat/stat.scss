@@ -35,23 +35,23 @@
   }
 
   .al-c-stat__value {
-    @include al-theme-typography-display-sm-semibold;
+    @include al-recipe-typography-display-sm-semibold;
     color: var(--al-stat-value-color, var(--al-semantic-color-content));
   }
 
   .al-c-stat__label {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     color: var(--al-semantic-color-content-weak);
   }
 
   .al-c-stat__description {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     color: var(--al-semantic-color-content-weak);
     margin: 0;
   }
 
   .al-c-stat__trend {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     display: flex;
     align-items: center;
     gap: var(--al-semantic-space-2xs);
@@ -92,15 +92,15 @@
    */
   .al-c-stat--lg {
     .al-c-stat__value {
-      @include al-theme-typography-display-lg-semibold;
+      @include al-recipe-typography-display-lg-semibold;
     }
 
     .al-c-stat__label {
-      @include al-theme-typography-body-md;
+      @include al-recipe-typography-body-md;
     }
 
     .al-c-stat__trend {
-      @include al-theme-typography-body-sm;
+      @include al-recipe-typography-body-sm;
     }
 
     /* The caret box runs a step larger than its text, as on al-delta (16px beside 14px). */

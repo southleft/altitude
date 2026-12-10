@@ -191,11 +191,11 @@ recipes stay in `NOT_CREATED_IN_FIGMA` until the live dry run (#113).
 
 | Recipe (file) | Units | Wearers |
 |---|---|---|
-| `focus` | `focus-ring`, `focus-ring-inset` | every interactive component, through `al-focus` / `al-focus-inset` |
-| `forms` | `form-control`, `form-control-text`, `form-control-selection` (+`-checkbox`, `-radio`), `-selection-indicator`, `-selection-halo` | input, textarea, range (through `al-input`); select, search, combobox, date pickers (through their inner `<al-input>`); input-stepper's box (`$hooks` keeps `--al-input-stepper-block-size`); checkbox and radio (box, mark, hover halo). Toggle keeps its own track and thumb roles. |
+| `focus` | `focus-ring`, `focus-ring-inset` | every interactive component, through `al-recipe-focus-ring` / `al-recipe-focus-ring-inset` |
+| `forms` | `form-control`, `form-control-text`, `form-control-selection` (+`-checkbox`, `-radio`), `-selection-indicator`, `-selection-halo` | input, textarea, range (each includes `al-recipe-form-control($al-field-hooks, $al-field-states)` and `al-recipe-form-control-text` beside `al-field`); select, search, combobox, date pickers (through their inner `<al-input>`); input-stepper's box (`$hooks` keeps `--al-input-stepper-block-size`); checkbox and radio (box, mark, hover halo). Toggle keeps its own track and thumb roles. |
 | `surface-overlay` | `surface-overlay`, `surface-overlay-rounded`, `surface-overlay-backdrop` | dialog and command palette (rounded), drawer (square); every backdrop |
 | `surface-overlay-panel` | `surface-overlay-panel`, `surface-overlay-panel-item` | dropdown-panel and popover (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). The item is worn by menu items (link and button), command-palette options and time-selector slots. |
-| `typography` | one per role and size, and per weight | every type preset, through `al-theme-typography-*` (and the v2 `al-typography-preset-*` aliases). Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |
+| `typography` | one per role and size, and per weight | every type preset: each mixin is the whole preset (reset, scale, default weight, step-down below md; `$responsive: false` keeps the scale), worn directly by components, the brand layer and the `.al-u-recipe-typography-*` utilities. Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |
 
 | `appearance/` (`surface`) | `surface` | none yet: wearing it changes how a component looks, so the candidates (card, the docs page panels) wait for the owner |
 | `canvas` | `canvas` | none yet (the page root is the candidate) |

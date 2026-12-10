@@ -93,16 +93,12 @@
    * `__body`. Including it drew a second box inside the first.
    */
   .al-c-input-stepper__input {
-    @include al-theme-typography-body-sm;
-    line-height: 1;
-
     /**
-     * The value is metadata, so it takes the mono face — a proportional face
-     * makes the number jump sideways as digits change under the stepper
-     * buttons. Declared AFTER the typography include, which emits the `font`
-     * shorthand and would otherwise reset the family.
+     * The value is metadata, so it takes the code preset's mono face — a
+     * proportional face makes the number jump sideways as digits change under
+     * the stepper buttons.
      */
-    font-family: var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-sm;
 
     appearance: none;
     border: 0;

@@ -44,7 +44,7 @@
       <al-toggle-button slot="trigger" variant="background" data-testid="popover-trigger"><al-icon-help size="lg"></al-icon-help></al-toggle-button>
       <al-heading slot="header" tagName="h3" variant="sm">Help Center</al-heading>
       <p>Welcome to our Job Board Help Center! Whether you're a first-time user or seeking a refresher, this guide will walk you through the steps to navigate our platform with ease. Let's get started!</p>
-      <p class="al-u-theme-typography-body-xs" slot="footer">1 of 4</p>
+      <p class="al-u-recipe-typography-body-xs" slot="footer">1 of 4</p>
       <al-layout slot="footer" direction="row" justify="end" grow>
         <al-button variant="secondary">Learn more</al-button>
         <al-button>Next</al-button>
@@ -121,25 +121,25 @@
           <al-layout direction="column" gap="sm">
             <al-card variant="bare" layout="inline">
               <al-avatar slot="image" hasBadge={true} badgeVariant="success">KP</al-avatar>
-              <p class="al-u-theme-typography-body-sm"><strong>&#64;kploransky</strong> sent you a message</p>
-              <p class="al-u-theme-typography-body-xs">Thursday 4:20pm</p>
+              <p class="al-u-recipe-typography-body-sm"><strong>&#64;kploransky</strong> sent you a message</p>
+              <p class="al-u-recipe-typography-body-xs">Thursday 4:20pm</p>
               <al-badge slot="actions-start" variant="warning" isDot={true}></al-badge>
-              <p slot="actions-end" class="al-u-theme-typography-body-xs">2 hours ago</p>
+              <p slot="actions-end" class="al-u-recipe-typography-body-xs">2 hours ago</p>
             </al-card>
             <al-divider></al-divider>
             <al-card variant="bare" layout="inline">
               <al-avatar slot="image">EB</al-avatar>
-              <p class="al-u-theme-typography-body-sm"><strong>&#64;ebrown</strong> sent you a message</p>
-              <p class="al-u-theme-typography-body-xs">Thursday 5:14pm</p>
+              <p class="al-u-recipe-typography-body-sm"><strong>&#64;ebrown</strong> sent you a message</p>
+              <p class="al-u-recipe-typography-body-xs">Thursday 5:14pm</p>
               <al-badge slot="actions-start" variant="warning" isDot={true}></al-badge>
-              <p slot="actions-end" class="al-u-theme-typography-body-xs">3 hours ago</p>
+              <p slot="actions-end" class="al-u-recipe-typography-body-xs">3 hours ago</p>
             </al-card>
             <al-divider></al-divider>
             <al-card variant="bare" layout="inline">
               <al-avatar slot="image">BV</al-avatar>
-              <p class="al-u-theme-typography-body-sm"><strong>&#64;bvoran</strong> invited you to a <strong>Design Systems Workshop</strong></p>
-              <p class="al-u-theme-typography-body-xs">Wednesday 6:32pm</p>
-              <p slot="actions-end" class="al-u-theme-typography-body-xs">1 day ago</p>
+              <p class="al-u-recipe-typography-body-sm"><strong>&#64;bvoran</strong> invited you to a <strong>Design Systems Workshop</strong></p>
+              <p class="al-u-recipe-typography-body-xs">Wednesday 6:32pm</p>
+              <p slot="actions-end" class="al-u-recipe-typography-body-xs">1 day ago</p>
             </al-card>
           </al-layout>
           <al-button slot="footer">Mark all as read</al-button>

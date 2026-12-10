@@ -10,7 +10,7 @@
 
 @layer al.component {
   .al-c-avatar {
-    @include al-theme-typography-body-md-semibold;
+    @include al-recipe-typography-body-md-semibold;
 
     display: flex;
     position: relative;
@@ -19,7 +19,6 @@
     text-align: center;
     width: #{var(--al-semantic-size-icon-3xl)};
     height: #{var(--al-semantic-size-icon-3xl)};
-    line-height: #{var(--al-semantic-size-icon-3xl)};
     border-radius: var(--al-semantic-border-radius-indicator, var(--al-semantic-border-radius-round));
     background: var(--al-semantic-color-background-stronger);
     color: var(--al-semantic-color-content);
@@ -32,11 +31,10 @@
    * Avatar small
    */
   .al-c-avatar--sm {
-    @include al-theme-typography-body-xs-semibold;
+    @include al-recipe-typography-body-xs-semibold;
 
     width: #{var(--al-semantic-size-icon-xl)};
     height: #{var(--al-semantic-size-icon-xl)};
-    line-height: #{var(--al-semantic-size-icon-xl)};
 
     --al-icon-width: #{var(--al-semantic-size-icon-md)};
     --al-icon-height: #{var(--al-semantic-size-icon-md)};

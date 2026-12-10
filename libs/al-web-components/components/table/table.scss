@@ -52,7 +52,7 @@
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
@@ -76,7 +76,7 @@
    * Caption
    */
   .al-c-table__caption {
-    @include al-theme-typography-body-sm-semibold;
+    @include al-recipe-typography-body-sm-semibold;
     text-align: start;
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
     color: var(--al-semantic-color-content);
@@ -90,7 +90,7 @@
    *   resets its centring.
    */
   .al-c-table__cell {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
     border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
     color: var(--al-semantic-color-content);
@@ -119,7 +119,7 @@
   .al-c-table__cell--header {
     /* The metadata layer: mono, uppercase, tracked out — the overline type
      * role, shared with token names and timestamps. */
-    @include al-theme-typography-overline-sm;
+    @include al-recipe-typography-overline-sm;
 
     color: var(--al-semantic-color-content-weaker);
     background-color: var(--al-semantic-color-background-weak);
@@ -165,7 +165,7 @@
     }
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
@@ -219,7 +219,7 @@
      * redundant and impossible — removed rather than widening the column, which
      * would have doubled it to 80px for no gain.
      */
-    width: 40px;
+    width: var(--al-semantic-size-height);
   }
 
   /**

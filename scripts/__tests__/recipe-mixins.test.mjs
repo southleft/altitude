@@ -128,6 +128,22 @@ console.log('\nparts, templates, derived gradient and a recipe axis');
   ok(missing.findings.some((f) => /lacks a slot/.test(f.message)), 'a mode that lacks a slot the default has is a finding');
 }
 
+console.log('\ntype presets');
+{
+  const scale = (role, size) => ({
+    'font-size': slot(`{semantic.typography.${role}.${size}.font-size}`, { property: 'font-size' }),
+    regular: { 'font-weight': slot('{semantic.typography.font-weight.regular}', { property: 'font-weight' }) },
+    bold: { 'font-weight': slot('{semantic.typography.font-weight.bold}', { property: 'font-weight' }) },
+  });
+  const { text, findings } = run({ typography: { body: { lg: scale('body', 'lg') }, heading: { sm: scale('heading', 'sm') } } });
+  const mixin = (name) => text.slice(text.indexOf(`@mixin ${name}(`), text.indexOf('\n}', text.indexOf(`@mixin ${name}(`)));
+  ok(findings.length === 0, 'a typography recipe has no findings');
+  ok(/font-style: normal;[\s\S]*font-size:[\s\S]*font-weight: -al-recipe-hook\(\$hooks, font-weight, var\(--al-recipe-typography-body-lg-regular-font-weight/.test(mixin('al-recipe-typography-body-lg')), 'a preset mixin is the reset, the scale and the default weight');
+  ok(mixin('al-recipe-typography-heading-sm-bold').includes('@include al-recipe-typography-heading-sm($hooks, $states, $responsive);'), 'a weight wears its whole preset first');
+  ok(/@if \$responsive \{\s*@media all and \(max-width: \$al-breakpoint-md\) \{\s*font-size: var\(--al-recipe-typography-body-lg-font-size/.test(mixin('al-recipe-typography-heading-sm')) && !mixin('al-recipe-typography-body-lg').includes('@media'), 'a preset above the first rung steps down to the rung below, unless $responsive is false');
+  ok(text.includes("@use '../variables' as *;"), 'the step-down reads the breakpoint variable');
+}
+
 console.log('\ninvalid slots');
 ok(run({ r: { color: slot('{primitive.color.brand.primary.500}') } }).findings.some((f) => /aliases a semantic/.test(f.message)), 'a slot that aliases a primitive is refused');
 ok(run({ r: { color: slot('#ff0000') } }).findings.some((f) => /single alias/.test(f.message)), 'a raw value is refused');

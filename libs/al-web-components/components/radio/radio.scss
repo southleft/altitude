@@ -74,7 +74,7 @@
      * Focused state
      */
     &:focus-visible {
-      @include al-focus-inset;
+      @include al-recipe-focus-ring-inset;
     }
   }
 
@@ -160,11 +160,11 @@
       height: 100%;
       mask-repeat: no-repeat;
       mask-position: center center;
-      mask-size: 24px 24px;
+      mask-size: var(--al-semantic-size-icon-lg) var(--al-semantic-size-icon-lg);
       mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"%3E%3Cpath d="m11,22c6.08,0,11-4.92,11-11S17.08,0,11,0,0,4.92,0,11s4.92,11,11,11Zm0-5.5c3.04,0,5.5-2.46,5.5-5.5s-2.46-5.5-5.5-5.5-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5Z" fill="white" fill-rule="evenodd" stroke-width="0"/%3E%3C/svg%3E');
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center center;
-      -webkit-mask-size: 24px 24px;
+      -webkit-mask-size: var(--al-semantic-size-icon-lg) var(--al-semantic-size-icon-lg);
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"%3E%3Cpath d="m11,22c6.08,0,11-4.92,11-11S17.08,0,11,0,0,4.92,0,11s4.92,11,11,11Zm0-5.5c3.04,0,5.5-2.46,5.5-5.5s-2.46-5.5-5.5-5.5-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5Z" fill="white" fill-rule="evenodd" stroke-width="0"/%3E%3C/svg%3E');
       /* On the native input's selector for now (see the radio box above). */
       @include al-recipe-form-control-selection-indicator((), (disabled: '.al-c-radio__input:checked:disabled + &'));

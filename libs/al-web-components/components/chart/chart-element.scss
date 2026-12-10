@@ -61,13 +61,13 @@
   }
 
   .al-c-chart__heading {
-    @include al-theme-typography-heading-sm;
+    @include al-recipe-typography-heading-sm;
     margin: 0;
     color: var(--al-semantic-color-content);
   }
 
   .al-c-chart__description {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     margin: var(--al-semantic-space-2xs) 0 0;
     color: var(--al-semantic-color-content-weak);
   }
@@ -101,7 +101,7 @@
    * `.al-c-chart__key` as a swatch. Legend text stays in text ink.
    */
   .al-c-chart__legend {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     display: flex;
     flex: 1 0 100%;
     flex-wrap: wrap;
@@ -225,12 +225,12 @@
     touch-action: pan-y;
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
   .al-c-chart__plot--empty {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     display: grid;
     place-items: center;
     color: var(--al-semantic-color-content-weak);
@@ -249,7 +249,7 @@
    * edge where its background is dropped.
    */
   .al-c-chart__readout {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     @include al-motion-transition(transform, hover);
     position: absolute;
     top: var(--al-chart-readout-y, 0);
@@ -285,7 +285,7 @@
   }
 
   .al-c-chart__readout-value {
-    @include al-theme-typography-body-xs-bold;
+    @include al-recipe-typography-body-xs-bold;
     @include al-tabular-nums;
     justify-self: end;
     color: var(--al-semantic-color-content);
@@ -336,7 +336,7 @@
   }
 
   .al-c-chart__tick {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     @include al-tabular-nums;
     fill: var(--al-semantic-color-content-weak);
   }
@@ -371,7 +371,7 @@
    * widths before drawing them. Never visible, never in the layout.
    */
   .al-c-chart__measure {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     @include al-tabular-nums;
     position: absolute;
     visibility: hidden;
