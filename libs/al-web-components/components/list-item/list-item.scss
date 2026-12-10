@@ -241,9 +241,9 @@
    */
   .al-c-list-item__dropdown-panel {
     position: absolute;
-    inset-block-start: -5px;
+    inset-block-start: calc(-1 * var(--al-semantic-space-2xs));
     inset-inline-start: 100%; /* 1 */
-    min-width: 180px;
+    min-width: var(--al-semantic-size-max-width-3xs);
 
     /**
      * List item dropdown panel within flyout position left

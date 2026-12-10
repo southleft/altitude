@@ -7,12 +7,14 @@ graph LR
   subgraph components["Components"]
     component_component_library_styles["component/component-library-styles"]:::draft
     component_example_and_site_apps["component/example-and-site-apps"]:::draft
+    component_figma_generation["component/figma-generation"]:::draft
     component_token_architecture_tooling["component/token-architecture-tooling"]:::draft
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph decisions["Decisions"]
     decision_axes_are_data_attributes["decision/axes-are-data-attributes"]:::draft
     decision_brands_restate_tier_1["decision/brands-restate-tier-1"]:::draft
+    decision_component_literals_snap_to_tokens["decision/component-literals-snap-to-tokens"]:::draft
     decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
     decision_drop_tertiary_colour_role["decision/drop-tertiary-colour-role"]:::draft
     decision_dtcg_resolver_is_generated["decision/dtcg-resolver-is-generated"]:::draft
@@ -51,6 +53,9 @@ graph LR
   decision_axes_are_data_attributes --- decision_theme_axes_follow_mortar
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
+  decision_component_literals_snap_to_tokens --> decision_primitives_are_private
+  decision_component_literals_snap_to_tokens --- decision_recipe_mixins_are_named_for_the_recipe
+  decision_component_literals_snap_to_tokens --- component_token_architecture_tooling
   decision_component_token_names_from_bem --- feature_token_architecture_v3
   decision_component_token_names_from_bem --- concept_component_token
   decision_drop_tertiary_colour_role --- feature_token_architecture_v3
@@ -105,6 +110,8 @@ graph LR
   decision_axes_are_data_attributes -. applies to .-> component_component_library_styles
   decision_axes_are_data_attributes -. applies to .-> component_token_architecture_tooling
   decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
+  decision_component_literals_snap_to_tokens -. applies to .-> component_component_library_styles
+  decision_component_literals_snap_to_tokens -. applies to .-> component_token_architecture_tooling
   decision_component_token_names_from_bem -. applies to .-> component_token_architecture_tooling
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling

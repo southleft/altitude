@@ -11,7 +11,7 @@
    :host {
     /* 16px: the 24px knob read as oversized against the 4px track. */
     --al-range-thumb-size: #{var(--al-semantic-space)};
-    --al-range-track-height: 0.25rem;
+    --al-range-track-height: var(--al-semantic-border-width-lg);
   }
 
   .al-c-range {
@@ -42,7 +42,7 @@
     height: var(--al-range-track-height);
     width: 100%;
     outline: none;
-    transition: background 450ms ease-in;
+    transition: background var(--al-semantic-animation-duration-long) ease-in;
     appearance: none;
 
     /**
@@ -259,7 +259,7 @@
     transform: translateX(var(--rtlTranslateX, -50%));
     text-align: start;
     overflow: visible;
-    min-width: 30px;
+    min-width: var(--al-semantic-size-icon-xl);
     width: max-content;
     z-index: var(--al-semantic-z-index-raised-strong);
     background-color: var(--al-semantic-color-background-strong);
@@ -285,12 +285,12 @@
       content: '';
       display: block;
       position: absolute;
-      inset-block-end: calc(-1 * 10px / 2);
-      inset-inline-start: calc(50% - 10px / 2);
+      inset-block-end: calc(-1 * var(--al-semantic-size-icon-sm) / 2);
+      inset-inline-start: calc(50% - var(--al-semantic-size-icon-sm) / 2);
       background-color: var(--al-semantic-color-background-strong);
       transform: rotate(45deg);
-      width: 10px;
-      height: 10px;
+      width: var(--al-semantic-size-icon-sm);
+      height: var(--al-semantic-size-icon-sm);
       box-shadow: var(--al-semantic-effect-box-shadow);
     }
   }

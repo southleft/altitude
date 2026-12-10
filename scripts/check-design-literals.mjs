@@ -18,7 +18,9 @@
  *     letter-spacing, font-family), other than the resets inherit, normal,
  *     unset, 0 and 1
  * What does not: percentages, viewport units (`100vw` is geometry, not a
- * design step), angles, unitless flex and keyword values.
+ * design step), angles, unitless flex and keyword values. A value that is not
+ * a design step at all (the visually-hidden 1px, the rem basis) carries a
+ * `literal-ok: <reason>` comment on its line.
  *
  * It RATCHETS against `.altitude/baselines/design-literals.json`: the gate
  * fails when a file gains a literal (or a file that had none gets one), and
@@ -49,8 +51,11 @@ const scss = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true 
 /** Every literal in one stylesheet: `line: declaration`. */
 export function literals(source) {
   const found = [];
+  const lines = source.split('\n');
   const text = source.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
   text.split('\n').forEach((line, i) => {
+    // A value that is not a design step says why, on its line.
+    if (/literal-ok:\s*\S/.test(lines[i])) return;
     for (const m of line.matchAll(/(?:^\s*|[;{]\s*)([a-z-]+)\s*:\s*([^;{}]+);/g)) {
       const [, property, raw] = m;
       // Values read through var() are tokens; what is left is authored.

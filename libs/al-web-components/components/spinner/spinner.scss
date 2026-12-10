@@ -39,7 +39,7 @@
    */
   [class^='al-c-spinner__path'] {
     fill: var(--al-semantic-color-content);
-    animation: fadeInOut 0.8s linear infinite;
+    animation: fadeInOut var(--al-semantic-animation-duration-loop) linear infinite;
     opacity: 0;
     will-change: opacity;
 
@@ -59,31 +59,31 @@
   }
 
   .al-c-spinner__path--2 {
-    animation-delay: 0.1s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 1 / 8);
   }
 
   .al-c-spinner__path--3 {
-    animation-delay: 0.2s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 2 / 8);
   }
 
   .al-c-spinner__path--4 {
-    animation-delay: 0.3s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 3 / 8);
   }
 
   .al-c-spinner__path--5 {
-    animation-delay: 0.4s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 4 / 8);
   }
 
   .al-c-spinner__path--6 {
-    animation-delay: 0.5s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 5 / 8);
   }
 
   .al-c-spinner__path--7 {
-    animation-delay: 0.6s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 6 / 8);
   }
 
   .al-c-spinner__path--8 {
-    animation-delay: 0.7s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 7 / 8);
   }
 
   /**

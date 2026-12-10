@@ -147,8 +147,8 @@ $al-motion-legacy-duration: (
      * the padding with a matching negative margin so surrounding layout is
      * completely unchanged.
      */
-    padding-block: 0.12em;
-    margin-block: -0.12em;
+    padding-block: 0.12em; /* literal-ok: descender room, relative to the font */
+    margin-block: -0.12em; /* literal-ok: cancels the padding above */
   }
 
   [data-al-motion-line] {

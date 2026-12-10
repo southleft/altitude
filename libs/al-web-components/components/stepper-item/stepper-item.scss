@@ -37,7 +37,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--al-semantic-space-sm);
-    inset-inline-start: 52px;
+    inset-inline-start: calc(var(--al-semantic-size-icon-xl) + var(--al-semantic-space-md));
 
     /**
      * Vertical variant
@@ -99,13 +99,13 @@
     background-color: var(--al-semantic-color-border);
     margin: auto;
     height: var(--al-semantic-border-width);
-    width: 92px;
+    width: var(--al-semantic-size-icon-8xl);
 
     /**
      * Vertical variant
      */
     .al-c-stepper-item--vertical & {
-      height: 35px;
+      height: var(--al-semantic-size-icon-2xl);
       width: var(--al-semantic-border-width);
     }
 
@@ -127,7 +127,7 @@
     flex-direction: row;
     gap: var(--al-semantic-space-xs);
     width: max-content;
-    max-width: 136px;
+    max-width: var(--al-semantic-size-max-width-3xs);
     color: var(--al-semantic-color-content);
     --al-icon-width: #{var(--al-semantic-size-icon-md)};
     --al-icon-height: #{var(--al-semantic-size-icon-md)};

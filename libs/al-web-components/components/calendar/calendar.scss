@@ -10,7 +10,7 @@
 @layer al.component {
   .al-c-calendar {
     width: 100%;
-    min-width: 360px;
+    min-width: var(--al-semantic-size-max-width-xs);
     margin-block-start: 0;
     background-color: var(--al-calendar-background-color, var(--al-semantic-color-background));
     /*
@@ -114,8 +114,8 @@
     background: none;
     border: var(--al-semantic-border-width) solid transparent;
     border-radius: 50%;
-    height: 2.25rem;
-    width: 2.25rem;
+    height: var(--al-semantic-size-icon-2xl);
+    width: var(--al-semantic-size-icon-2xl);
     padding: 0;
     margin-block-end: var(--al-semantic-space-xs);
     position: relative;
@@ -253,8 +253,8 @@
     background: none;
     border: var(--al-semantic-border-width) solid transparent;
     border-radius: 50%;
-    height: 2.25rem;
-    width: 2.25rem;
+    height: var(--al-semantic-size-icon-2xl);
+    width: var(--al-semantic-size-icon-2xl);
     padding: 0;
     position: relative;
     cursor: pointer;

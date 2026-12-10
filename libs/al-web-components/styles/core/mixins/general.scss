@@ -9,17 +9,20 @@
 \*------------------------------------ */
 
 /**
- * Visually hidden from display
+ * Visually hidden from display, still read by assistive technology: a 1px
+ * clipped box, so it neither shows nor adds to the page's scrollable overflow.
+ * The 1px is the idiom, not a design step (some screen readers skip a 0px box).
  */
 @mixin al-visually-hidden {
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
   position: absolute;
-  width: 1px;
+  inline-size: 1px; /* literal-ok: the visually-hidden idiom */
+  block-size: 1px; /* literal-ok: the visually-hidden idiom */
+  margin: -1px; /* literal-ok: the visually-hidden idiom */
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ------------------------------------*\
@@ -118,7 +121,7 @@ $al-field-states: (
   /**
    * Active, focus, and focus-visible states
    *
-   * v2 focus: a 1px primary edge plus a 3px soft halo of the same hue. The
+   * v2 focus: a 1px primary edge plus a soft halo (border-width-md) of the same hue. The
    * halo is decoration: the solid 1px edge is the indicator that carries the
    * 3:1 WCAG non-text contrast, which a 28%-alpha ring could not. The halo is
    * a box-shadow ring, which no single token slot can state.
@@ -126,7 +129,7 @@ $al-field-states: (
   &:active,
   &:focus,
   &:focus-visible {
-    box-shadow: 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak);
+    box-shadow: 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak);
     outline: none;
   }
 

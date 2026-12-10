@@ -59,19 +59,9 @@
 
   /**
    * Dot badge label — visually hidden, still read by assistive technology.
-   * A 1px clipped box, so it neither shows nor adds to the page's scrollable
-   * overflow.
    */
   .al-c-badge__dot-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    @include al-visually-hidden;
   }
 
   /**

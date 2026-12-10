@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1500,
+  "total": 1502,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "tiers": {
@@ -6330,6 +6330,11 @@
         "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.4s in light and dark alike."
       },
       {
+        "name": "--al-semantic-animation-duration-loop",
+        "value": "var(--al-primitive-animation-duration-800)",
+        "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.8s in light and dark alike."
+      },
+      {
         "name": "--al-semantic-animation-duration-medium",
         "value": "var(--al-primitive-animation-duration-200)",
         "description": "Other token in the semantic layer (tier 2), legal in animation-duration/transition-duration; resolves to 0.2s in light and dark alike."
@@ -8144,6 +8149,11 @@
         "name": "--al-semantic-size-max-width-3xl",
         "value": "var(--al-primitive-size-1600)",
         "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 1600px in light and dark alike."
+      },
+      {
+        "name": "--al-semantic-size-max-width-3xs",
+        "value": "var(--al-primitive-size-160)",
+        "description": "Sizing token in the semantic layer (tier 2), legal in width/height/min-width and 3 more; resolves to 160px in light and dark alike."
       },
       {
         "name": "--al-semantic-size-max-width-4xl",

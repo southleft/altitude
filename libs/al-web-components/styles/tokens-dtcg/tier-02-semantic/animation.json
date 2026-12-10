@@ -197,6 +197,28 @@
               "uuid": "1f4d1996-35f7-4cfe-a158-8e1123cd60f0"
             }
           }
+        },
+        "loop": {
+          "$value": "{primitive.animation.duration.800}",
+          "$type": "duration",
+          "$description": "A looping indicator's cycle (spinner). Not restated by the motion axis: a reduced-motion 0s would freeze a loop on its first frame.",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.primer.llm": {
+              "usage": "Semantic motion durations at :root: the unsuffixed default (200ms), long (400ms), short (100ms) and cinematic (1200ms), aliasing tier-1 animation.duration.*. They are the fallbacks of the motion-axis roles fast / base / slow, which only an <al-theme motion> rule declares: read var(--al-semantic-animation-duration-<role>, var(--al-semantic-animation-duration[-long])). Legal CSS surface: animation-duration, transition-duration."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "animation-duration",
+                "transition-duration"
+              ]
+            },
+            "com.adobe.id": {
+              "uuid": "94207ad1-ab35-4c6b-98e2-e78619b97f2d"
+            }
+          }
         }
       },
       "easing": {

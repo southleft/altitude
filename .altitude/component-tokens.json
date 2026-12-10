@@ -2000,6 +2000,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-calendar-item-height",
+          "property": "height",
+          "part": "item",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-2xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-calendar-item-height-today",
           "property": "height",
           "part": "item",
@@ -2091,6 +2101,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-calendar-item-width",
+          "property": "width",
+          "part": "item",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-2xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-calendar-item-width-today",
           "property": "width",
           "part": "item",
@@ -2100,6 +2120,15 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-calendar-min-width",
+          "property": "min-width",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-xs)"
           ],
           "legacyHooks": []
         },
@@ -2513,12 +2542,32 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-checkbox-custom-check-height",
+          "property": "height",
+          "part": "custom-check",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-checkbox-custom-check-opacity",
           "property": "opacity",
           "part": "custom-check",
           "fallbackKind": "recipe",
           "fallbacks": [
             "var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-checkbox-custom-check-width",
+          "property": "width",
+          "part": "custom-check",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
           ],
           "legacyHooks": []
         },
@@ -6306,7 +6355,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -6633,7 +6682,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0 0 0 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -7495,6 +7544,16 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-list-item-dropdown-panel-min-width",
+          "property": "min-width",
+          "part": "dropdown-panel",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-3xs)"
           ],
           "legacyHooks": []
         },
@@ -8442,6 +8501,16 @@
           ]
         },
         {
+          "name": "--al-component-popover-container-max-width",
+          "property": "max-width",
+          "part": "container",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-sm)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-popover-container-padding",
           "property": "padding",
           "part": "container",
@@ -8662,6 +8731,22 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-3xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-progress-circle-track-border-width-circle-xl",
+          "property": "border-width",
+          "part": "track",
+          "variants": [
+            "circle"
+          ],
+          "states": [
+            "circle-xl"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-width-lg)"
           ],
           "legacyHooks": []
         },
@@ -9005,12 +9090,32 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-radio-custom-radio-height",
+          "property": "height",
+          "part": "custom-radio",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-radio-custom-radio-opacity",
           "property": "opacity",
           "part": "custom-radio",
           "fallbackKind": "recipe",
           "fallbacks": [
             "var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-radio-custom-radio-width",
+          "property": "width",
+          "part": "custom-radio",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-md)"
           ],
           "legacyHooks": []
         },
@@ -10289,7 +10394,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -10365,7 +10470,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -10474,6 +10579,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-range-tooltip-wrapper-height",
+          "property": "height",
+          "part": "tooltip-wrapper",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-sm)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-range-tooltip-wrapper-letter-spacing",
           "property": "letter-spacing",
           "part": "tooltip-wrapper",
@@ -10494,12 +10609,32 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-range-tooltip-wrapper-min-width",
+          "property": "min-width",
+          "part": "tooltip-wrapper",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-range-tooltip-wrapper-shadow",
           "property": "box-shadow",
           "part": "tooltip-wrapper",
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-effect-box-shadow)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-range-tooltip-wrapper-width",
+          "property": "width",
+          "part": "tooltip-wrapper",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-sm)"
           ],
           "legacyHooks": []
         }
@@ -11976,6 +12111,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-stepper-item-content-max-width",
+          "property": "max-width",
+          "part": "content",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-max-width-3xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-stepper-item-counter-background",
           "property": "background-color",
           "part": "counter",
@@ -12244,6 +12389,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-stepper-item-hr-width",
+          "property": "width",
+          "part": "hr",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-8xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-stepper-item-icon-gap",
           "property": "gap",
           "part": "icon",
@@ -12292,6 +12447,19 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs)"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stepper-item-vertical-hr-height",
+          "property": "height",
+          "part": "hr",
+          "variants": [
+            "vertical"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-2xl)"
           ],
           "legacyHooks": []
         },
@@ -13087,6 +13255,32 @@
             "var(--al-semantic-border-width)"
           ],
           "legacyHooks": []
+        },
+        {
+          "name": "--al-component-tabs-header-after-width-scrollable",
+          "property": "width",
+          "part": "header-after",
+          "states": [
+            "scrollable"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(100% + 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-tabs-header-width-scrollable",
+          "property": "width",
+          "part": "header",
+          "states": [
+            "scrollable"
+          ],
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "calc(100% - 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)))"
+          ],
+          "legacyHooks": []
         }
       ]
     },
@@ -13658,7 +13852,7 @@
           ],
           "fallbackKind": "semantic",
           "fallbacks": [
-            "0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)"
+            "0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)"
           ],
           "legacyHooks": []
         },
@@ -13938,6 +14132,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-time-selector-list-button-min-width",
+          "property": "min-width",
+          "part": "button",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-7xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-time-selector-list-button-opacity-disabled",
           "property": "opacity",
           "part": "button",
@@ -14043,6 +14247,16 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-time-selector-list-inner-min-height",
+          "property": "min-height",
+          "part": "inner",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-height-7xl)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-time-selector-list-list-gap",
           "property": "gap",
           "part": "list",
@@ -14059,6 +14273,15 @@
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-space-xs) 0"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-time-selector-list-max-width",
+          "property": "max-width",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-size-icon-8xl)"
           ],
           "legacyHooks": []
         },

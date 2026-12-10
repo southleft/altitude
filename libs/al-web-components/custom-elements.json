@@ -946,8 +946,16 @@
               "description": "Generated hook: max-width of the component when dot. Unset, it renders var(--al-semantic-space-xs)."
             },
             {
+              "name": "--al-component-badge-min-height",
+              "description": "Generated hook: min-height of the component. Unset, it renders var(--al-semantic-size-icon-md)."
+            },
+            {
               "name": "--al-component-badge-min-height-dot",
               "description": "Generated hook: min-height of the component when dot. Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-badge-min-width",
+              "description": "Generated hook: min-width of the component. Unset, it renders var(--al-semantic-size-icon-md)."
             },
             {
               "name": "--al-component-badge-min-width-dot",
@@ -3857,6 +3865,10 @@
               "description": "Generated hook: font-weight of the item part when available. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
             },
             {
+              "name": "--al-component-calendar-item-height",
+              "description": "Generated hook: height of the item part. Unset, it renders var(--al-semantic-size-icon-2xl)."
+            },
+            {
               "name": "--al-component-calendar-item-height-today",
               "description": "Generated hook: height of the item part when today. Unset, it renders var(--al-semantic-space-xs)."
             },
@@ -3885,8 +3897,16 @@
               "description": "Generated hook: outline-width of the item part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
             },
             {
+              "name": "--al-component-calendar-item-width",
+              "description": "Generated hook: width of the item part. Unset, it renders var(--al-semantic-size-icon-2xl)."
+            },
+            {
               "name": "--al-component-calendar-item-width-today",
               "description": "Generated hook: width of the item part when today. Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-calendar-min-width",
+              "description": "Generated hook: min-width of the component. Unset, it renders var(--al-semantic-size-max-width-xs)."
             },
             {
               "name": "--al-component-calendar-month-selector-button-color",
@@ -8357,8 +8377,16 @@
               "description": "Generated hook: border-width of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)))."
             },
             {
+              "name": "--al-component-checkbox-custom-check-height",
+              "description": "Generated hook: height of the custom-check part. Unset, it renders var(--al-semantic-size-icon-md)."
+            },
+            {
               "name": "--al-component-checkbox-custom-check-opacity",
               "description": "Generated hook: opacity of the custom-check part. Unset, it renders var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+            },
+            {
+              "name": "--al-component-checkbox-custom-check-width",
+              "description": "Generated hook: width of the custom-check part. Unset, it renders var(--al-semantic-size-icon-md)."
             },
             {
               "name": "--al-component-checkbox-gap",
@@ -21128,7 +21156,7 @@
             },
             {
               "name": "--al-component-input-stepper-body-shadow-focus",
-              "description": "Generated hook: box-shadow of the body part when focus. Unset, it renders 0 0 0 3px var(--al-semantic-color-border-primary-weak)."
+              "description": "Generated hook: box-shadow of the body part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
             },
             {
               "name": "--al-component-input-stepper-button-inline-size",
@@ -21965,11 +21993,11 @@
             },
             {
               "name": "--al-component-input-field-shadow-error",
-              "description": "Generated hook: box-shadow of the field part when error. Unset, it renders 0px 0px 0px 1px var(--al-semantic-color-border-danger)."
+              "description": "Generated hook: box-shadow of the field part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
             },
             {
               "name": "--al-component-input-field-shadow-focus",
-              "description": "Generated hook: box-shadow of the field part when focus. Unset, it renders 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)."
+              "description": "Generated hook: box-shadow of the field part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
             },
             {
               "name": "--al-component-input-footer-gap",
@@ -24667,6 +24695,10 @@
               "description": "Generated hook: gap of the body part. Unset, it renders var(--al-semantic-space-xs)."
             },
             {
+              "name": "--al-component-list-item-dropdown-panel-min-width",
+              "description": "Generated hook: min-width of the dropdown-panel part. Unset, it renders var(--al-semantic-size-max-width-3xs)."
+            },
+            {
               "name": "--al-component-list-item-icon-gap",
               "description": "Generated hook: gap of the icon part. Unset, it renders var(--al-semantic-space-xs)."
             },
@@ -26867,6 +26899,10 @@
               "description": "Generated hook: height of the container part. Unset, it renders var(--al-popover-container-height, auto)."
             },
             {
+              "name": "--al-component-popover-container-max-width",
+              "description": "Generated hook: max-width of the container part. Unset, it renders var(--al-semantic-size-max-width-sm)."
+            },
+            {
               "name": "--al-component-popover-container-padding",
               "description": "Generated hook: padding of the container part. Unset, it renders var(--al-popover-container-padding, var(--al-semantic-space) var(--al-semantic-space)var(--al-semantic-space) var(--al-semantic-space))."
             },
@@ -27202,6 +27238,14 @@
               "description": "Generated hook: border-radius of the fill part (circle). Unset, it renders var(--al-semantic-border-radius-round)."
             },
             {
+              "name": "--al-component-progress-circle-fill-height",
+              "description": "Generated hook: height of the fill part (circle). Unset, it renders var(--al-semantic-size-icon)."
+            },
+            {
+              "name": "--al-component-progress-circle-fill-width",
+              "description": "Generated hook: width of the fill part (circle). Unset, it renders var(--al-semantic-size-icon)."
+            },
+            {
               "name": "--al-component-progress-circle-track-border-radius",
               "description": "Generated hook: border-radius of the track part (circle). Unset, it renders var(--al-semantic-border-radius-round)."
             },
@@ -27212,6 +27256,42 @@
             {
               "name": "--al-component-progress-circle-track-border-width-circle-md",
               "description": "Generated hook: border-width of the track part (circle) when circle-md. Unset, it renders var(--al-semantic-space-3xs)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-border-width-circle-xl",
+              "description": "Generated hook: border-width of the track part (circle) when circle-xl. Unset, it renders var(--al-semantic-border-width-lg)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-height-circle-lg",
+              "description": "Generated hook: height of the track part (circle) when circle-lg. Unset, it renders var(--al-semantic-size-icon-xl)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-height-circle-md",
+              "description": "Generated hook: height of the track part (circle) when circle-md. Unset, it renders var(--al-semantic-size-icon-lg)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-height-circle-sm",
+              "description": "Generated hook: height of the track part (circle) when circle-sm. Unset, it renders var(--al-semantic-size-icon)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-height-circle-xl",
+              "description": "Generated hook: height of the track part (circle) when circle-xl. Unset, it renders var(--al-semantic-size-icon-3xl)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-width-circle-lg",
+              "description": "Generated hook: width of the track part (circle) when circle-lg. Unset, it renders var(--al-semantic-size-icon-xl)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-width-circle-md",
+              "description": "Generated hook: width of the track part (circle) when circle-md. Unset, it renders var(--al-semantic-size-icon-lg)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-width-circle-sm",
+              "description": "Generated hook: width of the track part (circle) when circle-sm. Unset, it renders var(--al-semantic-size-icon)."
+            },
+            {
+              "name": "--al-component-progress-circle-track-width-circle-xl",
+              "description": "Generated hook: width of the track part (circle) when circle-xl. Unset, it renders var(--al-semantic-size-icon-3xl)."
             },
             {
               "name": "--al-component-progress-gap",
@@ -28139,8 +28219,16 @@
               "description": "Generated hook: border-width of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md)))."
             },
             {
+              "name": "--al-component-radio-custom-radio-height",
+              "description": "Generated hook: height of the custom-radio part. Unset, it renders var(--al-semantic-size-icon-md)."
+            },
+            {
               "name": "--al-component-radio-custom-radio-opacity",
               "description": "Generated hook: opacity of the custom-radio part. Unset, it renders var(--al-recipe-form-control-selection-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+            },
+            {
+              "name": "--al-component-radio-custom-radio-width",
+              "description": "Generated hook: width of the custom-radio part. Unset, it renders var(--al-semantic-size-icon-md)."
             },
             {
               "name": "--al-component-radio-gap",
@@ -28263,6 +28351,10 @@
             {
               "name": "--al-component-range-input-color-border-radius",
               "description": "Generated hook: border-radius of the input-color part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+            },
+            {
+              "name": "--al-component-range-input-color-height",
+              "description": "Generated hook: height of the input-color part. Unset, it renders var(--al-semantic-border-width-lg)."
             },
             {
               "name": "--al-component-range-input-height",
@@ -28509,6 +28601,10 @@
               "description": "Generated hook: min-height of the output part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
+              "name": "--al-component-range-output-min-width",
+              "description": "Generated hook: min-width of the output part. Unset, it renders var(--al-semantic-size-height-xl)."
+            },
+            {
               "name": "--al-component-range-output-opacity-disabled",
               "description": "Generated hook: opacity of the output part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
             },
@@ -28585,6 +28681,10 @@
               "description": "Generated hook: min-height of the output-range-one part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
             },
             {
+              "name": "--al-component-range-output-range-one-min-width",
+              "description": "Generated hook: min-width of the output-range-one part. Unset, it renders var(--al-semantic-size-height-xl)."
+            },
+            {
               "name": "--al-component-range-output-range-one-opacity-disabled",
               "description": "Generated hook: opacity of the output-range-one part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
             },
@@ -28598,11 +28698,11 @@
             },
             {
               "name": "--al-component-range-output-range-one-shadow-error",
-              "description": "Generated hook: box-shadow of the output-range-one part when error. Unset, it renders 0px 0px 0px 1px var(--al-semantic-color-border-danger)."
+              "description": "Generated hook: box-shadow of the output-range-one part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
             },
             {
               "name": "--al-component-range-output-range-one-shadow-focus",
-              "description": "Generated hook: box-shadow of the output-range-one part when focus. Unset, it renders 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)."
+              "description": "Generated hook: box-shadow of the output-range-one part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
             },
             {
               "name": "--al-component-range-output-range-one-text-font-family",
@@ -28626,11 +28726,11 @@
             },
             {
               "name": "--al-component-range-output-shadow-error",
-              "description": "Generated hook: box-shadow of the output part when error. Unset, it renders 0px 0px 0px 1px var(--al-semantic-color-border-danger)."
+              "description": "Generated hook: box-shadow of the output part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
             },
             {
               "name": "--al-component-range-output-shadow-focus",
-              "description": "Generated hook: box-shadow of the output part when focus. Unset, it renders 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)."
+              "description": "Generated hook: box-shadow of the output part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
             },
             {
               "name": "--al-component-range-range-label-padding-block-end",
@@ -28673,6 +28773,10 @@
               "description": "Generated hook: font-weight of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
             },
             {
+              "name": "--al-component-range-tooltip-wrapper-height",
+              "description": "Generated hook: height of the tooltip-wrapper part. Unset, it renders var(--al-semantic-size-icon-sm)."
+            },
+            {
               "name": "--al-component-range-tooltip-wrapper-letter-spacing",
               "description": "Generated hook: letter-spacing of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
             },
@@ -28681,8 +28785,16 @@
               "description": "Generated hook: line-height of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))."
             },
             {
+              "name": "--al-component-range-tooltip-wrapper-min-width",
+              "description": "Generated hook: min-width of the tooltip-wrapper part. Unset, it renders var(--al-semantic-size-icon-xl)."
+            },
+            {
               "name": "--al-component-range-tooltip-wrapper-shadow",
               "description": "Generated hook: box-shadow of the tooltip-wrapper part. Unset, it renders var(--al-semantic-effect-box-shadow)."
+            },
+            {
+              "name": "--al-component-range-tooltip-wrapper-width",
+              "description": "Generated hook: width of the tooltip-wrapper part. Unset, it renders var(--al-semantic-size-icon-sm)."
             }
           ],
           "slots": [
@@ -33438,6 +33550,10 @@
               "description": "Generated hook: gap of the content part. Unset, it renders var(--al-semantic-space-xs)."
             },
             {
+              "name": "--al-component-stepper-item-content-max-width",
+              "description": "Generated hook: max-width of the content part. Unset, it renders var(--al-semantic-size-max-width-3xs)."
+            },
+            {
               "name": "--al-component-stepper-item-counter-background",
               "description": "Generated hook: background-color of the counter part. Unset, it renders var(--al-semantic-color-transparent-none)."
             },
@@ -33472,6 +33588,18 @@
             {
               "name": "--al-component-stepper-item-counter-color-complete",
               "description": "Generated hook: color of the counter part when complete. Unset, it renders var(--al-semantic-color-content-on-secondary)."
+            },
+            {
+              "name": "--al-component-stepper-item-counter-height",
+              "description": "Generated hook: height of the counter part. Unset, it renders var(--al-semantic-size-icon-xl)."
+            },
+            {
+              "name": "--al-component-stepper-item-counter-max-width",
+              "description": "Generated hook: max-width of the counter part. Unset, it renders var(--al-semantic-size-icon-xl)."
+            },
+            {
+              "name": "--al-component-stepper-item-counter-min-width",
+              "description": "Generated hook: min-width of the counter part. Unset, it renders var(--al-semantic-size-icon-xl)."
             },
             {
               "name": "--al-component-stepper-item-description-color",
@@ -33522,6 +33650,14 @@
               "description": "Generated hook: background-color of the hr part. Unset, it renders var(--al-semantic-color-border)."
             },
             {
+              "name": "--al-component-stepper-item-hr-height",
+              "description": "Generated hook: height of the hr part. Unset, it renders var(--al-semantic-border-width)."
+            },
+            {
+              "name": "--al-component-stepper-item-hr-width",
+              "description": "Generated hook: width of the hr part. Unset, it renders var(--al-semantic-size-icon-8xl)."
+            },
+            {
               "name": "--al-component-stepper-item-icon-gap",
               "description": "Generated hook: gap of the icon part. Unset, it renders var(--al-semantic-space-2xs)."
             },
@@ -33540,6 +33676,14 @@
             {
               "name": "--al-component-stepper-item-vertical-content-padding-block-start",
               "description": "Generated hook: padding-block-start of the content part (vertical). Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-stepper-item-vertical-hr-height",
+              "description": "Generated hook: height of the hr part (vertical). Unset, it renders var(--al-semantic-size-icon-2xl)."
+            },
+            {
+              "name": "--al-component-stepper-item-vertical-hr-width",
+              "description": "Generated hook: width of the hr part (vertical). Unset, it renders var(--al-semantic-border-width)."
             }
           ]
         }
@@ -34122,6 +34266,10 @@
             {
               "name": "--al-component-table-scroll-outline-width-focus",
               "description": "Generated hook: outline-width of the scroll part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-table-select-cell-width",
+              "description": "Generated hook: width of the select-cell part. Unset, it renders var(--al-semantic-size-height)."
             },
             {
               "name": "--al-component-table-sort-button-color-hover",
@@ -35070,6 +35218,14 @@
             {
               "name": "--al-component-tabs-header-after-height-scrollable",
               "description": "Generated hook: height of the header-after part when scrollable. Unset, it renders var(--al-semantic-border-width)."
+            },
+            {
+              "name": "--al-component-tabs-header-after-width-scrollable",
+              "description": "Generated hook: width of the header-after part when scrollable. Unset, it renders calc(100% + 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)))."
+            },
+            {
+              "name": "--al-component-tabs-header-width-scrollable",
+              "description": "Generated hook: width of the header part when scrollable. Unset, it renders calc(100% - 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)))."
             }
           ]
         }
@@ -35545,11 +35701,11 @@
             },
             {
               "name": "--al-component-textarea-input-shadow-error",
-              "description": "Generated hook: box-shadow of the input part when error. Unset, it renders 0px 0px 0px 1px var(--al-semantic-color-border-danger)."
+              "description": "Generated hook: box-shadow of the input part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
             },
             {
               "name": "--al-component-textarea-input-shadow-focus",
-              "description": "Generated hook: box-shadow of the input part when focus. Unset, it renders 0px 0px 0px 3px var(--al-semantic-color-border-primary-weak)."
+              "description": "Generated hook: box-shadow of the input part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
             },
             {
               "name": "--al-component-textarea-label-color",
@@ -36650,6 +36806,10 @@
               "description": "Generated hook: background-color of the button part when hover. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-hover-background-color, var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong)))."
             },
             {
+              "name": "--al-component-time-selector-list-button-border-radius",
+              "description": "Generated hook: border-radius of the button part. Unset, it renders var(--al-semantic-border-radius-pill)."
+            },
+            {
               "name": "--al-component-time-selector-list-button-color",
               "description": "Generated hook: color of the button part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-content-color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)))."
             },
@@ -36676,6 +36836,10 @@
             {
               "name": "--al-component-time-selector-list-button-line-height",
               "description": "Generated hook: line-height of the button part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+            },
+            {
+              "name": "--al-component-time-selector-list-button-min-width",
+              "description": "Generated hook: min-width of the button part. Unset, it renders var(--al-semantic-size-icon-7xl)."
             },
             {
               "name": "--al-component-time-selector-list-button-opacity-disabled",
@@ -36718,12 +36882,20 @@
               "description": "Generated hook: box-shadow of the heading part. Unset, it renders var(--al-semantic-effect-box-shadow-lg)."
             },
             {
+              "name": "--al-component-time-selector-list-inner-min-height",
+              "description": "Generated hook: min-height of the inner part. Unset, it renders var(--al-semantic-size-height-7xl)."
+            },
+            {
               "name": "--al-component-time-selector-list-list-gap",
               "description": "Generated hook: gap of the list part. Unset, it renders var(--al-semantic-space-2xs)."
             },
             {
               "name": "--al-component-time-selector-list-list-padding",
               "description": "Generated hook: padding of the list part. Unset, it renders var(--al-semantic-space-xs) 0."
+            },
+            {
+              "name": "--al-component-time-selector-list-max-width",
+              "description": "Generated hook: max-width of the component. Unset, it renders var(--al-semantic-size-icon-8xl)."
             },
             {
               "name": "--al-component-time-selector-list-row-heading-padding",
