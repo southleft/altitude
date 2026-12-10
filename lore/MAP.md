@@ -9,6 +9,7 @@ graph LR
     component_example_and_site_apps["component/example-and-site-apps"]:::draft
     component_figma_generation_scripts["component/figma-generation-scripts"]:::draft
     component_figma_generation["component/figma-generation"]:::draft
+    component_react_wrappers["component/react-wrappers"]:::draft
     component_token_architecture_tooling["component/token-architecture-tooling"]:::draft
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
@@ -136,6 +137,7 @@ graph LR
   feature_typography_roles_for_chrome --- decision_typography_lives_in_the_recipe_tier
   feature_typography_roles_for_chrome --- feature_token_architecture_v3
   decision_axes_are_data_attributes -. applies to .-> component_component_library_styles
+  decision_axes_are_data_attributes -. applies to .-> component_react_wrappers
   decision_axes_are_data_attributes -. applies to .-> component_token_architecture_tooling
   decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
   decision_component_literals_snap_to_tokens -. applies to .-> component_component_library_styles
@@ -153,14 +155,17 @@ graph LR
   decision_recipe_slots_are_never_declared -. applies to .-> component_token_architecture_tooling
   decision_scheme_and_theme_attributes -. applies to .-> component_component_library_styles
   decision_scheme_and_theme_attributes -. applies to .-> component_example_and_site_apps
+  decision_scheme_and_theme_attributes -. applies to .-> component_react_wrappers
   decision_scheme_and_theme_attributes -. applies to .-> component_token_architecture_tooling
   decision_southleft_art_palette_is_named -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_component_library_styles
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_example_and_site_apps
+  decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_react_wrappers
   decision_toggle_button_group_owns_selection -. applies to .-> component_component_library_styles
   decision_toggle_button_group_owns_selection -. applies to .-> component_example_and_site_apps
+  decision_toggle_button_group_owns_selection -. applies to .-> component_react_wrappers
   decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
   decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
