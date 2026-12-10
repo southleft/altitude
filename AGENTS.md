@@ -304,9 +304,11 @@ but nothing in the system used it, so they were cut rather than carried:
 `<al-layout direction="row" wrap>`), `al-toast-group` (viewport-fixed
 positioning and auto-close; a toast positions itself) and
 `al-toggle-button-group` (single-select state and click-outside deselection; cut
-2026-08-27 at the owner's call — a row of `al-toggle-button` sits in an
-`<al-layout direction="row" gap="none">` and whatever owns the selection state
-owns it explicitly). The `sidebar-left` / `sidebar-right` variants are gone too —
+2026-08-27 at the owner's call). It came back on 2026-12-10, rebuilt to own only
+semantics: the docs site had hand-wired one-at-a-time selection six times, with
+no shared ARIA or keyboard model. It now owns the selection, a labelled
+`role="group"` and one tab stop with arrow-key focus; the buttons still sit in a
+nested `<al-layout>`, which owns the arrangement. The `sidebar-left` / `sidebar-right` variants are gone too —
 a page declares its own track list via `--al-layout-template`. That is the test:
 **if a wrapper would own no behavior, no ARIA relationship, and no state, it is
 not a component — it is `<al-layout>` with props.**

@@ -5,7 +5,7 @@ count below is read from a committed artifact, and `node scripts/build-agent-ski
 --check` (`pnpm run check:skills`) fails when this file has drifted from them. See
 `SKILL.md` for what to do with this and why only this much is generated.
 
-## Component roster (113)
+## Component roster (114)
 
 One entry per custom element, from .altitude/ai-readiness/cem-digest.json (itself generated from
 `libs/al-web-components/custom-elements.json`). Names only — an attribute, slot,
@@ -573,9 +573,14 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - events: onToggleChange
   - parts: none
 - `al-toggle-button`
-  - attrs: variant, label, isSelected, isSmall, hasToggle
+  - attrs: variant, label, isSelected, isSmall, hasToggle, value
   - slots: (default)
   - events: onToggleButtonSelect, onToggleButtonDeselect
+  - parts: none
+- `al-toggle-button-group`
+  - attrs: label, value
+  - slots: (default)
+  - events: onToggleButtonGroupChange
   - parts: none
 - `al-tooltip`
   - attrs: hasArrow, position, isActive, isDynamic, isInteractive, ariaDescribedBy

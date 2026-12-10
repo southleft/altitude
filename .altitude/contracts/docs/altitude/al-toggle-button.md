@@ -22,22 +22,19 @@ Selection model:
   `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:
   whatever owns the selection deselects the others.
 
-Segmented control (single select), with the selection owned by the page:
+Segmented control or filter row (single select): put the buttons in an
+`<al-toggle-button-group>`, which owns the selection, the labelled
+`role="group"` and a single tab stop with arrow-key focus. Give each button a
+`value`.
 
 ```html
-<div role="group" aria-label="Chart range" id="range">
+<al-toggle-button-group label="Chart range" value="1D">
   <al-layout direction="row" gap="none">
-    <al-toggle-button variant="background" isSelected>1D</al-toggle-button>
-    <al-toggle-button variant="background">1W</al-toggle-button>
-    <al-toggle-button variant="background">1M</al-toggle-button>
+    <al-toggle-button variant="background" value="1D">1D</al-toggle-button>
+    <al-toggle-button variant="background" value="1W">1W</al-toggle-button>
+    <al-toggle-button variant="background" value="1M">1M</al-toggle-button>
   </al-layout>
-</div>
-<script>
-  const range = document.getElementById('range');
-  range.addEventListener('onToggleButtonSelect', (e) => {
-    for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;
-  });
-</script>
+</al-toggle-button-group>
 ```
 
 Do not use it for a one-off command (use `<al-button>`), for an on/off
@@ -52,7 +49,7 @@ it is built to host: the whole button is one `role="button"`.
 - Node id: `3543:47985` (pinned)
 - [Open in Figma](https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/?node-id=3543-47985)
 
-## Props (5)
+## Props (6)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
@@ -60,6 +57,7 @@ it is built to host: the whole button is one `role="button"`.
 | `isSelected` | boolean | — | `false` | **Selected** (VARIANT): `No`, `Yes` |
 | `isSmall` | boolean | — | — | **Size** (VARIANT): `Default`, `Small` |
 | `label` | string | — | — | — |
+| `value` | string | — | — | — |
 | `variant` | string | `'background'` | — | **Variant** (VARIANT): `Background`, `Default` |
 
 #### `hasToggle`
@@ -85,6 +83,12 @@ again by the component.
 Accessible name for an icon-only toggle button, e.g. "Grid view". When set
 it replaces the visible text as the button's name; omit it when the slotted
 text already says what the button does.
+
+#### `value`
+
+The value this button stands for. `<al-toggle-button-group>` reports it as
+the group's `value` when this button is selected; without it the group
+uses the button's text.
 
 #### `variant`
 
@@ -185,7 +189,16 @@ hovered or selected.
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
 
-This component's `.scss` has no BEM modifier classes and no nested pseudo-class/attribute state rules that resolve to a single `--al-*` token — no conditional bindings to derive (T18; see `.altitude/contracts/README.md`).
+### Per-state, variant-agnostic (`state`)
+
+#### `focus`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| outline-color | `--al-semantic-color-border-focus-ring` | `theme/color/border/focus-ring` |
+| outline-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-style | `--al-semantic-border-style` | `theme/border/style/@` |
+| outline-width | `--al-semantic-border-width-md` | `theme/border/width/md` |
 
 ## Code
 

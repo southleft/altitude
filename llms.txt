@@ -1,6 +1,6 @@
 # Altitude Design System
 
-> 76 Lit 3 web components with React 19 wrappers, 1502 design
+> 77 Lit 3 web components with React 19 wrappers, 1502 design
 > tokens across three tiers, and 2 design systems driven off one library. Published as
 > `altitude-web-components` and `altitude-react`.
 
@@ -98,7 +98,7 @@ this repository (`pnpm --filter @southleft/al-web-components build`) and link th
 - Web components: `altitude-web-components` (workspace `@southleft/al-web-components` in `libs/al-web-components`), v2.0.0
 - React 19 wrappers: `altitude-react` (workspace `@southleft/al-react` in `libs/al-react`), v2.0.0
 
-Not in `altitude-web-components@2.0.0`, available from the next release: `al-bar-chart`, `al-candlestick-chart`, `al-delta`, `al-line-chart`, `al-meter`, `al-segmented-bar`, `al-side-nav`, `al-side-nav-item`, `al-sparkline`
+Not in `altitude-web-components@2.0.0`, available from the next release: `al-bar-chart`, `al-candlestick-chart`, `al-delta`, `al-line-chart`, `al-meter`, `al-segmented-bar`, `al-side-nav`, `al-side-nav-item`, `al-sparkline`, `al-toggle-button-group`
 (marked † below). Installing `altitude-web-components@2.0.0` and importing one of these fails to resolve;
 use them from this repository until the next version is published.
 
@@ -169,12 +169,12 @@ registerAltitude({ mode: 'versioned', suffix: '2-0-0' }, [[ALButton.el, ALButton
 // the element is now defined as al-button-2-0-0; write that tag in your markup
 ```
 
-## Components (76)
+## Components (77)
 
 Each has a page at `https://altitude.pages.dev/docs/components/<name>` and a Markdown twin at the same
 URL plus `.md`.
 
-`al-accordion`, `al-accordion-panel`, `al-alert`, `al-avatar`, `al-badge`, `al-banner`, `al-bar-chart`†, `al-breadcrumbs`, `al-breadcrumbs-item`, `al-button`, `al-calendar`, `al-candlestick-chart`†, `al-card`, `al-checkbox`, `al-checkbox-group`, `al-chip`, `al-combobox`, `al-command-palette`, `al-date-picker`, `al-date-time-picker`, `al-delta`†, `al-dialog`, `al-divider`, `al-drawer`, `al-dropdown-panel`, `al-empty-state`, `al-field-note`, `al-file-upload`, `al-focus-trap`, `al-footer`, `al-header`, `al-heading`, `al-icon`, `al-input`, `al-input-stepper`, `al-layout`, `al-line-chart`†, `al-link`, `al-list`, `al-list-item`, `al-logo`, `al-menu`, `al-menu-item`, `al-meter`†, `al-pagination`, `al-pagination-item`, `al-popover`, `al-progress`, `al-radio`, `al-radio-group`, `al-range`, `al-search`, `al-segmented-bar`†, `al-select`, `al-side-nav`†, `al-side-nav-item`†, `al-skeleton`, `al-sparkline`†, `al-spinner`, `al-stat`, `al-stepper`, `al-stepper-item`, `al-tab`, `al-tab-panel`, `al-table`, `al-tabs`, `al-testimonial`, `al-text-block`, `al-textarea`, `al-theme`, `al-theme-switcher`, `al-time-selector-list`, `al-toast`, `al-toggle`, `al-toggle-button`, `al-tooltip`
+`al-accordion`, `al-accordion-panel`, `al-alert`, `al-avatar`, `al-badge`, `al-banner`, `al-bar-chart`†, `al-breadcrumbs`, `al-breadcrumbs-item`, `al-button`, `al-calendar`, `al-candlestick-chart`†, `al-card`, `al-checkbox`, `al-checkbox-group`, `al-chip`, `al-combobox`, `al-command-palette`, `al-date-picker`, `al-date-time-picker`, `al-delta`†, `al-dialog`, `al-divider`, `al-drawer`, `al-dropdown-panel`, `al-empty-state`, `al-field-note`, `al-file-upload`, `al-focus-trap`, `al-footer`, `al-header`, `al-heading`, `al-icon`, `al-input`, `al-input-stepper`, `al-layout`, `al-line-chart`†, `al-link`, `al-list`, `al-list-item`, `al-logo`, `al-menu`, `al-menu-item`, `al-meter`†, `al-pagination`, `al-pagination-item`, `al-popover`, `al-progress`, `al-radio`, `al-radio-group`, `al-range`, `al-search`, `al-segmented-bar`†, `al-select`, `al-side-nav`†, `al-side-nav-item`†, `al-skeleton`, `al-sparkline`†, `al-spinner`, `al-stat`, `al-stepper`, `al-stepper-item`, `al-tab`, `al-tab-panel`, `al-table`, `al-tabs`, `al-testimonial`, `al-text-block`, `al-textarea`, `al-theme`, `al-theme-switcher`, `al-time-selector-list`, `al-toast`, `al-toggle`, `al-toggle-button`, `al-toggle-button-group`†, `al-tooltip`
 
 † Not in `altitude-web-components@2.0.0`; available from the next release.
 

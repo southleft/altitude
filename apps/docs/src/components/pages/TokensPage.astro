@@ -564,11 +564,11 @@ const axisDefaults = JSON.stringify({
          position and backdrop); the arrangement inside it is al-layout. -->
     <div class="token-toolbar">
       <al-layout direction="row" gap="md" align="center" wrap>
-        <div role="group" aria-label="Token tier" class="tier-switch">
+        <al-toggle-button-group label="Token tier" class="tier-switch" value={tierViews[0]?.id} data-tier-group>
           <al-layout direction="row" gap="none">
             {
-              tierViews.map((tier, i) => (
-                <al-toggle-button variant="background" data-tier-button={tier.id} isSelected={i === 0 || undefined}>
+              tierViews.map((tier) => (
+                <al-toggle-button variant="background" data-tier-button={tier.id} value={tier.id}>
                   {tier.label}
                   <span class="tier-count" data-tier-count>
                     {tier.count}
@@ -577,7 +577,7 @@ const axisDefaults = JSON.stringify({
               ))
             }
           </al-layout>
-        </div>
+        </al-toggle-button-group>
         <al-input
           class="tree-search"
           id="token-search"
@@ -963,10 +963,15 @@ const axisDefaults = JSON.stringify({
   const show = (index: number) => {
     active = index;
     views.forEach((view, i) => (view.hidden = i !== index));
-    buttons.forEach((b, i) => (b.isSelected = i === index));
+    if (group && buttons[index]) group.value = buttons[index].dataset.tierButton ?? '';
     spy();
   };
-  buttons.forEach((button, i) => button.addEventListener('onToggleButtonSelect', () => show(i)));
+  // <al-toggle-button-group> owns the selection; the page owns which tier shows.
+  const group = document.querySelector<HTMLElement & { value: string }>('[data-tier-group]');
+  group?.addEventListener('onToggleButtonGroupChange', (e) => {
+    const index = buttons.findIndex((b) => b.dataset.tierButton === (e as CustomEvent<{ value: string }>).detail.value);
+    if (index !== -1) show(index);
+  });
 
   /* ---- the filter ---- */
   await customElements.whenDefined('al-input');

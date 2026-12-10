@@ -53,21 +53,22 @@ const { registry, site, href } = context;
     <!--
       Lifecycle filter chips — one per phase the library actually declares
       (registry.mjs → buildRegistry().lifecycle). ALL is the cleared state.
-      ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
-      display:contents host cannot carry. The chips are <al-toggle-button>s.
+      ARRANGEMENT IS <al-layout> (R4); the group owns the selection, the
+      labelled role and the one tab stop, and is the block that carries the
+      margin a display:contents layout host cannot.
     -->
-    <div class="index-phases-wrap">
+    <al-toggle-button-group class="index-phases-wrap" label="Filter by status" value="" data-status-group>
       <al-layout direction="row" wrap gap="xs">
-        <al-toggle-button variant="background" isSelected data-status-filter="">all</al-toggle-button>
+        <al-toggle-button variant="background" value="">all</al-toggle-button>
         {
           registry.lifecycle.map((phase) => (
-            <al-toggle-button variant="background" data-status-filter={phase.id}>
+            <al-toggle-button variant="background" value={phase.id}>
               {phase.id} · {phase.count}
             </al-toggle-button>
           ))
         }
       </al-layout>
-    </div>
+    </al-toggle-button-group>
 
     {
       registry.tiers.map((tier, i) => (
@@ -147,7 +148,7 @@ const { registry, site, href } = context;
   // behaviour: sections and their counts collapse to what is still shown.
   // The field and the chips are <al-input> and <al-toggle-button>: wait for
   // both so `value` and `isSelected` land on the upgraded elements.
-  await Promise.all([customElements.whenDefined('al-input'), customElements.whenDefined('al-toggle-button')]);
+  await Promise.all([customElements.whenDefined('al-input'), customElements.whenDefined('al-toggle-button'), customElements.whenDefined('al-toggle-button-group')]);
   const input = document.getElementById('index-search') as (HTMLElement & { value: string }) | null;
   if (input) {
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
@@ -182,16 +183,15 @@ const { registry, site, href } = context;
 
     input.addEventListener('onInputChange', apply);
 
-    // One chip selected at a time (al-toggle-button's segmented pattern).
-    const chips = Array.from(document.querySelectorAll<HTMLElement & { isSelected: boolean }>('[data-status-filter]'));
+    // One chip selected at a time: <al-toggle-button-group> owns it.
+    const group = document.querySelector<HTMLElement & { value: string }>('[data-status-group]');
+    const phases = Array.from(group?.querySelectorAll<HTMLElement & { value: string }>('al-toggle-button') ?? []).map((c) => c.value);
     const selectStatus = (value: string) => {
       status = value;
-      for (const chip of chips) chip.isSelected = (chip.dataset.statusFilter ?? '') === value;
+      if (group) group.value = value;
       apply();
     };
-    for (const chip of chips) {
-      chip.addEventListener('onToggleButtonSelect', () => selectStatus(chip.dataset.statusFilter ?? ''));
-    }
+    group?.addEventListener('onToggleButtonGroupChange', (e) => selectStatus((e as CustomEvent<{ value: string }>).detail.value));
 
     // `?q=` arrives from the sidebar's Enter-to-escalate handler; `?status=`
     // from the sidebar's LIFECYCLE rows.
@@ -199,7 +199,7 @@ const { registry, site, href } = context;
     const q = params.get('q');
     if (q) input.value = q;
     const initialStatus = params.get('status');
-    if (initialStatus && chips.some((c) => c.dataset.statusFilter === initialStatus)) {
+    if (initialStatus && phases.includes(initialStatus)) {
       selectStatus(initialStatus);
     } else if (q) {
       apply();

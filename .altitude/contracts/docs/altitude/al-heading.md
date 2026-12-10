@@ -121,11 +121,54 @@ _No events declared._
 
 ### Per-variant (`variant`)
 
+#### `display-lg`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| font-family | `--al-semantic-typography-display-lg-font-family` | `theme/typography/display/lg/font-family` |
+| font-size | `--al-semantic-typography-display-lg-font-size` | `theme/typography/display/lg/font-size` |
+| line-height | `--al-semantic-typography-display-lg-line-height` | `theme/typography/display/lg/line-height` |
+
+#### `display-md`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| font-family | `--al-semantic-typography-display-md-font-family` | `theme/typography/display/md/font-family` |
+| font-size | `--al-semantic-typography-display-md-font-size` | `theme/typography/display/md/font-size` |
+| line-height | `--al-semantic-typography-display-md-line-height` | `theme/typography/display/md/line-height` |
+
+#### `display-sm`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| font-family | `--al-semantic-typography-display-sm-font-family` | `theme/typography/display/sm/font-family` |
+| font-size | `--al-semantic-typography-display-sm-font-size` | `theme/typography/display/sm/font-size` |
+| line-height | `--al-semantic-typography-display-sm-line-height` | `theme/typography/display/sm/line-height` |
+
+#### `lg`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| font-family | `--al-semantic-typography-heading-lg-font-family` | `theme/typography/heading/lg/font-family` |
+| font-size | `--al-semantic-typography-heading-lg-font-size` | `theme/typography/heading/lg/font-size` |
+| line-height | `--al-semantic-typography-heading-lg-line-height` | `theme/typography/heading/lg/line-height` |
+
+#### `md`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| font-family | `--al-semantic-typography-heading-md-font-family` | `theme/typography/heading/md/font-family` |
+| font-size | `--al-semantic-typography-heading-md-font-size` | `theme/typography/heading/md/font-size` |
+| line-height | `--al-semantic-typography-heading-md-line-height` | `theme/typography/heading/md/line-height` |
+
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
+| font-family | `--al-semantic-typography-heading-sm-font-family` | `theme/typography/heading/sm/font-family` |
+| font-size | `--al-semantic-typography-heading-sm-font-size` | `theme/typography/heading/sm/font-size` |
+| line-height | `--al-semantic-typography-heading-sm-line-height` | `theme/typography/heading/sm/line-height` |
 
 ## Code
 

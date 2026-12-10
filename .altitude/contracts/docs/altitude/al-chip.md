@@ -186,6 +186,18 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 | border-width | `--al-semantic-border-width` | `theme/border/width/@` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
 
+### Per-state, variant-agnostic (`state`)
+
+#### `focus`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| --al-recipe-focus-ring-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-color | `--al-semantic-color-border-focus-ring` | `theme/color/border/focus-ring` |
+| outline-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-style | `--al-semantic-border-style` | `theme/border/style/@` |
+| outline-width | `--al-semantic-border-width-md` | `theme/border/width/md` |
+
 ## Code
 
 - Import: `@southleft/al-web-components/components/chip/chip.ts`

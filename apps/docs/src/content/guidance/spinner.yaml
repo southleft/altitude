@@ -76,9 +76,9 @@ accessibility:
     announced. When the wait itself must be heard, keep one status region in
     the page and change its text instead.
   - >-
-    The wedge animation is a fixed 0.8-second loop. It does not read the
-    motion tokens, so `<al-theme motion="reduced">` and the operating
-    system's reduced-motion setting do not stop it.
+    The wedge animation is a 0.8-second loop (`--al-semantic-animation-duration-loop`).
+    The motion axis does not move that token, so `<al-theme motion="reduced">`
+    and the operating system's reduced-motion setting do not stop it.
 
 content:
   - >-
@@ -108,10 +108,10 @@ sources:
     note: >-
       The overlay positioning behind the zero-height host.
   - path: libs/al-web-components/components/spinner/spinner.scss
-    contains: 'animation: fadeInOut 0.8s linear infinite'
+    contains: 'animation: fadeInOut var(--al-semantic-animation-duration-loop) linear infinite'
     note: >-
-      The hard-coded animation, with no motion token and no reduced-motion
-      rule.
+      The animation reads `--al-semantic-animation-duration-loop`, which the
+      motion axis does not move, and has no reduced-motion rule.
   - path: libs/al-web-components/components/spinner/spinner.ts
     contains: '@property({ type: Boolean })'
     note: >-

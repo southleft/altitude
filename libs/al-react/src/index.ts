@@ -114,3 +114,4 @@ export * from './components/Toast/index.js';
 export * from './components/Toggle/index.js';
 export * from './components/ToggleButton/index.js';
 export * from './components/Tooltip/index.js';
+export * from './components/ToggleButtonGroup/index.js';

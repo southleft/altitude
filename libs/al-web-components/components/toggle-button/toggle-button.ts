@@ -1,6 +1,6 @@
 import { html, unsafeCSS } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { property, query, queryAssignedElements } from 'lit/decorators.js';
+import { property, query, queryAssignedElements, state } from 'lit/decorators.js';
 import register from '../../directives/register';
 import PackageJson from '../../package.json';
 import { ALElement } from '../ALElement';
@@ -54,22 +54,19 @@ const booleanAttribute = {
  *   `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:
  *   whatever owns the selection deselects the others.
  *
- * Segmented control (single select), with the selection owned by the page:
+ * Segmented control or filter row (single select): put the buttons in an
+ * `<al-toggle-button-group>`, which owns the selection, the labelled
+ * `role="group"` and a single tab stop with arrow-key focus. Give each button a
+ * `value`.
  *
  * ```html
- * <div role="group" aria-label="Chart range" id="range">
+ * <al-toggle-button-group label="Chart range" value="1D">
  *   <al-layout direction="row" gap="none">
- *     <al-toggle-button variant="background" isSelected>1D</al-toggle-button>
- *     <al-toggle-button variant="background">1W</al-toggle-button>
- *     <al-toggle-button variant="background">1M</al-toggle-button>
+ *     <al-toggle-button variant="background" value="1D">1D</al-toggle-button>
+ *     <al-toggle-button variant="background" value="1W">1W</al-toggle-button>
+ *     <al-toggle-button variant="background" value="1M">1M</al-toggle-button>
  *   </al-layout>
- * </div>
- * <script>
- *   const range = document.getElementById('range');
- *   range.addEventListener('onToggleButtonSelect', (e) => {
- *     for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;
- *   });
- * </script>
+ * </al-toggle-button-group>
  * ```
  *
  * Do not use it for a one-off command (use `<al-button>`), for an on/off
@@ -143,6 +140,27 @@ export class ALToggleButton extends ALElement {
    */
   @property({ type: Boolean, converter: booleanAttribute })
   accessor hasToggle: boolean;
+
+  /**
+   * The value this button stands for. `<al-toggle-button-group>` reports it as
+   * the group's `value` when this button is selected; without it the group
+   * uses the button's text.
+   */
+  @property()
+  accessor value: string;
+
+  /**
+   * The tab index of the button, set by an enclosing `<al-toggle-button-group>`
+   * so the group is one tab stop. Unset, the button is its own tab stop.
+   * @internal
+   */
+  @state()
+  accessor _groupTabIndex: number | undefined;
+
+  /** Move focus to the button. */
+  focus(options?: FocusOptions) {
+    this.toggleButton?.focus(options);
+  }
 
   /**
    * Query the toggle button
@@ -385,7 +403,7 @@ export class ALToggleButton extends ALElement {
     });
 
     return html`
-      <div class="${componentClassNames}" role="button" aria-label=${ifDefined(this.label)} aria-pressed=${this.isSelected ? 'true' : 'false'} @click=${this.handleOnClick} @keydown=${this.handleOnKeydown} tabindex="0">
+      <div class="${componentClassNames}" role="button" aria-label=${ifDefined(this.label)} aria-pressed=${this.isSelected ? 'true' : 'false'} @click=${this.handleOnClick} @keydown=${this.handleOnKeydown} tabindex=${this._groupTabIndex ?? 0}>
         <div class="al-c-toggle-button__content">
           <slot></slot>
         </div>

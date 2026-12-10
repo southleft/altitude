@@ -1,0 +1,102 @@
+purpose: >-
+  A set of `<al-toggle-button>`s with exactly one selected: a segmented view
+  switch, a range picker, or a row of filter chips where one filter applies at
+  a time. It renders a labelled `role="group"`, owns the selection, and makes
+  the set a single tab stop with arrow-key focus. Arrangement is the
+  `<al-layout>` you nest inside it.
+
+whenToUse:
+  - >-
+    A segmented control where choosing applies immediately: a chart's range
+    (1D, 1W, 1M), Grid versus List, light versus dark in a preview.
+  - >-
+    A row of filter chips where one category or status applies at a time,
+    including an "all" chip that clears the filter.
+  - >-
+    Any set of toggle buttons your page would otherwise keep in step by hand,
+    deselecting the others on every selection.
+
+whenNotToUse:
+  - text: >-
+      The answer is part of a form submitted later. A radio group is a
+      fieldset with a legend and takes part in the form's error handling.
+    instead: radio-group
+  - text: >-
+      Each option shows its own panel of content. Tabs relate each tab to its
+      panel.
+    instead: tabs
+  - text: >-
+      Options combine, so several can be on at once. Use separate toggle
+      buttons, each its own on/off, with `hasToggle`.
+    instead: toggle-button
+  - text: >-
+      There are many options. A select keeps a long list out of the way.
+    instead: select
+
+dos:
+  - >-
+    Give the group a `label` that names the dimension ("Chart range", "Filter
+    by status"); it is the group's accessible name and is not shown.
+  - >-
+    Give every button a `value`, and read the selection from `value` or from
+    `onToggleButtonGroupChange`.
+  - >-
+    Arrange the buttons with a nested `<al-layout>`: `gap="none"` for joined
+    segments, `wrap gap="xs"` for a row of chips.
+  - >-
+    Set `value` to choose the selection from code, such as a filter read from
+    the URL. Setting it fires no event.
+
+donts:
+  - >-
+    Don't also set `isSelected` on the buttons from page code. The group
+    reconciles the buttons with its `value`.
+  - >-
+    Don't put links, inputs or other controls in the group. The arrow keys move
+    between toggle buttons only.
+  - >-
+    Don't add spacing, direction or wrapping to the group itself. It is a block
+    that carries the role; the nested layout arranges.
+
+accessibility:
+  - >-
+    The group renders `role="group"` with `aria-label` from `label`; each
+    button keeps its own `role="button"` and `aria-pressed`.
+  - >-
+    The set is one Tab stop: the selected button, or the first when none is
+    selected. The arrow keys move focus between buttons and wrap at both ends;
+    Home and End jump to the first and last. Moving focus does not select;
+    Enter or Space selects the focused button.
+  - >-
+    A change is not announced beyond the pressed state. If selecting filters
+    content, say how many results remain in text near the group.
+
+content:
+  - >-
+    Keep button labels short and parallel ("1D", "1W", "1M"), and let the
+    group's `label` name the dimension.
+  - >-
+    Name a clearing chip for what it shows ("All"), not for an action ("Clear
+    filter").
+
+sources:
+  - path: libs/al-web-components/components/toggle-button-group/toggle-button-group.ts
+    contains: It renders a labelled
+    note: >-
+      The group renders the labelled role.
+  - path: libs/al-web-components/components/toggle-button-group/toggle-button-group.ts
+    contains: Reconcile the buttons with
+    note: >-
+      The group keeps exactly one button selected and one in the tab order.
+  - path: libs/al-web-components/components/toggle-button-group/toggle-button-group.ts
+    contains: ArrowRight
+    note: >-
+      Arrow keys, Home and End move focus and the tab stop without selecting.
+  - path: libs/al-web-components/components/toggle-button-group/toggle-button-group.ts
+    contains: The group finds its buttons at any depth
+    note: >-
+      Buttons may sit inside a nested layout.
+  - path: libs/al-web-components/components/toggle-button-group/toggle-button-group.ts
+    contains: onToggleButtonGroupChange
+    note: >-
+      The change event, fired only for a user selection that changes the value.

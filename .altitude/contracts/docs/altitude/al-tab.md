@@ -159,6 +159,15 @@ and arrow-key navigation in `<al-tabs>` skips over it.
 | --- | --- | --- |
 | opacity | `--al-semantic-opacity-disabled` | `theme/opacity/disabled` |
 
+#### `focus`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| outline-color | `--al-semantic-color-border-focus-ring` | `theme/color/border/focus-ring` |
+| outline-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-style | `--al-semantic-border-style` | `theme/border/style/@` |
+| outline-width | `--al-semantic-border-width-md` | `theme/border/width/md` |
+
 #### `hover`
 
 | CSS property | Code token | Figma variable |

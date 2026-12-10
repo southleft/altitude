@@ -1617,6 +1617,9 @@ export const PLAN = [
 export const NOT_COMPONENTS = {
   'al-focus-trap': 'Behavioural wrapper — renders no visual surface of its own.',
   'al-icon': 'An icon LIBRARY (hundreds of glyphs), not one component. Needs its own icon-set pass.',
+  'al-toggle-button-group': 'Draws nothing of its own: a block carrying role="group" around Toggle Button '
+    + 'segments arranged by Layout. Its substance is behavioural (one selection, roving focus); '
+    + 'document it as a composition of Toggle Button instead.',
   'al-theme-switcher': 'An EMPTY stylesheet (.al-c-theme-switcher {}): everything visible about it '
     + 'is an al-button + al-drawer + al-select composition, and its substance is behavioural (walk '
     + 'to <al-theme>, set the colour scheme and axes, dispatch). A Figma set would duplicate existing '

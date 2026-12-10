@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-toggle-button-group.schema.json",
+  "title": "ALToggleButtonGroup (al-toggle-button-group)",
+  "description": "A set of `<al-toggle-button>`s with one selected: a segmented view switch\n(Grid | List), a range picker (1D | 1W | 1M) or a row of filter chips where\none filter applies at a time. It renders a labelled `role=\"group\"`, owns the\nselection (selecting one button deselects the others), and makes the set a\nsingle tab stop: Tab reaches the selected button, the arrow keys move focus\nbetween buttons (wrapping at both ends), Home and End jump to the first and\nlast, and Enter or Space selects the focused button.\n\nArrangement belongs to `<al-layout>`: nest the buttons in one inside the\ngroup, `gap=\"none\"` for joined segments or `wrap gap=\"xs\"` for a row of\nchips. The group finds its buttons at any depth.\n\nUse it when exactly one option of a small set is active and choosing applies\nimmediately: a view, a range, a category filter. Do not use it for a form\nanswer submitted later (use `al-radio-group`), for switching panels of\ncontent (use `al-tabs`), for options that combine (several\n`<al-toggle-button>`s, each its own on/off), or for a long list (use\n`al-select`).",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-toggle-button-group",
+    "className": "ALToggleButtonGroup",
+    "module": "components/toggle-button-group/toggle-button-group.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The `<al-toggle-button>`s, usually inside an `<al-layout>`. Give each a `value`.",
+        "name": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onToggleButtonGroupChange",
+        "description": "Fired when the user selects a different button (a click, Enter or Space). `value` is the button's `value` (its text when it has none) and `item` the button. Not fired when `value` is set directly, or when the selected button is activated again."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": []
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-toggle-button-group"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "The group's accessible name, such as \"Chart range\" or \"Filter by status\".\nIt is not shown: label the group visibly nearby when the options alone\ndo not say what they choose.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The selected button's value (its `value`, or its text when it has none).\nSet it to select the matching button; setting it fires no event. Unset, the\ngroup takes the value of whichever button is `isSelected`.",
+          "type": "string"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

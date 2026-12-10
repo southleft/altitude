@@ -1,7 +1,7 @@
 purpose: >-
   The placeholder that stands where content is missing: an optional decorative
   icon or illustration, a short heading, one sentence on what to do next, and
-  an optional row of actions, centred in a column at most 32rem wide. It owns
+  an optional row of actions, centred in a column at most `--al-semantic-size-max-width-sm` (600px) wide. It owns
   no state and fetches nothing. Render it in place of the empty table, list or
   panel, inside the same card, so the surrounding layout does not jump when
   data arrives.
@@ -69,7 +69,7 @@ donts:
     user unless the empty state sits inside your own `role="status"` element.
   - >-
     Don't wrap it in a `div` to centre or pad it. It centres itself, caps its
-    width at 32rem and brings its own block padding.
+    width at `--al-semantic-size-max-width-sm` and brings its own block padding.
   - >-
     Don't put an interactive control in the `icon` slot or a paragraph in
     `description`. The icon is decoration, and the description is one sentence
@@ -125,7 +125,7 @@ sources:
       The icon and actions wrappers are rendered only when those slots hold
       content at render time; there is no slotchange handler.
   - path: libs/al-web-components/components/empty-state/empty-state.scss
-    contains: 'max-inline-size: 32rem'
+    contains: 'max-inline-size: var(--al-semantic-size-max-width-sm)'
     note: >-
-      The self-centring 32rem column with its own block padding, and the
+      The self-centring column, capped at the small max-width token, with its own block padding, and the
       xxl-sized, weak-tinted icon slot.

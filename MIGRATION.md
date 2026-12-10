@@ -502,9 +502,10 @@ express — but their arrangement props are gone. Nest the slotted content in an
 | `al-radio-group` | the above + arrow-key roving selection | `variant="horizontal"` |
 
 `al-toggle-button-group` was in this table until 2026-08-27, when it was
-removed too: a row of `<al-toggle-button>` now sits in
-`<al-layout direction="row" gap="none">`, and whatever owns the selection
-state owns it explicitly.
+removed too. It returned on 2026-12-10 with semantics only (selection, a
+labelled `role="group"`, one tab stop with arrow-key focus) and no arrangement
+props: nest the buttons in `<al-layout direction="row" gap="none">` inside it,
+give each a `value`, and read `value` or `onToggleButtonGroupChange`.
 
 `al-chip-group` and `al-toast-group` have been **removed** entirely. Replace
 `<al-chip-group>` with `<al-layout direction="row" wrap>`; the "+N" overflow

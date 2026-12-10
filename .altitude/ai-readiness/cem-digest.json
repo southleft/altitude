@@ -7238,6 +7238,37 @@
     ],
     "doNotFlag": []
   },
+  "al-toggle-button-group": {
+    "tag": "al-toggle-button-group",
+    "attributes": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "The group's accessible name, such as \"Chart range\" or \"Filter by status\".\nIt is not shown: label the group visibly nearby when the options alone\ndo not say what they choose."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "The selected button's value (its `value`, or its text when it has none).\nSet it to select the matching button; setting it fires no event. Unset, the\ngroup takes the value of whichever button is `isSelected`."
+      }
+    ],
+    "events": [
+      {
+        "name": "onToggleButtonGroupChange",
+        "type": "CustomEvent<{ value: string; item: ALToggleButton }>",
+        "description": "Fired when the user selects a different button (a click, Enter or Space). `value` is the button's `value` (its text when it has none) and `item` the button. Not fired when `value` is set directly, or when the selected button is activated again."
+      }
+    ],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The `<al-toggle-button>`s, usually inside an `<al-layout>`. Give each a `value`."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [],
+    "doNotFlag": []
+  },
   "al-toggle-button": {
     "tag": "al-toggle-button",
     "attributes": [
@@ -7265,6 +7296,11 @@
         "name": "hasToggle",
         "type": "boolean",
         "description": "Makes activation toggle the selection (a selected button deselects when\nactivated again) instead of always selecting. Switched on automatically\nwhen the first child is an `<al-popover>` or `<al-menu>`."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "The value this button stands for. `<al-toggle-button-group>` reports it as\nthe group's `value` when this button is selected; without it the group\nuses the button's text."
       }
     ],
     "events": [

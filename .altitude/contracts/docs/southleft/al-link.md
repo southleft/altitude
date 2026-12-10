@@ -178,6 +178,9 @@ _No events declared._
 | --- | --- | --- |
 | --al-icon-height | `--al-semantic-size-icon-lg` | `theme/size/icon/lg` |
 | --al-icon-width | `--al-semantic-size-icon-lg` | `theme/size/icon/lg` |
+| font-family | `--al-semantic-typography-body-lg-font-family` | `theme/typography/body/lg/font-family` |
+| font-size | `--al-semantic-typography-body-lg-font-size` | `theme/typography/body/lg/font-size` |
+| line-height | `--al-semantic-typography-body-lg-line-height` | `theme/typography/body/lg/line-height` |
 
 #### `sm`
 
@@ -185,6 +188,9 @@ _No events declared._
 | --- | --- | --- |
 | --al-icon-height | `--al-semantic-size-icon` | `theme/size/icon/@` |
 | --al-icon-width | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| font-family | `--al-semantic-typography-body-sm-font-family` | `theme/typography/body/sm/font-family` |
+| font-size | `--al-semantic-typography-body-sm-font-size` | `theme/typography/body/sm/font-size` |
+| line-height | `--al-semantic-typography-body-sm-line-height` | `theme/typography/body/sm/line-height` |
 
 #### `xs`
 
@@ -192,6 +198,9 @@ _No events declared._
 | --- | --- | --- |
 | --al-icon-height | `--al-semantic-size-icon` | `theme/size/icon/@` |
 | --al-icon-width | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| font-family | `--al-semantic-typography-body-xs-font-family` | `theme/typography/body/xs/font-family` |
+| font-size | `--al-semantic-typography-body-xs-font-size` | `theme/typography/body/xs/font-size` |
+| line-height | `--al-semantic-typography-body-xs-line-height` | `theme/typography/body/xs/line-height` |
 
 ## Code
 

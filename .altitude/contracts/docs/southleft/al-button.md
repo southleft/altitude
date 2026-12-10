@@ -353,27 +353,39 @@ _No events declared._
 | --- | --- | --- |
 | opacity | `--al-semantic-opacity-disabled` | `theme/opacity/disabled` |
 
+#### `focus`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| outline-color | `--al-semantic-color-border-focus-ring` | `theme/color/border/focus-ring` |
+| outline-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-style | `--al-semantic-border-style` | `theme/border/style/@` |
+| outline-width | `--al-semantic-border-width-md` | `theme/border/width/md` |
+
 ### Per-`size`
 
 #### `lg`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| font-size | `--al-semantic-typography-font-size` | `theme/typography/font-size/@` |
+| font-weight | `--al-semantic-typography-font-weight-semibold` | `theme/typography/font-weight/semibold` |
+| letter-spacing | `--al-semantic-typography-letter-spacing-loose` | `theme/typography/letter-spacing/loose` |
 | min-height | `--al-semantic-size-height-lg` | `theme/size/height/lg` |
 
 #### `md`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| font-size | `--al-semantic-typography-font-size-sm` | `theme/typography/font-size/sm` |
+| font-weight | `--al-semantic-typography-font-weight-semibold` | `theme/typography/font-weight/semibold` |
+| letter-spacing | `--al-semantic-typography-letter-spacing-loose` | `theme/typography/letter-spacing/loose` |
 | min-height | `--al-semantic-size-height` | `theme/size/height/@` |
 
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| font-size | `--al-semantic-typography-font-size-xs` | `theme/typography/font-size/xs` |
+| font-weight | `--al-semantic-typography-font-weight-semibold` | `theme/typography/font-weight/semibold` |
+| letter-spacing | `--al-semantic-typography-letter-spacing-loose` | `theme/typography/letter-spacing/loose` |
 | min-height | `--al-semantic-size-height-sm` | `theme/size/height/sm` |
 
 ## Code

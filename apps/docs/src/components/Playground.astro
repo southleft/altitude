@@ -364,16 +364,18 @@ const config = {
       config.enums.map((control) => (
         <div>
           <div class="pg__control-label">{control.name}</div>
-          <al-layout direction="row" wrap gap="xs" class="pg__opts" role="group" aria-label={control.name}>
-            <al-toggle-button variant="background" isSmall isSelected data-enum={control.name} data-field={control.field} data-value="">
-              default
-            </al-toggle-button>
-            {control.options.map((option) => (
-              <al-toggle-button variant="background" isSmall data-enum={control.name} data-field={control.field} data-value={option}>
-                {option}
+          <al-toggle-button-group label={control.name} value="" data-enum={control.name}>
+            <al-layout direction="row" wrap gap="xs">
+              <al-toggle-button variant="background" isSmall value="">
+                default
               </al-toggle-button>
-            ))}
-          </al-layout>
+              {control.options.map((option) => (
+                <al-toggle-button variant="background" isSmall value={option}>
+                  {option}
+                </al-toggle-button>
+              ))}
+            </al-layout>
+          </al-toggle-button-group>
         </div>
       ))
     }
@@ -444,10 +446,12 @@ const config = {
     <al-accordion-panel>
       <span slot="header" class="pg__code-summary">CODE — {component.react ? 'HTML / REACT' : 'HTML'}</span>
       <al-layout direction="row" align="center" justify="between" class="pg__tabs">
-        <al-layout direction="row" gap="xs" role="group" aria-label="Framework">
-          <al-toggle-button variant="background" isSmall isSelected data-tab="html">HTML</al-toggle-button>
-          {component.react && <al-toggle-button variant="background" isSmall data-tab="react">REACT</al-toggle-button>}
-        </al-layout>
+        <al-toggle-button-group label="Framework" value="html" data-tabs>
+          <al-layout direction="row" gap="xs">
+            <al-toggle-button variant="background" isSmall value="html">HTML</al-toggle-button>
+            {component.react && <al-toggle-button variant="background" isSmall value="react">REACT</al-toggle-button>}
+          </al-layout>
+        </al-toggle-button-group>
         <al-button variant="tertiary" size="sm" data-pg-copy>Copy</al-button>
       </al-layout>
       <pre data-al-color-scheme="dark" class="code" data-pg-code></pre>
@@ -847,19 +851,14 @@ ${children}${indent}</${name}>
 
     // The controls are library components; wait for them before wiring.
     await Promise.all(
-      ['al-toggle-button', 'al-checkbox', 'al-input', 'al-button'].map((tag) => customElements.whenDefined(tag))
+      ['al-toggle-button', 'al-toggle-button-group', 'al-checkbox', 'al-input', 'al-button'].map((tag) => customElements.whenDefined(tag))
     );
-    type Selectable = HTMLElement & { isSelected: boolean };
     type Checkable = HTMLElement & { isChecked: boolean };
 
-    // Enum options: one <al-toggle-button> selected per prop.
-    for (const button of document.querySelectorAll<Selectable>('[data-enum]')) {
-      button.addEventListener('onToggleButtonSelect', () => {
-        const name = button.dataset.enum!;
-        state.enums[name] = button.dataset.value ?? '';
-        for (const sibling of document.querySelectorAll<Selectable>(`[data-enum="${name}"]`)) {
-          sibling.isSelected = sibling === button;
-        }
+    // Enum options: one <al-toggle-button-group> per prop, which owns the selection.
+    for (const group of document.querySelectorAll<HTMLElement>('[data-enum]')) {
+      group.addEventListener('onToggleButtonGroupChange', (e) => {
+        state.enums[group.dataset.enum!] = (e as CustomEvent<{ value: string }>).detail.value;
         render();
       });
     }
@@ -940,14 +939,11 @@ ${children}${indent}</${name}>
       }) as EventListener);
     }
 
-    // HTML / React: a pair of <al-toggle-button>s, one selected.
-    for (const tab of document.querySelectorAll<Selectable>('[data-tab]')) {
-      tab.addEventListener('onToggleButtonSelect', () => {
-        state.tab = tab.dataset.tab as 'html' | 'react';
-        for (const sibling of document.querySelectorAll<Selectable>('[data-tab]')) sibling.isSelected = sibling === tab;
-        render();
-      });
-    }
+    // HTML / React: an <al-toggle-button-group> of two.
+    document.querySelector('[data-tabs]')?.addEventListener('onToggleButtonGroupChange', (e) => {
+      state.tab = (e as CustomEvent<{ value: string }>).detail.value as 'html' | 'react';
+      render();
+    });
 
     const copy = document.querySelector<HTMLElement>('[data-pg-copy]');
     copy?.addEventListener('click', async () => {

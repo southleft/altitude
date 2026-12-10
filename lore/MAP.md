@@ -37,6 +37,7 @@ graph LR
     decision_southleft_art_palette_is_named["decision/southleft-art-palette-is-named"]:::draft
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
     decision_theme_switcher_is_a_settings_drawer["decision/theme-switcher-is-a-settings-drawer"]:::draft
+    decision_toggle_button_group_owns_selection["decision/toggle-button-group-owns-selection"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
     decision_tokens_mirror_mortar["decision/tokens-mirror-mortar"]:::draft
@@ -143,6 +144,7 @@ graph LR
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_component_library_styles
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_example_and_site_apps
+  decision_toggle_button_group_owns_selection -. applies to .-> component_component_library_styles
   decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
   decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d

@@ -151,9 +151,9 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 | background | `--al-semantic-color-transparent-none` | `theme/color/transparent/none` |
 | border-radius | `--al-semantic-border-radius-pill` | `theme/border/radius/pill` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
-| font-size | `--al-semantic-typography-font-size-xs` | `theme/typography/font-size/xs` |
 | font-weight | `--al-semantic-typography-font-weight-medium` | `theme/typography/font-weight/medium` |
 | gap | `--al-semantic-space-xs` | `theme/space/xs` |
+| letter-spacing | `--al-semantic-typography-letter-spacing-normal` | `theme/typography/letter-spacing/normal` |
 | min-height | `--al-semantic-size-height-sm` | `theme/size/height/sm` |
 
 #### `neutral`
@@ -185,6 +185,18 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 | border-color | `--al-semantic-color-border` | `theme/color/border/@` |
 | border-width | `--al-semantic-border-width` | `theme/border/width/@` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
+
+### Per-state, variant-agnostic (`state`)
+
+#### `focus`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| --al-recipe-focus-ring-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-color | `--al-semantic-color-border-focus-ring` | `theme/color/border/focus-ring` |
+| outline-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-style | `--al-semantic-border-style` | `theme/border/style/@` |
+| outline-width | `--al-semantic-border-width-md` | `theme/border/width/md` |
 
 ## Code
 

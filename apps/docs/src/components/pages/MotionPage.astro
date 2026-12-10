@@ -266,25 +266,23 @@ const TIERS = [
       demos. If <code>reduced</code> appears to stop the page working, that is the axis working.
     </p>
 
-    <!-- EXEMPT: single-line control bar (a topbar-style toolbar), kept as
-         CSS. The choices are <al-toggle-button>s. -->
+    <!-- The bar is a bordered box; the arrangement inside it is al-layout, and
+         the choices are an <al-toggle-button-group>. -->
     <div class="axis-bar">
-      <div class="axis-bar__opts" role="group" aria-label="Motion axis">
-        {
-          AXIS_CHOICES.map((choice) => (
-            <al-toggle-button
-              variant="background"
-              isSmall
-              data-axis={choice.id}
-              isSelected={choice.id === 'default'}
-              title={choice.note}
-            >
-              {choice.label}
-            </al-toggle-button>
-          ))
-        }
-      </div>
-      <code class="axis-bar__attr" data-axis-attr>&lt;al-theme&gt;</code>
+      <al-layout direction="row" align="center" justify="between" gap="md" wrap>
+        <al-toggle-button-group label="Motion axis" value="default" data-axis-group>
+          <al-layout direction="row" wrap gap="xs">
+            {
+              AXIS_CHOICES.map((choice) => (
+                <al-toggle-button variant="background" isSmall data-axis={choice.id} value={choice.id} title={choice.note}>
+                  {choice.label}
+                </al-toggle-button>
+              ))
+            }
+          </al-layout>
+        </al-toggle-button-group>
+        <code class="axis-bar__attr" data-axis-attr>&lt;al-theme&gt;</code>
+      </al-layout>
     </div>
   </div>
 
@@ -831,25 +829,14 @@ const TIERS = [
   /* ----------------------------------------------------------- axis bar */
 
   .axis-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--al-semantic-space);
-    flex-wrap: wrap;
-    border: 1px solid var(--al-semantic-color-border-strong);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong);
     padding: var(--al-semantic-space) var(--al-semantic-space);
     margin-bottom: var(--al-semantic-space-xl);
-  }
-
-  .axis-bar__opts {
-    display: flex;
-    gap: var(--al-semantic-space-xs);
-    flex-wrap: wrap;
   }
 
   .axis-bar__attr {
     font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
     color: var(--al-semantic-color-content-weak);
-    margin-left: auto;
   }
 
   .probe {
@@ -1374,7 +1361,6 @@ const TIERS = [
 
   /* ------------------------------------------------------------ axis bar */
 
-  const buttons = Array.from(document.querySelectorAll<HTMLElement & { isSelected: boolean }>('[data-axis]'));
   const attrOut = document.querySelector<HTMLElement>('[data-axis-attr]');
   const reducedNote = document.querySelector<HTMLElement>('[data-reduced-note]');
   const probes = Array.from(document.querySelectorAll<HTMLElement>('[data-probe]'));
@@ -1398,20 +1384,17 @@ const TIERS = [
     }
   };
 
-  for (const button of buttons) {
-    // <al-toggle-button>s, one selected at a time.
-    button.addEventListener('onToggleButtonSelect', () => {
-      const value = button.dataset.axis;
-      // `default` REMOVES the attribute. An unset axis means "no opinion",
-      // which is the only state that lets prefers-reduced-motion decide.
-      if (!value || value === 'default') scope?.removeAttribute('motion');
-      else scope?.setAttribute('motion', value);
-      for (const other of buttons) other.isSelected = other === button;
-      // <al-theme> mirrors `motion` onto `data-al-motion` (what the stylesheet
-      // selects on) in its update, so read the tokens once that has landed.
-      Promise.resolve((scope as HTMLElement & { updateComplete?: Promise<unknown> })?.updateComplete).then(paint);
-    });
-  }
+  // <al-toggle-button-group> owns the selection; this applies the chosen mode.
+  document.querySelector('[data-axis-group]')?.addEventListener('onToggleButtonGroupChange', (e) => {
+    const value = (e as CustomEvent<{ value: string }>).detail.value;
+    // `default` REMOVES the attribute. An unset axis means "no opinion",
+    // which is the only state that lets prefers-reduced-motion decide.
+    if (!value || value === 'default') scope?.removeAttribute('motion');
+    else scope?.setAttribute('motion', value);
+    // <al-theme> mirrors `motion` onto `data-al-motion` (what the stylesheet
+    // selects on) in its update, so read the tokens once that has landed.
+    Promise.resolve((scope as HTMLElement & { updateComplete?: Promise<unknown> })?.updateComplete).then(paint);
+  });
 
   // `<al-theme>` is a custom element: its `:host` rules only exist once it has
   // upgraded, so the first probe read has to wait for that or it reports the

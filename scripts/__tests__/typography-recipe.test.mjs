@@ -34,9 +34,10 @@ const v2 = (preset, weight, scaleFrom = preset) => {
   const ls = weight === 'regular' ? `--al-theme-typography-${preset}-letter-spacing` : `--al-theme-typography-${preset}-${weight}-letter-spacing`;
   return `font: var(--al-theme-typography-${scaleFrom});${weight === 'regular' ? '' : ` font-weight: var(--al-semantic-typography-font-weight-${weight});`} letter-spacing: var(${ls});`;
 };
-const mixin = (preset, weight, responsive) => (weight === 'regular' ? `al-recipe-typography-${preset}(${responsive})` : `al-recipe-typography-${preset}-${weight}`);
+// The recipe mixins take ($hooks, $states, $responsive, $font): pass $responsive by name.
+const mixin = (preset, weight, responsive) => (weight === 'regular' ? `al-recipe-typography-${preset}($responsive: ${responsive})` : `al-recipe-typography-${preset}-${weight}`);
 
-let scss = `@use 'typography' as *;\n`;
+let scss = `@use 'recipes' as *;\n`;
 let plain = '';
 const cases = [];
 for (const p of PRESETS) {
@@ -48,7 +49,7 @@ for (const p of PRESETS) {
       // The step-down: below md the scale is the smaller preset's, the weight
       // and tracking stay this preset's (what the v2 !important kept).
       cases.push({ id: `${p}-${w}-r`, narrow: true });
-      scss += `.v3-${p}-${w}-r { @include ${w === 'regular' ? `al-recipe-typography-${p}(true)` : `al-recipe-typography-${p}-${w}`}; }\n`;
+      scss += `.v3-${p}-${w}-r { @include ${w === 'regular' ? `al-recipe-typography-${p}($responsive: true)` : `al-recipe-typography-${p}-${w}`}; }\n`;
       plain += `.v2-${p}-${w}-r { ${v2(p, w)} }\n@media (max-width: 768px) { .v2-${p}-${w}-r { ${v2(p, w, DOWN[p])} } }\n`;
     }
   }

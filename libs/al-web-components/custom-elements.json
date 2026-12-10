@@ -37540,11 +37540,168 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/toggle-button-group/toggle-button-group.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A set of `<al-toggle-button>`s with one selected: a segmented view switch\n(Grid | List), a range picker (1D | 1W | 1M) or a row of filter chips where\none filter applies at a time. It renders a labelled `role=\"group\"`, owns the\nselection (selecting one button deselects the others), and makes the set a\nsingle tab stop: Tab reaches the selected button, the arrow keys move focus\nbetween buttons (wrapping at both ends), Home and End jump to the first and\nlast, and Enter or Space selects the focused button.\n\nArrangement belongs to `<al-layout>`: nest the buttons in one inside the\ngroup, `gap=\"none\"` for joined segments or `wrap gap=\"xs\"` for a row of\nchips. The group finds its buttons at any depth.\n\nUse it when exactly one option of a small set is active and choosing applies\nimmediately: a view, a range, a category filter. Do not use it for a form\nanswer submitted later (use `al-radio-group`), for switching panels of\ncontent (use `al-tabs`), for options that combine (several\n`<al-toggle-button>`s, each its own on/off), or for a long list (use\n`al-select`).",
+          "name": "ALToggleButtonGroup",
+          "slots": [
+            {
+              "description": "The `<al-toggle-button>`s, usually inside an `<al-layout>`. Give each a `value`.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-toggle-button-group'"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The group's accessible name, such as \"Chart range\" or \"Filter by status\".\nIt is not shown: label the group visibly nearby when the options alone\ndo not say what they choose.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The selected button's value (its `value`, or its text when it has none).\nSet it to select the matching button; setting it fires no event. Unset, the\ngroup takes the value of whichever button is `isSelected`.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "observer",
+              "type": {
+                "text": "MutationObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "buttons",
+              "type": {
+                "text": "ALToggleButton[]"
+              },
+              "description": "The group's buttons, in document order.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "valueFor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "button",
+                  "type": {
+                    "text": "ALToggleButton"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "sync",
+              "privacy": "private",
+              "description": "Reconcile the buttons with `value`: exactly the matching button selected,\nand only it (or the first button, with none selected) in the tab order."
+            },
+            {
+              "kind": "field",
+              "name": "handleSelect",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "handleKeydown",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<{ value: string; item: ALToggleButton }>"
+              },
+              "description": "Fired when the user selects a different button (a click, Enter or Space). `value` is the button's `value` (its text when it has none) and `item` the button. Not fired when `value` is set directly, or when the selected button is activated again.",
+              "name": "onToggleButtonGroupChange"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The group's accessible name, such as \"Chart range\" or \"Filter by status\".\nIt is not shown: label the group visibly nearby when the options alone\ndo not say what they choose.",
+              "fieldName": "label"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The selected button's value (its `value`, or its text when it has none).\nSet it to select the matching button; setting it fires no event. Unset, the\ngroup takes the value of whichever button is `isSelected`.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "A labelled group of toggle buttons with one selected, one tab stop and arrow-key focus.",
+          "tagName": "al-toggle-button-group",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALToggleButtonGroup",
+          "declaration": {
+            "name": "ALToggleButtonGroup",
+            "module": "components/toggle-button-group/toggle-button-group.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-toggle-button-group",
+          "declaration": {
+            "name": "ALToggleButtonGroup",
+            "module": "components/toggle-button-group/toggle-button-group.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALToggleButtonGroup",
+            "module": "components/toggle-button-group/toggle-button-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/toggle-button/toggle-button.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "A button with a selected (pressed) state: one segment of a view switch or\nrange picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the\ntrigger of an `<al-popover>` it contains. It renders `role=\"button\"` with\n`aria-pressed`, takes focus, and responds to click, Enter and Space.\n\nSelection model:\n\n- Activating it SELECTS it; activating a selected button keeps it selected.\n  With `hasToggle` it toggles instead (activating a selected button\n  deselects it). `hasToggle` is switched on automatically when the first\n  child is an `<al-popover>` or `<al-menu>`.\n- A button that controls a popup (it contains an `<al-popover>` or\n  `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects\n  on a click outside it and on Escape, as its popup closes.\n- Any other button keeps its selection until it is activated again (with\n  `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:\n  whatever owns the selection deselects the others.\n\nSegmented control (single select), with the selection owned by the page:\n\n```html\n<div role=\"group\" aria-label=\"Chart range\" id=\"range\">\n  <al-layout direction=\"row\" gap=\"none\">\n    <al-toggle-button variant=\"background\" isSelected>1D</al-toggle-button>\n    <al-toggle-button variant=\"background\">1W</al-toggle-button>\n    <al-toggle-button variant=\"background\">1M</al-toggle-button>\n  </al-layout>\n</div>\n<script>\n  const range = document.getElementById('range');\n  range.addEventListener('onToggleButtonSelect', (e) => {\n    for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;\n  });\n</script>\n```\n\nDo not use it for a one-off command (use `<al-button>`), for an on/off\nsetting that applies immediately (use `<al-toggle>`), or for choosing one\noption inside a form (use `<al-radio-group>`). Do not slot another\ninteractive control into it, other than the `<al-popover>` / `<al-menu>`\nit is built to host: the whole button is one `role=\"button\"`.",
+          "description": "A button with a selected (pressed) state: one segment of a view switch or\nrange picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the\ntrigger of an `<al-popover>` it contains. It renders `role=\"button\"` with\n`aria-pressed`, takes focus, and responds to click, Enter and Space.\n\nSelection model:\n\n- Activating it SELECTS it; activating a selected button keeps it selected.\n  With `hasToggle` it toggles instead (activating a selected button\n  deselects it). `hasToggle` is switched on automatically when the first\n  child is an `<al-popover>` or `<al-menu>`.\n- A button that controls a popup (it contains an `<al-popover>` or\n  `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects\n  on a click outside it and on Escape, as its popup closes.\n- Any other button keeps its selection until it is activated again (with\n  `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:\n  whatever owns the selection deselects the others.\n\nSegmented control or filter row (single select): put the buttons in an\n`<al-toggle-button-group>`, which owns the selection, the labelled\n`role=\"group\"` and a single tab stop with arrow-key focus. Give each button a\n`value`.\n\n```html\n<al-toggle-button-group label=\"Chart range\" value=\"1D\">\n  <al-layout direction=\"row\" gap=\"none\">\n    <al-toggle-button variant=\"background\" value=\"1D\">1D</al-toggle-button>\n    <al-toggle-button variant=\"background\" value=\"1W\">1W</al-toggle-button>\n    <al-toggle-button variant=\"background\" value=\"1M\">1M</al-toggle-button>\n  </al-layout>\n</al-toggle-button-group>\n```\n\nDo not use it for a one-off command (use `<al-button>`), for an on/off\nsetting that applies immediately (use `<al-toggle>`), or for choosing one\noption inside a form (use `<al-radio-group>`). Do not slot another\ninteractive control into it, other than the `<al-popover>` / `<al-menu>`\nit is built to host: the whole button is one `role=\"button\"`.",
           "name": "ALToggleButton",
           "cssProperties": [
             {
@@ -37720,6 +37877,29 @@
               "attribute": "hasToggle"
             },
             {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value this button stands for. `<al-toggle-button-group>` reports it as\nthe group's `value` when this button is selected; without it the group\nuses the button's text.",
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Move focus to the button."
+            },
+            {
               "kind": "method",
               "name": "selectToggleButton",
               "privacy": "public",
@@ -37789,6 +37969,14 @@
               },
               "description": "Makes activation toggle the selection (a selected button deselects when\nactivated again) instead of always selecting. Switched on automatically\nwhen the first child is an `<al-popover>` or `<al-menu>`.",
               "fieldName": "hasToggle"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value this button stands for. `<al-toggle-button-group>` reports it as\nthe group's `value` when this button is selected; without it the group\nuses the button's text.",
+              "fieldName": "value"
             }
           ],
           "superclass": {
