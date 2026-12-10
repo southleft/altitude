@@ -150,7 +150,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-toc__list li {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
     break-inside: avoid;
   }
 
@@ -181,13 +181,13 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(h1) {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-3xl)/var(--al-semantic-typography-line-height-2xl) var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-display-md-font-size)/var(--al-semantic-typography-display-md-line-height) var(--al-semantic-typography-display-md-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
     margin: 0 0 var(--al-semantic-space-md);
   }
 
   .mig-body :global(h2) {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-md)/var(--al-semantic-typography-line-height-md) var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-body-lg-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
     margin: var(--al-semantic-space-4xl) 0 var(--al-semantic-space-sm);
     padding-top: var(--al-semantic-space-md);
@@ -195,13 +195,13 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(h3) {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
     margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-sm);
   }
 
   .mig-body :global(p),
   .mig-body :global(li) {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
   }
 
   .mig-body :global(p) {
@@ -223,7 +223,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(code) {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.5 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
     background: var(--al-semantic-color-background);
     border: 1px solid var(--al-semantic-color-border-weak);
     padding: 1px var(--al-semantic-space-2xs);
@@ -237,7 +237,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
    */
   .mig-body :global(pre) {
     margin: 0 0 var(--al-semantic-space-md);
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
     background: var(--al-semantic-color-background);
     color: var(--al-semantic-color-content);
     padding: var(--al-semantic-space-md) var(--al-semantic-space-md);
@@ -257,7 +257,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
     width: 100%;
     border-collapse: collapse;
     margin: 0 0 var(--al-semantic-space-md);
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   }
 
   .mig-body :global(th),
@@ -269,7 +269,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(th) {
-    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);

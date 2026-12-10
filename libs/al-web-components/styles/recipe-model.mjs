@@ -133,7 +133,7 @@ export const TYPE_PRESET = {
   defaultWeight: 'regular',
   stepDown: ['body.lg', 'heading.sm', 'heading.md', 'heading.lg', 'display.sm', 'display.md', 'display.lg'],
   breakpoint: '$al-breakpoint-md',
-  declarations: { 'overline.sm': { 'text-transform': 'uppercase' } },
+  declarations: { 'overline.xs': { 'text-transform': 'uppercase' }, 'overline.sm': { 'text-transform': 'uppercase' } },
 };
 
 const mixinOf = (unitSegs) => `al-recipe-${unitSegs.filter((s, i) => !(i === 0 && s === 'recipe') && s !== '@').join('-')}`;

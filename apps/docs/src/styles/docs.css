@@ -121,7 +121,7 @@ html body {
   display: block;
   background: var(--al-semantic-color-background-weak);
   color: var(--al-semantic-color-content);
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-primary);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family);
 }
 
 /*
@@ -199,7 +199,7 @@ al-heading {
 
 .t-display-lg {
   /* display-lg = preset-48 (heading.scss's own mapping). */
-  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-lg-font-size)/var(--al-semantic-typography-display-lg-line-height) var(--al-semantic-typography-display-lg-font-family, var(--al-semantic-typography-font-family-primary));
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-lg-font-size)/var(--al-semantic-typography-display-lg-line-height) var(--al-semantic-typography-display-lg-font-family);
   font-size: clamp(44px, 6.2vw, 74px);
   line-height: 0.98;
   letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
@@ -208,52 +208,47 @@ al-heading {
 }
 
 .t-page-title {
-  /* display-md = preset-44. */
-  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-md-font-size)/var(--al-semantic-typography-display-md-line-height) var(--al-semantic-typography-display-md-font-family, var(--al-semantic-typography-font-family-primary));
-  font-size: var(--al-semantic-typography-font-size-4xl);
-  line-height: 1.05;
+  /* display-lg: 48px, the size page titles have always used. */
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-lg-font-size)/var(--al-semantic-typography-display-lg-line-height) var(--al-semantic-typography-display-lg-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
 }
 
 .t-display-md {
-  /* heading-lg = preset-36. */
-  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-heading-lg-font-size)/var(--al-semantic-typography-heading-lg-line-height) var(--al-semantic-typography-heading-lg-font-family, var(--al-semantic-typography-font-family-primary));
-  font-size: var(--al-semantic-typography-font-size-3xl);
-  line-height: 1.15;
+  /* display-md: 36px. */
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-md-font-size)/var(--al-semantic-typography-display-md-line-height) var(--al-semantic-typography-display-md-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   text-wrap: balance;
   margin: 0;
 }
 
 .t-heading-sm {
-  /* heading-sm = preset-20. */
-  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-heading-sm-font-size)/var(--al-semantic-typography-heading-sm-line-height) var(--al-semantic-typography-heading-sm-font-family, var(--al-semantic-typography-font-family-primary));
-  font-size: var(--al-semantic-typography-font-size-md);
-  line-height: var(--al-semantic-typography-line-height);
+  /* heading-sm: 20px. */
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-heading-sm-font-size)/var(--al-semantic-typography-heading-sm-line-height) var(--al-semantic-typography-heading-sm-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loose);
   margin: 0;
 }
 
-.t-body-lg {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size)/var(--al-semantic-typography-line-height-md) var(--al-semantic-typography-font-family-primary);
+/* The lead paragraph under a page title: body-md, balanced. */
+.t-lead {
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family);
   color: var(--al-semantic-color-content-weak);
   text-wrap: pretty;
 }
 
 .t-body-md {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size)/var(--al-semantic-typography-line-height-md) var(--al-semantic-typography-font-family-primary);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family);
   color: var(--al-semantic-color-content-weak);
 }
 
 .t-body-sm {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
   color: var(--al-semantic-color-content-weak);
 }
 
 /* The mono uppercase micro-label — the canvas's most-repeated element. */
 .micro {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
@@ -264,13 +259,13 @@ al-heading {
 }
 
 .micro--lg {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-sm-font-size)/var(--al-semantic-typography-overline-sm-line-height) var(--al-semantic-typography-overline-sm-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-primary);
 }
 
 .mono {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
 }
 
 /* Section rule: hairline + mono label, the canvas's section divider. */
@@ -282,7 +277,7 @@ al-heading {
   border-top: 1px solid var(--al-semantic-color-border-strong);
   padding-top: var(--al-semantic-space);
   margin-bottom: var(--al-semantic-space);
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-sm-font-size)/var(--al-semantic-typography-overline-sm-line-height) var(--al-semantic-typography-overline-sm-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   text-transform: uppercase;
 }
@@ -400,7 +395,7 @@ html[data-booting] .shell {
 }
 
 .sidebar__eyebrow {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   margin-top: var(--al-semantic-space-sm);
@@ -522,7 +517,7 @@ html[data-booting] .shell {
 .sidebar__group {
   display: flex;
   justify-content: space-between;
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   margin: var(--al-semantic-space-md) 0 var(--al-semantic-space-xs);
@@ -627,7 +622,7 @@ summary.sidebar__group:hover {
 }
 
 .sidebar__version {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/var(--al-semantic-typography-line-height-2xs) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
@@ -678,7 +673,7 @@ summary.sidebar__group:hover {
 
 .blueprint__tick {
   position: absolute;
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
   color: var(--al-semantic-color-content-primary);
 }
 
@@ -738,18 +733,18 @@ summary.sidebar__group:hover {
 }
 
 .tile__kicker {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   color: var(--al-semantic-color-content-primary);
   margin-bottom: var(--al-semantic-space-xs);
   text-transform: uppercase;
 }
 
 .tile__name {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
+  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
 }
 
 .tile__meta {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/var(--al-semantic-typography-line-height-2xs) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   color: var(--al-semantic-color-content-weak);
   margin-top: var(--al-semantic-space-2xs);
 }
@@ -775,7 +770,7 @@ summary.sidebar__group:hover {
   gap: var(--al-semantic-space);
   padding: var(--al-semantic-space-sm) var(--al-semantic-space-3xl);
   border-bottom: 1px solid var(--al-semantic-color-border-strong);
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
@@ -808,7 +803,7 @@ summary.sidebar__group:hover {
 
 .code {
   margin: 0;
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-sm)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
   background: var(--al-semantic-color-background);
   color: var(--al-semantic-color-content);
   padding: var(--al-semantic-space-md) var(--al-semantic-space-lg);
@@ -823,7 +818,7 @@ summary.sidebar__group:hover {
 }
 
 .chip-tag {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   border: 1px solid var(--al-semantic-color-border-strong);
   padding: var(--al-semantic-space-xs) var(--al-semantic-space-xs);
   white-space: nowrap;
@@ -928,7 +923,7 @@ summary.sidebar__group:hover {
   padding: var(--al-semantic-space-sm) var(--al-semantic-space);
   border: 1px dashed var(--al-semantic-color-border-strong);
   border-radius: var(--al-semantic-border-radius-xs);
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-sm-font-size)/var(--al-semantic-typography-overline-sm-line-height) var(--al-semantic-typography-overline-sm-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
@@ -950,7 +945,7 @@ summary.sidebar__group:hover {
   position: absolute;
   top: 10px;
   left: 12px;
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }
@@ -1002,7 +997,7 @@ summary.sidebar__group:hover {
 }
 
 .pg__loading-label {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   text-transform: uppercase;
   color: var(--al-semantic-color-content-weak);
@@ -1048,7 +1043,7 @@ summary.sidebar__group:hover {
 }
 
 .pg__control-label {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   margin-bottom: var(--al-semantic-space-sm);
@@ -1060,7 +1055,7 @@ summary.sidebar__group:hover {
   border: 1px solid var(--al-semantic-color-border-strong);
   background: transparent;
   color: var(--al-semantic-color-content);
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
 }
 
@@ -1091,7 +1086,7 @@ summary.sidebar__group:hover {
 
 .pg__icon-search al-combobox {
   display: block;
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/1.4 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
 }
 
 .pg__code {
@@ -1106,7 +1101,7 @@ summary.sidebar__group:hover {
   align-items: center;
   gap: var(--al-semantic-space-sm);
   padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content);
   cursor: pointer;
@@ -1153,7 +1148,7 @@ summary.sidebar__group:hover {
 
 .spec-table__head {
   padding: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
   text-transform: uppercase;
@@ -1165,31 +1160,31 @@ summary.sidebar__group:hover {
 }
 
 .spec-table__name {
-  font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   color: var(--al-semantic-color-content-primary);
   word-break: break-word;
 }
 
 .spec-table__type {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   color: var(--al-semantic-color-content-weak);
   word-break: break-word;
 }
 
 .spec-table__default {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   word-break: break-word;
 }
 
 .spec-table__desc {
   display: block;
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-primary);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
   color: var(--al-semantic-color-content-weak);
   margin-top: var(--al-semantic-space-xs);
 }
 
 .empty-note {
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-sm) var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   color: var(--al-semantic-color-content-weak);
   padding: var(--al-semantic-space) 0 var(--al-semantic-space-2xl);
   border-top: 1px solid var(--al-semantic-color-border-weak);
@@ -1202,7 +1197,7 @@ summary.sidebar__group:hover {
   justify-content: space-between;
   gap: var(--al-semantic-space);
   padding: var(--al-semantic-space-md) var(--al-semantic-space-3xl);
-  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-2xs)/1 var(--al-semantic-typography-font-family-mono);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
   letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   color: var(--al-semantic-color-content-weak);
 }

@@ -20,7 +20,7 @@ Components wore the recipes through hand-written wrappers with other names: `al-
 - Every wrapper is gone. A typography mixin is the whole preset, generated (`TYPE_PRESET` in `recipe-model.mjs`): the font reset, the scale, the default weight, and the step-down below md (`$responsive: false` keeps the scale). `-<weight>` wears the preset, then the weight.
 - `$font: <hook>` makes a preset emit its scale as one `font` shorthand that a v2 shorthand hook can replace. Only text-block uses it (`--al-text-block-font`), so its Tier 4 longhand hooks are not shadowed by a shorthand.
 - Text fields include `al-recipe-typography-body-sm`, `al-recipe-form-control($al-field-hooks, $al-field-states)` and `al-recipe-form-control-text` beside `al-field`, which carries only the structure no token states and the focus halo.
-- `.al-u-recipe-typography-<preset>[-bold]` is the one type utility. `.al-typography-preset-*` is deleted. The `--al-typography-preset-*` and `--al-theme-typography-*` custom properties stay until #111.
+- `.al-u-recipe-typography-<preset>[-bold]` is the one type utility (overline and code have one weight each, so no `-bold`; added 2026-12-10). `.al-typography-preset-*` is deleted. The `--al-typography-preset-*` and `--al-theme-typography-*` custom properties stay until #111.
 - A `code` role (`code.xs`, `code.sm`: mono family, the size atoms) joins the typography recipe, as Mortar has, for values that change in place (input-stepper, range bubble).
 
 ## Alternatives rejected
