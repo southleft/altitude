@@ -13,7 +13,7 @@
     "url": "https://github.com/southleft/altitude/issues"
   },
   "packageManager": "pnpm@9.15.0",
-  "//pnpm.overrides": "Security floors for TRANSITIVE dependencies whose parents' ranges cannot reach the patched release; each entry is `name@major`: `^first-patched`, so it never crosses a major on its own. A direct dependency is bumped in its own package.json instead. Two are not plain floors: `@hono/node-server` is forced to 2.x (GHSA-rmxm-3fg6-px4f has no 1.x fix; its only consumer, @modelcontextprotocol/sdk, accepts `^1.19.9 || ^2.0.5`), and `terser@5` lifts the exact 5.51.2 pin in @angular-devkit/build-angular 22.3.1 to a patched 5.51.x (GHSA-6jpm-p5cq-9q44). Some entries (tar@7, undici@6, webpack-dev-server@5) no longer match anything since the Angular 22.3 bump removed their parents; they are kept as floors in case a parent brings them back. Why each was added: `git log -S'<name>' -- package.json`.",
+  "//pnpm.overrides": "Security floors for TRANSITIVE dependencies whose parents' ranges cannot reach the patched release; each entry is `name@major`: `^first-patched`, so it never crosses a major on its own. A direct dependency is bumped in its own package.json instead. Four are not plain floors. `@hono/node-server` is forced to 2.x (GHSA-rmxm-3fg6-px4f has no 1.x fix; its only consumer, @modelcontextprotocol/sdk, accepts `^1.19.9 || ^2.0.5`). `terser@5` lifts the exact 5.51.2 pin in @angular-devkit/build-angular 22.3.1 to a patched 5.51.x (GHSA-6jpm-p5cq-9q44). `glob@13` crosses to 14 (GHSA-c6wh-w8c3-cv3g has no 13.x fix): its only consumer is style-dictionary's @bundled-es-modules/glob, which re-exports `glob/raw` (same exports in 14), and the token snapshot hash was unchanged after the switch. `happy-dom@20` crosses to 21: it is an unused optional peer of vitest (the unit suite runs in a real browser) that auto-install-peers pulls in. Some entries (tar@7, undici@6, webpack-dev-server@5) no longer match anything since the Angular 22.3 bump removed their parents; they are kept as floors in case a parent brings them back. Why each was added: `git log -S'<name>' -- package.json`.",
   "pnpm": {
     "overrides": {
       "react": "19.2.7",
@@ -34,7 +34,8 @@
       "webpack-dev-server@5": "^5.2.6",
       "proxy-addr@2": "^2.0.8",
       "terser@5": "^5.51.3",
-      "happy-dom@20": "^21.0.4"
+      "happy-dom@20": "^21.0.4",
+      "glob@13": "^14.0.6"
     },
     "onlyBuiltDependencies": [
       "esbuild",
