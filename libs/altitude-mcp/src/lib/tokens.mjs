@@ -3,7 +3,7 @@
 //  - dist/css/tokens.json + dist/css/aliases.json — the flat, fully-resolved
 //    `--al-*` -> value map Style Dictionary v5 ships (the "default" build:
 //    altitude brand, light mode).
-//  - styles/tokens-dtcg/{tier-01-primitive,tier-02-semantic,tier-03-recipe}/** — the DTCG source tree
+//  - styles/tokens/{tier-01-primitive,tier-02-semantic,tier-03-recipe}/** — the DTCG source tree
 //    those flat files are built from, which is the only place tier / brand /
 //    mode metadata lives (a token's CSS custom-property NAME is stable
 //    across brand/mode; only its VALUE changes, via a different directory).
@@ -11,8 +11,8 @@
 // Both are read-only inputs. This module never writes to either.
 
 import { legacyLeaf } from '../../../al-web-components/cli/lib/token-value.mjs';
-import { brandParts, brandOfFile } from '../../../al-web-components/styles/brand-model.mjs';
-import { SCHEME_DIR, THEME_DIR, schemeOfFile } from '../../../al-web-components/styles/token-layout.mjs';
+import { brandParts, brandOfFile } from '../../../al-web-components/styles/tokens/scripts/model-brand.mjs';
+import { SCHEME_DIR, THEME_DIR, schemeOfFile } from '../../../al-web-components/styles/tokens/scripts/model-layout.mjs';
 import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -81,7 +81,7 @@ function jsonFilesUnder(dir, prefix = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...jsonFilesUnder(full, [...prefix, entry.name]));
-    else if (entry.name.endsWith('.json')) out.push({ file: full, segments: prefix });
+    else if (entry.name.endsWith('.json') && entry.name !== 'package.json') out.push({ file: full, segments: prefix });
   }
   return out;
 }

@@ -131,7 +131,7 @@ body {
    * and never restated in `<al-theme>`'s `:host([mode])` partial, so on a
    * page with a runtime mode TOGGLE (not just a fixed brand/mode at load)
    * it does not reliably re-resolve when `mode` changes at runtime. The
-   * `-weak` leaf IS restated per mode (dist-v5/scss/host/tokens-mode-*.scss)
+   * `-weak` leaf IS restated per mode (dist/scss/host/tokens-mode-*.scss)
    * and is what the alias points at in the first place. */
   background: var(--al-semantic-color-background-weak);
   /* Same fix, for TEXT color. `styles/core/base.scss` sets `body { color:

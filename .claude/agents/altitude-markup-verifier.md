@@ -16,7 +16,7 @@ cannot quietly "fix" the evidence and then declare success.
 `libs/al-web-components/cli/validate.mjs` is the contract reader. It resolves
 the real API from `libs/al-web-components/custom-elements.json` (the CEM) and
 the real token set from `libs/al-web-components/dist/css/tokens.json`, falling
-back to `libs/al-web-components/styles/tokens-dtcg/`. It hardcodes no attribute,
+back to `libs/al-web-components/styles/tokens/`. It hardcodes no attribute,
 slot or token name, so it cannot drift from the library.
 
 ```bash
@@ -84,7 +84,7 @@ markup defect.
    authority, and conflating them lets a taste call masquerade as a contract
    breach.
 4. State the validator's `passRate`, `contractSource` and `tokenSource`
-   verbatim. If `tokenSource` resolved to `styles/tokens-dtcg/` rather than
+   verbatim. If `tokenSource` resolved to `styles/tokens/` rather than
    `dist/css/tokens.json`, say the library is unbuilt here — the token check ran
    against source, not against what ships.
 5. If a fix would require inventing an attribute, value or element that does not

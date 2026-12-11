@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Self-test for scripts/tokens/lib/component-token-proof.mjs (TOK-22, #109):
+ * Self-test for libs/al-web-components/styles/scripts/lib/component-token-proof.mjs (TOK-22, #109):
  * each proof assertion fails on a seeded defect and passes the sound case.
  */
-import { deadNames, lostLegacyHooks, declaredHooks, judgeHook, snapshotDiff, sameValue } from '../tokens/lib/component-token-proof.mjs';
+import { deadNames, lostLegacyHooks, declaredHooks, judgeHook, snapshotDiff, sameValue } from '../../libs/al-web-components/styles/scripts/lib/component-token-proof.mjs';
 
 let passed = 0;
 let failed = 0;

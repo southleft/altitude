@@ -47,7 +47,7 @@ unknown token fails validation rather than silently skipping.
 ## `ci` is a fact, not a preference
 
 `ci` names the exact `name:` of the job(s) in
-`.github/workflows/v2-checks.yml` that run the gate — `null` when nothing there
+`.github/workflows/checks.yml` that run the gate — `null` when nothing there
 does. **Renaming a CI job means updating `gates.json` in the same commit.**
 
 `--check-ci` cross-checks both directions and exits non-zero on either: a gate

@@ -5,7 +5,7 @@
 
 The token tree now follows Mortar's layout and vocabulary. Every existing token keeps its name and value.
 
-**Layout.** Axis files are `tier-02-semantic/<axis>/<axis>.<mode>.json`, scheme files `color-scheme/color-scheme.<scheme>.json`, and a brand is a theme, `tier-01-primitive/theme/theme.<id>.json`. Each file carries its Figma collection and mode (`com.figma.collection`, `com.figma.modeName`). This only affects anyone reading the `./tokens-dtcg/*` source by path.
+**Layout.** Axis files are `tier-02-semantic/<axis>/<axis>.<mode>.json`, scheme files `color-scheme/color-scheme.<scheme>.json`, and a brand is a theme, `tier-01-primitive/theme/theme.<id>.json`. Each file carries its Figma collection and mode (`com.figma.collection`, `com.figma.modeName`). This only affects anyone reading the `./tokens/*` source by path.
 
 **New tokens** (Mortar's names, with Altitude values):
 - Colour:

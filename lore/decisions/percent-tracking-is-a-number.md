@@ -5,7 +5,7 @@ summary: Percent letter-spacing is a DTCG number marked with a cssUnit extension
 supersedes: []
 depends_on: []
 related: []
-code: [libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/typography.json]
+code: [libs/al-web-components/styles/tokens/tier-01-primitive/typography.json]
 verified: 2026-12-07T11:21
 ---
 

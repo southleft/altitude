@@ -5,14 +5,14 @@
 // No palette lives in this component. A design system's colours, type and
 // radii are its own stylesheet (`project/<id>.css`: `:root,
 // [data-al-theme='<id>']` for the default colour scheme plus
-// `[data-al-color-scheme='…']` deltas, emitted by `styles/tokens-config.v5.mjs`,
+// `[data-al-color-scheme='…']` deltas, emitted by `styles/tokens/token-build.mjs`,
 // each also under its v2 name, `data-al-project` / `data-al-mode`, through v3).
 // No axis CSS lives here either: every axis (colour scheme, density, text size,
 // contrast, motion, shape) is a
 // `data-al-<axis>` rule in that same stylesheet, which any element can carry,
 // and this element mirrors each prop onto its host as that attribute (lore
 // decision/axes-are-data-attributes, #117). The axes themselves are DTCG mode
-// files (`styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json`).
+// files (`styles/tokens/tier-02-semantic/axis/<axis>/<mode>.json`).
 // See `.altitude/AXES.md`.
 //
 // There is no `brand` attribute (removed 2026-09-10, #42).

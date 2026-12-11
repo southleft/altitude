@@ -118,12 +118,12 @@ import {
   textStyleNameForPath,
 } from '../lib/figma-variable-names.mjs';
 import { aliasTarget, figmaSpecFor, isStyleToken, loadTokenIndex, notCreatedReason, primaryLeaf } from '../lib/token-variables.mjs';
-import { axisOfFile, schemeOfFile, themeOfFile } from '../../libs/al-web-components/styles/token-layout.mjs';
+import { axisOfFile, schemeOfFile, themeOfFile } from '../../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 import { fnv1a, renderApplySnippet, renderInventorySnippet } from './variable-sync-snippet.mjs';
 
 const GENERATOR = 'scripts/figma-parity/build-variable-sync-plan.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const TOKENS_DIR = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+const TOKENS_DIR = join(ROOT, 'libs/al-web-components/styles/tokens');
 const PLAN_REL = '.altitude/token-sync/variable-sync-plan.json';
 const OUT_REL = '.altitude/token-sync/out';
 
@@ -177,7 +177,7 @@ export const LIVE_LAYOUT = Object.freeze({
 export function targetLayout(tokensDir) {
   const walk = (dir) => readdirSync(dir).sort().flatMap((n) => {
     const full = join(dir, n);
-    return statSync(full).isDirectory() ? walk(full) : n.endsWith('.json') ? [full] : [];
+    return statSync(full).isDirectory() ? walk(full) : n.endsWith('.json') && n !== 'package.json' ? [full] : [];
   });
   const collections = new Map();
   const pathCollection = new Map();
@@ -334,7 +334,7 @@ const NO_VALUE_SYNC = Object.freeze({
  * Description lint: published variable descriptions are read by designers and
  * by AI tools long after the session that wrote them. FigmaLint R22
  * (2026-11-29) found "this session" and audit ids in live descriptions. Fix
- * the TOKEN text (tokens-dtcg / scripts/lib/token-metadata-rules.mjs), never
+ * the TOKEN text (tokens / scripts/lib/token-metadata-rules.mjs), never
  * the plan.
  */
 const SESSION_LOG_PATTERNS = Object.freeze([
@@ -685,13 +685,13 @@ function* filesUnder(dir, exts) {
   }
 }
 
-/** Every name the token build DECLARES, from dist-v5 (+ the library bundle when present). */
+/** Every name the token build DECLARES, from dist (+ the library bundle when present). */
 export function builtNames(root = ROOT) {
   const lib = join(root, 'libs/al-web-components');
   const sources = [
-    ...filesUnder(join(lib, 'styles/dist-v5/css'), ['.css']),
-    ...filesUnder(join(lib, 'styles/dist-v5/scss'), ['.scss']),
-    ...filesUnder(join(lib, 'styles/dist-v5/core'), ['.scss']),
+    ...filesUnder(join(lib, 'styles/dist/css'), ['.css']),
+    ...filesUnder(join(lib, 'styles/dist/scss'), ['.scss']),
+    ...filesUnder(join(lib, 'styles/dist/core'), ['.scss']),
     ...filesUnder(join(lib, 'dist/css'), ['.css']),
   ];
   const names = new Set();
@@ -852,7 +852,7 @@ export function normalizeLive(raw, file) {
   }
   if (raw && typeof raw === 'object' && Object.values(raw).some((s) => s?.$extensions?.['figma-console-mcp'])) {
     // figma_export_tokens DTCG (one file, all modes). Scopes [] and ALL_SCOPES both export as absent.
-    out.source.format = 'figma_export_tokens-dtcg';
+    out.source.format = 'figma_export_tokens';
     out.fileKey = raw.$extensions?.['figma-console-mcp']?.figmaFileKey ?? null;
     for (const [key, set] of Object.entries(raw)) {
       if (key.startsWith('$') || !set || typeof set !== 'object') continue;
@@ -1227,7 +1227,7 @@ async function main() {
   const tokenMap = await crossCheckTokenMap(plan);
   const contracts = crossCheckContracts(plan);
   const lines = [];
-  if (css === null) lines.push('  built CSS           SKIPPED (no styles/dist-v5 on disk — run build:tokens to verify names)');
+  if (css === null) lines.push('  built CSS           SKIPPED (no styles/dist on disk — run build:tokens to verify names)');
   else {
     lines.push(`  built CSS           ${css.missing.length ? `FAIL: ${css.missing.length} name(s) not declared` : 'ok: every codeSyntax / style CSS name is declared'} (${css.checked} files)`);
     for (const m of css.missing) failures.push(`not in the built CSS: ${m}`);

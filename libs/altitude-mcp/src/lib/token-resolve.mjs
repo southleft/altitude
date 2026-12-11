@@ -37,8 +37,8 @@
 // turns out to contain; an alias pointing at a role that stopped existing
 // simply stops resolving, and says so.
 
-import { recipeSlots, cssVar as recipeCssVar } from '../../../al-web-components/styles/recipe-model.mjs';
-import { recipeFiles } from '../../../al-web-components/styles/token-layout.mjs';
+import { recipeSlots, cssVar as recipeCssVar } from '../../../al-web-components/styles/tokens/scripts/model-recipe.mjs';
+import { recipeFiles } from '../../../al-web-components/styles/tokens/scripts/model-layout.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATHS, HINTS } from './paths.mjs';
@@ -195,7 +195,7 @@ export function loadPalette() {
   if (palette.available === false) {
     const e = new Error(palette.reason);
     e.code = 'ERR_MISSING_ARTIFACT';
-    e.path = 'libs/al-web-components/styles/dist-v5/css/brand/';
+    e.path = 'libs/al-web-components/styles/dist/css/brand/';
     e.hint = palette.hint ?? HINTS.tokens;
     throw e;
   }
@@ -245,7 +245,7 @@ export function buildVocabulary(palette, brand) {
 function recipesWearing(token) {
   if (!existsSync(join(PATHS.tokensDtcgDir, 'tier-03-recipe'))) return [];
   const files = Object.fromEntries(recipeFiles(PATHS.tokensDtcgDir).map((f) => [f, JSON.parse(readFileSync(join(PATHS.tokensDtcgDir, f), 'utf8'))]));
-  // One mixin per recipe unit, its states nested (styles/recipe-model.mjs).
+  // One mixin per recipe unit, its states nested (styles/tokens/scripts/model-recipe.mjs).
   return recipeSlots(files)
     .slots.filter((s) => s.targets.some((t) => recipeCssVar(t) === `--${token}`))
     .map((s) => ({ slot: recipeCssVar(s.path), mixin: s.mixin, property: s.property, ...(s.state ? { state: s.state } : {}) }));

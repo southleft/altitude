@@ -274,7 +274,7 @@ use case; `history.jsonl` is for trend-over-time.
 
 ## CI (R7)
 
-- **`ai-readiness-dry-run`** (`.github/workflows/v2-checks.yml`) runs on every PR: the
+- **`ai-readiness-dry-run`** (`.github/workflows/checks.yml`) runs on every PR: the
   deterministic grader/metrics/treatment unit tests, then `run-probe.mjs --dry-run` across the
   FULL treatment matrix (`--treatments=all`, all 4 tasks). Spends $0 — `--dry-run` never spawns a
   child process, and (as of this wave) tolerates a missing `claude`/`codex` binary entirely, so it

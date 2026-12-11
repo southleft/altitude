@@ -3,7 +3,7 @@
 > A recipe names the semantic roles several components wear together: one
 > focus ring, one field treatment, one overlay surface. Spec:
 > [`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md) § Tier 3. Mechanism:
-> `scripts/tokens/lib/recipes.mjs`.
+> `libs/al-web-components/styles/scripts/lib/recipes.mjs`.
 
 ## Where does my token go?
 
@@ -94,17 +94,17 @@ selector; what `$states` still holds is a guard or a `null`:
 ```
 
 - **Every state gets its standard selector** (`STATE_SELECTORS` in
-  `styles/recipe-model.mjs`): `&[data-invalid]`, `&:disabled, &[data-disabled]`,
+  `styles/tokens/scripts/model-recipe.mjs`): `&[data-invalid]`, `&:disabled, &[data-disabled]`,
   `&[data-selected], &[data-checked], &[data-indeterminate]` and so on. The
   standard hover is not while pressed, disabled, read-only or selected.
 - **Tier 4 hooks keep their names.** A hook's state is read from the
   attribute as it was from the class: `[data-invalid]` is `error`, like
-  `.al-is-error` (`ATTRIBUTE_STATES` in `scripts/tokens/lib/component-tokens.mjs`).
+  `.al-is-error` (`ATTRIBUTE_STATES` in `libs/al-web-components/styles/scripts/lib/component-tokens.mjs`).
   Checkbox and radio keep their selected and disabled states on the native
   input's selectors (`:checked + &`, `:disabled`), with no `data-*` move and no
   hook renames: an owner decision (2026-12-09).
 - **One state order, for every recipe and every wearer:** `STATE_ORDER` in
-  `styles/recipe-model.mjs`, rest < hover < (highlighted, selected,
+  `styles/tokens/scripts/model-recipe.mjs`, rest < hover < (highlighted, selected,
   selected-hover) < focus < invalid < readonly < disabled < placeholder (owner
   decision 2026-12-09). A later state wins at equal specificity, so disabled
   beats everything and an invalid field keeps its danger edge while focused or

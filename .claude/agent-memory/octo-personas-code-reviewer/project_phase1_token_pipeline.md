@@ -11,14 +11,14 @@ spec retired the leftover parity gate. There is now exactly **one** token
 pipeline. Brand tokens land in one config, not two. Decision record:
 `.mm/notes/token-gate-strategy-v3-vestigial-07-28-2026.md`.
 
-Key files: `libs/al-web-components/styles/tokens-config.v5.mjs` (the sole
+Key files: `libs/al-web-components/styles/tokens/token-build.mjs` (the sole
 config; its `themes`/`brands` arrays decide what is emitted);
 `scripts/convert-tokens-to-dtcg.js` (legacy → DTCG converter, runs on every
-build); `scripts/copy-tokens-to-legacy-dist.js` (mirrors `dist-v5/` → `dist/`,
-wiping first); `scripts/test-tokens-contract.js` (name / file / count / value /
+build); `scripts/copy-tokens-to-legacy-dist.js` (mirrors `dist/` → `dist/`,
+wiping first); `libs/al-web-components/styles/scripts/check-token-contract.cjs` (name / file / count / value /
 dangling-ref checks vs `.altitude/baselines/tokens/snapshot.json` — **4534
 occurrences / 989 names** across 15 files as of 2026-07-28);
-`scripts/capture-token-baseline.js`; `scripts/ingest-tokens-from-studio.js`;
+`libs/al-web-components/styles/scripts/capture-token-baseline.cjs`; `scripts/ingest-tokens-from-studio.js`;
 `.altitude/TOKENS.md` (docs, incl. the rebaselining procedure).
 
 Gone: `styles/tokens-config.js` (T6.2), `scripts/check-tokens-parity.js` and
@@ -41,8 +41,8 @@ reports phantom drift. Keep it file-keyed.
 
 How to apply: the authoritative signal is
 `pnpm --filter al-web-components build:tokens` followed by `test:tokens`, plus
-the CI `baselines-tokens` sha256 job (`.github/workflows/v2-checks.yml:161-189`).
-Do NOT propose reviving a v3 pipeline or hand-editing `tokens-dtcg/` (gitignored,
+the CI `baselines-tokens` sha256 job (`.github/workflows/checks.yml:161-189`).
+Do NOT propose reviving a v3 pipeline or hand-editing `tokens/` (gitignored,
 generated). Any token/brand/theme addition requires rebaselining
 `snapshot.json` in the same PR — see `.altitude/TOKENS.md` § "Rebaselining
 after a token change". Related: [[project_altitude_v2_plan]].

@@ -156,12 +156,12 @@ const generateBrandTheme = {
       '',
       'The response carries a `palette` (--al-* custom-property overrides), `receipts` (contrast ratios ' +
         'checked against WCAG AA), and `source` ("prompt-seed" or "direction"). Apply the palette as an ' +
-        'override layer — do not hand-edit styles/tokens-dtcg/tier-3 brand files with invented values; every ' +
+        'override layer — do not hand-edit styles/tokens/tier-3 brand files with invented values; every ' +
         'value in the response was derived by the solver, not guessed.',
       '',
       'This generates an override set, not a new design system. A design system is its own stylesheet ' +
-        '(@southleft/al-web-components/project/<id>.css, built from styles/tokens-dtcg/tier-2/brand/<id>/ by ' +
-        'styles/tokens-config.v5.mjs) plus an entry in .altitude/ds-projects.json — there is no `brand` ' +
+        '(@southleft/al-web-components/project/<id>.css, built from styles/tokens/tier-2/brand/<id>/ by ' +
+        'styles/tokens/token-build.mjs) plus an entry in .altitude/ds-projects.json — there is no `brand` ' +
         'attribute to point at it. Adding one is a separate checklist (.altitude/BRANDS.md §9, "Adding a ' +
         'new brand"); altitude_generate_theme is not that scaffold.',
     ];

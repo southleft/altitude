@@ -28,7 +28,7 @@ try {
  git('init','-q');
  for(const name of ['check-migration-gate.js','check-baselines-gate.js'])write(`scripts/${name}`,readFileSync(join(root,'scripts',name),'utf8'));
  write('libs/al-web-components/components/button/button.ts','// fixture\n');
- for(const path of ['libs/al-web-components/vite.config.mjs','libs/al-web-components/styles/tokens-config.v5.mjs']){
+ for(const path of ['libs/al-web-components/vite.config.mjs','libs/al-web-components/styles/tokens/token-build.mjs']){
   readFileSync(join(root,path)); // Do not test a watch for a nonexistent source file.
   write(path,'// fixture\n');
  }
@@ -38,7 +38,7 @@ try {
  write('libs/al-web-components/components/button/button.ts','// changed\n');commit();
  check('check-migration-gate.js',legacy,1,'legacy change refused');
  manifest('dual');commit();check('check-migration-gate.js',legacy,0,'migration accepted');
- for(const path of ['libs/al-web-components/vite.config.mjs','libs/al-web-components/styles/tokens-config.v5.mjs']){
+ for(const path of ['libs/al-web-components/vite.config.mjs','libs/al-web-components/styles/tokens/token-build.mjs']){
   git('reset','--hard',base);write(path,'// changed\n');commit();
   check('check-baselines-gate.js',base,1,`${path} without baseline refused`);
   write('.altitude/baselines/tokens/snapshot.json','{}\n');commit();

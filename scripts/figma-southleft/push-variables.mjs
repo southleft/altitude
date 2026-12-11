@@ -56,7 +56,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = join(ROOT, 'scripts/figma-southleft/out');
-const BUNDLES = join(ROOT, 'libs/al-web-components/styles/dist-v5/css/brand');
+const BUNDLES = join(ROOT, 'libs/al-web-components/styles/dist/css/brand');
 
 /*
  * The target file comes from the PROJECT REGISTRY, never from a literal here.

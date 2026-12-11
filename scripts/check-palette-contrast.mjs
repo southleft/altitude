@@ -54,7 +54,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = join(REPO, 'libs/al-web-components/styles/dist-v5/css/theme');
+const DIST = join(REPO, 'libs/al-web-components/styles/dist/css/theme');
 
 const argv = process.argv.slice(2);
 const QUIET = argv.includes('--quiet');
@@ -86,7 +86,7 @@ function loadTheme(mode) {
   if (!existsSync(file)) {
     console.error(
       `[palette-contrast] MISSING ${file}\n` +
-        '  styles/dist-v5/ is a build artifact and is gitignored. Run:\n' +
+        '  styles/dist/ is a build artifact and is gitignored. Run:\n' +
         '    pnpm --filter @southleft/al-web-components build:tokens'
     );
     process.exit(2);
@@ -218,7 +218,7 @@ const READ_FILLS = (() => {
         // `public/project/` holds the docs site's build copies of the token
         // bundles, which DECLARE every fill rather than read one.
         if (e.name === 'project' && /[\\/]public$/.test(dir)) continue;
-        if (!/^(node_modules|dist|dist-v5|storybook-static|\.angular|open-pencil|enhance)$/.test(e.name)) walk(join(dir, e.name));
+        if (!/^(node_modules|dist|dist|storybook-static|\.angular|open-pencil|enhance)$/.test(e.name)) walk(join(dir, e.name));
       } else if (/\.(scss|css|ts|astro)$/.test(e.name)) {
         for (const m of readFileSync(join(dir, e.name), 'utf8').matchAll(/--al-semantic-color-(background-[a-z0-9-]+)/g)) out.add(m[1]);
       }

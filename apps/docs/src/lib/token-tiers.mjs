@@ -10,7 +10,7 @@
  *
  * NOTHING HERE IS A LIST. Every row is read from an artifact:
  *
- *   the DTCG source tree   `libs/al-web-components/styles/tokens-dtcg/`  — which tokens exist, their
+ *   the DTCG source tree   `libs/al-web-components/styles/tokens/`  — which tokens exist, their
  *                          dotted path (with `@`), which file / scheme / axis owns them, what they alias
  *   the project bundle     `project/<id>.css` via `tokenValuesFor()` (tokens.mjs) — what each resolves
  *                          to, per design system and per mode
@@ -29,12 +29,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
 import { tokenValuesFor } from './tokens.mjs';
-import { recipeSlots } from '../../../../libs/al-web-components/styles/recipe-model.mjs';
-import { axes as layoutAxes, schemes as layoutSchemes, axisFile, schemeFile, axisOfFile, recipeAxes, recipeAxisFile, recipeFiles } from '../../../../libs/al-web-components/styles/token-layout.mjs';
+import { recipeSlots } from '../../../../libs/al-web-components/styles/tokens/scripts/model-recipe.mjs';
+import { axes as layoutAxes, schemes as layoutSchemes, axisFile, schemeFile, axisOfFile, recipeAxes, recipeAxisFile, recipeFiles } from '../../../../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 
 const REPO_ROOT = repoRoot();
 const LIB = path.join(REPO_ROOT, 'libs', 'al-web-components');
-const DTCG = path.join(LIB, 'styles', 'tokens-dtcg');
+const DTCG = path.join(LIB, 'styles', 'tokens');
 const PRIMITIVE_DIR = path.join(DTCG, 'tier-01-primitive');
 const SEMANTIC_DIR = path.join(DTCG, 'tier-02-semantic');
 const RECIPE_SCSS = path.join(LIB, 'styles', 'core', 'mixins', '_recipes.scss');
@@ -476,7 +476,7 @@ const GENERATED_MIXINS = (() => {
  * with the semantic token it falls back to.
  *
  * Recipes, units and mixin names come from the generator's own model
- * (`styles/recipe-model.mjs`): one mixin per unit, its states nested. Each is checked
+ * (`styles/tokens/scripts/model-recipe.mjs`): one mixin per unit, its states nested. Each is checked
  * against the generated `_recipes.scss`, and one that is not there is reported
  * (`generated: false`) rather than shown as if it were.
  *
@@ -489,7 +489,7 @@ export function recipeTiers(project) {
   const values = valuesFor(project);
   const recipes = [];
   // One recipe per file, as Mortar names them (forms, focus, surface-overlay…),
-  // and one mixin per unit with its states nested (styles/recipe-model.mjs).
+  // and one mixin per unit with its states nested (styles/tokens/scripts/model-recipe.mjs).
   // Every recipe, a recipe axis (appearance) by its default mode, which is the
   // recipe itself; the axis's modes ride along as `axis` (one column each).
   for (const rel of recipeFiles(DTCG)) {

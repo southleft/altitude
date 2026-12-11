@@ -19,15 +19,15 @@
 >
 > No v2 brand file remains (2026-12-07): Southleft's v2 `--al-typography-preset-*`
 > names are synthesised from the recipe tier with everyone else's
-> (`styles/compat-typography.mjs`) and follow its semantic typography rebinds.
+> (`styles/tokens/scripts/compat-typography.mjs`) and follow its semantic typography rebinds.
 
 A brand in Altitude is **the whole look**, not the accent hue. Since 2026-09-10
 (#42) a brand is not an attribute: it is a design system's token set, built
 into one stylesheet per system, `@southleft/al-web-components/project/<brand>.css`
 (the default mode — dark — in full on `:root, [data-al-theme='<brand>']`, plus
 `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` deltas). It is emitted by
-§ 4 "PER-PROJECT BUNDLES" of `libs/al-web-components/styles/tokens-config.v5.mjs`
-into `styles/dist-v5/css/project/`, and the package serves it from
+§ 4 "PER-PROJECT BUNDLES" of `libs/al-web-components/styles/tokens/token-build.mjs`
+into `styles/dist/css/project/`, and the package serves it from
 `dist/css/css/project/` (the `./project/*` export). A page renders a
 brand by loading that stylesheet after `css/main.css`. `<al-theme>`'s attributes
 `mode`, `density`, `contrast`, `motion` and `shape` own specific token slices
@@ -41,7 +41,7 @@ A brand rebind only matters if something reads the token. Measured on
 2026-12-04 by collecting every `--al-semantic-*` name read in
 `libs/al-web-components/components/**/*.scss` and `styles/core/**/*.scss` (the
 recipe and typography mixins live there) and comparing with the 280 semantic
-names declared in `styles/dist-v5/css/project/altitude.css`.
+names declared in `styles/dist/css/project/altitude.css`.
 
 Reproduce with:
 
@@ -206,7 +206,7 @@ shared. `check:token-tiers` enforces every rule marked ✓
 
 One override file per brand, as a Mortar theme and as the Figma collection
 models it (2026-12-07): everything the brand changes sits in
-`tier-01-primitive/theme/theme.<brand>.json`, read through `styles/brand-model.mjs`
+`tier-01-primitive/theme/theme.<brand>.json`, read through `styles/tokens/scripts/model-brand.mjs`
 (`brandParts()`). Where in the file says what a token is:
 
 | In `tier-01-primitive/theme/theme.<brand>.json` | What | Tier |
@@ -252,7 +252,7 @@ nocturne) down to the two the system actually ships: altitude (the DS's own
 neutral reference) and southleft (the playground site's brand).
 
 Re-measured 2026-12-04 from the emitted v3 bundles
-(`styles/dist-v5/css/project/<brand>.css`, the `:root` block, which is the dark
+(`styles/dist/css/project/<brand>.css`, the `:root` block, which is the dark
 mode) — do not hand-edit these; read them back out of the build.
 
 | | altitude | southleft |
@@ -386,7 +386,7 @@ bundles. Details: `.altitude/baselines/README.md`.
 ### 9.1 Author the token set
 
 ```
-libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json
+libs/al-web-components/styles/tokens/tier-01-primitive/theme/theme.<brand>.json
   primitive.color.*                    # whole restated brand-owned ramps (rule 1)
   semantic.color-scheme.light.color.*  # colour rebinds — the same paths in both schemes (rule 6)
   semantic.color-scheme.dark.color.*
@@ -402,7 +402,7 @@ A brand recolours by **restating a tier-1 ramp whole** in
 `color.brand.secondary`, `color.utility.*` or `color.neutral.{light,dark}`
 (the `brandOwned` ramps in `token-grammar.json`). Every semantic token that
 aliases that ramp follows. A ramp is restated whole or not at all (rule 1), and
-generated rungs are regenerated with `node scripts/tokens/gen-color-ramps.mjs`.
+generated rungs are regenerated with `node libs/al-web-components/styles/scripts/gen-color-ramps.mjs`.
 
 Then rebind, per scheme, only the roles that need a different rung in your
 brand: a red primary does not have blue's lightness at the same step, so
@@ -446,14 +446,14 @@ you by `pnpm run generate:token-metadata`; `pnpm run check:token-metadata` is
 its drift gate. Run both after adding a brand file.
 
 **No registration step for files.** `brandSources()` in
-`tokens-config.v5.mjs` reads every `tier-01-primitive/theme/theme.<brand>.json`,
+`token-build.mjs` reads every `tier-01-primitive/theme/theme.<brand>.json`,
 splits it with `brandParts()` into its every-scheme part and one part per
 `semantic.color-scheme.<scheme>`, and loads the every-scheme part plus that
 scheme's part for each scheme build. The only build file that must name your brand is the
 `brands` array (§9.3).
 
 Every value is a `{…}` reference to a primitive (rule 3). If the primitive you
-need does not exist, add it to its ramp in `tokens-dtcg/tier-01-primitive/`
+need does not exist, add it to its ramp in `tokens/tier-01-primitive/`
 in ramp order (value-keyed ramps: the key is the value) — never rename or
 re-value an existing rung.
 
@@ -542,7 +542,7 @@ only.
 
 ### 9.3 The one config edit
 
-`libs/al-web-components/styles/tokens-config.v5.mjs` → the `brands` array in
+`libs/al-web-components/styles/tokens/token-build.mjs` → the `brands` array in
 `build()` is **hardcoded**. Add **both** a light and a dark entry:
 
 ```js
@@ -557,9 +557,9 @@ const brands = [
 ```
 
 Both are required. The per-project bundle step (§ 4 of the same file,
-"PER-PROJECT BUNDLES") reads `dist-v5/css/brand/tokens-<brand>-light.css` AND
+"PER-PROJECT BUNDLES") reads `dist/css/brand/tokens-<brand>-light.css` AND
 `-dark.css` for every brand in the array and composes them into one
-`dist-v5/css/project/<brand>.css`, so a brand with a single entry makes
+`dist/css/project/<brand>.css`, so a brand with a single entry makes
 `build:tokens` throw (`readDeclarations` is a plain `fs.readFile`). The
 compile-time `PresetBundle` union in `libs/al-web-components/theme-presets.ts`
 lists the same pairs. (`check:token-tiers` finds brands from the folder names,
@@ -569,8 +569,8 @@ so it needs no edit.)
 
 ```bash
 pnpm --filter @southleft/al-web-components build:tokens
-ls libs/al-web-components/styles/dist-v5/css/brand/tokens-<brand>-*.css
-ls libs/al-web-components/styles/dist-v5/css/project/<brand>.css
+ls libs/al-web-components/styles/dist/css/brand/tokens-<brand>-*.css
+ls libs/al-web-components/styles/dist/css/project/<brand>.css
 pnpm run check:token-tiers
 ```
 
@@ -583,7 +583,7 @@ reads the base value is a rebind that did not land.
 **`components/theme/theme.scss` needs no edit, and neither does `theme.ts`.**
 The theme host carries no palette, no axis CSS and no `brand` attribute; it
 mirrors its axis props onto `data-al-*` (#117). (The emitter still writes `:host([brand])` partials
-into `dist-v5/scss/host/`, but nothing has loaded them since 2026-09-10.)
+into `dist/scss/host/`, but nothing has loaded them since 2026-09-10.)
 
 ### 9.5 Widen the surfaces that enumerate brands
 
@@ -596,7 +596,7 @@ Anchors, not line numbers — line numbers in this table went stale twice.
 | 3 | `libs/altitude-mcp/src/lib/tools.mjs` → the `brand` `z.enum([...])` on `altitude_get_tokens` | The enum, plus the prose naming the shipped brands. |
 | 4 | `.altitude/visual-compare/harness/<brand>.html` | Copy `southleft.html`, swap the single `<link>` to `tokens-<brand>-<mode>.css`. Then add the column to `harness/index.html`. |
 | 5 | `scripts/build-brand-compare.mjs` → `const BRANDS` | Add the brand, so `brands:compare` renders and checks its column. |
-| 6 (optional) | `components/theme-switcher/theme-switcher.ts` → the SCSS imports, the `ThemeKey` union, the `BRANDS` array | Only if the deprecated switcher should offer it. Its global-swap path imports legacy `styles/dist/scss/brand/`, **not** `dist-v5`; its scoped path can only set `mode`, because a switcher cannot change the stylesheet the page loaded. |
+| 6 (optional) | `components/theme-switcher/theme-switcher.ts` → the SCSS imports, the `ThemeKey` union, the `BRANDS` array | Only if the deprecated switcher should offer it. Its global-swap path imports legacy `styles/dist/scss/brand/`, **not** `dist`; its scoped path can only set `mode`, because a switcher cannot change the stylesheet the page loaded. |
 
 **Sites that no longer exist.** `theme.ts`'s `brand` union and the generated
 `brand` enum in `custom-elements.json` / `schemas/al-theme.schema.json` went
@@ -619,7 +619,7 @@ pnpm run brands:compare         # regenerates .altitude/visual-compare/brands.da
 pnpm run check:palette-contrast # primary fill vs its ink, per brand × scheme (rule 11)
 pnpm run check:dataviz-palette  # the chart palette, per brand × mode (rule 10)
 pnpm run gate:token-usage       # no phantom tokens
-node scripts/capture-token-baseline.js   # MANDATORY, same PR — AGENTS.md G8
+node libs/al-web-components/styles/scripts/capture-token-baseline.cjs   # MANDATORY, same PR — AGENTS.md G8
 ```
 
 The gate a new brand most often trips is **`test:brands`**: the brand must

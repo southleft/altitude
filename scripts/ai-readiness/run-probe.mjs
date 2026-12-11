@@ -190,7 +190,7 @@ function refreshDigests() {
 // DRY_RUN tolerates a missing binary (records null, keeps going) rather
 // than hard-exiting — this is what lets --dry-run run in a CI environment
 // with no `claude`/`codex` CLI installed at all (see
-// .github/workflows/v2-checks.yml's ai-readiness-dry-run job, which is
+// .github/workflows/checks.yml's ai-readiness-dry-run job, which is
 // deliberately hermetic so it can run on EVERY PR with zero external
 // installs and zero dollars spent — the same "ran on every PR so it can't
 // silently rot" reasoning as this workflow's mcp-smoke job comment). A real

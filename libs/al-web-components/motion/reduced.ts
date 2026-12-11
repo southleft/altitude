@@ -4,7 +4,7 @@
  * Altitude has TWO authorities for reduced motion:
  *
  *   a. the motion axis — the rules generated from
- *      `styles/tokens-dtcg/tier-02-semantic/motion/motion.*.json` (`.altitude/AXES.md`),
+ *      `styles/tokens/tier-02-semantic/motion/motion.*.json` (`.altitude/AXES.md`),
  *      which zero the duration tokens for `data-al-motion="reduced"` and, under
  *      `@media (prefers-reduced-motion: reduce)`, on the document root and every
  *      element that sets a motion mode (Mortar's rule: the OS setting wins over

@@ -4,7 +4,7 @@ import './dropdown-panel';
 import '../popover/popover';
 
 /**
- * The dropdown-panel recipe (TOK-18, tokens-dtcg/tier-03-recipe/dropdown-panel.json):
+ * The dropdown-panel recipe (TOK-18, tokens/tier-03-recipe/dropdown-panel.json):
  * one slot restyles every anchored panel that wears it.
  */
 describe('dropdown-panel recipe', () => {

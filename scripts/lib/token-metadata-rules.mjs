@@ -1,8 +1,8 @@
 /**
  * Shared, hand-audited data for the token `$extensions` metadata pipeline:
- *   - scripts/generate-token-metadata.mjs (writes styles/tokens-dtcg/**.json)
- *   - scripts/check-token-metadata.mjs    (gate — uuid stability, replacement integrity)
- *   - scripts/codemod-deprecated-tokens.mjs (consumes `replacement` to find/fix call sites)
+ *   - libs/al-web-components/styles/scripts/gen-token-metadata.mjs (writes styles/tokens/**.json)
+ *   - libs/al-web-components/styles/scripts/check-token-metadata.mjs    (gate — uuid stability, replacement integrity)
+ *   - libs/al-web-components/styles/scripts/codemod-deprecated-tokens.mjs (consumes `replacement` to find/fix call sites)
  *
  * Spec: 2026-08-22-token-debt-and-machine-readable-metadata (R7/R8/R9).
  *
@@ -15,7 +15,7 @@
  *      invented per token, and not claiming any token is ACTUALLY used on
  *      every property
  *      in its list (that's what the observed-usage corroboration in
- *      generate-token-metadata.mjs checks separately).
+ *      gen-token-metadata.mjs checks separately).
  *
  *   2. FAMILY-LEVEL — `FAMILY_USAGE_RULES`. Authored once per family (the
  *      immediate parent path shared by a set of sibling tokens — e.g. every
@@ -23,7 +23,7 @@
  *      every member. ~72 families across ~552-555 tokens is the number the
  *      spec itself estimates as tractable; per-token prose at that count is
  *      not. A family with nothing distinctive to say is OMITTED, not filled
- *      with boilerplate — `generate-token-metadata.mjs` falls back to no
+ *      with boilerplate — `gen-token-metadata.mjs` falls back to no
  *      `org.primer.llm` extension at all rather than synthesizing one.
  *
  *   3. VERIFIED LIFECYCLE — `KNOWN_LIFECYCLE`. A short, closed list of
@@ -183,14 +183,14 @@ const TIER1_SCALE = (label) =>
 const v3Ramp = (ramp, purpose) =>
   `Tier-1 primitive "${ramp}" colour ramp backing the ${purpose} role: 25 (lightest) to 950 (darkest), ` +
   `no gaps. Rungs marked org.altitude.ramp.generated are derived from their authored neighbours by ` +
-  `scripts/tokens/gen-color-ramps.mjs. Private: emitted as --al-primitive-* but never read by component ` +
+  `libs/al-web-components/styles/scripts/gen-color-ramps.mjs. Private: emitted as --al-primitive-* but never read by component ` +
   `code; a tier-2 semantic token aliases it, so a brand restating the ramp repaints every role.`;
 
 const v3Neutral = (scheme) =>
   `Tier-1 primitive neutral ramp for the ${scheme} colour scheme: 0 (lightest) to 1000 (darkest), no ` +
   `gaps. Every ${scheme}-scheme semantic token aliases this ramp and no other neutral, so the ${scheme} ` +
   `scheme's surfaces, ink and rules can be retuned without moving the other scheme. Rungs marked ` +
-  `org.altitude.ramp.generated are derived by scripts/tokens/gen-color-ramps.mjs. Private: emitted, never read.`;
+  `org.altitude.ramp.generated are derived by libs/al-web-components/styles/scripts/gen-color-ramps.mjs. Private: emitted, never read.`;
 
 /*
  * DATA-VISUALIZATION PRIMITIVES. The values are the validated data-viz
@@ -272,7 +272,7 @@ export const FAMILY_USAGE_RULES = {
   // PRUNED 2026-09-02 (307106f0 folded them into the theme layer, so these
   // families no longer exist in the tree): `base`, `icon`, `layout.max-width`,
   // `space`, `theme.layout.width`. A rule matching nothing is dead weight that
-  // reads as documentation; generate-token-metadata.mjs now warns about them.
+  // reads as documentation; gen-token-metadata.mjs now warns about them.
   breakpoint: TIER1_SCALE('breakpoint') + ' Consumed by al-scss-vars as Sass breakpoint() function inputs, not as CSS custom properties — do not expect a `--al-breakpoint-*` var() reader.',
   'primitive.typography.font-family': TIER1_SCALE('font-family') + ' `primary` is the v2 UI face (Public Sans); `mono` leads with IBM Plex Mono and carries the metadata layer (table headers, token names, timestamps). `plex` exists so the southleft brand can keep IBM Plex Sans after `primary` moved — it is not a face for new work.',
   'primitive.typography.font-size': TIER1_SCALE('font-size'),
@@ -294,14 +294,14 @@ export const FAMILY_USAGE_RULES = {
   // `color.shadow`, `color.transparent.dark`, `base`, `icon`, `space`,
   // `layout.max-width`, …) matched nothing afterwards, so 19 families / 184
   // tokens got NO `org.primer.llm.usage` at all — and the generator dropped
-  // them without a word. `generate-token-metadata.mjs` now FAILS on an
+  // them without a word. `gen-token-metadata.mjs` now FAILS on an
   // unmatched family, so this block can no longer rot quietly.
   'primitive.effect.shadow.offset-x': TIER1_SCALE('shadow-offset') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
   'primitive.effect.shadow.offset-y': TIER1_SCALE('shadow-offset') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
   'primitive.effect.shadow.blur': TIER1_SCALE('shadow-blur') + ' Value-keyed px; semantic.effect.box-shadow composes it.',
   'primitive.effect.shadow.spread': TIER1_SCALE('shadow-spread') + ' Value-keyed px (negative spread pulls the shadow in); semantic.effect.box-shadow composes it.',
   'primitive.effect.background.blur': TIER1_SCALE('backdrop-blur') + ' Value-keyed px (Mortar\'s ladder); semantic.effect.background.blur names the roles.',
-  'primitive.effect.gradient': TIER1_SCALE('gradient') + ' Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json).',
+  'primitive.effect.gradient': TIER1_SCALE('gradient') + ' Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, a closed list check-dtcg allows inline).',
   'primitive.transform': TIER1_SCALE('transform') + ' Value-keyed: scale in hundredths (98 is 0.98), translate in px, rotate and skew in degrees (number + cssUnit deg). semantic.transform names the roles.',
   'primitive.space': TIER1_SCALE('space') + ' Value-keyed (space.16 is 16px), no gaps. Every semantic space token and density mode aliases it.',
   'primitive.size': TIER1_SCALE('size') + ' Value-keyed (size.40 is 40px): control heights, icon sizes, max-widths, chart and header heights.',
@@ -412,7 +412,7 @@ export const FAMILY_USAGE_RULES = {
 // ---------------------------------------------------------------------------
 
 /**
- * `file` is relative to `styles/tokens-dtcg/`. `path` is the dot-path within
+ * `file` is relative to `styles/tokens/`. `path` is the dot-path within
  * that file. `replacement` is a dot-path INTO THE SAME TREE (may be a
  * different file) that `check-token-metadata.mjs` resolves and asserts
  * exists. `sameProperty: true` means a mechanical var()-name swap on the

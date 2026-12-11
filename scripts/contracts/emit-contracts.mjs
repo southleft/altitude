@@ -56,8 +56,8 @@ import { CSS_TO_TOKEN } from '../figma-atoms/token-map.mjs';
 import { PLAN } from '../figma-atoms/plan.mjs';
 import { ARRANGEMENT_PRIMITIVES } from './figma/conventions.mjs';
 import { argOf } from '../lib/argv.mjs';
-import { recipeSlots, cssVar } from '../tokens/lib/recipes.mjs';
-import { recipeFiles } from '../../libs/al-web-components/styles/token-layout.mjs';
+import { recipeSlots, cssVar } from '../../libs/al-web-components/styles/scripts/lib/recipes.mjs';
+import { recipeFiles } from '../../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..');
@@ -347,7 +347,7 @@ function recipeIncludeBindings(params) {
   const mixin = String(params).trim().split('(')[0].trim();
   if (!mixin.startsWith('al-recipe-')) return {};
   if (!RECIPE_SLOTS) {
-    const dtcg = join(REPO_ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+    const dtcg = join(REPO_ROOT, 'libs/al-web-components/styles/tokens');
     const files = Object.fromEntries(recipeFiles(dtcg).map((f) => [f, JSON.parse(readFileSync(join(dtcg, f), 'utf8'))]));
     ({ slots: RECIPE_SLOTS, units: RECIPE_UNITS } = recipeSlots(files));
   }

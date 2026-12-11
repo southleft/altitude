@@ -1,7 +1,7 @@
 /**
  * One reader for a token's `$value`, whichever syntax it is written in.
  *
- * The source (`styles/tokens-dtcg/`) is written in the DTCG 2025.10 Format's
+ * The source (`styles/tokens/`) is written in the DTCG 2025.10 Format's
  * object forms: `{ value, unit }` dimensions and durations,
  * `{ colorSpace, components, alpha, hex }` colours, `[x1, y1, x2, y2]` curves,
  * `["Family", …]` stacks, JSON numbers. The readers also accept the

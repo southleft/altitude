@@ -5,7 +5,7 @@
  * (`MOTION_DESIGN.md` §4.3). Two changes on the way in:
  *
  * 1. Travel distances reference `--al-semantic-animation-distance-{sm,md,lg}`
- *    (`tokens-dtcg/tier-02-semantic/animation.json`) instead of the source
+ *    (`tokens/tier-02-semantic/animation.json`) instead of the source
  *    system's `--motion-travel-*`. WAAPI resolves custom properties against the
  *    element being animated, so a wrapper can still retune intensity locally
  *    with `style="--al-semantic-animation-distance-md: 48px"` and no new preset.

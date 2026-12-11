@@ -22,8 +22,8 @@ import { describeToken, findCollapsedLadders, inkPair, contrastRatio, parseToken
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
 const TOKENS_PATH = resolve(ROOT, 'libs/al-web-components/styles/dist/tokens.json');
-const DTCG_DIR = resolve(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
-const BRAND_CSS_DIR = resolve(ROOT, 'libs/al-web-components/styles/dist-v5/css/brand');
+const DTCG_DIR = resolve(ROOT, 'libs/al-web-components/styles/tokens');
+const BRAND_CSS_DIR = resolve(ROOT, 'libs/al-web-components/styles/dist/css/brand');
 const TMP_OUT = resolve(TMPDIR, 'ai-readiness-tokens-digest.json');
 const REPO_OUT = resolve(ROOT, '.altitude/ai-readiness/tokens-digest.json');
 
@@ -138,7 +138,7 @@ const notExistDoNotInvent = CANDIDATE_NON_EXISTENT.filter((entry) => {
 // --- per-token DESCRIPTIONS + the emphasis-ladder map (2026-09-03) ---------
 //
 // WHY HERE, AND NOT IN THE TOKEN SOURCE. Not one of the tokens in
-// styles/tokens-dtcg/** carries a DTCG `$description`, and the answer is NOT to
+// styles/tokens/** carries a DTCG `$description`, and the answer is NOT to
 // hand-write 607 of them: prose about a value goes stale the moment the value
 // moves, which is the exact failure the `conventions` block above was rewritten
 // to stop. So each description is COMPUTED, here, at build time, by
@@ -150,11 +150,11 @@ const notExistDoNotInvent = CANDIDATE_NON_EXISTENT.filter((entry) => {
 // it needs the EMITTED bundles rather than tokens.json: `styles/dist/tokens.json`
 // is one build (altitude brand, light mode), so it cannot say what a token
 // becomes in dark, and it cannot say that `background.neutral-{weak,strong}` are
-// the same colour in light and different in dark. `styles/dist-v5/css/brand/
+// the same colour in light and different in dark. `styles/dist/css/brand/
 // tokens-<brand>-<mode>.css` is a full flat `:root` block per (brand, mode) —
 // measured truth, the same artifact scripts/check-palette-contrast.mjs gates on.
 //
-// dist-v5/ is gitignored, so a checkout that has not run `build:tokens` has none
+// dist/ is gitignored, so a checkout that has not run `build:tokens` has none
 // of it. That degrades to a NAMED miss (`palette.available: false` with the
 // command that fixes it) and descriptions are simply absent — never guessed, and
 // never silently skipped.
@@ -321,7 +321,7 @@ for (const id of scopeIds) {
 const palette = scopeIds.length
   ? {
       available: true,
-      source: 'libs/al-web-components/styles/dist-v5/css/brand/tokens-<brand>-<mode>.css',
+      source: 'libs/al-web-components/styles/dist/css/brand/tokens-<brand>-<mode>.css',
       descriptionBrand: DESCRIPTION_BRAND,
       scopes: scopeIds,
       values: paletteScopes,
@@ -336,7 +336,7 @@ const palette = scopeIds.length
   : {
       available: false,
       reason:
-        'libs/al-web-components/styles/dist-v5/css/brand/ is absent (it is a gitignored build artifact), ' +
+        'libs/al-web-components/styles/dist/css/brand/ is absent (it is a gitignored build artifact), ' +
         `so no per-mode values, descriptions, ladder or contrast facts could be derived. Run: ${BUILD_TOKENS_HINT}`,
       hint: BUILD_TOKENS_HINT,
     };

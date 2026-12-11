@@ -6,7 +6,7 @@
  *   node scripts/build-figma-payload.mjs [--out .altitude/figma-sync/altitude-figma-payload.json]
  *
  * Reads the hand-authored DTCG source of truth
- * (libs/al-web-components/styles/tokens-dtcg) and emits a Figma-ready payload: three orthogonal collections, values already
+ * (libs/al-web-components/styles/tokens) and emits a Figma-ready payload: three orthogonal collections, values already
  * converted to the four types Figma variables actually support.
  *
  * Scope (decided 2026-08-20): **Altitude raw tokens only**. No Brand collection,
@@ -59,7 +59,7 @@ import { figmaTokenDescription } from './lib/figma-token-description.mjs';
 import { STYLE_TYPES, figmaResolvedTypeFor, figmaVariableValue, isUnder } from './lib/figma-token-values.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens');
 
 /** Code-only prefixes (FIGMA-SYNC.md rule 3) — never reach Figma. */
 const CODE_ONLY_PREFIXES = ['z-index', 'breakpoint', 'icon', 'theme.icon'];
@@ -206,7 +206,7 @@ function main() {
   };
 
   /**
-   * SOURCE LISTS — kept in step with `styles/tokens-dtcg/` by hand, and
+   * SOURCE LISTS — kept in step with `styles/tokens/` by hand, and
    * enforced by `buildFlatCollection`, which now THROWS on a path it cannot
    * find rather than warning and continuing.
    *
@@ -318,7 +318,7 @@ function main() {
   }
 
   const payload = {
-    generatedFrom: 'libs/al-web-components/styles/tokens-dtcg',
+    generatedFrom: 'libs/al-web-components/styles/tokens',
     scope: 'altitude-only (no Brand collection, no Southleft)',
     collections,
     styles: {

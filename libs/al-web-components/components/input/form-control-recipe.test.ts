@@ -10,7 +10,7 @@ import '../checkbox/checkbox';
 import '../radio/radio';
 
 /**
- * The form-control recipe (TOK-15, tokens-dtcg/tier-03-recipe/form-control.json):
+ * The form-control recipe (TOK-15, tokens/tier-03-recipe/form-control.json):
  * one slot assigned on :root restyles every text-entry control, because they
  * all wear the generated mixin (through al-input, or directly for the stepper).
  */

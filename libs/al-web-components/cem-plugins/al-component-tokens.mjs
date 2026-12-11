@@ -1,7 +1,7 @@
 // Tier 4 component tokens in the manifest (TOK-21, #108).
 //
 // Every generated --al-component-* hook (.altitude/component-tokens.json,
-// written by scripts/tokens/emit-component-tokens.mjs) becomes a `cssProperties`
+// written by libs/al-web-components/styles/scripts/emit-component-tokens.mjs) becomes a `cssProperties`
 // entry on its element, so the CEM, the schemas, the docs and the MCP list the
 // hooks without anyone writing an @cssproperty line for them. Hand-written
 // @cssproperty entries (the v2 hooks) are kept. A brand layer's config passes

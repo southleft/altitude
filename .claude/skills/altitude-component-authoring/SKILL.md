@@ -454,7 +454,7 @@ Run locally before pushing, or let CI tell you (slower feedback loop):
 
 CI additionally enforces guardrails G2 (migration manifest — non-migration
 changes to a `legacy` component fail), G6 (hand-edits to `custom-elements.json`
-outside the generator pipeline fail), G5 (the whole `v2-checks` workflow), G8
+outside the generator pipeline fail), G5 (the whole `checks` workflow), G8
 (baseline updates on build/dep bumps). **G7 (decorator semantics) is a review
 obligation with no CI job** — nothing asserts it. Full set: `AGENTS.md`
 § "The standing rules (G1–G8)", summarized in CONTRIBUTING.md "Guardrails".

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Self-test for scripts/tokens/lib/component-tokens.mjs (TOK-20, #107): the
+ * Self-test for libs/al-web-components/styles/scripts/lib/component-tokens.mjs (TOK-20, #107): the
  * BEM-derived hook names, what is and is not hooked, and every finding the
  * emitter must raise.
  */
-import { transformCss, componentOfPath } from '../tokens/lib/component-tokens.mjs';
+import { transformCss, componentOfPath } from '../../libs/al-web-components/styles/scripts/lib/component-tokens.mjs';
 
 let passed = 0;
 let failed = 0;

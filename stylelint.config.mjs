@@ -51,7 +51,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { axes, axisFile } from './libs/al-web-components/styles/token-layout.mjs';
+import { axes, axisFile } from './libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('.', import.meta.url));
 
@@ -104,7 +104,7 @@ export default {
     'apps/open-pencil/**',
     '**/node_modules/**',
     '**/dist/**',
-    '**/dist-v5/**',
+    '**/dist/**',
     '**/storybook-static/**',
     'coverage/**',
     '.claude/**',
@@ -188,14 +188,14 @@ export default {
  *
  * They have no `:root` value by design (`.altitude/AXES.md` §2.3), so the
  * digest above never lists them, and the rules are generated into
- * `styles/dist-v5/`, which is gitignored and skipped. Read the TRACKED source
- * instead — `styles/tokens-dtcg/tier-02-semantic/axis/<axis>/<mode>.json` — so a bare
+ * `styles/dist/`, which is gitignored and skipped. Read the TRACKED source
+ * instead — `styles/tokens/tier-02-semantic/axis/<axis>/<mode>.json` — so a bare
  * clone lints the same as a built one. A token every mode marks
  * `css: "omit"` (the motion `transition` composites) is never declared, so it
  * stays unknown: reading it through var() is a real mistake.
  */
 function axisCustomProperties() {
-  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens-dtcg');
+  const root = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens');
   const declared = {};
   const walk = (node, segs) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
@@ -212,7 +212,7 @@ function axisCustomProperties() {
   // and every axis role token read as unknown in CI only.
   const modes = axes(root);
   if (!Object.keys(modes).length) {
-    throw new Error(`stylelint.config.mjs found no axis mode files under ${root} (styles/token-layout.mjs axes()).`);
+    throw new Error(`stylelint.config.mjs found no axis mode files under ${root} (styles/tokens/scripts/model-layout.mjs axes()).`);
   }
   for (const [axis, list] of Object.entries(modes)) {
     for (const mode of list) walk(JSON.parse(fs.readFileSync(axisFile(axis, mode, root), 'utf8')), []);

@@ -167,7 +167,7 @@ because `pnpm --filter @southleft/al-web-components start` runs with a different
 ## What it does not touch
 
 - **No source token files are modified.** Overrides are runtime-only, so
-  `scripts/test-tokens-contract.js` (which fails on any token value drift
+  `libs/al-web-components/styles/scripts/check-token-contract.cjs` (which fails on any token value drift
   against the baseline) is unaffected.
 - **No CSS rules are added**, so `scripts/check-css-layers.js` is unaffected.
 - **Typography and spacing are deliberately out of scope.** The type scale is

@@ -5,7 +5,7 @@ summary: The token build stays on Altitude's own Style Dictionary config for v3;
 supersedes: []
 depends_on: [component/token-architecture-tooling]
 related: [decision/tokens-mirror-mortar, decision/dtcg-resolver-is-generated, decision/token-names-renamed-with-compat]
-code: [libs/al-web-components/styles/tokens-config.v5.mjs]
+code: [libs/al-web-components/styles/tokens/token-build.mjs]
 verified: 2026-12-10T14:28
 ---
 
@@ -24,6 +24,6 @@ The owner then asked whether Altitude needs Style Dictionary at all (2026-12-09)
 - Drop SD now: churn in the most load-bearing script on an already large branch, while about half the emitter's special cases are the v2 names that #111 removes anyway.
 
 ## Consequences
-- New build behaviour goes into plain functions that take token values, not SD-specific hooks, so the later emitter can lift them unchanged. Generators read the source through `token-layout.mjs` and `token-value.mjs`, never SD's token objects.
+- New build behaviour goes into plain functions that take token values, not SD-specific hooks, so the later emitter can lift them unchanged. Generators read the source through `model-layout.mjs` and `token-value.mjs`, never SD's token objects.
 - SD's built-in transforms stay off (`V3_SHAPE_TRANSFORMS` lists only the ones Altitude runs); px→rem is keyed on `cssType` in Altitude's code.
 - Reconsider Mortar's build only if Altitude's tree passes Mortar's `validateTokenSources` with just a policy file and the owner has adopted layered tokens. (The attribute half of this condition is met: `data-al-color-scheme` and `data-al-theme` were adopted 2026-12-10, [[decision/scheme-and-theme-attributes]], with the v2 names as aliases through v3.)

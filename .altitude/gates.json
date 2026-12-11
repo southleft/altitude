@@ -3,14 +3,13 @@
   "hand_authored": true,
   "readme": ".altitude/GATES.md",
   "runner": "scripts/run-gates.mjs",
-  "workflow": ".github/workflows/v2-checks.yml",
+  "workflow": ".github/workflows/checks.yml",
   "about": "The declarative inventory of every runnable verification in this repo. HAND-AUTHORED, not generated: `ci` values are facts read out of the workflow and `purpose` text is quoted from the `//`-prefixed sibling keys in the root package.json. `scripts/run-gates.mjs --check-ci` is the drift gate that keeps `ci` honest in both directions.",
-  "ciScope": "The `ci` field names jobs in .github/workflows/v2-checks.yml ONLY. release.yml and ai-readiness-eval.yml are deliberately out of scope: the first publishes, the second is label-gated real-spend. A gate that runs only in those workflows carries ci:null and says so in `note`.",
+  "ciScope": "The `ci` field names jobs in .github/workflows/checks.yml ONLY. release.yml and ai-readiness-eval.yml are deliberately out of scope: the first publishes, the second is label-gated real-spend. A gate that runs only in those workflows carries ci:null and says so in `note`.",
   "needsVocabulary": {
     "none": "Runs on a bare clone with nothing but node. No install, no build.",
     "install": "Needs `pnpm install` (node_modules present at the repo root).",
     "tokens": "Needs built design tokens - libs/al-web-components/styles/dist/tokens.json (pnpm --filter @southleft/al-web-components build:tokens).",
-    "tokens-v5": "Needs the Style Dictionary v5 brand/mode bundles - libs/al-web-components/styles/dist-v5/css/.",
     "cem": "Needs libs/al-web-components/custom-elements.json (build:custom-elements.json).",
     "libs": "Needs the built component libraries - libs/al-web-components/dist and libs/al-react/dist (pnpm run build).",
     "fixtures": "Needs the built example-app / story fixtures (pnpm run build:fixtures, build:story-fixture).",
@@ -38,7 +37,7 @@
     "purposeSource": "Where `purpose` came from: package.json-comment | workflow-step-name | script-header.",
     "needs": "Prerequisite tokens from needsVocabulary. The runner probes each and NAMES every skip.",
     "blocking": "true = a failure fails the run. false = warning tier; reported loudly, exit code unchanged.",
-    "ci": "The exact `name:` of the v2-checks.yml job(s) this runs inside, as a string or array; null when nothing in that workflow invokes it; \"unknown\" when it has not been determined.",
+    "ci": "The exact `name:` of the checks.yml job(s) this runs inside, as a string or array; null when nothing in that workflow invokes it; \"unknown\" when it has not been determined.",
     "ciVia": "When ci is null but the gate still runs in CI transitively, the gate id that pulls it in.",
     "tier": "fast | build | live.",
     "group": "Family, for --group.",
@@ -660,14 +659,14 @@
       "purpose": "WCAG AA gate over the EMITTED semantic palette (both modes) - distinct from test:contrast-axis, which cannot see a palette re-point.",
       "purposeSource": "package.json-comment",
       "needs": [
-        "tokens-v5"
+        "tokens"
       ],
       "blocking": true,
       "ci": null,
       "ciVia": null,
       "tier": "build",
       "group": "tokens",
-      "note": "LOCAL ONLY - nothing in v2-checks.yml invokes it. Needs build:tokens first (dist-v5 is gitignored)."
+      "note": "LOCAL ONLY - nothing in checks.yml invokes it. Needs build:tokens first (dist is gitignored)."
     },
     {
       "id": "check:dataviz-palette",
@@ -676,14 +675,14 @@
       "purpose": "Gate for the chart palette (--al-theme-color-dataviz-*) over every emitted brand x mode bundle: categorical lightness band, chroma floor, adjacent-pair colour-vision and normal-vision separation, slots 1-3 all-pairs, the documented sub-3:1 relief slots, the sequential ramp, and polarity + muted contrast.",
       "purposeSource": "package.json-comment",
       "needs": [
-        "tokens-v5"
+        "tokens"
       ],
       "blocking": true,
       "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
       "ciVia": null,
       "tier": "build",
       "group": "tokens",
-      "note": "Categorical slot 1 is the brand primary, so a brand retune can break the set without touching a dataviz token. Reads styles/dist-v5/css/brand/, so build:tokens is enough."
+      "note": "Categorical slot 1 is the brand primary, so a brand retune can break the set without touching a dataviz token. Reads styles/dist/css/brand/, so build:tokens is enough."
     },
     {
       "id": "check:dtcg",
@@ -692,14 +691,14 @@
       "purpose": "The token source (v3 roots) and the generated resolvers conform to the DTCG 2025.10 Format and Resolver modules, against the official schemas vendored in scripts/schemas/.",
       "purposeSource": "package.json-comment",
       "needs": [
-        "tokens-v5"
+        "tokens"
       ],
       "blocking": true,
       "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
       "ciVia": null,
       "tier": "build",
       "group": "tokens",
-      "note": "Vendor-typed tokens are a closed list (font-style, text-decoration), kept in their own source file, tier-01-primitive/typography.vendor.json. Lore decision/dtcg-resolver-is-generated."
+      "note": "Vendor-typed tokens are a closed list (font-style, text-decoration, gradient keywords), inline in their family's file and stripped before validation. Lore decision/vendor-tokens-inline."
     },
     {
       "id": "check:publishable",
@@ -836,7 +835,7 @@
       "purpose": "The zero-visual-change gate for the token restructure: every --al-* custom property measured in Chromium per project x colour scheme x nesting x axis mode, compared with the pre-migration baseline; renamed pairs must compute to the same value.",
       "purposeSource": "package.json-comment",
       "needs": [
-        "tokens-v5",
+        "tokens",
         "browser"
       ],
       "blocking": true,
@@ -850,7 +849,7 @@
       "id": "test:token-pipeline",
       "npmScript": "test:token-pipeline",
       "command": "pnpm run test:token-pipeline",
-      "purpose": "Self-test for the v3 tier support in tokens-config.v5.mjs: one fixture token per tier root, built into a temp dir, asserting names, private primitives, scheme and brand placement, COMPOSE_COLOR and legacy names.",
+      "purpose": "Self-test for the v3 tier support in token-build.mjs: one fixture token per tier root, built into a temp dir, asserting names, private primitives, scheme and brand placement, COMPOSE_COLOR and legacy names.",
       "purposeSource": "package.json-comment",
       "needs": [
         "install"
@@ -860,7 +859,7 @@
       "ciVia": null,
       "tier": "fast",
       "group": "tokens",
-      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+      "note": "Builds into a temp dir; never touches dist. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
       "id": "test:recipes",
@@ -869,14 +868,14 @@
       "purpose": "Recipe slots, proven in Chromium on the built bundles: unassigned they re-resolve in a nested scheme; assigned on a subtree or :root they restyle every wearer.",
       "purposeSource": "package.json-comment",
       "needs": [
-        "tokens-v5"
+        "tokens"
       ],
       "blocking": true,
       "ci": null,
       "ciVia": null,
       "tier": "build",
       "group": "tokens",
-      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+      "note": "Builds into a temp dir; never touches dist. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
       "id": "test:component-tokens",
@@ -895,7 +894,7 @@
       "ciVia": null,
       "tier": "build",
       "group": "tokens",
-      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+      "note": "Builds into a temp dir; never touches dist. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
       "id": "check:token-legacy",
@@ -904,7 +903,7 @@
       "purpose": "No v2 token name disappears by accident: every renamed / private / restructured rename-map entry is still declared in every project bundle (or by the axis rules / Sass).",
       "purposeSource": "package.json-comment",
       "needs": [
-        "tokens-v5"
+        "tokens"
       ],
       "blocking": true,
       "ci": null,
@@ -1023,7 +1022,7 @@
       "ciVia": null,
       "tier": "build",
       "group": "authoring",
-      "note": "LOCAL ONLY - nothing in v2-checks.yml invokes it, though its self-test runs there via test:scripts. The prose flow lives in the altitude-component-authoring skill. autorun:false — it is a PER-COMPONENT tool and exits 2 (usage) with no tag. The runner must not invoke it bare.",
+      "note": "LOCAL ONLY - nothing in checks.yml invokes it, though its self-test runs there via test:scripts. The prose flow lives in the altitude-component-authoring skill. autorun:false — it is a PER-COMPONENT tool and exits 2 (usage) with no tag. The runner must not invoke it bare.",
       "autorun": false
     },
     {
@@ -1105,7 +1104,7 @@
       "ciVia": null,
       "tier": "build",
       "group": "contracts",
-      "note": "NOT YET BLOCKING, for two reasons. (1) The v2-checks workflow installs no Bun and does not build apps/open-pencil, so the gate cannot run in CI until that job exists; .github/workflows/open-pencil.yml is where it belongs. (2) The remaining disagreements are owner decisions, not builder bugs: curated Figma State options with no declared code state, measured case dimensions no code prop pairs with, stale measured cases (Variant=danger on al-button), composite shadow tokens with no canvas binding. Flip to blocking once CI runs it and those are triaged. Unlike contracts:diff the canvas here is generated, not observed, so nothing about it is laptop-only."
+      "note": "NOT YET BLOCKING, for two reasons. (1) The checks workflow installs no Bun and does not build apps/open-pencil, so the gate cannot run in CI until that job exists; .github/workflows/open-pencil.yml is where it belongs. (2) The remaining disagreements are owner decisions, not builder bugs: curated Figma State options with no declared code state, measured case dimensions no code prop pairs with, stale measured cases (Variant=danger on al-button), composite shadow tokens with no canvas binding. Flip to blocking once CI runs it and those are triaged. Unlike contracts:diff the canvas here is generated, not observed, so nothing about it is laptop-only."
     },
     {
       "id": "contracts:diff",
@@ -1514,7 +1513,7 @@
       "id": "gates:check-ci",
       "npmScript": "gates:check-ci",
       "command": "pnpm run gates:check-ci",
-      "purpose": "Drift gate on this manifest, both directions: every `ci` job name a gate claims must exist in v2-checks.yml and actually invoke it, and every `pnpm run` the workflow invokes must be declared here.",
+      "purpose": "Drift gate on this manifest, both directions: every `ci` job name a gate claims must exist in checks.yml and actually invoke it, and every `pnpm run` the workflow invokes must be declared here.",
       "purposeSource": "package.json-comment",
       "needs": [
         "none"
@@ -1743,7 +1742,7 @@
       "purposeSource": "script-header",
       "needs": [
         "install",
-        "tokens-v5"
+        "tokens"
       ],
       "blocking": true,
       "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
@@ -1767,7 +1766,7 @@
       "ciVia": null,
       "tier": "build",
       "group": "theming",
-      "note": "LOCAL ONLY - nothing in v2-checks.yml invokes it. First run compiles the whole component graph on demand and can take a minute."
+      "note": "LOCAL ONLY - nothing in checks.yml invokes it. First run compiles the whole component graph on demand and can take a minute."
     },
     {
       "id": "check:resolver",

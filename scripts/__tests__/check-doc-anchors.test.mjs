@@ -224,7 +224,7 @@ console.log('\n9. Conservatism — ambiguous spans are SKIPPED, never failed');
   const root = makeRepo({
     'DOC.md': [
       'Placeholders: `pnpm --filter WORKSPACE_NAME start` and `apps/<app>/README.md`.',
-      'Globs: `.altitude/**/*.md` and `styles/tokens-dtcg/**.json`.',
+      'Globs: `.altitude/**/*.md` and `styles/tokens/**.json`.',
       'URLs and packages: `https://altitude.pages.dev/docs` and `@southleft/al-react`.',
       'Not anchored to a real top-level dir: `foo/bar.mjs` and `src/index.ts`.',
       'Builtins: `pnpm install` and `pnpm audit`.',

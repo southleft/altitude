@@ -28,10 +28,10 @@ const stageGlyphs = () => {
  * Keeps the dev site in step with the token JSON (dev server only).
  *
  *   - `/docs/project/<id>.css`, the design system's bundle every page links, is
- *     served straight from the token build (`styles/dist-v5/css/project/`).
+ *     served straight from the token build (`styles/dist/css/project/`).
  *     `astro build` still copies it into public/ (scripts/copy-brand-assets.mjs);
  *     in dev that copy went stale between docs builds.
- *   - Saving any file under `styles/tokens-dtcg/` re-runs `build:tokens`, drops
+ *   - Saving any file under `styles/tokens/` re-runs `build:tokens`, drops
  *     every cached module (the docs read token data at module scope) and
  *     reloads the page, so a token edit shows up without a restart.
  */
@@ -45,7 +45,7 @@ const docsTokens = () => ({
       // sees the request, and a pattern that required it never matched, so dev
       // fell through to a stale public/project copy, or 404'd without one.
       const m = /^(?:\/docs)?\/project\/([a-z0-9-]+)\.css(?:\?.*)?$/.exec(req.url ?? '');
-      const file = m && `${LIB}styles/dist-v5/css/project/${m[1]}.css`;
+      const file = m && `${LIB}styles/dist/css/project/${m[1]}.css`;
       if (!file || !existsSync(file)) return next();
       res.setHeader('Content-Type', 'text/css');
       res.setHeader('Cache-Control', 'no-store');
@@ -66,7 +66,7 @@ const docsTokens = () => ({
         server.config.logger.info('[al-docs-tokens] tokens rebuilt; reloading', { timestamp: true });
       });
     };
-    const watcher = watch(`${LIB}styles/tokens-dtcg`, { recursive: true }, (_event, name) => {
+    const watcher = watch(`${LIB}styles/tokens`, { recursive: true }, (_event, name) => {
       if (!name?.endsWith('.json')) return;
       clearTimeout(timer);
       timer = setTimeout(rebuild, 300);

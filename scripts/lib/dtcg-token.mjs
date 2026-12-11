@@ -1,6 +1,6 @@
 /**
  * dtcg-token.mjs — reading the DTCG token tree
- * (`libs/al-web-components/styles/tokens-dtcg/**.json`).
+ * (`libs/al-web-components/styles/tokens/**.json`).
  *
  * Shared by every consumer of the token source so the "which type do I mean?"
  * question is answered in ONE place.

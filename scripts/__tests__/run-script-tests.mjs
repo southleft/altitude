@@ -80,8 +80,8 @@ const RUN_ELSEWHERE = {
   'component-tokens.test.mjs': 'needs postcss (a dependency); runs as test:token-lint in the ESLint job',
   'recipe-mixins.test.mjs': 'needs sass (a dependency) to compile the generated mixins; runs as test:token-lint in the ESLint job',
   'token-pipeline-tiers.test.mjs': 'needs style-dictionary (a dependency); runs as test:token-pipeline',
-  'recipe-browser.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
-  'typography-recipe.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
+  'recipe-browser.test.mjs': 'needs build:tokens (dist) and Chromium; runs as test:recipes',
+  'typography-recipe.test.mjs': 'needs build:tokens (dist) and Chromium; runs as test:recipes',
 };
 
 const results = [];

@@ -4,7 +4,7 @@
 The `density`, `contrast`, `motion` and `shape` axes of `<al-theme>` are now DTCG
 tokens, like `brand` and `mode`. Each axis is a directory of mode files in the
 published token source, one file per attribute value
-(`tokens-dtcg/tier-2/axis/<axis>/<mode>.json`), and the host rules `<al-theme>`
+(`tokens/tier-2/axis/<axis>/<mode>.json`), and the host rules `<al-theme>`
 applies are generated from them instead of being hand-written in its stylesheet. The
 compiled `<al-theme>` CSS is byte-identical, so nothing renders differently.
 

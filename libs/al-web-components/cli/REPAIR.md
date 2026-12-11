@@ -44,7 +44,7 @@ purpose.
 **Contract sources.** Elements, attributes and enum values come from the shipped
 `custom-elements.json`, and so do deprecations (the CEM `deprecated` field); slot names from the
 shipped compiled components in `dist/` (the CEM's `slots` array is JSDoc and is incomplete); token
-names from `dist/css/tokens.json` unioned with the tracked DTCG source in `styles/tokens-dtcg/`.
+names from `dist/css/tokens.json` unioned with the tracked DTCG source in `styles/tokens/`.
 Nothing in this CLI is a second source of truth, and no element, attribute, slot or token name is
 hardcoded in it. The one table of names it reads, `_removed` in `repair-map.json`, is guidance —
 the replacement to name for an attribute the library removed — never a claim about what exists.

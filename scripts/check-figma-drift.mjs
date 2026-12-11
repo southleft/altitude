@@ -27,7 +27,7 @@
  *     structurally normalized), so unit/case/whitespace differences that
  *     Style Dictionary would treat as identical are not reported as drift
  *   - BRAND/MODE awareness: code-side context (tier, brand, light/dark) is
- *     derived from each token file's path under `styles/tokens-dtcg/`
+ *     derived from each token file's path under `styles/tokens/`
  *     (tier-1 -> "primitive", tier-2 -> "semantic", tier-2/theme/{light,dark}
  *     -> "theme", tier-2/brand/<brand>[/mode/{light,dark}] -> "brand",
  *     tier-3/theme/{light,dark} -> "composed" — see the mapping table in
@@ -76,7 +76,7 @@ import { normHex, rgbaToHex } from './lib/color.mjs';
 import { adaptFigmaConsoleExport, isFigmaConsoleExport, isStyleTypedCodeEntry } from './lib/figma-export-adapter.mjs';
 import { notCreatedReason } from './lib/token-variables.mjs';
 import { legacyLeaf } from '../libs/al-web-components/cli/lib/token-value.mjs';
-import { axisOfFile, themeOfFile, schemeOfFile, themes, DEFAULT_THEME } from '../libs/al-web-components/styles/token-layout.mjs';
+import { axisOfFile, themeOfFile, schemeOfFile, themes, DEFAULT_THEME } from '../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -110,7 +110,7 @@ try {
   console.error(`[check-figma-drift] Could not resolve a DS project (${err.message}); defaulting to "altitude".`);
 }
 
-const TOKENS_DIR = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+const TOKENS_DIR = join(ROOT, 'libs/al-web-components/styles/tokens');
 const KNOWN_BRANDS = themes(TOKENS_DIR).filter((id) => id !== DEFAULT_THEME);
 
 /** Paths that exist code-side only — excluded from drift by policy.
@@ -140,7 +140,7 @@ function* jsonFiles(dir) {
     if (entry.startsWith('$')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) yield* jsonFiles(full);
-    else if (entry.endsWith('.json')) yield full;
+    else if (entry.endsWith('.json') && entry !== 'package.json') yield full;
   }
 }
 

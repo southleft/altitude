@@ -5,11 +5,13 @@
 ```mermaid
 graph LR
   subgraph components["Components"]
+    component_altitude_mcp["component/altitude-mcp"]:::draft
     component_component_library_styles["component/component-library-styles"]:::draft
     component_example_and_site_apps["component/example-and-site-apps"]:::draft
     component_figma_generation_scripts["component/figma-generation-scripts"]:::draft
     component_figma_generation["component/figma-generation"]:::draft
     component_react_wrappers["component/react-wrappers"]:::draft
+    component_repo_gates["component/repo-gates"]:::draft
     component_token_architecture_tooling["component/token-architecture-tooling"]:::draft
   end
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
@@ -41,8 +43,10 @@ graph LR
     decision_toggle_button_group_owns_selection["decision/toggle-button-group-owns-selection"]:::draft
     decision_token_conventions_follow_workiva["decision/token-conventions-follow-workiva"]:::draft
     decision_token_names_renamed_with_compat["decision/token-names-renamed-with-compat"]:::draft
+    decision_token_package_layout["decision/token-package-layout"]:::draft
     decision_tokens_mirror_mortar["decision/tokens-mirror-mortar"]:::draft
     decision_typography_lives_in_the_recipe_tier["decision/typography-lives-in-the-recipe-tier"]:::draft
+    decision_vendor_tokens_inline["decision/vendor-tokens-inline"]:::draft
   end
   style decisions fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph concepts["Concepts"]
@@ -120,11 +124,16 @@ graph LR
   decision_toggle_button_group_owns_selection --- component_example_and_site_apps
   decision_token_conventions_follow_workiva --- feature_token_architecture_v3
   decision_token_names_renamed_with_compat --- feature_token_architecture_v3
+  decision_token_package_layout --> decision_tokens_mirror_mortar
+  decision_token_package_layout --- decision_vendor_tokens_inline
+  decision_token_package_layout --- decision_keep_style_dictionary_through_v3
+  decision_token_package_layout --- component_token_architecture_tooling
   decision_tokens_mirror_mortar -. supersedes .-> decision_extend_token_pipeline
   decision_tokens_mirror_mortar --- feature_token_architecture_v3
   decision_tokens_mirror_mortar --- concept_recipe
   decision_tokens_mirror_mortar --- decision_brands_restate_tier_1
   decision_tokens_mirror_mortar --- decision_axes_are_data_attributes
+  decision_vendor_tokens_inline --> decision_dtcg_resolver_is_generated
   concept_component_token --- feature_token_architecture_v3
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
@@ -166,8 +175,10 @@ graph LR
   decision_toggle_button_group_owns_selection -. applies to .-> component_component_library_styles
   decision_toggle_button_group_owns_selection -. applies to .-> component_example_and_site_apps
   decision_toggle_button_group_owns_selection -. applies to .-> component_react_wrappers
+  decision_token_package_layout -. applies to .-> component_token_architecture_tooling
   decision_tokens_mirror_mortar -. applies to .-> component_token_architecture_tooling
   decision_typography_lives_in_the_recipe_tier -. applies to .-> component_token_architecture_tooling
+  decision_vendor_tokens_inline -. applies to .-> component_token_architecture_tooling
   classDef canon fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef draft fill:#fef9c3,stroke:#ca8a04,color:#713f12
   classDef superseded fill:#f3f4f6,stroke:#9ca3af,color:#6b7280,stroke-dasharray:4 3

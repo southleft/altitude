@@ -12,7 +12,7 @@ is the single place that answers "what's what". One entry per design system:
 
 | Field | What it decides |
 | --- | --- |
-| `id` / `name` / `brand` | identity; `brand` names the system's token set (`tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json`, required by `check:ds-projects` R9 for every brand but the base `altitude`), which the token build turns into the stylesheet `project/<brand>.css`. There is no `brand` attribute (removed 2026-09-10). The docs site links `project/<id>.css` by `id`, so keep `id` equal to `brand`, as both shipped projects do |
+| `id` / `name` / `brand` | identity; `brand` names the system's token set (`tokens/tier-01-primitive/theme/theme.<brand>.json`, required by `check:ds-projects` R9 for every brand but the base `altitude`), which the token build turns into the stylesheet `project/<brand>.css`. There is no `brand` attribute (removed 2026-09-10). The docs site links `project/<id>.css` by `id`, so keep `id` equal to `brand`, as both shipped projects do |
 | `figma.fileKey` / `fileName` | the Figma library file — asserted before any write |
 | `figma.urlBase` | deep links in the report and the docs-page banner |
 | `figma.componentPagePrefix` | which Figma pages the digest snapshot reads (`🛠 `) |
@@ -119,7 +119,7 @@ The "brand deltas" row counts distinct `--al-*` properties **declared** by the
 three scoped host partials, against the 392 in the base `:root` bundle:
 
 ```bash
-cat libs/al-web-components/styles/dist-v5/scss/host/tokens-brand-southleft*.scss \
+cat libs/al-web-components/styles/dist/scss/host/tokens-brand-southleft*.scss \
   | grep -oE '^\s+--al-[a-z0-9-]+:' | sort -u | wc -l   # 46
 grep -cE '^\s*--al-' libs/al-web-components/dist/css/main.css              # 392
 ```

@@ -377,7 +377,7 @@ locally and the fonts report keeps flagging it for everyone else.
   `packages/core/src/editor/text/replace-font.ts`, UI in `src/components/font-status/`.
   Altitude knowledge stays in the app adapter `src/app/editor/fonts/policy.ts`: sanctioned
   families come from imported `font-family` variables, else from a list mirroring
-  `libs/al-web-components/styles/tokens-dtcg/tier-1/typography.json`.
+  `libs/al-web-components/styles/tokens/tier-1/typography.json`.
 
 ## Design PR audit
 

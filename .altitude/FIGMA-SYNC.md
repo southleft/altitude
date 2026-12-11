@@ -11,7 +11,7 @@
 > `pnpm run parity:projects` is the live answer), so its generated prompts are
 > ordinary reconcile instructions now, same as Altitude's.
 
-> How Altitude's token source (`libs/al-web-components/styles/tokens-dtcg/`)
+> How Altitude's token source (`libs/al-web-components/styles/tokens/`)
 > stays in agreement with the Figma variables library, using the
 > [Figma Console MCP](https://github.com/southleft/figma-console-mcp) server.
 > The loop is **operator-driven and agent-mediated** — a human (or an agent
@@ -35,7 +35,7 @@
 ## What maps to what
 
 Altitude's source of truth is the hand-authored DTCG tree in
-`styles/tokens-dtcg/` (`$value`/`$type`, plus an
+`styles/tokens/` (`$value`/`$type`, plus an
 `$extensions["org.altitude.token"].cssType` per token carrying the authored CSS
 surface — see [`TOKENS.md`](./TOKENS.md)). Style Dictionary v5 builds directly
 from it; there is no intermediate tree and no converter. **Code is upstream of
@@ -58,12 +58,12 @@ live before matching on them; never trust a doc's spelling.**
 
 | Axis (conceptual) | Modes | Altitude source |
 |---|---|---|
-| Primitives (tier 1) | Default | `tokens-dtcg/tier-1/*.json` |
-| Semantic (tier 2) | Default | `tokens-dtcg/tier-02-semantic/*.json` (borders, spacing, shadows, typography, …) |
-| Theme | Light, Dark | `tokens-dtcg/tier-02-semantic/color-scheme/{light,dark}.json` |
-| Brand | Altitude, Southleft | `tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json` — one override file per brand (ramps plus overlays), as Mortar's theme files; Altitude is the base and has none |
-| Recipes (tier 3) | Default | `tokens-dtcg/tier-03-recipe/*.json` (the "Tier 3 \| Recipes" collection, created with #113) |
-| Density / Shape / Motion / Contrast | one collection per axis, one mode per value | `tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json` (token files since 2026-10-06; resolved per mode in `styles/dist-v5/axes.json`, see `.altitude/AXES.md` §2). Not yet pushed to Figma by `build-figma-payload.mjs` |
+| Primitives (tier 1) | Default | `tokens/tier-1/*.json` |
+| Semantic (tier 2) | Default | `tokens/tier-02-semantic/*.json` (borders, spacing, shadows, typography, …) |
+| Theme | Light, Dark | `tokens/tier-02-semantic/color-scheme/{light,dark}.json` |
+| Brand | Altitude, Southleft | `tokens/tier-01-primitive/theme/theme.<brand>.json` — one override file per brand (ramps plus overlays), as Mortar's theme files; Altitude is the base and has none |
+| Recipes (tier 3) | Default | `tokens/tier-03-recipe/*.json` (the "Tier 3 \| Recipes" collection, created with #113) |
+| Density / Shape / Motion / Contrast | one collection per axis, one mode per value | `tokens/tier-02-semantic/<axis>/<axis>.<mode>.json` (token files since 2026-10-06; resolved per mode in `styles/dist/axes.json`, see `.altitude/AXES.md` §2). Not yet pushed to Figma by `build-figma-payload.mjs` |
 
 Axes are **orthogonal** — a variant combination (Southleft + Dark + Compact)
 is a runtime composition, never a duplicated token file, in either tool.
@@ -84,8 +84,8 @@ and values, not judgment:
    utilities, versioned-tag registry). They have no Figma representation and
    are excluded from sync entirely.
 4. **Adding a token set is a file operation, not a manifest edit.**
-   `tokens-config.v5.mjs` globs the tier directories, and reads every
-   `tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json`, so a new file is picked up on the next `build:tokens`.
+   `token-build.mjs` globs the tier directories, and reads every
+   `tokens/tier-01-primitive/theme/theme.<brand>.json`, so a new file is picked up on the next `build:tokens`.
    The only ordering that exists lives in that config's `include`/`source`
    split — there is no `tokenSetOrder` manifest any more.
 
@@ -94,7 +94,7 @@ and values, not judgment:
 For agents especially: a brand's *look* is **brand tokens + mode + density +
 shape + motion together** (plus assets like the logo). "Render as Southleft"
 is never a single attribute flip — both brands build in both modes (the 2×2
-`brands` matrix in `styles/tokens-config.v5.mjs:591-603`; southleft's light
+`brands` matrix in `styles/tokens/token-build.mjs:591-603`; southleft's light
 "paper" mode was added by spec 2026-08-20-southleft-example-app). When
 syncing or generating in Figma, apply the full recipe; when documenting a
 brand, state its recipe explicitly.
@@ -135,7 +135,7 @@ figma-console-mcp exports as `composedColor` and the drift adapter reads back.
    family), so a Figma value reads as drift only when it differs from what the
    code converts to.
 3. **Reconcile** — direction depends on which side moved:
-   - *Design change (Figma → code):* **hand-edit** `styles/tokens-dtcg/**` to
+   - *Design change (Figma → code):* **hand-edit** `styles/tokens/**` to
      match the export (respecting fidelity rules) — there is no importer
      script; then
      `pnpm --filter @southleft/al-web-components build:tokens` and the token contract
@@ -237,7 +237,7 @@ the code fraction by 100 before comparing, and report drift only on the converte
 `--opacity-percent` escape hatch is the correct mode for that file too.
 
 **Southleft is no longer dark-only.** The `brands` matrix in
-`styles/tokens-config.v5.mjs:591-603` builds exactly four bundles — 2 brands x 2 modes.
+`styles/tokens/token-build.mjs:591-603` builds exactly four bundles — 2 brands x 2 modes.
 (An earlier wording here also cited `.storybook/presets.ts`; that file went with the
 Storybook retirement — the token config is the one live source of the pairing.) The Figma file may still carry `Northright` and
 `Odyssey` brand modes; the CODE has neither, and neither does any other brand beyond these

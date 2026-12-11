@@ -2,7 +2,7 @@
 title: Altitude's token tree mirrors Mortar's
 status: draft
 summary: Altitude's token tree mirrors Mortar's (withmortar/design-system) layout, vocabulary and recipes; Altitude and Southleft are themes in it.
-code: [libs/al-web-components/styles/tokens-dtcg/]
+code: [libs/al-web-components/styles/tokens/]
 supersedes: [decision/extend-token-pipeline]
 related: [feature/token-architecture-v3, concept/recipe, decision/brands-restate-tier-1, decision/axes-are-data-attributes]
 verified: 2026-12-10T13:50

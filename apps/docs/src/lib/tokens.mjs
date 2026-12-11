@@ -1,7 +1,7 @@
 /**
  * Tokens page data — generated from the library's built token layer
  * (`@southleft/al-web-components/tokens.json`, emitted by Style Dictionary v5 from the
- * DTCG sources in `styles/tokens-dtcg/`).
+ * DTCG sources in `styles/tokens/`).
  *
  * The design canvas's Foundations artboard typed its swatch hexes inline
  * (#4375FF, #F8F8F6, …). Every one of them turns out to be a token value, so
@@ -182,7 +182,7 @@ export function zIndexScale() {
  * palette.
  *
  * The truth is the design system's own stylesheet, `project/<id>.css`
- * (emitted by `styles/tokens-config.v5.mjs`, served as the package export
+ * (emitted by `styles/tokens/token-build.mjs`, served as the package export
  * `./project/*`). It has three blocks:
  *
  *   `:root, [data-al-project='<id>']`   every token, default mode
@@ -380,7 +380,7 @@ const v3Rows = (rows) => rows.filter((row) => V3_NAME.test(row.name));
  * Tokens page asks — "what does this brand move?" — and nothing else.
  *
  * This used to read the `:host([brand='<id>'])` partials in
- * `styles/dist-v5/scss/host/`, which nothing loads since the brand attribute
+ * `styles/dist/scss/host/`, which nothing loads since the brand attribute
  * was removed (2026-09-10), and compared each LIGHT-block value against the
  * base `:root` (dark) value. So mode differences were reported as brand
  * differences — "Altitude redeclares 125 properties" when 99 of them were

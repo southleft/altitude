@@ -551,7 +551,7 @@ export function tokensMarkdown(context = DEFAULT_CONTEXT) {
     '# Tokens',
     '',
     `The ${site.fullName} token layer in four tiers, read at build time from the DTCG sources ` +
-      `(\`tokens-dtcg/\`) and this design system's stylesheet, \`project/${project.id}.css\`. Read primitives never; ` +
+      `(\`tokens/\`) and this design system's stylesheet, \`project/${project.id}.css\`. Read primitives never; ` +
       'read semantic tokens always; assign a recipe slot to restyle every component that wears it; set a component ' +
       `token to override one component. Every value per mode is also in [llms-tokens.txt](${site.url}/llms-tokens.txt).`,
     '',
@@ -679,7 +679,7 @@ export function tokensMarkdown(context = DEFAULT_CONTEXT) {
         `### recipe.${recipe.name}`,
         '',
         ...(recipe.usage ? [recipe.usage, ''] : []),
-        `Source: \`tokens-dtcg/${recipe.file}\`. ${recipe.mixins.length} mixins, ${recipe.slotCount} slots. Worn in this ` +
+        `Source: \`tokens/${recipe.file}\`. ${recipe.mixins.length} mixins, ${recipe.slotCount} slots. Worn in this ` +
           `system by ${wearers.length ? wearers.map((slug) => `[${slug}](${site.url}/components/${slug})`).join(', ') : 'no component stylesheet directly'}.`,
         '',
         ...recipe.mixins.flatMap((mixin) => [

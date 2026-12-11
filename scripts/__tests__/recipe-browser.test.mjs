@@ -11,7 +11,7 @@
  *   4. the appearance axis: default is the mixin fallback, a mode applies on
  *      its region, an island inside it re-resolves, default resets.
  *
- * Needs build:tokens (dist-v5). Runs as `pnpm test:recipes`.
+ * Needs build:tokens (dist). Runs as `pnpm test:recipes`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,9 +19,9 @@ import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const BUNDLES = path.join(ROOT, 'libs/al-web-components/styles/dist-v5/css/project');
+const BUNDLES = path.join(ROOT, 'libs/al-web-components/styles/dist/css/project');
 if (!fs.existsSync(BUNDLES)) {
-  console.error('test:recipes: dist-v5 is missing. Run: pnpm --filter @southleft/al-web-components build:tokens');
+  console.error('test:recipes: dist is missing. Run: pnpm --filter @southleft/al-web-components build:tokens');
   process.exit(1);
 }
 

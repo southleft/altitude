@@ -278,7 +278,7 @@ async function main() {
       'the allow-list names the concrete CSS property the token may set'
     );
     /*
-     * Not one token in styles/tokens-dtcg/** carries a DTCG `$description`, so
+     * Not one token in styles/tokens/** carries a DTCG `$description`, so
      * a `description` here can only be the DERIVED sentence (token-describe.mjs
      * -> the AI-readiness digest). `descriptionsNote` is the named degradation
      * for a checkout with no digest — exactly one of the two must be present,
@@ -299,7 +299,7 @@ async function main() {
   }
 
   // altitude + southleft are the only brands the repo ships — see
-  // styles/tokens-dtcg/tier-2/brand/* and .altitude/ds-projects.json.
+  // styles/tokens/tier-2/brand/* and .altitude/ds-projects.json.
   console.log('\naltitude_get_tokens({ tier: 2, brand: "southleft", name: "theme-color-background-primary-default" })');
   {
     const res = await client.callTool({

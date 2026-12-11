@@ -14,7 +14,7 @@ export default [
       'apps/knapsack/**',
       '**/dist/**',
       '**/dist-vite/**',
-      '**/dist-v5/**',
+      '**/dist/**',
       '**/dist-vite-spike/**',
       '**/node_modules/**',
       '**/storybook-static/**',

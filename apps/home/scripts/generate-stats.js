@@ -46,17 +46,17 @@ function countComponents() {
   return count;
 }
 
-/** Brands — the `brands` array in tokens-config.v5.mjs is the single source
+/** Brands — the `brands` array in token-build.mjs is the single source
  *  of truth for which brand identities the token pipeline actually emits
- *  (styles/tokens-config.v5.mjs; see PresetBundle in .storybook/presets.ts
+ *  (styles/tokens/token-build.mjs; see PresetBundle in .storybook/presets.ts
  *  for the same list hand-mirrored for compile-time checking). Parsed via
  *  regex rather than imported — the file is an ESM build script with
  *  Node-only side effects, not a data module safe to `import()` here. */
 function countBrands() {
-  const configPath = path.join(AL_WEB_COMPONENTS, 'styles/tokens-config.v5.mjs');
+  const configPath = path.join(AL_WEB_COMPONENTS, 'styles/tokens/token-build.mjs');
   const src = fs.readFileSync(configPath, 'utf8');
   const brandsBlockMatch = src.match(/const brands = \[([\s\S]*?)\n\s*\];/);
-  if (!brandsBlockMatch) throw new Error('generate-stats: could not find `brands` array in tokens-config.v5.mjs');
+  if (!brandsBlockMatch) throw new Error('generate-stats: could not find `brands` array in token-build.mjs');
   const ids = new Set();
   const brandRe = /brand:\s*'([a-z]+)'/g;
   let m;

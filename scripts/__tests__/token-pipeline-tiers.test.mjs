@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Self-test for the v3 tier support in
- * libs/al-web-components/styles/tokens-config.v5.mjs (TOK-04, #91).
+ * libs/al-web-components/styles/tokens/token-build.mjs (TOK-04, #91).
  *
  * Builds a COPY of the real token tree, plus one fixture token in each v3
  * tier root, into a temp dir (AL_TOKENS_DTCG / AL_TOKENS_OUT /
@@ -43,9 +43,9 @@ function ok(cond, label) {
 }
 
 const tmp = mkdtempSync(join(tmpdir(), 'al-token-tiers-'));
-const dtcg = join(tmp, 'tokens-dtcg');
+const dtcg = join(tmp, 'tokens');
 const out = join(tmp, 'out');
-cpSync(join(STYLES, 'tokens-dtcg'), dtcg, { recursive: true });
+cpSync(join(STYLES, 'tokens'), dtcg, { recursive: true });
 
 const ext = (cssType) => ({ 'org.altitude.token': { cssType } });
 const color = (v, extra = {}) => ({ $value: v, $type: 'color', $extensions: { ...ext('color'), ...extra } });
@@ -119,7 +119,7 @@ map.entries['--al-theme-space'] = { status: 'renamed', new: '--al-semantic-fixtu
 const mapFile = join(tmp, 'rename-map.json');
 writeFileSync(mapFile, JSON.stringify(map));
 
-const run = spawnSync(process.execPath, [join(STYLES, 'tokens-config.v5.mjs')], {
+const run = spawnSync(process.execPath, [join(STYLES, 'tokens', 'token-build.mjs')], {
   encoding: 'utf8',
   env: { ...process.env, AL_TOKENS_DTCG: dtcg, AL_TOKENS_OUT: out, AL_TOKENS_RENAME_MAP: mapFile },
 });

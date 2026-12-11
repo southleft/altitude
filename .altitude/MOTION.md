@@ -3,14 +3,14 @@
 > How Altitude components move, and which tokens they read to do it. The
 > `<al-theme motion>` axis that drives it is [`AXES.md`](./AXES.md) §2.2; the
 > token pipeline is [`TOKENS.md`](./TOKENS.md). Everything here is generated
-> from or checked against `styles/tokens-dtcg/`.
+> from or checked against `styles/tokens/`.
 
 ## The three tiers
 
 | Tier | What | Where it lives | Who reads it |
 |---|---|---|---|
-| 1 | Raw durations, easing curves, travel distances: `--al-animation-duration-{1,2,3,4,6,8,12}`, `--al-animation-timing-*`, `--al-animation-distance-{sm,md,lg}` | `tokens-dtcg/tier-1/animations.json` (`$type` `duration`, `cubicBezier`, `dimension`) | Nothing in component code. Only tier 2 and the axis mode files alias them. |
-| 2 | The ROLES a component reads, set per `<al-theme motion>` mode | `tokens-dtcg/tier-2/axis/motion/{full,reduced,expressive}.json` (plus the legacy pair in `tier-2/animations.json`) | Component stylesheets, via the fallback pattern below or the `al-motion-transition()` mixin. |
+| 1 | Raw durations, easing curves, travel distances: `--al-animation-duration-{1,2,3,4,6,8,12}`, `--al-animation-timing-*`, `--al-animation-distance-{sm,md,lg}` | `tokens/tier-1/animations.json` (`$type` `duration`, `cubicBezier`, `dimension`) | Nothing in component code. Only tier 2 and the axis mode files alias them. |
+| 2 | The ROLES a component reads, set per `<al-theme motion>` mode | `tokens/tier-2/axis/motion/{full,reduced,expressive}.json` (plus the legacy pair in `tier-2/animations.json`) | Component stylesheets, via the fallback pattern below or the `al-motion-transition()` mixin. |
 | 3 | Multi-element choreography (stagger, coordinated tracks, shared element) | `motion/` — `@southleft/al-web-components/motion` | Components that move more than one element in concert (`MotionController`). |
 
 Easing curves are DTCG `cubicBezier` arrays (`[0.2, 0, 0, 1]`), emitted to CSS

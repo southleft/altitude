@@ -45,7 +45,7 @@ obligations — no script can check them, so they are on you and the PR reviewer
   silent. *(review obligation)*
 - **G5 — Green gate before merge.** install + typecheck + lint + unit tests +
   VRT green, plus the story fixture's a11y sweep, which took Storybook's slot
-  when Storybook was retired (2026-08-25). *(CI: the whole `v2-checks` workflow
+  when Storybook was retired (2026-08-25). *(CI: the whole `checks` workflow
   is this gate — `story-fixture-a11y` and `baselines-vrt` among its jobs)*
 - **G6 — Contracts are generated** (CEM → schemas → the ai-readiness digests and
   `llms.txt` → validator). Hand-edit JSDoc and types; everything else is
@@ -93,7 +93,7 @@ confirmed positively (`figma.root.name` / `figma.fileKey` against
 | Custom Elements Manifest (CEM) | [`libs/al-web-components/custom-elements.json`](./libs/al-web-components/custom-elements.json) |
 | Per-component schemas (T3.2) | [`libs/al-web-components/schemas/`](./libs/al-web-components/schemas/) — see [Component schema index](./libs/al-web-components/schemas/INDEX.md) |
 | Pilot web components / React wrappers | `libs/al-web-components/components/{button,input,select,dialog,theme-switcher}/` / `libs/al-react/src/components/{Button,Input,Select,Dialog,ThemeSwitcher}/` |
-| Tokens (DTCG source) | `libs/al-web-components/styles/tokens-dtcg/` |
+| Tokens (DTCG source) | `libs/al-web-components/styles/tokens/` |
 | Base class | `libs/al-web-components/components/ALElement.ts` |
 | Registry (versioned tags) | `libs/al-web-components/directives/register.ts` |
 
@@ -111,7 +111,7 @@ Each tier runs its part of the inventory in [`.altitude/gates.json`](./.altitude
 (purpose, prerequisites, tier, blocking, CI job) and **names every gate it skipped
 and why**: a gate that did not run never reads as a pass. Read
 [`.altitude/GATES.md`](./.altitude/GATES.md) before adding a gate — `pnpm run gates:check-ci`
-fails when the manifest and `.github/workflows/v2-checks.yml` disagree. One gate alone:
+fails when the manifest and `.github/workflows/checks.yml` disagree. One gate alone:
 `node scripts/run-gates.mjs --only <id>` (`pnpm run gates:list` names them). The command
 sequence for each kind of change — a token, a brand, a component — is in
 [`.altitude/WORKFLOWS.md`](./.altitude/WORKFLOWS.md). If a gate is red, the change isn't ready
@@ -660,7 +660,7 @@ Each is also written to `<os.tmpdir()>/ai-readiness-<name>.json` (not a literal
 values behind the tokens digest are **generated, not tracked** (after
 `pnpm --filter @southleft/al-web-components build:tokens`):
 `libs/al-web-components/styles/dist/tokens.json` (every `--al-*` name; the digest's
-`total` is the live count) and `libs/al-web-components/styles/dist-v5/aliases.json`
+`total` is the live count) and `libs/al-web-components/styles/dist/aliases.json`
 (the frozen alias contract, byte-identical to `libs/al-web-components/dist/css/aliases.json`).
 
 **Read the conventions from the digest, not from this page.** The tokens
@@ -747,7 +747,7 @@ defensively.
 ## What NOT to do
 
 - Don't hand-edit `custom-elements.json`. Regenerate via the script.
-- DO hand-edit `libs/al-web-components/styles/tokens-dtcg/` — it is the tracked
+- DO hand-edit `libs/al-web-components/styles/tokens/` — it is the tracked
   DTCG token source. Set `$value`, `$type` AND
   `$extensions["org.altitude.token"].cssType`, then run
   `pnpm run generate:token-metadata`; a token with no `cssType` gets no
@@ -757,5 +757,5 @@ defensively.
 - Don't bypass G2 by force-pushing past the migration-gate workflow.
 - Don't hand-write `--al-*` token values into a stylesheet (`:root { --al-… }` or
   anywhere else). Token values come only from the generated bundles —
-  `css/main.css` and `project/<id>.css`, built from `tokens-dtcg/` — and a
+  `css/main.css` and `project/<id>.css`, built from `tokens/` — and a
   component's override surface is its generated `--al-component-*` hooks.

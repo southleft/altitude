@@ -148,10 +148,10 @@ for (const p of projects) {
 const BASE_BRAND = 'altitude';
 for (const p of projects) {
   if (p.brand === BASE_BRAND) continue;
-  const dtcg = join(p.resolved.libraryRoot, 'styles', 'tokens-dtcg');
+  const dtcg = join(p.resolved.libraryRoot, 'styles', 'tokens');
   const dirs = [join(dtcg, 'tier-01-primitive', 'theme', `theme.${p.brand}.json`)];
   if (!dirs.some((d) => existsSync(d))) {
-    fail('R9', `project "${p.id}" brand "${p.brand}" has no token set at styles/tokens-dtcg/tier-01-primitive/theme/theme.${p.brand}.json`);
+    fail('R9', `project "${p.id}" brand "${p.brand}" has no token set at styles/tokens/tier-01-primitive/theme/theme.${p.brand}.json`);
   }
 }
 

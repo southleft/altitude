@@ -282,7 +282,7 @@ OK — a third design system is a registry entry. What it costs:
   1. one object under "projects" in .altitude/ds-projects.json
      (id, name, brand, figma.*, paths.*, library.*, docs.*, prompts.*)
   2. optionally, its own token set — DTCG sources under
-     libs/al-web-components/styles/tokens-dtcg/, emitted as project/<id>.css;
+     libs/al-web-components/styles/tokens/, emitted as project/<id>.css;
      without one the system renders on the base bundle, which is what this
      fixture just did.
   3. optionally, src/brand-marks/<brand>.svg and <brand>.mark.svg;

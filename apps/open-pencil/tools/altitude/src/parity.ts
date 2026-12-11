@@ -56,7 +56,7 @@ export interface ParityCombination {
 export interface ParityReport {
   altitudeRoot: string
   combinations: ParityCombination[]
-  /** Axis mode parity from `dist-v5/axes.json`; empty when the manifest is not built. */
+  /** Axis mode parity from `dist/axes.json`; empty when the manifest is not built. */
   axes: AxisParityCombination[]
   axesManifest: boolean
   /** Brand × mode and axis values; the floor applies here. */
@@ -174,7 +174,7 @@ export function compareStylesheets(
 }
 
 export interface ParityOptions {
-  /** Built Altitude token output; defaults to `<root>/libs/al-web-components/styles/dist-v5`. */
+  /** Built Altitude token output; defaults to `<root>/libs/al-web-components/styles/dist`. */
   dist?: string
   brands?: string[]
   modes?: string[]

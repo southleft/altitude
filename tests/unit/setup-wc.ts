@@ -20,7 +20,7 @@
  */
 import { afterEach } from 'vitest';
 import '../../libs/al-web-components/styles/main.scss';
-import '../../libs/al-web-components/styles/dist-v5/css/project/altitude.css';
+import '../../libs/al-web-components/styles/dist/css/project/altitude.css';
 import { fixtureCleanup } from '@open-wc/testing-helpers';
 
 (globalThis as any).alAutoRegistry = true;

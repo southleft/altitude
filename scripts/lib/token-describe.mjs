@@ -1,7 +1,7 @@
 // MACHINE-DERIVED TOKEN DESCRIPTIONS.
 //
 // WHY THIS IS DERIVED AND NOT AUTHORED. Zero of the tokens in
-// `libs/al-web-components/styles/tokens-dtcg/**` carry a DTCG `$description`,
+// `libs/al-web-components/styles/tokens/**` carry a DTCG `$description`,
 // and the handful that carry an `org.primer.llm.usage` string carry PROSE — a
 // sentence a human wrote once, about a value that has since moved. Prose about
 // a number rots the moment the number changes, and this repo has already paid

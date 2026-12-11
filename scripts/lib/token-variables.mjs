@@ -16,14 +16,14 @@
  * those are indexed separately in `axis` and never mixed into `byPath`.
  * tier-2/brand/<brand>/** is project-scoped override data (Southleft's file,
  * not Altitude's). It is NEVER read here: layering a sparse brand override
- * over a per-mode base value is tokens-config.v5.mjs's job, and re-deriving
+ * over a per-mode base value is token-build.mjs's job, and re-deriving
  * it in a second place is how two tools come to disagree. A consumer that
  * needs a brand's values must read the BUILT brand bundle instead.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { legacyLeaf } from '../../libs/al-web-components/cli/lib/token-value.mjs';
-import { themeOfFile, schemeOfFile, axisOfFile, DEFAULT_THEME } from '../../libs/al-web-components/styles/token-layout.mjs';
-import { compatTypography } from '../../libs/al-web-components/styles/compat-typography.mjs';
+import { themeOfFile, schemeOfFile, axisOfFile, DEFAULT_THEME } from '../../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
+import { compatTypography } from '../../libs/al-web-components/styles/tokens/scripts/compat-typography.mjs';
 import { join, relative, sep } from 'node:path';
 
 import { authoredType, dtcgType, isTokenLeaf } from './dtcg-token.mjs';
@@ -34,7 +34,7 @@ function* jsonFiles(dir) {
     if (entry.startsWith('$')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) yield* jsonFiles(full);
-    else if (entry.endsWith('.json')) yield full;
+    else if (entry.endsWith('.json') && entry !== 'package.json') yield full;
   }
 }
 
@@ -48,7 +48,7 @@ function flatten(node, prefix, out) {
   return out;
 }
 
-/** Which tier and code mode a token file contributes, from its path under tokens-dtcg/. */
+/** Which tier and code mode a token file contributes, from its path under tokens/. */
 export function fileContext(rel) {
   const parts = rel.split('/');
   // v2 `tier-1/`, v3 `tier-01-primitive/` (.altitude/TOKEN-ARCHITECTURE.md).
@@ -88,7 +88,7 @@ export function loadTokenIndex({ tokensDir }) {
     addTree(tree, rel, ctx);
   }
   // The v2 typography presets are synthesised from the recipe tier at build
-  // time (styles/compat-typography.mjs), not authored; the text styles in
+  // time (styles/tokens/scripts/compat-typography.mjs), not authored; the text styles in
   // Figma follow them, so the index reads the same set. Presets are tier 1,
   // their theme.typography aliases tier 2, as when they were files.
   if (existsSync(join(tokensDir, 'tier-03-recipe/typography.json'))) {

@@ -36,7 +36,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'v2-checks.yml');
+const WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'checks.yml');
 const RULESET_FILE = join(REPO_ROOT, '.github', 'rulesets', 'main.json');
 
 const argv = process.argv.slice(2);

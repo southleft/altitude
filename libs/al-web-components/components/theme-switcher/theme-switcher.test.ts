@@ -6,7 +6,7 @@ import type { ALThemeSwitcher } from './theme-switcher';
 import type { ALTheme } from '../theme/theme';
 
 /** The token tree's mode files: `<axis>/<axis>.<mode>.json` for the colour scheme and every axis. */
-const MODE_FILES = Object.keys(import.meta.glob('../../styles/tokens-dtcg/tier-02-semantic/*/*.*.json'));
+const MODE_FILES = Object.keys(import.meta.glob('../../styles/tokens/tier-02-semantic/*/*.*.json'));
 
 const root = document.documentElement;
 const ROOT_ATTRS = ['data-al-color-scheme', 'data-al-mode', 'data-al-density', 'data-al-text-size', 'data-al-contrast', 'data-al-motion', 'data-al-shape'];

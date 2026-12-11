@@ -4,7 +4,7 @@ status: draft
 stage: building
 priority: now
 summary: Restructure tokens into primitive, semantic, recipe and generated component tiers, matching Mortar, Figma and Workiva, with a validation layer.
-code: [libs/al-web-components/styles/tokens-dtcg/, libs/al-web-components/styles/tokens-config.v5.mjs]
+code: [libs/al-web-components/styles/tokens/, libs/al-web-components/styles/tokens/token-build.mjs]
 related: [decision/token-names-renamed-with-compat, decision/token-conventions-follow-workiva, decision/extend-token-pipeline, concept/recipe, concept/component-token]
 verified: 2026-12-07T10:33
 ---

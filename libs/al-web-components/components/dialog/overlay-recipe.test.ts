@@ -5,7 +5,7 @@ import '../drawer/drawer';
 import '../command-palette/command-palette';
 
 /**
- * The overlay recipe (TOK-17, tokens-dtcg/tier-03-recipe/overlay.json): one
+ * The overlay recipe (TOK-17, tokens/tier-03-recipe/overlay.json): one
  * slot assigned on a subtree restyles every modal surface inside it.
  */
 const SURFACE = '.al-c-dialog__container, .al-c-drawer__container, .al-c-command-palette__container';

@@ -20,7 +20,7 @@
  * against token-map.mjs on every run, so a fourth copy cannot drift silently.
  *
  * THE CSS NAME IS DERIVED THE WAY THE TOKEN BUILD DERIVES IT
- * `libs/al-web-components/styles/tokens-config.v5.mjs` names every token with
+ * `libs/al-web-components/styles/tokens/token-build.mjs` names every token with
  * Style Dictionary 5.4's `name/kebab` transform, which is
  * `kebabCase([prefix, ...path].join(' '))` from `change-case`
  * (style-dictionary/lib/common/transforms.js). `kebabCase` drops every
@@ -163,7 +163,7 @@ export function emittedNameForPath(codePath, { cssType } = {}) {
       name: null,
       syntax: null,
       reason:
-        'tokens-config.v5.mjs filters every name ending in -italic or -underline out of the emitted CSS ' +
+        'token-build.mjs filters every name ending in -italic or -underline out of the emitted CSS ' +
         '(the italic/underline typography presets are authored but never shipped)',
     };
   }

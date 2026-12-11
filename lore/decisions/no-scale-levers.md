@@ -5,7 +5,7 @@ summary: Mortar's primitive.scale.* levers are not adopted: wiring them wraps ev
 supersedes: []
 depends_on: []
 related: [decision/tokens-mirror-mortar]
-code: [libs/al-web-components/styles/tokens-dtcg/tier-01-primitive]
+code: [libs/al-web-components/styles/tokens/tier-01-primitive]
 verified: 2026-12-09T15:15
 ---
 

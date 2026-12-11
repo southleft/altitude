@@ -5,7 +5,7 @@ summary: All five theme axes are data-al-* attributes any element can carry; <al
 supersedes: []
 depends_on: []
 related: [decision/theme-axes-follow-mortar, decision/scheme-and-theme-attributes]
-code: [libs/al-web-components/components/theme/, libs/al-react/src/components/Theme/, libs/al-web-components/styles/tokens-config.v5.mjs, scripts/verify-contrast-axis.mjs, .altitude/visual-compare/harness/contrast-axis.js, tests/ssr.spec.ts, .altitude/AXES.md]
+code: [libs/al-web-components/components/theme/, libs/al-react/src/components/Theme/, libs/al-web-components/styles/tokens/token-build.mjs, scripts/verify-contrast-axis.mjs, .altitude/visual-compare/harness/contrast-axis.js, tests/ssr.spec.ts, .altitude/AXES.md]
 verified: 2026-12-10T14:27
 ---
 
@@ -24,7 +24,7 @@ Before #117, `mode` and `contrast` were `[data-al-*]` rules in each project bund
 The `<al-theme>` shadow stylesheet no longer carries axis CSS. A no-JS page serializes the mirrors. Specificity must keep axis rules above the bundle's `:root` defaults.
 
 ## Built (2026-12-07)
-`styles/tokens-config.v5.mjs` AXES table: every axis `document: true`, rules on `[data-al-<axis>]` written into each project bundle. Explicit `default` resets density (restates the ladder) and shape (`initial`, or the project's own value where a brand rebinds a role, `resetToProject`). The OS reduced-motion rule is `:where(:root, [data-al-motion]):not([data-al-motion='full'])`, so it also covers pages with no attribute. The React `ALTheme` wrapper no longer copies props to attributes. Proven by `test:contrast-axis` (density/shape/motion probes), `check:token-equivalence` and the SSR spec.
+`styles/tokens/token-build.mjs` AXES table: every axis `document: true`, rules on `[data-al-<axis>]` written into each project bundle. Explicit `default` resets density (restates the ladder) and shape (`initial`, or the project's own value where a brand rebinds a role, `resetToProject`). The OS reduced-motion rule is `:where(:root, [data-al-motion]):not([data-al-motion='full'])`, so it also covers pages with no attribute. The React `ALTheme` wrapper no longer copies props to attributes. Proven by `test:contrast-axis` (density/shape/motion probes), `check:token-equivalence` and the SSR spec.
 
 **Extended (2026-12-09, rebaseline phase 5):** a recipe axis uses the same mechanism: `data-al-appearance` (seven modes, Mortar's) is a rule set in each project bundle, listed in `axes.json` with `tier: "recipe"`. `<al-theme>` has no `appearance` prop yet; any element carries the attribute.
 

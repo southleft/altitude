@@ -1,6 +1,6 @@
 /**
  * Altitude's tier-1 tonal skeleton, measured in OKLCH from the CURRENT emitted
- * token set (`styles/dist/tokens.json`, rebuilt from `styles/tokens-dtcg/`).
+ * token set (`styles/dist/tokens.json`, rebuilt from `styles/tokens/`).
  *
  * A derived theme re-hues these ramps rather than inventing its own. That is
  * the whole trick: every tier-2/tier-3 semantic token already indirects
@@ -69,7 +69,7 @@ export const stopIndex = (stop: number) => STOPS.indexOf(stop as (typeof STOPS)[
 
 /**
  * Which stops carry the load, per mode. Read off the tier-2 mapping in
- * styles/tokens-dtcg/tier-2/theme/{light,dark}/colors.json:
+ * styles/tokens/tier-2/theme/{light,dark}/colors.json:
  *
  *   dark  -> background.neutral-default = neutral.800, content.neutral-default = neutral.200,
  *            border.neutral-default = neutral.700, border.primary-default = primary.400,

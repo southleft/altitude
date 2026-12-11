@@ -13,7 +13,7 @@
 > modeled on southleft/figma's "Hyper Token" collections (Shape, Motion,
 > Appearance). Since 2026-10 density/contrast/motion/shape are mode files
 > rather than hand-written CSS (§2); since v3 they live under
-> `styles/tokens-dtcg/tier-02-semantic/<axis>/` and name `semantic.*` paths
+> `styles/tokens/tier-02-semantic/<axis>/` and name `semantic.*` paths
 > (`--al-semantic-*`). The v2 role names (`--al-theme-border-radius-role-*`,
 > `--al-theme-animation-duration-role-*`, …) are legacy: still emitted beside
 > their successors, never written in new code. The
@@ -63,7 +63,7 @@ same way: `[data-al-<axis>='…']` rules in each project bundle, after the mode
 blocks, so `<section data-al-density="compact">` works with no component.
 
 ```
-styles/tokens-dtcg/tier-02-semantic/<axis>/
+styles/tokens/tier-02-semantic/<axis>/
   density/   density.default.json (default)   density.compact.json   density.comfortable.json
   text-size/ text-size.default.json (default) text-size.small.json text-size.large.json
   contrast/  contrast.weak.json   contrast.strong.json   (default = the colour scheme)
@@ -88,13 +88,13 @@ default (§2.3).
 
 ### 2.0 How a mode file becomes CSS
 
-`styles/tokens-config.v5.mjs` ("`<al-theme>` axes") resolves each mode file
+`styles/tokens/token-build.mjs` ("`<al-theme>` axes") resolves each mode file
 against the dark `:root` sources and writes:
 
 | Output | What it is |
 |---|---|
-| `styles/dist-v5/css/project/<id>.css` (each project bundle) | The `[data-al-<axis>='…']` rules for all four axes, after the `[data-al-color-scheme]` blocks. Until 2026-12-07 density, motion and shape were `:host([…])` partials loaded by theme.scss; they worked only on an `<al-theme>` and were serialized into its DSD template. |
-| `styles/dist-v5/axes.json` → `styles/dist/axes.json` → published `dist/css/axes.json` (`@southleft/al-web-components/axes.json`) | The manifest: per axis, its modes, the default, every token's resolved value in every mode (CSS name, DTCG path, `$type`, whether it is emitted), and the exact rules emitted. Baselined by `.altitude/baselines/tokens/snapshot.json`. |
+| `styles/dist/css/project/<id>.css` (each project bundle) | The `[data-al-<axis>='…']` rules for all four axes, after the `[data-al-color-scheme]` blocks. Until 2026-12-07 density, motion and shape were `:host([…])` partials loaded by theme.scss; they worked only on an `<al-theme>` and were serialized into its DSD template. |
+| `styles/dist/axes.json` → published `dist/css/axes.json` (`@southleft/al-web-components/axes.json`) | The manifest: per axis, its modes, the default, every token's resolved value in every mode (CSS name, DTCG path, `$type`, whether it is emitted), and the exact rules emitted. Baselined by `.altitude/baselines/tokens/snapshot.json`. |
 
 What a mode file cannot say — which selector a mode is written under, and in
 what order — lives in the emitter's `AXES` table, because order is
@@ -134,7 +134,7 @@ mixin. `check-css-layers.js` fails if an axis partial reappears or theme.scss
 loads one, and `gate:token-usage` counts the axis declarations through
 `axes.json`.
 
-**Importer contract.** Collection = `tokens-dtcg/tier-02-semantic/<axis>/<axis>/`;
+**Importer contract.** Collection = `tokens/tier-02-semantic/<axis>/<axis>/`;
 mode = file name; default = the file whose root extension says `default: true`;
 variables = the token paths, named by the usual `--al-<path>` rule (`@` is
 dropped). Every mode names every path; a token marked `css: "omit"` is
@@ -426,7 +426,7 @@ The retired checker — `AXES` included `shape` and
 `motion`; the per-preset computed-style comparison added `radiusRoleAction`
 (host) and `buttonRadius` (the real, rendered `al-button` border-radius,
 proof the fallback chain reaches an actual component, not just the host's
-own custom property) plus `durationRoleSlow`. `scripts/test-tokens-contract.js`
+own custom property) plus `durationRoleSlow`. `libs/al-web-components/styles/scripts/check-token-contract.cjs`
 is generic (byte/name/value stability over whatever the pipeline emits) and
 needed no axis-specific change — only a rebaseline
 (`.altitude/baselines/tokens/snapshot.json`) for the five new tier-1 leaves
@@ -434,9 +434,9 @@ needed no axis-specific change — only a rebaseline
 `--al-animation-timing-{emphasized,spring}`).
 
 **Axes as tokens (2026-10).** Moving density/contrast/motion/shape into
-`tokens-dtcg/tier-02-semantic/<axis>/` (since v3, `tier-02-semantic/<axis>/`) was verified as a no-op on the shipped CSS: the
+`tokens/tier-02-semantic/<axis>/` (since v3, `tier-02-semantic/<axis>/`) was verified as a no-op on the shipped CSS: the
 compressed compile of `components/theme/theme.scss` is byte-identical before
-and after, and every pre-existing file under `styles/dist-v5/` is unchanged.
+and after, and every pre-existing file under `styles/dist/` is unchanged.
 The token snapshot moved only by the new `axes.json` manifest (it is
 mirrored into `styles/dist/`, so the snapshot now baselines every axis value
 in every mode). `pnpm test:scoped-theming` and `pnpm test:contrast-axis`

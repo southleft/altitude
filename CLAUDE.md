@@ -81,9 +81,9 @@ web components through a `workspace:*` dep. Each lives in `src/components/[Compo
 no longer emits one.
 
 ### Design Tokens
-- **Edit `libs/al-web-components/styles/tokens-dtcg/**.json`** — the tracked, hand-authored
+- **Edit `libs/al-web-components/styles/tokens/**.json`** — the tracked, hand-authored
   **DTCG 2025.10** tree (read via `cli/lib/token-value.mjs`), the only token source and public API (the
-  `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and
+  `./tokens/*` subpath export). The legacy Tokens Studio tree and
   `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
   FROM these tokens (`pnpm run parity:tokens-plan`, renaming variables in place), never the reverse.
 - **Every token carries two types:** `$type` (the DTCG type, deliberately coarse — `sizing`,
@@ -98,7 +98,7 @@ no longer emits one.
 - Built via **Style Dictionary v5** to CSS custom properties, JSON and TypeScript types. Tiers:
   tier-1 primitives (a brand is one file, `theme/theme.<brand>.json`: ramps plus overlays), tier-2
   semantic (plus `color-scheme/` and `axis/` mode files), tier-3 recipes, tier-4 generated hooks.
-- `.altitude/TOKENS.md` (§ Overview) and `llms.txt` must keep naming `tokens-dtcg/` as the source.
+- `.altitude/TOKENS.md` (§ Overview) and `llms.txt` must keep naming `tokens/` as the source.
 
 ### Theming
 - **A design system is a stylesheet, not an attribute.** Each system ships one bundle,
@@ -114,7 +114,7 @@ no longer emits one.
   The page also sets `data-al-color-scheme` on `<html>`; `<al-theme>` does not repaint the page.
 - **Every axis is a `data-al-<axis>` attribute** (color-scheme, density, text-size, contrast, motion, shape) that
   any element can carry, selected by project-bundle rules generated from
-  `tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`. `<al-theme>` (`display: contents`) is
+  `tokens/tier-02-semantic/<axis>/<axis>.<mode>.json`. `<al-theme>` (`display: contents`) is
   the typed wrapper: no palette, no axis CSS, it mirrors each prop to `data-al-<axis>` (#117).
   Density moves spacing and control heights; contrast shifts surfaces one rung. Unset
   inherits; `default` resets (`.altitude/AXES.md` §2).

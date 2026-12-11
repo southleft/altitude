@@ -56,6 +56,9 @@ const MARKERS = [
 const SEARCH_ROOTS = [
   join(REPO_ROOT, 'scripts'),
   join(REPO_ROOT, 'libs', 'altitude-mcp', 'src'),
+  // The token tooling and build (moved out of scripts/ on 2026-12-11).
+  join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'scripts'),
+  join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'tokens', 'scripts'),
 ];
 
 // Never walk into these. `.claude/worktrees/` in particular holds whole-repo

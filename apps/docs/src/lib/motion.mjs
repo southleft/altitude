@@ -93,8 +93,8 @@ export function travelDistances() {
 /* ----------------------------------------------------------------- tier 2 */
 
 /**
- * The generated axis manifest (`styles/tokens-config.v5.mjs` writes it from
- * `styles/tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`; the library build copies
+ * The generated axis manifest (`styles/tokens/token-build.mjs` writes it from
+ * `styles/tokens/tier-02-semantic/<axis>/<axis>.<mode>.json`; the library build copies
  * it beside `tokens.json`). It records the exact `[data-al-<axis>]` rules the
  * project bundles carry for every axis, which is what this page tabulates.
  */

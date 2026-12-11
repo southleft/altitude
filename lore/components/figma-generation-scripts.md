@@ -3,7 +3,7 @@ title: Figma generation scripts
 status: draft
 summary: Scripts that measure rendered components and pages and generate Figma sets and code from component contracts (scripts/figma-atoms, scripts/contracts).
 aliases: []
-code: [scripts/figma-atoms/, scripts/contracts/]
+code: [scripts/figma-atoms/, scripts/contracts/, scripts/audit-figma-vs-code.mjs, scripts/build-figma-payload.mjs, scripts/figma-southleft/, scripts/figma-var-fixes.mjs]
 depends_on: []
 related: [component/token-architecture-tooling, decision/scheme-and-theme-attributes]
 verified: 2026-12-10T14:28

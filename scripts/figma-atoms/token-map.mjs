@@ -17,8 +17,8 @@
  *   3. Figma renamed some Tier 1 groups under `typography/`, so the code path and the
  *      Figma path differ. ALIASES bridges them (same table as audit-figma-vs-code.mjs).
  */
-import { brandParts } from '../../libs/al-web-components/styles/brand-model.mjs';
-import { themeOfFile, themeFile, axisOfFile } from '../../libs/al-web-components/styles/token-layout.mjs';
+import { brandParts } from '../../libs/al-web-components/styles/tokens/scripts/model-brand.mjs';
+import { themeOfFile, themeFile, axisOfFile } from '../../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,7 @@ import { isTokenLeaf, normalizeLeaf } from '../lib/dtcg-token.mjs';
 import { FIGMA_NAME_PREFIXES } from '../lib/figma-variable-names.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens');
 // Which brand's overrides count as real tokens. Resolved from the active project.
 const BRAND = (() => { try { return scope(projectArg()).brand; } catch { return null; } })();
 
@@ -54,7 +54,7 @@ const walkJson = (dir) => {
   for (const e of readdirSync(abs, { withFileTypes: true })) {
     const rel = `${dir}/${e.name}`;
     if (e.isDirectory()) out.push(...walkJson(rel));
-    else if (e.name.endsWith('.json')) out.push(rel);
+    else if (e.name.endsWith('.json') && e.name !== 'package.json') out.push(rel);
   }
   return out;
 };
@@ -74,7 +74,7 @@ const FILES = [
 // A BRAND may introduce tokens the base tiers never declare (southleft's
 // theme.border.radius.role-surface / role-action are brand-only). Without these the
 // component ops report them 'unresolved' and the variant silently loses the binding.
-// One override file per brand (styles/brand-model.mjs): its paths are read
+// One override file per brand (styles/tokens/scripts/model-brand.mjs): its paths are read
 // through brandParts(), so a per-scheme overlay counts as the path it re-binds.
 const BRAND_FILE = BRAND ? themeFile(BRAND, TOKENS) : null;
 

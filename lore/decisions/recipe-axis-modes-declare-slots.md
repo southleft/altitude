@@ -5,7 +5,7 @@ summary: A recipe axis (appearance) declares its non-default modes' slots on [da
 supersedes: []
 depends_on: [decision/recipe-slots-are-never-declared, decision/axes-are-data-attributes]
 related: [concept/recipe, decision/tokens-mirror-mortar]
-code: [libs/al-web-components/styles/recipe-model.mjs, libs/al-web-components/styles/tokens-config.v5.mjs, libs/al-web-components/styles/resolver.mjs, libs/al-web-components/styles/token-layout.mjs, libs/al-web-components/styles/tokens-dtcg/tier-03-recipe/appearance/]
+code: [libs/al-web-components/styles/tokens/scripts/model-recipe.mjs, libs/al-web-components/styles/tokens/token-build.mjs, libs/al-web-components/styles/tokens/scripts/emit-resolver.mjs, libs/al-web-components/styles/tokens/scripts/model-layout.mjs, libs/al-web-components/styles/tokens/tier-03-recipe/appearance/]
 verified: 2026-12-09T14:41
 ---
 

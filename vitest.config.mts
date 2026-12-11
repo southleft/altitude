@@ -108,7 +108,7 @@ export default defineConfig({
           name: 'wc',
           root: resolve(root, 'libs/al-web-components'),
           include: ['**/*.test.ts'],
-          exclude: ['**/node_modules/**', '**/dist/**', '**/dist-v5/**'],
+          exclude: ['**/node_modules/**', '**/dist/**', '**/dist/**'],
           setupFiles: [resolve(root, 'tests/unit/setup-wc.ts')],
           browser: browser(6180),
         },

@@ -2,7 +2,7 @@
 title: A brand restates tier-1 ramps; tier-2 rebinds are the exception
 status: draft
 summary: Brands differ by primitive ramps (blue vs red primary, retuned neutrals); semantic aliases are shared, with sparse per-scheme rebinds as the exception.
-code: [libs/al-web-components/styles/brand-model.mjs, libs/al-web-components/styles/tokens-dtcg/tier-01-primitive/theme/, .altitude/BRANDS.md]
+code: [libs/al-web-components/styles/tokens/scripts/model-brand.mjs, libs/al-web-components/styles/tokens/tier-01-primitive/theme/, .altitude/BRANDS.md]
 related: [feature/token-architecture-v3, decision/primitives-are-private]
 verified: 2026-12-09T12:55
 ---
@@ -23,4 +23,4 @@ verified: 2026-12-09T12:55
 
 **Amended (Kelsey, 2026-12-07): one override file per brand, as a Mortar theme.** Everything a brand changes lives in `tier-01-primitive/theme/theme.<brand>.json`: its restated ramps and, beside them, its overlays (semantic rebinds, plus `color-scheme/color-scheme.<scheme>.json`). `tier-02-semantic/brand/` is gone; build output unchanged. Primitives stay value-keyed (owner kept that over Mortar's step keys), so radius, border width, shadow geometry and the type scale stay overlays; Southleft's rung re-mappings stay overlays too (only 3 of 54 could have become ramp restatements). A brand token's tier is its root key, not its folder.
 
-**Then one FILE (same day, owner):** `tier-01-primitive/theme/theme.<brand>.json` holds the whole brand, as Mortar's `theme.<name>.json`: `primitive.*` ramps, `semantic.*` overlays, and per-scheme overlays under `semantic.color-scheme.<scheme>.*`. `styles/brand-model.mjs` (port of Mortar's theme-model.js) splits it for every reader. Reason: Figma sync and collections work from one file per theme (the variable plan now lists one brand file, not six). Build output byte-identical.
+**Then one FILE (same day, owner):** `tier-01-primitive/theme/theme.<brand>.json` holds the whole brand, as Mortar's `theme.<name>.json`: `primitive.*` ramps, `semantic.*` overlays, and per-scheme overlays under `semantic.color-scheme.<scheme>.*`. `styles/tokens/scripts/model-brand.mjs` (port of Mortar's theme-model.js) splits it for every reader. Reason: Figma sync and collections work from one file per theme (the variable plan now lists one brand file, not six). Build output byte-identical.

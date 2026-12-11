@@ -111,7 +111,7 @@ function chartRule(registry, project) {
  * is least obvious: an unknown `--al-*` name is not an error in CSS. It resolves
  * to the inherited value or to the declaration's fallback, so a hallucinated
  * token produces a page that renders — wrong, and quietly. The repo-side gate
- * for exactly that is `scripts/check-token-usage.mjs --fail-on-phantom`.
+ * for exactly that is `libs/al-web-components/styles/scripts/check-token-usage.mjs --fail-on-phantom`.
  */
 function rulesBlock(context, { self }) {
   const { site, project, registry } = context;
@@ -394,7 +394,7 @@ export function llmsTokens(context, { rules = true } = {}) {
     `The COMPLETE set of v3 token names, by tier: ${tiers.map((t) => `${t.count} ${t.label.toLowerCase()}`).join(', ')}. ` +
       `Values are what each resolves to under \`${values.file}\` in LIGHT and in DARK mode, read at build time from the ` +
       'stylesheet this design system publishes (emitted by Style Dictionary v5 from the DTCG sources in ' +
-      '`styles/tokens-dtcg/`). Nothing below is transcribed by hand.',
+      '`styles/tokens/`). Nothing below is transcribed by hand.',
     '',
     ...(values.available
       ? []

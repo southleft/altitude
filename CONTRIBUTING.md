@@ -111,7 +111,7 @@ job that can fail** — G2, G5, G6 and G8:
 
 - **G2 — migration manifest.** Non-migration changes to `legacy` components fail CI.
   *(jobs: `migration-gate`, `schema-validate-migration`, `gate-self-test`)*
-- **G5 — green gate before merge.** The whole `v2-checks` workflow is this gate:
+- **G5 — green gate before merge.** The whole `checks` workflow is this gate:
   typecheck, lint, unit tests, VRT, story-fixture a11y, the docs gates, `build:all`.
 - **G6 — generated contracts.** Hand-edits to `custom-elements.json` outside the
   generator pipeline fail CI. *(jobs: `cem-and-contracts`, `jsdoc-dialect`)*

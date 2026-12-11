@@ -32,7 +32,7 @@ interface AxisControl {
 /**
  * The controls, one per axis, in the order the token tree names them: the
  * `color-scheme` collection, then the axis collections
- * (`styles/tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`). The unit
+ * (`styles/tokens/tier-02-semantic/<axis>/<axis>.<mode>.json`). The unit
  * test checks every mode file has an option here, so a new mode cannot ship
  * without its control.
  */

@@ -19,7 +19,7 @@
  * values; an array- or object-typed attribute (`Array<ALTableColumn>`) must carry valid JSON;
  * a CEM `deprecated` on an element or attribute becomes a warning that names the replacement.
  * The token contract comes from the shipped token set the same way: `dist/css/tokens.json` when
- * the package has been built, otherwise the tracked DTCG source under `styles/tokens-dtcg/`.
+ * the package has been built, otherwise the tracked DTCG source under `styles/tokens/`.
  * No token, slot or attribute name is ever hardcoded here; the one table of names this CLI
  * reads, the removed-attribute hints, is documentation data in `repair-map.json`.
  *
@@ -316,7 +316,7 @@ function loadOneCem(cemPath, components, byClassName) {
 //   • which `--al-*` custom properties actually exist  (rule 2 — phantom tokens)
 //   • which CSS properties a token covers, by kind     (rule 1 — raw values)
 // The exact name set is `dist/css/tokens.json` (built, and in the package `files` list). The
-// tracked DTCG source (`styles/tokens-dtcg/`, also shipped) is the fallback and is where the
+// tracked DTCG source (`styles/tokens/`, also shipped) is the fallback and is where the
 // per-token `cssType` + `cssProperties` metadata lives either way.
 
 function resolveTokensPath(override) {
@@ -335,7 +335,7 @@ function resolveDtcgDir(override) {
   const candidates = [
     override,
     process.env.ALTITUDE_TOKENS_DTCG,
-    fileURLToPath(new URL('../styles/tokens-dtcg', import.meta.url)),
+    fileURLToPath(new URL('../styles/tokens', import.meta.url)),
   ].filter(Boolean);
   for (const c of candidates) if (existsSync(c)) return c;
   return null;
@@ -397,6 +397,7 @@ function readDtcg(dir) {
 
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (d === dir && !e.name.startsWith('tier-')) continue; // the token package's own files are not tokens
       const p = join(d, e.name);
       if (e.isDirectory()) walk(p);
       else if (e.name.endsWith('.json')) {
@@ -833,8 +834,8 @@ function removedHint(tag, attr, value, projectIds = null) {
 /**
  * The design-system ids this package ships a `project/<id>.css` for. Read from the built bundles
  * (`dist/css/css/project/`, what the `./project/*` export serves) next to each manifest, else from
- * the shipped DTCG brand sets they are built from (`styles/tokens-dtcg/tier-2/brand/<id>/`, the
- * same list tokens-config.v5.mjs iterates). Empty when neither is readable: unknown, never guessed.
+ * the shipped DTCG brand sets they are built from (`styles/tokens/tier-2/brand/<id>/`, the
+ * same list token-build.mjs iterates). Empty when neither is readable: unknown, never guessed.
  */
 function shippedProjectIds(cemPaths) {
   const ids = new Set();
@@ -848,7 +849,7 @@ function shippedProjectIds(cemPaths) {
       }
       // Unbuilt: the base system plus every brand folder in the v3 source (a
       // brand restates tier-1 ramps and/or rebinds tier-2 tokens).
-      const dtcg = join(root, 'styles/tokens-dtcg');
+      const dtcg = join(root, 'styles/tokens');
       if (existsSync(dtcg)) ids.add('altitude');
       // One file per brand, a Mortar theme: tier-01-primitive/theme/theme.<brand>.json.
       // The default theme is the foundation itself (the base system above).
@@ -1389,7 +1390,7 @@ function validateSource(filePath, text, ctx, sink) {
 
     // ── WARN_ROOT_MODE (rule 4) ─────────────────────────────────────────────────────────────
     // A project stylesheet declares its DEFAULT mode on `:root` — dark, for every system today
-    // (styles/tokens-config.v5.mjs, DEFAULT_MODE) — and `<al-theme color-scheme="light">` repaints only
+    // (styles/tokens/token-build.mjs, DEFAULT_MODE) — and `<al-theme color-scheme="light">` repaints only
     // its own subtree. The page body reads `--al-theme-color-body-background` from the root, so a
     // light page with no `data-al-color-scheme` on <html> renders on a near-black body (measured:
     // body rgb(19,19,17) under <al-theme color-scheme="light">, rgb(241,240,234) once

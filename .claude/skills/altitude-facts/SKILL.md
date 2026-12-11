@@ -107,7 +107,7 @@ enforced by real gates, not style preference:
 1. Only use tokens/attributes/slots/events/elements that actually exist.
    An unknown `--al-*` custom property is **not an error** — CSS falls back
    silently, so a hallucinated token renders a page that looks right and
-   is wrong. `scripts/check-token-usage.mjs --fail-on-phantom` and
+   is wrong. `libs/al-web-components/styles/scripts/check-token-usage.mjs --fail-on-phantom` and
    stylelint's `value-no-unknown-custom-properties` both gate this in CI;
    don't rely on the gate catching it before a human does.
 2. Load `@southleft/al-web-components/css/main.css` **first**, then the

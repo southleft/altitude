@@ -11,7 +11,7 @@
  *       emitted through v3);
  *   v3  @include al-recipe-typography-<preset>[-<weight>], now the recipe.
  * Plus the responsive step-down below the md breakpoint for every heading and
- * display weight, and a 125% root font size (both must scale as rem). Needs build:tokens (dist-v5). Runs in `pnpm test:recipes`.
+ * display weight, and a 125% root font size (both must scale as rem). Needs build:tokens (dist). Runs in `pnpm test:recipes`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,9 +19,9 @@ import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const BUNDLES = path.join(ROOT, 'libs/al-web-components/styles/dist-v5/css/project');
+const BUNDLES = path.join(ROOT, 'libs/al-web-components/styles/dist/css/project');
 if (!fs.existsSync(BUNDLES)) {
-  console.error('typography-recipe: dist-v5 is missing. Run: pnpm --filter @southleft/al-web-components build:tokens');
+  console.error('typography-recipe: dist is missing. Run: pnpm --filter @southleft/al-web-components build:tokens');
   process.exit(1);
 }
 

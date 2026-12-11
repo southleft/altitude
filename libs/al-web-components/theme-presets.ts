@@ -19,21 +19,21 @@
  * guard rather than decoration: `brand` is a `:host` rule, so a brand with no
  * build for a mode has no scoped block for it either, and the pair would render
  * that brand's mode-independent identity over the wrong mode's colours. Keep it
- * in step with the `brands` array in `styles/tokens-config.v5.mjs`.
+ * in step with the `brands` array in `styles/tokens/token-build.mjs`.
  */
 
-/** `<al-theme density>` values — the mode files in `styles/tokens-dtcg/tier-02-semantic/density/`. */
+/** `<al-theme density>` values — the mode files in `styles/tokens/tier-02-semantic/density/`. */
 export type PresetDensity = 'compact' | 'cozy' | 'comfortable';
-/** `<al-theme contrast>` values — the mode files in `styles/tokens-dtcg/tier-02-semantic/contrast/`. */
+/** `<al-theme contrast>` values — the mode files in `styles/tokens/tier-02-semantic/contrast/`. */
 export type PresetContrast = 'normal' | 'more';
-/** `<al-theme shape>` values — `styles/tokens-dtcg/tier-02-semantic/shape/`. Repoints `theme.border.radius.role.*`. */
+/** `<al-theme shape>` values — `styles/tokens/tier-02-semantic/shape/`. Repoints `theme.border.radius.role.*`. */
 export type PresetShape = 'default' | 'sharp' | 'pill';
-/** `<al-theme motion>` values — `styles/tokens-dtcg/tier-02-semantic/motion/`. The OS `prefers-reduced-motion` setting wins over every mode, as in Mortar. */
+/** `<al-theme motion>` values — `styles/tokens/tier-02-semantic/motion/`. The OS `prefers-reduced-motion` setting wins over every mode, as in Mortar. */
 export type PresetMotion = 'default' | 'reduced' | 'expressive';
 
 /**
  * The brand x mode pairs the token pipeline emits, from the `brands` array in
- * `styles/tokens-config.v5.mjs`. This is a compile-time guard: `brand` is a
+ * `styles/tokens/token-build.mjs`. This is a compile-time guard: `brand` is a
  * `:host` rule, so a brand with no build for a mode has no scoped block for it
  * either, and the pair would render that brand's mode-independent identity over
  * the wrong mode's colours.

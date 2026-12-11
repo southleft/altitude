@@ -84,7 +84,7 @@ Four collections, and the shape is deliberate — do not "simplify" it:
 spellings have been observed at different dates (`Tier 2 Theme` in
 `audit-figma-vs-code.mjs:130`, 2026-08-20; `Tier 2 | Theme` in
 `scripts/contracts/figma/conventions.mjs:68`, live-read 2026-08-26). The CODE has exactly
-two brands (altitude, southleft — `tokens-config.v5.mjs:591-603`); if the Figma file
+two brands (altitude, southleft — `token-build.mjs:591-603`); if the Figma file
 still carries stray `Northright`/`Odyssey` brand modes, delete them rather than
 re-adding code (`.altitude/FIGMA-SYNC.md` § verified corrections, `BRANDS.md` §7).
 

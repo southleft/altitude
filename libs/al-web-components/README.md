@@ -210,7 +210,7 @@ The complete list is the `exports` map in this package's `package.json`.
 | `./directives/register` | `registerAltitude` and the internal `register` helper |
 | `./css/main.css`, `./project/<id>.css` | The two stylesheets above |
 | `./tokens.json`, `./axes.json`, `./aliases.json`, `./tokens.d.ts` | Resolved tokens, the axis token values, the frozen alias map, token name types |
-| `./tokens-dtcg/*` | The DTCG token source the stylesheets are built from |
+| `./tokens/*` | The DTCG token source the stylesheets are built from |
 | `./custom-elements.json` | The custom elements manifest |
 | `./schemas/*` | A JSON schema per component |
 | `./motion`, `./theme-engine` | The motion choreography runtime (multi-element sequences on the motion tokens), and the deterministic OKLCH theme engine |

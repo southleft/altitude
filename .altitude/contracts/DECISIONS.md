@@ -473,7 +473,7 @@ a frame stroke follows the frame's own true bounds automatically, on every
 row (slots-on, full-width, anything), so there is nothing left to track.
 
 **The variable seed itself.** The code token
-(`libs/al-web-components/styles/tokens-dtcg/tier-3/theme/{light,dark}/
+(`libs/al-web-components/styles/tokens/tier-3/theme/{light,dark}/
 colors.json`, `focus-ring`) is itself an ALIAS —
 `"$value": "{theme.color.border.primary-default}"`, identical in both
 modes — not a literal color. The Figma-side seed mirrors this exactly

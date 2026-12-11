@@ -5,7 +5,7 @@ summary: The build emits a DTCG 2025.10 resolver from the tier folders, proven e
 supersedes: []
 depends_on: []
 related: []
-code: [libs/al-web-components/styles/resolver.mjs, libs/al-web-components/styles/tokens-config.v5.mjs, scripts/check-dtcg.mjs, scripts/check-resolver.mjs, scripts/schemas/]
+code: [libs/al-web-components/styles/tokens/scripts/emit-resolver.mjs, libs/al-web-components/styles/tokens/token-build.mjs, libs/al-web-components/styles/scripts/check-dtcg.mjs, libs/al-web-components/styles/scripts/check-resolver.mjs, scripts/schemas/]
 verified: 2026-12-10T14:28
 ---
 
@@ -24,8 +24,10 @@ Owner asked (2026-12-07) for tokens in proper DTCG 2025.10 format with resolvers
 Promoting the resolver to source is a separate decision, taken once Style Dictionary reads one natively. Legacy v2 compat names are excluded from the resolver.
 
 ## Built (2026-12-07)
-One resolver per project, not a `project` modifier: a design system is its own stylesheet, and a project modifier would overlap the colour scheme (brand rebinds differ per scheme). `styles/resolver.mjs` runs last in `build:tokens`; published as `@southleft/al-web-components/resolver/*`. `check:dtcg` (official schemas, vendored from Mortar) and `check:resolver` (Terrazzo vs Chromium, full product of contexts: 2 x 162 inputs, 0 mismatches) gate it in CI. Gotchas: a window context must hold the scheme's own rung values or a stock resolver slides two steps; axis tokens the CSS leaves `initial`/`omit` carry their fallback value, except where the project's sets declare them; Terrazzo 2.9 leaves aliases to a literal `0` unresolved.
+One resolver per project, not a `project` modifier: a design system is its own stylesheet, and a project modifier would overlap the colour scheme (brand rebinds differ per scheme). `styles/tokens/scripts/emit-resolver.mjs` runs last in `build:tokens`; published as `@southleft/al-web-components/resolver/*`. `check:dtcg` (official schemas, vendored from Mortar) and `check:resolver` (Terrazzo vs Chromium, full product of contexts: 2 x 162 inputs, 0 mismatches) gate it in CI. Gotchas: a window context must hold the scheme's own rung values or a stock resolver slides two steps; axis tokens the CSS leaves `initial`/`omit` carry their fallback value, except where the project's sets declare them; Terrazzo 2.9 leaves aliases to a literal `0` unresolved.
 
 **Amended (2026-12-07):** the resolvers live in `styles/resolver/` (gitignored, published) and `$ref` the source files directly; only the deltas are generated. The vendor-typed tokens moved to `tier-01-primitive/typography.vendor.json` so the source itself is strictly valid. Copying every file per project had grown the published bundle by 3 MB (bundle-budget failed at +49%).
 
 **Amended (2026-12-09, rebaseline phase 5):** a recipe axis (appearance) is a modifier too, one context per mode file, published through the vendor split because a mode carries `string` slots (gradient keywords). `check:resolver` compares a recipe slot the CSS declares (a non-default appearance mode) with its own declaration, and an undeclared slot with its semantic default. Gradient and effect keyword families joined the closed vendor list (`effects.vendor.json` in tiers 1 and 2); `deg` joined `unitConventions`.
+
+**Amended (2026-12-11):** the vendor split is gone; the closed list of `string` tokens sits inline in its family's file, in the source and the generated sources ([[decision/vendor-tokens-inline]]). The source folder is `styles/tokens/` ([[decision/token-package-layout]]).

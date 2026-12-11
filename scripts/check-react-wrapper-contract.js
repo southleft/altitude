@@ -3,7 +3,7 @@
  * @southleft/al-react wrapper SURFACE check (static).
  *
  * NAMING, HONESTLY. CI runs this file under the job name "T4.7 React 19 wrapper
- * contract" (.github/workflows/v2-checks.yml). It is not a contract test: it
+ * contract" (.github/workflows/checks.yml). It is not a contract test: it
  * never mounts a component, never renders, and never dispatches an event. It
  * reads source files. The behavioural contract is asserted elsewhere and by
  * different things — `tests/wrapper-contract.spec.ts` (mounting, refs, form

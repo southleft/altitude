@@ -95,7 +95,7 @@ than silently shadowed — see `RESERVED_SEGMENTS` in `src/lib/projects.mjs`.
 Every page links `project/<id>.css` — the project's **id**, not its `brand`
 (`src/layouts/Shell.astro`) — and wraps the shell in
 `<al-theme data-al-theme="<id>" mode>`. That stylesheet is a build output of
-`libs/al-web-components/styles/tokens-config.v5.mjs` (§ 4, "PER-PROJECT
+`libs/al-web-components/styles/tokens/token-build.mjs` (§ 4, "PER-PROJECT
 BUNDLES"), one per entry in its `brands` array and named after the brand, and
 `scripts/copy-brand-assets.mjs` copies every one into `public/project/`. So a new
 project needs a brand token set (`tier-2/brand/<brand>/`, which
@@ -157,7 +157,7 @@ A scoped system claims to be "the part of the library this product ships". That
 claim rots the moment someone adds a component to the product and forgets the
 registry. `scripts/check-sl-scope.mjs` (repo root) re-derives each scoped
 project's allowlist from its consuming app's source and fails on a mismatch; it
-runs in CI (`.github/workflows/v2-checks.yml`) and is chained ahead of the docs
+runs in CI (`.github/workflows/checks.yml`) and is chained ahead of the docs
 coverage gate, so **using a component on the site is what earns it a docs page**.
 
 ## Gates

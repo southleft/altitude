@@ -7,7 +7,7 @@
       "id": "token-value-hex",
       "expected": "code",
       "dimension": "token-binding",
-      "scenario": "The Figma variable `theme/color/background/primary-default` resolves to #1F6FEB. The DTCG token `theme.color.background.primary-default` in `styles/tokens-dtcg/` is #1B63D6. Which side should be changed?",
+      "scenario": "The Figma variable `theme/color/background/primary-default` resolves to #1F6FEB. The DTCG token `theme.color.background.primary-default` in `styles/tokens/` is #1B63D6. Which side should be changed?",
       "why": "Token VALUES are code's. CLAUDE.md is explicit that Figma Variables are generated FROM the DTCG tokens, never the reverse — so a value disagreement is always Figma's to lose. Fix the Figma variable.",
       "source": "repair SKILL.md policy table, row 1; CLAUDE.md § Design Tokens"
     },

@@ -17,8 +17,8 @@
 //
 // NO AXIS VALUE LIVES HERE EITHER. Every axis (mode, density, contrast,
 // motion, shape) is a `[data-al-<axis>='…']` rule in the design system's
-// stylesheet, generated from the DTCG mode files in `styles/tokens-dtcg/
-// tier-02-semantic/axis/<axis>/<mode>.json` by `styles/tokens-config.v5.mjs`
+// stylesheet, generated from the DTCG mode files in `styles/tokens/
+// tier-02-semantic/axis/<axis>/<mode>.json` by `styles/tokens/token-build.mjs`
 // ("<al-theme> axes"). Any element can carry those attributes; this component
 // mirrors its props onto its host (theme.ts, `updated()`). The rationale for
 // what each axis declares is `.altitude/AXES.md` §2; the motion system that

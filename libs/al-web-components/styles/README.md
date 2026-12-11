@@ -4,14 +4,12 @@ This project uses [Style Dictionary](https://styledictionary.com/) v5 to build
 design tokens into CSS custom properties, SCSS variables, JSON and TypeScript
 types.
 
-The source is `styles/tokens-dtcg/**.json` — a **hand-authored, git-tracked
-[DTCG](https://tr.designtokens.org/format/) tree** (`$value` / `$type`). There
-is no second token tree, no converter, and no design-tool round trip: Tokens
-Studio was removed on 2026-08-25 along with the legacy `styles/tokens/` tree,
-`scripts/convert-tokens-to-dtcg.js`, and the `$metadata.json` / `$themes.json`
-plugin manifests. **Edit `tokens-dtcg/` directly.**
+The source is `styles/tokens/` — a **hand-authored, git-tracked
+[DTCG](https://tr.designtokens.org/format/) tree** with its own build, laid out
+as a self-contained token package (`styles/tokens/README.md`). **Edit it
+directly**; there is no second token tree and no design-tool round trip.
 
-The tree is also published as the package's `./tokens-dtcg/*` subpath export
+The tree is also published as the package's `./tokens/*` subpath export
 (`package.json` `files`), so its shape is public API.
 
 ## How to build tokens
@@ -20,17 +18,18 @@ The tree is also published as the package's `./tokens-dtcg/*` subpath export
 pnpm --filter @southleft/al-web-components build:tokens
 ```
 
-That runs `styles/tokens-config.v5.mjs` (Style Dictionary), then
-`emit-token-types.js`, `copy-tokens-to-legacy-dist.js` and the AI-readiness
-tokens digest. Output lands in `styles/dist-v5/`, mirrored byte-for-byte to
-`styles/dist/` for legacy import paths.
+That runs `styles/tokens/token-build.mjs` (Style Dictionary), then
+`styles/scripts/emit-token-types.cjs` and the AI-readiness tokens digest.
+Output lands in `styles/dist/`; the DTCG resolvers in `styles/resolver/`.
 
-**Never edit a generated `.css`, `.scss` or `tokens.json` under `dist/` or
-`dist-v5/`** — the next build overwrites it.
+**Never edit a generated `.css`, `.scss` or `tokens.json` under `styles/dist/`**
+— the next build overwrites it.
+
+The token checks, generators, baselines and codemods live in `styles/scripts/`.
 
 ## How to add or change a token
 
-1. Edit the relevant file under `styles/tokens-dtcg/`.
+1. Edit the relevant file under `styles/tokens/`.
 2. Give every **new** token an authored CSS type:
 
 ```json
@@ -67,17 +66,17 @@ Full pipeline reference, including the rebaselining procedure and the frozen
 ## How to add a new theme
 
 Themes and brands are driven by two plain arrays near the bottom of
-`tokens-config.v5.mjs`, not by function calls. (An earlier revision of this
+`token-build.mjs`, not by function calls. (An earlier revision of this
 document described `styleDictionaryBuildTheme()` / `styleDictionaryBuildBrand()`
 helpers — **those functions have never existed**. Ignore any instruction that
 mentions them.)
 
-1. Add the theme's colour sets under `styles/tokens-dtcg/tier-2/theme/<theme>/`
-   and `styles/tokens-dtcg/tier-3/theme/<theme>/`.
-2. Open `tokens-config.v5.mjs` and add the theme name to the `themes` array
+1. Add the theme's colour sets under `styles/tokens/tier-2/theme/<theme>/`
+   and `styles/tokens/tier-3/theme/<theme>/`.
+2. Open `token-build.mjs` and add the theme name to the `themes` array
    (`const themes = ['light', 'dark'];`). The loop below it builds
    `themeConfig(theme)` for each entry and emits
-   `dist-v5/{css,scss}/theme/tokens-<theme>.{css,scss}`.
+   `dist/{css,scss}/theme/tokens-<theme>.{css,scss}`.
 
 There is no registration step. The config globs the tier directories, so a new
 file in them is picked up on the next build.
@@ -88,10 +87,10 @@ at the end of the array unless you intend to move that output.
 
 ## How to add a new brand
 
-1. Create `styles/tokens-dtcg/tier-2/brand/<brand>/` and author the override
+1. Create `styles/tokens/tier-2/brand/<brand>/` and author the override
    files the brand needs — see **The brand contract** below for which files are
    allowed and which overrides are inert.
-2. Open `tokens-config.v5.mjs` and add one `{ theme, brand }` entry to the
+2. Open `token-build.mjs` and add one `{ theme, brand }` entry to the
    `brands` array **per mode the brand supports**:
 
 ```js
@@ -103,7 +102,7 @@ const brands = [
 ```
 
    The loop below it builds `brandConfig(theme, brand)` for each entry and
-   emits `dist-v5/{css,scss}/brand/tokens-<brand>-<theme>.{css,scss}`.
+   emits `dist/{css,scss}/brand/tokens-<brand>-<theme>.{css,scss}`.
 
 3. Run `pnpm --filter @southleft/al-web-components build:tokens`, then
    `pnpm run test:brands` to confirm the new brand is actually distinct and
@@ -111,7 +110,7 @@ const brands = [
 
 `brandConfig`'s `include` supplies the entire token surface (all of tier-1,
 the non-brand tier-2 sets, and the tier-2/tier-3 theme colours); its `source`
-is `tokens-dtcg/tier-2/brand/<brand>/*.json` — **any** JSON in that directory,
+is `tokens/tier-2/brand/<brand>/*.json` — **any** JSON in that directory,
 which is why adding a brand file needs no manifest edit. A brand bundle
 therefore contains every token, not just the overridden slice, and Style
 Dictionary resolves `source` over `include`.
@@ -121,7 +120,7 @@ must flip with `mode`, use `tier-2/brand/<brand>/mode/<theme>/colors.json` —
 picked up by an explicit `existsSync` check in the config, not the glob.
 
 There is no `tier-3/brand/<brand>` source glob. It was removed as dead in
-`tokens-config.v5.mjs` (see the comment above `source:`); do not add a
+`token-build.mjs` (see the comment above `source:`); do not add a
 `tier-3/brand/...` directory expecting it to build.
 
 The two steps above are the token half. A brand name also has to be widened in
@@ -142,8 +141,8 @@ most often:
 | Typography must be overridden at **tier-1** (`typography.preset.N.*`), in a file named `typography-primitives.json`. | Components resolve typography through Sass mixins to `--al-typography-preset-N` and **never** read `--al-theme-typography-*`. All 28 of those tier-2 properties have zero consumers, so a `theme.typography.*` override in a brand file is silently inert. |
 | Never override a `semantic.space.*` rung or a control height in a brand. | The density axis owns the whole ladder and restates it under `[data-al-density=…]` (`.altitude/AXES.md` §2.4), so a brand rebind is dead inside any density region. Restate the tier-1 `primitive.space` ramp instead; density moves along it. |
 | Never override `theme.border.radius.sm`. | Zero component consumers. |
-| `letterSpacing` and `textDecoration` are not brand levers. | `formatTypographyValue` (`tokens-config.v5.mjs:45-49`) emits only `weight size/line-height family` and drops the rest. |
-| Every brand value is a `{…}` reference, never a literal. | If the primitive you need does not exist, add it to `tokens-dtcg/tier-1/*.json` **additively**. |
+| `letterSpacing` and `textDecoration` are not brand levers. | `formatTypographyValue` (`token-build.mjs:45-49`) emits only `weight size/line-height family` and drops the rest. |
+| Every brand value is a `{…}` reference, never a literal. | If the primitive you need does not exist, add it to `tokens/tier-1/*.json` **additively**. |
 | `altitude` stays neutral. | It is the default for anyone who never sets `brand`; `pnpm run test:brands` asserts its bundles are byte-identical to the base theme bundles. |
 
 **Tier-discipline exception.** `typography-primitives.json` lives under
@@ -154,7 +153,7 @@ brand's bundle. Do not "fix" it — read `.altitude/BRANDS.md` §2 first.
 ## Token structure
 
 ```
-|__ tokens-dtcg   (the hand-authored DTCG source — this is what you edit)
+|__ tokens   (the hand-authored DTCG source — this is what you edit)
    |__ tier-1 (These tokens should only be referenced by tier-2 tokens)
        |__ animations.json
        |__ base.json

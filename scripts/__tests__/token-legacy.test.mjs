@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Self-test for scripts/tokens/lib/legacy.mjs (TOK-05, #92): the legacy
+ * Self-test for libs/al-web-components/styles/scripts/lib/legacy.mjs (TOK-05, #92): the legacy
  * coverage verdict behind check:token-legacy and the rewrite behind
  * codemod-token-rename. Plain node, no dependencies.
  *
@@ -11,7 +11,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coverage, declaredNames, rewriteText } from '../tokens/lib/legacy.mjs';
+import { coverage, declaredNames, rewriteText } from '../../libs/al-web-components/styles/scripts/lib/legacy.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 let PASS = 0;
@@ -65,7 +65,7 @@ console.log('\ncodemod CLI');
   const dir = mkdtempSync(join(tmpdir(), 'al-codemod-'));
   const file = join(dir, 'x.scss');
   writeFileSync(file, '.x { padding: var(--al-theme-space-md); }\n');
-  const cli = join(ROOT, 'scripts/tokens/codemod-token-rename.mjs');
+  const cli = join(ROOT, 'libs/al-web-components/styles/scripts/codemod-token-rename.mjs');
   const dry = spawnSync(process.execPath, [cli, '--root', dir], { encoding: 'utf8' });
   ok(dry.status === 0 && readFileSync(file, 'utf8').includes('--al-theme-space-md'), 'a dry run changes nothing');
   const wet = spawnSync(process.execPath, [cli, '--root', dir, '--write'], { encoding: 'utf8' });

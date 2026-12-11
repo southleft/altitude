@@ -5,8 +5,8 @@ import { join, relative, resolve, sep } from 'node:path'
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts'
 
 /** Where Altitude keeps its DTCG source and built CSS, relative to the Altitude root. */
-export const ALTITUDE_TOKENS_DIR = 'libs/al-web-components/styles/tokens-dtcg'
-export const ALTITUDE_DIST_DIR = 'libs/al-web-components/styles/dist-v5'
+export const ALTITUDE_TOKENS_DIR = 'libs/al-web-components/styles/tokens'
+export const ALTITUDE_DIST_DIR = 'libs/al-web-components/styles/dist'
 
 export interface AltitudePaths {
   root: string
@@ -28,6 +28,8 @@ export async function readTokenTree(dir: string): Promise<Record<string, unknown
   const files: Record<string, unknown> = {}
   async function walk(current: string): Promise<void> {
     for (const entry of await readdir(current, { withFileTypes: true })) {
+      // Token sources live in the tier folders; the folder's own package.json and scripts/ are not tokens.
+      if (current === dir && !entry.name.startsWith('tier-')) continue
       const path = join(current, entry.name)
       if (entry.isDirectory()) await walk(path)
       else if (entry.name.endsWith('.json')) {
